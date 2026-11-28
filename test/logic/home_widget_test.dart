@@ -67,7 +67,12 @@ void main() {
   test('les alertes sont limitées à ce que le widget affiche', () {
     final vJson =
         jsonDecode(
-              widgetJson([room('Salon', 20)], DateTime(2026, 12, 7), const [], ['a', 'b', 'c', 'd']),
+              widgetJson(
+                [room('Salon', 20)],
+                DateTime(2026, 12, 7),
+                const [],
+                ['a', 'b', 'c', 'd'],
+              ),
             )
             as Map;
 

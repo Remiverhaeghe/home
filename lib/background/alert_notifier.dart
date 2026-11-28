@@ -61,11 +61,7 @@ class LocalAlertNotifier implements AlertNotifier {
   }
 
   @override
-  Future<void> showSummary(
-    String pTitle,
-    String pBody, {
-    int pId = summaryNotificationId,
-  }) async {
+  Future<void> showSummary(String pTitle, String pBody, {int pId = summaryNotificationId}) async {
     await _init();
     await _plugin.show(
       id: pId,
