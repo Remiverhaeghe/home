@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/alerts.dart';
+import 'package:home/logic/boost.dart';
 import 'package:home/logic/comfort.dart';
 import 'package:home/logic/house_calendar.dart';
 import 'package:home/logic/plan.dart';
