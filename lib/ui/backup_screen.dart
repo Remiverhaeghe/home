@@ -9,9 +9,11 @@ import '../logic/backup.dart';
 import '../storage/backup_files.dart';
 import '../storage/background_files.dart';
 import 'auto_archive_section.dart';
+import 'data_purge_section.dart';
+import 'data_size_section.dart';
 
 /// Sauvegarde et restauration de toutes les données de Home dans un seul fichier.
-class BackupScreen extends StatelessWidget {
+class BackupScreen extends StatefulWidget {
   const BackupScreen({
     super.key,
     required this.files,
@@ -33,6 +35,17 @@ class BackupScreen extends StatelessWidget {
   /// Fichiers du service de relevé ; sans eux, pas d'archive automatique.
   final BackgroundFiles? background;
 
+  @override
+  State<BackupScreen> createState() => _BackupScreenState();
+}
+
+class _BackupScreenState extends State<BackupScreen> {
+  var _refresh = 0;
+  late Future<String?> _latest = widget.files.latestArchive();
+
+  BackupFiles get files => widget.files;
+  DateTime Function() get clock => widget.clock;
+
   void _say(BuildContext pContext, String pMessage) {
     final vMessenger = ScaffoldMessenger.of(pContext);
     vMessenger.hideCurrentSnackBar();
@@ -44,19 +57,23 @@ class BackupScreen extends StatelessWidget {
     final vNow = clock();
     final vText = backupJson(await files.collect(), vNow);
     final vName = 'home-sauvegarde-${DateFormat('yyyy-MM-dd').format(vNow)}.json';
-    final vSaved = await saveFile(vName, Uint8List.fromList(utf8.encode(vText)));
+    final vSaved = await widget.saveFile(vName, Uint8List.fromList(utf8.encode(vText)));
     if (vSaved && pContext.mounted) {
       _say(pContext, vTexts.backupSaved);
     }
   }
 
   Future<void> _restore(BuildContext pContext) async {
-    final vTexts = AppLocalizations.of(pContext);
-    final vText = await pickFile();
+    final vText = await widget.pickFile();
     if (vText == null || !pContext.mounted) {
       return;
     }
-    final vParsed = parseBackup(vText);
+    await _restoreText(pContext, vText);
+  }
+
+  Future<void> _restoreText(BuildContext pContext, String pText) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vParsed = parseBackup(pText);
     final vBackup = vParsed.backup;
     if (vBackup == null) {
       _say(pContext, switch (vParsed.problem!) {
@@ -89,7 +106,10 @@ class BackupScreen extends StatelessWidget {
       return;
     }
     final vCount = await files.restore(vBackup.files);
-    await onRestored();
+    await widget.onRestored();
+    if (mounted) {
+      setState(() => _refresh++);
+    }
     if (pContext.mounted) {
       _say(pContext, vTexts.backupRestored(vCount));
     }
@@ -117,12 +137,39 @@ class BackupScreen extends StatelessWidget {
             icon: const Icon(Icons.restore),
             label: Text(vTexts.backupRestore),
           ),
+          FutureBuilder<String?>(
+            future: _latest,
+            builder: (pContext, pSnapshot) => pSnapshot.data == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: OutlinedButton.icon(
+                      key: const Key('restore-latest'),
+                      onPressed: () => _restoreText(pContext, pSnapshot.data!),
+                      icon: const Icon(Icons.history),
+                      label: Text(vTexts.backupRestoreLatest),
+                    ),
+                  ),
+          ),
           const SizedBox(height: 16),
           Text(vTexts.backupSecrets, style: Theme.of(pContext).textTheme.bodySmall),
-          if (background != null) ...[
+          if (widget.background != null) ...[
             const SizedBox(height: 16),
-            AutoArchiveSection(files: background!),
+            AutoArchiveSection(files: widget.background!),
           ],
+          const SizedBox(height: 24),
+          DataSizeSection(files: files, refresh: _refresh),
+          const SizedBox(height: 16),
+          DataPurgeSection(
+            files: files,
+            clock: clock,
+            onPurged: () async {
+              await widget.onRestored();
+              if (mounted) {
+                setState(() => _refresh++);
+              }
+            },
+          ),
         ],
       ),
     );

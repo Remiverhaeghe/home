@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import '../logic/backup.dart';
+import '../logic/climate_exchange.dart';
+import '../logic/data_tools.dart';
 
 /// Lecture et écriture des fichiers de données dans le dossier de l'appli, pour la sauvegarde.
 class BackupFiles {
@@ -41,5 +43,45 @@ class BackupFiles {
     }
 
     return rCount;
+  }
+
+  /// Texte de l'archive automatique la plus récente, null s'il n'y en a pas encore.
+  Future<String?> latestArchive() async {
+    final vFolder = Directory('${folder.path}/archives');
+    if (!await vFolder.exists()) {
+      return null;
+    }
+    final vFiles = vFolder
+        .listSync()
+        .whereType<File>()
+        .where((pFile) => RegExp(r'home-\d{4}-\d{2}-\d{2}\.json$').hasMatch(pFile.path))
+        .toList()
+      ..sort((pA, pB) => pA.path.compareTo(pB.path));
+
+    return vFiles.isEmpty ? null : vFiles.last.readAsString();
+  }
+
+  /// Retire de `capteurs.json` les relevés d'avant [pBefore] et renvoie leur nombre. Le fichier
+  /// n'est réécrit que s'il y a quelque chose à retirer ; un fichier abîmé n'est pas touché.
+  Future<int> purge(DateTime pBefore) async {
+    final vFile = File('${folder.path}/capteurs.json');
+    if (!await vFile.exists()) {
+      return 0;
+    }
+    final Purge vPurged;
+    try {
+      vPurged = purgeReadings(parseExchange(await vFile.readAsString()), pBefore);
+    } on ExchangeException {
+      return 0;
+    }
+    if (vPurged.removed == 0) {
+      return 0;
+    }
+    await vFile.copy('${vFile.path}.avant');
+    final vTemp = File('${vFile.path}.tmp');
+    await vTemp.writeAsString(exchangeJson(vPurged.sensors), flush: true);
+    await vTemp.rename(vFile.path);
+
+    return vPurged.removed;
   }
 }
