@@ -15,6 +15,7 @@ import '../net/pellet_link.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import '../storage/error_log_store.dart';
+import '../storage/file_sensor_store.dart';
 import 'alert_delivery.dart';
 import 'alert_notifier.dart';
 import 'day_summary_runner.dart';
@@ -33,6 +34,11 @@ void readingsTaskStart() {
 class ReadingsTaskHandler extends TaskHandler {
   static const _wait = Duration(seconds: 30);
   static const _tries = 2;
+
+  /// Reprise rapide : une pause, puis un seul essai plus court, seulement si le tour est jeune.
+  static const _quickRetryPause = Duration(seconds: 20);
+  static const _quickRetryWait = Duration(seconds: 15);
+  static const _quickRetryBudget = Duration(minutes: 3);
 
   final _link = BleTp357Link();
   var _busy = false;
@@ -88,21 +94,24 @@ class ReadingsTaskHandler extends TaskHandler {
     }
   }
 
-  /// Une mesure du capteur, avec une seconde tentative : le Bluetooth manque parfois un tour. Les
-  /// tours manqués d'affilée sont comptés et notés au journal, pour comprendre un capteur muet.
-  Future<void> _readOne(
-    Directory pFolder,
+  /// Dernière erreur de chaque capteur, pour le journal quand le tour est définitivement manqué.
+  final _lastError = <String, Object>{};
+
+  /// Une mesure du capteur, avec [pTries] tentatives d'au plus [pWait] chacune. Renvoie true quand
+  /// la mesure est arrivée ; un échec n'est compté qu'à la fin du tour, par [_giveUp].
+  Future<bool> _tryRead(
     BackgroundFiles pFiles,
     FollowedDevice pDevice,
     int pRank,
-    DetailLog pDetail,
-  ) async {
-    Object? vError;
-    for (var vTry = 0; vTry < _tries; vTry++) {
+    DetailLog pDetail, {
+    int pTries = _tries,
+    Duration pWait = _wait,
+  }) async {
+    for (var vTry = 0; vTry < pTries; vTry++) {
       try {
         final vStart = DateTime.now();
         _link.onTrace = (pStep) => unawaited(pDetail.note('capteur $pRank', pStep));
-        final vValue = await _link.live(pDevice.id).first.timeout(_wait);
+        final vValue = await _link.live(pDevice.id).first.timeout(pWait);
         await pFiles.appendPending(
           pendingLine(
             pDevice.name,
@@ -111,30 +120,42 @@ class ReadingsTaskHandler extends TaskHandler {
         );
         await _recordHealth(pFiles, pDevice.name, pOk: true);
         final vAfter = _misses.remove(pDevice.id);
+        _lastError.remove(pDevice.id);
         await pDetail.note(
           'capteur $pRank',
           'mesure reçue en ${DateTime.now().difference(vStart).inSeconds} s '
               '(essai ${vTry + 1}${vAfter == null ? '' : ', après $vAfter tours manqués'})',
         );
 
-        return;
+        return true;
       } on Object catch (pCaught) {
-        // Capteur hors de portée ou Bluetooth coupé : seconde tentative, puis tour suivant
-        vError = pCaught;
+        // Capteur hors de portée ou Bluetooth coupé : nouvelle tentative, puis reprise rapide
+        _lastError[pDevice.id] = pCaught;
         await pDetail.note(
           'capteur $pRank',
           'essai ${vTry + 1} sans mesure : ${pCaught.runtimeType}',
         );
       }
     }
+
+    return false;
+  }
+
+  /// Le capteur n'a pas répondu de tout le tour : le tour est compté manqué et noté au journal.
+  Future<void> _giveUp(
+    Directory pFolder,
+    BackgroundFiles pFiles,
+    FollowedDevice pDevice,
+    int pRank,
+  ) async {
     await _recordHealth(pFiles, pDevice.name, pOk: false);
     final vMisses = (_misses[pDevice.id] ?? 0) + 1;
     _misses[pDevice.id] = vMisses;
     if (shouldLogMiss(vMisses)) {
       try {
-        await FileErrorLogStore(
-          File('${pFolder.path}/journal-erreurs.txt'),
-        ).append(backgroundMissEntry(DateTime.now(), pRank, vMisses, vError ?? 'inconnue'));
+        await FileErrorLogStore(File('${pFolder.path}/journal-erreurs.txt')).append(
+          backgroundMissEntry(DateTime.now(), pRank, vMisses, _lastError[pDevice.id] ?? 'inconnue'),
+        );
       } on Object {
         // Le journal ne doit jamais arrêter les relevés
       }
@@ -161,6 +182,21 @@ class ReadingsTaskHandler extends TaskHandler {
     }
   }
 
+  /// Les mesures bougent-elles vite en ce moment ? Un échec de lecture compte comme « non » : le
+  /// relevé garde alors son rythme de nuit seulement la nuit.
+  Future<bool> _isMoving(Directory pFolder, BackgroundFiles pFiles) async {
+    try {
+      return isMoving(
+        applyPending(
+          await FileSensorStore(File('${pFolder.path}/capteurs.json')).load(),
+          await pFiles.peekPending(),
+        ),
+      );
+    } on Object {
+      return false;
+    }
+  }
+
   /// Met à jour le fichier du widget d'écran d'accueil. Un échec ne doit pas arrêter le relevé.
   Future<void> _widget(Directory pFolder, DetailLog pDetail) async {
     try {
@@ -180,15 +216,43 @@ class ReadingsTaskHandler extends TaskHandler {
       final vFolder = await getApplicationDocumentsDirectory();
       final vFiles = BackgroundFiles(vFolder);
       final vStart = DateTime.now();
-      if (!readRoundDue(vStart, _lastRound, await vFiles.readIntervalMinutes())) {
+      var vMinutes = await vFiles.readIntervalMinutes();
+      if (vMinutes == autoReadInterval) {
+        vMinutes = adaptiveReadMinutes(vStart, moving: await _isMoving(vFolder, vFiles));
+      }
+      if (!readRoundDue(vStart, _lastRound, vMinutes)) {
         return;
       }
       _lastRound = vStart;
       final vDetail = FileDetailLog(vFolder);
       final vDevices = await vFiles.loadFollowed();
       await vDetail.note('tour', 'début, ${vDevices.length} capteur(s) suivi(s)');
+      final vMissed = <int>[];
       for (var vRank = 0; vRank < vDevices.length; vRank++) {
-        await _readOne(vFolder, vFiles, vDevices[vRank], vRank + 1, vDetail);
+        if (!await _tryRead(vFiles, vDevices[vRank], vRank + 1, vDetail)) {
+          vMissed.add(vRank);
+        }
+      }
+      // Reprise rapide des capteurs manqués, sans attendre le tour suivant, tant que le tour n'a
+      // pas déjà trop duré
+      if (vMissed.isNotEmpty && DateTime.now().difference(vStart) < _quickRetryBudget) {
+        await vDetail.note('tour', 'reprise rapide de ${vMissed.length} capteur(s)');
+        await Future<void>.delayed(_quickRetryPause);
+        for (final vRank in [...vMissed]) {
+          if (await _tryRead(
+            vFiles,
+            vDevices[vRank],
+            vRank + 1,
+            vDetail,
+            pTries: 1,
+            pWait: _quickRetryWait,
+          )) {
+            vMissed.remove(vRank);
+          }
+        }
+      }
+      for (final vRank in vMissed) {
+        await _giveUp(vFolder, vFiles, vDevices[vRank], vRank + 1);
       }
       await _plan(vFolder, vDetail);
       await _summary(vFolder, vDetail);
