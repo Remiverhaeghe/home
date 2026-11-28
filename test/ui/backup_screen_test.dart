@@ -133,12 +133,12 @@ void main() {
 
   testWidgets('la dernière archive se restaure d\'un geste après confirmation', (pTester) async {
     final vArchives = Directory('${vFolder.path}/archives')..createSync();
-    File('${vArchives.path}/home-2026-11-01.json').writeAsStringSync(
-      backupJson({'maison.json': '{"ancien":true}'}, DateTime(2026, 11, 1)),
-    );
-    File('${vArchives.path}/home-2026-11-20.json').writeAsStringSync(
-      backupJson({'maison.json': '{"recent":true}'}, DateTime(2026, 11, 20)),
-    );
+    File(
+      '${vArchives.path}/home-2026-11-01.json',
+    ).writeAsStringSync(backupJson({'maison.json': '{"ancien":true}'}, DateTime(2026, 11, 1)));
+    File(
+      '${vArchives.path}/home-2026-11-20.json',
+    ).writeAsStringSync(backupJson({'maison.json': '{"recent":true}'}, DateTime(2026, 11, 20)));
     await open(pTester);
     await settle(pTester);
 
@@ -184,7 +184,10 @@ void main() {
   testWidgets('sans vieux relevé, la purge ne touche à rien', (pTester) async {
     File('${vFolder.path}/capteurs.json').writeAsStringSync(
       exchangeJson([
-        Sensor(name: 'S1', readings: [Reading(at: DateTime(2026, 11, 1), temp: 20, humidity: 50)]),
+        Sensor(
+          name: 'S1',
+          readings: [Reading(at: DateTime(2026, 11, 1), temp: 20, humidity: 50)],
+        ),
       ]),
     );
     await open(pTester);

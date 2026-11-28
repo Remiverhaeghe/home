@@ -48,7 +48,9 @@ class DataPurgeSection extends StatelessWidget {
     }
     vMessenger.hideCurrentSnackBar();
     vMessenger.showSnackBar(
-      SnackBar(content: Text(vRemoved == 0 ? vTexts.dataPurgeNothing : vTexts.dataPurged(vRemoved))),
+      SnackBar(
+        content: Text(vRemoved == 0 ? vTexts.dataPurgeNothing : vTexts.dataPurged(vRemoved)),
+      ),
     );
   }
 

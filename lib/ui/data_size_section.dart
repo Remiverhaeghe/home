@@ -34,7 +34,10 @@ class DataSizeSection extends StatelessWidget {
             const SizedBox(height: 4),
             Text(vTexts.dataSizeTotal(formatBytes(vTotal)), key: const Key('data-size-total')),
             for (final vSize in vSizes.take(5))
-              Text('${vSize.name} : ${formatBytes(vSize.bytes)}', key: Key('data-size-${vSize.name}')),
+              Text(
+                '${vSize.name} : ${formatBytes(vSize.bytes)}',
+                key: Key('data-size-${vSize.name}'),
+              ),
           ],
         );
       },
