@@ -56,9 +56,7 @@ class InsightsSection extends StatelessWidget {
         ),
         if (vCooling != null) Text(vTexts.insightsCooling(vUnits.delta(-vCooling))),
         Text(vTexts.insightsColdest(vHours.coldestHour, vUnits.temp(vHours.coldestTemp))),
-        Text(
-          vTexts.insightsDampest(vHours.dampestHour, vNumber.format(vHours.dampestHumidity)),
-        ),
+        Text(vTexts.insightsDampest(vHours.dampestHour, vNumber.format(vHours.dampestHumidity))),
       ],
     );
   }
