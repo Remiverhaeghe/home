@@ -30,6 +30,7 @@ class BackgroundFiles {
       _airingSettings = File('${pFolder.path}/aeration_reglages.json'),
       _levels = File('${pFolder.path}/niveaux_alertes.json'),
       _airing = File('${pFolder.path}/aeration_jusqua.txt'),
+      _archiveOn = File('${pFolder.path}/archive_actif.txt'),
       _quiet = File('${pFolder.path}/heures-silencieuses.txt'),
       _alerts = File('${pFolder.path}/historique-alertes.jsonl');
 
@@ -42,6 +43,7 @@ class BackgroundFiles {
   final File _widgetRooms;
   final File _summaryHour;
   final File _quiet;
+  final File _archiveOn;
   final File _airing;
   final File _levels;
   final File _airingSettings;
@@ -117,6 +119,16 @@ class BackgroundFiles {
 
   Future<void> setReadIntervalMinutes(int pMinutes) =>
       _interval.writeAsString('$pMinutes', flush: true);
+
+  Future<bool> archiveEnabled() => _archiveOn.exists();
+
+  Future<void> setArchiveEnabled({required bool pOn}) async {
+    if (pOn) {
+      await _archiveOn.writeAsString('1', flush: true);
+    } else if (await _archiveOn.exists()) {
+      await _archiveOn.delete();
+    }
+  }
 
   Future<List<Reminder>> loadReminders() async =>
       await _reminders.exists() ? parseReminders(await _reminders.readAsString()) : [];
