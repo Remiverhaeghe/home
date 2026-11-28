@@ -15,7 +15,7 @@ import 'package:home/storage/background_files.dart';
 import 'package:home/storage/sensor_store.dart';
 import 'package:home/ui/alert_history_screen.dart';
 import 'package:home/ui/alert_levels_section.dart';
-import 'package:home/ui/diagnostic_screen.dart';
+import 'package:home/ui/heating_diagnostic_screen.dart';
 
 import '../support/fake_background.dart';
 import '../support/fake_daikin.dart';
@@ -58,7 +58,7 @@ void main() {
     await vAc.load();
 
     await pTester.pumpWidget(
-      localized(DiagnosticScreen(sensors: vSensors, ac: vAc, clock: () => vNow)),
+      localized(HeatingDiagnosticScreen(sensors: vSensors, ac: vAc, clock: () => vNow)),
     );
 
     expect(find.text('En ordre, dernier relevé il y a 4 min'), findsOneWidget);
