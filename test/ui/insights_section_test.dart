@@ -9,7 +9,11 @@ import '../support/localized.dart';
 
 List<Reading> falling(DateTime pStart, double pStep) => [
   for (var vIndex = 0; vIndex <= 6; vIndex++)
-    Reading(at: pStart.add(Duration(minutes: vIndex * 10)), temp: 20 - vIndex * pStep, humidity: 55),
+    Reading(
+      at: pStart.add(Duration(minutes: vIndex * 10)),
+      temp: 20 - vIndex * pStep,
+      humidity: 55,
+    ),
 ];
 
 void main() {
