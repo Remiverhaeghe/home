@@ -74,6 +74,21 @@ class AppearanceScreen extends StatelessWidget {
                 selected: {vSettings.temperatureUnit},
                 onSelectionChanged: (pUnit) => controller.setTemperatureUnit(pUnit.first),
               ),
+              SwitchListTile(
+                key: const Key('appearance-clock12'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(vTexts.appearanceClock12h),
+                value: vSettings.clock12h,
+                onChanged: (pOn) => controller.setClock12h(pOn: pOn),
+              ),
+              SwitchListTile(
+                key: const Key('appearance-contrast'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(vTexts.appearanceContrast),
+                subtitle: Text(vTexts.appearanceContrastHint),
+                value: vSettings.highContrast,
+                onChanged: (pOn) => controller.setHighContrast(pOn: pOn),
+              ),
               const SizedBox(height: 16),
               Text(
                 vTexts.appearanceSample(Units(temperature: vSettings.temperatureUnit).temp(21.5)),

@@ -23,6 +23,8 @@ class AppearanceSettings {
     this.textScale = 1.0,
     this.temperatureUnit = TemperatureUnit.celsius,
     this.language = AppLanguage.french,
+    this.clock12h = false,
+    this.highContrast = false,
   });
 
   final ThemeChoice theme;
@@ -35,16 +37,26 @@ class AppearanceSettings {
 
   final AppLanguage language;
 
+  /// Heures affichées sur 12 h (« 6:30 PM ») plutôt que sur 24 h.
+  final bool clock12h;
+
+  /// Couleurs à fort contraste : fond et texte poussés au noir et au blanc, contours visibles.
+  final bool highContrast;
+
   AppearanceSettings copyWith({
     ThemeChoice? theme,
     double? textScale,
     TemperatureUnit? temperatureUnit,
     AppLanguage? language,
+    bool? clock12h,
+    bool? highContrast,
   }) => AppearanceSettings(
     theme: theme ?? this.theme,
     textScale: textScale ?? this.textScale,
     temperatureUnit: temperatureUnit ?? this.temperatureUnit,
     language: language ?? this.language,
+    clock12h: clock12h ?? this.clock12h,
+    highContrast: highContrast ?? this.highContrast,
   );
 }
 
@@ -55,6 +67,8 @@ String appearanceJson(AppearanceSettings pSettings) => jsonEncode({
   'textScale': pSettings.textScale,
   'temperatureUnit': pSettings.temperatureUnit.name,
   'language': pSettings.language.name,
+  'clock12h': pSettings.clock12h,
+  'highContrast': pSettings.highContrast,
 });
 
 /// Relit le fichier ; une valeur inconnue ou un fichier abîmé redonnent les réglages de départ.
@@ -81,5 +95,7 @@ AppearanceSettings parseAppearance(String pText) {
     textScale: vScale is num && textScales.contains(vScale.toDouble()) ? vScale.toDouble() : 1.0,
     temperatureUnit: vUnit.isEmpty ? TemperatureUnit.celsius : vUnit.first,
     language: vLanguage.isEmpty ? AppLanguage.french : vLanguage.first,
+    clock12h: vRoot['clock12h'] == true,
+    highContrast: vRoot['highContrast'] == true,
   );
 }

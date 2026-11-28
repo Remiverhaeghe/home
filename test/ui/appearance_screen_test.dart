@@ -78,4 +78,32 @@ void main() {
     expect(Theme.of(vContext).brightness, Brightness.light);
     expect(MediaQuery.textScalerOf(vContext).scale(10), 15);
   });
+
+  testWidgets('l\'horloge 12 h et le contraste élevé se règlent et se rangent', (pTester) async {
+    final vStore = MemoryAppearanceStore();
+    final vController = AppearanceController(vStore);
+    pTester.view.physicalSize = const Size(800, 2000);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(AppearanceScreen(controller: vController)));
+
+    await pTester.tap(find.byKey(const Key('appearance-clock12')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('appearance-contrast')));
+    await pTester.pumpAndSettle();
+
+    expect(vStore.saved.clock12h, isTrue);
+    expect(vStore.saved.highContrast, isTrue);
+  });
+
+  test('le thème à contraste élevé pousse le fond et le texte au noir et au blanc', () {
+    final vDark = buildTheme(pContrast: true);
+    final vLight = buildTheme(pBrightness: Brightness.light, pContrast: true);
+
+    expect(vDark.colorScheme.surface, Colors.black);
+    expect(vDark.colorScheme.onSurface, Colors.white);
+    expect(vLight.colorScheme.surface, Colors.white);
+    expect(vLight.colorScheme.onSurface, Colors.black);
+    expect(buildTheme().colorScheme.surface, isNot(Colors.black));
+  });
 }

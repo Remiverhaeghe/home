@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/ac_units.dart';
 import '../logic/comfort.dart';
 import '../logic/units.dart';
+import 'units_scope.dart';
 
 /// Pas de réglage d'une température souhaitée, en °C.
 const _step = 0.5;
@@ -73,7 +73,7 @@ class RoomCard extends StatelessWidget {
               label: Text(
                 boostUntil == null
                     ? texts.boostOpen
-                    : texts.boostActive(DateFormat.Hm().format(boostUntil!)),
+                    : texts.boostActive(UnitsScope.of(pContext).time(boostUntil!)),
               ),
             ),
           ),

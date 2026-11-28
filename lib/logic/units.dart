@@ -7,11 +7,16 @@ import 'package:intl/intl.dart';
 enum TemperatureUnit { celsius, fahrenheit }
 
 class Units {
-  Units({this.temperature = TemperatureUnit.celsius, String pLocale = 'fr'})
-    : _number = NumberFormat('0.0', pLocale);
+  Units({this.temperature = TemperatureUnit.celsius, this.clock12h = false, String pLocale = 'fr'})
+    : _locale = pLocale,
+      _number = NumberFormat('0.0', pLocale);
 
   final TemperatureUnit temperature;
   final NumberFormat _number;
+  final String _locale;
+
+  /// Heures sur 12 h plutôt que sur 24 h.
+  final bool clock12h;
 
   bool get isFahrenheit => temperature == TemperatureUnit.fahrenheit;
 
@@ -25,6 +30,10 @@ class Units {
 
   /// « 21,5 °C » ou « 70,7 °F ».
   String temp(double pCelsius) => '${_number.format(fromCelsius(pCelsius))} $symbol';
+
+  /// L'heure d'un instant (« 18:30 » ou « 6:30 PM »), le seul endroit où l'appli la met en forme.
+  String time(DateTime pAt) =>
+      (clock12h ? DateFormat.jm(_locale) : DateFormat.Hm(_locale)).format(pAt);
 
   /// Le nombre seul, pour un curseur.
   String tempNumber(double pCelsius) => _number.format(fromCelsius(pCelsius));

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/boost.dart';
@@ -65,7 +64,7 @@ class _BoostDialogState extends State<_BoostDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (vActive != null) ...[
-              Text(vTexts.boostActive(DateFormat.Hm().format(vActive.until))),
+              Text(vTexts.boostActive(vUnits.time(vActive.until))),
               const SizedBox(height: 8),
             ],
             Text(vTexts.boostHint),

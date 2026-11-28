@@ -239,8 +239,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
 
   Widget _app(AppearanceSettings pLook) => MaterialApp(
     onGenerateTitle: (pContext) => AppLocalizations.of(pContext).appTitle,
-    theme: buildTheme(pBrightness: Brightness.light),
-    darkTheme: buildTheme(),
+    theme: buildTheme(pBrightness: Brightness.light, pContrast: pLook.highContrast),
+    darkTheme: buildTheme(pContrast: pLook.highContrast),
     themeMode: switch (pLook.theme) {
       ThemeChoice.system => ThemeMode.system,
       ThemeChoice.light => ThemeMode.light,
@@ -251,7 +251,11 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
         textScaler: TextScaler.linear(MediaQuery.textScalerOf(pContext).scale(1) * pLook.textScale),
       ),
       child: UnitsScope(
-        units: Units(temperature: pLook.temperatureUnit),
+        units: Units(
+          temperature: pLook.temperatureUnit,
+          clock12h: pLook.clock12h,
+          pLocale: pLook.language.code,
+        ),
         child: pChild!,
       ),
     ),
