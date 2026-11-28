@@ -1,0 +1,1 @@
+- Bilan chauffage : coût des clims par pièce, bilan de la saison de chauffe, prix du kWh des pellets comparé à l'électricité, consigne conseillée au poêle d'après le reste de la pièce, avance de préchauffage mesurée.

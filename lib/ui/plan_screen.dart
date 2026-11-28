@@ -8,6 +8,7 @@ import '../logic/comfort.dart';
 import '../logic/plan.dart';
 import '../logic/vacation.dart';
 import '../state/ac_controller.dart';
+import '../state/house_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/plan_controller.dart';
 import '../state/relay_controller.dart';
@@ -57,6 +58,7 @@ class PlanScreen extends StatelessWidget {
     this.pellet,
     this.files,
     this.relays,
+    this.house,
   });
 
   /// Poêle, pour le bilan du chauffage.
@@ -67,6 +69,9 @@ class PlanScreen extends StatelessWidget {
 
   /// Velux, pour le scénario Aération.
   final RelayController? relays;
+
+  /// Pièces, pour les lectures croisées du bilan chauffage.
+  final HouseController? house;
   final PlanController plan;
   final AcController ac;
   final SensorsController sensors;
@@ -233,7 +238,13 @@ class PlanScreen extends StatelessWidget {
                 onPressed: () => Navigator.push<void>(
                   pContext,
                   MaterialPageRoute(
-                    builder: (_) => HeatingReportScreen(ac: ac, pellet: pellet, clock: clock),
+                    builder: (_) => HeatingReportScreen(
+                      ac: ac,
+                      pellet: pellet,
+                      sensors: sensors,
+                      house: house,
+                      clock: clock,
+                    ),
                   ),
                 ),
               ),
