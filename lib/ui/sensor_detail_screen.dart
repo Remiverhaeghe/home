@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/climate_stats.dart';
+import '../logic/house.dart';
 import '../logic/reading.dart';
 import 'analysis_section.dart';
 import '../state/notes_controller.dart';
@@ -14,6 +15,7 @@ import 'insights_section.dart';
 import 'notes_section.dart';
 import 'periods_section.dart';
 import 'theme.dart';
+import 'trends_section.dart';
 import 'units_scope.dart';
 
 /// Détail d'un capteur : courbes des quatorze derniers jours, minimum et maximum.
@@ -25,6 +27,8 @@ class SensorDetailScreen extends StatefulWidget {
     this.onEditPlace,
     this.outdoor = const [],
     this.notes,
+    this.others = const [],
+    this.house = const House(),
     this.onSplit,
     this.saveFile,
   });
@@ -42,6 +46,10 @@ class SensorDetailScreen extends StatefulWidget {
 
   /// Notes datées ; sans lui, la section n'apparaît pas.
   final NotesController? notes;
+
+  /// Les autres capteurs et la maison, pour l'effet d'une note dans les autres pièces.
+  final List<Sensor> others;
+  final House house;
 
   /// Déplace une période de mesure vers un autre capteur ; sans lui, la section n'apparaît pas.
   final Future<bool> Function(DateTime pFrom, DateTime pTo, String pName)? onSplit;
@@ -132,7 +140,13 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
                 return vDone;
               },
             ),
-          if (widget.notes != null) NotesSection(controller: widget.notes!, sensor: sensor),
+          if (widget.notes != null)
+            NotesSection(
+              controller: widget.notes!,
+              sensor: sensor,
+              others: widget.others,
+              house: widget.house,
+            ),
           const SizedBox(height: 16),
           Text(vTexts.detailChartTitle, style: vTheme.titleMedium),
           const SizedBox(height: 12),
@@ -168,6 +182,7 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
             ),
           ],
           InsightsSection(readings: sensor.readings),
+          TrendsSection(readings: sensor.readings, outdoor: widget.outdoor),
         ],
       ),
     );

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/house.dart';
 import '../logic/notes.dart';
 import '../logic/reading.dart';
+import '../logic/trends.dart';
 import '../state/notes_controller.dart';
 import 'units_scope.dart';
 
@@ -14,11 +16,17 @@ class NotesSection extends StatelessWidget {
     super.key,
     required this.controller,
     required this.sensor,
+    this.others = const [],
+    this.house = const House(),
     this.clock = DateTime.now,
   });
 
   final NotesController controller;
   final Sensor sensor;
+
+  /// Les autres capteurs, pour voir l'effet de la note dans les autres pièces.
+  final List<Sensor> others;
+  final House house;
   final DateTime Function() clock;
 
   Future<void> _add(BuildContext pContext) async {
@@ -58,11 +66,34 @@ class NotesSection extends StatelessWidget {
                 subtitle: Builder(
                   builder: (_) {
                     final vEffect = beforeAfter(sensor.readings, vNote.at, pNow: clock());
+                    final vElsewhere = noteEffects(
+                      vNote.at,
+                      [
+                        for (final vOther in others)
+                          if (vOther.name != sensor.name) vOther,
+                      ],
+                      house,
+                      clock(),
+                    );
 
-                    return Text(
-                      vEffect == null
-                          ? vDate.format(vNote.at)
-                          : '${vDate.format(vNote.at)} · ${vTexts.notesEffect(vEffect.days, UnitsScope.of(pContext).delta(vEffect.tempChange), signed(vEffect.humidityChange))}',
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          vEffect == null
+                              ? vDate.format(vNote.at)
+                              : '${vDate.format(vNote.at)} · ${vTexts.notesEffect(vEffect.days, UnitsScope.of(pContext).delta(vEffect.tempChange), signed(vEffect.humidityChange))}',
+                        ),
+                        for (final vOther in vElsewhere)
+                          Text(
+                            vTexts.notesElsewhere(
+                              vOther.name,
+                              UnitsScope.of(pContext).delta(vOther.effect.tempChange),
+                              signed(vOther.effect.humidityChange),
+                            ),
+                            key: Key('note-else-${vOther.name}'),
+                          ),
+                      ],
                     );
                   },
                 ),

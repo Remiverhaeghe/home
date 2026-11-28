@@ -1,0 +1,112 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/house.dart';
+import 'package:home/logic/reading.dart';
+import 'package:home/ui/rooms_analysis_section.dart';
+import 'package:home/ui/trends_section.dart';
+import 'package:home/ui/week_heatmap.dart';
+
+import '../support/localized.dart';
+
+void main() {
+  final vNow = DateTime(2026, 12, 15, 12);
+
+  List<Reading> hourly(DateTime pFrom, DateTime pTo, double pTemp, [double pHumidity = 50]) => [
+    for (var vAt = pFrom; vAt.isBefore(pTo); vAt = vAt.add(const Duration(hours: 1)))
+      Reading(at: vAt, temp: pTemp, humidity: pHumidity),
+  ];
+
+  testWidgets('les tendances d\'un capteur montrent habitude, grille et extérieur', (
+    pTester,
+  ) async {
+    pTester.view.physicalSize = const Size(1200, 3000);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    final vReadings = [
+      for (var vDay = 0; vDay < 4; vDay++) ...[
+        Reading(at: DateTime(2026, 12, 11 + vDay, 6, 40), temp: 20, humidity: 50),
+        Reading(at: DateTime(2026, 12, 11 + vDay, 7), temp: 21, humidity: 72),
+        Reading(at: DateTime(2026, 12, 11 + vDay, 12), temp: 21, humidity: 50),
+      ],
+    ];
+    final vOutdoor = hourly(DateTime(2026, 12, 13), DateTime(2026, 12, 15), 6);
+
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: TrendsSection(readings: vReadings, outdoor: vOutdoor),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('trends-habit')), findsOneWidget);
+    expect(find.textContaining('vers 7 h'), findsOneWidget);
+    expect(find.byType(WeekHeatmap), findsOneWidget);
+    expect(find.text('Pièce et extérieur sur 24 h'), findsOneWidget);
+    expect(find.byKey(const Key('week-4-6')), findsOneWidget);
+    // 11 décembre 2026 : un vendredi, case de 7 h remplie, case de 3 h vide
+    expect(find.byKey(const Key('trends-month')), findsNothing);
+  });
+
+  testWidgets('sans relevés d\'extérieur, pas de courbe de comparaison', (pTester) async {
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: TrendsSection(readings: hourly(DateTime(2026, 12, 14), vNow, 20)),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Pièce et extérieur sur 24 h'), findsNothing);
+  });
+
+  testWidgets('les pièces sont classées, la buée signalée, les degrés-jours donnés', (
+    pTester,
+  ) async {
+    final vHouse = const House()
+        .withPlace('A', const SensorPlace(room: 'Salon'))
+        .withPlace('B', const SensorPlace(room: 'Cave'));
+    final vFrom = vNow.subtract(const Duration(days: 2));
+
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: RoomsAnalysisSection(
+              sensors: [
+                Sensor(name: 'A', readings: hourly(vFrom, vNow, 20, 50)),
+                Sensor(name: 'B', readings: hourly(vFrom, vNow, 20, 90)),
+              ],
+              house: vHouse,
+              now: vNow,
+              outdoor: hourly(DateTime(2026, 12, 12), DateTime(2026, 12, 15), 8),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('ranking-Salon')), findsOneWidget);
+    expect(find.text('1. Salon : 100 % du temps dans la plage de confort'), findsOneWidget);
+    expect(find.byKey(const Key('dew-Cave')), findsOneWidget);
+    expect(find.textContaining('de la buée est possible'), findsOneWidget);
+    expect(find.byKey(const Key('degree-days')), findsOneWidget);
+    expect(find.textContaining('30 sur 3 jours'), findsOneWidget);
+  });
+
+  testWidgets('sans relevé, la section des pièces reste vide', (pTester) async {
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: RoomsAnalysisSection(sensors: const [], house: const House(), now: vNow),
+        ),
+      ),
+    );
+
+    expect(find.text('Confort sur 7 jours'), findsNothing);
+  });
+}

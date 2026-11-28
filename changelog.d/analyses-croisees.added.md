@@ -1,0 +1,3 @@
+- Fiche d'un capteur : mois comparé au même mois de l'an passé, heure habituelle des pics d'humidité, temps pour perdre 1 °C, changement d'habitude d'une quinzaine à l'autre, courbe avec l'extérieur sur 24 h, grille température par heure et par jour.
+- Écran des pièces : classement de confort sur 7 jours, point de rosée par pièce avec risque de buée, degrés-jours de chauffage.
+- Notes : l'effet d'une note est donné dans toutes les pièces.
