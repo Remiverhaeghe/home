@@ -2,8 +2,16 @@ name: Captures
 
 # Captures d'écran d'une maison fictive (test/captures), en artefact : pour le README, le
 # portfolio et pour relire l'interface sans téléphone.
+# Sur main, les captures sont recommitées dans docs/captures : le README les montre à jour.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "lib/ui/**"
+      - "lib/app.dart"
+      - "lib/l10n/**"
+      - "test/captures/**"
   pull_request:
     paths:
       - "lib/ui/**"
@@ -24,6 +32,8 @@ jobs:
   captures:
     name: Captures d'écran
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,6 +50,21 @@ jobs:
           flutter gen-l10n
           export FLUTTER_ROOT="$(dirname "$(dirname "$(command -v flutter)")")"
           flutter test --tags captures --run-skipped --update-goldens test/captures
+
+      - name: Captures du README
+        if: github.event_name == 'push'
+        run: |
+          mkdir -p docs/captures
+          cp test/captures/png/*.png docs/captures/
+          git add docs/captures
+          if git diff --cached --quiet; then
+            echo "Captures déjà à jour"
+            exit 0
+          fi
+          git config user.name Remiverhaeghe
+          git config user.email remi.verhaeghe59@gmail.com
+          git commit -m "docs : captures régénérées"
+          git push origin HEAD:main
 
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

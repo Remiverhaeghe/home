@@ -89,4 +89,16 @@ void main() {
     await _capture('03-pieces');
     _done();
   });
+
+  testWidgets('tendances d\'un capteur', (pTester) async {
+    await _openApp(pTester);
+
+    await pTester.tap(find.text('Salon'));
+    await pTester.pumpAndSettle();
+    await pTester.ensureVisible(find.text('Tendances'));
+    await pTester.pumpAndSettle();
+
+    await _capture('04-tendances');
+    _done();
+  });
 }
