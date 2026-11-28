@@ -61,9 +61,7 @@ void main() {
     await vSensors.load();
 
     await pTester.pumpWidget(
-      localized(
-        HeatingReportScreen(ac: vAc, sensors: vSensors, house: vHouse, clock: () => vNow),
-      ),
+      localized(HeatingReportScreen(ac: vAc, sensors: vSensors, house: vHouse, clock: () => vNow)),
     );
 
     expect(find.byKey(const Key('energy-room-Salon')), findsOneWidget);

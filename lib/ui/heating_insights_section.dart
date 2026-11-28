@@ -67,13 +67,7 @@ class HeatingInsightsSection extends StatelessWidget {
     final vTheme = Theme.of(pContext).textTheme;
     final vRooms = house == null
         ? const <String, double>{}
-        : costByRoom(
-            pUnits: ac.units,
-            pRuns: ac.runs,
-            pHouse: house!.house,
-            pDays: 30,
-            pNow: now,
-          );
+        : costByRoom(pUnits: ac.units, pRuns: ac.runs, pHouse: house!.house, pDays: 30, pNow: now);
     final vSeason = seasonReport(
       pUnits: ac.units,
       pRuns: ac.runs,
@@ -116,17 +110,13 @@ class HeatingInsightsSection extends StatelessWidget {
           ),
           key: const Key('energy-season'),
         ),
-        if (vSeason.cost != null)
-          Text(vTexts.energySeasonCost(vMoney.format(vSeason.cost!))),
+        if (vSeason.cost != null) Text(vTexts.energySeasonCost(vMoney.format(vSeason.cost!))),
         if (vSeason.truncated)
           Text(vTexts.energySeasonPartial(keptRunDays), style: vTheme.bodySmall),
         if (vPrices != null) ...[
           const SizedBox(height: 8),
           Text(
-            vTexts.energyFuel(
-              vMoney.format(vPrices.pellet),
-              vMoney.format(vPrices.electric),
-            ),
+            vTexts.energyFuel(vMoney.format(vPrices.pellet), vMoney.format(vPrices.electric)),
             key: const Key('energy-fuel'),
           ),
           Text(vTexts.energyFuelHint, style: vTheme.bodySmall),

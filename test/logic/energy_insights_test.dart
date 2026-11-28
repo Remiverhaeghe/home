@@ -69,11 +69,7 @@ void main() {
     });
 
     test('au-delà des jours gardés, le bilan est dit partiel', () {
-      final vReport = seasonReport(
-        pUnits: vUnits,
-        pRuns: vRuns,
-        pNow: DateTime(2027, 2, 15),
-      );
+      final vReport = seasonReport(pUnits: vUnits, pRuns: vRuns, pNow: DateTime(2027, 2, 15));
 
       expect(vReport.days, keptRunDays);
       expect(vReport.truncated, isTrue);
@@ -104,10 +100,13 @@ void main() {
   });
 
   group('consigne du poêle', () {
-    test('sonde nettement plus chaude que la pièce : consigne relevée de la moitié de l\'écart', () {
-      expect(stoveTargetAdvice(pTarget: 20, pProbeTemp: 22, pRoomMean: 18), 22);
-      expect(stoveTargetAdvice(pTarget: 20, pProbeTemp: 22.2, pRoomMean: 20.5), isNull);
-    });
+    test(
+      'sonde nettement plus chaude que la pièce : consigne relevée de la moitié de l\'écart',
+      () {
+        expect(stoveTargetAdvice(pTarget: 20, pProbeTemp: 22, pRoomMean: 18), 22);
+        expect(stoveTargetAdvice(pTarget: 20, pProbeTemp: 22.2, pRoomMean: 20.5), isNull);
+      },
+    );
 
     test('la consigne reste dans les bornes du poêle', () {
       expect(stoveTargetAdvice(pTarget: 29, pProbeTemp: 35, pRoomMean: 20), 30);
