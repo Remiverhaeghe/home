@@ -189,7 +189,8 @@ void main() {
   });
 
   test('l\'effet d\'une note est donné pour chaque pièce où les relevés le permettent', () {
-    final vDate = vNow.subtract(const Duration(days: 20));
+    // À minuit : la comparaison coupe les relevés au début du jour de la note
+    final vDate = DateTime(vNow.year, vNow.month, vNow.day - 20);
     final vHouse = const House().withPlace('A', const SensorPlace(room: 'Salon'));
     Sensor around(String pName, double pBefore, double pAfter) => Sensor(
       name: pName,
