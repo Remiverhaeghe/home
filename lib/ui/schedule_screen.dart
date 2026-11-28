@@ -320,7 +320,9 @@ class _CopyDayDialogState extends State<_CopyDayDialog> {
         TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.scheduleCancel)),
         FilledButton(
           key: const Key('copy-confirm'),
-          onPressed: _to.isEmpty ? null : () => Navigator.pop(pContext, (from: _from, to: {..._to})),
+          onPressed: _to.isEmpty
+              ? null
+              : () => Navigator.pop(pContext, (from: _from, to: {..._to})),
           child: Text(vTexts.scheduleSave),
         ),
       ],

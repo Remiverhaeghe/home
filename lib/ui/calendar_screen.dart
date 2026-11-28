@@ -135,9 +135,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   onPressed: () async {
                     final vRange = await widget.pickRange(pContext);
                     if (vRange != null) {
-                      await widget.plan.setCalendar(
-                        restRange(vCalendar, vRange.start, vRange.end),
-                      );
+                      await widget.plan.setCalendar(restRange(vCalendar, vRange.start, vRange.end));
                     }
                   },
                   icon: const Icon(Icons.beach_access_outlined),

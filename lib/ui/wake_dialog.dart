@@ -40,8 +40,9 @@ class _WakeDialogState extends State<_WakeDialog> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(vEntry.value),
                 value: _chosen.contains(vEntry.key),
-                onChanged: (pOn) =>
-                    setState(() => pOn == true ? _chosen.add(vEntry.key) : _chosen.remove(vEntry.key)),
+                onChanged: (pOn) => setState(
+                  () => pOn == true ? _chosen.add(vEntry.key) : _chosen.remove(vEntry.key),
+                ),
               ),
           ],
         ),
