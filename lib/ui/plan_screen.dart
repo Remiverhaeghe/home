@@ -18,7 +18,7 @@ import '../state/relay_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
 import 'alert_levels_section.dart';
-import 'diagnostic_screen.dart';
+import 'heating_diagnostic_screen.dart';
 import 'boost_dialog.dart';
 import 'heating_report_screen.dart';
 import 'plan_humidity_section.dart';
@@ -323,7 +323,7 @@ class PlanScreen extends StatelessWidget {
                   onPressed: () => Navigator.push<void>(
                     pContext,
                     MaterialPageRoute(
-                      builder: (_) => DiagnosticScreen(
+                      builder: (_) => HeatingDiagnosticScreen(
                         sensors: sensors,
                         ac: ac,
                         pellet: pellet,
