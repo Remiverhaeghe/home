@@ -14,6 +14,7 @@ String boostKindName(AppLocalizations pTexts, BoostKind pKind) => switch (pKind)
   BoostKind.bath => pTexts.boostBath,
   BoostKind.laundry => pTexts.boostLaundry,
   BoostKind.guest => pTexts.boostGuest,
+  BoostKind.sick => pTexts.boostSick,
   BoostKind.night => pTexts.planScenarioNight,
   BoostKind.wake => pTexts.planScenarioWake,
 };

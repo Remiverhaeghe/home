@@ -4,7 +4,7 @@ library;
 
 import 'dart:convert';
 
-enum BoostKind { shower, bath, laundry, guest, night, wake }
+enum BoostKind { shower, bath, laundry, guest, sick, night, wake }
 
 /// Réglage de départ de chaque usage : température en °C et durée en minutes.
 ({double temp, int minutes}) defaultBoost(BoostKind pKind) => switch (pKind) {
@@ -12,6 +12,8 @@ enum BoostKind { shower, bath, laundry, guest, night, wake }
   BoostKind.bath => (temp: 25.0, minutes: 90),
   BoostKind.laundry => (temp: 22.0, minutes: 180),
   BoostKind.guest => (temp: 21.0, minutes: 480),
+  // Un enfant malade garde la chambre chaude, nuit comprise : une journée entière par défaut
+  BoostKind.sick => (temp: 22.0, minutes: 1440),
   BoostKind.wake => (temp: 20.0, minutes: 75),
   // La nuit a sa propre température par pièce et dure jusqu'au matin : voir scenarios.dart
   BoostKind.night => (temp: 17.0, minutes: 480),
@@ -26,8 +28,15 @@ const boostMaxMinutes = 240;
 /// Un invité reste plus longtemps : jusqu'à douze heures.
 const guestMaxMinutes = 720;
 
+/// Un enfant malade : jusqu'à vingt-quatre heures, pour couvrir la nuit.
+const sickMaxMinutes = 1440;
+
 /// Durée maximale d'un coup de chaud selon son usage.
-int boostMaxFor(BoostKind pKind) => pKind == BoostKind.guest ? guestMaxMinutes : boostMaxMinutes;
+int boostMaxFor(BoostKind pKind) => switch (pKind) {
+  BoostKind.guest => guestMaxMinutes,
+  BoostKind.sick => sickMaxMinutes,
+  _ => boostMaxMinutes,
+};
 
 /// Avance du réveil en douceur : la pièce chauffe ce temps avant l'heure du réveil. Un repère à
 /// ajuster à l'usage, pas une mesure.

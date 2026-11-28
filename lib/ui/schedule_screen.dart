@@ -5,7 +5,9 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/ac_units.dart';
 import '../logic/comfort.dart';
 import '../logic/house_calendar.dart';
+import '../logic/schedule_tools.dart';
 import '../state/plan_controller.dart';
+import 'schedule_simulation_section.dart';
 
 /// Choix de l'heure de début d'une plage, null si l'utilisateur renonce.
 typedef TimeChooser = Future<TimeOfDay?> Function(BuildContext pContext, TimeOfDay pInitial);
@@ -27,11 +29,17 @@ class ScheduleScreen extends StatelessWidget {
     required this.plan,
     required this.unit,
     this.chooseStart = chooseTime,
+    this.others = const [],
+    this.clock = DateTime.now,
   });
 
   final PlanController plan;
   final AcUnit unit;
   final TimeChooser chooseStart;
+
+  /// Les autres pièces, pour recopier ce planning sur l'une d'elles.
+  final List<AcUnit> others;
+  final DateTime Function() clock;
 
   List<ScheduleSlot> get _slots {
     final vSlots = [...(plan.roomOf(unit.host)?.schedule ?? const <ScheduleSlot>[])];
@@ -79,6 +87,39 @@ class ScheduleScreen extends StatelessWidget {
     ]);
   }
 
+  /// Recopie les plages d'un jour sur d'autres jours, choisis dans un dialogue.
+  Future<void> _copyDay(BuildContext pContext) async {
+    final vChoice = await showDialog<({int from, Set<int> to})>(
+      context: pContext,
+      builder: (_) => const _CopyDayDialog(),
+    );
+    if (vChoice != null) {
+      await plan.setSchedule(unit.host, copyDay(_slots, vChoice.from, vChoice.to));
+    }
+  }
+
+  /// Recopie tout le planning sur une autre pièce, dont il remplace le planning.
+  Future<void> _copyRoom(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vTarget = await showDialog<AcUnit>(
+      context: pContext,
+      builder: (pDialog) => SimpleDialog(
+        title: Text(vTexts.scheduleCopyRoom),
+        children: [
+          for (final vOther in others)
+            SimpleDialogOption(
+              key: Key('copy-to-${vOther.host}'),
+              onPressed: () => Navigator.pop(pDialog, vOther),
+              child: Text(vOther.name),
+            ),
+        ],
+      ),
+    );
+    if (vTarget != null) {
+      await plan.setSchedule(vTarget.host, [..._slots]);
+    }
+  }
+
   Future<void> _remove(ScheduleSlot pSlot) =>
       plan.setSchedule(unit.host, [..._slots]..remove(pSlot));
 
@@ -89,7 +130,24 @@ class ScheduleScreen extends StatelessWidget {
     final vMaterial = MaterialLocalizations.of(pContext);
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.scheduleTitle(unit.name))),
+      appBar: AppBar(
+        title: Text(vTexts.scheduleTitle(unit.name)),
+        actions: [
+          IconButton(
+            key: const Key('schedule-copy-day'),
+            tooltip: vTexts.scheduleCopyDay,
+            icon: const Icon(Icons.copy_all_outlined),
+            onPressed: _slots.isEmpty ? null : () => _copyDay(pContext),
+          ),
+          if (others.isNotEmpty)
+            IconButton(
+              key: const Key('schedule-copy-room'),
+              tooltip: vTexts.scheduleCopyRoom,
+              icon: const Icon(Icons.drive_file_move_outline),
+              onPressed: _slots.isEmpty ? null : () => _copyRoom(pContext),
+            ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _add(pContext),
         icon: const Icon(Icons.add),
@@ -105,6 +163,7 @@ class ScheduleScreen extends StatelessWidget {
 
           return ListView(
             children: [
+              ScheduleSimulationSection(plan: plan, host: unit.host, clock: clock),
               for (final vSlot in vSlots)
                 ListTile(
                   title: Text(
@@ -194,6 +253,76 @@ class _SlotDialogState extends State<_SlotDialog> {
           onPressed: _days.isEmpty
               ? null
               : () => Navigator.pop(pContext, (days: {..._days}, profile: _profile)),
+          child: Text(vTexts.scheduleSave),
+        ),
+      ],
+    );
+  }
+}
+
+/// Choix d'un jour modèle et des jours qui reçoivent ses plages.
+class _CopyDayDialog extends StatefulWidget {
+  const _CopyDayDialog();
+
+  @override
+  State<_CopyDayDialog> createState() => _CopyDayDialogState();
+}
+
+class _CopyDayDialogState extends State<_CopyDayDialog> {
+  var _from = 1;
+  final _to = <int>{};
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vFormat = DateFormat.E(Localizations.localeOf(pContext).toString());
+
+    return AlertDialog(
+      title: Text(vTexts.scheduleCopyDay),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(vTexts.scheduleCopyFrom),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (var vDay = 1; vDay <= 7; vDay++)
+                  ChoiceChip(
+                    key: Key('copy-from-$vDay'),
+                    label: Text(vFormat.format(DateTime(2024, 1, vDay))),
+                    selected: _from == vDay,
+                    onSelected: (_) => setState(() => _from = vDay),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(vTexts.scheduleCopyTo),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (var vDay = 1; vDay <= 7; vDay++)
+                  FilterChip(
+                    key: Key('copy-to-day-$vDay'),
+                    label: Text(vFormat.format(DateTime(2024, 1, vDay))),
+                    selected: _to.contains(vDay),
+                    onSelected: vDay == _from
+                        ? null
+                        : (pOn) => setState(() => pOn ? _to.add(vDay) : _to.remove(vDay)),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.scheduleCancel)),
+        FilledButton(
+          key: const Key('copy-confirm'),
+          onPressed: _to.isEmpty
+              ? null
+              : () => Navigator.pop(pContext, (from: _from, to: {..._to})),
           child: Text(vTexts.scheduleSave),
         ),
       ],

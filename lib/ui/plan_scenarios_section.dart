@@ -6,11 +6,13 @@ import '../logic/boost.dart';
 import '../logic/comfort.dart';
 import '../logic/reading.dart';
 import '../logic/scenarios.dart';
+import '../logic/schedule_tools.dart';
 import '../state/pellet_controller.dart';
 import '../state/plan_controller.dart';
 import '../state/relay_controller.dart';
 import '../storage/background_files.dart';
 import 'plan_airing_chip.dart';
+import 'wake_dialog.dart';
 
 /// Choix du jour de retour, remplaçable dans les tests.
 typedef ReturnDayPicker = Future<DateTime?> Function(BuildContext pContext);
@@ -94,30 +96,23 @@ class ScenariosSection extends StatelessWidget {
       await plan.cancelWake(clock());
       return;
     }
-    final vHost = await showDialog<String>(
-      context: pContext,
-      builder: (pDialog) => SimpleDialog(
-        title: Text(AppLocalizations.of(pDialog).planScenarioWakeTitle),
-        children: [
-          for (final vEntry in rooms.entries)
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(pDialog, vEntry.key),
-              child: Text(vEntry.value),
-            ),
-        ],
-      ),
-    );
-    if (vHost == null) {
+    final vHosts = await showWakeDialog(pContext, rooms);
+    if (vHosts == null) {
       return;
     }
-    final vRoom = plan.rooms.where((pRoom) => pRoom.acHost == vHost).firstOrNull;
-    await plan.scheduleWake(
-      vHost,
-      nightEnd(clock()),
-      vRoom?.targets.comfort ?? const RoomTargets().comfort,
-      clock(),
-    );
-    await plan.tick(clock());
+    final vNow = clock();
+    // Chaque pièce se réveille à son prochain début de confort, selon le jour : semaine, férié ou
+    // télétravail ; sans plage de confort, à la fin de la nuit
+    Boost wakeOf(String pHost) {
+      final vRoom = plan.rooms.where((pRoom) => pRoom.acHost == pHost).firstOrNull;
+      final vWake =
+          (vRoom == null ? null : nextComfortStart(vRoom, vNow, plan.calendar)) ?? nightEnd(vNow);
+
+      return wakeBoost(pHost, vWake, vRoom?.targets.comfort ?? const RoomTargets().comfort);
+    }
+
+    await plan.scheduleWakes([for (final vHost in vHosts) wakeOf(vHost)], vNow);
+    await plan.tick(vNow);
   }
 
   Future<void> _toggleRemote() async {

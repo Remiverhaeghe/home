@@ -4,15 +4,34 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/holidays.dart';
 import '../logic/house_calendar.dart';
+import '../logic/schedule_tools.dart';
 import '../state/plan_controller.dart';
+
+Future<DateTimeRange?> _pickRestRange(BuildContext pContext) {
+  final vToday = DateUtils.dateOnly(DateTime.now());
+
+  return showDateRangePicker(
+    context: pContext,
+    firstDate: vToday,
+    lastDate: vToday.add(const Duration(days: 365)),
+  );
+}
 
 /// Calendrier de la maison : jours fériés, télétravail et décisions jour par jour. Les plannings
 /// des pièces s'en servent pour choisir leurs plages du jour.
 class CalendarScreen extends StatefulWidget {
-  const CalendarScreen({super.key, required this.plan, this.clock = DateTime.now});
+  const CalendarScreen({
+    super.key,
+    required this.plan,
+    this.clock = DateTime.now,
+    this.pickRange = _pickRestRange,
+  });
 
   final PlanController plan;
   final DateTime Function() clock;
+
+  /// Choix de la plage des vacances scolaires, remplaçable dans les tests.
+  final Future<DateTimeRange?> Function(BuildContext pContext) pickRange;
 
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
@@ -107,6 +126,25 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 calendar: vCalendar,
                 today: widget.clock(),
                 onTap: (pDay) => _chooseDay(pContext, pDay),
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  key: const Key('calendar-rest-range'),
+                  onPressed: () async {
+                    final vRange = await widget.pickRange(pContext);
+                    if (vRange != null) {
+                      await widget.plan.setCalendar(restRange(vCalendar, vRange.start, vRange.end));
+                    }
+                  },
+                  icon: const Icon(Icons.beach_access_outlined),
+                  label: Text(vTexts.calendarRestRange),
+                ),
+              ),
+              Text(
+                vTexts.calendarRestRangeHint(restRangeMax),
+                style: Theme.of(pContext).textTheme.bodySmall,
               ),
               const SizedBox(height: 8),
               _Legend(texts: vTexts),
