@@ -89,9 +89,9 @@ void main() {
     });
 
     test('sans mesure hors source de chaleur, pas de moyenne', () {
-      const vRoom = RoomSpots(
+      final vRoom = RoomSpots(
         room: 'Salon',
-        temps: [SpotTemp(source: 'Poêle', temp: 30, at: DateTime(2026), spot: SensorSpot.heat)],
+        temps: [SpotTemp(source: 'Poêle', temp: 30, at: vNow, spot: SensorSpot.heat)],
       );
 
       expect(vRoom.mean, isNull);
