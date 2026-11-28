@@ -16,7 +16,9 @@ void main() {
       Reading(at: vAt, temp: pTemp, humidity: pHumidity),
   ];
 
-  testWidgets('les tendances d\'un capteur montrent habitude, grille et extérieur', (pTester) async {
+  testWidgets('les tendances d\'un capteur montrent habitude, grille et extérieur', (
+    pTester,
+  ) async {
     pTester.view.physicalSize = const Size(1200, 3000);
     pTester.view.devicePixelRatio = 1;
     addTearDown(pTester.view.reset);
@@ -30,7 +32,13 @@ void main() {
     final vOutdoor = hourly(DateTime(2026, 12, 13), DateTime(2026, 12, 15), 6);
 
     await pTester.pumpWidget(
-      localized(Scaffold(body: SingleChildScrollView(child: TrendsSection(readings: vReadings, outdoor: vOutdoor)))),
+      localized(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: TrendsSection(readings: vReadings, outdoor: vOutdoor),
+          ),
+        ),
+      ),
     );
 
     expect(find.byKey(const Key('trends-habit')), findsOneWidget);

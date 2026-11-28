@@ -59,9 +59,7 @@ class RoomsAnalysisSection extends StatelessWidget {
                     ? vTexts.roomsDewRisk(vRoom.name, vUnits.temp(vRoom.dew))
                     : vTexts.roomsDewLine(vRoom.name, vUnits.temp(vRoom.dew)),
                 key: Key('dew-${vRoom.name}'),
-                style: vRoom.risk
-                    ? TextStyle(color: Theme.of(pContext).colorScheme.error)
-                    : null,
+                style: vRoom.risk ? TextStyle(color: Theme.of(pContext).colorScheme.error) : null,
               ),
           ],
           if (vDegreeDays != null) ...[

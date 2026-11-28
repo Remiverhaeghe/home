@@ -115,8 +115,10 @@ void main() {
         .withPlace('Dehors', const SensorPlace(outdoor: true));
     final vFrom = vNow.subtract(const Duration(days: 2));
 
-    Sensor sensor(String pName, double pTemp, double pHumidity) =>
-        Sensor(name: pName, readings: series(vFrom, vNow, (_) => pTemp, pHumidity: pHumidity));
+    Sensor sensor(String pName, double pTemp, double pHumidity) => Sensor(
+      name: pName,
+      readings: series(vFrom, vNow, (_) => pTemp, pHumidity: pHumidity),
+    );
 
     test('le classement va de la pièce la plus confortable à la moins confortable', () {
       final vRanking = comfortRanking(
@@ -131,7 +133,12 @@ void main() {
     test('trop peu de relevés : la pièce n\'est pas classée', () {
       expect(
         comfortRanking(
-          [Sensor(name: 'A', readings: [r(vNow.subtract(const Duration(hours: 1)), 20), r(vNow, 20)])],
+          [
+            Sensor(
+              name: 'A',
+              readings: [r(vNow.subtract(const Duration(hours: 1)), 20), r(vNow, 20)],
+            ),
+          ],
           vHouse,
           vNow,
         ),
