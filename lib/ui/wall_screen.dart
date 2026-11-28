@@ -86,7 +86,7 @@ class _WallScreenState extends State<WallScreen> {
               children: [
                 Row(
                   children: [
-                    Text(DateFormat.Hm(vLocale).format(vNow), style: vTheme.displayMedium),
+                    Text(UnitsScope.of(pContext).time(vNow), style: vTheme.displayMedium),
                     const SizedBox(width: 20),
                     Expanded(
                       child: Text(

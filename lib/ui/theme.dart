@@ -64,9 +64,9 @@ class HomeColors extends ThemeExtension<HomeColors> {
 }
 
 /// Thème de l'appli : sombre, pensé pour un écran regardé le soir, ou clair.
-ThemeData buildTheme({Brightness pBrightness = Brightness.dark}) {
+ThemeData buildTheme({Brightness pBrightness = Brightness.dark, bool pContrast = false}) {
   final vDark = pBrightness == Brightness.dark;
-  final vScheme = vDark
+  final vBase = vDark
       ? const ColorScheme.dark(
           surface: Color(0xFF12161C),
           onSurface: Color(0xFFE6EAF0),
@@ -85,6 +85,14 @@ ThemeData buildTheme({Brightness pBrightness = Brightness.dark}) {
           secondary: Color(0xFF16709E),
           error: Color(0xFFB3261E),
         );
+  // Contraste élevé : noir et blanc francs, la teinte d'accent est gardée
+  final vScheme = !pContrast
+      ? vBase
+      : vBase.copyWith(
+          surface: vDark ? Colors.black : Colors.white,
+          onSurface: vDark ? Colors.white : Colors.black,
+          surfaceContainerHigh: vDark ? const Color(0xFF14181D) : Colors.white,
+        );
 
   return ThemeData(
     useMaterial3: true,
@@ -97,7 +105,11 @@ ThemeData buildTheme({Brightness pBrightness = Brightness.dark}) {
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: vDark ? BorderSide.none : const BorderSide(color: Color(0xFFD9DEE5)),
+        side: pContrast
+            ? BorderSide(color: vScheme.onSurface, width: 1.5)
+            : vDark
+            ? BorderSide.none
+            : const BorderSide(color: Color(0xFFD9DEE5)),
       ),
     ),
     extensions: [vDark ? HomeColors.slate : HomeColors.paper],

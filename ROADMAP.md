@@ -46,4 +46,16 @@ Home sur un écran dans la pièce principale, avec une vue 3D de la maison et la
 - [x] Clim et poêle sans conflit (sauf grand froid), poêle éteint pendant l'absence
 - [x] Estimation de consommation de pellets : heures de marche relevées et débit saisi
 - [ ] Relais (Velux, garage) mis en position sûre pendant l'absence : à décider commande par commande
-- [ ] Capteurs de température du poêle et des clims utilisés comme relevés de pièce : chaque capteur garde sa place dans la pièce (position, ex. près du poêle, au plafond, au sol) pour une analyse plus fine (écarts dans la pièce, stratification, effet du poêle)
+- [x] Capteurs de température du poêle et des clims utilisés comme relevés de pièce : chaque capteur garde sa place dans la pièce (position, ex. près du poêle, au plafond, au sol) pour une analyse plus fine (écarts dans la pièce, stratification, effet du poêle)
+
+## Évolutions 247 à 326 (huit lots)
+
+- [x] Lots 1 à 5 : sondes et mesures, chauffage et énergie, alertes et fiabilité, analyses croisées, confort et automatismes
+- [x] Lot 6, écran mural : mode nuit, bandeau d'alertes, rotation des pièces
+- [ ] Lot 6, Android natif (à vérifier sur appareil) : widget d'une seule pièce, mini-courbe, actions dans la notification, tuile de réglages rapides, raccourcis d'appli
+- [ ] Économie de fin de mois, reprise des lectures de chauffage
+- [x] Lot 7 : restauration rapide, taille des données, purge
+- [ ] Lot 7, à décider : sauvegarde chiffrée (bibliothèque à ajouter), archive complète, export et import de plan Atelier, partage d'image, synchro entre deux téléphones, journal des changements de configuration
+- [x] Lot 8 : heures sur 12 h et contraste élevé
+- [ ] Lot 8, à faire : anglais complet, lecteur d'écran, recherche, accueil personnalisable, assistant de tri des capteurs, visite guidée, aide contextuelle, deux colonnes sur tablette
+- [ ] Chauffage : heure de départ du chauffage, facture réelle contre estimée, mode week-end

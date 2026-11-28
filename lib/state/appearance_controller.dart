@@ -25,6 +25,11 @@ class AppearanceController extends ChangeNotifier {
   Future<void> setTemperatureUnit(TemperatureUnit pUnit) =>
       _change(_settings.copyWith(temperatureUnit: pUnit));
 
+  Future<void> setClock12h({required bool pOn}) => _change(_settings.copyWith(clock12h: pOn));
+
+  Future<void> setHighContrast({required bool pOn}) =>
+      _change(_settings.copyWith(highContrast: pOn));
+
   Future<void> setLanguage(AppLanguage pLanguage) =>
       _change(_settings.copyWith(language: pLanguage));
 
