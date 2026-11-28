@@ -20,7 +20,10 @@ Future<bool> writeHomeWidget({required Directory pFolder, required DateTime pNow
   if (vRooms.isEmpty) {
     return false;
   }
-  await File('${pFolder.path}/widget.json').writeAsString(widgetJson(vRooms, pNow, await BackgroundFiles(pFolder).widgetRooms()), flush: true);
+  await File('${pFolder.path}/widget.json').writeAsString(
+    widgetJson(vRooms, pNow, await BackgroundFiles(pFolder).widgetRooms()),
+    flush: true,
+  );
 
   return true;
 }

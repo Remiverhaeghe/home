@@ -41,7 +41,13 @@ void main() {
     final vJson = jsonDecode(File('${vFolder.path}/widget.json').readAsStringSync()) as Map;
     final vRooms = vJson['pieces'] as List;
 
-    expect(vRooms.map((pRoom) => (pRoom as Map)['nom']), ['Atelier', 'Bureau', 'Cave', 'Chambre', 'Salon']);
+    expect(vRooms.map((pRoom) => (pRoom as Map)['nom']), [
+      'Atelier',
+      'Bureau',
+      'Cave',
+      'Chambre',
+      'Salon',
+    ]);
     expect((vRooms.first as Map)['temp'], 15.0);
     expect((vRooms.first as Map)['hum'], 48);
     expect(vJson['at'], vNow.toIso8601String());

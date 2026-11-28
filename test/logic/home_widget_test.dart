@@ -23,7 +23,8 @@ void main() {
   });
 
   List<String> names(String pJson) => [
-    for (final vRoom in (jsonDecode(pJson) as Map)['pieces'] as List) (vRoom as Map)['nom'] as String,
+    for (final vRoom in (jsonDecode(pJson) as Map)['pieces'] as List)
+      (vRoom as Map)['nom'] as String,
   ];
 
   test('sans choix, ordre alphabétique sans tenir compte de la casse, six pièces au plus', () {

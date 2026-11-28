@@ -53,7 +53,9 @@ class LocalAlertNotifier implements AlertNotifier {
         id: notificationId(vAlert),
         title: alertTitle(vAlert),
         body: alertSummary([vAlert]),
-        notificationDetails: NotificationDetails(android: alertChannel(alertLevel(vAlert.kind, pLevels))),
+        notificationDetails: NotificationDetails(
+          android: alertChannel(alertLevel(vAlert.kind, pLevels)),
+        ),
       );
     }
   }
