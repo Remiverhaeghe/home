@@ -84,8 +84,8 @@ List<ComfortTrend> comfortTrends(List<Sensor> pSensors, House pHouse, DateTime p
     for (final vSensor in _indoor(pSensors, pHouse))
       if (comfortHours(_between(vSensor.readings, vWeek, pNow)) case final ComfortShare vNow
           when vNow.totalHours >= trendMinHours)
-        if (comfortHours(_between(vSensor.readings, vTwoWeeks, vWeek)) case final ComfortShare vBefore
-            when vBefore.totalHours >= trendMinHours)
+        if (comfortHours(_between(vSensor.readings, vTwoWeeks, vWeek))
+            case final ComfortShare vBefore when vBefore.totalHours >= trendMinHours)
           ComfortTrend(
             name: _roomName(pHouse, vSensor),
             thisWeek: vNow.share,

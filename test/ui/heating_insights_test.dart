@@ -94,7 +94,9 @@ void main() {
         AcRuns(
           logs: {
             'a': RunLog(
-              minutesByDay: {for (var vBack = 0; vBack < 28; vBack++) key(vBack): vBack < 7 ? 240 : 120},
+              minutesByDay: {
+                for (var vBack = 0; vBack < 28; vBack++) key(vBack): vBack < 7 ? 240 : 120,
+              },
               offPeakByDay: {for (var vBack = 0; vBack < 28; vBack++) key(vBack): 60},
             ),
           },

@@ -19,7 +19,11 @@ void main() {
     final vSensor = Sensor(
       name: 'A',
       readings: [
-        ...hourly(vNow.subtract(const Duration(days: 6)), vNow.subtract(const Duration(days: 2)), 50),
+        ...hourly(
+          vNow.subtract(const Duration(days: 6)),
+          vNow.subtract(const Duration(days: 2)),
+          50,
+        ),
         ...hourly(vNow.subtract(const Duration(hours: 30)), vNow, 75),
       ],
     );
@@ -32,8 +36,14 @@ void main() {
   });
 
   test('une pièce sèche, ou un capteur dehors, ne sort pas', () {
-    final vDry = Sensor(name: 'A', readings: hourly(vNow.subtract(const Duration(days: 3)), vNow, 45));
-    final vOutside = Sensor(name: 'B', readings: hourly(vNow.subtract(const Duration(days: 3)), vNow, 95));
+    final vDry = Sensor(
+      name: 'A',
+      readings: hourly(vNow.subtract(const Duration(days: 3)), vNow, 45),
+    );
+    final vOutside = Sensor(
+      name: 'B',
+      readings: hourly(vNow.subtract(const Duration(days: 3)), vNow, 95),
+    );
 
     expect(moldRooms([vDry, vOutside], vHouse, vNow), isEmpty);
   });
@@ -54,8 +64,17 @@ void main() {
       name: 'A',
       readings: [
         // Semaine d'avant : un jour sur deux trop froid ; cette semaine : toujours en confort
-        ...hourly(vNow.subtract(const Duration(days: 14)), vNow.subtract(const Duration(days: 11)), 50, 15),
-        ...hourly(vNow.subtract(const Duration(days: 11)), vNow.subtract(const Duration(days: 7)), 50),
+        ...hourly(
+          vNow.subtract(const Duration(days: 14)),
+          vNow.subtract(const Duration(days: 11)),
+          50,
+          15,
+        ),
+        ...hourly(
+          vNow.subtract(const Duration(days: 11)),
+          vNow.subtract(const Duration(days: 7)),
+          50,
+        ),
         ...hourly(vNow.subtract(const Duration(days: 7)), vNow, 50),
       ],
     );
