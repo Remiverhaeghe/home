@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -6,6 +8,7 @@ import '../logic/climate_stats.dart';
 import '../logic/reading.dart';
 import 'analysis_section.dart';
 import '../state/notes_controller.dart';
+import 'csv_export_button.dart';
 import 'day_chart.dart';
 import 'insights_section.dart';
 import 'notes_section.dart';
@@ -23,6 +26,7 @@ class SensorDetailScreen extends StatefulWidget {
     this.outdoor = const [],
     this.notes,
     this.onSplit,
+    this.saveFile,
   });
 
   final Sensor sensor;
@@ -41,6 +45,9 @@ class SensorDetailScreen extends StatefulWidget {
 
   /// Déplace une période de mesure vers un autre capteur ; sans lui, la section n'apparaît pas.
   final Future<bool> Function(DateTime pFrom, DateTime pTo, String pName)? onSplit;
+
+  /// Enregistre un fichier ; sans lui, pas d'export CSV.
+  final Future<bool> Function(String pFileName, Uint8List pBytes)? saveFile;
 
   /// Nombre de jours montrés sur les courbes.
   static const shownDays = 14;
@@ -87,6 +94,12 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
       appBar: AppBar(
         title: Text(vTexts.detailTitle(_title)),
         actions: [
+          if (widget.saveFile != null)
+            CsvExportButton(
+              name: sensor.name,
+              readings: sensor.readings,
+              saveFile: widget.saveFile!,
+            ),
           if (widget.onEditPlace != null)
             IconButton(
               tooltip: vTexts.placeEdit,

@@ -49,7 +49,7 @@ void main() {
 
     await pTester.pumpWidget(localized(RoomsScreen(sensors: vSensors, house: vHouse)));
 
-    expect(find.text('Chambre'), findsOneWidget);
+    expect(find.text('Chambre'), findsNWidgets(2));
     expect(find.textContaining('La plus fraîche'), findsOneWidget);
     expect(find.textContaining('La plus humide'), findsOneWidget);
     expect(find.text('16,0 °C · 72,0 %'), findsOneWidget);

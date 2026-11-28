@@ -31,6 +31,8 @@ class BackgroundFiles {
       _airingSettings = File('${pFolder.path}/aeration_reglages.json'),
       _levels = File('${pFolder.path}/niveaux_alertes.json'),
       _airing = File('${pFolder.path}/aeration_jusqua.txt'),
+      _archiveOn = File('${pFolder.path}/archive_actif.txt'),
+      _firstRun = File('${pFolder.path}/premier_lancement.txt'),
       _eveningOn = File('${pFolder.path}/bilan_soir_actif.txt'),
       _eveningHour = File('${pFolder.path}/bilan_soir_heure.txt'),
       _eveningSent = File('${pFolder.path}/bilan_soir_envoye.txt'),
@@ -48,6 +50,8 @@ class BackgroundFiles {
   final File _widgetRooms;
   final File _summaryHour;
   final File _quiet;
+  final File _firstRun;
+  final File _archiveOn;
   final File _eveningOn;
   final File _eveningHour;
   final File _eveningSent;
@@ -128,6 +132,21 @@ class BackgroundFiles {
 
   Future<void> setReadIntervalMinutes(int pMinutes) =>
       _interval.writeAsString('$pMinutes', flush: true);
+
+  /// Le premier lancement (présentation et rappels) a-t-il été fait ou passé ?
+  Future<bool> firstRunDone() => _firstRun.exists();
+
+  Future<void> markFirstRunDone() => _firstRun.writeAsString('1', flush: true);
+
+  Future<bool> archiveEnabled() => _archiveOn.exists();
+
+  Future<void> setArchiveEnabled({required bool pOn}) async {
+    if (pOn) {
+      await _archiveOn.writeAsString('1', flush: true);
+    } else if (await _archiveOn.exists()) {
+      await _archiveOn.delete();
+    }
+  }
 
   Future<List<Reminder>> loadReminders() async =>
       await _reminders.exists() ? parseReminders(await _reminders.readAsString()) : [];

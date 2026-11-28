@@ -67,3 +67,13 @@ List<SensorAlert> airingAlerts(DateTime? pUntil, DateTime pNow) => [
   if (pUntil != null && !pNow.isBefore(pUntil))
     const SensorAlert(sensorName: 'Aération', kind: AlertKind.airing),
 ];
+
+/// Réveil en douceur : la pièce de la clim [pHost] chauffe à [pTemp] pendant [wakeLead] avant
+/// l'heure [pWake], puis encore une demi-heure, avant que le planning reprenne.
+Boost wakeBoost(String pHost, DateTime pWake, double pTemp) => Boost(
+  host: pHost,
+  kind: BoostKind.wake,
+  temp: pTemp,
+  from: pWake.subtract(wakeLead),
+  until: pWake.add(const Duration(minutes: 30)),
+);

@@ -178,8 +178,8 @@ class PlanController extends ChangeNotifier {
     DateTime pNow,
   ) {
     final vTemp = (pTemp.clamp(boostMinTemp, boostMaxTemp) * 2).round() / 2;
-    final vMinutes = pMinutes.clamp(boostMinMinutes, boostMaxMinutes).toInt();
-    final vKept = activeBoosts(boosts, pNow).values.where((pBoost) => pBoost.host != pHost);
+    final vMinutes = pMinutes.clamp(boostMinMinutes, boostMaxFor(pKind)).toInt();
+    final vKept = liveBoosts(boosts, pNow).where((pBoost) => pBoost.host != pHost);
 
     return _save(
       PlanSettings(
@@ -222,10 +222,7 @@ class PlanController extends ChangeNotifier {
   Future<void> startNight(DateTime pNow) {
     final vNight = nightBoosts(rooms, pNow);
     final vHosts = {for (final vBoost in vNight) vBoost.host};
-    final vKept = activeBoosts(
-      boosts,
-      pNow,
-    ).values.where((pBoost) => !vHosts.contains(pBoost.host));
+    final vKept = liveBoosts(boosts, pNow).where((pBoost) => !vHosts.contains(pBoost.host));
 
     return _save(
       PlanSettings(
@@ -250,8 +247,42 @@ class PlanController extends ChangeNotifier {
       stoveColdBelow: stoveColdBelow,
       humidityAlertAt: humidityAlertAt,
       boosts: [
-        for (final vBoost in activeBoosts(boosts, pNow).values)
+        for (final vBoost in liveBoosts(boosts, pNow))
           if (vBoost.kind != BoostKind.night) vBoost,
+      ],
+    ),
+  );
+
+  /// Programme le réveil en douceur de la pièce de la clim [pHost] pour l'heure [pWake], à
+  /// [pTemp] °C. Remplace ce qui était prévu sur cette clim.
+  Future<void> scheduleWake(String pHost, DateTime pWake, double pTemp, DateTime pNow) => _save(
+    PlanSettings(
+      rooms: rooms,
+      rules: rules,
+      vacation: vacation,
+      calendar: calendar,
+      stoveColdBelow: stoveColdBelow,
+      humidityAlertAt: humidityAlertAt,
+      boosts: [
+        for (final vBoost in liveBoosts(boosts, pNow))
+          if (vBoost.host != pHost) vBoost,
+        wakeBoost(pHost, pWake, pTemp),
+      ],
+    ),
+  );
+
+  /// Annule les réveils en douceur programmés.
+  Future<void> cancelWake(DateTime pNow) => _save(
+    PlanSettings(
+      rooms: rooms,
+      rules: rules,
+      vacation: vacation,
+      calendar: calendar,
+      stoveColdBelow: stoveColdBelow,
+      humidityAlertAt: humidityAlertAt,
+      boosts: [
+        for (final vBoost in liveBoosts(boosts, pNow))
+          if (vBoost.kind != BoostKind.wake) vBoost,
       ],
     ),
   );

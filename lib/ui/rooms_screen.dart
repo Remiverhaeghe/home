@@ -12,6 +12,7 @@ import '../state/sensors_controller.dart';
 import '../state/weather_controller.dart';
 import '../storage/probe_store.dart';
 import 'house_screen.dart';
+import 'rooms_heatmap.dart';
 import 'rooms_leak_section.dart';
 import 'rooms_probes.dart';
 import 'units_scope.dart';
@@ -115,6 +116,7 @@ class RoomsScreen extends StatelessWidget {
                   ),
                 const SizedBox(height: 16),
               ],
+              RoomsHeatMap(rooms: vRooms),
               if (probeStore != null)
                 RoomsProbes(
                   store: probeStore!,

@@ -25,6 +25,10 @@ import 'state/sensors_controller.dart';
 import 'storage/background_files.dart';
 import 'storage/detail_log.dart';
 import 'storage/error_log_store.dart';
+import 'logic/demo.dart';
+import 'storage/house_store.dart';
+import 'storage/sensor_store.dart';
+import 'ui/first_run_screen.dart';
 import 'ui/sensors_screen.dart';
 import 'ui/theme.dart';
 import 'ui/units_scope.dart';
@@ -50,6 +54,7 @@ class HomeApp extends StatefulWidget {
     this.files,
     this.link,
     this.probeStore,
+    this.firstRun = false,
   });
 
   final SensorsController controller;
@@ -82,6 +87,8 @@ class HomeApp extends StatefulWidget {
 
   /// Journal des sondes du poêle et des clims.
   final ProbeStore? probeStore;
+  /// Montrer la présentation du premier lancement avant l'écran des capteurs.
+  final bool firstRun;
 
   @override
   State<HomeApp> createState() => _HomeAppState();
@@ -95,6 +102,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
   final _noAppearance = ValueNotifier<int>(0);
 
   Timer? _planTimer;
+  late var _showFirstRun = widget.firstRun;
 
   @override
   void initState() {
@@ -106,6 +114,45 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
       unawaited(_runPlan());
     }
   }
+
+  /// Maison fictive en mémoire : rien n'est écrit dans les fichiers de l'appli.
+  Future<void> _openDemo(BuildContext pContext) async {
+    final vSensors = SensorsController(
+      MemorySensorStore(demoSensors(DateTime.now().subtract(const Duration(days: 3)))),
+    );
+    await vSensors.load();
+    final vHouse = HouseController(MemoryHouseStore(demoHouse()));
+    await vHouse.load();
+    if (!pContext.mounted) {
+      return;
+    }
+    final vBanner = AppLocalizations.of(pContext).firstRunDemoBanner;
+    await Navigator.of(pContext).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Banner(
+          message: vBanner,
+          location: BannerLocation.topEnd,
+          child: SensorsScreen(controller: vSensors, houseController: vHouse),
+        ),
+      ),
+    );
+  }
+
+  Widget _firstRunScreen(BuildContext pContext) => FirstRunScreen(
+    onDemo: () => unawaited(_openDemo(pContext)),
+    onDone: (pReminders) async {
+      final vFiles = widget.files;
+      if (vFiles != null) {
+        if (pReminders.isNotEmpty) {
+          await vFiles.saveReminders([...await vFiles.loadReminders(), ...pReminders]);
+        }
+        await vFiles.markFirstRunDone();
+      }
+      if (mounted) {
+        setState(() => _showFirstRun = false);
+      }
+    },
+  );
 
   /// Relit les climatisations puis applique le plan.
   Future<void> _runPlan() async {
@@ -218,23 +265,25 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
       GlobalCupertinoLocalizations.delegate,
     ],
     supportedLocales: AppLocalizations.supportedLocales,
-    home: SensorsScreen(
-      controller: widget.controller,
-      acController: widget.acController,
-      planController: widget.planController,
-      relayController: widget.relayController,
-      pelletController: widget.pelletController,
-      probeStore: widget.probeStore,
-      errorLog: widget.errorLog,
-      detailLog: widget.detailLog,
-      houseController: widget.houseController,
-      weatherController: widget.weatherController,
-      backupFiles: widget.backupFiles,
-      appearance: widget.appearance,
-      notes: widget.notes,
-      onRestored: widget.onRestored,
-      background: widget.background,
-      files: widget.files,
-    ),
+    home: _showFirstRun
+        ? Builder(builder: _firstRunScreen)
+        : SensorsScreen(
+            controller: widget.controller,
+            acController: widget.acController,
+            planController: widget.planController,
+            relayController: widget.relayController,
+            pelletController: widget.pelletController,
+            probeStore: widget.probeStore,
+            errorLog: widget.errorLog,
+            detailLog: widget.detailLog,
+            houseController: widget.houseController,
+            weatherController: widget.weatherController,
+            backupFiles: widget.backupFiles,
+            appearance: widget.appearance,
+            notes: widget.notes,
+            onRestored: widget.onRestored,
+            background: widget.background,
+            files: widget.files,
+          ),
   );
 }

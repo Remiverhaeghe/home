@@ -27,6 +27,15 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 
 La suite est dans [ROADMAP.md](ROADMAP.md).
 
+## Captures
+
+Une maison fictive, sans donnée réelle. La CI les régénère à chaque changement de l'interface sur
+`main` (workflow *Captures*).
+
+| Capteurs | Courbes | Pièces | Tendances |
+| --- | --- | --- | --- |
+| ![Capteurs](docs/captures/01-capteurs.png) | ![Courbes](docs/captures/02-capteur.png) | ![Pièces](docs/captures/03-pieces.png) | ![Tendances](docs/captures/04-tendances.png) |
+
 ## Installer sur le téléphone
 
 Chaque fusion sur `main` publie l'APK dans une préversion `build-N` de [Releases](../../releases) (les trois dernières sont gardées). Le plus simple pour l'installer et la tenir à jour est [Obtainium](https://github.com/ImranR98/Obtainium), une appli Android gratuite qui suit les releases GitHub :

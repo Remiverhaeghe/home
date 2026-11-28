@@ -7,6 +7,8 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/backup.dart';
 import '../storage/backup_files.dart';
+import '../storage/background_files.dart';
+import 'auto_archive_section.dart';
 
 /// Sauvegarde et restauration de toutes les données de Home dans un seul fichier.
 class BackupScreen extends StatelessWidget {
@@ -16,6 +18,7 @@ class BackupScreen extends StatelessWidget {
     required this.pickFile,
     required this.saveFile,
     required this.onRestored,
+    this.background,
     this.clock = DateTime.now,
   });
 
@@ -26,6 +29,9 @@ class BackupScreen extends StatelessWidget {
   /// Relit toutes les données une fois les fichiers remplacés.
   final Future<void> Function() onRestored;
   final DateTime Function() clock;
+
+  /// Fichiers du service de relevé ; sans eux, pas d'archive automatique.
+  final BackgroundFiles? background;
 
   void _say(BuildContext pContext, String pMessage) {
     final vMessenger = ScaffoldMessenger.of(pContext);
@@ -113,6 +119,10 @@ class BackupScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(vTexts.backupSecrets, style: Theme.of(pContext).textTheme.bodySmall),
+          if (background != null) ...[
+            const SizedBox(height: 16),
+            AutoArchiveSection(files: background!),
+          ],
         ],
       ),
     );

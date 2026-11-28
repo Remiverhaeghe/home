@@ -94,6 +94,7 @@ Future<void> main() async {
   await vNotes.load();
   // Sans autorisation ou sans lieu, rien ne part ; au plus une récupération par heure
   unawaited(vWeather.refresh(vHouse.house.location));
+  final vFiles = BackgroundFiles(vFolder);
   final vNotifier = LocalAlertNotifier();
   await vNotifier.requestPermission();
   runApp(
@@ -124,7 +125,8 @@ Future<void> main() async {
       },
       notifier: vNotifier,
       background: ForegroundBackgroundControl(),
-      files: BackgroundFiles(vFolder),
+      files: vFiles,
+      firstRun: !await vFiles.firstRunDone() && vController.sensors.isEmpty,
     ),
   );
 }

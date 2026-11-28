@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/absence.dart';
+import '../logic/boost.dart';
+import '../logic/comfort.dart';
+import '../logic/reading.dart';
 import '../logic/scenarios.dart';
 import '../state/pellet_controller.dart';
 import '../state/plan_controller.dart';
@@ -33,6 +37,8 @@ class ScenariosSection extends StatelessWidget {
     this.pickDay = pickReturnDay,
     this.relays,
     this.files,
+    this.rooms = const {},
+    this.sensors = const [],
   });
 
   final PlanController plan;
@@ -43,6 +49,12 @@ class ScenariosSection extends StatelessWidget {
   /// Velux et fichiers du service : sans eux, pas de scénario Aération.
   final RelayController? relays;
   final BackgroundFiles? files;
+
+  /// Nom de chaque pièce, par adresse de sa clim, pour choisir celle du réveil en douceur.
+  final Map<String, String> rooms;
+
+  /// Capteurs, pour repérer une absence probable et proposer le mode vacances.
+  final List<Sensor> sensors;
 
   Future<void> _leave(BuildContext pContext) async {
     final vDay = await pickDay(pContext);
@@ -71,6 +83,40 @@ class ScenariosSection extends StatelessWidget {
     } else {
       await plan.startNight(clock());
     }
+    await plan.tick(clock());
+  }
+
+  bool _wakeOn() =>
+      plan.boosts.any((pBoost) => pBoost.kind == BoostKind.wake && pBoost.isLiveAt(clock()));
+
+  Future<void> _toggleWake(BuildContext pContext) async {
+    if (_wakeOn()) {
+      await plan.cancelWake(clock());
+      return;
+    }
+    final vHost = await showDialog<String>(
+      context: pContext,
+      builder: (pDialog) => SimpleDialog(
+        title: Text(AppLocalizations.of(pDialog).planScenarioWakeTitle),
+        children: [
+          for (final vEntry in rooms.entries)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(pDialog, vEntry.key),
+              child: Text(vEntry.value),
+            ),
+        ],
+      ),
+    );
+    if (vHost == null) {
+      return;
+    }
+    final vRoom = plan.rooms.where((pRoom) => pRoom.acHost == vHost).firstOrNull;
+    await plan.scheduleWake(
+      vHost,
+      nightEnd(clock()),
+      vRoom?.targets.comfort ?? const RoomTargets().comfort,
+      clock(),
+    );
     await plan.tick(clock());
   }
 
@@ -114,6 +160,13 @@ class ScenariosSection extends StatelessWidget {
               selected: isNightOn(plan.boosts, clock()),
               onSelected: (_) => _toggleNight(),
             ),
+            if (rooms.isNotEmpty)
+              FilterChip(
+                key: const Key('scenario-wake'),
+                label: Text(vTexts.planScenarioWake),
+                selected: _wakeOn(),
+                onSelected: (_) => _toggleWake(pContext),
+              ),
             FilterChip(
               key: const Key('scenario-remote'),
               label: Text(vTexts.planScenarioRemote),
@@ -122,6 +175,18 @@ class ScenariosSection extends StatelessWidget {
             ),
           ],
         ),
+        if (!vAway && absenceLikely(sensors, plan.outdoor, clock()))
+          Card(
+            key: const Key('absence-suggestion'),
+            child: ListTile(
+              title: Text(vTexts.planAbsenceTitle(absenceDays)),
+              subtitle: Text(vTexts.planAbsenceHint),
+              trailing: FilledButton.tonal(
+                onPressed: () => _leave(pContext),
+                child: Text(vTexts.planScenarioLeave),
+              ),
+            ),
+          ),
         const SizedBox(height: 4),
         Text(
           vAway ? vTexts.planScenarioBackHint : vTexts.planScenarioLeaveHint,
