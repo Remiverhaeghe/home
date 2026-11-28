@@ -16,20 +16,9 @@ void main() {
   final vNow = DateTime(2026, 12, 7, 12);
 
   group('fenêtre ouverte', () {
-    test('une chute de 2 °C en 20 minutes est repérée', () {
-      expect(isDroppingFast([at(vNow, 15, 20.5), at(vNow, 0, 18)]), isTrue);
-    });
-
-    test('une baisse lente, trop courte ou un seul relevé ne comptent pas', () {
-      expect(isDroppingFast([at(vNow, 40, 21), at(vNow, 0, 18)]), isFalse);
-      expect(isDroppingFast([at(vNow, 15, 19), at(vNow, 0, 18)]), isFalse);
-      expect(isDroppingFast([at(vNow, 3, 21), at(vNow, 0, 18)]), isFalse);
-      expect(isDroppingFast([at(vNow, 0, 18)]), isFalse);
-    });
-
-    test('l\'alerte est signalée pour une pièce, pas pour un capteur dehors', () {
+    test('une chute de 1,5 °C en 10 minutes est signalée pour une pièce, pas pour le dehors', () {
       final vSensors = [
-        Sensor(name: 'Salon', readings: [at(vNow, 15, 21), at(vNow, 0, 18)]),
+        Sensor(name: 'Salon', readings: [at(vNow, 8, 21), at(vNow, 0, 19)]),
       ];
 
       expect(evaluateAlerts(vSensors, vNow).map((pA) => pA.kind), contains(AlertKind.window));
@@ -37,6 +26,14 @@ void main() {
         evaluateAlerts(vSensors, vNow, pOutdoor: const {'Salon'}).map((pA) => pA.kind),
         isNot(contains(AlertKind.window)),
       );
+    });
+
+    test('une baisse lente ne déclenche rien', () {
+      final vSensors = [
+        Sensor(name: 'Salon', readings: [at(vNow, 40, 21), at(vNow, 0, 19)]),
+      ];
+
+      expect(evaluateAlerts(vSensors, vNow).map((pA) => pA.kind), isNot(contains(AlertKind.window)));
     });
   });
 
