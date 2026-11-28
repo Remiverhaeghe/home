@@ -27,17 +27,17 @@ class CsvExportButton extends StatelessWidget {
     final vChoice = await showDialog<({int? days})>(
       context: pContext,
       builder: (pDialog) => SimpleDialog(
-        title: Text(vTexts.csvTitle),
+        title: Text(vTexts.exportCsvTitle),
         children: [
           for (final vDays in csvPeriods)
             SimpleDialogOption(
               key: Key('csv-${vDays ?? 'all'}'),
               onPressed: () => Navigator.pop(pDialog, (days: vDays)),
               child: Text(switch (vDays) {
-                7 => vTexts.csvWeek,
-                30 => vTexts.csvMonth,
-                365 => vTexts.csvYear,
-                _ => vTexts.csvAll,
+                7 => vTexts.exportCsvWeek,
+                30 => vTexts.exportCsvMonth,
+                365 => vTexts.exportCsvYear,
+                _ => vTexts.exportCsvAll,
               }),
             ),
         ],
@@ -49,14 +49,14 @@ class CsvExportButton extends StatelessWidget {
     final vText = readingsCsv(readings, pDays: vChoice.days);
     final vSafe = name.replaceAll(RegExp(r'[^A-Za-z0-9._-]+'), '-');
     if (await saveFile('home-$vSafe.csv', Uint8List.fromList(utf8.encode(vText)))) {
-      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.csvSaved)));
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.exportCsvSaved)));
     }
   }
 
   @override
   Widget build(BuildContext pContext) => IconButton(
     key: const Key('csv-export'),
-    tooltip: AppLocalizations.of(pContext).csvTitle,
+    tooltip: AppLocalizations.of(pContext).exportCsvTitle,
     icon: const Icon(Icons.table_view_outlined),
     onPressed: readings.isEmpty ? null : () => _export(pContext),
   );
