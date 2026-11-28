@@ -20,6 +20,7 @@ void main() {
     vFolder = Directory.systemTemp.createTempSync('home_delivery');
     vFiles = BackgroundFiles(vFolder);
     vNotifier.shown.clear();
+    vNotifier.levels.clear();
   });
   tearDown(() => vFolder.deleteSync(recursive: true));
 
