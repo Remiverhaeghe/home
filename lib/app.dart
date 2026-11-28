@@ -87,6 +87,7 @@ class HomeApp extends StatefulWidget {
 
   /// Journal des sondes du poêle et des clims.
   final ProbeStore? probeStore;
+
   /// Montrer la présentation du premier lancement avant l'écran des capteurs.
   final bool firstRun;
 
@@ -180,12 +181,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     await widget.acController!.refresh();
     final vProbes = widget.probeStore;
     if (vProbes != null) {
-      await recordProbes(
-        pStore: vProbes,
-        pAc: widget.acController!,
-        pPellet: vPellet,
-        pNow: vNow,
-      );
+      await recordProbes(pStore: vProbes, pAc: widget.acController!, pPellet: vPellet, pNow: vNow);
     }
     final vFresh = await widget.planController!.tick(vNow);
     final vNotifier = widget.notifier;

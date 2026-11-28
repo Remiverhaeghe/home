@@ -331,7 +331,10 @@ class _PlaceDialogState extends State<_PlaceDialog> {
                 items: [
                   DropdownMenuItem<SensorSpot?>(value: null, child: Text(vTexts.placeSpotNone)),
                   for (final vSpot in SensorSpot.values)
-                    DropdownMenuItem<SensorSpot?>(value: vSpot, child: Text(spotName(vTexts, vSpot))),
+                    DropdownMenuItem<SensorSpot?>(
+                      value: vSpot,
+                      child: Text(spotName(vTexts, vSpot)),
+                    ),
                 ],
                 onChanged: (pValue) => setState(() => _spot = pValue),
               ),
