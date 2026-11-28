@@ -274,6 +274,24 @@ class PlanController extends ChangeNotifier {
     ),
   );
 
+  /// Programme plusieurs réveils d'un coup : chaque [pWakes] remplace ce qui était prévu sur sa
+  /// clim, les autres coups de chaud restent.
+  Future<void> scheduleWakes(List<Boost> pWakes, DateTime pNow) => _save(
+    PlanSettings(
+      rooms: rooms,
+      rules: rules,
+      vacation: vacation,
+      calendar: calendar,
+      stoveColdBelow: stoveColdBelow,
+      humidityAlertAt: humidityAlertAt,
+      boosts: [
+        for (final vBoost in liveBoosts(boosts, pNow))
+          if (!pWakes.any((pWake) => pWake.host == vBoost.host)) vBoost,
+        ...pWakes,
+      ],
+    ),
+  );
+
   /// Annule les réveils en douceur programmés.
   Future<void> cancelWake(DateTime pNow) => _save(
     PlanSettings(

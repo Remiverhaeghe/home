@@ -229,7 +229,15 @@ class PlanScreen extends StatelessWidget {
                     onSchedule: () => Navigator.push<void>(
                       pContext,
                       MaterialPageRoute(
-                        builder: (_) => ScheduleScreen(plan: plan, unit: vUnit),
+                        builder: (_) => ScheduleScreen(
+                          plan: plan,
+                          unit: vUnit,
+                          others: [
+                            for (final vOther in ac.units)
+                              if (vOther.host != vUnit.host) vOther,
+                          ],
+                          clock: clock,
+                        ),
                       ),
                     ),
                   ),

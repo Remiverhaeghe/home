@@ -1,0 +1,1 @@
+Planning et confort : simulation d'une journée (sept jours à venir, calendrier compris), copie d'un jour sur d'autres jours ou d'un planning sur une autre pièce, plage de jours de repos pour les vacances, coup de chaud « Malade » (22 °C jusqu'à 24 h) et réveil en douceur sur plusieurs pièces, chacune à son prochain début de confort.
