@@ -11,6 +11,7 @@ import '../state/house_controller.dart';
 import '../state/sensors_controller.dart';
 import '../state/weather_controller.dart';
 import 'house_screen.dart';
+import 'rooms_heatmap.dart';
 import 'rooms_leak_section.dart';
 import 'units_scope.dart';
 
@@ -107,6 +108,7 @@ class RoomsScreen extends StatelessWidget {
                   ),
                 const SizedBox(height: 16),
               ],
+              RoomsHeatMap(rooms: vRooms),
               RoomsLeakSection(sensors: sensors.sensors, house: house.house),
               for (final (vIndex, vRoom) in vRooms.indexed)
                 Card(

@@ -90,3 +90,15 @@ List<RoomStatus> roomStatuses(List<Sensor> pSensors, House pHouse) {
 
   return rResult;
 }
+
+/// Couleur d'une pièce sur la carte thermique : bleu sous [heatMapCold], ambre au-dessus de
+/// [heatMapHot], dégradé entre les deux. Valeurs RVB en entiers, sans dépendre de Flutter.
+const heatMapCold = 14.0;
+const heatMapHot = 26.0;
+
+({int red, int green, int blue}) heatColor(double pTemp) {
+  final vShare = ((pTemp - heatMapCold) / (heatMapHot - heatMapCold)).clamp(0.0, 1.0);
+  int mix(int pA, int pB) => (pA + (pB - pA) * vShare).round();
+
+  return (red: mix(66, 255), green: mix(133, 183), blue: mix(244, 77));
+}
