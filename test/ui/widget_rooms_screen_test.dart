@@ -41,7 +41,9 @@ void main() {
         WidgetRoomsScreen(
           files: vFiles,
           sensors: vSensors,
-          house: House(places: {for (final vRoom in pRooms) vRoom: SensorPlace(room: vRoom, floor: 0)}),
+          house: House(
+            places: {for (final vRoom in pRooms) vRoom: SensorPlace(room: vRoom, floor: 0)},
+          ),
         ),
       ),
     );

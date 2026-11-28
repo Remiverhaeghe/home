@@ -50,7 +50,10 @@ class _AiringSettingsDialogState extends State<_AiringSettingsDialog> {
                   value: _minutes,
                   items: [
                     for (final vChoice in airingChoices)
-                      DropdownMenuItem(value: vChoice, child: Text(vTexts.airingMinutesValue(vChoice))),
+                      DropdownMenuItem(
+                        value: vChoice,
+                        child: Text(vTexts.airingMinutesValue(vChoice)),
+                      ),
                   ],
                   onChanged: (pChoice) => setState(() => _minutes = pChoice ?? _minutes),
                 ),

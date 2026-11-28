@@ -11,7 +11,12 @@ import '../storage/background_files.dart';
 /// choix, Home prend les premières par ordre alphabétique. Le widget se met à jour au prochain tour
 /// de relevé.
 class WidgetRoomsScreen extends StatefulWidget {
-  const WidgetRoomsScreen({super.key, required this.files, required this.sensors, required this.house});
+  const WidgetRoomsScreen({
+    super.key,
+    required this.files,
+    required this.sensors,
+    required this.house,
+  });
 
   final BackgroundFiles files;
   final SensorsController sensors;
