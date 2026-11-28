@@ -29,14 +29,16 @@ void main() {
     expect(find.text('Bienvenue dans Home'), findsOneWidget);
     final vChoice = find.byKey(Key('first-run-${maintenanceSuggestions[0]}'));
     await pTester.ensureVisible(vChoice);
-    await pTester.runAsync(
-      () async => pTester.widget<DropdownButton<int>>(vChoice).onChanged!(90),
-    );
+    await pTester.runAsync(() async => pTester.widget<DropdownButton<int>>(vChoice).onChanged!(90));
     await pTester.pump();
     final vDone = find.byKey(const Key('first-run-done'));
     await pTester.ensureVisible(vDone);
     await pTester.runAsync(() async => pTester.widget<FilledButton>(vDone).onPressed!());
-    for (var vTry = 0; vTry < 40 && find.text('Bienvenue dans Home').evaluate().isNotEmpty; vTry++) {
+    for (
+      var vTry = 0;
+      vTry < 40 && find.text('Bienvenue dans Home').evaluate().isNotEmpty;
+      vTry++
+    ) {
       await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));
       await pTester.pump();
     }

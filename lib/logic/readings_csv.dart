@@ -22,7 +22,9 @@ String readingsCsv(List<Reading> pReadings, {int? pDays}) {
   final vBuffer = StringBuffer('date;temperature_c;humidite_pct\n');
   for (final vReading in pReadings) {
     if (vFrom == null || vReading.at.isAfter(vFrom)) {
-      vBuffer.writeln('${_date(vReading.at)};${_number(vReading.temp)};${_number(vReading.humidity)}');
+      vBuffer.writeln(
+        '${_date(vReading.at)};${_number(vReading.temp)};${_number(vReading.humidity)}',
+      );
     }
   }
 

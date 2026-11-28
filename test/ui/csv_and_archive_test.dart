@@ -68,7 +68,8 @@ void main() {
     await pTester.pumpWidget(localized(Scaffold(body: AutoArchiveSection(files: vFiles))));
 
     await pTester.runAsync(
-      () async => pTester.widget<SwitchListTile>(find.byKey(const Key('archive-switch'))).onChanged!(true),
+      () async =>
+          pTester.widget<SwitchListTile>(find.byKey(const Key('archive-switch'))).onChanged!(true),
     );
 
     expect(await pTester.runAsync(vFiles.archiveEnabled), isTrue);

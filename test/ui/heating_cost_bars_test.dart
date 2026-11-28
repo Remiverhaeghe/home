@@ -9,9 +9,7 @@ void main() {
     await pTester.pumpWidget(
       localized(
         const Scaffold(
-          body: HeatingCostBars(
-            costs: [(name: 'Salon', cost: 10), (name: 'Poêle', cost: 30)],
-          ),
+          body: HeatingCostBars(costs: [(name: 'Salon', cost: 10), (name: 'Poêle', cost: 30)]),
         ),
       ),
     );

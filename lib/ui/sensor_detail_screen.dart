@@ -94,7 +94,11 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
         title: Text(vTexts.detailTitle(_title)),
         actions: [
           if (widget.saveFile != null)
-            CsvExportButton(name: sensor.name, readings: sensor.readings, saveFile: widget.saveFile!),
+            CsvExportButton(
+              name: sensor.name,
+              readings: sensor.readings,
+              saveFile: widget.saveFile!,
+            ),
           if (widget.onEditPlace != null)
             IconButton(
               tooltip: vTexts.placeEdit,
