@@ -71,7 +71,9 @@ class _BoostDialogState extends State<_BoostDialog> {
             const SizedBox(height: 12),
             SegmentedButton<BoostKind>(
               segments: [
-                for (final vKind in BoostKind.values.where((pKind) => pKind != BoostKind.night && pKind != BoostKind.wake))
+                for (final vKind in BoostKind.values.where(
+                  (pKind) => pKind != BoostKind.night && pKind != BoostKind.wake,
+                ))
                   ButtonSegment(value: vKind, label: Text(boostKindName(vTexts, vKind))),
               ],
               selected: {_kind},

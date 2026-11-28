@@ -23,8 +23,7 @@ class RoomsHeatMap extends StatelessWidget {
     for (final vRoom in rooms) {
       vFloors.putIfAbsent(vRoom.floor, () => []).add(vRoom);
     }
-    final vOrder = vFloors.keys.toList()
-      ..sort((pA, pB) => (pB ?? -99).compareTo(pA ?? -99));
+    final vOrder = vFloors.keys.toList()..sort((pA, pB) => (pB ?? -99).compareTo(pA ?? -99));
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -75,7 +74,11 @@ class _Tile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(name, style: TextStyle(color: vText), overflow: TextOverflow.ellipsis),
+          Text(
+            name,
+            style: TextStyle(color: vText),
+            overflow: TextOverflow.ellipsis,
+          ),
           Text(
             temp,
             style: TextStyle(color: vText, fontWeight: FontWeight.bold, fontSize: 18),

@@ -12,7 +12,10 @@ void main() {
       for (var vIndex = 0; vIndex < pHumidities.length; vIndex++)
         Reading(
           at: vNow.subtract(
-            Duration(minutes: ((pHumidities.length - 1 - vIndex) * pDays * 24 * 60) ~/ (pHumidities.length - 1)),
+            Duration(
+              minutes:
+                  ((pHumidities.length - 1 - vIndex) * pDays * 24 * 60) ~/ (pHumidities.length - 1),
+            ),
           ),
           temp: 17,
           humidity: pHumidities[vIndex],
@@ -21,25 +24,42 @@ void main() {
   );
 
   test('humidité plate partout pendant trois jours : absence probable', () {
-    final vSensors = [sensor('Salon', [50, 51, 50, 52, 51]), sensor('Bain', [55, 56, 55, 55, 56])];
+    final vSensors = [
+      sensor('Salon', [50, 51, 50, 52, 51]),
+      sensor('Bain', [55, 56, 55, 55, 56]),
+    ];
 
     expect(absenceLikely(vSensors, vOutdoor, vNow), isTrue);
   });
 
   test('une douche dans une pièce : quelqu\'un est là', () {
-    final vSensors = [sensor('Salon', [50, 51, 50, 52, 51]), sensor('Bain', [55, 80, 55, 62, 56])];
+    final vSensors = [
+      sensor('Salon', [50, 51, 50, 52, 51]),
+      sensor('Bain', [55, 80, 55, 62, 56]),
+    ];
 
     expect(absenceLikely(vSensors, vOutdoor, vNow), isFalse);
   });
 
   test('relevés trop récents pour couvrir trois jours : pas de proposition', () {
-    final vSensors = [sensor('Salon', [50, 51, 50, 52, 51], pDays: 2)];
+    final vSensors = [
+      sensor('Salon', [50, 51, 50, 52, 51], pDays: 2),
+    ];
 
     expect(absenceLikely(vSensors, vOutdoor, vNow), isFalse);
   });
 
   test('le dehors est ignoré, et sans pièce rien n\'est proposé', () {
-    expect(absenceLikely([sensor('Jardin', [50, 70, 50, 70, 50])], vOutdoor, vNow), isFalse);
+    expect(
+      absenceLikely(
+        [
+          sensor('Jardin', [50, 70, 50, 70, 50]),
+        ],
+        vOutdoor,
+        vNow,
+      ),
+      isFalse,
+    );
     expect(absenceLikely(const [], vOutdoor, vNow), isFalse);
   });
 

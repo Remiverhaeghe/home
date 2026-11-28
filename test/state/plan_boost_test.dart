@@ -77,15 +77,18 @@ void main() {
     expect((await vStore.load()).boosts, isEmpty);
   });
 
-  test('un invité peut rester jusqu\'à douze heures, les autres usages sont bornés à quatre', () async {
-    final vPlan = _plan(MemoryPlanStore());
+  test(
+    'un invité peut rester jusqu\'à douze heures, les autres usages sont bornés à quatre',
+    () async {
+      final vPlan = _plan(MemoryPlanStore());
 
-    await vPlan.startBoost('h1', BoostKind.guest, 21, 2000, _now);
-    await vPlan.startBoost('h2', BoostKind.shower, 24, 2000, _now);
+      await vPlan.startBoost('h1', BoostKind.guest, 21, 2000, _now);
+      await vPlan.startBoost('h2', BoostKind.shower, 24, 2000, _now);
 
-    expect(vPlan.boostOf('h1', _now)!.until, _now.add(const Duration(minutes: 720)));
-    expect(vPlan.boostOf('h2', _now)!.until, _now.add(const Duration(minutes: 240)));
-  });
+      expect(vPlan.boostOf('h1', _now)!.until, _now.add(const Duration(minutes: 720)));
+      expect(vPlan.boostOf('h2', _now)!.until, _now.add(const Duration(minutes: 240)));
+    },
+  );
 
   test('le réveil programmé n\'est actif qu\'à partir de son début, et s\'annule', () async {
     final vPlan = _plan(MemoryPlanStore());

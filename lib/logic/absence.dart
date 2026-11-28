@@ -30,7 +30,8 @@ bool absenceLikely(List<Sensor> pSensors, Set<String> pOutdoor, DateTime pNow) {
       return false;
     }
     final vHumidities = vReadings.map((pR) => pR.humidity);
-    final vSpread = vHumidities.reduce((pA, pB) => pA > pB ? pA : pB) -
+    final vSpread =
+        vHumidities.reduce((pA, pB) => pA > pB ? pA : pB) -
         vHumidities.reduce((pA, pB) => pA < pB ? pA : pB);
     if (vSpread > absenceFlatSpread) {
       return false;
