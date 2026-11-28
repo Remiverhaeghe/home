@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
@@ -8,9 +10,12 @@ import 'hour_choice.dart';
 
 /// Plage d'heures silencieuses : seul le gel sonne. Écrite dans un fichier lu par le service.
 class QuietHoursSection extends StatefulWidget {
-  const QuietHoursSection({super.key, required this.files});
+  const QuietHoursSection({super.key, required this.files, this.saveFile});
 
   final BackgroundFiles files;
+
+  /// Pour exporter l'historique des alertes en CSV.
+  final Future<bool> Function(String pFileName, Uint8List pBytes)? saveFile;
 
   @override
   State<QuietHoursSection> createState() => _QuietHoursSectionState();
@@ -76,7 +81,7 @@ class _QuietHoursSectionState extends State<QuietHoursSection> {
           title: Text(vTexts.alertHistoryOpen),
           onTap: () => Navigator.of(
             pContext,
-          ).push(MaterialPageRoute<void>(builder: (_) => AlertHistoryScreen(files: widget.files))),
+          ).push(MaterialPageRoute<void>(builder: (_) => AlertHistoryScreen(files: widget.files, saveFile: widget.saveFile))),
         ),
       ],
     );

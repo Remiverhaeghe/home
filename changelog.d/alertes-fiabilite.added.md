@@ -1,0 +1,4 @@
+- Nouvelles alertes : fenêtre ouverte (chute brutale de température), poêle ou clim en marche sans effet, clim injoignable, stock de pellets bas.
+- Seuils de gel et d'humidité propres à chaque capteur, réglés dans son emplacement.
+- Historique des alertes : résumé de la semaine et export CSV.
+- Notification d'essai depuis le réglage des niveaux d'alerte, et écran de diagnostic (capteurs, appareils, alertes du chauffage).

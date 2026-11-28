@@ -12,6 +12,7 @@ import 'state/plan_controller.dart';
 import 'state/house_controller.dart';
 import 'ble/tp357_link.dart';
 import 'logic/appearance.dart';
+import 'logic/house.dart';
 import 'logic/units.dart';
 import 'state/appearance_controller.dart';
 import 'state/notes_controller.dart';
@@ -172,6 +173,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
         for (final vEntry in vHouse.places.entries)
           if (vEntry.value.outdoor) vEntry.key,
       };
+      widget.planController!.limits = sensorLimits(vHouse);
     }
     final vPellet = widget.pelletController;
     if (vPellet != null) {
@@ -270,6 +272,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
             relayController: widget.relayController,
             pelletController: widget.pelletController,
             probeStore: widget.probeStore,
+            notifier: widget.notifier,
             errorLog: widget.errorLog,
             detailLog: widget.detailLog,
             houseController: widget.houseController,

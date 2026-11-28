@@ -84,3 +84,33 @@ List<AlertEntry> appendAlerts(List<AlertEntry> pHistory, List<SensorAlert> pAler
       ? rHistory.sublist(rHistory.length - alertHistoryMax)
       : rHistory;
 }
+
+/// Nombre d'alertes de chaque sorte sur les 7 derniers jours, pour le résumé hebdomadaire.
+Map<AlertKind, int> weeklyAlertCounts(List<AlertEntry> pEntries, DateTime pNow) {
+  final vFrom = pNow.subtract(const Duration(days: 7));
+  final rCounts = <AlertKind, int>{};
+  for (final vEntry in pEntries) {
+    if (vEntry.at.isAfter(vFrom) && !vEntry.at.isAfter(pNow)) {
+      rCounts[vEntry.kind] = (rCounts[vEntry.kind] ?? 0) + 1;
+    }
+  }
+
+  return rCounts;
+}
+
+String _two(int pValue) => pValue.toString().padLeft(2, '0');
+
+/// L'historique en CSV : date, capteur, sorte d'alerte. Les points-virgules du nom d'un capteur
+/// sont remplacés pour ne pas casser les colonnes.
+String alertHistoryCsv(List<AlertEntry> pEntries) {
+  final vBuffer = StringBuffer('date;capteur;type\n');
+  for (final vEntry in pEntries) {
+    final vAt = vEntry.at;
+    vBuffer.writeln(
+      '${vAt.year}-${_two(vAt.month)}-${_two(vAt.day)} ${_two(vAt.hour)}:${_two(vAt.minute)};'
+      '${vEntry.sensorName.replaceAll(';', ',')};${vEntry.kind.name}',
+    );
+  }
+
+  return vBuffer.toString();
+}

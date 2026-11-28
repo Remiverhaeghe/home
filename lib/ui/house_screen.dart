@@ -239,6 +239,14 @@ class _PlaceDialogState extends State<_PlaceDialog> {
   late int? _floor = widget.current.floor;
   late bool _outdoor = widget.current.outdoor;
   late SensorSpot? _spot = widget.current.spot;
+  late final _frostAt = TextEditingController(
+    text: widget.current.frostAt == null ? '' : '${widget.current.frostAt}'.replaceAll('.', ','),
+  );
+  late final _humidityAt = TextEditingController(
+    text: widget.current.humidityAt == null
+        ? ''
+        : '${widget.current.humidityAt}'.replaceAll('.', ','),
+  );
   late final _offset = TextEditingController(
     text: widget.current.offset == null ? '' : '${widget.current.offset}'.replaceAll('.', ','),
   );
@@ -249,6 +257,8 @@ class _PlaceDialogState extends State<_PlaceDialog> {
     _ceiling.dispose();
     _area.dispose();
     _offset.dispose();
+    _frostAt.dispose();
+    _humidityAt.dispose();
     super.dispose();
   }
 
@@ -353,6 +363,24 @@ class _PlaceDialogState extends State<_PlaceDialog> {
                   helperMaxLines: 3,
                 ),
               ),
+            if (!_outdoor) ...[
+              TextField(
+                key: const Key('place-frost'),
+                controller: _frostAt,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: vTexts.placeFrost),
+              ),
+              TextField(
+                key: const Key('place-humidity'),
+                controller: _humidityAt,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: vTexts.placeHumidity,
+                  helperText: vTexts.placeLimitsHelp,
+                  helperMaxLines: 3,
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -369,6 +397,8 @@ class _PlaceDialogState extends State<_PlaceDialog> {
               area: _outdoor ? null : parseArea(_area.text),
               spot: _outdoor ? null : _spot,
               offset: _outdoor ? null : parseOffset(_offset.text),
+              frostAt: _outdoor ? null : parseFrostAt(_frostAt.text),
+              humidityAt: _outdoor ? null : parseHumidityAt(_humidityAt.text),
             ),
           ),
           child: Text(vTexts.save),

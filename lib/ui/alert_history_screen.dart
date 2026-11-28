@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -8,9 +11,13 @@ import '../storage/background_files.dart';
 
 /// Les dernières alertes, la plus récente en haut.
 class AlertHistoryScreen extends StatefulWidget {
-  const AlertHistoryScreen({super.key, required this.files});
+  const AlertHistoryScreen({super.key, required this.files, this.saveFile, this.clock = DateTime.now});
 
   final BackgroundFiles files;
+
+  /// Enregistre un fichier choisi par l'utilisateur ; sans lui, pas d'export.
+  final Future<bool> Function(String pFileName, Uint8List pBytes)? saveFile;
+  final DateTime Function() clock;
 
   @override
   State<AlertHistoryScreen> createState() => _AlertHistoryScreenState();
@@ -26,11 +33,33 @@ class _AlertHistoryScreenState extends State<AlertHistoryScreen> {
     final vDate = DateFormat.MMMd(vLocale).add_Hm();
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.alertHistoryTitle)),
+      appBar: AppBar(
+        title: Text(vTexts.alertHistoryTitle),
+        actions: [
+          if (widget.saveFile != null)
+            IconButton(
+              key: const Key('alerts-csv'),
+              tooltip: vTexts.alertHistoryCsv,
+              icon: const Icon(Icons.table_view_outlined),
+              onPressed: () async {
+                final vMessenger = ScaffoldMessenger.of(pContext);
+                final vSaved = await widget.saveFile!(
+                  'home-alertes.csv',
+                  Uint8List.fromList(utf8.encode(alertHistoryCsv(await _entries))),
+                );
+                if (vSaved) {
+                  vMessenger.showSnackBar(SnackBar(content: Text(vTexts.exportCsvSaved)));
+                }
+              },
+            ),
+        ],
+      ),
       body: FutureBuilder<List<AlertEntry>>(
         future: _entries,
         builder: (pContext, pSnapshot) {
-          final vEntries = (pSnapshot.data ?? const <AlertEntry>[]).reversed.toList();
+          final vAll = pSnapshot.data ?? const <AlertEntry>[];
+          final vEntries = vAll.reversed.toList();
+          final vWeek = weeklyAlertCounts(vAll, widget.clock());
           if (pSnapshot.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -40,6 +69,22 @@ class _AlertHistoryScreenState extends State<AlertHistoryScreen> {
 
           return ListView(
             children: [
+              if (vWeek.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(vTexts.alertWeekTitle, style: Theme.of(pContext).textTheme.titleMedium),
+                      for (final vKind in AlertKind.values)
+                        if (vWeek[vKind] != null)
+                          Text(
+                            vTexts.alertWeekLine(vTexts.alertKindName(vKind.name), vWeek[vKind]!),
+                            key: Key('alert-week-${vKind.name}'),
+                          ),
+                    ],
+                  ),
+                ),
               for (final vEntry in vEntries)
                 ListTile(
                   leading: Icon(

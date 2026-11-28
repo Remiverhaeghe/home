@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/alerts.dart';
+import '../logic/house.dart';
 import '../logic/pending_readings.dart';
 import '../net/daikin_link.dart';
 import '../net/pellet_link.dart';
@@ -77,6 +78,7 @@ class PlanRunner {
       for (final vEntry in vHouse.places.entries)
         if (vEntry.value.outdoor) vEntry.key,
     };
+    _plan.limits = sensorLimits(vHouse);
     final vPellet = _pellet;
     if (vPellet != null) {
       await vPellet.load();

@@ -99,6 +99,11 @@ String alertTitle(SensorAlert pAlert) => switch (pAlert.kind) {
   AlertKind.ventilate => 'Aération conseillée',
   AlertKind.maintenance => 'Entretien à faire',
   AlertKind.airing => 'Aération terminée',
+  AlertKind.window => 'Fenêtre ouverte ?',
+  AlertKind.stoveNoEffect => 'Poêle sans effet',
+  AlertKind.acNoEffect => 'Clim sans effet',
+  AlertKind.acUnreachable => 'Clim injoignable',
+  AlertKind.stockLow => 'Pellets bientôt épuisés',
 };
 
 /// Canal Android de chaque niveau : le critique passe en tête, l'information reste discrète.
