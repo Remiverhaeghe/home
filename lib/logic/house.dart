@@ -3,6 +3,7 @@ library;
 
 import 'dart:convert';
 
+import 'alerts.dart' show SensorLimits, humidityAlertMax, humidityAlertMin;
 import 'reading.dart';
 
 /// Lieu de la maison, saisi à la main : un nom et des coordonnées. Aucun GPS n'est lu.
@@ -43,6 +44,28 @@ double? parseArea(String pText) {
   return vValue != null && vValue >= areaMin && vValue <= areaMax ? vValue : null;
 }
 
+/// Seuil de gel propre à un capteur, en °C : entre 0 et 15, null s'il est vide ou hors bornes (le
+/// seuil général s'applique alors).
+double? parseFrostAt(String pText) {
+  final vValue = double.tryParse(pText.trim().replaceAll(',', '.'));
+
+  return vValue != null && vValue >= 0 && vValue <= 15 ? vValue : null;
+}
+
+/// Seuil d'humidité propre à un capteur, en % : dans les bornes du réglage général.
+double? parseHumidityAt(String pText) {
+  final vValue = double.tryParse(pText.trim().replaceAll(',', '.'));
+
+  return vValue != null && vValue >= humidityAlertMin && vValue <= humidityAlertMax ? vValue : null;
+}
+
+/// Seuils propres aux capteurs de la maison, pour les alertes.
+Map<String, SensorLimits> sensorLimits(House pHouse) => {
+  for (final vEntry in pHouse.places.entries)
+    if (vEntry.value.frostAt != null || vEntry.value.humidityAt != null)
+      vEntry.key: SensorLimits(frost: vEntry.value.frostAt, humidity: vEntry.value.humidityAt),
+};
+
 /// Bornes du décalage de recalage, en °C.
 const offsetMax = 10.0;
 
@@ -74,11 +97,17 @@ class SensorPlace {
     this.area,
     this.spot,
     this.offset,
+    this.frostAt,
+    this.humidityAt,
   });
 
   /// Décalage en °C ajouté à ce capteur dans les comparaisons de la pièce, pour le recaler sur un
   /// thermomètre de référence ; null sans décalage.
   final double? offset;
+
+  /// Seuils d'alerte propres à ce capteur (cave, salle de bain) ; null : seuil général.
+  final double? frostAt;
+  final double? humidityAt;
 
   /// Position dans la pièce, null quand elle n'est pas dite.
   final SensorSpot? spot;
@@ -107,7 +136,9 @@ class SensorPlace {
       ceiling == null &&
       area == null &&
       spot == null &&
-      offset == null;
+      offset == null &&
+      frostAt == null &&
+      humidityAt == null;
 }
 
 class House {
@@ -136,6 +167,8 @@ class House {
         area: pPlace.area,
         spot: pPlace.outdoor ? null : pPlace.spot,
         offset: pPlace.offset,
+        frostAt: pPlace.outdoor ? null : pPlace.frostAt,
+        humidityAt: pPlace.outdoor ? null : pPlace.humidityAt,
       );
     }
 
@@ -196,6 +229,8 @@ String houseJson(House pHouse) => jsonEncode({
         if (vEntry.value.area != null) 'area': vEntry.value.area,
         if (vEntry.value.spot != null) 'spot': vEntry.value.spot!.name,
         if (vEntry.value.offset != null) 'offset': vEntry.value.offset,
+        if (vEntry.value.frostAt != null) 'frostAt': vEntry.value.frostAt,
+        if (vEntry.value.humidityAt != null) 'humidityAt': vEntry.value.humidityAt,
       },
   },
 });
@@ -248,6 +283,8 @@ House parseHouse(String pText) {
         area: vArea is num ? parseArea('${vArea.toDouble()}') : null,
         spot: SensorSpot.values.where((pS) => pS.name == vValue['spot']).firstOrNull,
         offset: vValue['offset'] is num ? parseOffset('${vValue['offset']}') : null,
+        frostAt: vValue['frostAt'] is num ? parseFrostAt('${vValue['frostAt']}') : null,
+        humidityAt: vValue['humidityAt'] is num ? parseHumidityAt('${vValue['humidityAt']}') : null,
       );
       if (!vPlace.isEmpty) {
         vPlaces[vEntry.key] = vPlace;

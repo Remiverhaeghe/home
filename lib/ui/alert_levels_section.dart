@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../background/alert_notifier.dart';
 import '../logic/alerts.dart';
 import '../storage/background_files.dart';
 
 /// Niveau de chaque sorte d'alerte : il décide du canal de notification et de ce qui sonne
 /// pendant les heures silencieuses. Écrit dans un fichier lu par le service.
 class AlertLevelsSection extends StatefulWidget {
-  const AlertLevelsSection({super.key, required this.files});
+  const AlertLevelsSection({super.key, required this.files, this.notifier});
 
   final BackgroundFiles files;
+
+  /// Pour envoyer une notification d'essai ; sans lui, pas de bouton.
+  final AlertNotifier? notifier;
 
   @override
   State<AlertLevelsSection> createState() => _AlertLevelsSectionState();
@@ -64,6 +68,18 @@ class _AlertLevelsSectionState extends State<AlertLevelsSection> {
                 onChanged: (pLevel) => pLevel == null ? null : _set(vKind, pLevel),
               ),
             ],
+          ),
+        if (widget.notifier != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              key: const Key('alert-test'),
+              onPressed: () => widget.notifier!.show(const [
+                SensorAlert(sensorName: 'Essai', kind: AlertKind.ventilate),
+              ], _chosen ?? const {}),
+              icon: const Icon(Icons.notifications_active_outlined),
+              label: Text(vTexts.alertTest),
+            ),
           ),
       ],
     );

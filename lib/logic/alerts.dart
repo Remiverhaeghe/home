@@ -1,9 +1,31 @@
 import 'dart:convert';
 
+import 'plan.dart' show windowOpened;
 import 'reading.dart';
 
 /// Ce qui mérite une notification.
-enum AlertKind { frost, humidity, silent, stuck, ventilate, maintenance, airing }
+enum AlertKind {
+  frost,
+  humidity,
+  silent,
+  stuck,
+  ventilate,
+  maintenance,
+  airing,
+
+  /// Chute brutale de température : fenêtre ouverte.
+  window,
+
+  /// Poêle ou clim en marche sans que la pièce se réchauffe.
+  stoveNoEffect,
+  acNoEffect,
+
+  /// Clim qui ne répond plus sur le réseau.
+  acUnreachable,
+
+  /// Stock de pellets bientôt vide.
+  stockLow,
+}
 
 /// Gravité d'une alerte : elle décide du canal de notification et de ce qui passe la nuit.
 enum AlertLevel { info, important, critical }
@@ -12,8 +34,17 @@ enum AlertLevel { info, important, critical }
 /// action, un conseil d'aération ou un entretien se contentent d'informer.
 AlertLevel defaultAlertLevel(AlertKind pKind) => switch (pKind) {
   AlertKind.frost => AlertLevel.critical,
-  AlertKind.humidity || AlertKind.silent || AlertKind.stuck => AlertLevel.important,
-  AlertKind.ventilate || AlertKind.maintenance || AlertKind.airing => AlertLevel.info,
+  AlertKind.humidity ||
+  AlertKind.silent ||
+  AlertKind.stuck ||
+  AlertKind.stoveNoEffect ||
+  AlertKind.acNoEffect ||
+  AlertKind.acUnreachable => AlertLevel.important,
+  AlertKind.ventilate ||
+  AlertKind.maintenance ||
+  AlertKind.airing ||
+  AlertKind.window ||
+  AlertKind.stockLow => AlertLevel.info,
 };
 
 /// Niveau d'une alerte : celui choisi dans [pChosen], sinon celui de départ.
@@ -94,6 +125,14 @@ bool isRisingFast(List<Reading> pReadings) {
   return vLow != null && vLast.humidity - vLow.humidity >= ventilateRise;
 }
 
+/// Seuils d'alerte propres à un capteur ; null : le seuil général.
+class SensorLimits {
+  const SensorLimits({this.frost, this.humidity});
+
+  final double? frost;
+  final double? humidity;
+}
+
 /// Les derniers relevés sont-ils identiques depuis [stuckAfter] ? Ne lit que la fin de la liste.
 bool isStuck(List<Reading> pReadings) {
   if (pReadings.length < stuckMinReadings) {
@@ -135,6 +174,7 @@ List<SensorAlert> evaluateAlerts(
   Set<String>? pWatched,
   double pHumidityLevel = humidityAlertLevel,
   Set<String> pOutdoor = const {},
+  Map<String, SensorLimits> pLimits = const {},
 }) {
   final rAlerts = <SensorAlert>[];
   for (final vSensor in pSensors) {
@@ -158,10 +198,14 @@ List<SensorAlert> evaluateAlerts(
         SensorAlert(sensorName: vSensor.name, kind: AlertKind.ventilate, value: vLast.humidity),
       );
     }
-    if (vLast.temp < frostAlertTemp) {
+    if (!pOutdoor.contains(vSensor.name) && windowOpened(vSensor, pNow)) {
+      rAlerts.add(SensorAlert(sensorName: vSensor.name, kind: AlertKind.window, value: vLast.temp));
+    }
+    final vLimits = pLimits[vSensor.name];
+    if (vLast.temp < (vLimits?.frost ?? frostAlertTemp)) {
       rAlerts.add(SensorAlert(sensorName: vSensor.name, kind: AlertKind.frost, value: vLast.temp));
     }
-    if (vLast.humidity > pHumidityLevel) {
+    if (vLast.humidity > (vLimits?.humidity ?? pHumidityLevel)) {
       rAlerts.add(
         SensorAlert(sensorName: vSensor.name, kind: AlertKind.humidity, value: vLast.humidity),
       );
@@ -187,6 +231,11 @@ String alertSummary(List<SensorAlert> pAlerts) => pAlerts
         AlertKind.ventilate => 'Aérer : ${pAlert.sensorName}',
         AlertKind.maintenance => 'Entretien : ${pAlert.sensorName}',
         AlertKind.airing => 'Aération terminée',
+        AlertKind.window => 'Fenêtre ouverte ? : ${pAlert.sensorName}',
+        AlertKind.stoveNoEffect => 'Poêle sans effet : ${pAlert.sensorName}',
+        AlertKind.acNoEffect => 'Clim sans effet : ${pAlert.sensorName}',
+        AlertKind.acUnreachable => 'Clim injoignable : ${pAlert.sensorName}',
+        AlertKind.stockLow => 'Pellets bientôt épuisés',
       },
     )
     .join(' · ');

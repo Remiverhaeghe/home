@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../background/alert_notifier.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/ac_units.dart';
 import '../logic/alerts.dart';
@@ -15,6 +18,7 @@ import '../state/relay_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
 import 'alert_levels_section.dart';
+import 'heating_diagnostic_screen.dart';
 import 'boost_dialog.dart';
 import 'heating_report_screen.dart';
 import 'plan_humidity_section.dart';
@@ -59,6 +63,8 @@ class PlanScreen extends StatelessWidget {
     this.files,
     this.relays,
     this.house,
+    this.notifier,
+    this.saveFile,
   });
 
   /// Poêle, pour le bilan du chauffage.
@@ -72,6 +78,12 @@ class PlanScreen extends StatelessWidget {
 
   /// Pièces, pour les lectures croisées du bilan chauffage.
   final HouseController? house;
+
+  /// Notifications, pour l'essai depuis le réglage des niveaux d'alerte.
+  final AlertNotifier? notifier;
+
+  /// Enregistrement d'un fichier, pour l'export CSV de l'historique des alertes.
+  final Future<bool> Function(String pFileName, Uint8List pBytes)? saveFile;
   final PlanController plan;
   final AcController ac;
   final SensorsController sensors;
@@ -136,6 +148,11 @@ class PlanScreen extends StatelessWidget {
       AlertKind.ventilate => pTexts.planAlertVentilate(pAlert.sensorName),
       AlertKind.maintenance => pTexts.planAlertMaintenance(pAlert.sensorName),
       AlertKind.airing => pTexts.planAlertAiring,
+      AlertKind.window => pTexts.planAlertWindow(pAlert.sensorName),
+      AlertKind.stoveNoEffect => pTexts.planAlertStoveNoEffect(pAlert.sensorName),
+      AlertKind.acNoEffect => pTexts.planAlertAcNoEffect(pAlert.sensorName),
+      AlertKind.acUnreachable => pTexts.planAlertAcUnreachable(pAlert.sensorName),
+      AlertKind.stockLow => pTexts.planAlertStockLow,
     };
   }
 
@@ -178,6 +195,7 @@ class PlanScreen extends StatelessWidget {
             pWatched: plan.watched,
             pHumidityLevel: plan.humidityAlertAt,
             pOutdoor: plan.outdoor,
+            pLimits: plan.limits,
           );
           final vDate = DateFormat.yMMMd(vLocale);
 
@@ -298,14 +316,35 @@ class PlanScreen extends StatelessWidget {
                     }),
                     title: Text(_alertText(vTexts, vAlert, vUnits, vNumber)),
                   ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: const Key('diagnostic-open'),
+                  onPressed: () => Navigator.push<void>(
+                    pContext,
+                    MaterialPageRoute(
+                      builder: (_) => HeatingDiagnosticScreen(
+                        sensors: sensors,
+                        ac: ac,
+                        pellet: pellet,
+                        house: house,
+                        watched: plan.watched,
+                        clock: clock,
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.health_and_safety_outlined),
+                  label: Text(vTexts.diagOpen),
+                ),
+              ),
               if (files != null) ...[
                 const SizedBox(height: 24),
                 SummarySection(files: files!),
                 ReportsSection(files: files!),
                 const SizedBox(height: 24),
-                QuietHoursSection(files: files!),
+                QuietHoursSection(files: files!, saveFile: saveFile),
                 const SizedBox(height: 24),
-                AlertLevelsSection(files: files!),
+                AlertLevelsSection(files: files!, notifier: notifier),
               ],
             ],
           );

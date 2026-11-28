@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../background/alert_notifier.dart';
 import '../background/background_control.dart';
 import '../ble/tp357_link.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -95,6 +96,7 @@ class SensorsScreen extends StatelessWidget {
     this.relayController,
     this.pelletController,
     this.probeStore,
+    this.notifier,
     this.houseController,
     this.weatherController,
     this.backupFiles,
@@ -132,6 +134,9 @@ class SensorsScreen extends StatelessWidget {
 
   /// Journal des sondes du poêle et des clims.
   final ProbeStore? probeStore;
+
+  /// Notifications, pour l'essai depuis le plan.
+  final AlertNotifier? notifier;
   final HouseController? houseController;
   final WeatherController? weatherController;
 
@@ -360,6 +365,8 @@ class SensorsScreen extends StatelessWidget {
                 files: files,
                 relays: relayController,
                 house: houseController,
+                notifier: notifier,
+                saveFile: saveFile,
               ),
             ),
           ),

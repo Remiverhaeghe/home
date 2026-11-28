@@ -2,6 +2,7 @@ import 'dart:io';
 
 import '../logic/alerts.dart';
 import '../logic/home_widget.dart';
+import '../logic/house.dart';
 import '../logic/pending_readings.dart';
 import '../logic/rooms.dart';
 import '../storage/background_files.dart';
@@ -30,6 +31,7 @@ Future<bool> writeHomeWidget({required Directory pFolder, required DateTime pNow
       for (final vEntry in vHouse.places.entries)
         if (vEntry.value.outdoor) vEntry.key,
     },
+    pLimits: sensorLimits(vHouse),
   );
   await File('${pFolder.path}/widget.json').writeAsString(
     widgetJson(vRooms, pNow, await vFiles.widgetRooms(), [
