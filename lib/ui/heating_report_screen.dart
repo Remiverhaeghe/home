@@ -117,6 +117,17 @@ class HeatingReportScreen extends StatelessWidget {
                     vTexts.heatingDegree(vMoney.format(degreeSaving(vTotal))),
                     style: Theme.of(pContext).textTheme.bodySmall,
                   ),
+                  Text(
+                    vTexts.heatingNight(vMoney.format(nightDegreeSaving(vTotal))),
+                    style: Theme.of(pContext).textTheme.bodySmall,
+                  ),
+                  if (stoveShare(vStoveMonth, vClimMonth) case final double vShare)
+                    Text(
+                      vTexts.heatingShare(
+                        (vShare * 100).round(),
+                        100 - (vShare * 100).round(),
+                      ),
+                    ),
                 ],
               ],
               Align(

@@ -11,6 +11,7 @@ import '../state/house_controller.dart';
 import '../state/sensors_controller.dart';
 import '../state/weather_controller.dart';
 import 'house_screen.dart';
+import 'rooms_leak_section.dart';
 import 'units_scope.dart';
 
 /// Les pièces : mesure du moment, humidité visée, pièce la plus fraîche et la plus humide, et
@@ -106,6 +107,7 @@ class RoomsScreen extends StatelessWidget {
                   ),
                 const SizedBox(height: 16),
               ],
+              RoomsLeakSection(sensors: sensors.sensors, house: house.house),
               for (final (vIndex, vRoom) in vRooms.indexed)
                 Card(
                   child: ListTile(
