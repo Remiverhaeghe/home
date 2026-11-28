@@ -10,8 +10,10 @@ import '../logic/rooms.dart';
 import '../state/house_controller.dart';
 import '../state/sensors_controller.dart';
 import '../state/weather_controller.dart';
+import '../storage/probe_store.dart';
 import 'house_screen.dart';
 import 'rooms_leak_section.dart';
+import 'rooms_probes.dart';
 import 'units_scope.dart';
 
 /// Les pièces : mesure du moment, humidité visée, pièce la plus fraîche et la plus humide, et
@@ -23,6 +25,8 @@ class RoomsScreen extends StatelessWidget {
     required this.house,
     this.weather,
     this.saveFile,
+    this.probeStore,
+    this.probeNames = const {},
     this.clock = DateTime.now,
   });
 
@@ -33,6 +37,10 @@ class RoomsScreen extends StatelessWidget {
   /// Enregistre le bilan PDF ; sans lui, pas de bouton d'export.
   final Future<bool> Function(String pFileName, Uint8List pBytes)? saveFile;
   final DateTime Function() clock;
+
+  /// Journal des sondes du poêle et des clims, et leur nom ; sans eux, pas de section sondes.
+  final ProbeStore? probeStore;
+  final Map<String, String> probeNames;
 
   Future<void> _export(BuildContext pContext) async {
     final vTexts = AppLocalizations.of(pContext);
@@ -107,6 +115,14 @@ class RoomsScreen extends StatelessWidget {
                   ),
                 const SizedBox(height: 16),
               ],
+              if (probeStore != null)
+                RoomsProbes(
+                  store: probeStore!,
+                  names: probeNames,
+                  sensors: sensors,
+                  house: house,
+                  clock: clock,
+                ),
               RoomsLeakSection(sensors: sensors.sensors, house: house.house),
               for (final (vIndex, vRoom) in vRooms.indexed)
                 Card(

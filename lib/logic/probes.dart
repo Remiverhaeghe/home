@@ -1,0 +1,77 @@
+/// Sondes de température du poêle et des climatisations : leur mesure sert de relevé de pièce, avec
+/// la position choisie pour chacune. Elles ne mesurent que la température (pas d'humidité), d'où
+/// un journal à part des capteurs thermo-hygromètres.
+library;
+
+import 'dart:convert';
+
+/// Relevés gardés par sonde ; au-delà, les plus anciens partent.
+const probeKeep = 2000;
+
+/// Écart minimal entre deux relevés d'une même sonde.
+const probeMinGap = Duration(minutes: 5);
+
+/// Identifiant de la sonde d'une clim, par son adresse ; celle du poêle est [stoveProbeId].
+String acProbeId(String pHost) => 'clim:$pHost';
+const stoveProbeId = 'poele';
+
+class ProbeReading {
+  const ProbeReading({required this.at, required this.temp});
+
+  final DateTime at;
+  final double temp;
+}
+
+class ProbeLog {
+  const ProbeLog([this.series = const {}]);
+
+  /// Relevés de chaque sonde, du plus ancien au plus récent.
+  final Map<String, List<ProbeReading>> series;
+
+  List<ProbeReading> of(String pId) => series[pId] ?? const [];
+
+  ProbeReading? lastOf(String pId) => of(pId).isEmpty ? null : of(pId).last;
+
+  /// Ajoute un relevé, sauf s'il suit de trop près le précédent de la même sonde.
+  ProbeLog record(String pId, DateTime pAt, double pTemp) {
+    final vReadings = of(pId);
+    if (vReadings.isNotEmpty && pAt.difference(vReadings.last.at) < probeMinGap) {
+      return this;
+    }
+    final vNext = [...vReadings, ProbeReading(at: pAt, temp: pTemp)];
+
+    return ProbeLog({
+      ...series,
+      pId: vNext.length > probeKeep ? vNext.sublist(vNext.length - probeKeep) : vNext,
+    });
+  }
+}
+
+String probeLogJson(ProbeLog pLog) => jsonEncode({
+  for (final vEntry in pLog.series.entries)
+    vEntry.key: [
+      for (final vReading in vEntry.value) [vReading.at.toIso8601String(), vReading.temp],
+    ],
+});
+
+/// Relit le journal ; une entrée abîmée est ignorée, un fichier illisible donne un journal vide.
+ProbeLog parseProbeLog(String pText) {
+  final rSeries = <String, List<ProbeReading>>{};
+  try {
+    for (final vEntry in (jsonDecode(pText) as Map<String, dynamic>).entries) {
+      final vReadings = <ProbeReading>[];
+      for (final vItem in vEntry.value as List<dynamic>) {
+        final vAt = vItem is List && vItem.length == 2 ? DateTime.tryParse('${vItem[0]}') : null;
+        final vTemp = vItem is List && vItem.length == 2 ? vItem[1] : null;
+        if (vAt != null && vTemp is num) {
+          vReadings.add(ProbeReading(at: vAt, temp: vTemp.toDouble()));
+        }
+      }
+      rSeries[vEntry.key] = vReadings;
+    }
+  } on Object {
+    return ProbeLog(rSeries);
+  }
+
+  return ProbeLog(rSeries);
+}

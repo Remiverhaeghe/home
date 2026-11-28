@@ -7,6 +7,9 @@ import 'package:flutter/material.dart';
 import '../background/background_control.dart';
 import '../ble/tp357_link.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../storage/probe_store.dart';
+import '../logic/probes.dart';
+import '../logic/ac_units.dart';
 import '../logic/climate_exchange.dart';
 import '../storage/detail_log.dart';
 import '../storage/error_log_store.dart';
@@ -91,6 +94,7 @@ class SensorsScreen extends StatelessWidget {
     this.wallDisplay,
     this.relayController,
     this.pelletController,
+    this.probeStore,
     this.houseController,
     this.weatherController,
     this.backupFiles,
@@ -125,6 +129,9 @@ class SensorsScreen extends StatelessWidget {
   /// Garage et Velux ; le bouton qui les ouvre n'apparaît que s'ils sont fournis.
   final RelayController? relayController;
   final PelletController? pelletController;
+
+  /// Journal des sondes du poêle et des clims.
+  final ProbeStore? probeStore;
   final HouseController? houseController;
   final WeatherController? weatherController;
 
@@ -270,6 +277,12 @@ class SensorsScreen extends StatelessWidget {
                 house: houseController!,
                 weather: weatherController,
                 saveFile: saveFile,
+                probeStore: probeStore,
+                probeNames: {
+                  for (final vUnit in acController?.units ?? const <AcUnit>[])
+                    acProbeId(vUnit.host): vUnit.name,
+                  if (pelletController?.stove != null) stoveProbeId: pelletController!.stove!.name,
+                },
               ),
             ),
           ),

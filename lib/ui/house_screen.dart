@@ -205,6 +205,13 @@ class _WeatherSection extends StatelessWidget {
   }
 }
 
+String spotName(AppLocalizations pTexts, SensorSpot pSpot) => switch (pSpot) {
+  SensorSpot.floor => pTexts.spotFloor,
+  SensorSpot.body => pTexts.spotBody,
+  SensorSpot.high => pTexts.spotHigh,
+  SensorSpot.heat => pTexts.spotHeat,
+};
+
 /// Emplacement d'un capteur : pièce, niveau ou dehors.
 Future<SensorPlace?> editPlace(BuildContext pContext, SensorPlace pCurrent) =>
     showDialog<SensorPlace>(
@@ -231,6 +238,7 @@ class _PlaceDialogState extends State<_PlaceDialog> {
   );
   late int? _floor = widget.current.floor;
   late bool _outdoor = widget.current.outdoor;
+  late SensorSpot? _spot = widget.current.spot;
 
   @override
   void dispose() {
@@ -314,6 +322,19 @@ class _PlaceDialogState extends State<_PlaceDialog> {
                 ],
                 onChanged: (pValue) => setState(() => _floor = pValue),
               ),
+            if (!_outdoor)
+              DropdownButton<SensorSpot?>(
+                key: const Key('place-spot'),
+                isExpanded: true,
+                value: _spot,
+                hint: Text(vTexts.placeSpot),
+                items: [
+                  DropdownMenuItem<SensorSpot?>(value: null, child: Text(vTexts.placeSpotNone)),
+                  for (final vSpot in SensorSpot.values)
+                    DropdownMenuItem<SensorSpot?>(value: vSpot, child: Text(spotName(vTexts, vSpot))),
+                ],
+                onChanged: (pValue) => setState(() => _spot = pValue),
+              ),
           ],
         ),
       ),
@@ -328,6 +349,7 @@ class _PlaceDialogState extends State<_PlaceDialog> {
               outdoor: _outdoor,
               ceiling: _outdoor ? null : parseCeiling(_ceiling.text),
               area: _outdoor ? null : parseArea(_area.text),
+              spot: _outdoor ? null : _spot,
             ),
           ),
           child: Text(vTexts.save),

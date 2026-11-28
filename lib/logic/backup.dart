@@ -19,6 +19,7 @@ const backupFileNames = [
   'marche-poele.json',
   'marche-clims.json',
   'maison.json',
+  'sondes.json',
   'meteo.json',
   'apparence.json',
   'notes.json',

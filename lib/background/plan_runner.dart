@@ -7,6 +7,7 @@ import '../net/pellet_link.dart';
 import '../state/ac_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/plan_controller.dart';
+import '../state/probe_recorder.dart';
 import '../state/sensors_controller.dart';
 import '../storage/ac_runs_store.dart';
 import '../storage/ac_store.dart';
@@ -17,6 +18,7 @@ import '../storage/house_store.dart';
 import '../storage/pellet_runs_store.dart';
 import '../storage/pellet_store.dart';
 import '../storage/plan_store.dart';
+import '../storage/probe_store.dart';
 import '../storage/sensor_store.dart';
 
 /// Au-delà de ce délai sans signe de l'appli, le service applique le plan à sa place.
@@ -81,6 +83,12 @@ class PlanRunner {
       _plan.stoveRunning = await vPellet.refreshAndStopIfAway(_plan.vacation, pNow);
     }
     await _ac.refresh();
+    await recordProbes(
+      pStore: FileProbeStore(File('${_folder.path}/sondes.json')),
+      pAc: _ac,
+      pPellet: _pellet,
+      pNow: pNow,
+    );
 
     final vAlerts = await _plan.tick(pNow);
     await pDetail?.note('plan', 'plan appliqué, ${vAlerts.length} alerte(s)');

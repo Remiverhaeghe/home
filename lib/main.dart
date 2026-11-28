@@ -37,6 +37,7 @@ import 'storage/plan_store.dart';
 import 'storage/notes_store.dart';
 import 'storage/pellet_runs_store.dart';
 import 'storage/pellet_store.dart';
+import 'storage/probe_store.dart';
 import 'storage/weather_store.dart';
 import 'storage/relay_store.dart';
 
@@ -102,6 +103,7 @@ Future<void> main() async {
       planController: vPlan,
       relayController: vRelays,
       pelletController: vPellet,
+      probeStore: FileProbeStore(File('${vFolder.path}/sondes.json')),
       errorLog: vErrors,
       detailLog: FileDetailLog(vFolder),
       houseController: vHouse,
