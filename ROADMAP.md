@@ -46,3 +46,4 @@ Home sur un écran dans la pièce principale, avec une vue 3D de la maison et la
 - [x] Clim et poêle sans conflit (sauf grand froid), poêle éteint pendant l'absence
 - [x] Estimation de consommation de pellets : heures de marche relevées et débit saisi
 - [ ] Relais (Velux, garage) mis en position sûre pendant l'absence : à décider commande par commande
+- [ ] Capteurs de température du poêle et des clims utilisés comme relevés de pièce : chaque capteur garde sa place dans la pièce (position, ex. près du poêle, au plafond, au sol) pour une analyse plus fine (écarts dans la pièce, stratification, effet du poêle)

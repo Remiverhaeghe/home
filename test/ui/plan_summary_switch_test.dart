@@ -45,12 +45,12 @@ void main() {
     await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await pTester.pump();
 
-    final vSwitch = find.byType(Switch);
+    final vSwitch = find.byType(Switch).first;
     await pTester.ensureVisible(vSwitch);
     expect(pTester.widget<Switch>(vSwitch).value, isFalse);
 
     // L'écriture du fichier est réelle : elle se lance hors du temps simulé du test
-    final vTile = pTester.widget<SwitchListTile>(find.byType(SwitchListTile));
+    final vTile = pTester.widget<SwitchListTile>(find.byType(SwitchListTile).first);
     await pTester.runAsync(() async => vTile.onChanged!(true));
     var vOn = false;
     for (var vTry = 0; vTry < 20 && !vOn; vTry++) {
@@ -63,7 +63,7 @@ void main() {
     // L'interrupteur relit le fichier : laisser cette lecture aboutir avant de regarder l'écran
     await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await pTester.pump();
-    expect(pTester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    expect(pTester.widget<Switch>(find.byType(Switch).first).value, isTrue);
   });
 
   testWidgets('l\'heure choisie du résumé est rangée dans le fichier du service', (pTester) async {
