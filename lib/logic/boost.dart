@@ -4,13 +4,15 @@ library;
 
 import 'dart:convert';
 
-enum BoostKind { shower, bath, laundry, night }
+enum BoostKind { shower, bath, laundry, guest, night, wake }
 
 /// Réglage de départ de chaque usage : température en °C et durée en minutes.
 ({double temp, int minutes}) defaultBoost(BoostKind pKind) => switch (pKind) {
   BoostKind.shower => (temp: 24.0, minutes: 45),
   BoostKind.bath => (temp: 25.0, minutes: 90),
   BoostKind.laundry => (temp: 22.0, minutes: 180),
+  BoostKind.guest => (temp: 21.0, minutes: 480),
+  BoostKind.wake => (temp: 20.0, minutes: 75),
   // La nuit a sa propre température par pièce et dure jusqu'au matin : voir scenarios.dart
   BoostKind.night => (temp: 17.0, minutes: 480),
 };
@@ -21,8 +23,24 @@ const boostMaxTemp = 28.0;
 const boostMinMinutes = 15;
 const boostMaxMinutes = 240;
 
+/// Un invité reste plus longtemps : jusqu'à douze heures.
+const guestMaxMinutes = 720;
+
+/// Durée maximale d'un coup de chaud selon son usage.
+int boostMaxFor(BoostKind pKind) => pKind == BoostKind.guest ? guestMaxMinutes : boostMaxMinutes;
+
+/// Avance du réveil en douceur : la pièce chauffe ce temps avant l'heure du réveil. Un repère à
+/// ajuster à l'usage, pas une mesure.
+const wakeLead = Duration(minutes: 45);
+
 class Boost {
-  const Boost({required this.host, required this.kind, required this.temp, required this.until});
+  const Boost({
+    required this.host,
+    required this.kind,
+    required this.temp,
+    required this.until,
+    this.from,
+  });
 
   /// Adresse de la clim de la pièce.
   final String host;
@@ -30,8 +48,20 @@ class Boost {
   final double temp;
   final DateTime until;
 
-  bool isActiveAt(DateTime pNow) => pNow.isBefore(until);
+  /// Début d'un coup de chaud programmé (réveil) ; null quand il part tout de suite.
+  final DateTime? from;
+
+  bool isActiveAt(DateTime pNow) => (from == null || !pNow.isBefore(from!)) && pNow.isBefore(until);
+
+  /// Pas fini : en cours, ou programmé pour plus tard.
+  bool isLiveAt(DateTime pNow) => pNow.isBefore(until);
 }
+
+/// Coups de chaud pas encore finis, programmés compris : ce que l'on garde en rangeant la liste.
+List<Boost> liveBoosts(List<Boost> pBoosts, DateTime pNow) => [
+  for (final vBoost in pBoosts)
+    if (vBoost.isLiveAt(pNow)) vBoost,
+];
 
 /// Coups de chaud encore en cours à l'instant [pNow], un par clim (le plus récent l'emporte).
 Map<String, Boost> activeBoosts(List<Boost> pBoosts, DateTime pNow) => {
@@ -46,6 +76,7 @@ String boostsToJson(List<Boost> pBoosts) => jsonEncode([
       'kind': vBoost.kind.name,
       'temp': vBoost.temp,
       'until': vBoost.until.toIso8601String(),
+      if (vBoost.from != null) 'from': vBoost.from!.toIso8601String(),
     },
 ]);
 
@@ -64,7 +95,15 @@ List<Boost> parseBoosts(Object? pRoot) {
     final vUntil = DateTime.tryParse('${vItem['until']}');
     final vHost = vItem['host'];
     if (vKind != null && vTemp is num && vUntil != null && vHost is String && vHost.isNotEmpty) {
-      rBoosts.add(Boost(host: vHost, kind: vKind, temp: vTemp.toDouble(), until: vUntil));
+      rBoosts.add(
+        Boost(
+          host: vHost,
+          kind: vKind,
+          temp: vTemp.toDouble(),
+          until: vUntil,
+          from: DateTime.tryParse('${vItem['from']}'),
+        ),
+      );
     }
   }
 

@@ -13,7 +13,9 @@ String boostKindName(AppLocalizations pTexts, BoostKind pKind) => switch (pKind)
   BoostKind.shower => pTexts.boostShower,
   BoostKind.bath => pTexts.boostBath,
   BoostKind.laundry => pTexts.boostLaundry,
+  BoostKind.guest => pTexts.boostGuest,
   BoostKind.night => pTexts.planScenarioNight,
+  BoostKind.wake => pTexts.planScenarioWake,
 };
 
 /// Coup de chaud d'une pièce : usage, température et durée. Renvoie le choix, ou null si on
@@ -69,7 +71,7 @@ class _BoostDialogState extends State<_BoostDialog> {
             const SizedBox(height: 12),
             SegmentedButton<BoostKind>(
               segments: [
-                for (final vKind in BoostKind.values.where((pKind) => pKind != BoostKind.night))
+                for (final vKind in BoostKind.values.where((pKind) => pKind != BoostKind.night && pKind != BoostKind.wake))
                   ButtonSegment(value: vKind, label: Text(boostKindName(vTexts, vKind))),
               ],
               selected: {_kind},
@@ -93,10 +95,10 @@ class _BoostDialogState extends State<_BoostDialog> {
               valueText: vTexts.boostMinutes(_minutes),
               value: _minutes.toDouble(),
               min: boostMinMinutes.toDouble(),
-              max: boostMaxMinutes.toDouble(),
+              max: boostMaxFor(_kind).toDouble(),
               minText: vTexts.boostMinutes(boostMinMinutes),
-              maxText: vTexts.boostMinutes(boostMaxMinutes),
-              divisions: (boostMaxMinutes - boostMinMinutes) ~/ 15,
+              maxText: vTexts.boostMinutes(boostMaxFor(_kind)),
+              divisions: (boostMaxFor(_kind) - boostMinMinutes) ~/ 15,
               onChanged: (pValue) => setState(() => _minutes = (pValue / 15).round() * 15),
             ),
           ],

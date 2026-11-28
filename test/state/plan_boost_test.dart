@@ -76,4 +76,38 @@ void main() {
     File('${vFolder.path}/reglages-plan.json').writeAsStringSync('pas du json');
     expect((await vStore.load()).boosts, isEmpty);
   });
+
+  test('un invité peut rester jusqu\'à douze heures, les autres usages sont bornés à quatre', () async {
+    final vPlan = _plan(MemoryPlanStore());
+
+    await vPlan.startBoost('h1', BoostKind.guest, 21, 2000, _now);
+    await vPlan.startBoost('h2', BoostKind.shower, 24, 2000, _now);
+
+    expect(vPlan.boostOf('h1', _now)!.until, _now.add(const Duration(minutes: 720)));
+    expect(vPlan.boostOf('h2', _now)!.until, _now.add(const Duration(minutes: 240)));
+  });
+
+  test('le réveil programmé n\'est actif qu\'à partir de son début, et s\'annule', () async {
+    final vPlan = _plan(MemoryPlanStore());
+    final vWake = DateTime(2026, 12, 8, 7);
+
+    await vPlan.scheduleWake('h1', vWake, 20.5, _now);
+
+    expect(vPlan.boostOf('h1', _now), isNull);
+    expect(vPlan.boosts.single.kind, BoostKind.wake);
+    expect(vPlan.boostOf('h1', DateTime(2026, 12, 8, 6, 20))!.temp, 20.5);
+    expect(vPlan.boostOf('h1', DateTime(2026, 12, 8, 7, 30)), isNull);
+
+    await vPlan.cancelWake(_now);
+    expect(vPlan.boosts, isEmpty);
+  });
+
+  test('un réveil programmé survit à un autre coup de chaud sur une autre clim', () async {
+    final vPlan = _plan(MemoryPlanStore());
+    await vPlan.scheduleWake('h1', DateTime(2026, 12, 8, 7), 20, _now);
+
+    await vPlan.startBoost('h2', BoostKind.shower, 24, 45, _now);
+
+    expect(vPlan.boosts.map((pBoost) => pBoost.host), containsAll(['h1', 'h2']));
+  });
 }

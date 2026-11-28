@@ -82,4 +82,12 @@ void main() {
       expect(airingAlerts(vUntil, vUntil).single.kind, AlertKind.airing);
     });
   });
+
+  test('le réveil en douceur commence 45 minutes avant et finit une demi-heure après', () {
+    final vBoost = wakeBoost('h1', DateTime(2026, 12, 8, 7), 20.5);
+
+    expect(vBoost.kind, BoostKind.wake);
+    expect(vBoost.from, DateTime(2026, 12, 8, 6, 15));
+    expect(vBoost.until, DateTime(2026, 12, 8, 7, 30));
+  });
 }

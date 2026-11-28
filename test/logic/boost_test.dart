@@ -110,4 +110,21 @@ void main() {
       expect(vResult.commands.single.control.setpoint, '24.0');
     });
   });
+
+  test('un coup de chaud programmé garde son début à l\'enregistrement', () {
+    final vBoost = Boost(
+      host: _host,
+      kind: BoostKind.wake,
+      temp: 20,
+      from: DateTime(2026, 12, 8, 6, 15),
+      until: DateTime(2026, 12, 8, 7, 30),
+    );
+
+    final vBack = parseBoosts(jsonDecode(boostsToJson([vBoost])));
+
+    expect(vBack.single.from, vBoost.from);
+    expect(vBack.single.isActiveAt(DateTime(2026, 12, 8, 6)), isFalse);
+    expect(vBack.single.isLiveAt(DateTime(2026, 12, 8, 6)), isTrue);
+    expect(liveBoosts(vBack, DateTime(2026, 12, 8, 8)), isEmpty);
+  });
 }

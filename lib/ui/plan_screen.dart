@@ -185,6 +185,8 @@ class PlanScreen extends StatelessWidget {
                 pickDay: pickDay,
                 relays: relays,
                 files: files,
+                rooms: {for (final vUnit in ac.units) vUnit.host: vUnit.name},
+                sensors: sensors.sensors,
               ),
               const SizedBox(height: 24),
               if (ac.units.isEmpty)

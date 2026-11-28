@@ -1,0 +1,4 @@
+- Mode invité : un coup de chaud « Invité » pour une pièce, jusqu'à douze heures, puis le planning reprend.
+- Réveil en douceur : la pièce choisie chauffe 45 minutes avant 7 h à sa température de confort.
+- Carte thermique des pièces, par niveau, colorée du bleu à l'ambre.
+- Absence probable : quand l'humidité n'a pas bougé dans les pièces depuis trois jours, Home propose le mode vacances.
