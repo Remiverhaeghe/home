@@ -29,7 +29,10 @@ void main() {
       final vSensors = [
         Sensor(
           name: 'Salon',
-          readings: [at(DateTime(2026, 12, 7, 7, 5), 17.5, 40), at(DateTime(2026, 12, 7, 18), 22, 48)],
+          readings: [
+            at(DateTime(2026, 12, 7, 7, 5), 17.5, 40),
+            at(DateTime(2026, 12, 7, 18), 22, 48),
+          ],
         ),
         Sensor(name: 'Chambre', readings: [at(DateTime(2026, 12, 7, 12), 19, 66)]),
         Sensor(name: 'Jardin', readings: [at(DateTime(2026, 12, 7, 6), -4, 95)]),

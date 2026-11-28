@@ -29,9 +29,8 @@ void main() {
     await settle(pTester, () => find.byKey(const Key('evening-switch')).evaluate().isNotEmpty);
 
     await pTester.runAsync(
-      () async => pTester
-          .widget<SwitchListTile>(find.byKey(const Key('evening-switch')))
-          .onChanged!(true),
+      () async =>
+          pTester.widget<SwitchListTile>(find.byKey(const Key('evening-switch'))).onChanged!(true),
     );
     await pTester.runAsync(
       () async =>

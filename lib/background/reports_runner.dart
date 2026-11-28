@@ -26,11 +26,7 @@ Future<int> sendReportsIfDue({
       );
   final vWeekly =
       await vFiles.weeklyEnabled() &&
-      weeklyDue(
-        pNow,
-        pLastSent: await vFiles.lastWeekly(),
-        pHour: await vFiles.summaryStartHour(),
-      );
+      weeklyDue(pNow, pLastSent: await vFiles.lastWeekly(), pHour: await vFiles.summaryStartHour());
   if (!vEvening && !vWeekly) {
     return 0;
   }
