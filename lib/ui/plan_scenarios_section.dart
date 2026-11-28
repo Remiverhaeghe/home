@@ -4,7 +4,6 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/absence.dart';
 import '../logic/boost.dart';
 import '../logic/comfort.dart';
-import '../logic/plan.dart' show Room;
 import '../logic/reading.dart';
 import '../logic/scenarios.dart';
 import '../logic/schedule_tools.dart';
