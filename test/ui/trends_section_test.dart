@@ -118,7 +118,12 @@ void main() {
     final vSensor = Sensor(
       name: 'A',
       readings: [
-        ...hourly(vNow.subtract(const Duration(days: 14)), vNow.subtract(const Duration(days: 7)), 21, 50),
+        ...hourly(
+          vNow.subtract(const Duration(days: 14)),
+          vNow.subtract(const Duration(days: 7)),
+          21,
+          50,
+        ),
         ...hourly(vNow.subtract(const Duration(days: 7)), vNow, 21, 75),
       ],
     );
