@@ -5,6 +5,8 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/backup.dart';
+import 'package:home/logic/climate_exchange.dart';
+import 'package:home/logic/reading.dart';
 import 'package:home/storage/backup_files.dart';
 import 'package:home/ui/backup_screen.dart';
 
@@ -105,5 +107,105 @@ void main() {
 
     expect(File('${vFolder.path}/maison.json').existsSync(), isFalse);
     expect(vRestoredCalls, 0);
+  });
+
+  // Les fichiers se lisent en plusieurs temps : chaque suite doit repasser par l'horloge de test
+  Future<void> settle(WidgetTester pTester) async {
+    for (var vTry = 0; vTry < 30; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await pTester.pump();
+    }
+    await pTester.pumpAndSettle();
+  }
+
+  testWidgets('la place prise par les données s\'affiche, fichier par fichier', (pTester) async {
+    File('${vFolder.path}/maison.json').writeAsStringSync('x' * 2048);
+    File('${vFolder.path}/notes.json').writeAsStringSync('{}');
+    await open(pTester);
+    await settle(pTester);
+
+    expect(find.text('Total : 2,0 Ko'), findsOneWidget);
+    expect(find.byKey(const Key('data-size-maison.json')), findsOneWidget);
+  });
+
+  testWidgets('sans archive, pas de bouton de restauration rapide', (pTester) async {
+    await open(pTester);
+    await settle(pTester);
+
+    expect(find.byKey(const Key('restore-latest')), findsNothing);
+  });
+
+  testWidgets('la dernière archive se restaure d\'un geste après confirmation', (pTester) async {
+    final vArchives = Directory('${vFolder.path}/archives')..createSync();
+    File(
+      '${vArchives.path}/home-2026-11-01.json',
+    ).writeAsStringSync(backupJson({'maison.json': '{"ancien":true}'}, DateTime(2026, 11, 1)));
+    File(
+      '${vArchives.path}/home-2026-11-20.json',
+    ).writeAsStringSync(backupJson({'maison.json': '{"recent":true}'}, DateTime(2026, 11, 20)));
+    await open(pTester);
+    await settle(pTester);
+
+    await pTester.tap(find.byKey(const Key('restore-latest')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.widgetWithText(FilledButton, 'Restaurer'));
+    await pTester.pump();
+    await settle(pTester);
+
+    expect(File('${vFolder.path}/maison.json').readAsStringSync(), '{"recent":true}');
+    expect(vRestoredCalls, 1);
+  });
+
+  testWidgets('la purge retire les relevés de plus d\'un an et relit les données', (pTester) async {
+    File('${vFolder.path}/capteurs.json').writeAsStringSync(
+      exchangeJson([
+        Sensor(
+          name: 'S1',
+          readings: [
+            Reading(at: DateTime(2025, 1, 1), temp: 19, humidity: 50),
+            Reading(at: DateTime(2026, 11, 1), temp: 20, humidity: 50),
+          ],
+        ),
+      ]),
+    );
+    await open(pTester);
+    await settle(pTester);
+
+    await pTester.ensureVisible(find.byKey(const Key('purge-open')));
+    await pTester.tap(find.byKey(const Key('purge-open')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('purge-confirm')));
+    await pTester.pump();
+    await settle(pTester);
+
+    final vLeft = parseExchange(File('${vFolder.path}/capteurs.json').readAsStringSync());
+    expect(vLeft.single.readings, hasLength(1));
+    expect(vRestoredCalls, 1);
+    expect(find.text('1 relevé retiré.'), findsOneWidget);
+    expect(File('${vFolder.path}/capteurs.json.avant').existsSync(), isTrue);
+  });
+
+  testWidgets('sans vieux relevé, la purge ne touche à rien', (pTester) async {
+    File('${vFolder.path}/capteurs.json').writeAsStringSync(
+      exchangeJson([
+        Sensor(
+          name: 'S1',
+          readings: [Reading(at: DateTime(2026, 11, 1), temp: 20, humidity: 50)],
+        ),
+      ]),
+    );
+    await open(pTester);
+    await settle(pTester);
+
+    await pTester.ensureVisible(find.byKey(const Key('purge-open')));
+    await pTester.tap(find.byKey(const Key('purge-open')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('purge-confirm')));
+    await pTester.pump();
+    await settle(pTester);
+
+    expect(find.text('Aucun relevé à retirer.'), findsOneWidget);
+    expect(vRestoredCalls, 0);
+    expect(File('${vFolder.path}/capteurs.json.avant').existsSync(), isFalse);
   });
 }
