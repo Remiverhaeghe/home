@@ -391,8 +391,9 @@ class SensorsScreen extends StatelessWidget {
           _MenuEntry(
             Icons.monitor_heart_outlined,
             pTexts.readingHealthOpen,
-            () =>
-                _open(pContext, (_) => ReadingHealthScreen(
+            () => _open(
+              pContext,
+              (_) => ReadingHealthScreen(
                 files: files!,
                 background: background,
                 link: link ?? BleTp357Link(),
@@ -417,12 +418,8 @@ class SensorsScreen extends StatelessWidget {
             pTexts.aboutOpen,
             () => _open(
               pContext,
-              (_) => AboutScreen(
-                log: errorLog!,
-                saveFile: saveFile,
-                detail: detailLog,
-                files: files,
-              ),
+              (_) =>
+                  AboutScreen(log: errorLog!, saveFile: saveFile, detail: detailLog, files: files),
             ),
           ),
       ],

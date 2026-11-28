@@ -130,9 +130,7 @@ void main() {
     });
 
     test('moins de six tours sur dix réussis, sur au moins douze : fragile', () {
-      final vFragile = const SensorHealth()
-          .record(vNow, pOk: false)
-          .record(vNow, pOk: true);
+      final vFragile = const SensorHealth().record(vNow, pOk: false).record(vNow, pOk: true);
       var vHealth = vFragile;
       for (var vIndex = 0; vIndex < 4; vIndex++) {
         vHealth = vHealth.record(vNow, pOk: false).record(vNow, pOk: true);

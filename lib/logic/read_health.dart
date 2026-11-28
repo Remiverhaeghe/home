@@ -216,7 +216,6 @@ LinkQuality? linkQuality(SensorHealth pHealth, DateTime pNow) {
   return LinkQuality.good;
 }
 
-
 /// Le tour de relevé doit-il avoir lieu ? Une marge de 30 secondes absorbe le retard du réveil.
 bool readRoundDue(DateTime pNow, DateTime? pLastRound, int pMinutes) =>
     pLastRound == null ||

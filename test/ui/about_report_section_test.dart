@@ -23,7 +23,9 @@ void main() {
   ) async {
     final vFiles = BackgroundFiles(vFolder);
     await pTester.runAsync(
-      () => vFiles.saveHealth(const ReadHealth().record('Salon', DateTime(2026, 12, 7, 9), pOk: true)),
+      () => vFiles.saveHealth(
+        const ReadHealth().record('Salon', DateTime(2026, 12, 7, 9), pOk: true),
+      ),
     );
     final vDetail = MemoryDetailLog()..text = 'tour début';
     String? vName;

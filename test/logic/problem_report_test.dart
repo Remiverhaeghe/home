@@ -24,7 +24,10 @@ void main() {
   );
 
   test('le rapport donne version, date et réglages', () {
-    final vText = report(pMinutes: autoReadInterval, pQuiet: const OffPeak(startHour: 22, endHour: 7));
+    final vText = report(
+      pMinutes: autoReadInterval,
+      pQuiet: const OffPeak(startHour: 22, endHour: 7),
+    );
 
     expect(vText, contains('Version : 0.1.0'));
     expect(vText, contains('Date : 2026-12-07 14:05'));

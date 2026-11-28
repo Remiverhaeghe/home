@@ -62,7 +62,9 @@ String buildProblemReport({
     'Journal détaillé (${vDetail.length > reportDetailLines ? 'les $reportDetailLines dernières lignes' : 'complet'})',
     pDetail.trim().isEmpty
         ? 'Vide : activer le journal détaillé dans À propos.'
-        : vDetail.skip(vDetail.length > reportDetailLines ? vDetail.length - reportDetailLines : 0).join('\n'),
+        : vDetail
+              .skip(vDetail.length > reportDetailLines ? vDetail.length - reportDetailLines : 0)
+              .join('\n'),
   ]);
 
   return vLines.join('\n');
