@@ -145,9 +145,11 @@ List<RoomSpots> roomSpots({
     if (pNow.difference(pAt) > spotMaxAge) {
       return;
     }
-    vByRoom.putIfAbsent(vRoom, () => []).add(
-      SpotTemp(source: pSource, temp: pTemp + (vPlace.offset ?? 0), at: pAt, spot: vPlace.spot),
-    );
+    vByRoom
+        .putIfAbsent(vRoom, () => [])
+        .add(
+          SpotTemp(source: pSource, temp: pTemp + (vPlace.offset ?? 0), at: pAt, spot: vPlace.spot),
+        );
   }
 
   for (final vSensor in pSensors) {

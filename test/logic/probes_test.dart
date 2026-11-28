@@ -50,9 +50,9 @@ void main() {
 
       expect(parseHouse(houseJson(vHouse)).placeOf('poele').spot, SensorSpot.heat);
       expect(
-        parseHouse('{"version":1,"places":{"A":{"room":"Salon","spot":"inconnue"}}}')
-            .placeOf('A')
-            .spot,
+        parseHouse(
+          '{"version":1,"places":{"A":{"room":"Salon","spot":"inconnue"}}}',
+        ).placeOf('A').spot,
         isNull,
       );
     });
