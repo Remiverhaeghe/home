@@ -46,7 +46,6 @@ void main() {
       MemorySensorStore([
         Sensor(
           name: 'S1',
-          label: 'Salon',
           readings: [
             for (var vStep = 0; vStep <= 6; vStep++)
               Reading(
@@ -68,7 +67,7 @@ void main() {
     expect(find.text('Salon : 1,00 €'), findsOneWidget);
     expect(find.byKey(const Key('energy-season')), findsOneWidget);
     expect(find.textContaining('2,0 h de clim'), findsOneWidget);
-    expect(find.byKey(const Key('energy-preheat-Salon')), findsOneWidget);
+    expect(find.byKey(const Key('energy-preheat-S1')), findsOneWidget);
     expect(find.textContaining('40 min d\'avance'), findsOneWidget);
     expect(find.byKey(const Key('energy-fuel')), findsNothing);
     expect(find.byKey(const Key('energy-stove-advice')), findsNothing);
