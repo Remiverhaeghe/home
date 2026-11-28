@@ -106,7 +106,6 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
         children: [
           Text(vTexts.detailReadings(sensor.readings.length), style: vTheme.bodySmall),
           AnalysisSection(readings: sensor.readings, outdoor: widget.outdoor),
-          InsightsSection(readings: sensor.readings),
           if (widget.onSplit != null)
             PeriodsSection(
               sensor: sensor,
@@ -155,6 +154,7 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
               ),
             ),
           ],
+          InsightsSection(readings: sensor.readings),
         ],
       ),
     );

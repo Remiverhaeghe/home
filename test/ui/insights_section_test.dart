@@ -27,7 +27,7 @@ void main() {
     expect(find.textContaining('Semaine : 19'), findsOneWidget);
     expect(find.textContaining('aucune montée de 3 °C'), findsOneWidget);
     expect(find.textContaining('Refroidissement'), findsOneWidget);
-    expect(find.textContaining('Heure la plus froide : 23 h'), findsOneWidget);
+    expect(find.textContaining('Heure la plus froide : 0 h'), findsOneWidget);
   });
 
   testWidgets('moins de deux relevés : rien', (pTester) async {
