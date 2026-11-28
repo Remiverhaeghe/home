@@ -1,0 +1,1 @@
+Affichage mural : mode nuit (fond noir et écran assombri de 22 h à 6 h), bandeau des alertes en cours en haut de l'écran, et rotation par pages de six pièces quand elles ne tiennent pas toutes sur la tablette.
