@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/alerts.dart';
+import '../logic/wall_modes.dart';
 import '../logic/wall_tiles.dart';
 import '../state/ac_controller.dart';
 import '../state/sensors_controller.dart';
@@ -70,69 +72,123 @@ class _WallScreenState extends State<WallScreen> {
     final vTheme = Theme.of(pContext).textTheme;
     final vLocale = Localizations.localeOf(pContext).toString();
     final vNow = widget.clock();
+    final vNight = isWallNight(vNow);
 
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text(DateFormat.Hm(vLocale).format(vNow), style: vTheme.displayMedium),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: Text(
-                      DateFormat.MMMMEEEEd(vLocale).format(vNow),
-                      style: vTheme.titleLarge,
+      backgroundColor: vNight ? Colors.black : null,
+      body: Opacity(
+        opacity: vNight ? 0.5 : 1,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(DateFormat.Hm(vLocale).format(vNow), style: vTheme.displayMedium),
+                    const SizedBox(width: 20),
+                    Expanded(
+                      child: Text(
+                        DateFormat.MMMMEEEEd(vLocale).format(vNow),
+                        style: vTheme.titleLarge,
+                      ),
                     ),
-                  ),
-                  IconButton.filledTonal(
-                    tooltip: vTexts.wallClose,
-                    iconSize: 32,
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(pContext),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: ListenableBuilder(
-                  listenable: Listenable.merge([widget.sensors, widget.ac]),
-                  builder: (pContext, _) {
-                    final vTiles = buildWallTiles(
-                      pSensors: widget.sensors.sensors,
-                      pUnits: widget.ac.units,
-                      pControls: widget.ac.controls,
-                      pNow: widget.clock(),
-                    );
-                    if (vTiles.isEmpty) {
-                      return Center(child: Text(vTexts.wallEmpty, style: vTheme.titleLarge));
-                    }
-
-                    return GridView.builder(
-                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 420,
-                        mainAxisExtent: 300,
-                        mainAxisSpacing: 12,
-                        crossAxisSpacing: 12,
-                      ),
-                      itemCount: vTiles.length,
-                      itemBuilder: (_, pIndex) => _WallTileCard(
-                        tile: vTiles[pIndex],
-                        onPower: (pOn) =>
-                            _command(() => widget.ac.setPower(vTiles[pIndex].host!, pOn: pOn)),
-                        onSetpoint: (pDegrees) =>
-                            _command(() => widget.ac.setSetpoint(vTiles[pIndex].host!, pDegrees)),
-                      ),
-                    );
-                  },
+                    IconButton.filledTonal(
+                      tooltip: vTexts.wallClose,
+                      iconSize: 32,
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(pContext),
+                    ),
+                  ],
                 ),
-              ),
-            ],
+                _AlertBanner(sensors: widget.sensors, now: vNow),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: ListenableBuilder(
+                    listenable: Listenable.merge([widget.sensors, widget.ac]),
+                    builder: (pContext, _) {
+                      final vTiles = buildWallTiles(
+                        pSensors: widget.sensors.sensors,
+                        pUnits: widget.ac.units,
+                        pControls: widget.ac.controls,
+                        pNow: widget.clock(),
+                      );
+                      if (vTiles.isEmpty) {
+                        return Center(child: Text(vTexts.wallEmpty, style: vTheme.titleLarge));
+                      }
+
+                      final vPages = wallPageCount(vTiles.length);
+                      final vPage = wallPageAt(vTiles.length, widget.clock());
+                      final vShown = wallPage(vTiles, vPage);
+
+                      return Column(
+                        children: [
+                          Expanded(
+                            child: GridView.builder(
+                              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                                maxCrossAxisExtent: 420,
+                                mainAxisExtent: 300,
+                                mainAxisSpacing: 12,
+                                crossAxisSpacing: 12,
+                              ),
+                              itemCount: vShown.length,
+                              itemBuilder: (_, pIndex) => _WallTileCard(
+                                tile: vShown[pIndex],
+                                onPower: (pOn) => _command(
+                                  () => widget.ac.setPower(vShown[pIndex].host!, pOn: pOn),
+                                ),
+                                onSetpoint: (pDegrees) => _command(
+                                  () => widget.ac.setSetpoint(vShown[pIndex].host!, pDegrees),
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (vPages > 1)
+                            Text(vTexts.wallPage(vPage + 1, vPages), key: const Key('wall-page')),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Bandeau des alertes en cours, en haut de l'écran ; rien quand tout va bien.
+class _AlertBanner extends StatelessWidget {
+  const _AlertBanner({required this.sensors, required this.now});
+
+  final SensorsController sensors;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vAlerts = evaluateAlerts(sensors.sensors, now);
+    if (vAlerts.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final vColors = HomeColors.of(pContext);
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        key: const Key('wall-alerts'),
+        children: [
+          Icon(Icons.warning_amber_outlined, color: vColors.warning),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              alertSummary(vAlerts),
+              style: Theme.of(pContext).textTheme.titleMedium?.copyWith(color: vColors.warning),
+            ),
+          ),
+        ],
       ),
     );
   }

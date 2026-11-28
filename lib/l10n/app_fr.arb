@@ -266,6 +266,8 @@
   "wallStale": "Relevé de plus de 30 minutes",
   "wallTurnOn": "Allumer",
   "wallTurnOff": "Éteindre",
+  "wallPage": "Page {page} sur {total}",
+  "@wallPage": {"placeholders": {"page": {"type": "int"}, "total": {"type": "int"}}},
   "relayTitle": "Garage et Velux",
   "garageOpen": "Garage",
   "garageTitle": "Porte de garage",
