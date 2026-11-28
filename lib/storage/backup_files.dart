@@ -51,12 +51,13 @@ class BackupFiles {
     if (!await vFolder.exists()) {
       return null;
     }
-    final vFiles = vFolder
-        .listSync()
-        .whereType<File>()
-        .where((pFile) => RegExp(r'home-\d{4}-\d{2}-\d{2}\.json$').hasMatch(pFile.path))
-        .toList()
-      ..sort((pA, pB) => pA.path.compareTo(pB.path));
+    final vFiles =
+        vFolder
+            .listSync()
+            .whereType<File>()
+            .where((pFile) => RegExp(r'home-\d{4}-\d{2}-\d{2}\.json$').hasMatch(pFile.path))
+            .toList()
+          ..sort((pA, pB) => pA.path.compareTo(pB.path));
 
     return vFiles.isEmpty ? null : vFiles.last.readAsString();
   }
