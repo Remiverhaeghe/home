@@ -109,4 +109,33 @@ void main() {
 
     expect(find.text('Confort sur 7 jours'), findsNothing);
   });
+
+  testWidgets('l\'air humide et la tendance de confort s\'affichent par pièce', (pTester) async {
+    pTester.view.physicalSize = const Size(1200, 3000);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    final vHouse = const House().withPlace('A', const SensorPlace(room: 'Bain'));
+    final vSensor = Sensor(
+      name: 'A',
+      readings: [
+        ...hourly(vNow.subtract(const Duration(days: 14)), vNow.subtract(const Duration(days: 7)), 50),
+        ...hourly(vNow.subtract(const Duration(days: 7)), vNow, 75),
+      ],
+    );
+
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: RoomsAnalysisSection(sensors: [vSensor], house: vHouse, now: vNow),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('mold-Bain')), findsOneWidget);
+    expect(find.textContaining(' h à 70 %'), findsOneWidget);
+    expect(find.byKey(const Key('trend-Bain')), findsOneWidget);
+    expect(find.textContaining('(-100 points)'), findsOneWidget);
+  });
 }

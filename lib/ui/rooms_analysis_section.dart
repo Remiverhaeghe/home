@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/air_health.dart';
 import '../logic/house.dart';
 import '../logic/reading.dart';
 import '../logic/trends.dart';
@@ -28,7 +29,13 @@ class RoomsAnalysisSection extends StatelessWidget {
     final vRanking = comfortRanking(sensors, house, now);
     final vDew = dewByRoom(sensors, house, now);
     final vDegreeDays = degreeDays(outdoor, now);
-    if (vRanking.isEmpty && vDew.isEmpty && vDegreeDays == null) {
+    final vMold = moldRooms(sensors, house, now);
+    final vTrends = comfortTrends(sensors, house, now);
+    if (vRanking.isEmpty &&
+        vDew.isEmpty &&
+        vDegreeDays == null &&
+        vMold.isEmpty &&
+        vTrends.isEmpty) {
       return const SizedBox.shrink();
     }
     final vTexts = AppLocalizations.of(pContext);
@@ -60,6 +67,30 @@ class RoomsAnalysisSection extends StatelessWidget {
                     : vTexts.roomsDewLine(vRoom.name, vUnits.temp(vRoom.dew)),
                 key: Key('dew-${vRoom.name}'),
                 style: vRoom.risk ? TextStyle(color: Theme.of(pContext).colorScheme.error) : null,
+              ),
+          ],
+          if (vMold.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(vTexts.roomsMoldTitle, style: vTheme.titleMedium),
+            for (final vRoom in vMold)
+              Text(
+                vTexts.roomsMoldLine(vRoom.name, vNumber.format(vRoom.hours)),
+                key: Key('mold-${vRoom.name}'),
+                style: vRoom.risk ? TextStyle(color: Theme.of(pContext).colorScheme.error) : null,
+              ),
+            Text(vTexts.roomsMoldHint, style: vTheme.bodySmall),
+          ],
+          if (vTrends.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(vTexts.roomsTrendTitle, style: vTheme.titleMedium),
+            for (final vTrend in vTrends)
+              Text(
+                vTexts.roomsTrendLine(
+                  vTrend.name,
+                  (vTrend.thisWeek * 100).round(),
+                  vTrend.points >= 0 ? '+${vTrend.points}' : '${vTrend.points}',
+                ),
+                key: Key('trend-${vTrend.name}'),
               ),
           ],
           if (vDegreeDays != null) ...[
