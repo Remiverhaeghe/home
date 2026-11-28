@@ -153,7 +153,11 @@ class HeatingInsightsSection extends StatelessWidget {
         ],
         for (final vDrift in vDrifts)
           Text(
-            vTexts.energyDriftLine(vDrift.$1, (vDrift.$2 * 100).round().abs(), vDrift.$2 > 0 ? 'more' : 'less'),
+            vTexts.energyDriftLine(
+              vDrift.$1,
+              (vDrift.$2 * 100).round().abs(),
+              vDrift.$2 > 0 ? 'more' : 'less',
+            ),
             key: Key('energy-drift-${vDrift.$1}'),
           ),
         if (vShift > 0) ...[

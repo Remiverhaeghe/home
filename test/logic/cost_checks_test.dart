@@ -28,7 +28,10 @@ void main() {
     });
 
     test('un écart de 30 % ou plus est une alerte, dans les deux sens', () {
-      expect(isDriftAlert(runDrift(_log(vNow, pDays: 28, pPerDay: 120, pLast: 240), vNow)!), isTrue);
+      expect(
+        isDriftAlert(runDrift(_log(vNow, pDays: 28, pPerDay: 120, pLast: 240), vNow)!),
+        isTrue,
+      );
       expect(isDriftAlert(runDrift(_log(vNow, pDays: 28, pPerDay: 120, pLast: 60), vNow)!), isTrue);
     });
 
@@ -41,10 +44,7 @@ void main() {
   group('offPeakShiftSaving', () {
     AcRuns runs({double? pCheap = 0.15, OffPeak? pWindow}) => AcRuns(
       logs: {
-        'h1': RunLog(
-          minutesByDay: {_key(vNow): 300},
-          offPeakByDay: {_key(vNow): 120},
-        ),
+        'h1': RunLog(minutesByDay: {_key(vNow): 300}, offPeakByDay: {_key(vNow): 120}),
       },
       kwByHost: const {'h1': 1.0},
       pricePerKwh: 0.25,

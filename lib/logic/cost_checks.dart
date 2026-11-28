@@ -34,7 +34,11 @@ double? offPeakShiftSaving(AcRuns pRuns, String pHost, int pDays, DateTime pNow)
   final vKw = pRuns.kwByHost[pHost];
   final vPrice = pRuns.pricePerKwh;
   final vCheap = pRuns.offPeakPrice;
-  if (pRuns.offPeak == null || vKw == null || vPrice == null || vCheap == null || vCheap >= vPrice) {
+  if (pRuns.offPeak == null ||
+      vKw == null ||
+      vPrice == null ||
+      vCheap == null ||
+      vCheap >= vPrice) {
     return null;
   }
   final vLog = pRuns.logOf(pHost);
