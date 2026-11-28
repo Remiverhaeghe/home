@@ -23,8 +23,9 @@ Future<List<SensorAlert>> deliverAlerts({
     return const [];
   }
   await pFiles.saveAlertHistory(appendAlerts(await pFiles.loadAlertHistory(), vAlerts, pNow));
-  final rAudible = audibleAlerts(vAlerts, pNow, await pFiles.quietHours());
-  await pNotifier.show(rAudible);
+  final vLevels = await pFiles.alertLevels();
+  final rAudible = audibleAlerts(vAlerts, pNow, await pFiles.quietHours(), vLevels);
+  await pNotifier.show(rAudible, vLevels);
 
   return rAudible;
 }

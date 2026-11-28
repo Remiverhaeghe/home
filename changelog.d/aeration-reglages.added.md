@@ -1,0 +1,1 @@
+- Scénario Aération réglable : durée avant le rappel (10 à 60 minutes) et Velux à ouvrir, depuis le bouton de réglages à côté du scénario.

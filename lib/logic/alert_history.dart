@@ -11,14 +11,19 @@ const alertHistoryRepeat = Duration(hours: 6);
 
 /// Alertes qui sonnent à l'instant [pNow] : pendant les heures silencieuses [pQuiet], seules les
 /// alertes critiques (le gel) passent. Les autres restent visibles sur l'écran du plan et dans l'historique.
-List<SensorAlert> audibleAlerts(List<SensorAlert> pAlerts, DateTime pNow, OffPeak? pQuiet) {
+List<SensorAlert> audibleAlerts(
+  List<SensorAlert> pAlerts,
+  DateTime pNow,
+  OffPeak? pQuiet, [
+  Map<AlertKind, AlertLevel> pLevels = const {},
+]) {
   if (pQuiet == null || !pQuiet.isValid || !pQuiet.contains(pNow)) {
     return pAlerts;
   }
 
   return [
     for (final vAlert in pAlerts)
-      if (alertLevel(vAlert.kind) == AlertLevel.critical) vAlert,
+      if (alertLevel(vAlert.kind, pLevels) == AlertLevel.critical) vAlert,
   ];
 }
 

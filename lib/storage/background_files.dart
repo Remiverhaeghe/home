@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import '../logic/airing.dart';
 import '../logic/alert_history.dart';
+import '../logic/alerts.dart';
 import '../logic/day_summary.dart';
 import '../logic/heating_costs.dart';
 import '../logic/pending_readings.dart';
@@ -23,6 +25,8 @@ class BackgroundFiles {
       _health = File('${pFolder.path}/sante-releves.json'),
       _interval = File('${pFolder.path}/releve_intervalle.txt'),
       _reminders = File('${pFolder.path}/rappels.json'),
+      _airingSettings = File('${pFolder.path}/aeration_reglages.json'),
+      _levels = File('${pFolder.path}/niveaux_alertes.json'),
       _airing = File('${pFolder.path}/aeration_jusqua.txt'),
       _quiet = File('${pFolder.path}/heures-silencieuses.txt'),
       _alerts = File('${pFolder.path}/historique-alertes.jsonl');
@@ -36,6 +40,8 @@ class BackgroundFiles {
   final File _summaryHour;
   final File _quiet;
   final File _airing;
+  final File _levels;
+  final File _airingSettings;
   final File _reminders;
   final File _interval;
   final File _alerts;
@@ -114,6 +120,19 @@ class BackgroundFiles {
 
   Future<void> saveReminders(List<Reminder> pReminders) =>
       _reminders.writeAsString(remindersJson(pReminders), flush: true);
+
+  Future<AiringSettings> airingSettings() async => await _airingSettings.exists()
+      ? parseAiringSettings(await _airingSettings.readAsString())
+      : const AiringSettings();
+
+  Future<void> setAiringSettings(AiringSettings pSettings) =>
+      _airingSettings.writeAsString(pSettings.toJson(), flush: true);
+
+  Future<Map<AlertKind, AlertLevel>> alertLevels() async =>
+      await _levels.exists() ? parseAlertLevels(await _levels.readAsString()) : {};
+
+  Future<void> setAlertLevels(Map<AlertKind, AlertLevel> pLevels) =>
+      _levels.writeAsString(alertLevelsJson(pLevels), flush: true);
 
   /// Fin de l'aération lancée par le scénario, null quand il n'y en a pas.
   Future<DateTime?> airingUntil() async =>

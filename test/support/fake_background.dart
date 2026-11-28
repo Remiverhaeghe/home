@@ -49,10 +49,17 @@ class FakeBackgroundControl implements BackgroundControl {
 /// Notifications de test : elles notent les alertes montrées.
 class FakeAlertNotifier implements AlertNotifier {
   final shown = <List<SensorAlert>>[];
+  final levels = <Map<AlertKind, AlertLevel>>[];
   final summaries = <String>[];
 
   @override
-  Future<void> show(List<SensorAlert> pAlerts) async => shown.add(pAlerts);
+  Future<void> show(
+    List<SensorAlert> pAlerts, [
+    Map<AlertKind, AlertLevel> pLevels = const {},
+  ]) async {
+    shown.add(pAlerts);
+    levels.add(pLevels);
+  }
 
   @override
   Future<void> showSummary(String pTitle, String pBody) async => summaries.add('$pTitle|$pBody');

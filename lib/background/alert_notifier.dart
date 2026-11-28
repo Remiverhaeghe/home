@@ -4,7 +4,8 @@ import '../logic/alerts.dart';
 
 /// Affiche les alertes sous forme de notifications ; remplacé par un faux dans les tests.
 abstract interface class AlertNotifier {
-  Future<void> show(List<SensorAlert> pAlerts);
+  /// [pLevels] : niveaux choisis par l'utilisateur, qui l'emportent sur ceux de départ.
+  Future<void> show(List<SensorAlert> pAlerts, [Map<AlertKind, AlertLevel> pLevels = const {}]);
 
   /// Résumé du matin : une notification discrète, sans son.
   Future<void> showSummary(String pTitle, String pBody);
@@ -39,7 +40,10 @@ class LocalAlertNotifier implements AlertNotifier {
   }
 
   @override
-  Future<void> show(List<SensorAlert> pAlerts) async {
+  Future<void> show(
+    List<SensorAlert> pAlerts, [
+    Map<AlertKind, AlertLevel> pLevels = const {},
+  ]) async {
     if (pAlerts.isEmpty) {
       return;
     }
@@ -49,7 +53,7 @@ class LocalAlertNotifier implements AlertNotifier {
         id: notificationId(vAlert),
         title: alertTitle(vAlert),
         body: alertSummary([vAlert]),
-        notificationDetails: NotificationDetails(android: alertChannel(alertLevel(vAlert.kind))),
+        notificationDetails: NotificationDetails(android: alertChannel(alertLevel(vAlert.kind, pLevels))),
       );
     }
   }
