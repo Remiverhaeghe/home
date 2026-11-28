@@ -10,6 +10,7 @@ import 'analysis_section.dart';
 import '../state/notes_controller.dart';
 import 'csv_export_button.dart';
 import 'day_chart.dart';
+import 'insights_section.dart';
 import 'notes_section.dart';
 import 'periods_section.dart';
 import 'theme.dart';
@@ -166,6 +167,7 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
               ),
             ),
           ],
+          InsightsSection(readings: sensor.readings),
         ],
       ),
     );

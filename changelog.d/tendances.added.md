@@ -1,0 +1,3 @@
+- Écran d'un capteur : tendances de la pièce (semaine, mois et année comparés à la période d'avant, temps de chauffe de 3 °C, vitesse de refroidissement, heures les plus froides et les plus humides).
+- Écran des pièces : classement des pièces qui perdent la chaleur le plus vite.
+- Bilan du chauffage : part du poêle et des clims dans la dépense, et économie estimée d'un degré de moins la nuit seulement.
