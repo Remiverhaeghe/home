@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/house.dart';
+import '../logic/reading.dart';
+import '../logic/trends.dart';
+import 'units_scope.dart';
+
+/// Analyses qui comparent les pièces : classement de confort sur 7 jours, marge au point de rosée
+/// et degrés-jours de chauffage avec la météo extérieure.
+class RoomsAnalysisSection extends StatelessWidget {
+  const RoomsAnalysisSection({
+    super.key,
+    required this.sensors,
+    required this.house,
+    required this.now,
+    this.outdoor = const [],
+  });
+
+  final List<Sensor> sensors;
+  final House house;
+  final DateTime now;
+  final List<Reading> outdoor;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vRanking = comfortRanking(sensors, house, now);
+    final vDew = dewByRoom(sensors, house, now);
+    final vDegreeDays = degreeDays(outdoor, now);
+    if (vRanking.isEmpty && vDew.isEmpty && vDegreeDays == null) {
+      return const SizedBox.shrink();
+    }
+    final vTexts = AppLocalizations.of(pContext);
+    final vUnits = UnitsScope.of(pContext);
+    final vTheme = Theme.of(pContext).textTheme;
+    final vNumber = NumberFormat('0', Localizations.localeOf(pContext).toString());
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (vRanking.isNotEmpty) ...[
+            Text(vTexts.roomsRankingTitle, style: vTheme.titleMedium),
+            for (final (vIndex, vRoom) in vRanking.indexed)
+              Text(
+                vTexts.roomsRankingLine(vIndex + 1, vRoom.name, (vRoom.share * 100).round()),
+                key: Key('ranking-${vRoom.name}'),
+              ),
+            Text(vTexts.roomsRankingHint, style: vTheme.bodySmall),
+          ],
+          if (vDew.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(vTexts.roomsDewTitle, style: vTheme.titleMedium),
+            for (final vRoom in vDew)
+              Text(
+                vRoom.risk
+                    ? vTexts.roomsDewRisk(vRoom.name, vUnits.temp(vRoom.dew))
+                    : vTexts.roomsDewLine(vRoom.name, vUnits.temp(vRoom.dew)),
+                key: Key('dew-${vRoom.name}'),
+                style: vRoom.risk
+                    ? TextStyle(color: Theme.of(pContext).colorScheme.error)
+                    : null,
+              ),
+          ],
+          if (vDegreeDays != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              vTexts.roomsDegreeDays(vNumber.format(vDegreeDays.value), vDegreeDays.days),
+              key: const Key('degree-days'),
+            ),
+            Text(vTexts.roomsDegreeDaysHint, style: vTheme.bodySmall),
+          ],
+        ],
+      ),
+    );
+  }
+}

@@ -558,6 +558,8 @@ class SensorsScreen extends StatelessWidget {
                             controller.splitPeriod(vSensor.name, pFrom, pTo, pName),
                         outdoor: weatherController?.readings ?? const [],
                         notes: notes,
+                        others: vSensors,
+                        house: vHouse,
                         saveFile: saveFile,
                         onEditPlace: houseController == null
                             ? null
