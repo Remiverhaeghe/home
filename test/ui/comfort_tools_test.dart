@@ -43,7 +43,11 @@ void main() {
           rooms:
               pRooms ??
               [
-                Room(acHost: _salon.host, targets: const RoomTargets(comfort: 21), schedule: _slots),
+                Room(
+                  acHost: _salon.host,
+                  targets: const RoomTargets(comfort: 21),
+                  schedule: _slots,
+                ),
                 Room(acHost: _chambre.host),
               ],
         ),
@@ -89,9 +93,7 @@ void main() {
 
   testWidgets('la simulation montre le jour choisi et suit le calendrier', (pTester) async {
     await prepare(pTester);
-    await vPlan.setCalendar(
-      HouseCalendar(overrides: {DateTime(2026, 12, 8): DayOverride.rest}),
-    );
+    await vPlan.setCalendar(HouseCalendar(overrides: {DateTime(2026, 12, 8): DayOverride.rest}));
     await pTester.pumpWidget(
       localized(
         Scaffold(
@@ -158,10 +160,8 @@ void main() {
         CalendarScreen(
           plan: vPlan,
           clock: () => vNow,
-          pickRange: (_) async => DateTimeRange(
-            start: DateTime(2026, 12, 21),
-            end: DateTime(2026, 12, 23),
-          ),
+          pickRange: (_) async =>
+              DateTimeRange(start: DateTime(2026, 12, 21), end: DateTime(2026, 12, 23)),
         ),
       ),
     );
