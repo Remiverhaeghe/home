@@ -359,6 +359,7 @@ class SensorsScreen extends StatelessWidget {
                 pellet: pelletController,
                 files: files,
                 relays: relayController,
+                house: houseController,
               ),
             ),
           ),

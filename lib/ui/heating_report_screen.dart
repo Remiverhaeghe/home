@@ -4,17 +4,31 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/heating_costs.dart';
 import '../state/ac_controller.dart';
+import '../state/house_controller.dart';
 import '../state/pellet_controller.dart';
+import '../state/sensors_controller.dart';
 import 'heating_cost_bars.dart';
+import 'heating_insights_section.dart';
 import 'hour_choice.dart';
 
 /// Bilan du chauffage : heures de marche de chaque clim et du poêle, énergie et coût estimés avec
 /// ce que l'utilisateur a donné (puissance, prix du kWh, prix du sac), et suivi du budget mensuel.
 class HeatingReportScreen extends StatelessWidget {
-  const HeatingReportScreen({super.key, required this.ac, this.pellet, this.clock = DateTime.now});
+  const HeatingReportScreen({
+    super.key,
+    required this.ac,
+    this.pellet,
+    this.sensors,
+    this.house,
+    this.clock = DateTime.now,
+  });
 
   final AcController ac;
   final PelletController? pellet;
+
+  /// Capteurs et pièces : sans eux, la section des lectures croisées ne montre que la saison.
+  final SensorsController? sensors;
+  final HouseController? house;
   final DateTime Function() clock;
 
   /// Coût du poêle sur [pDays] jours, null sans poêle, sans débit ou sans prix du sac.
@@ -50,7 +64,7 @@ class HeatingReportScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(vTexts.heatingTitle)),
       body: ListenableBuilder(
-        listenable: Listenable.merge([ac, ?pellet]),
+        listenable: Listenable.merge([ac, ?pellet, ?sensors, ?house]),
         builder: (pContext, _) {
           final vNow = clock();
           final vRuns = ac.runs;
@@ -134,6 +148,14 @@ class HeatingReportScreen extends StatelessWidget {
                     Text(vTexts.heatingShare((vShare * 100).round(), 100 - (vShare * 100).round())),
                 ],
               ],
+              if (ac.units.isNotEmpty || vStoveConfigured)
+                HeatingInsightsSection(
+                  ac: ac,
+                  pellet: pellet,
+                  sensors: sensors,
+                  house: house,
+                  now: vNow,
+                ),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(onPressed: () => _edit(pContext), child: Text(vTexts.heatingSet)),
