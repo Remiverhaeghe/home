@@ -11,7 +11,12 @@ import '../storage/background_files.dart';
 
 /// Les dernières alertes, la plus récente en haut.
 class AlertHistoryScreen extends StatefulWidget {
-  const AlertHistoryScreen({super.key, required this.files, this.saveFile, this.clock = DateTime.now});
+  const AlertHistoryScreen({
+    super.key,
+    required this.files,
+    this.saveFile,
+    this.clock = DateTime.now,
+  });
 
   final BackgroundFiles files;
 

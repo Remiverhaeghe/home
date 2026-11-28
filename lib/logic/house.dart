@@ -56,9 +56,7 @@ double? parseFrostAt(String pText) {
 double? parseHumidityAt(String pText) {
   final vValue = double.tryParse(pText.trim().replaceAll(',', '.'));
 
-  return vValue != null && vValue >= humidityAlertMin && vValue <= humidityAlertMax
-      ? vValue
-      : null;
+  return vValue != null && vValue >= humidityAlertMin && vValue <= humidityAlertMax ? vValue : null;
 }
 
 /// Seuils propres aux capteurs de la maison, pour les alertes.
@@ -286,9 +284,7 @@ House parseHouse(String pText) {
         spot: SensorSpot.values.where((pS) => pS.name == vValue['spot']).firstOrNull,
         offset: vValue['offset'] is num ? parseOffset('${vValue['offset']}') : null,
         frostAt: vValue['frostAt'] is num ? parseFrostAt('${vValue['frostAt']}') : null,
-        humidityAt: vValue['humidityAt'] is num
-            ? parseHumidityAt('${vValue['humidityAt']}')
-            : null,
+        humidityAt: vValue['humidityAt'] is num ? parseHumidityAt('${vValue['humidityAt']}') : null,
       );
       if (!vPlace.isEmpty) {
         vPlaces[vEntry.key] = vPlace;
