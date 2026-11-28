@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/cost_checks.dart';
 import '../logic/energy_insights.dart';
 import '../logic/insights.dart';
 import '../logic/pellet_runs.dart' show keptRunDays;
@@ -84,6 +85,21 @@ class HeatingInsightsSection extends StatelessWidget {
       }
     }
 
+    final vHosts = [for (final vUnit in ac.units) vUnit.host];
+    final vDrifts = <(String, double)>[];
+    for (final vUnit in ac.units) {
+      final vDrift = runDrift(ac.runs.logOf(vUnit.host), now);
+      if (vDrift != null && isDriftAlert(vDrift)) {
+        vDrifts.add((vUnit.name, vDrift));
+      }
+    }
+    var vShift = 0.0;
+    for (final vHost in vHosts) {
+      vShift += offPeakShiftSaving(ac.runs, vHost, 30, now) ?? 0;
+    }
+    final vMonthSpent = vHosts.isEmpty ? null : ac.runs.totalCost(vHosts, now.day, now);
+    final vProjection = vMonthSpent == null ? null : monthProjection(vMonthSpent, now);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -127,6 +143,23 @@ class HeatingInsightsSection extends StatelessWidget {
             vTexts.energyStoveAdvice(vUnits.temp(vAdvice)),
             key: const Key('energy-stove-advice'),
           ),
+        ],
+        if (vProjection != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            vTexts.energyProjection(vMoney.format(vProjection)),
+            key: const Key('energy-projection'),
+          ),
+        ],
+        for (final vDrift in vDrifts)
+          Text(
+            vTexts.energyDriftLine(vDrift.$1, (vDrift.$2 * 100).round().abs(), vDrift.$2 > 0 ? 'more' : 'less'),
+            key: Key('energy-drift-${vDrift.$1}'),
+          ),
+        if (vShift > 0) ...[
+          const SizedBox(height: 8),
+          Text(vTexts.energyShift(vMoney.format(vShift)), key: const Key('energy-shift')),
+          Text(vTexts.energyShiftHint, style: vTheme.bodySmall),
         ],
         if (vLeads.isNotEmpty) ...[
           const SizedBox(height: 8),
