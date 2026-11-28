@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/heating_costs.dart';
+import 'package:home/logic/probes.dart';
 import 'package:home/logic/problem_report.dart';
 import 'package:home/logic/read_health.dart';
 
@@ -68,5 +69,31 @@ void main() {
     expect(vText, contains('ligne 250'));
     expect(vText, contains('ligne 51'));
     expect(vText, isNot(contains('ligne 50\n')));
+  });
+
+  test('les sondes sont résumées sans l\'adresse des clims', () {
+    final vProbes = const ProbeLog()
+        .record('poele', vNow, 24)
+        .record(acProbeId('192.168.1.40'), vNow, 21, pHumidity: 45);
+
+    final vText = buildProblemReport(
+      pNow: vNow,
+      pVersion: '0.1.0',
+      pHealth: const ReadHealth(),
+      pReadMinutes: 5,
+      pQuiet: null,
+      pSummaryOn: true,
+      pErrors: '',
+      pDetail: '',
+      pProbes: vProbes,
+    );
+
+    expect(vText, contains('poêle : 1 relevés, dernier 2026-12-07 14:05'));
+    expect(vText, contains('clim 1 : 1 relevés, dernier 2026-12-07 14:05, humidité donnée'));
+    expect(vText, isNot(contains('192.168')));
+  });
+
+  test('sans sonde, le rapport le dit', () {
+    expect(report(), contains('Aucun relevé de sonde.'));
   });
 }

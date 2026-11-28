@@ -43,6 +43,16 @@ double? parseArea(String pText) {
   return vValue != null && vValue >= areaMin && vValue <= areaMax ? vValue : null;
 }
 
+/// Bornes du décalage de recalage, en °C.
+const offsetMax = 10.0;
+
+/// Décalage saisi (virgule acceptée, signe permis), null s'il est vide, illisible, nul ou hors bornes.
+double? parseOffset(String pText) {
+  final vValue = double.tryParse(pText.trim().replaceAll(',', '.'));
+
+  return vValue != null && vValue != 0 && vValue.abs() <= offsetMax ? vValue : null;
+}
+
 /// Énergie pour chauffer 1 m³ d'air de 1 °C : masse volumique (1,2 kg/m³) fois chaleur massique
 /// (1005 J/kg/K), en Wh. Une constante physique ; elle ne compte ni les murs ni le mobilier.
 const airHeatWhPerM3K = 0.335;
@@ -63,7 +73,12 @@ class SensorPlace {
     this.ceiling,
     this.area,
     this.spot,
+    this.offset,
   });
+
+  /// Décalage en °C ajouté à ce capteur dans les comparaisons de la pièce, pour le recaler sur un
+  /// thermomètre de référence ; null sans décalage.
+  final double? offset;
 
   /// Position dans la pièce, null quand elle n'est pas dite.
   final SensorSpot? spot;
@@ -91,7 +106,8 @@ class SensorPlace {
       !outdoor &&
       ceiling == null &&
       area == null &&
-      spot == null;
+      spot == null &&
+      offset == null;
 }
 
 class House {
@@ -119,6 +135,7 @@ class House {
         ceiling: pPlace.ceiling,
         area: pPlace.area,
         spot: pPlace.outdoor ? null : pPlace.spot,
+        offset: pPlace.offset,
       );
     }
 
@@ -178,6 +195,7 @@ String houseJson(House pHouse) => jsonEncode({
         if (vEntry.value.ceiling != null) 'ceiling': vEntry.value.ceiling,
         if (vEntry.value.area != null) 'area': vEntry.value.area,
         if (vEntry.value.spot != null) 'spot': vEntry.value.spot!.name,
+        if (vEntry.value.offset != null) 'offset': vEntry.value.offset,
       },
   },
 });
@@ -229,6 +247,7 @@ House parseHouse(String pText) {
         ceiling: vCeiling is num ? parseCeiling('${vCeiling.toDouble()}') : null,
         area: vArea is num ? parseArea('${vArea.toDouble()}') : null,
         spot: SensorSpot.values.where((pS) => pS.name == vValue['spot']).firstOrNull,
+        offset: vValue['offset'] is num ? parseOffset('${vValue['offset']}') : null,
       );
       if (!vPlace.isEmpty) {
         vPlaces[vEntry.key] = vPlace;

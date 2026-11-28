@@ -13,11 +13,11 @@ Future<int> recordProbes({
 }) async {
   var vLog = await pStore.load();
   var vAdded = 0;
-  void add(String pId, double? pTemp) {
+  void add(String pId, double? pTemp, [double? pHumidity]) {
     if (pTemp == null) {
       return;
     }
-    final vNext = vLog.record(pId, pNow, pTemp);
+    final vNext = vLog.record(pId, pNow, pTemp, pHumidity: pHumidity);
     if (!identical(vNext, vLog)) {
       vLog = vNext;
       vAdded++;
@@ -25,7 +25,8 @@ Future<int> recordProbes({
   }
 
   for (final vUnit in pAc.units) {
-    add(acProbeId(vUnit.host), pAc.statusOf(vUnit.host)?.state?.sensors.indoorTemp);
+    final vSensors = pAc.statusOf(vUnit.host)?.state?.sensors;
+    add(acProbeId(vUnit.host), vSensors?.indoorTemp, vSensors?.indoorHumidity);
   }
   add(stoveProbeId, pPellet?.state?.roomC);
   if (vAdded > 0) {

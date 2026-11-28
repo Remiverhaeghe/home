@@ -1,0 +1,142 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/house.dart';
+import 'package:home/logic/probes.dart';
+import 'package:home/logic/reading.dart';
+import 'package:home/logic/room_spots.dart';
+import 'package:home/ui/probe_detail_screen.dart';
+import 'package:home/ui/probes_section.dart';
+import 'package:home/ui/rooms_spots_section.dart';
+
+import '../support/localized.dart';
+
+void main() {
+  final vNow = DateTime(2026, 12, 7, 20);
+  final vLog = const ProbeLog()
+      .record('clim:h', vNow.subtract(const Duration(hours: 1)), 21, pHumidity: 47)
+      .record('clim:h', vNow, 21.5, pHumidity: 48);
+
+  testWidgets('la fiche d\'une sonde montre température, humidité et comparaison', (pTester) async {
+    await pTester.pumpWidget(
+      localized(
+        ProbeDetailScreen(
+          name: 'Clim salon',
+          readings: readingsOf(vLog),
+          overlay: [(at: vNow, temp: 20)],
+          overlayName: 'Salon',
+          onEditPlace: () {},
+        ),
+      ),
+    );
+
+    expect(find.text('Sonde Clim salon'), findsOneWidget);
+    expect(find.text('21,5 °C'), findsOneWidget);
+    expect(find.byKey(const Key('probe-humidity')), findsOneWidget);
+    expect(find.text('Humidité : 48 %'), findsOneWidget);
+    expect(find.byKey(const Key('probe-overlay')), findsOneWidget);
+    expect(find.byKey(const Key('probe-edit-place')), findsOneWidget);
+  });
+
+  testWidgets('sans humidité ni comparaison, ces lignes disparaissent', (pTester) async {
+    await pTester.pumpWidget(
+      localized(
+        ProbeDetailScreen(
+          name: 'Poêle',
+          readings: readingsOf(const ProbeLog().record('poele', vNow, 24)),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('probe-humidity')), findsNothing);
+    expect(find.byKey(const Key('probe-overlay')), findsNothing);
+    expect(find.byKey(const Key('csv-export')), findsNothing);
+  });
+
+  testWidgets('l\'export CSV de la sonde passe par son propre texte', (pTester) async {
+    String? vName;
+    String? vText;
+    await pTester.pumpWidget(
+      localized(
+        ProbeDetailScreen(
+          name: 'Clim salon',
+          readings: readingsOf(vLog),
+          saveFile: (pFile, pBytes) async {
+            vName = pFile;
+            vText = utf8.decode(Uint8List.fromList(pBytes));
+
+            return true;
+          },
+        ),
+      ),
+    );
+
+    await pTester.tap(find.byKey(const Key('csv-export')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('csv-all')));
+    await pTester.pumpAndSettle();
+
+    expect(vName, 'home-Clim-salon.csv');
+    expect(vText, contains('2026-12-07 20:00;21,5;48,0'));
+  });
+
+  testWidgets('toucher une sonde ouvre sa fiche', (pTester) async {
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: ProbesSection(
+            names: const {'clim:h': 'Clim salon'},
+            log: vLog,
+            house: const House(),
+            sensors: [
+              Sensor(
+                name: 'S1',
+                readings: [Reading(at: vNow, temp: 20, humidity: 50)],
+              ),
+            ],
+            onPlace: (_, _) async {},
+          ),
+        ),
+      ),
+    );
+
+    await pTester.tap(find.byKey(const Key('probe-clim:h')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Sonde Clim salon'), findsOneWidget);
+  });
+
+  testWidgets('la moyenne, les doutes d\'emplacement et la stratification s\'affichent', (
+    pTester,
+  ) async {
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: RoomsSpotsSection(
+            rooms: [
+              RoomSpots(
+                room: 'Salon',
+                temps: [
+                  SpotTemp(source: 'Bas', temp: 15, at: vNow),
+                  SpotTemp(source: 'Mur', temp: 19, at: vNow),
+                  SpotTemp(source: 'Poêle', temp: 24, at: vNow, spot: SensorSpot.heat),
+                ],
+              ),
+            ],
+            stratifications: const [Stratification(room: 'Salon', floor: 18, high: 21)],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('spots-mean-Salon')), findsOneWidget);
+    expect(find.byKey(const Key('spots-misplaced-Bas')), findsOneWidget);
+    expect(find.byKey(const Key('spots-misplaced-Poêle')), findsNothing);
+    expect(find.byKey(const Key('strat-Salon')), findsOneWidget);
+    expect(find.textContaining('Brasser l\'air'), findsOneWidget);
+  });
+}
+
+List<ProbeReading> readingsOf(ProbeLog pLog) => pLog.series.values.first;

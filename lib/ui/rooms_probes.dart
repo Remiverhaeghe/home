@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../logic/probes.dart';
@@ -18,6 +20,7 @@ class RoomsProbes extends StatefulWidget {
     required this.sensors,
     required this.house,
     this.clock = DateTime.now,
+    this.saveFile,
   });
 
   final ProbeStore store;
@@ -25,6 +28,7 @@ class RoomsProbes extends StatefulWidget {
   final SensorsController sensors;
   final HouseController house;
   final DateTime Function() clock;
+  final Future<bool> Function(String pFileName, Uint8List pBytes)? saveFile;
 
   @override
   State<RoomsProbes> createState() => _RoomsProbesState();
@@ -52,12 +56,21 @@ class _RoomsProbesState extends State<RoomsProbes> {
                 pHouse: widget.house.house,
                 pNow: widget.clock(),
               ),
+              stratifications: stratifications(
+                pSensors: widget.sensors.sensors,
+                pProbes: vLog,
+                pProbeNames: widget.names,
+                pHouse: widget.house.house,
+                pNow: widget.clock(),
+              ),
             ),
             ProbesSection(
               names: widget.names,
               log: vLog,
               house: widget.house.house,
+              sensors: widget.sensors.sensors,
               onPlace: widget.house.setPlace,
+              saveFile: widget.saveFile,
             ),
           ],
         ),

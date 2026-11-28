@@ -124,6 +124,7 @@ class RoomsScreen extends StatelessWidget {
                   sensors: sensors,
                   house: house,
                   clock: clock,
+                  saveFile: saveFile,
                 ),
               RoomsLeakSection(sensors: sensors.sensors, house: house.house),
               for (final (vIndex, vRoom) in vRooms.indexed)

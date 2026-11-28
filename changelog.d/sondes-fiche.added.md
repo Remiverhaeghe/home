@@ -1,0 +1,3 @@
+- Fiche d'une sonde (poêle, clim) : courbe, comparaison avec un capteur de la même pièce, humidité quand la clim la donne, export CSV.
+- Décalage de mesure par capteur, pour le recaler sur un thermomètre de référence dans les comparaisons de pièce.
+- Moyenne de la pièce sans la source de chaleur, doute sur un capteur mal placé, écart haut/bas sur 24 h avec conseil.

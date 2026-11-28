@@ -1,4 +1,5 @@
 import 'heating_costs.dart';
+import 'probes.dart';
 import 'read_health.dart';
 
 /// Lignes du journal détaillé gardées dans le rapport : les plus récentes.
@@ -21,6 +22,7 @@ String buildProblemReport({
   required bool pSummaryOn,
   required String pErrors,
   required String pDetail,
+  ProbeLog pProbes = const ProbeLog(),
 }) {
   final vLines = <String>[
     'Rapport de problème Home',
@@ -52,6 +54,23 @@ String buildProblemReport({
           'aujourd\'hui ${vToday.ok} réussis et ${vToday.missed} manqués'
           '${vQuality == null ? '' : ', liaison ${_qualityName(vQuality)}'}',
     ]);
+  }
+  vLines
+    ..add('')
+    ..add('Sondes du poêle et des clims');
+  if (pProbes.series.isEmpty) {
+    vLines.add('Aucun relevé de sonde.');
+  }
+  var vClim = 0;
+  for (final vEntry in pProbes.series.entries) {
+    // Le nom d'une clim est son adresse : le rapport se joint à un signalement, on la tait.
+    final vName = vEntry.key == stoveProbeId ? 'poêle' : 'clim ${++vClim}';
+    final vLast = pProbes.lastOf(vEntry.key);
+    vLines.add(
+      '$vName : ${vEntry.value.length} relevés, '
+      'dernier ${vLast == null ? 'jamais' : _stamp(vLast.at)}'
+      '${vLast?.humidity == null ? '' : ', humidité donnée'}',
+    );
   }
   final vDetail = pDetail.trim().split('\n');
   vLines.addAll([

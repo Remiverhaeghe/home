@@ -433,7 +433,13 @@ class SensorsScreen extends StatelessWidget {
             () => _open(
               pContext,
               (_) =>
-                  AboutScreen(log: errorLog!, saveFile: saveFile, detail: detailLog, files: files),
+                  AboutScreen(
+                    log: errorLog!,
+                    saveFile: saveFile,
+                    detail: detailLog,
+                    files: files,
+                    probes: probeStore,
+                  ),
             ),
           ),
       ],

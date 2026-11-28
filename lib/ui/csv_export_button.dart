@@ -13,12 +13,17 @@ class CsvExportButton extends StatelessWidget {
   const CsvExportButton({
     super.key,
     required this.name,
-    required this.readings,
+    this.readings = const [],
     required this.saveFile,
+    this.csv,
   });
 
   final String name;
   final List<Reading> readings;
+
+  /// Construit le texte du fichier pour une période (null : tout) ; par défaut, celui des relevés
+  /// d'un capteur. Les sondes fournissent le leur et activent le bouton avec [csv].
+  final String Function(int? pDays)? csv;
   final Future<bool> Function(String pFileName, Uint8List pBytes) saveFile;
 
   Future<void> _export(BuildContext pContext) async {
@@ -46,7 +51,7 @@ class CsvExportButton extends StatelessWidget {
     if (vChoice == null) {
       return;
     }
-    final vText = readingsCsv(readings, pDays: vChoice.days);
+    final vText = csv != null ? csv!(vChoice.days) : readingsCsv(readings, pDays: vChoice.days);
     final vSafe = name.replaceAll(RegExp(r'[^A-Za-z0-9._-]+'), '-');
     if (await saveFile('home-$vSafe.csv', Uint8List.fromList(utf8.encode(vText)))) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.exportCsvSaved)));
@@ -58,6 +63,6 @@ class CsvExportButton extends StatelessWidget {
     key: const Key('csv-export'),
     tooltip: AppLocalizations.of(pContext).exportCsvTitle,
     icon: const Icon(Icons.table_view_outlined),
-    onPressed: readings.isEmpty ? null : () => _export(pContext),
+    onPressed: readings.isEmpty && csv == null ? null : () => _export(pContext),
   );
 }

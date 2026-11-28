@@ -239,12 +239,16 @@ class _PlaceDialogState extends State<_PlaceDialog> {
   late int? _floor = widget.current.floor;
   late bool _outdoor = widget.current.outdoor;
   late SensorSpot? _spot = widget.current.spot;
+  late final _offset = TextEditingController(
+    text: widget.current.offset == null ? '' : '${widget.current.offset}'.replaceAll('.', ','),
+  );
 
   @override
   void dispose() {
     _room.dispose();
     _ceiling.dispose();
     _area.dispose();
+    _offset.dispose();
     super.dispose();
   }
 
@@ -335,6 +339,17 @@ class _PlaceDialogState extends State<_PlaceDialog> {
                 ],
                 onChanged: (pValue) => setState(() => _spot = pValue),
               ),
+            if (!_outdoor)
+              TextField(
+                key: const Key('place-offset'),
+                controller: _offset,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                decoration: InputDecoration(
+                  labelText: vTexts.placeOffset,
+                  helperText: vTexts.placeOffsetHelp,
+                  helperMaxLines: 3,
+                ),
+              ),
           ],
         ),
       ),
@@ -350,6 +365,7 @@ class _PlaceDialogState extends State<_PlaceDialog> {
               ceiling: _outdoor ? null : parseCeiling(_ceiling.text),
               area: _outdoor ? null : parseArea(_area.text),
               spot: _outdoor ? null : _spot,
+              offset: _outdoor ? null : parseOffset(_offset.text),
             ),
           ),
           child: Text(vTexts.save),

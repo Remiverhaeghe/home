@@ -16,10 +16,13 @@ String acProbeId(String pHost) => 'clim:$pHost';
 const stoveProbeId = 'poele';
 
 class ProbeReading {
-  const ProbeReading({required this.at, required this.temp});
+  const ProbeReading({required this.at, required this.temp, this.humidity});
 
   final DateTime at;
   final double temp;
+
+  /// Humidité en %, seulement quand l'appareil la donne.
+  final double? humidity;
 }
 
 class ProbeLog {
@@ -33,12 +36,12 @@ class ProbeLog {
   ProbeReading? lastOf(String pId) => of(pId).isEmpty ? null : of(pId).last;
 
   /// Ajoute un relevé, sauf s'il suit de trop près le précédent de la même sonde.
-  ProbeLog record(String pId, DateTime pAt, double pTemp) {
+  ProbeLog record(String pId, DateTime pAt, double pTemp, {double? pHumidity}) {
     final vReadings = of(pId);
     if (vReadings.isNotEmpty && pAt.difference(vReadings.last.at) < probeMinGap) {
       return this;
     }
-    final vNext = [...vReadings, ProbeReading(at: pAt, temp: pTemp)];
+    final vNext = [...vReadings, ProbeReading(at: pAt, temp: pTemp, humidity: pHumidity)];
 
     return ProbeLog({
       ...series,
@@ -50,7 +53,12 @@ class ProbeLog {
 String probeLogJson(ProbeLog pLog) => jsonEncode({
   for (final vEntry in pLog.series.entries)
     vEntry.key: [
-      for (final vReading in vEntry.value) [vReading.at.toIso8601String(), vReading.temp],
+      for (final vReading in vEntry.value)
+        [
+          vReading.at.toIso8601String(),
+          vReading.temp,
+          if (vReading.humidity != null) vReading.humidity,
+        ],
     ],
 });
 
@@ -61,10 +69,18 @@ ProbeLog parseProbeLog(String pText) {
     for (final vEntry in (jsonDecode(pText) as Map<String, dynamic>).entries) {
       final vReadings = <ProbeReading>[];
       for (final vItem in vEntry.value as List<dynamic>) {
-        final vAt = vItem is List && vItem.length == 2 ? DateTime.tryParse('${vItem[0]}') : null;
-        final vTemp = vItem is List && vItem.length == 2 ? vItem[1] : null;
+        final vValid = vItem is List && vItem.length >= 2;
+        final vAt = vValid ? DateTime.tryParse('${vItem[0]}') : null;
+        final vTemp = vValid ? vItem[1] : null;
+        final vHumidity = vValid && vItem.length > 2 ? vItem[2] : null;
         if (vAt != null && vTemp is num) {
-          vReadings.add(ProbeReading(at: vAt, temp: vTemp.toDouble()));
+          vReadings.add(
+            ProbeReading(
+              at: vAt,
+              temp: vTemp.toDouble(),
+              humidity: vHumidity is num ? vHumidity.toDouble() : null,
+            ),
+          );
         }
       }
       rSeries[vEntry.key] = vReadings;

@@ -5,10 +5,12 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/error_log.dart';
+import '../logic/probes.dart';
 import '../logic/problem_report.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import '../storage/error_log_store.dart';
+import '../storage/probe_store.dart';
 
 /// Rapport de problème : rassemble version, réglages, santé du relevé, erreurs et journal détaillé
 /// dans un seul fichier à enregistrer et à joindre à un signalement.
@@ -19,12 +21,14 @@ class AboutReportSection extends StatelessWidget {
     required this.log,
     required this.saveFile,
     this.detail,
+    this.probes,
     this.clock = DateTime.now,
   });
 
   final BackgroundFiles files;
   final ErrorLogStore log;
   final DetailLog? detail;
+  final ProbeStore? probes;
   final Future<bool> Function(String pFileName, Uint8List pBytes) saveFile;
   final DateTime Function() clock;
 
@@ -40,6 +44,7 @@ class AboutReportSection extends StatelessWidget {
       pSummaryOn: await files.summaryEnabled(),
       pErrors: await log.read(),
       pDetail: await detail?.read() ?? '',
+      pProbes: await probes?.load() ?? const ProbeLog(),
     );
     if (await saveFile('home-rapport.txt', Uint8List.fromList(utf8.encode(vReport)))) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.reportSaved)));
