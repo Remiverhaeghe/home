@@ -39,4 +39,24 @@ void main() {
     expect(alertLevel(AlertKind.ventilate), AlertLevel.info);
     expect(alertLevel(AlertKind.maintenance), AlertLevel.info);
   });
+
+  test('un niveau choisi l\'emporte sur celui de départ, les autres restent', () {
+    const vChosen = {AlertKind.humidity: AlertLevel.critical};
+
+    expect(alertLevel(AlertKind.humidity, vChosen), AlertLevel.critical);
+    expect(alertLevel(AlertKind.frost, vChosen), AlertLevel.critical);
+    expect(alertLevel(AlertKind.stuck, vChosen), AlertLevel.important);
+  });
+
+  test('les niveaux choisis s\'écrivent sans les valeurs de départ et se relisent', () {
+    final vText = alertLevelsJson({
+      AlertKind.humidity: AlertLevel.critical,
+      AlertKind.frost: AlertLevel.critical,
+    });
+
+    expect(vText, '{"humidity":"critical"}');
+    expect(parseAlertLevels(vText), {AlertKind.humidity: AlertLevel.critical});
+    expect(parseAlertLevels('{"inconnue":"critical","stuck":"extreme"}'), isEmpty);
+    expect(parseAlertLevels('pas du json'), isEmpty);
+  });
 }

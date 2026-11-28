@@ -1,0 +1,1 @@
+- Niveaux d'alerte réglables : chaque sorte d'alerte (gel, humidité, capteur muet, aération, entretien…) se range en critique, important ou info depuis l'écran du plan. Un niveau critique passe aussi pendant les heures silencieuses.

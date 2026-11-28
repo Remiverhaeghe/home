@@ -41,6 +41,7 @@ import 'rooms_screen.dart';
 import 'sensor_detail_screen.dart';
 import 'wall_display.dart';
 import 'wall_screen.dart';
+import 'widget_rooms_screen.dart';
 
 /// Choix d'un fichier d'échange ; renvoie son texte, ou null si l'utilisateur renonce.
 typedef TextFilePicker = Future<String?> Function();
@@ -269,6 +270,19 @@ class SensorsScreen extends StatelessWidget {
                 house: houseController!,
                 weather: weatherController,
                 saveFile: saveFile,
+              ),
+            ),
+          ),
+        if (houseController != null && files != null)
+          _MenuEntry(
+            Icons.widgets_outlined,
+            pTexts.widgetRoomsOpen,
+            () => _open(
+              pContext,
+              (_) => WidgetRoomsScreen(
+                files: files!,
+                sensors: controller,
+                house: houseController!.house,
               ),
             ),
           ),

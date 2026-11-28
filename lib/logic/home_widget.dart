@@ -2,19 +2,42 @@ import 'dart:convert';
 
 import 'rooms.dart';
 
-/// Nombre de pièces affichées par le widget d'écran d'accueil : il n'en tient pas plus.
-const widgetRoomsMax = 4;
+/// Nombre de pièces que le widget d'écran d'accueil peut afficher : une zone plus grande en montre
+/// davantage, jusqu'à cette limite.
+const widgetRoomsMax = 6;
 
-/// Contenu de `widget.json`, lu par le widget Android : les pièces par ordre alphabétique, avec
-/// leur température et leur humidité du moment. Le widget ne fait que l'afficher.
-String widgetJson(List<RoomStatus> pRooms, DateTime pNow) {
-  final vSorted = [...pRooms]
-    ..sort((pA, pB) => pA.room.toLowerCase().compareTo(pB.room.toLowerCase()));
+/// Pièces choisies pour le widget, écrites en JSON ; la liste vide laisse Home choisir.
+String widgetRoomsJson(List<String> pRooms) => jsonEncode(pRooms);
+
+/// Relit les pièces choisies ; un fichier abîmé revient au choix automatique (liste vide).
+List<String> parseWidgetRooms(String pText) {
+  try {
+    return [
+      for (final vName in jsonDecode(pText) as List<dynamic>)
+        if (vName is String && vName.trim().isNotEmpty) vName,
+    ];
+  } on Object {
+    return [];
+  }
+}
+
+/// Contenu de `widget.json`, lu par le widget Android : les pièces avec leur température et leur
+/// humidité du moment. Les pièces de [pChosen] passent d'abord, dans l'ordre choisi ; sans choix,
+/// ce sont les premières par ordre alphabétique. Le widget ne fait que l'afficher.
+String widgetJson(List<RoomStatus> pRooms, DateTime pNow, [List<String> pChosen = const []]) {
+  final vByName = {for (final vRoom in pRooms) vRoom.room.toLowerCase(): vRoom};
+  final vPicked = [
+    for (final vName in pChosen)
+      if (vByName[vName.toLowerCase()] != null) vByName[vName.toLowerCase()]!,
+  ];
+  final vShown = vPicked.isNotEmpty
+      ? vPicked
+      : ([...pRooms]..sort((pA, pB) => pA.room.toLowerCase().compareTo(pB.room.toLowerCase())));
 
   return jsonEncode({
     'at': pNow.toIso8601String(),
     'pieces': [
-      for (final vRoom in vSorted.take(widgetRoomsMax))
+      for (final vRoom in vShown.take(widgetRoomsMax))
         {
           'nom': vRoom.room,
           'temp': double.parse(vRoom.temp.toStringAsFixed(1)),

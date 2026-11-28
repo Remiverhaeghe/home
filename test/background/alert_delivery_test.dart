@@ -20,6 +20,7 @@ void main() {
     vFolder = Directory.systemTemp.createTempSync('home_delivery');
     vFiles = BackgroundFiles(vFolder);
     vNotifier.shown.clear();
+    vNotifier.levels.clear();
   });
   tearDown(() => vFolder.deleteSync(recursive: true));
 
@@ -113,5 +114,20 @@ void main() {
       pNow: DateTime(2026, 11, 28, 23, 20),
     );
     expect(vDay.single.kind, AlertKind.airing);
+  });
+
+  test('un niveau critique choisi passe la nuit et part avec la notification', () async {
+    await vFiles.setQuietHours(const OffPeak(startHour: 22, endHour: 7));
+    await vFiles.setAlertLevels({AlertKind.humidity: AlertLevel.critical});
+
+    final vShown = await deliverAlerts(
+      pFiles: vFiles,
+      pNotifier: vNotifier,
+      pAlerts: [vHumid, vFrost],
+      pNow: DateTime(2026, 11, 28, 23),
+    );
+
+    expect(vShown, [vHumid, vFrost]);
+    expect(vNotifier.levels.single, {AlertKind.humidity: AlertLevel.critical});
   });
 }

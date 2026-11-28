@@ -1,8 +1,11 @@
 import 'dart:io';
 
+import '../logic/airing.dart';
 import '../logic/alert_history.dart';
+import '../logic/alerts.dart';
 import '../logic/day_summary.dart';
 import '../logic/heating_costs.dart';
+import '../logic/home_widget.dart';
 import '../logic/pending_readings.dart';
 import '../logic/read_health.dart';
 import '../logic/reminders.dart';
@@ -21,8 +24,11 @@ class BackgroundFiles {
       _summarySent = File('${pFolder.path}/resume_envoye.txt'),
       _summaryHour = File('${pFolder.path}/resume_heure.txt'),
       _health = File('${pFolder.path}/sante-releves.json'),
+      _widgetRooms = File('${pFolder.path}/widget_pieces.json'),
       _interval = File('${pFolder.path}/releve_intervalle.txt'),
       _reminders = File('${pFolder.path}/rappels.json'),
+      _airingSettings = File('${pFolder.path}/aeration_reglages.json'),
+      _levels = File('${pFolder.path}/niveaux_alertes.json'),
       _airing = File('${pFolder.path}/aeration_jusqua.txt'),
       _quiet = File('${pFolder.path}/heures-silencieuses.txt'),
       _alerts = File('${pFolder.path}/historique-alertes.jsonl');
@@ -33,9 +39,12 @@ class BackgroundFiles {
   final File _summaryOn;
   final File _summarySent;
   final File _health;
+  final File _widgetRooms;
   final File _summaryHour;
   final File _quiet;
   final File _airing;
+  final File _levels;
+  final File _airingSettings;
   final File _reminders;
   final File _interval;
   final File _alerts;
@@ -115,6 +124,19 @@ class BackgroundFiles {
   Future<void> saveReminders(List<Reminder> pReminders) =>
       _reminders.writeAsString(remindersJson(pReminders), flush: true);
 
+  Future<AiringSettings> airingSettings() async => await _airingSettings.exists()
+      ? parseAiringSettings(await _airingSettings.readAsString())
+      : const AiringSettings();
+
+  Future<void> setAiringSettings(AiringSettings pSettings) =>
+      _airingSettings.writeAsString(pSettings.toJson(), flush: true);
+
+  Future<Map<AlertKind, AlertLevel>> alertLevels() async =>
+      await _levels.exists() ? parseAlertLevels(await _levels.readAsString()) : {};
+
+  Future<void> setAlertLevels(Map<AlertKind, AlertLevel> pLevels) =>
+      _levels.writeAsString(alertLevelsJson(pLevels), flush: true);
+
   /// Fin de l'aération lancée par le scénario, null quand il n'y en a pas.
   Future<DateTime?> airingUntil() async =>
       await _airing.exists() ? DateTime.tryParse((await _airing.readAsString()).trim()) : null;
@@ -154,6 +176,13 @@ class BackgroundFiles {
 
   Future<void> markSummarySent(DateTime pNow) =>
       _summarySent.writeAsString(pNow.toIso8601String(), flush: true);
+
+  /// Pièces choisies pour le widget d'écran d'accueil ; vide quand Home choisit seul.
+  Future<List<String>> widgetRooms() async =>
+      await _widgetRooms.exists() ? parseWidgetRooms(await _widgetRooms.readAsString()) : [];
+
+  Future<void> setWidgetRooms(List<String> pRooms) =>
+      _widgetRooms.writeAsString(widgetRoomsJson(pRooms), flush: true);
 
   /// Santé du relevé en arrière-plan : le service l'écrit à chaque tour, l'appli la lit.
   Future<ReadHealth> loadHealth() async =>
