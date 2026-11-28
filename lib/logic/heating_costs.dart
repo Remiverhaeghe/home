@@ -286,3 +286,21 @@ AcRuns parseAcRuns(String pJson) {
     return const AcRuns();
   }
 }
+
+/// Heures de la nuit où l'on baisserait la consigne d'un degré (de 23 h à 7 h).
+const nightSetbackHours = 8;
+
+/// Économie estimée d'un degré de moins la nuit seulement : l'économie d'un degré tenu toute la
+/// journée, au prorata des [pNightHours] heures concernées. Une estimation, pas une mesure.
+double nightDegreeSaving(double pSpent, {int pNightHours = nightSetbackHours}) =>
+    degreeSaving(pSpent) * pNightHours / 24;
+
+/// Part du poêle dans la dépense de chauffage (0 à 1) ; null sans dépense ou sans l'un des deux
+/// coûts.
+double? stoveShare(double? pStoveCost, double? pClimCost) {
+  if (pStoveCost == null || pClimCost == null || pStoveCost + pClimCost <= 0) {
+    return null;
+  }
+
+  return pStoveCost / (pStoveCost + pClimCost);
+}
