@@ -18,6 +18,7 @@ import '../storage/error_log_store.dart';
 import '../storage/file_sensor_store.dart';
 import 'alert_delivery.dart';
 import 'alert_notifier.dart';
+import 'archive_runner.dart';
 import 'day_summary_runner.dart';
 import 'plan_runner.dart';
 import 'reports_runner.dart';
@@ -207,6 +208,17 @@ class ReadingsTaskHandler extends TaskHandler {
     }
   }
 
+  /// Archive hebdomadaire de la configuration et des relevés ; un échec ne doit rien arrêter.
+  Future<void> _archive(Directory pFolder, DetailLog pDetail) async {
+    try {
+      if (await archiveIfDue(pFolder: pFolder, pNow: DateTime.now())) {
+        await pDetail.note('archive', 'archive écrite');
+      }
+    } on Object catch (pCaught) {
+      await pDetail.note('archive', 'échec : ${pCaught.runtimeType}');
+    }
+  }
+
   /// Met à jour le fichier du widget d'écran d'accueil. Un échec ne doit pas arrêter le relevé.
   Future<void> _widget(Directory pFolder, DetailLog pDetail) async {
     try {
@@ -266,6 +278,7 @@ class ReadingsTaskHandler extends TaskHandler {
       }
       await _plan(vFolder, vDetail);
       await _summary(vFolder, vDetail);
+      await _archive(vFolder, vDetail);
       await _reports(vFolder, vDetail);
       await _widget(vFolder, vDetail);
       await vDetail.note('tour', 'fin après ${DateTime.now().difference(vStart).inSeconds} s');

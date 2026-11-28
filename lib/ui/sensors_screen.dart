@@ -382,6 +382,7 @@ class SensorsScreen extends StatelessWidget {
                 pickFile: pickFile,
                 saveFile: saveFile,
                 onRestored: onRestored!,
+                background: files,
               ),
             ),
           ),
@@ -531,6 +532,7 @@ class SensorsScreen extends StatelessWidget {
                             controller.splitPeriod(vSensor.name, pFrom, pTo, pName),
                         outdoor: weatherController?.readings ?? const [],
                         notes: notes,
+                        saveFile: saveFile,
                         onEditPlace: houseController == null
                             ? null
                             : () async {

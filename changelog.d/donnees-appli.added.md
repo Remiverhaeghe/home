@@ -1,0 +1,4 @@
+- Archive automatique : chaque semaine, une copie datée de la configuration et des relevés (sans le mot de passe du poêle), les quatre dernières gardées. Interrupteur dans l'écran de sauvegarde.
+- Export CSV d'un capteur (7 jours, 30 jours, un an ou tout), ouvrable dans un tableur.
+- Bilan du chauffage : barres « qui coûte quoi » sur 30 jours.
+- Premier lancement : présentation, rappels d'entretien à choisir (aucune fréquence imposée) et maison fictive pour essayer l'appli sans capteur.
