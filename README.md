@@ -24,6 +24,14 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Ré-importer un fichier ajoute les nouveaux relevés sans doubler les anciens.
 - Import d'un export CSV de l'appli ThermoPro, pour récupérer l'historique gardé par les capteurs.
 - Écran des pièces : température et humidité du moment par pièce, pièce la plus fraîche et la plus humide, humidité visée et conseils d'aération (avec la météo extérieure si elle est autorisée).
+- Sondes et mesures : fiche d'un capteur (courbe, extrêmes), sondes du poêle et des clims avec humidité, décalage d'étalonnage et seuils par capteur, positions dans la pièce (stratification, capteur mal placé), export CSV.
+- Chauffage et énergie : lectures par pièce et par saison, durée de préchauffage observée, repères de coût.
+- Alertes et fiabilité : fenêtre ouverte, poêle ou clim sans effet, stock de pellets, historique hebdomadaire exportable, notification de test.
+- Analyses croisées : carte de chaleur de la semaine, tendances, degrés-jours, effet d'une note datée par pièce.
+- Confort et automatismes : simulation d'une journée, copie d'un jour ou d'un planning vers une autre pièce, plage de repos pour les vacances, coup de chaud « Malade », réveil en douceur sur plusieurs pièces.
+- Affichage mural : mode nuit, bandeau d'alertes, rotation par pages de six pièces.
+- Sauvegarde : restauration de la dernière archive automatique, place prise par les fichiers, purge des relevés de plus d'un an.
+- Affichage : heures sur 12 h au choix et contraste élevé.
 
 La suite est dans [ROADMAP.md](ROADMAP.md).
 
