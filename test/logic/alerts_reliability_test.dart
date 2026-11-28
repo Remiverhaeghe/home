@@ -6,8 +6,11 @@ import 'package:home/logic/house.dart';
 import 'package:home/logic/pellet_runs.dart';
 import 'package:home/logic/reading.dart';
 
-Reading at(DateTime pNow, int pMinutesAgo, double pTemp, {double pHumidity = 50}) =>
-    Reading(at: pNow.subtract(Duration(minutes: pMinutesAgo)), temp: pTemp, humidity: pHumidity);
+Reading at(DateTime pNow, int pMinutesAgo, double pTemp, {double pHumidity = 50}) => Reading(
+  at: pNow.subtract(Duration(minutes: pMinutesAgo)),
+  temp: pTemp,
+  humidity: pHumidity,
+);
 
 void main() {
   final vNow = DateTime(2026, 12, 7, 12);
@@ -29,10 +32,7 @@ void main() {
         Sensor(name: 'Salon', readings: [at(vNow, 15, 21), at(vNow, 0, 18)]),
       ];
 
-      expect(
-        evaluateAlerts(vSensors, vNow).map((pA) => pA.kind),
-        contains(AlertKind.window),
-      );
+      expect(evaluateAlerts(vSensors, vNow).map((pA) => pA.kind), contains(AlertKind.window));
       expect(
         evaluateAlerts(vSensors, vNow, pOutdoor: const {'Salon'}).map((pA) => pA.kind),
         isNot(contains(AlertKind.window)),
@@ -84,8 +84,12 @@ void main() {
   });
 
   group('appareils', () {
-    final vCold = [for (var vMin = 120; vMin >= 0; vMin -= 20) at(vNow, vMin, 18 + (vMin == 0 ? 0.1 : 0))];
-    final vWarming = [for (var vMin = 120; vMin >= 0; vMin -= 20) at(vNow, vMin, 18 + (120 - vMin) / 60)];
+    final vCold = [
+      for (var vMin = 120; vMin >= 0; vMin -= 20) at(vNow, vMin, 18 + (vMin == 0 ? 0.1 : 0)),
+    ];
+    final vWarming = [
+      for (var vMin = 120; vMin >= 0; vMin -= 20) at(vNow, vMin, 18 + (120 - vMin) / 60),
+    ];
 
     DeviceStatus device({
       bool pStove = false,
@@ -103,14 +107,10 @@ void main() {
     );
 
     test('en marche depuis des heures et la pièce ne bouge pas : sans effet', () {
-      expect(
-        deviceAlerts([device()], vNow).map((pA) => pA.kind),
-        [AlertKind.acNoEffect],
-      );
-      expect(
-        deviceAlerts([device(pStove: true)], vNow).map((pA) => pA.kind),
-        [AlertKind.stoveNoEffect],
-      );
+      expect(deviceAlerts([device()], vNow).map((pA) => pA.kind), [AlertKind.acNoEffect]);
+      expect(deviceAlerts([device(pStove: true)], vNow).map((pA) => pA.kind), [
+        AlertKind.stoveNoEffect,
+      ]);
     });
 
     test('pièce qui se réchauffe, appareil éteint ou marche récente : rien', () {
@@ -120,19 +120,25 @@ void main() {
     });
 
     test('sans assez de relevés pour couvrir la durée, on ne conclut pas', () {
-      expect(deviceAlerts([device(pReadings: [at(vNow, 0, 18)])], vNow), isEmpty);
       expect(
-        deviceAlerts([device(pReadings: [at(vNow, 30, 18), at(vNow, 0, 18)])], vNow),
+        deviceAlerts([
+          device(pReadings: [at(vNow, 0, 18)]),
+        ], vNow),
+        isEmpty,
+      );
+      expect(
+        deviceAlerts([
+          device(pReadings: [at(vNow, 30, 18), at(vNow, 0, 18)]),
+        ], vNow),
         isEmpty,
       );
       expect(deviceAlerts([device(pReadings: const [])], vNow), isEmpty);
     });
 
     test('une clim qui ne répond pas est injoignable, pas « sans effet »', () {
-      expect(
-        deviceAlerts([device(pReachable: false)], vNow).map((pA) => pA.kind),
-        [AlertKind.acUnreachable],
-      );
+      expect(deviceAlerts([device(pReachable: false)], vNow).map((pA) => pA.kind), [
+        AlertKind.acUnreachable,
+      ]);
     });
 
     test('le stock bas est signalé', () {
@@ -151,10 +157,26 @@ void main() {
 
   group('historique', () {
     final vEntries = [
-      AlertEntry(at: vNow.subtract(const Duration(days: 10)), sensorName: 'A', kind: AlertKind.frost),
-      AlertEntry(at: vNow.subtract(const Duration(days: 2)), sensorName: 'A', kind: AlertKind.frost),
-      AlertEntry(at: vNow.subtract(const Duration(days: 1)), sensorName: 'B', kind: AlertKind.humidity),
-      AlertEntry(at: vNow.subtract(const Duration(hours: 5)), sensorName: 'B', kind: AlertKind.humidity),
+      AlertEntry(
+        at: vNow.subtract(const Duration(days: 10)),
+        sensorName: 'A',
+        kind: AlertKind.frost,
+      ),
+      AlertEntry(
+        at: vNow.subtract(const Duration(days: 2)),
+        sensorName: 'A',
+        kind: AlertKind.frost,
+      ),
+      AlertEntry(
+        at: vNow.subtract(const Duration(days: 1)),
+        sensorName: 'B',
+        kind: AlertKind.humidity,
+      ),
+      AlertEntry(
+        at: vNow.subtract(const Duration(hours: 5)),
+        sensorName: 'B',
+        kind: AlertKind.humidity,
+      ),
     ];
 
     test('le résumé compte la dernière semaine par sorte', () {
@@ -163,7 +185,11 @@ void main() {
 
     test('le CSV garde les colonnes, même avec un point-virgule dans le nom', () {
       final vCsv = alertHistoryCsv([
-        AlertEntry(at: DateTime(2026, 12, 7, 9, 5), sensorName: 'Cave; nord', kind: AlertKind.frost),
+        AlertEntry(
+          at: DateTime(2026, 12, 7, 9, 5),
+          sensorName: 'Cave; nord',
+          kind: AlertKind.frost,
+        ),
       ]);
 
       expect(vCsv, 'date;capteur;type\n2026-12-07 09:05;Cave, nord;frost\n');

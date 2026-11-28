@@ -39,7 +39,9 @@ void main() {
       MemorySensorStore([
         Sensor(
           name: 'Frais',
-          readings: [Reading(at: vNow.subtract(const Duration(minutes: 4)), temp: 20, humidity: 50)],
+          readings: [
+            Reading(at: vNow.subtract(const Duration(minutes: 4)), temp: 20, humidity: 50),
+          ],
         ),
         Sensor(
           name: 'Muet',

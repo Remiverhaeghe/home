@@ -74,10 +74,9 @@ class _AlertLevelsSectionState extends State<AlertLevelsSection> {
             alignment: Alignment.centerLeft,
             child: OutlinedButton.icon(
               key: const Key('alert-test'),
-              onPressed: () => widget.notifier!.show(
-                const [SensorAlert(sensorName: 'Essai', kind: AlertKind.ventilate)],
-                _chosen ?? const {},
-              ),
+              onPressed: () => widget.notifier!.show(const [
+                SensorAlert(sensorName: 'Essai', kind: AlertKind.ventilate),
+              ], _chosen ?? const {}),
               icon: const Icon(Icons.notifications_active_outlined),
               label: Text(vTexts.alertTest),
             ),
