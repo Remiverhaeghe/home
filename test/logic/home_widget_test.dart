@@ -22,24 +22,44 @@ void main() {
     expect(vSalon['hum'], 50);
   });
 
-  test('la casse ne change pas l\'ordre et le widget n\'en garde que quatre', () {
-    final vJson =
-        jsonDecode(
-              widgetJson([
-                room('cave', 12),
-                room('Bureau', 19),
-                room('Atelier', 15),
-                room('Salon', 20),
-                room('Chambre', 17),
-              ], DateTime(2026, 12, 7)),
-            )
-            as Map;
+  List<String> names(String pJson) => [
+    for (final vRoom in (jsonDecode(pJson) as Map)['pieces'] as List) (vRoom as Map)['nom'] as String,
+  ];
 
-    expect((vJson['pieces'] as List).map((pRoom) => (pRoom as Map)['nom']), [
+  test('sans choix, ordre alphabétique sans tenir compte de la casse, six pièces au plus', () {
+    final vRooms = [
+      for (final vName in ['cave', 'Bureau', 'Atelier', 'Salon', 'Chambre', 'Dressing', 'Garage'])
+        room(vName, 15),
+    ];
+
+    expect(names(widgetJson(vRooms, DateTime(2026, 12, 7))), [
       'Atelier',
       'Bureau',
       'cave',
       'Chambre',
+      'Dressing',
+      'Garage',
     ]);
+  });
+
+  test('les pièces choisies passent dans l\'ordre choisi, une pièce inconnue est ignorée', () {
+    final vRooms = [room('Salon', 20), room('Cave', 12), room('Bureau', 19)];
+
+    expect(names(widgetJson(vRooms, DateTime(2026, 12, 7), ['cave', 'Garage', 'Salon'])), [
+      'Cave',
+      'Salon',
+    ]);
+  });
+
+  test('un choix qui ne correspond à aucune pièce laisse Home choisir', () {
+    final vRooms = [room('Salon', 20), room('Bureau', 19)];
+
+    expect(names(widgetJson(vRooms, DateTime(2026, 12, 7), ['Garage'])), ['Bureau', 'Salon']);
+  });
+
+  test('les pièces choisies s\'écrivent et se relisent, un fichier abîmé laisse Home choisir', () {
+    expect(parseWidgetRooms(widgetRoomsJson(['Salon', 'Cave'])), ['Salon', 'Cave']);
+    expect(parseWidgetRooms('pas du json'), isEmpty);
+    expect(parseWidgetRooms('["A", 3, ""]'), ['A']);
   });
 }

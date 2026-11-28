@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/day_summary.dart';
+import '../logic/home_widget.dart';
 import '../logic/pending_readings.dart';
 import '../logic/read_health.dart';
 
@@ -17,6 +18,7 @@ class BackgroundFiles {
       _summaryOn = File('${pFolder.path}/resume_actif.txt'),
       _summarySent = File('${pFolder.path}/resume_envoye.txt'),
       _summaryHour = File('${pFolder.path}/resume_heure.txt'),
+      _widgetRooms = File('${pFolder.path}/widget_pieces.json'),
       _health = File('${pFolder.path}/sante-releves.json');
 
   final File _pending;
@@ -25,6 +27,7 @@ class BackgroundFiles {
   final File _summaryOn;
   final File _summarySent;
   final File _health;
+  final File _widgetRooms;
   final File _summaryHour;
 
   Future<List<FollowedDevice>> loadFollowed() async =>
@@ -87,6 +90,13 @@ class BackgroundFiles {
 
   Future<void> markSummarySent(DateTime pNow) =>
       _summarySent.writeAsString(pNow.toIso8601String(), flush: true);
+
+  /// Pièces choisies pour le widget d'écran d'accueil ; vide quand Home choisit seul.
+  Future<List<String>> widgetRooms() async =>
+      await _widgetRooms.exists() ? parseWidgetRooms(await _widgetRooms.readAsString()) : [];
+
+  Future<void> setWidgetRooms(List<String> pRooms) =>
+      _widgetRooms.writeAsString(widgetRoomsJson(pRooms), flush: true);
 
   /// Santé du relevé en arrière-plan : le service l'écrit à chaque tour, l'appli la lit.
   Future<ReadHealth> loadHealth() async =>

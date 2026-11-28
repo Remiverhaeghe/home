@@ -34,4 +34,18 @@
         android:layout_height="wrap_content"
         android:textColor="#FFB74D"
         android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/widget_line5"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#FFB74D"
+        android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/widget_line6"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#FFB74D"
+        android:textSize="15sp" />
 </LinearLayout>
