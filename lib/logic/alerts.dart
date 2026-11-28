@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'plan.dart' show windowOpened;
 import 'reading.dart';
 
 /// Ce qui mérite une notification.
@@ -124,34 +125,6 @@ bool isRisingFast(List<Reading> pReadings) {
   return vLow != null && vLast.humidity - vLow.humidity >= ventilateRise;
 }
 
-/// Une fenêtre ouverte fait chuter la température : au moins [windowDrop] °C en [windowSpan]. Un
-/// repère de prudence, pas un diagnostic : une porte d'entrée ou une clim qui s'arrête font pareil.
-const windowSpan = Duration(minutes: 20);
-const windowDrop = 2.0;
-
-/// Écart minimal entre deux relevés pour conclure à une chute.
-const windowMinSpan = Duration(minutes: 5);
-
-/// La température vient-elle de chuter vite, d'après les relevés des dernières [windowSpan] ?
-bool isDroppingFast(List<Reading> pReadings) {
-  if (pReadings.length < 2) {
-    return false;
-  }
-  final vLast = pReadings.last;
-  Reading? vHigh;
-  for (var vIndex = pReadings.length - 2; vIndex >= 0; vIndex--) {
-    final vAge = vLast.at.difference(pReadings[vIndex].at);
-    if (vAge > windowSpan) {
-      break;
-    }
-    if (vAge >= windowMinSpan && (vHigh == null || pReadings[vIndex].temp > vHigh.temp)) {
-      vHigh = pReadings[vIndex];
-    }
-  }
-
-  return vHigh != null && vHigh.temp - vLast.temp >= windowDrop;
-}
-
 /// Seuils d'alerte propres à un capteur ; null : le seuil général.
 class SensorLimits {
   const SensorLimits({this.frost, this.humidity});
@@ -225,7 +198,7 @@ List<SensorAlert> evaluateAlerts(
         SensorAlert(sensorName: vSensor.name, kind: AlertKind.ventilate, value: vLast.humidity),
       );
     }
-    if (!pOutdoor.contains(vSensor.name) && isDroppingFast(vSensor.readings)) {
+    if (!pOutdoor.contains(vSensor.name) && windowOpened(vSensor, pNow)) {
       rAlerts.add(SensorAlert(sensorName: vSensor.name, kind: AlertKind.window, value: vLast.temp));
     }
     final vLimits = pLimits[vSensor.name];
