@@ -20,6 +20,7 @@ import 'alert_delivery.dart';
 import 'alert_notifier.dart';
 import 'day_summary_runner.dart';
 import 'plan_runner.dart';
+import 'reports_runner.dart';
 import 'widget_writer.dart';
 
 /// Point d'entrée du service, appelé dans son propre processus Dart.
@@ -182,6 +183,15 @@ class ReadingsTaskHandler extends TaskHandler {
     }
   }
 
+  /// Bilans du soir et du lundi ; un échec ici ne doit jamais arrêter les relevés.
+  Future<void> _reports(Directory pFolder, DetailLog pDetail) async {
+    try {
+      await sendReportsIfDue(pFolder: pFolder, pNow: DateTime.now(), pNotifier: _notifier);
+    } on Object catch (pCaught) {
+      await pDetail.note('bilans', 'échec : ${pCaught.runtimeType}');
+    }
+  }
+
   /// Les mesures bougent-elles vite en ce moment ? Un échec de lecture compte comme « non » : le
   /// relevé garde alors son rythme de nuit seulement la nuit.
   Future<bool> _isMoving(Directory pFolder, BackgroundFiles pFiles) async {
@@ -256,6 +266,7 @@ class ReadingsTaskHandler extends TaskHandler {
       }
       await _plan(vFolder, vDetail);
       await _summary(vFolder, vDetail);
+      await _reports(vFolder, vDetail);
       await _widget(vFolder, vDetail);
       await vDetail.note('tour', 'fin après ${DateTime.now().difference(vStart).inSeconds} s');
     } finally {

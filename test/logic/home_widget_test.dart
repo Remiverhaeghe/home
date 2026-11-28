@@ -63,4 +63,19 @@ void main() {
     expect(parseWidgetRooms('pas du json'), isEmpty);
     expect(parseWidgetRooms('["A", 3, ""]'), ['A']);
   });
+
+  test('les alertes sont limitées à ce que le widget affiche', () {
+    final vJson =
+        jsonDecode(
+              widgetJson(
+                [room('Salon', 20)],
+                DateTime(2026, 12, 7),
+                const [],
+                ['a', 'b', 'c', 'd'],
+              ),
+            )
+            as Map;
+
+    expect(vJson['alertes'], ['a', 'b', 'c']);
+  });
 }

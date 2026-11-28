@@ -1,0 +1,1 @@
+- Widget d'écran d'accueil : il affiche aussi les alertes en cours (gel, humidité, capteur muet…), en rouge sous les pièces, et se relit toutes les cinq minutes au lieu de toutes les 30.
