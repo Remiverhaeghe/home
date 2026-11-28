@@ -1,0 +1,2 @@
+- Bilan du soir : à l'heure choisie (20 h par défaut), une notification donne la pièce la plus fraîche, la plus chaude et la plus humide de la journée, avec l'heure.
+- Rapport du lundi : température moyenne des sept derniers jours comparée aux sept d'avant, et pièce la plus fraîche. Les deux bilans se règlent sous le résumé du matin, dans l'écran du plan.

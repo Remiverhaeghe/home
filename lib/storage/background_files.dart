@@ -8,6 +8,7 @@ import '../logic/heating_costs.dart';
 import '../logic/home_widget.dart';
 import '../logic/pending_readings.dart';
 import '../logic/read_health.dart';
+import '../logic/reports.dart';
 import '../logic/reminders.dart';
 
 /// Fichiers partagés entre l'appli et le service d'arrière-plan, qui tourne dans un autre
@@ -30,6 +31,11 @@ class BackgroundFiles {
       _airingSettings = File('${pFolder.path}/aeration_reglages.json'),
       _levels = File('${pFolder.path}/niveaux_alertes.json'),
       _airing = File('${pFolder.path}/aeration_jusqua.txt'),
+      _eveningOn = File('${pFolder.path}/bilan_soir_actif.txt'),
+      _eveningHour = File('${pFolder.path}/bilan_soir_heure.txt'),
+      _eveningSent = File('${pFolder.path}/bilan_soir_envoye.txt'),
+      _weeklyOn = File('${pFolder.path}/bilan_semaine_actif.txt'),
+      _weeklySent = File('${pFolder.path}/bilan_semaine_envoye.txt'),
       _quiet = File('${pFolder.path}/heures-silencieuses.txt'),
       _alerts = File('${pFolder.path}/historique-alertes.jsonl');
 
@@ -42,6 +48,11 @@ class BackgroundFiles {
   final File _widgetRooms;
   final File _summaryHour;
   final File _quiet;
+  final File _eveningOn;
+  final File _eveningHour;
+  final File _eveningSent;
+  final File _weeklyOn;
+  final File _weeklySent;
   final File _airing;
   final File _levels;
   final File _airingSettings;
@@ -136,6 +147,49 @@ class BackgroundFiles {
 
   Future<void> setAlertLevels(Map<AlertKind, AlertLevel> pLevels) =>
       _levels.writeAsString(alertLevelsJson(pLevels), flush: true);
+
+  Future<bool> eveningEnabled() => _eveningOn.exists();
+
+  Future<void> setEveningEnabled({required bool pOn}) async {
+    if (pOn) {
+      await _eveningOn.writeAsString('1', flush: true);
+    } else if (await _eveningOn.exists()) {
+      await _eveningOn.delete();
+    }
+  }
+
+  /// Heure du bilan du soir : celle choisie parmi [eveningHourChoices], sinon [eveningHour].
+  Future<int> eveningStartHour() async {
+    final vHour = await _eveningHour.exists()
+        ? int.tryParse((await _eveningHour.readAsString()).trim())
+        : null;
+
+    return vHour != null && eveningHourChoices.contains(vHour) ? vHour : eveningHour;
+  }
+
+  Future<void> setEveningStartHour(int pHour) => _eveningHour.writeAsString('$pHour', flush: true);
+
+  Future<DateTime?> lastEvening() async =>
+      await _eveningSent.exists() ? DateTime.tryParse(await _eveningSent.readAsString()) : null;
+
+  Future<void> markEveningSent(DateTime pNow) =>
+      _eveningSent.writeAsString(pNow.toIso8601String(), flush: true);
+
+  Future<bool> weeklyEnabled() => _weeklyOn.exists();
+
+  Future<void> setWeeklyEnabled({required bool pOn}) async {
+    if (pOn) {
+      await _weeklyOn.writeAsString('1', flush: true);
+    } else if (await _weeklyOn.exists()) {
+      await _weeklyOn.delete();
+    }
+  }
+
+  Future<DateTime?> lastWeekly() async =>
+      await _weeklySent.exists() ? DateTime.tryParse(await _weeklySent.readAsString()) : null;
+
+  Future<void> markWeeklySent(DateTime pNow) =>
+      _weeklySent.writeAsString(pNow.toIso8601String(), flush: true);
 
   /// Fin de l'aération lancée par le scénario, null quand il n'y en a pas.
   Future<DateTime?> airingUntil() async =>

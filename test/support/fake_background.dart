@@ -62,5 +62,6 @@ class FakeAlertNotifier implements AlertNotifier {
   }
 
   @override
-  Future<void> showSummary(String pTitle, String pBody) async => summaries.add('$pTitle|$pBody');
+  Future<void> showSummary(String pTitle, String pBody, {int pId = 1}) async =>
+      summaries.add('$pTitle|$pBody');
 }

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../logic/alerts.dart';
 import '../logic/home_widget.dart';
 import '../logic/pending_readings.dart';
 import '../logic/rooms.dart';
@@ -20,8 +21,20 @@ Future<bool> writeHomeWidget({required Directory pFolder, required DateTime pNow
   if (vRooms.isEmpty) {
     return false;
   }
+  final vFiles = BackgroundFiles(pFolder);
+  final vAlerts = evaluateAlerts(
+    vSensors,
+    pNow,
+    pWatched: {for (final vDevice in await vFiles.loadFollowed()) vDevice.name},
+    pOutdoor: {
+      for (final vEntry in vHouse.places.entries)
+        if (vEntry.value.outdoor) vEntry.key,
+    },
+  );
   await File('${pFolder.path}/widget.json').writeAsString(
-    widgetJson(vRooms, pNow, await BackgroundFiles(pFolder).widgetRooms()),
+    widgetJson(vRooms, pNow, await vFiles.widgetRooms(), [
+      for (final vAlert in vAlerts) alertSummary([vAlert]),
+    ]),
     flush: true,
   );
 

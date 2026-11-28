@@ -6,6 +6,9 @@ import 'rooms.dart';
 /// davantage, jusqu'à cette limite.
 const widgetRoomsMax = 6;
 
+/// Nombre d'alertes que le widget affiche sous les pièces.
+const widgetAlertsMax = 3;
+
 /// Pièces choisies pour le widget, écrites en JSON ; la liste vide laisse Home choisir.
 String widgetRoomsJson(List<String> pRooms) => jsonEncode(pRooms);
 
@@ -23,8 +26,14 @@ List<String> parseWidgetRooms(String pText) {
 
 /// Contenu de `widget.json`, lu par le widget Android : les pièces avec leur température et leur
 /// humidité du moment. Les pièces de [pChosen] passent d'abord, dans l'ordre choisi ; sans choix,
-/// ce sont les premières par ordre alphabétique. Le widget ne fait que l'afficher.
-String widgetJson(List<RoomStatus> pRooms, DateTime pNow, [List<String> pChosen = const []]) {
+/// ce sont les premières par ordre alphabétique. [pAlerts] sont les alertes en cours, déjà écrites
+/// en français comme dans la notification. Le widget ne fait que l'afficher.
+String widgetJson(
+  List<RoomStatus> pRooms,
+  DateTime pNow, [
+  List<String> pChosen = const [],
+  List<String> pAlerts = const [],
+]) {
   final vByName = {for (final vRoom in pRooms) vRoom.room.toLowerCase(): vRoom};
   final vPicked = [
     for (final vName in pChosen)
@@ -36,6 +45,7 @@ String widgetJson(List<RoomStatus> pRooms, DateTime pNow, [List<String> pChosen 
 
   return jsonEncode({
     'at': pNow.toIso8601String(),
+    'alertes': pAlerts.take(widgetAlertsMax).toList(),
     'pieces': [
       for (final vRoom in vShown.take(widgetRoomsMax))
         {

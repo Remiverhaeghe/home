@@ -8,7 +8,7 @@ abstract interface class AlertNotifier {
   Future<void> show(List<SensorAlert> pAlerts, [Map<AlertKind, AlertLevel> pLevels = const {}]);
 
   /// Résumé du matin : une notification discrète, sans son.
-  Future<void> showSummary(String pTitle, String pBody);
+  Future<void> showSummary(String pTitle, String pBody, {int pId = summaryNotificationId});
 }
 
 /// Notifications Android avec son et bannière, une par alerte : une alerte qui dure garde la même
@@ -61,10 +61,14 @@ class LocalAlertNotifier implements AlertNotifier {
   }
 
   @override
-  Future<void> showSummary(String pTitle, String pBody) async {
+  Future<void> showSummary(
+    String pTitle,
+    String pBody, {
+    int pId = summaryNotificationId,
+  }) async {
     await _init();
     await _plugin.show(
-      id: summaryNotificationId,
+      id: pId,
       title: pTitle,
       body: pBody,
       notificationDetails: const NotificationDetails(
@@ -82,6 +86,10 @@ class LocalAlertNotifier implements AlertNotifier {
 
 /// Numéro de la notification du résumé : le résumé du lendemain remplace celui de la veille.
 const summaryNotificationId = 1;
+
+/// Le bilan du soir et celui de la semaine ont leur notification : ils ne remplacent pas le résumé.
+const eveningNotificationId = 2;
+const weeklyNotificationId = 3;
 
 /// Numéro stable d'une alerte : la même alerte remplace sa notification.
 int notificationId(SensorAlert pAlert) => pAlert.key.hashCode & 0x7fffffff;

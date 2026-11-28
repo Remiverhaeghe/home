@@ -20,6 +20,7 @@ import 'plan_humidity_section.dart';
 import 'plan_room_card.dart';
 import 'plan_scenarios_section.dart';
 import 'plan_stove_cold_section.dart';
+import 'plan_reports_section.dart';
 import 'plan_summary_section.dart';
 import 'quiet_hours_section.dart';
 import 'rules_screen.dart';
@@ -287,6 +288,7 @@ class PlanScreen extends StatelessWidget {
               if (files != null) ...[
                 const SizedBox(height: 24),
                 SummarySection(files: files!),
+                ReportsSection(files: files!),
                 const SizedBox(height: 24),
                 QuietHoursSection(files: files!),
                 const SizedBox(height: 24),

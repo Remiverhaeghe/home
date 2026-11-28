@@ -62,4 +62,22 @@ void main() {
 
     expect((vJson['pieces'] as List).map((pRoom) => (pRoom as Map)['nom']), ['Cave']);
   });
+
+  test('les alertes en cours sont écrites pour le widget', () async {
+    await seed({'Salon': 2, 'Bureau': 19});
+
+    await writeHomeWidget(pFolder: vFolder, pNow: vNow);
+    final vJson = jsonDecode(File('${vFolder.path}/widget.json').readAsStringSync()) as Map;
+
+    expect(vJson['alertes'], ['Gel : Salon (2,0 °C)']);
+  });
+
+  test('sans alerte, la liste est vide', () async {
+    await seed({'Salon': 20});
+
+    await writeHomeWidget(pFolder: vFolder, pNow: vNow);
+    final vJson = jsonDecode(File('${vFolder.path}/widget.json').readAsStringSync()) as Map;
+
+    expect(vJson['alertes'], isEmpty);
+  });
 }

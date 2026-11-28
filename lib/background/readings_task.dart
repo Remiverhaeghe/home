@@ -19,6 +19,7 @@ import 'alert_delivery.dart';
 import 'alert_notifier.dart';
 import 'day_summary_runner.dart';
 import 'plan_runner.dart';
+import 'reports_runner.dart';
 import 'widget_writer.dart';
 
 /// Point d'entrée du service, appelé dans son propre processus Dart.
@@ -161,6 +162,15 @@ class ReadingsTaskHandler extends TaskHandler {
     }
   }
 
+  /// Bilans du soir et du lundi ; un échec ici ne doit jamais arrêter les relevés.
+  Future<void> _reports(Directory pFolder, DetailLog pDetail) async {
+    try {
+      await sendReportsIfDue(pFolder: pFolder, pNow: DateTime.now(), pNotifier: _notifier);
+    } on Object catch (pCaught) {
+      await pDetail.note('bilans', 'échec : ${pCaught.runtimeType}');
+    }
+  }
+
   /// Met à jour le fichier du widget d'écran d'accueil. Un échec ne doit pas arrêter le relevé.
   Future<void> _widget(Directory pFolder, DetailLog pDetail) async {
     try {
@@ -192,6 +202,7 @@ class ReadingsTaskHandler extends TaskHandler {
       }
       await _plan(vFolder, vDetail);
       await _summary(vFolder, vDetail);
+      await _reports(vFolder, vDetail);
       await _widget(vFolder, vDetail);
       await vDetail.note('tour', 'fin après ${DateTime.now().difference(vStart).inSeconds} s');
     } finally {
