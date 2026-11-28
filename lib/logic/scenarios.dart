@@ -62,11 +62,6 @@ List<Boost> nightBoosts(List<Room> pRooms, DateTime pNow) => [
 bool isNightOn(List<Boost> pBoosts, DateTime pNow) =>
     activeBoosts(pBoosts, pNow).values.any((pBoost) => pBoost.kind == BoostKind.night);
 
-/// Durée d'une aération avant le rappel de refermer ou de renvoyer l'impulsion du Velux. Les
-/// boîtiers de la maison sont des boutons sans retour d'état : Home ne sait pas si la fenêtre est
-/// ouverte, il rappelle seulement le temps écoulé.
-const airingMinutes = 15;
-
 /// L'alerte de fin d'aération, une fois [pUntil] passé ; rien tant qu'aucune aération n'est lancée.
 List<SensorAlert> airingAlerts(DateTime? pUntil, DateTime pNow) => [
   if (pUntil != null && !pNow.isBefore(pUntil))

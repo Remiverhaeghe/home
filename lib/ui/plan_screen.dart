@@ -13,6 +13,7 @@ import '../state/plan_controller.dart';
 import '../state/relay_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
+import 'alert_levels_section.dart';
 import 'boost_dialog.dart';
 import 'heating_report_screen.dart';
 import 'plan_humidity_section.dart';
@@ -288,6 +289,8 @@ class PlanScreen extends StatelessWidget {
                 SummarySection(files: files!),
                 const SizedBox(height: 24),
                 QuietHoursSection(files: files!),
+                const SizedBox(height: 24),
+                AlertLevelsSection(files: files!),
               ],
             ],
           );

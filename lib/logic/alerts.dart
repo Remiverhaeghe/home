@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'reading.dart';
 
 /// Ce qui mérite une notification.
@@ -8,11 +10,39 @@ enum AlertLevel { info, important, critical }
 
 /// Le gel est critique (tuyaux, plantes), un capteur muet ou une humidité haute demandent une
 /// action, un conseil d'aération ou un entretien se contentent d'informer.
-AlertLevel alertLevel(AlertKind pKind) => switch (pKind) {
+AlertLevel defaultAlertLevel(AlertKind pKind) => switch (pKind) {
   AlertKind.frost => AlertLevel.critical,
   AlertKind.humidity || AlertKind.silent || AlertKind.stuck => AlertLevel.important,
   AlertKind.ventilate || AlertKind.maintenance || AlertKind.airing => AlertLevel.info,
 };
+
+/// Niveau d'une alerte : celui choisi dans [pChosen], sinon celui de départ.
+AlertLevel alertLevel(AlertKind pKind, [Map<AlertKind, AlertLevel> pChosen = const {}]) =>
+    pChosen[pKind] ?? defaultAlertLevel(pKind);
+
+/// Niveaux choisis, écrits `{"frost": "critical"}` ; seuls les écarts avec le départ sont gardés.
+String alertLevelsJson(Map<AlertKind, AlertLevel> pChosen) => jsonEncode({
+  for (final vEntry in pChosen.entries)
+    if (vEntry.value != defaultAlertLevel(vEntry.key)) vEntry.key.name: vEntry.value.name,
+});
+
+/// Relit les niveaux choisis ; une entrée inconnue ou abîmée est ignorée.
+Map<AlertKind, AlertLevel> parseAlertLevels(String pText) {
+  final rLevels = <AlertKind, AlertLevel>{};
+  try {
+    for (final vEntry in (jsonDecode(pText) as Map<String, dynamic>).entries) {
+      final vKind = AlertKind.values.where((pKind) => pKind.name == vEntry.key);
+      final vLevel = AlertLevel.values.where((pLevel) => pLevel.name == vEntry.value);
+      if (vKind.isNotEmpty && vLevel.isNotEmpty) {
+        rLevels[vKind.first] = vLevel.first;
+      }
+    }
+  } on Object {
+    return rLevels;
+  }
+
+  return rLevels;
+}
 
 /// Seuils des alertes.
 const frostAlertTemp = 5.0;
