@@ -20,7 +20,7 @@ void main() {
     );
 
     expect(find.text('Tendances'), findsOneWidget);
-    expect(find.textContaining('Semaine : 18'), findsOneWidget);
+    expect(find.textContaining('Semaine : 19'), findsOneWidget);
     expect(find.textContaining('aucune montée de 3 °C'), findsOneWidget);
     expect(find.textContaining('Refroidissement'), findsOneWidget);
     expect(find.textContaining('Heure la plus froide : 23 h'), findsOneWidget);
