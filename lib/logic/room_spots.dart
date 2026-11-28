@@ -35,7 +35,10 @@ class RoomSpots {
   /// Moyenne de la pièce sans les mesures prises près d'une source de chaleur, qui la fausseraient ;
   /// null si toutes y sont.
   double? get mean {
-    final vTemps = [for (final vTemp in temps) if (vTemp.spot != SensorSpot.heat) vTemp.temp];
+    final vTemps = [
+      for (final vTemp in temps)
+        if (vTemp.spot != SensorSpot.heat) vTemp.temp,
+    ];
 
     return vTemps.isEmpty ? null : vTemps.reduce((pA, pB) => pA + pB) / vTemps.length;
   }

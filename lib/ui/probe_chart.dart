@@ -54,8 +54,12 @@ class _ProbePainter extends CustomPainter {
     if (vAll.length < 2) {
       return;
     }
-    final vStart = vAll.map((pR) => pR.at.millisecondsSinceEpoch).reduce((pA, pB) => pA < pB ? pA : pB);
-    final vEnd = vAll.map((pR) => pR.at.millisecondsSinceEpoch).reduce((pA, pB) => pA > pB ? pA : pB);
+    final vStart = vAll
+        .map((pR) => pR.at.millisecondsSinceEpoch)
+        .reduce((pA, pB) => pA < pB ? pA : pB);
+    final vEnd = vAll
+        .map((pR) => pR.at.millisecondsSinceEpoch)
+        .reduce((pA, pB) => pA > pB ? pA : pB);
     var vMin = vAll.map((pR) => pR.temp).reduce((pA, pB) => pA < pB ? pA : pB);
     var vMax = vAll.map((pR) => pR.temp).reduce((pA, pB) => pA > pB ? pA : pB);
     if (vMax - vMin < 1) {
