@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/heating_costs.dart';
 import '../state/ac_controller.dart';
 import '../state/pellet_controller.dart';
+import 'heating_cost_bars.dart';
 import 'hour_choice.dart';
 
 /// Bilan du chauffage : heures de marche de chaque clim et du poêle, énergie et coût estimés avec
@@ -107,6 +108,14 @@ class HeatingReportScreen extends StatelessWidget {
                   Text(vTexts.heatingMissing)
                 else ...[
                   Text(vTexts.heatingMonthTotal(vMoney.format(vTotal))),
+                  HeatingCostBars(
+                    costs: [
+                      for (final vUnit in ac.units)
+                        (name: vUnit.name, cost: vRuns.costOver(vUnit.host, 30, vNow) ?? 0),
+                      if (vStoveConfigured)
+                        (name: pellet!.stove!.name, cost: _stoveCost(30, vNow) ?? 0),
+                    ],
+                  ),
                   if (vBudget != null)
                     Text(switch (budgetState(vTotal, vBudget)) {
                       BudgetState.ok => vTexts.heatingBudgetOk(vMoney.format(vBudget)),

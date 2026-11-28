@@ -31,6 +31,7 @@ class BackgroundFiles {
       _levels = File('${pFolder.path}/niveaux_alertes.json'),
       _airing = File('${pFolder.path}/aeration_jusqua.txt'),
       _archiveOn = File('${pFolder.path}/archive_actif.txt'),
+      _firstRun = File('${pFolder.path}/premier_lancement.txt'),
       _quiet = File('${pFolder.path}/heures-silencieuses.txt'),
       _alerts = File('${pFolder.path}/historique-alertes.jsonl');
 
@@ -43,6 +44,7 @@ class BackgroundFiles {
   final File _widgetRooms;
   final File _summaryHour;
   final File _quiet;
+  final File _firstRun;
   final File _archiveOn;
   final File _airing;
   final File _levels;
@@ -119,6 +121,11 @@ class BackgroundFiles {
 
   Future<void> setReadIntervalMinutes(int pMinutes) =>
       _interval.writeAsString('$pMinutes', flush: true);
+
+  /// Le premier lancement (présentation et rappels) a-t-il été fait ou passé ?
+  Future<bool> firstRunDone() => _firstRun.exists();
+
+  Future<void> markFirstRunDone() => _firstRun.writeAsString('1', flush: true);
 
   Future<bool> archiveEnabled() => _archiveOn.exists();
 
