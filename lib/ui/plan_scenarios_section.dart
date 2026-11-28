@@ -86,9 +86,8 @@ class ScenariosSection extends StatelessWidget {
     await plan.tick(clock());
   }
 
-  bool _wakeOn() => plan.boosts.any(
-    (pBoost) => pBoost.kind == BoostKind.wake && pBoost.isLiveAt(clock()),
-  );
+  bool _wakeOn() =>
+      plan.boosts.any((pBoost) => pBoost.kind == BoostKind.wake && pBoost.isLiveAt(clock()));
 
   Future<void> _toggleWake(BuildContext pContext) async {
     if (_wakeOn()) {

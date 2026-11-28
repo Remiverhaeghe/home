@@ -24,9 +24,7 @@ void main() {
   testWidgets('une tuile par pièce, groupées par niveau', (pTester) async {
     await pTester.pumpWidget(
       localized(
-        Scaffold(
-          body: RoomsHeatMap(rooms: [_room('Salon', 0, 21), _room('Chambre', 1, 17)]),
-        ),
+        Scaffold(body: RoomsHeatMap(rooms: [_room('Salon', 0, 21), _room('Chambre', 1, 17)])),
       ),
     );
 
