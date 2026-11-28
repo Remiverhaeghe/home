@@ -33,7 +33,10 @@ void main() {
         Sensor(name: 'Salon', readings: [at(vNow, 40, 21), at(vNow, 0, 19)]),
       ];
 
-      expect(evaluateAlerts(vSensors, vNow).map((pA) => pA.kind), isNot(contains(AlertKind.window)));
+      expect(
+        evaluateAlerts(vSensors, vNow).map((pA) => pA.kind),
+        isNot(contains(AlertKind.window)),
+      );
     });
   });
 
