@@ -88,7 +88,7 @@ void main() {
       final vSlots = copyDay(_slots, 6, {1});
 
       final vMonday = vSlots.where((pSlot) => pSlot.weekdays.contains(1)).toList();
-      expect(vMonday.map((pSlot) => pSlot.minute), [540]);
+      expect(vMonday.map((pSlot) => pSlot.minute).toList()..sort(), [540, 1380]);
     });
 
     test('ne touche à rien si la cible est le jour de départ', () {
