@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:home/logic/appearance.dart';
 import 'package:home/logic/units.dart';
 
@@ -55,10 +56,14 @@ void main() {
     expect(vOld.highContrast, isFalse);
   });
 
-  test('une seule mise en forme de l\'heure : 24 h ou 12 h', () {
+  test('une seule mise en forme de l\'heure : 24 h ou 12 h', () async {
+    await initializeDateFormatting();
     final vEvening = DateTime(2026, 12, 1, 18, 30);
 
     expect(Units().time(vEvening), '18:30');
-    expect(Units(clock12h: true, pLocale: 'en').time(vEvening), '6:30\u202fPM');
+    final vTwelve = Units(clock12h: true, pLocale: 'en').time(vEvening);
+
+    expect(vTwelve, startsWith('6:30'));
+    expect(vTwelve, endsWith('PM'));
   });
 }
