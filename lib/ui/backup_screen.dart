@@ -41,7 +41,7 @@ class BackupScreen extends StatefulWidget {
 
 class _BackupScreenState extends State<BackupScreen> {
   var _refresh = 0;
-  late Future<String?> _latest = widget.files.latestArchive();
+  late final Future<String?> _latest = widget.files.latestArchive();
 
   BackupFiles get files => widget.files;
   DateTime Function() get clock => widget.clock;

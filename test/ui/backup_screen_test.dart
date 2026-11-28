@@ -109,8 +109,12 @@ void main() {
     expect(vRestoredCalls, 0);
   });
 
+  // Les fichiers se lisent en plusieurs temps : chaque suite doit repasser par l'horloge de test
   Future<void> settle(WidgetTester pTester) async {
-    await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+    for (var vTry = 0; vTry < 30; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await pTester.pump();
+    }
     await pTester.pumpAndSettle();
   }
 
