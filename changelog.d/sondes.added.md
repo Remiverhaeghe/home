@@ -1,0 +1,3 @@
+- Sondes du poêle et des clims : leur température est relevée en même temps que le plan (appli ouverte ou service), rangée dans `sondes.json` et incluse dans la sauvegarde. Chaque sonde se range dans une pièce, avec sa position.
+- Position d'un capteur dans sa pièce (au sol, à hauteur d'homme, en hauteur, près d'une source de chaleur), pour les capteurs comme pour les sondes.
+- Écran des pièces : écarts de température dans une même pièce, entre capteurs et sondes à des positions différentes.

@@ -16,6 +16,8 @@ import 'logic/units.dart';
 import 'state/appearance_controller.dart';
 import 'state/notes_controller.dart';
 import 'state/pellet_controller.dart';
+import 'state/probe_recorder.dart';
+import 'storage/probe_store.dart';
 import 'storage/backup_files.dart';
 import 'state/weather_controller.dart';
 import 'state/relay_controller.dart';
@@ -51,6 +53,7 @@ class HomeApp extends StatefulWidget {
     this.background,
     this.files,
     this.link,
+    this.probeStore,
     this.firstRun = false,
   });
 
@@ -81,6 +84,9 @@ class HomeApp extends StatefulWidget {
 
   /// Liaison Bluetooth ; remplacée par une fausse dans les tests.
   final Tp357Link? link;
+
+  /// Journal des sondes du poêle et des clims.
+  final ProbeStore? probeStore;
 
   /// Montrer la présentation du premier lancement avant l'écran des capteurs.
   final bool firstRun;
@@ -173,6 +179,10 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
       widget.planController!.stoveRunning = vOn;
     }
     await widget.acController!.refresh();
+    final vProbes = widget.probeStore;
+    if (vProbes != null) {
+      await recordProbes(pStore: vProbes, pAc: widget.acController!, pPellet: vPellet, pNow: vNow);
+    }
     final vFresh = await widget.planController!.tick(vNow);
     final vNotifier = widget.notifier;
     if (vFiles != null && vNotifier != null) {
@@ -259,6 +269,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
             planController: widget.planController,
             relayController: widget.relayController,
             pelletController: widget.pelletController,
+            probeStore: widget.probeStore,
             errorLog: widget.errorLog,
             detailLog: widget.detailLog,
             houseController: widget.houseController,

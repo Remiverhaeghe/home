@@ -10,6 +10,7 @@ import '../logic/release_notes.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import '../storage/error_log_store.dart';
+import '../storage/probe_store.dart';
 import 'about_detail_section.dart';
 import 'about_report_section.dart';
 
@@ -22,6 +23,7 @@ class AboutScreen extends StatefulWidget {
     required this.saveFile,
     this.detail,
     this.files,
+    this.probes,
     this.loadChangelog = _bundledChangelog,
   });
 
@@ -32,6 +34,9 @@ class AboutScreen extends StatefulWidget {
 
   /// Fichiers partagés avec le service ; sans eux, pas de rapport de problème.
   final BackgroundFiles? files;
+
+  /// Journal des sondes, dont le rapport de problème résume l'état.
+  final ProbeStore? probes;
 
   /// Lit le CHANGELOG livré avec l'appli ; remplacé dans les tests.
   final Future<String> Function() loadChangelog;
@@ -128,6 +133,7 @@ class _AboutScreenState extends State<AboutScreen> {
                   log: widget.log,
                   saveFile: widget.saveFile,
                   detail: widget.detail,
+                  probes: widget.probes,
                 ),
               ],
               if (widget.detail case final DetailLog vDetail) ...[

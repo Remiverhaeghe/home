@@ -2,6 +2,7 @@
 /// comme l'ouvre Excel en français.
 library;
 
+import 'probes.dart';
 import 'reading.dart';
 
 /// Périodes proposées à l'export, en jours ; null pour tout l'historique.
@@ -25,6 +26,21 @@ String readingsCsv(List<Reading> pReadings, {int? pDays}) {
       vBuffer.writeln(
         '${_date(vReading.at)};${_number(vReading.temp)};${_number(vReading.humidity)}',
       );
+    }
+  }
+
+  return vBuffer.toString();
+}
+
+/// Même export pour une sonde : la colonne d'humidité n'est remplie que quand l'appareil la donne.
+String probeReadingsCsv(List<ProbeReading> pReadings, {int? pDays}) {
+  final vLast = pReadings.isEmpty ? null : pReadings.last.at;
+  final vFrom = pDays == null || vLast == null ? null : vLast.subtract(Duration(days: pDays));
+  final vBuffer = StringBuffer('date;temperature_c;humidite_pct\n');
+  for (final vReading in pReadings) {
+    if (vFrom == null || vReading.at.isAfter(vFrom)) {
+      final vHumidity = vReading.humidity == null ? '' : _number(vReading.humidity!);
+      vBuffer.writeln('${_date(vReading.at)};${_number(vReading.temp)};$vHumidity');
     }
   }
 
