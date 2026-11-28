@@ -38,7 +38,8 @@ class ProbesSection extends StatelessWidget {
       return null;
     }
     for (final vSensor in sensors) {
-      if (house.placeOf(vSensor.name).room.trim() == pPlace.room.trim() && vSensor.readings.isNotEmpty) {
+      if (house.placeOf(vSensor.name).room.trim() == pPlace.room.trim() &&
+          vSensor.readings.isNotEmpty) {
         return vSensor;
       }
     }
@@ -94,7 +95,10 @@ class ProbesSection extends StatelessWidget {
                           readings: log.of(vEntry.key),
                           overlay: [
                             for (final vR in vRoomSensor?.readings ?? const <Reading>[])
-                              (at: vR.at, temp: vR.temp + (house.placeOf(vRoomSensor!.name).offset ?? 0)),
+                              (
+                                at: vR.at,
+                                temp: vR.temp + (house.placeOf(vRoomSensor!.name).offset ?? 0),
+                              ),
                           ],
                           overlayName: vRoomSensor?.title,
                           saveFile: saveFile,

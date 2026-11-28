@@ -5,8 +5,10 @@ import 'package:home/logic/reading.dart';
 import 'package:home/logic/readings_csv.dart';
 import 'package:home/logic/room_spots.dart';
 
-Sensor sensorAt(String pName, double pTemp, DateTime pAt) =>
-    Sensor(name: pName, readings: [Reading(at: pAt, temp: pTemp, humidity: 50)]);
+Sensor sensorAt(String pName, double pTemp, DateTime pAt) => Sensor(
+  name: pName,
+  readings: [Reading(at: pAt, temp: pTemp, humidity: 50)],
+);
 
 void main() {
   final vNow = DateTime(2026, 12, 7, 20);
@@ -54,7 +56,10 @@ void main() {
     });
 
     test('il survit à l\'enregistrement et corrige la mesure de la pièce', () {
-      final vHouse = const House().withPlace('Salon', const SensorPlace(room: 'Salon', offset: -0.5));
+      final vHouse = const House().withPlace(
+        'Salon',
+        const SensorPlace(room: 'Salon', offset: -0.5),
+      );
       final vBack = parseHouse(houseJson(vHouse));
       expect(vBack.placeOf('Salon').offset, -0.5);
 
@@ -135,13 +140,20 @@ void main() {
       name: pName,
       readings: [
         for (final (vIndex, vTemp) in pTemps.indexed)
-          Reading(at: vNow.subtract(Duration(hours: vIndex * 3)), temp: vTemp, humidity: 50),
+          Reading(
+            at: vNow.subtract(Duration(hours: vIndex * 3)),
+            temp: vTemp,
+            humidity: 50,
+          ),
       ],
     );
 
     test('l\'écart moyen entre le haut et le bas déclenche le conseil à partir de 2 °C', () {
       final vResult = stratifications(
-        pSensors: [series('Bas', [18, 18, 18]), series('Haut', [21, 21, 21])],
+        pSensors: [
+          series('Bas', [18, 18, 18]),
+          series('Haut', [21, 21, 21]),
+        ],
         pProbes: const ProbeLog(),
         pProbeNames: const {},
         pHouse: vHouse,
@@ -160,7 +172,11 @@ void main() {
 
       expect(
         stratifications(
-          pSensors: [series('Bas', [18]), series('Haut', [19]), vOld],
+          pSensors: [
+            series('Bas', [18]),
+            series('Haut', [19]),
+            vOld,
+          ],
           pProbes: const ProbeLog(),
           pProbeNames: const {},
           pHouse: vHouse,
@@ -170,7 +186,9 @@ void main() {
       );
       expect(
         stratifications(
-          pSensors: [series('Bas', [18])],
+          pSensors: [
+            series('Bas', [18]),
+          ],
           pProbes: const ProbeLog(),
           pProbeNames: const {},
           pHouse: vHouse,
