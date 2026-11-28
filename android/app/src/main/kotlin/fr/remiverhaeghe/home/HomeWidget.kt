@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
+import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONObject
 import java.io.File
@@ -24,9 +25,15 @@ class HomeWidget : AppWidgetProvider() {
         }
         for (id in ids) {
             val views = RemoteViews(context.packageName, R.layout.home_widget)
-            val slots = intArrayOf(R.id.widget_line1, R.id.widget_line2, R.id.widget_line3, R.id.widget_line4)
+            val slots = intArrayOf(
+                R.id.widget_line1, R.id.widget_line2, R.id.widget_line3,
+                R.id.widget_line4, R.id.widget_line5, R.id.widget_line6,
+            )
             for ((index, slot) in slots.withIndex()) {
-                views.setTextViewText(slot, lines.getOrElse(index) { "" })
+                val line = lines.getOrNull(index)
+                views.setTextViewText(slot, line ?: "")
+                // Une ligne sans pièce ne prend pas de place : une zone plus grande en montre plus
+                views.setViewVisibility(slot, if (line == null) View.GONE else View.VISIBLE)
             }
             if (open != null) {
                 views.setOnClickPendingIntent(R.id.widget_root, open)
