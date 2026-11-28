@@ -140,7 +140,8 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
                 return vDone;
               },
             ),
-          if (widget.notes != null) NotesSection(
+          if (widget.notes != null)
+            NotesSection(
               controller: widget.notes!,
               sensor: sensor,
               others: widget.others,

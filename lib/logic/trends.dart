@@ -15,8 +15,7 @@ import 'reading.dart';
 /// Nombre minimal de relevés pour qu'une moyenne compte.
 const trendMinReadings = 24;
 
-double _mean(Iterable<double> pValues) =>
-    pValues.reduce((pA, pB) => pA + pB) / pValues.length;
+double _mean(Iterable<double> pValues) => pValues.reduce((pA, pB) => pA + pB) / pValues.length;
 
 /// Température moyenne du mois en cours (jusqu'à maintenant) et du même mois l'an passé.
 class MonthVsYear {
@@ -114,7 +113,9 @@ HumidityHabit? humidityHabit(List<Reading> pReadings, {int pDays = 30}) {
     }
   }
 
-  return vByHour[vBest] >= habitMinEpisodes ? HumidityHabit(hour: vBest, count: vByHour[vBest]) : null;
+  return vByHour[vBest] >= habitMinEpisodes
+      ? HumidityHabit(hour: vBest, count: vByHour[vBest])
+      : null;
 }
 
 /// Temps que met la pièce à perdre 1 °C quand elle se refroidit ; null sans baisse mesurable. Plus
@@ -155,8 +156,7 @@ BehaviourChange? behaviourChange(List<Reading> pReadings, DateTime pNow) {
     ];
     final vBefore = [
       for (final vR in pReadings)
-        if (vR.at.isAfter(vFrom) && !vR.at.isAfter(vSplit) && _partOf(vR.at.hour) == vPart)
-          vR.temp,
+        if (vR.at.isAfter(vFrom) && !vR.at.isAfter(vSplit) && _partOf(vR.at.hour) == vPart) vR.temp,
     ];
     if (vRecent.length < trendMinReadings || vBefore.length < trendMinReadings) {
       continue;
@@ -188,9 +188,10 @@ List<ComfortRank> comfortRanking(List<Sensor> pSensors, House pHouse, DateTime p
   return [
     for (final vSensor in _indoor(pSensors, pHouse))
       if (comfortHours([
-        for (final vR in vSensor.readings)
-          if (vR.at.isAfter(vFrom)) vR,
-      ]) case final ComfortShare vShare when vShare.totalHours >= 12)
+            for (final vR in vSensor.readings)
+              if (vR.at.isAfter(vFrom)) vR,
+          ])
+          case final ComfortShare vShare when vShare.totalHours >= 12)
         ComfortRank(
           name: pHouse.placeOf(vSensor.name).room.trim().isEmpty
               ? vSensor.title

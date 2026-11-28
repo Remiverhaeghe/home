@@ -58,25 +58,16 @@ class TrendsSection extends StatelessWidget {
             key: const Key('trends-month'),
           ),
         if (vHabit != null)
-          Text(
-            vTexts.trendsHabit(vHabit.hour, vHabit.count),
-            key: const Key('trends-habit'),
-          ),
+          Text(vTexts.trendsHabit(vHabit.hour, vHabit.count), key: const Key('trends-habit')),
         if (vInertia != null)
-          Text(
-            vTexts.trendsInertia(vInertia.inMinutes),
-            key: const Key('trends-inertia'),
-          ),
+          Text(vTexts.trendsInertia(vInertia.inMinutes), key: const Key('trends-inertia')),
         if (vChange != null)
           Text(
-            vTexts.trendsChange(
-              switch (vChange.part) {
-                DayPart.night => vTexts.trendsNight,
-                DayPart.day => vTexts.trendsDay,
-                DayPart.evening => vTexts.trendsEvening,
-              },
-              vUnits.delta(vChange.delta),
-            ),
+            vTexts.trendsChange(switch (vChange.part) {
+              DayPart.night => vTexts.trendsNight,
+              DayPart.day => vTexts.trendsDay,
+              DayPart.evening => vTexts.trendsEvening,
+            }, vUnits.delta(vChange.delta)),
             key: const Key('trends-change'),
           ),
         if (vDay.length >= 2 && vOutdoorDay.length >= 2) ...[
