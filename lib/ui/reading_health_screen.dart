@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../background/background_control.dart';
+import '../ble/tp357_link.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/read_health.dart';
 import '../storage/background_files.dart';
+import 'range_test_section.dart';
 
 /// Santé du relevé en arrière-plan : pour chaque capteur suivi, le dernier relevé, les tours
 /// manqués d'affilée et la part de tours réussis, et l'exemption de l'économie de batterie.
@@ -13,11 +15,15 @@ class ReadingHealthScreen extends StatefulWidget {
     super.key,
     required this.files,
     this.background,
+    this.link,
     this.clock = DateTime.now,
   });
 
   final BackgroundFiles files;
   final BackgroundControl? background;
+
+  /// Liaison Bluetooth du test de portée ; sans elle, le test n'apparaît pas.
+  final Tp357Link? link;
   final DateTime Function() clock;
 
   @override
@@ -90,6 +96,10 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              if (widget.link != null) ...[
+                RangeTestSection(files: widget.files, link: widget.link!),
+                const SizedBox(height: 8),
+              ],
               Card(
                 child: ListTile(
                   title: Text(vTexts.readingIntervalTitle),
@@ -101,7 +111,11 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
                       for (final vChoice in readIntervalChoices)
                         DropdownMenuItem(
                           value: vChoice,
-                          child: Text(vTexts.readingIntervalValue(vChoice)),
+                          child: Text(
+                            vChoice == autoReadInterval
+                                ? vTexts.readingIntervalAuto
+                                : vTexts.readingIntervalValue(vChoice),
+                          ),
                         ),
                     ],
                     onChanged: _setInterval,
@@ -149,6 +163,7 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
                       title: Text(vEntry.key),
                       subtitle: Text(_lines(vTexts, vLocale, vEntry.value, vNow).join('\n')),
                       isThreeLine: true,
+                      leading: Icon(_qualityIcon(vEntry.value)),
                     ),
                   ),
             ],
@@ -157,6 +172,12 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
       ),
     );
   }
+
+  IconData _qualityIcon(SensorHealth pHealth) => switch (linkQuality(pHealth, widget.clock())) {
+    LinkQuality.lost => Icons.signal_cellular_off,
+    LinkQuality.fragile => Icons.signal_cellular_alt_2_bar,
+    _ => Icons.signal_cellular_alt,
+  };
 
   List<String> _lines(
     AppLocalizations pTexts,
@@ -168,7 +189,11 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
     final vRate = pHealth.rateOver(7, pNow);
     final vToday = pHealth.today(pNow);
 
+    final vQuality = linkQuality(pHealth, pNow);
+
     return [
+      if (vQuality == LinkQuality.lost) pTexts.readingHealthLinkLost(pHealth.streak),
+      if (vQuality == LinkQuality.fragile) pTexts.readingHealthLinkFragile,
       vLastOk == null
           ? pTexts.readingHealthNeverOk
           : pTexts.readingHealthLastOk(DateFormat.yMMMd(pLocale).add_Hm().format(vLastOk)),

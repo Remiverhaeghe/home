@@ -1,0 +1,5 @@
+- Relevé automatique : toutes les 5 minutes, et toutes les 15 minutes la nuit (23 h à 6 h) quand les mesures ne bougent pas. À choisir dans « Santé du relevé ».
+- Reprise rapide : un capteur qui n'a pas répondu est réessayé une fois après une courte pause, avant que le tour ne soit compté manqué.
+- Liaison de chaque capteur dans « Santé du relevé » : fragile (moins de six tours sur dix réussis aujourd'hui) ou injoignable (six tours manqués d'affilée).
+- Test de portée : demande une mesure à chaque capteur suivi, là où l'on se trouve, et dit en combien de secondes elle arrive.
+- Rapport de problème dans « À propos » : version, réglages du relevé, santé de chaque capteur, erreurs et fin du journal détaillé, en un seul fichier à joindre à un signalement.

@@ -5,6 +5,8 @@ library;
 
 import 'dart:convert';
 
+import 'reading.dart';
+
 /// Jours gardés dans le fichier.
 const keptHealthDays = 14;
 
@@ -146,8 +148,73 @@ ReadHealth parseReadHealth(String pJson) {
 /// Intervalles proposés entre deux relevés en arrière-plan, en minutes. Le service se réveille
 /// toutes les 5 minutes : il saute les tours qui tombent avant l'intervalle choisi. Au-delà de
 /// 30 minutes, un seul tour manqué ferait annoncer un capteur muet (une heure sans relevé).
-const readIntervalChoices = [5, 10, 15, 30];
+const readIntervalChoices = [autoReadInterval, 5, 10, 15, 30];
 const defaultReadInterval = 5;
+
+/// Choix « automatique » : 5 minutes quand les mesures bougent ou en journée, [quietReadMinutes]
+/// la nuit quand rien ne bouge. Ce sont des repères de prudence, pas des mesures.
+const autoReadInterval = 0;
+const quietReadMinutes = 15;
+const fastReadMinutes = 5;
+const nightFromHour = 23;
+const nightToHour = 6;
+
+/// Écart entre les deux derniers relevés d'un capteur à partir duquel les mesures « bougent ».
+const movingTempStep = 0.5;
+const movingHumidityStep = 3.0;
+
+/// Une mesure bouge-t-elle vite, d'après les deux derniers relevés de chaque capteur ?
+bool isMoving(List<Sensor> pSensors) {
+  for (final vSensor in pSensors) {
+    final vReadings = vSensor.readings;
+    if (vReadings.length < 2) {
+      continue;
+    }
+    final vLast = vReadings[vReadings.length - 1];
+    final vBefore = vReadings[vReadings.length - 2];
+    if ((vLast.temp - vBefore.temp).abs() >= movingTempStep ||
+        (vLast.humidity - vBefore.humidity).abs() >= movingHumidityStep) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/// Minutes avant le prochain tour en mode automatique.
+int adaptiveReadMinutes(DateTime pNow, {required bool moving}) {
+  final vNight = pNow.hour >= nightFromHour || pNow.hour < nightToHour;
+
+  return vNight && !moving ? quietReadMinutes : fastReadMinutes;
+}
+
+/// Qualité de la liaison avec un capteur suivi, d'après ses tours réussis et manqués.
+enum LinkQuality { good, fragile, lost }
+
+/// Tours manqués d'affilée à partir desquels un capteur est dit injoignable (une demi-heure au
+/// rythme de 5 minutes).
+const lostStreak = 6;
+
+/// Part de tours réussis, sur la journée, sous laquelle la liaison est dite fragile, et nombre
+/// minimal de tours pour en juger. Repères de prudence, pas des mesures.
+const fragileBelow = 0.6;
+const fragileMinRounds = 12;
+
+/// Null tant que le capteur n'a fait aucun tour.
+LinkQuality? linkQuality(SensorHealth pHealth, DateTime pNow) {
+  if (pHealth.lastTry == null) {
+    return null;
+  }
+  if (pHealth.streak >= lostStreak) {
+    return LinkQuality.lost;
+  }
+  final vToday = pHealth.today(pNow);
+  if (vToday.total >= fragileMinRounds && vToday.ok / vToday.total < fragileBelow) {
+    return LinkQuality.fragile;
+  }
+
+  return LinkQuality.good;
+}
 
 /// Le tour de relevé doit-il avoir lieu ? Une marge de 30 secondes absorbe le retard du réveil.
 bool readRoundDue(DateTime pNow, DateTime? pLastRound, int pMinutes) =>

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/read_health.dart';
+import 'package:home/logic/reading.dart';
 
 void main() {
   final vNow = DateTime(2026, 12, 7, 14);
@@ -78,5 +79,69 @@ void main() {
     expect(readRoundDue(vNow.add(const Duration(minutes: 10)), vNow, 15), isFalse);
     expect(readRoundDue(vNow.add(const Duration(minutes: 14, seconds: 40)), vNow, 15), isTrue);
     expect(readRoundDue(vNow.add(const Duration(minutes: 5)), vNow, 5), isTrue);
+  });
+
+  group('relevé automatique', () {
+    Sensor sensor(double pFirst, double pLast, {double pHumFirst = 50, double pHumLast = 50}) =>
+        Sensor(
+          name: 'Salon',
+          readings: [
+            Reading(at: vNow, temp: pFirst, humidity: pHumFirst),
+            Reading(at: vNow.add(const Duration(minutes: 5)), temp: pLast, humidity: pHumLast),
+          ],
+        );
+
+    test('une mesure qui monte de 0,5 °C ou de 3 % en un tour bouge', () {
+      expect(isMoving([sensor(19, 19.4)]), isFalse);
+      expect(isMoving([sensor(19, 19.5)]), isTrue);
+      expect(isMoving([sensor(19, 19, pHumLast: 53)]), isTrue);
+      expect(isMoving([const Sensor(name: 'Vide')]), isFalse);
+    });
+
+    test('la nuit sans mouvement, le rythme est de 15 minutes, sinon de 5', () {
+      expect(adaptiveReadMinutes(DateTime(2026, 12, 7, 2), moving: false), 15);
+      expect(adaptiveReadMinutes(DateTime(2026, 12, 7, 23), moving: false), 15);
+      expect(adaptiveReadMinutes(DateTime(2026, 12, 7, 2), moving: true), 5);
+      expect(adaptiveReadMinutes(DateTime(2026, 12, 7, 14), moving: false), 5);
+      expect(adaptiveReadMinutes(DateTime(2026, 12, 7, 6), moving: false), 5);
+    });
+  });
+
+  group('qualité de la liaison', () {
+    SensorHealth rounds(int pOk, int pMissed) {
+      var vHealth = const SensorHealth();
+      for (var vIndex = 0; vIndex < pOk; vIndex++) {
+        vHealth = vHealth.record(vNow, pOk: true);
+      }
+      for (var vIndex = 0; vIndex < pMissed; vIndex++) {
+        vHealth = vHealth.record(vNow, pOk: false);
+      }
+
+      return vHealth;
+    }
+
+    test('sans tour, rien à dire', () {
+      expect(linkQuality(const SensorHealth(), vNow), isNull);
+    });
+
+    test('six tours manqués d\'affilée : injoignable', () {
+      expect(linkQuality(rounds(3, 6), vNow), LinkQuality.lost);
+      expect(linkQuality(rounds(3, 5), vNow), isNot(LinkQuality.lost));
+    });
+
+    test('moins de six tours sur dix réussis, sur au moins douze : fragile', () {
+      final vFragile = const SensorHealth().record(vNow, pOk: false).record(vNow, pOk: true);
+      var vHealth = vFragile;
+      for (var vIndex = 0; vIndex < 4; vIndex++) {
+        vHealth = vHealth.record(vNow, pOk: false).record(vNow, pOk: true);
+      }
+      for (var vIndex = 0; vIndex < 4; vIndex++) {
+        vHealth = vHealth.record(vNow, pOk: false).record(vNow, pOk: false).record(vNow, pOk: true);
+      }
+
+      expect(linkQuality(vHealth, vNow), LinkQuality.fragile);
+      expect(linkQuality(rounds(11, 1), vNow), LinkQuality.good);
+      expect(linkQuality(rounds(5, 3), vNow), LinkQuality.good);
+    });
   });
 }
