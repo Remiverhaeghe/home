@@ -16,7 +16,9 @@ void main() {
   group('coût estimé d\'un mois', () {
     test('heures du mois, puissance et prix du kWh', () {
       const vRuns = AcRuns(
-        logs: {'h': RunLog(minutesByDay: {'2026-10-03': 120, '2026-10-20': 60, '2026-11-01': 600})},
+        logs: {
+          'h': RunLog(minutesByDay: {'2026-10-03': 120, '2026-10-20': 60, '2026-11-01': 600}),
+        },
         kwByHost: {'h': 2},
         pricePerKwh: 0.25,
       );
@@ -54,7 +56,10 @@ void main() {
         acMonthCost(const AcRuns(logs: {'h': vLog}, pricePerKwh: 0.25), ['h'], 2026, 10),
         isNull,
       );
-      expect(acMonthCost(const AcRuns(logs: {'h': vLog}, kwByHost: {'h': 2}), ['h'], 2026, 10), isNull);
+      expect(
+        acMonthCost(const AcRuns(logs: {'h': vLog}, kwByHost: {'h': 2}), ['h'], 2026, 10),
+        isNull,
+      );
     });
   });
 
@@ -102,9 +107,7 @@ void main() {
 
       expect(vRuns.record('h', DateTime(2026, 12, 7), pOn: true).bills, {'2026-10': 82.5});
       expect(
-        vRuns
-            .withSettings(pKwByHost: const {}, pPricePerKwh: 0.2, pMonthlyBudget: null)
-            .bills,
+        vRuns.withSettings(pKwByHost: const {}, pPricePerKwh: 0.2, pMonthlyBudget: null).bills,
         {'2026-10': 82.5},
       );
     });
