@@ -53,6 +53,10 @@ Une maison fictive, sans donnée réelle. La CI les régénère à chaque change
 | --- | --- | --- | --- |
 | ![Capteurs](docs/captures/01-capteurs.png) | ![Courbes](docs/captures/02-capteur.png) | ![Pièces](docs/captures/03-pieces.png) | ![Tendances](docs/captures/04-tendances.png) |
 
+| Recherche | Visite guidée | Entretien |
+|---|---|---|
+| ![Recherche](docs/captures/05-recherche.png) | ![Visite guidée](docs/captures/06-visite.png) | ![Entretien](docs/captures/07-entretien.png) |
+
 ## Installer sur le téléphone
 
 Chaque fusion sur `main` publie l'APK dans une préversion `build-N` de [Releases](../../releases) (les trois dernières sont gardées). Le plus simple pour l'installer et la tenir à jour est [Obtainium](https://github.com/ImranR98/Obtainium), une appli Android gratuite qui suit les releases GitHub :

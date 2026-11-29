@@ -385,6 +385,8 @@
   "chartTouchHint": "Touch the curve to read a value.",
   "chartReadout": "{when}: {temp}",
   "chartDayReadout": "{when}: {temp}, {humidity}",
+  "chartSummary": "Lowest temperature {low} on {lowWhen}, highest {high} on {highWhen}, last value {last}.",
+  "chartSummaryFlat": "Temperature steady around {value}.",
   "periodDay": "24 h",
   "periodWeek": "7 days",
   "periodMonth": "30 days",

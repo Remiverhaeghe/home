@@ -116,7 +116,14 @@ class AxisFrame extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   for (final vText in bottom)
-                    Text(vText, style: Theme.of(pContext).textTheme.labelSmall),
+                    Flexible(
+                      child: Text(
+                        vText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(pContext).textTheme.labelSmall,
+                      ),
+                    ),
                 ],
               ),
             ),

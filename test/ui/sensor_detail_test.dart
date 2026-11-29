@@ -82,18 +82,28 @@ void main() {
     expect(find.text('5 relevés'), findsOneWidget);
     expect(find.byType(DayChart), findsOneWidget);
     expect(
-      find.bySemanticsLabel('Courbes de température et d\'humidité sur 5 jours'),
+      find.bySemanticsLabel(RegExp('^Courbes de température et d.humidité sur 5 jours\\.')),
       findsOneWidget,
     );
     expect(find.text('18,0 °C à 20,0 °C'), findsOneWidget);
     expect(find.text('40,0 % à 44,0 %'), findsOneWidget);
+    // Le lecteur d'écran entend les extrêmes, pas seulement « une courbe »
+    expect(
+      find.bySemanticsLabel(
+        RegExp(
+          'Température la plus basse 18,0 °C le .+, la plus haute 20,0 °C le .+, '
+          'dernière valeur 20,0 °C',
+        ),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('seuls les quatorze derniers jours sont montrés', (pTester) async {
     await pTester.pumpWidget(localized(SensorDetailScreen(sensor: _manyDays(20))));
 
     expect(
-      find.bySemanticsLabel('Courbes de température et d\'humidité sur 14 jours'),
+      find.bySemanticsLabel(RegExp('^Courbes de température et d.humidité sur 14 jours\\.')),
       findsOneWidget,
     );
     // Les extrêmes sont ceux des quatorze derniers jours (jours 6 à 19)

@@ -101,4 +101,34 @@ void main() {
     await _capture('04-tendances');
     _done();
   });
+
+  testWidgets('recherche', (pTester) async {
+    await _openApp(pTester);
+
+    await pTester.tap(find.byTooltip('Rechercher'));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('search-field')), 'ch');
+    await pTester.pumpAndSettle();
+
+    await _capture('05-recherche');
+    _done();
+  });
+
+  testWidgets('visite guidée', (pTester) async {
+    await _openApp(pTester);
+
+    await openMenuEntry(pTester, 'Visite guidée');
+
+    await _capture('06-visite');
+    _done();
+  });
+
+  testWidgets('entretien des capteurs', (pTester) async {
+    await _openApp(pTester);
+
+    await openMenuEntry(pTester, 'Entretien des capteurs');
+
+    await _capture('07-entretien');
+    _done();
+  });
 }
