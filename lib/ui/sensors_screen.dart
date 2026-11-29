@@ -11,6 +11,8 @@ import '../l10n/gen/app_localizations.dart';
 import '../storage/probe_store.dart';
 import '../logic/probes.dart';
 import '../logic/ac_units.dart';
+import '../logic/host_mask.dart';
+import '../logic/pellet.dart';
 import '../logic/climate_exchange.dart';
 import '../storage/detail_log.dart';
 import '../storage/error_log_store.dart';
@@ -40,6 +42,9 @@ import 'pellet_screen.dart';
 import 'relay_screen.dart';
 import 'reading_health_screen.dart';
 import 'reminders_screen.dart';
+import 'house_timeline_screen.dart';
+import 'self_test_checks.dart';
+import 'self_test_screen.dart';
 import 'sensor_card.dart';
 import 'rooms_screen.dart';
 import 'sensor_detail_screen.dart';
@@ -420,6 +425,46 @@ class SensorsScreen extends StatelessWidget {
                 files: files!,
                 background: background,
                 link: link ?? BleTp357Link(),
+                sensors: controller.sensors,
+                detail: detailLog,
+              ),
+            ),
+          ),
+        if (files != null)
+          _MenuEntry(
+            Icons.timeline,
+            pTexts.timelineOpen,
+            () => _open(
+              pContext,
+              (_) => HouseTimelineScreen(
+                files: files!,
+                detail: detailLog,
+                names: {
+                  for (final vUnit in acController?.units ?? const <AcUnit>[])
+                    maskHost(vUnit.host): vUnit.name,
+                  if (pelletController?.stove case final PelletStove vStove)
+                    maskHost(vStove.host): vStove.name,
+                },
+              ),
+            ),
+          ),
+        if (files != null)
+          _MenuEntry(
+            Icons.fact_check_outlined,
+            pTexts.selfTestOpen,
+            () => _open(
+              pContext,
+              (_) => SelfTestScreen(
+                detail: detailLog,
+                checks: buildSelfTestChecks(
+                  pTexts,
+                  background: background,
+                  files: files,
+                  link: link ?? BleTp357Link(),
+                  ac: acController,
+                  pellet: pelletController,
+                  relays: relayController,
+                ),
               ),
             ),
           ),

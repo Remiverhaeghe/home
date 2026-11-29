@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 
 import '../logic/daikin.dart' show isPrivateAddress;
+import '../logic/house_timeline.dart';
 import '../logic/relay.dart';
 import '../net/relay_link.dart';
+import '../storage/detail_log.dart';
 import '../storage/relay_store.dart';
 
 /// Ce qui empêche d'ajouter un bouton.
@@ -17,12 +19,19 @@ const pressLockout = Duration(seconds: 5);
 
 /// Boutons à relais de la maison et leurs commandes.
 class RelayController extends ChangeNotifier {
-  RelayController(this._store, this._link, {DateTime Function() clock = DateTime.now})
-    : _clock = clock;
+  RelayController(
+    this._store,
+    this._link, {
+    DateTime Function() clock = DateTime.now,
+    this.detail,
+  }) : _clock = clock;
 
   final RelayStore _store;
   final RelayLink _link;
   final DateTime Function() _clock;
+
+  /// Journal détaillé : chaque impulsion envoyée y est notée pour la chronologie.
+  final DetailLog? detail;
   List<RelayButton> _buttons = [];
   final _lastPress = <String, DateTime>{};
 
@@ -85,6 +94,11 @@ class RelayController extends ChangeNotifier {
       return PressResult.failed;
     }
     _lastPress[_keyOf(pButton)] = vNow;
+    try {
+      await detail?.note(eventTopic, 'relais « ${pButton.name} » : impulsion');
+    } on Object {
+      // Le journal ne doit jamais bloquer un relais
+    }
 
     return PressResult.sent;
   }

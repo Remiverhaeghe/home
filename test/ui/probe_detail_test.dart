@@ -19,6 +19,31 @@ void main() {
       .record('clim:h', vNow.subtract(const Duration(hours: 1)), 21, pHumidity: 47)
       .record('clim:h', vNow, 21.5, pHumidity: 48);
 
+  testWidgets('une sonde avec un trou de plusieurs heures se dessine sans erreur', (pTester) async {
+    final vGapped = [
+      for (final vMinutes in [0, 5, 10, 15, 400, 405, 410])
+        (at: vNow.subtract(Duration(minutes: 420 - vMinutes)), temp: 20.0 + vMinutes / 100),
+    ];
+
+    await pTester.pumpWidget(
+      localized(
+        ProbeDetailScreen(
+          name: 'Clim salon',
+          readings: [
+            for (final vPoint in vGapped)
+              ProbeReading(at: vPoint.at, temp: vPoint.temp, humidity: 50),
+          ],
+          overlay: const [],
+          overlayName: '',
+          onEditPlace: () {},
+        ),
+      ),
+    );
+
+    expect(pTester.takeException(), isNull);
+    expect(find.text('Sonde Clim salon'), findsOneWidget);
+  });
+
   testWidgets('la fiche d\'une sonde montre température, humidité et comparaison', (pTester) async {
     await pTester.pumpWidget(
       localized(

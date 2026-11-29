@@ -1,10 +1,13 @@
 import 'package:flutter/foundation.dart';
 
 import '../logic/daikin.dart' show isPrivateAddress;
+import '../logic/host_mask.dart';
+import '../logic/house_timeline.dart';
 import '../logic/pellet.dart';
 import '../logic/pellet_runs.dart';
 import '../logic/vacation.dart';
 import '../net/pellet_link.dart';
+import '../storage/detail_log.dart';
 import '../storage/pellet_runs_store.dart';
 import '../storage/pellet_store.dart';
 
@@ -21,6 +24,7 @@ class PelletController extends ChangeNotifier {
     this._link, {
     PelletRunsStore? runsStore,
     DateTime Function() clock = DateTime.now,
+    this.detail,
   }) : _runsStore = runsStore ?? MemoryPelletRunsStore(),
        _clock = clock;
 
@@ -28,6 +32,9 @@ class PelletController extends ChangeNotifier {
   final PelletLink _link;
   final PelletRunsStore _runsStore;
   final DateTime Function() _clock;
+
+  /// Journal détaillé : chaque commande qui a abouti y est notée pour la chronologie.
+  final DetailLog? detail;
   var _runs = const PelletRuns();
   PelletStove? _stove;
   PelletState? _state;
@@ -131,7 +138,10 @@ class PelletController extends ChangeNotifier {
     if (!pOn) {
       _commandedOff = true;
     }
-    final vResult = await _command((pStove) => _link.setPower(pStove, pOn: pOn));
+    final vResult = await _command(
+      (pStove) => _link.setPower(pStove, pOn: pOn),
+      pOn ? 'marche' : 'arrêt',
+    );
     if (!pOn && vResult != PelletResult.done) {
       _commandedOff = false;
     }
@@ -139,10 +149,16 @@ class PelletController extends ChangeNotifier {
     return vResult;
   }
 
-  Future<PelletResult> setTarget(double pCelsius) =>
-      _command((pStove) => _link.setTarget(pStove, pelletClampTarget(pCelsius)));
+  Future<PelletResult> setTarget(double pCelsius) {
+    final vTarget = pelletClampTarget(pCelsius);
 
-  Future<PelletResult> _command(Future<void> Function(PelletStove) pSend) async {
+    return _command(
+      (pStove) => _link.setTarget(pStove, vTarget),
+      'consigne ${vTarget.toStringAsFixed(1).replaceAll('.', ',')} °C',
+    );
+  }
+
+  Future<PelletResult> _command(Future<void> Function(PelletStove) pSend, String pWhat) async {
     final vStove = _stove;
     if (vStove == null) {
       return PelletResult.refused;
@@ -151,6 +167,11 @@ class PelletController extends ChangeNotifier {
       await pSend(vStove);
     } on PelletException {
       return PelletResult.failed;
+    }
+    try {
+      await detail?.note(eventTopic, 'poêle ${maskHost(vStove.host)} : $pWhat');
+    } on Object {
+      // Le journal ne doit jamais bloquer le poêle
     }
     await refresh();
 

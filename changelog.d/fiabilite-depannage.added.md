@@ -1,0 +1,5 @@
+- Temps de réponse des clims, du poêle et des relais (médiane, plus lent, échecs sur 24 h) dans « Santé du relevé », pour repérer un Wi-Fi faible ; noté aussi par le service d'arrière-plan.
+- Carte des trous de relevé sur 30 jours par capteur (une case par jour), avec le trou le plus long et sa cause quand le journal détaillé la donne ; les trous apparaissent en pointillés sur la courbe d'une sonde.
+- « Tout tester » : service, batterie, réseau local, Bluetooth, dernier relevé, chaque clim et le poêle, avec le verdict de chaque étape écrit dans le journal ; les relais ne sont jamais essayés.
+- Journal détaillé filtrable par sujet et par mot, et enregistrement des 30 dernières minutes seulement.
+- Chronologie de la maison : alertes, commandes envoyées aux clims, au poêle et aux relais, étapes du poêle et rôle de l'appareil sur une seule liste, avec un filtre par sorte d'événement.

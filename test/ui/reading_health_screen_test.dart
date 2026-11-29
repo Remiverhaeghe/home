@@ -3,7 +3,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/read_health.dart';
+import 'package:home/logic/reading.dart';
+import 'package:home/logic/detail_log.dart';
 import 'package:home/storage/background_files.dart';
+import 'package:home/storage/detail_log.dart';
+import 'package:home/storage/response_log.dart';
 import 'package:home/ui/reading_health_screen.dart';
 
 import '../support/fake_background.dart';
@@ -94,5 +98,82 @@ void main() {
     }
 
     expect(vSaved, 15);
+  });
+
+  testWidgets('sans requête notée, l\'écran explique ce qui apparaîtra', (pTester) async {
+    await open(pTester);
+
+    expect(find.textContaining('Aucune requête notée'), findsOneWidget);
+  });
+
+  testWidgets('les temps de réponse des appareils montrent le plus fragile en premier', (
+    pTester,
+  ) async {
+    final vLog = FileResponseLog(vFolder, pNow: () => vNow.subtract(const Duration(minutes: 5)));
+    await pTester.runAsync(() async {
+      for (var vIndex = 0; vIndex < 4; vIndex++) {
+        await vLog.record('192.168.x.20', 150);
+      }
+      await vLog.record('192.168.x.21', null);
+      await vLog.record('192.168.x.21', 100);
+    });
+
+    await open(pTester);
+
+    expect(find.textContaining('192.168.x.21 · fragile'), findsOneWidget);
+    expect(find.textContaining('192.168.x.20 · rapide'), findsOneWidget);
+    expect(find.textContaining('1 échec(s) sur 2'), findsOneWidget);
+    expect(find.textContaining('médiane 150 ms'), findsOneWidget);
+    expect(
+      pTester.getTopLeft(find.byKey(const Key('response-192.168.x.21'))).dy,
+      lessThan(pTester.getTopLeft(find.byKey(const Key('response-192.168.x.20'))).dy),
+    );
+  });
+
+  testWidgets('la carte des trous donne le plus long trou et sa cause d\'après le journal', (
+    pTester,
+  ) async {
+    final vSalon = Sensor(
+      name: 'TP357S-B5D0',
+      label: 'Salon',
+      readings: [
+        for (var vMinutes = 0; vMinutes <= 60; vMinutes += 5)
+          Reading(at: DateTime(2026, 12, 7, 6).add(Duration(minutes: vMinutes)), temp: 20, humidity: 50),
+        for (var vMinutes = 0; vMinutes <= 180; vMinutes += 5)
+          Reading(at: DateTime(2026, 12, 7, 10).add(Duration(minutes: vMinutes)), temp: 20, humidity: 50),
+      ],
+    );
+    final vJournal = MemoryDetailLog(on: true)
+      ..text = detailEntry(DateTime(2026, 12, 7, 7, 5), 'service', 'processus de relevé arrêté');
+
+    await pTester.pumpWidget(
+      localized(
+        ReadingHealthScreen(
+          files: vFiles,
+          background: vControl,
+          sensors: [vSalon],
+          detail: vJournal,
+          clock: () => vNow,
+        ),
+      ),
+    );
+    for (var vTry = 0; vTry < 20; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await pTester.pump();
+    }
+
+    expect(find.text('Salon'), findsOneWidget);
+    expect(find.byKey(const Key('gaps-TP357S-B5D0')), findsOneWidget);
+    expect(find.textContaining('1 trou(s), le plus long : 3 h 0 min'), findsOneWidget);
+    expect(
+      find.text('Cause probable d\'après le journal : processus de relevé arrêté'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('sans capteur, la carte des trous le dit', (pTester) async {
+    await open(pTester);
+
+    expect(find.text('Aucun capteur n\'a encore de relevé.'), findsOneWidget);
   });
 }

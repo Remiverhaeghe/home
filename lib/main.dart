@@ -40,6 +40,7 @@ import 'storage/notes_store.dart';
 import 'storage/pellet_runs_store.dart';
 import 'storage/pellet_store.dart';
 import 'storage/probe_store.dart';
+import 'storage/response_log.dart';
 import 'storage/weather_store.dart';
 import 'storage/relay_store.dart';
 
@@ -66,9 +67,10 @@ Future<void> main() async {
   await vController.load();
   final vDetail = FileDetailLog(vFolder);
   await vDetail.enableOnce();
+  final vResponses = FileResponseLog(vFolder);
   final vAc = AcController(
     FileAcStore(File('${vFolder.path}/climatisations.json')),
-    HttpDaikinLink(detail: vDetail),
+    HttpDaikinLink(detail: vDetail, responses: vResponses),
     runsStore: FileAcRunsStore(File('${vFolder.path}/marche-clims.json')),
     detail: vDetail,
   );
@@ -77,13 +79,15 @@ Future<void> main() async {
   await vPlan.load();
   final vRelays = RelayController(
     FileRelayStore(File('${vFolder.path}/relais.json')),
-    HttpRelayLink(detail: vDetail),
+    HttpRelayLink(detail: vDetail, responses: vResponses),
+    detail: vDetail,
   );
   await vRelays.load();
   final vPellet = PelletController(
     FilePelletStore(File('${vFolder.path}/poele.json')),
-    HttpsPelletLink(detail: vDetail),
+    HttpsPelletLink(detail: vDetail, responses: vResponses),
     runsStore: FilePelletRunsStore(File('${vFolder.path}/marche-poele.json')),
+    detail: vDetail,
   );
   await vPellet.load();
   final vHouse = HouseController(FileHouseStore(File('${vFolder.path}/maison.json')));

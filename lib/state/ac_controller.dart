@@ -4,6 +4,7 @@ import '../logic/ac_units.dart';
 import '../logic/daikin.dart';
 import '../logic/heating_costs.dart';
 import '../logic/host_mask.dart';
+import '../logic/house_timeline.dart';
 import '../net/daikin_link.dart';
 import '../storage/ac_runs_store.dart';
 import '../storage/ac_store.dart';
@@ -69,6 +70,15 @@ class AcController extends ChangeNotifier {
   Future<void> _note(String pMessage) async {
     try {
       await detail?.note('clim', pMessage);
+    } on Object {
+      // Le journal ne doit jamais bloquer une clim
+    }
+  }
+
+  /// Une commande qui a abouti, pour la chronologie de la maison.
+  Future<void> _event(String pMessage) async {
+    try {
+      await detail?.note(eventTopic, pMessage);
     } on Object {
       // Le journal ne doit jamais bloquer une clim
     }
@@ -223,6 +233,7 @@ class AcController extends ChangeNotifier {
     if (pControl == null) {
       return false;
     }
+    final vBefore = _controlOf(pHost);
     try {
       await _link.write(pHost, pControl);
     } on DaikinException catch (pError) {
@@ -231,6 +242,10 @@ class AcController extends ChangeNotifier {
     } finally {
       await _read(pHost);
       notifyListeners();
+    }
+    final vChange = acChangeText(vBefore, pControl);
+    if (vChange != null) {
+      await _event('clim ${maskHost(pHost)} : $vChange');
     }
 
     return true;

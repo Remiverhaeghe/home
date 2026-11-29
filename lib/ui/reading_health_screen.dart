@@ -5,8 +5,13 @@ import '../background/background_control.dart';
 import '../ble/tp357_link.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/read_health.dart';
+import '../logic/reading.dart';
+import '../logic/response_times.dart';
 import '../storage/background_files.dart';
+import '../storage/detail_log.dart';
 import 'range_test_section.dart';
+import 'reading_gaps_section.dart';
+import 'response_times_section.dart';
 
 /// Santé du relevé en arrière-plan : pour chaque capteur suivi, le dernier relevé, les tours
 /// manqués d'affilée et la part de tours réussis, et l'exemption de l'économie de batterie.
@@ -16,6 +21,8 @@ class ReadingHealthScreen extends StatefulWidget {
     required this.files,
     this.background,
     this.link,
+    this.sensors = const [],
+    this.detail,
     this.clock = DateTime.now,
   });
 
@@ -24,6 +31,12 @@ class ReadingHealthScreen extends StatefulWidget {
 
   /// Liaison Bluetooth du test de portée ; sans elle, le test n'apparaît pas.
   final Tp357Link? link;
+
+  /// Capteurs, pour la carte des trous de relevé.
+  final List<Sensor> sensors;
+
+  /// Journal détaillé, où la carte des trous cherche la cause d'un trou.
+  final DetailLog? detail;
   final DateTime Function() clock;
 
   @override
@@ -32,6 +45,8 @@ class ReadingHealthScreen extends StatefulWidget {
 
 class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
   late Future<ReadHealth> _health = widget.files.loadHealth();
+  late Future<List<ResponseSample>> _responses = widget.files.loadResponses();
+  late Future<String> _journal = widget.detail?.read() ?? Future.value('');
   late Future<bool>? _battery = widget.background?.isIgnoringBatteryOptimizations();
 
   int _interval = defaultReadInterval;
@@ -57,6 +72,8 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
   void _reload() {
     setState(() {
       _health = widget.files.loadHealth();
+      _responses = widget.files.loadResponses();
+      _journal = widget.detail?.read() ?? Future.value('');
       _battery = widget.background?.isIgnoringBatteryOptimizations();
     });
   }
@@ -151,6 +168,15 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
                     );
                   },
                 ),
+              ResponseTimesSection(samples: _responses, now: vNow),
+              FutureBuilder<String>(
+                future: _journal,
+                builder: (pContext, pJournal) => ReadingGapsSection(
+                  sensors: widget.sensors,
+                  now: vNow,
+                  journal: pJournal.data ?? '',
+                ),
+              ),
               if (vHealth.sensors.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 16),
