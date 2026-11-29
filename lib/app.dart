@@ -43,6 +43,7 @@ import 'logic/demo.dart';
 import 'storage/house_store.dart';
 import 'storage/sensor_store.dart';
 import 'ui/first_run_screen.dart';
+import 'state/dashboard_prefs_controller.dart';
 import 'ui/app_shell.dart';
 import 'ui/dashboard_screen.dart';
 import 'ui/sensors_screen.dart';
@@ -83,6 +84,7 @@ class HomeApp extends StatefulWidget {
     this.probeStore,
     this.firstRun = false,
     this.startTab = 0,
+    this.dashboardPrefs,
     this.clock = DateTime.now,
   });
 
@@ -90,6 +92,9 @@ class HomeApp extends StatefulWidget {
 
   /// Onglet ouvert au démarrage : 0 accueil, 1 capteurs, 2 réglages.
   final int startTab;
+
+  /// Blocs de l'accueil et leur ordre ; sans lui, tous les blocs.
+  final DashboardPrefsController? dashboardPrefs;
   final AcController? acController;
   final PlanController? planController;
 
@@ -467,6 +472,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               controller: widget.controller,
               houseController: widget.houseController,
               weatherController: widget.weatherController,
+              prefs: widget.dashboardPrefs,
               onShowSensors: pShowSensors,
               clock: widget.clock,
             ),

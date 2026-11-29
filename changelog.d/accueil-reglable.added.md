@@ -1,0 +1,1 @@
+- Accueil réglable : on choisit les blocs montrés et leur ordre. Nouveaux blocs : lever et coucher du soleil avec un schéma qui suit l'heure, saint du jour et fêtes (Pâques, Ascension, Pentecôte, fêtes civiles). Le choix est rangé dans `accueil.json` et repris par la sauvegarde.
