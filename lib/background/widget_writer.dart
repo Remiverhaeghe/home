@@ -9,6 +9,7 @@ import '../logic/rooms.dart';
 import '../storage/background_files.dart';
 import '../storage/file_sensor_store.dart';
 import '../storage/house_store.dart';
+import '../storage/window_rules_store.dart';
 
 /// Écrit `widget.json`, que le widget d'écran d'accueil lit. Les capteurs sont ceux du fichier de
 /// l'appli plus les relevés en attente, comme pour le résumé du matin. Renvoie false quand aucune
@@ -33,6 +34,7 @@ Future<bool> writeHomeWidget({required Directory pFolder, required DateTime pNow
         if (vEntry.value.outdoor) vEntry.key,
     },
     pLimits: sensorLimits(vHouse),
+    pWindow: await FileWindowRulesStore(File('${pFolder.path}/fenetres.json')).load(),
   );
   await File('${pFolder.path}/widget.json').writeAsString(
     widgetJson(

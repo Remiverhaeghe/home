@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'open_window.dart';
 import 'plan.dart' show windowOpened;
+import 'window_rules.dart';
 import 'reading.dart';
 
 /// Ce qui mérite une notification.
@@ -180,6 +181,7 @@ List<SensorAlert> evaluateAlerts(
   double pHumidityLevel = humidityAlertLevel,
   Set<String> pOutdoor = const {},
   Map<String, SensorLimits> pLimits = const {},
+  WindowRules? pWindow,
 }) {
   final rAlerts = <SensorAlert>[];
   for (final vSensor in pSensors) {
@@ -207,7 +209,7 @@ List<SensorAlert> evaluateAlerts(
       rAlerts.add(SensorAlert(sensorName: vSensor.name, kind: AlertKind.window, value: vLast.temp));
     }
     if (!pOutdoor.contains(vSensor.name) &&
-        openWindows(vSensor.readings, pNow, pHours: 3).any((pWindow) => pWindow.ongoing)) {
+        openWindows(vSensor.readings, pNow, pHours: 3, pRules: pWindow).any((pWindow) => pWindow.ongoing)) {
       rAlerts.add(
         SensorAlert(sensorName: vSensor.name, kind: AlertKind.windowLeftOpen, value: vLast.temp),
       );

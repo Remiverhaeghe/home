@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../state/access_controls.dart';
+import '../state/window_rules_controller.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import '../storage/error_log_store.dart';
@@ -16,6 +17,7 @@ import 'about_mode_section.dart';
 import 'about_recovery_section.dart';
 import 'about_screen.dart';
 import 'about_settings_section.dart';
+import 'window_rules_section.dart';
 
 /// Onglet Réglages : tout ce qui se règle (service de relevé, échange, accès, journal des réglages,
 /// journal détaillé). « À propos » ne garde que la version, les nouveautés et le rapport.
@@ -29,6 +31,7 @@ class SettingsScreen extends StatelessWidget {
     this.probes,
     this.settingsJournal,
     this.access,
+    this.windowRules,
   });
 
   final Future<bool> Function(String pFileName, Uint8List pBytes) saveFile;
@@ -38,6 +41,9 @@ class SettingsScreen extends StatelessWidget {
   final ProbeStore? probes;
   final SettingsJournal? settingsJournal;
   final AccessControls? access;
+
+  /// Seuils de détection d'une fenêtre ouverte ; sans lui, la section n'apparaît pas.
+  final WindowRulesController? windowRules;
 
   @override
   Widget build(BuildContext pContext) {
@@ -77,6 +83,10 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 24),
             AboutExchangeSection(files: vFiles, detail: detail),
           ],
+          if (windowRules case final WindowRulesController vWindow) ...[
+            const SizedBox(height: 24),
+            WindowRulesSection(controller: vWindow),
+          ],
           if (access case final AccessControls vAccess) ...[
             const SizedBox(height: 24),
             AboutAccessSection(access: vAccess),
@@ -89,7 +99,11 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 24),
             AboutDetailSection(detail: vDetail, saveFile: saveFile),
           ],
-          if (files == null && access == null && settingsJournal == null && detail == null)
+          if (files == null &&
+              access == null &&
+              settingsJournal == null &&
+              detail == null &&
+              windowRules == null)
             Text(vTexts.settingsEmpty, key: const Key('settings-empty')),
         ],
       ),

@@ -1,0 +1,1 @@
+- Réglages : seuils de détection d'une fenêtre ouverte (chute minimale, délai de la chute, durée avant d'alerter), rangés dans `fenetres.json`, repris par la sauvegarde et lus aussi par le service d'arrière-plan. Les valeurs de départ ne changent pas.
