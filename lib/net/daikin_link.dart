@@ -53,7 +53,9 @@ class HttpDaikinLink implements DaikinLink {
       return vBody;
     } on SocketException catch (pError) {
       final vReason = socketProblem(pError);
-      await _note('$vTag : $vReason après ${vWatch.elapsedMilliseconds} ms (réseau local : $vAccess)');
+      await _note(
+        '$vTag : $vReason après ${vWatch.elapsedMilliseconds} ms (réseau local : $vAccess)',
+      );
       throw DaikinException(vReason);
     } on TimeoutException {
       await _note('$vTag : pas de réponse en ${_timeout.inSeconds} s (réseau local : $vAccess)');
@@ -107,12 +109,16 @@ class HttpDaikinLink implements DaikinLink {
       vFound++;
       yield vHost;
     }
-    await _note('recherche : diffusion UDP terminée, $vFound module(s) en ${vWatch.elapsedMilliseconds} ms');
+    await _note(
+      'recherche : diffusion UDP terminée, $vFound module(s) en ${vWatch.elapsedMilliseconds} ms',
+    );
     await for (final vHost in _discoverBySweep(vLocals, vSeen)) {
       vFound++;
       yield vHost;
     }
-    await _note('recherche terminée : $vFound module(s) trouvé(s) en ${vWatch.elapsedMilliseconds} ms');
+    await _note(
+      'recherche terminée : $vFound module(s) trouvé(s) en ${vWatch.elapsedMilliseconds} ms',
+    );
   }
 
   /// Adresses IPv4 de réseau privé du téléphone.
@@ -150,7 +156,9 @@ class HttpDaikinLink implements DaikinLink {
           _discoveryPort,
         );
       } on SocketException catch (pError) {
-        await _note('recherche : envoi UDP vers ${maskHost(vTarget)} refusé (${socketProblem(pError)})');
+        await _note(
+          'recherche : envoi UDP vers ${maskHost(vTarget)} refusé (${socketProblem(pError)})',
+        );
       }
     }
     final vEnd = DateTime.now().add(_discoveryWindow);
