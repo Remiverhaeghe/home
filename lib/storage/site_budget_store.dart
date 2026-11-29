@@ -4,21 +4,21 @@ import '../logic/site_budget.dart';
 
 /// Où vit le budget de chantier : un fichier sur le téléphone, ou la mémoire dans les tests.
 abstract class SiteBudgetStore {
-  Future<List<BudgetItem>> load();
+  Future<SiteBudgetData> load();
 
-  Future<void> save(List<BudgetItem> pItems);
+  Future<void> save(SiteBudgetData pData);
 }
 
 class MemorySiteBudgetStore implements SiteBudgetStore {
-  MemorySiteBudgetStore([List<BudgetItem>? pItems]) : saved = pItems ?? [];
+  MemorySiteBudgetStore([this.saved = const SiteBudgetData()]);
 
-  List<BudgetItem> saved;
-
-  @override
-  Future<List<BudgetItem>> load() async => [...saved];
+  SiteBudgetData saved;
 
   @override
-  Future<void> save(List<BudgetItem> pItems) async => saved = [...pItems];
+  Future<SiteBudgetData> load() async => saved;
+
+  @override
+  Future<void> save(SiteBudgetData pData) async => saved = pData;
 }
 
 /// Fichier `budget-chantier.json`, écrit sans risque de fichier à moitié écrit.
@@ -28,13 +28,13 @@ class FileSiteBudgetStore implements SiteBudgetStore {
   final File file;
 
   @override
-  Future<List<BudgetItem>> load() async =>
-      await file.exists() ? parseSiteBudget(await file.readAsString()) : [];
+  Future<SiteBudgetData> load() async =>
+      await file.exists() ? parseSiteBudget(await file.readAsString()) : const SiteBudgetData();
 
   @override
-  Future<void> save(List<BudgetItem> pItems) async {
+  Future<void> save(SiteBudgetData pData) async {
     final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(siteBudgetJson(pItems), flush: true);
+    await vTemp.writeAsString(siteBudgetJson(pData), flush: true);
     await vTemp.rename(file.path);
   }
 }

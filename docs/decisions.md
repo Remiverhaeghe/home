@@ -259,3 +259,9 @@ Décision : des dépenses saisies à la main (objet, montant en euros, jour), ra
 Contexte : rien ne disait depuis quand aucune sauvegarde n'avait été faite, et la restauration remplaçait tout.
 Décision : la date de la dernière sauvegarde est rangée dans `derniere-sauvegarde.txt`, volontairement hors de la sauvegarde (elle décrirait l'appareil, pas les données). L'écran avertit après 30 jours ou sans sauvegarde, et liste les fichiers dont le contenu n'est pas du JSON. La restauration affiche les fichiers de la sauvegarde, tous cochés, et ne remplace que ceux qui restent cochés ; chaque fichier remplacé garde sa copie `.avant`.
 Écarté : une notification de rappel (l'avertissement se voit dans l'écran où l'on agit, sans permission de plus) ; réparer un fichier illisible tout seul (on ne devine pas ce qu'il contenait).
+
+## 2026-11-29 : budget prévu, nature et export du budget de chantier
+
+Contexte : le budget de chantier ne montrait que ce qui était dépensé.
+Décision : le même fichier `budget-chantier.json` (version 1) porte maintenant un budget prévu par pièce et la nature de chaque dépense (matériaux, main d'œuvre, autre) ; un fichier de l'ancien format se relit, ses dépenses sont « autre ». Les totaux par nature ne s'affichent que si plusieurs natures sont utilisées. L'export CSV (point-virgule, virgule décimale) couvre toutes les pièces. Le rapport PDF du mois reprend les dépenses datées du mois, par pièce.
+Écarté : un budget prévu global (le reste se lit pièce par pièce) ; une nature obligatoire (la saisie reste rapide, « autre » par défaut).

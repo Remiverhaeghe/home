@@ -117,3 +117,4 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Y, prévisions en arrière-plan : prévisions rangées dans un fichier, conseils de demain dans le bilan du soir (gel annoncé compris) ; seuils de la fenêtre ouverte réglables reportés tant que l'alerte ne gêne pas
 - [x] Z, chantier : courbe des jours dans la fiche de pièce en PDF, budget de chantier par pièce (dépenses saisies à la main, total par pièce, repris dans la fiche PDF et dans la sauvegarde) ; reportés : rappel de sauvegarde, santé de l'appli, raccourci d'une pièce épinglée
 - [x] AB, fiabilité des données : date de la dernière sauvegarde (avertissement au-delà de 30 jours), fichiers de données illisibles signalés, restauration d'une partie seulement des fichiers de la sauvegarde
+- [x] AC, budget de chantier : budget prévu par pièce avec ce qu'il en reste, nature de la dépense (matériaux, main d'œuvre, autre) avec totaux, export CSV, dépenses du mois dans le rapport PDF

@@ -86,6 +86,7 @@ class RoomSheetScreen extends StatelessWidget {
         vNow,
         pDays: vDays,
         pBudget: itemsOfRoom(budget?.items ?? const [], room),
+        pPlanned: budget?.data.planned[room],
       ))) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.roomSheetPdfSaved)));
     }
@@ -196,7 +197,12 @@ class RoomSheetScreen extends StatelessWidget {
               ],
               if (budget != null) ...[
                 const SizedBox(height: 16),
-                SiteBudgetSection(room: vSheet.room, controller: budget!, now: clock()),
+                SiteBudgetSection(
+                  room: vSheet.room,
+                  controller: budget!,
+                  now: clock(),
+                  saveFile: saveFile,
+                ),
               ],
               if (notes != null) ...[
                 const SizedBox(height: 16),

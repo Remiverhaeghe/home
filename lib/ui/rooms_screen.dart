@@ -11,6 +11,7 @@ import '../logic/pdf_report.dart';
 import '../logic/rooms.dart';
 import '../state/house_controller.dart';
 import '../state/ac_controller.dart';
+import '../logic/site_budget.dart';
 import '../state/drying_controller.dart';
 import '../state/site_budget_controller.dart';
 import '../state/pellet_controller.dart';
@@ -123,7 +124,12 @@ class RoomsScreen extends StatelessWidget {
             pMonth: vMonth,
             pNow: vNow,
           );
-    if (await saveFile!(vName, buildMonthlyReportPdf(vReport, vNow, pHeating: vHeating))) {
+    if (await saveFile!(vName, buildMonthlyReportPdf(
+          vReport,
+          vNow,
+          pHeating: vHeating,
+          pExpenses: itemsOfMonth(budget?.items ?? const [], vMonth),
+        ))) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.roomsMonthPdfSaved)));
     }
   }
