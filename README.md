@@ -36,6 +36,7 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Affichage mural : mode nuit, bandeau d'alertes, rotation par pages de six pièces.
 - Sauvegarde : restauration de la dernière archive automatique, place prise par les fichiers, purge des relevés de plus d'un an.
 - Affichage : heures sur 12 h au choix et contraste élevé.
+- Relais sans serveur : le téléphone relais dépose ses relevés et ses alertes dans un dossier synchronisé (Syncthing, Nextcloud, Drive), l'autre téléphone les relit et notifie les alertes.
 
 La suite est dans [ROADMAP.md](ROADMAP.md).
 

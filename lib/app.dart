@@ -22,6 +22,7 @@ import 'storage/probe_store.dart';
 import 'storage/backup_files.dart';
 import 'state/weather_controller.dart';
 import 'state/relay_controller.dart';
+import 'state/exchange_reader.dart';
 import 'state/sensors_controller.dart';
 import 'storage/background_files.dart';
 import 'storage/detail_log.dart';
@@ -111,6 +112,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _syncPending();
+    unawaited(_readExchange());
     if (widget.acController != null && widget.planController != null) {
       _planTimer = Timer.periodic(planInterval, (_) => unawaited(_runPlan()));
       unawaited(_runPlan());
@@ -206,7 +208,28 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState pState) {
     if (pState == AppLifecycleState.resumed) {
       _syncPending();
+      unawaited(_readExchange());
       unawaited(_refreshOnResume());
+    }
+  }
+
+  /// Relit le dossier d'échange (relevés et alertes d'un téléphone relais) quand l'utilisateur l'a
+  /// voulu. La lecture note elle-même ses échecs.
+  Future<void> _readExchange() async {
+    final vFiles = widget.files;
+    if (vFiles == null || !await vFiles.exchangeReadEnabled()) {
+      return;
+    }
+    try {
+      await readExchangeFolder(
+        pFiles: vFiles,
+        pSensors: widget.controller,
+        pNow: DateTime.now(),
+        pNotifier: widget.notifier,
+        pDetail: widget.detailLog,
+      );
+    } on Object {
+      // Le dossier d'échange ne doit jamais gêner l'appli
     }
   }
 

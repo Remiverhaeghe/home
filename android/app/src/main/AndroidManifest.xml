@@ -25,6 +25,8 @@
          coupée par l'économie de batterie : l'utilisateur décide à chaque fois. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Dossier d'échange entre deux téléphones : un dossier que Syncthing ou Nextcloud synchronise. Demandé à la main, seulement si l'utilisateur choisit un dossier -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <application
         android:label="Home"
         android:name="${applicationName}"
