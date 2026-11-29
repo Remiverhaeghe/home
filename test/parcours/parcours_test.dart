@@ -127,11 +127,8 @@ void main() {
     final vCall = const JSONMethodCodec().encodeMethodCall(
       MethodCall('pushRouteInformation', {'location': pUri, 'uri': pUri, 'state': null}),
     );
-    await ServicesBinding.instance.defaultBinaryMessenger.handlePlatformMessage(
-      'flutter/navigation',
-      vCall,
-      (_) {},
-    );
+    final vMessenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    await vMessenger.handlePlatformMessage('flutter/navigation', vCall, (_) {});
   }
 
   testWidgets('un lien de pièce ouvre sa fiche, une pièce inconnue ne fait rien', (pTester) async {
