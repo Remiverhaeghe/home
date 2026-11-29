@@ -133,14 +133,16 @@ class SensorsController extends ChangeNotifier {
     DateTime pNow, {
     Duration pStale = const Duration(minutes: 10),
     Duration pScan = const Duration(seconds: 6),
+    DetailLog? pDetail,
   }) async {
     final vLast = _lastRefresh;
     if (vLast != null && pNow.difference(vLast) < pStale) {
       return null;
     }
     _lastRefresh = pNow;
+    await pDetail?.note('actualisation', 'ouverture de l\'appli : actualisation automatique');
 
-    return refreshFromBluetooth(pLink, pScan: pScan);
+    return refreshFromBluetooth(pLink, pScan: pScan, pExpected: sensors.length, pDetail: pDetail);
   }
 
   /// Cherche les capteurs à portée pendant [pScan], puis lit une mesure sur chacun (au plus [pWait]
@@ -150,33 +152,65 @@ class SensorsController extends ChangeNotifier {
     Duration pScan = const Duration(seconds: 6),
     Duration pWait = const Duration(seconds: 20),
     DetailLog? pDetail,
+    int? pExpected,
   }) async {
-    final vDevices = await pLink
-        .scan()
-        .timeout(pScan, onTimeout: (pSink) => pSink.close())
-        .toList();
+    final vWatch = Stopwatch()..start();
+    final vDevices = <Tp357Device>[];
+    // La recherche s'arrête dès que tous les capteurs attendus sont vus : inutile d'attendre la fin
+    // du délai quand tout le monde a répondu
+    await for (final vDevice in pLink.scan().timeout(pScan, onTimeout: (pSink) => pSink.close())) {
+      vDevices.add(vDevice);
+      if (pExpected != null && vDevices.length >= pExpected) {
+        break;
+      }
+    }
+    await pDetail?.note(
+      'actualisation',
+      'recherche : ${vDevices.length} capteur(s) vu(s) en '
+          '${(vWatch.elapsedMilliseconds / 1000).toStringAsFixed(1)} s'
+          '${pExpected == null ? '' : ' (attendus : $pExpected)'}',
+    );
     final vResults = await Future.wait([
-      for (final vDevice in vDevices) _readOnce(pLink, vDevice, pWait),
+      for (var vRank = 0; vRank < vDevices.length; vRank++)
+        _readOnce(pLink, vDevices[vRank], pWait, vRank + 1, pDetail),
     ]);
     await pDetail?.note(
       'actualisation',
-      '${vDevices.length} capteur(s) à portée, ${vResults.where((pRead) => pRead).length} mesure(s) lue(s)',
+      '${vDevices.length} capteur(s) à portée, ${vResults.where((pRead) => pRead).length} mesure(s) '
+          'lue(s), tour en ${(vWatch.elapsedMilliseconds / 1000).toStringAsFixed(1)} s',
     );
 
     return vResults.where((pRead) => pRead).length;
   }
 
-  Future<bool> _readOnce(Tp357Link pLink, Tp357Device pDevice, Duration pWait) async {
+  Future<bool> _readOnce(
+    Tp357Link pLink,
+    Tp357Device pDevice,
+    Duration pWait,
+    int pRank,
+    DetailLog? pDetail,
+  ) async {
+    final vWatch = Stopwatch()..start();
     try {
       final vValue = await pLink.live(pDevice.id).first.timeout(pWait);
       await addLiveReading(
         pDevice.name,
         Reading(at: DateTime.now(), temp: vValue.temp, humidity: vValue.humidity),
       );
+      await pDetail?.note(
+        'actualisation',
+        'capteur $pRank : mesure en ${(vWatch.elapsedMilliseconds / 1000).toStringAsFixed(1)} s',
+      );
 
       return true;
-    } on Object {
+    } on Object catch (pCaught) {
       // Capteur sorti de portée ou occupé par l'appli du fabricant : on passe au suivant
+      await pDetail?.note(
+        'actualisation',
+        'capteur $pRank : échec après ${(vWatch.elapsedMilliseconds / 1000).toStringAsFixed(1)} s '
+            '(${pCaught.runtimeType})',
+      );
+
       return false;
     }
   }

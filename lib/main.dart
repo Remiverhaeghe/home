@@ -9,6 +9,8 @@ import 'package:path_provider/path_provider.dart';
 import 'app.dart';
 import 'background/alert_notifier.dart';
 import 'background/background_control.dart';
+import 'background/service_watch.dart';
+import 'l10n/gen/app_localizations.dart';
 import 'logic/error_log.dart';
 import 'net/daikin_link.dart';
 import 'net/pellet_link.dart';
@@ -95,6 +97,19 @@ Future<void> main() async {
   // Sans autorisation ou sans lieu, rien ne part ; au plus une récupération par heure
   unawaited(vWeather.refresh(vHouse.house.location));
   final vFiles = BackgroundFiles(vFolder);
+  final vDetail = FileDetailLog(vFolder);
+  await vDetail.enableOnce();
+  final vBackground = ForegroundBackgroundControl();
+  final vFrench = lookupAppLocalizations(const Locale('fr'));
+  unawaited(
+    ensureReadingService(
+      pFiles: vFiles,
+      pControl: vBackground,
+      pDetail: vDetail,
+      pTitle: vFrench.backgroundNotificationTitle,
+      pText: vFrench.backgroundNotificationText,
+    ),
+  );
   final vNotifier = LocalAlertNotifier();
   await vNotifier.requestPermission();
   runApp(
@@ -106,7 +121,7 @@ Future<void> main() async {
       pelletController: vPellet,
       probeStore: FileProbeStore(File('${vFolder.path}/sondes.json')),
       errorLog: vErrors,
-      detailLog: FileDetailLog(vFolder),
+      detailLog: vDetail,
       houseController: vHouse,
       weatherController: vWeather,
       backupFiles: BackupFiles(vFolder),
@@ -124,7 +139,7 @@ Future<void> main() async {
         await vNotes.load();
       },
       notifier: vNotifier,
-      background: ForegroundBackgroundControl(),
+      background: vBackground,
       files: vFiles,
       firstRun: !await vFiles.firstRunDone() && vController.sensors.isEmpty,
     ),

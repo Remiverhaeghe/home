@@ -23,6 +23,7 @@ String buildProblemReport({
   required String pErrors,
   required String pDetail,
   ProbeLog pProbes = const ProbeLog(),
+  int? pFollowed,
 }) {
   final vLines = <String>[
     'Rapport de problème Home',
@@ -37,6 +38,9 @@ String buildProblemReport({
         ? 'Heures silencieuses : aucune'
         : 'Heures silencieuses : de ${pQuiet.startHour} h à ${pQuiet.endHour} h',
     'Résumé du matin : ${pSummaryOn ? 'oui' : 'non'}',
+    if (pFollowed != null)
+      'Capteurs relevés en arrière-plan : $pFollowed'
+          '${pFollowed == 0 ? ' (aucun relevé appli fermée)' : ''}',
     '',
     'Santé du relevé',
   ];

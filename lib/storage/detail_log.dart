@@ -10,6 +10,10 @@ abstract class DetailLog {
 
   Future<void> setOn({required bool pOn});
 
+  /// Active le journal à la première utilisation de cette version, une seule fois : il sert à
+  /// savoir ce que l'appli tente. Ensuite, le choix de l'utilisateur est respecté.
+  Future<void> enableOnce();
+
   /// Ajoute une ligne si le journal est activé.
   Future<void> note(String pTopic, String pMessage);
 
@@ -40,6 +44,14 @@ class MemoryDetailLog implements DetailLog {
     text = trimLog(text.isEmpty ? vLine : '$text\n$vLine', pMax: maxDetailLines);
   }
 
+  var enabledOnce = 0;
+
+  @override
+  Future<void> enableOnce() async {
+    enabledOnce++;
+    on = true;
+  }
+
   @override
   Future<String> read() async => text;
 
@@ -52,10 +64,12 @@ class FileDetailLog implements DetailLog {
   FileDetailLog(Directory pFolder, {DateTime Function()? pNow})
     : _file = File('${pFolder.path}/journal-detail.txt'),
       _flag = File('${pFolder.path}/journal-detail-actif'),
+      _initialised = File('${pFolder.path}/journal-detail-initialise'),
       _now = pNow ?? DateTime.now;
 
   final File _file;
   final File _flag;
+  final File _initialised;
   final DateTime Function() _now;
 
   /// Les notes s'écrivent l'une après l'autre : relire puis réécrire le fichier en même temps
@@ -71,6 +85,18 @@ class FileDetailLog implements DetailLog {
       await _flag.writeAsString('1', flush: true);
     } else if (await _flag.exists()) {
       await _flag.delete();
+    }
+  }
+
+  @override
+  Future<void> enableOnce() async {
+    try {
+      if (!await _initialised.exists()) {
+        await setOn(pOn: true);
+        await _initialised.writeAsString('1', flush: true);
+      }
+    } on Object {
+      // Le journal ne doit jamais gêner le démarrage
     }
   }
 

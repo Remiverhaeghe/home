@@ -5,14 +5,19 @@ import 'package:flutter/services.dart';
 
 import '../ble/tp357_link.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../logic/history_capture.dart';
 import '../logic/tp357.dart';
+import '../storage/detail_log.dart';
 
 /// Trames brutes de l'historique d'un capteur, pour vérifier le décodage avec l'appli du fabricant.
 class DiagnosticScreen extends StatefulWidget {
-  const DiagnosticScreen({super.key, required this.link, required this.device});
+  const DiagnosticScreen({super.key, required this.link, required this.device, this.detail});
 
   final Tp357Link link;
   final Tp357Device device;
+
+  /// Journal détaillé : reçoit un résumé de chaque demande d'historique.
+  final DetailLog? detail;
 
   @override
   State<DiagnosticScreen> createState() => _DiagnosticScreenState();
@@ -22,7 +27,12 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
   /// Au-delà, les trames suivantes ne sont plus affichées (elles restent comptées).
   static const _maxShown = 300;
 
+  /// Trames gardées pour le résumé du journal (un an d'historique en compte plusieurs milliers).
+  static const _maxKept = 20000;
+
   final _lines = <String>[];
+  final _all = <List<int>>[];
+  final _watch = Stopwatch();
   var _count = 0;
   var _period = HistoryPeriod.day;
   StreamSubscription<List<int>>? _frames;
@@ -38,17 +48,35 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
     unawaited(_frames?.cancel());
     setState(() {
       _lines.clear();
+      _all.clear();
       _count = 0;
       _failed = false;
     });
+    _watch
+      ..reset()
+      ..start();
+    unawaited(widget.detail?.note('historique', 'demande ${_period.name} envoyée au capteur'));
     _frames = widget.link.rawHistory(widget.device.id, _period).listen((pFrame) {
       setState(() {
         _count++;
+        if (_all.length < _maxKept) {
+          _all.add(pFrame);
+        }
         if (_lines.length < _maxShown) {
           _lines.add(hexOf(pFrame));
         }
       });
     }, onError: (Object _) => setState(() => _failed = true));
+  }
+
+  /// Écrit le résumé de la demande dans le journal détaillé.
+  Future<void> _log(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    for (final vLine in historyCaptureNotes(_all, _period, _watch.elapsed)) {
+      await widget.detail?.note('historique', vLine);
+    }
+    vMessenger.showSnackBar(SnackBar(content: Text(vTexts.diagnosticLogged)));
   }
 
   Future<void> _copy(BuildContext pContext) async {
@@ -92,6 +120,12 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
           Text(vTexts.diagnosticCount(_count)),
           if (_lines.isNotEmpty)
             TextButton(onPressed: () => _copy(pContext), child: Text(vTexts.diagnosticCopy)),
+          if (_lines.isNotEmpty && widget.detail != null)
+            TextButton(
+              key: const Key('diagnostic-log'),
+              onPressed: () => _log(pContext),
+              child: Text(vTexts.diagnosticLog),
+            ),
           for (final vLine in _lines)
             Text(vLine, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
         ],
