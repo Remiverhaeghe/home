@@ -26,6 +26,8 @@ dependencies:
   flutter_local_notifications: ^20.1.0
   # Affichage mural : l'écran reste allumé tant que la tablette est accrochée
   wakelock_plus: ^1.3.0
+  # Empreinte du code d'accès à l'appli (SHA-256, jamais le code lui-même)
+  crypto: ^3.0.6
 
 dev_dependencies:
   flutter_test:

@@ -29,6 +29,8 @@ import 'storage/background_files.dart';
 import 'storage/native_inbox.dart';
 import 'storage/detail_log.dart';
 import 'storage/settings_journal.dart';
+import 'state/access_controls.dart';
+import 'ui/lock_screen.dart';
 import 'storage/error_log_store.dart';
 import 'logic/demo.dart';
 import 'storage/house_store.dart';
@@ -49,6 +51,7 @@ class HomeApp extends StatefulWidget {
     this.errorLog,
     this.detailLog,
     this.settingsJournal,
+    this.access,
     this.houseController,
     this.weatherController,
     this.backupFiles,
@@ -74,6 +77,9 @@ class HomeApp extends StatefulWidget {
   final ErrorLogStore? errorLog;
   final DetailLog? detailLog;
   final SettingsJournal? settingsJournal;
+
+  /// Code d'accès et lecture seule.
+  final AccessControls? access;
   final HouseController? houseController;
   final WeatherController? weatherController;
   final BackupFiles? backupFiles;
@@ -216,7 +222,11 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
   /// Les relevés pris en arrière-plan sont rangés à l'ouverture et à chaque retour dans l'appli.
   @override
   void didChangeAppLifecycleState(AppLifecycleState pState) {
+    if (pState == AppLifecycleState.paused) {
+      widget.access?.lock.paused();
+    }
     if (pState == AppLifecycleState.resumed) {
+      widget.access?.lock.resumed();
       _syncPending();
       unawaited(_readExchange());
       unawaited(_applyNativeActions(DateTime.now()));
@@ -289,6 +299,46 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     builder: (pContext, _) => _app(widget.appearance?.settings ?? const AppearanceSettings()),
   );
 
+  /// Devant l'appli : l'écran de code tant qu'elle est verrouillée, et le bandeau de lecture seule.
+  Widget _guarded(Widget pChild) {
+    final vAccess = widget.access;
+    if (vAccess == null) {
+      return pChild;
+    }
+
+    return ListenableBuilder(
+      listenable: Listenable.merge([vAccess.lock, vAccess.readOnly]),
+      builder: (pContext, _) {
+        if (vAccess.lock.locked) {
+          return LockScreen(controller: vAccess.lock);
+        }
+        if (!vAccess.readOnly.on) {
+          return pChild;
+        }
+
+        return Column(
+          children: [
+            Expanded(child: pChild),
+            Material(
+              color: Theme.of(pContext).colorScheme.secondaryContainer,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text(
+                    AppLocalizations.of(pContext).readOnlyBanner,
+                    key: const Key('read-only-banner'),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _app(AppearanceSettings pLook) => MaterialApp(
     onGenerateTitle: (pContext) => AppLocalizations.of(pContext).appTitle,
     theme: buildTheme(pBrightness: Brightness.light, pContrast: pLook.highContrast),
@@ -308,7 +358,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
           clock12h: pLook.clock12h,
           pLocale: pLook.language.code,
         ),
-        child: pChild!,
+        child: _guarded(pChild!),
       ),
     ),
     locale: Locale(pLook.language.code),
@@ -332,6 +382,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
             errorLog: widget.errorLog,
             detailLog: widget.detailLog,
             settingsJournal: widget.settingsJournal,
+            access: widget.access,
             houseController: widget.houseController,
             weatherController: widget.weatherController,
             backupFiles: widget.backupFiles,

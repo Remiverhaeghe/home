@@ -118,3 +118,10 @@ Contexte : le widget, la tuile de réglages rapides et les raccourcis d'appli to
 Décision : le code Kotlin note la demande (« away » ou « back ») dans `commandes_natives.jsonl` ; le plan la prend au tour du service (appli fermée) ou l'appli à son ouverture. Seule la dernière demande compte. « Absent » dure jusqu'au lendemain 18 h, avec une heure de remontée avant, et « Retour » l'annule. Les boutons de la notification écrivent la même demande puis lancent le plan tout de suite. Le widget d'une pièce montre la première pièce de « Pièces du widget » : choisir une pièce par widget demanderait une activité de configuration.
 Écarté : un canal de méthode vers Flutter (il faudrait démarrer le moteur Dart pour chaque appui) ; une durée d'absence choisie à chaque appui (le geste doit tenir en un toucher, le scénario « Départ » du plan reste pour une date précise).
 Limite : le code natif est compilé et ses règles testées en CI, pas encore essayé sur un téléphone ; l'effet d'un appui sur le widget, la tuile ou un raccourci attend le prochain tour du service (cinq minutes au plus), et sans suivi des capteurs activé, l'ouverture de l'appli.
+
+## 2026-11-29 : délai par test et test de mutation, ce qui a été essayé
+
+Contexte : un `testWidgets` qui attend un fichier hors `runAsync` ne finit jamais et fait tomber toute la tâche « Tests » au délai de 15 minutes, sans ligne d'échec.
+Décision : le délai par test n'est pas posé dans la CI. Essai fait en CI sur une branche jetable : `flutter test --timeout=20s` n'interrompt pas un `testWidgets` bloqué, le processus a tourné jusqu'à l'arrêt forcé à 240 s. Le garde-fou reste le délai de la tâche et la règle d'écriture des tests (fichiers réels dans `runAsync`, contrôleurs de saisie dans un `StatefulWidget`). Le test de mutation n'est pas mis en place : l'outil n'est pas installable sans réseau ici et rien n'a été mesuré.
+Écarté : un `timeout:` sur chaque `testWidgets` (des centaines de tests à modifier pour un effet non démontré).
+Limite : un nouveau test qui se bloque coûte toujours un quart d'heure de CI avant d'être repéré.

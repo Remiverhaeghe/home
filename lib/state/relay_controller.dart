@@ -4,6 +4,7 @@ import '../logic/daikin.dart' show isPrivateAddress;
 import '../logic/house_timeline.dart';
 import '../logic/relay.dart';
 import '../net/relay_link.dart';
+import 'access_controls.dart';
 import '../storage/detail_log.dart';
 import '../storage/relay_store.dart';
 
@@ -11,7 +12,7 @@ import '../storage/relay_store.dart';
 enum RelayAddProblem { emptyName, notPrivate }
 
 /// Résultat d'un appui.
-enum PressResult { sent, tooSoon, failed }
+enum PressResult { sent, tooSoon, failed, readOnly }
 
 /// Délai minimal entre deux appuis sur le même bouton : un double toucher ne doit pas ouvrir puis
 /// refermer une porte.
@@ -19,8 +20,13 @@ const pressLockout = Duration(seconds: 5);
 
 /// Boutons à relais de la maison et leurs commandes.
 class RelayController extends ChangeNotifier {
-  RelayController(this._store, this._link, {DateTime Function() clock = DateTime.now, this.detail})
-    : _clock = clock;
+  RelayController(
+    this._store,
+    this._link, {
+    DateTime Function() clock = DateTime.now,
+    this.detail,
+    this.readOnly,
+  }) : _clock = clock;
 
   final RelayStore _store;
   final RelayLink _link;
@@ -28,6 +34,9 @@ class RelayController extends ChangeNotifier {
 
   /// Journal détaillé : chaque impulsion envoyée y est notée pour la chronologie.
   final DetailLog? detail;
+
+  /// Lecture seule : aucune impulsion n'est envoyée tant qu'elle est active.
+  final ReadOnlyController? readOnly;
   List<RelayButton> _buttons = [];
   final _lastPress = <String, DateTime>{};
 
@@ -79,6 +88,9 @@ class RelayController extends ChangeNotifier {
 
   /// Envoie l'impulsion, sauf si le même bouton vient d'être pressé.
   Future<PressResult> press(RelayButton pButton) async {
+    if (readOnly?.on ?? false) {
+      return PressResult.readOnly;
+    }
     final vNow = _clock();
     final vLast = _lastPress[_keyOf(pButton)];
     if (vLast != null && vNow.difference(vLast) < pressLockout) {

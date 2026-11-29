@@ -17,6 +17,7 @@ import '../logic/reading.dart';
 import '../logic/climate_exchange.dart';
 import '../storage/detail_log.dart';
 import '../storage/settings_journal.dart';
+import '../state/access_controls.dart';
 import '../storage/error_log_store.dart';
 import '../state/ac_controller.dart';
 import '../state/plan_controller.dart';
@@ -118,6 +119,7 @@ class SensorsScreen extends StatelessWidget {
     this.errorLog,
     this.detailLog,
     this.settingsJournal,
+    this.access,
   });
 
   final SensorsController controller;
@@ -167,6 +169,9 @@ class SensorsScreen extends StatelessWidget {
 
   /// Journal des réglages changés, montré dans « À propos ».
   final SettingsJournal? settingsJournal;
+
+  /// Code d'accès et lecture seule, réglés dans « À propos ».
+  final AccessControls? access;
 
   Future<void> _import(BuildContext pContext) async {
     final vText = await pickFile();
@@ -585,6 +590,7 @@ class SensorsScreen extends StatelessWidget {
                 files: files,
                 probes: probeStore,
                 settingsJournal: settingsJournal,
+                access: access,
               ),
             ),
           ),

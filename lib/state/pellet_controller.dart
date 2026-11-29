@@ -7,6 +7,7 @@ import '../logic/pellet.dart';
 import '../logic/pellet_runs.dart';
 import '../logic/vacation.dart';
 import '../net/pellet_link.dart';
+import 'access_controls.dart';
 import '../storage/detail_log.dart';
 import '../storage/pellet_runs_store.dart';
 import '../storage/pellet_store.dart';
@@ -25,6 +26,7 @@ class PelletController extends ChangeNotifier {
     PelletRunsStore? runsStore,
     DateTime Function() clock = DateTime.now,
     this.detail,
+    this.readOnly,
   }) : _runsStore = runsStore ?? MemoryPelletRunsStore(),
        _clock = clock;
 
@@ -35,6 +37,9 @@ class PelletController extends ChangeNotifier {
 
   /// Journal détaillé : chaque commande qui a abouti y est notée pour la chronologie.
   final DetailLog? detail;
+
+  /// Lecture seule : ni allumage ni consigne tant qu'elle est active ; l'arrêt reste permis.
+  final ReadOnlyController? readOnly;
   var _runs = const PelletRuns();
   PelletStove? _stove;
   PelletState? _state;
@@ -134,6 +139,9 @@ class PelletController extends ChangeNotifier {
   }
 
   Future<PelletResult> setPower({required bool pOn}) async {
+    if (pOn && (readOnly?.on ?? false)) {
+      return PelletResult.refused;
+    }
     // Un arrêt demandé par Home n'est pas un arrêt inattendu
     if (!pOn) {
       _commandedOff = true;
@@ -149,7 +157,10 @@ class PelletController extends ChangeNotifier {
     return vResult;
   }
 
-  Future<PelletResult> setTarget(double pCelsius) {
+  Future<PelletResult> setTarget(double pCelsius) async {
+    if (readOnly?.on ?? false) {
+      return PelletResult.refused;
+    }
     final vTarget = pelletClampTarget(pCelsius);
 
     return _command(
