@@ -5,8 +5,12 @@ import 'package:home/logic/reading.dart';
 final _now = DateTime(2026, 11, 29, 10);
 
 /// Huit relevés par jour (toutes les 3 h) pour chaque jour demandé, avant aujourd'hui.
-Sensor _sensor(String pName, double Function(int pDaysAgo) pTemp, double Function(int) pHumidity,
-    {int days = 16}) {
+Sensor _sensor(
+  String pName,
+  double Function(int pDaysAgo) pTemp,
+  double Function(int) pHumidity, {
+  int days = 16,
+}) {
   final vToday = DateTime(2026, 11, 29);
 
   return Sensor(
@@ -53,7 +57,12 @@ void main() {
   });
 
   test('moins de sept jours de référence : pas de verdict', () {
-    final vSensor = _sensor('a', (pAgo) => pAgo <= 2 ? 15 : 20, (pAgo) => pAgo <= 2 ? 70 : 50, days: 6);
+    final vSensor = _sensor(
+      'a',
+      (pAgo) => pAgo <= 2 ? 15 : 20,
+      (pAgo) => pAgo <= 2 ? 70 : 50,
+      days: 6,
+    );
 
     expect(movedSensors([vSensor], _now), isEmpty);
   });
@@ -62,6 +71,9 @@ void main() {
     final vSmall = _sensor('petit', (pAgo) => pAgo <= 2 ? 16 : 20, (pAgo) => pAgo <= 2 ? 65 : 50);
     final vBig = _sensor('grand', (pAgo) => pAgo <= 2 ? 10 : 20, (pAgo) => pAgo <= 2 ? 80 : 50);
 
-    expect(movedSensors([vSmall, vBig], _now).map((pMoved) => pMoved.sensor.name), ['grand', 'petit']);
+    expect(movedSensors([vSmall, vBig], _now).map((pMoved) => pMoved.sensor.name), [
+      'grand',
+      'petit',
+    ]);
   });
 }

@@ -90,9 +90,7 @@ class ListOptionsSheet extends StatelessWidget {
                       onSelected: (_) async {
                         final vMessenger = ScaffoldMessenger.of(pContext);
                         if (!await controller.toggleIndicator(vKind)) {
-                          vMessenger.showSnackBar(
-                            SnackBar(content: Text(vTexts.indicatorsFull)),
-                          );
+                          vMessenger.showSnackBar(SnackBar(content: Text(vTexts.indicatorsFull)));
                         }
                       },
                     ),

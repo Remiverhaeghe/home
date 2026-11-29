@@ -48,7 +48,9 @@ class DryingSection extends StatelessWidget {
               Text(vTexts.dryingSince(vDate.format(vSince)), key: const Key('drying-since')),
               Text(switch (vResult!.trend) {
                 DryingTrend.tooEarly => vTexts.dryingTooEarly,
-                DryingTrend.dropping => vTexts.dryingDropping(vPoints.format(vResult.perDay!.abs())),
+                DryingTrend.dropping => vTexts.dryingDropping(
+                  vPoints.format(vResult.perDay!.abs()),
+                ),
                 DryingTrend.stable => vTexts.dryingStable,
                 DryingTrend.rising => vTexts.dryingRising(vPoints.format(vResult.perDay!.abs())),
               }, key: const Key('drying-trend')),

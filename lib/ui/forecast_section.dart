@@ -45,17 +45,10 @@ class ForecastSection extends StatelessWidget {
             key: const Key('forecast-line'),
           ),
           if (!vForecast.reliable)
-            Text(
-              vTexts.forecastRough,
-              key: const Key('forecast-rough'),
-              style: vTheme.bodySmall,
-            ),
+            Text(vTexts.forecastRough, key: const Key('forecast-rough'), style: vTheme.bodySmall),
         ],
         if (vRuns != null && vRuns.needsReorder(now) && vReorderDays != null)
-          Text(
-            vTexts.reorderLine(vReorderDays.floor()),
-            key: const Key('reorder-line'),
-          ),
+          Text(vTexts.reorderLine(vReorderDays.floor()), key: const Key('reorder-line')),
       ],
     );
   }

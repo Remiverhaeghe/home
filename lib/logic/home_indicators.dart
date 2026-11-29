@@ -48,8 +48,7 @@ List<IndicatorValue> indicatorValues(
   Sensor? best(double Function(Sensor) pKey, {required bool pHighest}) {
     Sensor? rBest;
     for (final vSensor in vInside) {
-      if (rBest == null ||
-          (pHighest ? pKey(vSensor) > pKey(rBest) : pKey(vSensor) < pKey(rBest))) {
+      if (rBest == null || (pHighest ? pKey(vSensor) > pKey(rBest) : pKey(vSensor) < pKey(rBest))) {
         rBest = vSensor;
       }
     }
@@ -66,12 +65,20 @@ List<IndicatorValue> indicatorValues(
         HomeIndicator.coldest => () {
           final vSensor = best(temp, pHighest: false);
 
-          return IndicatorValue(kind: vKind, value: vSensor == null ? null : temp(vSensor), sensor: vSensor);
+          return IndicatorValue(
+            kind: vKind,
+            value: vSensor == null ? null : temp(vSensor),
+            sensor: vSensor,
+          );
         }(),
         HomeIndicator.warmest => () {
           final vSensor = best(temp, pHighest: true);
 
-          return IndicatorValue(kind: vKind, value: vSensor == null ? null : temp(vSensor), sensor: vSensor);
+          return IndicatorValue(
+            kind: vKind,
+            value: vSensor == null ? null : temp(vSensor),
+            sensor: vSensor,
+          );
         }(),
         HomeIndicator.mostHumid => () {
           final vSensor = best(humidity, pHighest: true);

@@ -35,7 +35,11 @@ void main() {
   group('capteurs peut-être déplacés', () {
     testWidgets('un capteur à profil changé est nommé avec ses écarts', (pTester) async {
       await pTester.pumpWidget(
-        localized(Scaffold(body: MovedSensorsSection(sensors: [_shifted()], now: _now))),
+        localized(
+          Scaffold(
+            body: MovedSensorsSection(sensors: [_shifted()], now: _now),
+          ),
+        ),
       );
 
       expect(find.byKey(const Key('moved-chambre')), findsOneWidget);
@@ -45,7 +49,11 @@ void main() {
 
     testWidgets('sans capteur changé, la section le dit', (pTester) async {
       await pTester.pumpWidget(
-        localized(Scaffold(body: MovedSensorsSection(sensors: const [], now: _now))),
+        localized(
+          Scaffold(
+            body: MovedSensorsSection(sensors: const [], now: _now),
+          ),
+        ),
       );
 
       expect(find.byKey(const Key('moved-none')), findsOneWidget);

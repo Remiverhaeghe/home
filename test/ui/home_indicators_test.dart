@@ -10,28 +10,29 @@ import 'package:home/ui/list_options_sheet.dart';
 import '../support/localized.dart';
 
 void main() {
-  testWidgets('le bandeau montre chaque valeur avec son capteur, ou dit qu\'il n\'a pas de mesure', (
-    pTester,
-  ) async {
-    await pTester.pumpWidget(
-      localized(
-        const Scaffold(
-          body: HomeIndicatorsStrip(
-            values: [
-              IndicatorValue(kind: HomeIndicator.mostHumid, value: 62.4),
-              IndicatorValue(kind: HomeIndicator.silent, value: 2),
-              IndicatorValue(kind: HomeIndicator.average),
-            ],
+  testWidgets(
+    'le bandeau montre chaque valeur avec son capteur, ou dit qu\'il n\'a pas de mesure',
+    (pTester) async {
+      await pTester.pumpWidget(
+        localized(
+          const Scaffold(
+            body: HomeIndicatorsStrip(
+              values: [
+                IndicatorValue(kind: HomeIndicator.mostHumid, value: 62.4),
+                IndicatorValue(kind: HomeIndicator.silent, value: 2),
+                IndicatorValue(kind: HomeIndicator.average),
+              ],
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    expect(find.text('62 %'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
-    expect(find.text('pas de mesure récente'), findsOneWidget);
-    expect(find.text('Pièce la plus humide'), findsOneWidget);
-  });
+      expect(find.text('62 %'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
+      expect(find.text('pas de mesure récente'), findsOneWidget);
+      expect(find.text('Pièce la plus humide'), findsOneWidget);
+    },
+  );
 
   group('choix dans la feuille des options', () {
     late ListPrefsController vController;
