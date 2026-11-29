@@ -65,7 +65,7 @@ class _AboutScreenState extends State<AboutScreen> {
     final vMessenger = ScaffoldMessenger.of(context);
     final vSaved = await widget.saveFile(
       'home-journal.txt',
-      Uint8List.fromList(utf8.encode(pText)),
+      Uint8List.fromList(utf8.encode(withVersionHeader(pText))),
     );
     if (vSaved) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.aboutSaved)));

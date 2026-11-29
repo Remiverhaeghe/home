@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/error_log.dart';
 import '../storage/detail_log.dart';
 
 /// Journal détaillé : un interrupteur, puis les lignes notées que l'on peut enregistrer ou vider.
@@ -41,7 +42,7 @@ class _AboutDetailSectionState extends State<AboutDetailSection> {
     final vMessenger = ScaffoldMessenger.of(context);
     final vSaved = await widget.saveFile(
       'home-journal-detail.txt',
-      Uint8List.fromList(utf8.encode(pText)),
+      Uint8List.fromList(utf8.encode(withVersionHeader(pText))),
     );
     if (vSaved) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.aboutSaved)));

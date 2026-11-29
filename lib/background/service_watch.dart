@@ -1,3 +1,4 @@
+import '../logic/error_log.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import 'background_control.dart';
@@ -23,6 +24,7 @@ Future<ServiceStatus> ensureReadingService({
     vFollowed = (await pFiles.loadFollowed()).length;
     vRunning = await pControl.isRunning();
     vExempt = await pControl.isIgnoringBatteryOptimizations();
+    await pDetail.note('service', 'version $appVersionFull');
     await pDetail.note(
       'service',
       'démarrage de l\'appli : $vFollowed capteur(s) suivi(s), service '

@@ -4,6 +4,18 @@ library;
 /// Version de l'appli affichée dans « À propos » ; la même que celle de `pubspec.yaml`.
 const appVersion = '0.1.0';
 
+/// Numéro de construction de l'APK (celui de la CI) ; « dev » hors CI.
+const appBuild = String.fromEnvironment('APP_BUILD', defaultValue: 'dev');
+
+/// Début du commit construit ; « local » hors CI.
+const appCommit = String.fromEnvironment('APP_COMMIT', defaultValue: 'local');
+
+/// Version complète, écrite en tête de chaque journal exporté : `0.1.0 (build 123, commit abc1234)`.
+const appVersionFull = '$appVersion (build $appBuild, commit $appCommit)';
+
+/// Texte d'un journal exporté, précédé de la version de l'APK.
+String withVersionHeader(String pText) => 'Home $appVersionFull\n$pText';
+
 /// Nombre de lignes gardées dans le journal.
 const maxLogLines = 300;
 

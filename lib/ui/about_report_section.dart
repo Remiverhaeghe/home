@@ -37,7 +37,7 @@ class AboutReportSection extends StatelessWidget {
     final vMessenger = ScaffoldMessenger.of(pContext);
     final vReport = buildProblemReport(
       pNow: clock(),
-      pVersion: appVersion,
+      pVersion: appVersionFull,
       pHealth: await files.loadHealth(),
       pReadMinutes: await files.readIntervalMinutes(),
       pQuiet: await files.quietHours(),

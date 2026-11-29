@@ -59,7 +59,7 @@ class ReadingsTaskHandler extends TaskHandler {
 
   @override
   Future<void> onStart(DateTime timestamp, TaskStarter starter) =>
-      _note('processus de relevé démarré (${starter.name})');
+      _note('processus de relevé démarré (${starter.name}), version $appVersionFull');
 
   @override
   void onRepeatEvent(DateTime timestamp) {
