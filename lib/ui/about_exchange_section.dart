@@ -8,6 +8,9 @@ import '../logic/home_mode.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 
+/// Le chemin réel du dossier : `dart:io` ne lit pas une adresse `content://`, que donnerait la
+/// méthode recommandée.
+// ignore: deprecated_member_use
 Future<String?> pickExchangeFolder() => FilePicker.getDirectoryPath();
 
 Future<bool> hasAllFilesAccess() async {
