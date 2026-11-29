@@ -36,38 +36,13 @@ class HeatingPlusSection extends StatefulWidget {
 
 class _HeatingPlusSectionState extends State<HeatingPlusSection> {
   Future<void> _enterBill(String pMonth, String pLabel) async {
-    final vTexts = AppLocalizations.of(context);
-    final vController = TextEditingController(
-      text: widget.ac.runs.bills[pMonth]?.toStringAsFixed(2) ?? '',
-    );
     final vAmount = await showDialog<double?>(
       context: context,
-      builder: (pContext) => AlertDialog(
-        title: Text(vTexts.plusBillEnter(pLabel)),
-        content: TextField(
-          key: const Key('bill-field'),
-          controller: vController,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(labelText: vTexts.plusBillField),
-        ),
-        actions: [
-          TextButton(
-            key: const Key('bill-clear'),
-            onPressed: () => Navigator.pop(pContext, 0.0),
-            child: Text(vTexts.plusBillClear),
-          ),
-          FilledButton(
-            key: const Key('bill-save'),
-            onPressed: () => Navigator.pop(
-              pContext,
-              double.tryParse(vController.text.trim().replaceAll(',', '.')),
-            ),
-            child: Text(vTexts.save),
-          ),
-        ],
+      builder: (pContext) => _BillDialog(
+        title: AppLocalizations.of(context).plusBillEnter(pLabel),
+        initial: widget.ac.runs.bills[pMonth]?.toStringAsFixed(2) ?? '',
       ),
     );
-    vController.dispose();
     if (vAmount != null) {
       await widget.ac.setBill(pMonth, vAmount);
     }
@@ -240,6 +215,58 @@ class _HeatingPlusSectionState extends State<HeatingPlusSection> {
           Text(vTexts.plusScoreNone, key: const Key('plus-score-none'))
         else
           ...vScores,
+      ],
+    );
+  }
+}
+
+/// Saisie de la facture d'un mois. Le champ vit dans son propre état : le contrôleur n'est libéré
+/// qu'avec le dialogue, après son animation de fermeture.
+class _BillDialog extends StatefulWidget {
+  const _BillDialog({required this.title, required this.initial});
+
+  final String title;
+  final String initial;
+
+  @override
+  State<_BillDialog> createState() => _BillDialogState();
+}
+
+class _BillDialogState extends State<_BillDialog> {
+  late final TextEditingController _controller = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        key: const Key('bill-field'),
+        controller: _controller,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: InputDecoration(labelText: vTexts.plusBillField),
+      ),
+      actions: [
+        TextButton(
+          key: const Key('bill-clear'),
+          onPressed: () => Navigator.pop(pContext, 0.0),
+          child: Text(vTexts.plusBillClear),
+        ),
+        FilledButton(
+          key: const Key('bill-save'),
+          onPressed: () => Navigator.pop(
+            pContext,
+            double.tryParse(_controller.text.trim().replaceAll(',', '.')),
+          ),
+          child: Text(vTexts.save),
+        ),
       ],
     );
   }
