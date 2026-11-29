@@ -91,6 +91,42 @@ List<Reading> parseForecast(String pJson, {required DateTime pNow}) {
   ];
 }
 
+/// Fichier `previsions.json` : les dernières prévisions reçues, rangées pour que le service
+/// d'arrière-plan les lise. Elles se périment vite : un fichier plus vieux que [forecastMaxAge]
+/// est ignoré à la lecture.
+String forecastFileJson(List<Reading> pForecast, DateTime pFetchedAt) => jsonEncode({
+  'version': 1,
+  'recu': pFetchedAt.toIso8601String(),
+  'readings': [
+    for (final vReading in pForecast)
+      {'at': vReading.at.toIso8601String(), 'temp': vReading.temp, 'humidity': vReading.humidity},
+  ],
+});
+
+/// Âge au-delà duquel des prévisions rangées ne servent plus.
+const forecastMaxAge = Duration(hours: 12);
+
+/// Relit le fichier de prévisions ; vide s'il est abîmé, d'une autre version ou trop vieux à [pNow].
+List<Reading> parseForecastFile(String pText, DateTime pNow) {
+  final Object? vRoot;
+  try {
+    vRoot = jsonDecode(pText);
+  } on FormatException {
+    return [];
+  }
+  if (vRoot is! Map<String, dynamic> || vRoot['version'] != 1) {
+    return [];
+  }
+  final vFetched = vRoot['recu'] is String ? DateTime.tryParse(vRoot['recu'] as String) : null;
+  if (vFetched == null || pNow.difference(vFetched) > forecastMaxAge) {
+    return [];
+  }
+
+  return parseWeatherFile(
+    jsonEncode({'version': 1, 'enabled': false, 'readings': vRoot['readings']}),
+  ).readings;
+}
+
 /// Ajoute des relevés à l'archive : une même heure est remplacée, jamais doublée, et ce qui a plus
 /// de [weatherKeepDays] jours est retiré.
 List<Reading> mergeWeather(List<Reading> pKnown, List<Reading> pIncoming) {

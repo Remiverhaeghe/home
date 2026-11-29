@@ -85,6 +85,12 @@ class WeatherController extends ChangeNotifier {
       _forecast = await _link.forecast(pLocation);
     } on WeatherException {
       // Les conseils qui s'en servent le disent : prévisions absentes
+      return;
+    }
+    try {
+      await _store.saveForecast(_forecast, _clock());
+    } on Object {
+      // Le fichier ne sert qu'au service d'arrière-plan : les conseils de l'appli restent
     }
   }
 

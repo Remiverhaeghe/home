@@ -102,6 +102,8 @@ void main() {
     expect(vLink.forecastCalls, 1);
     expect(vController.forecast, hasLength(1));
     expect(vStore.readings, isNot(contains(vController.forecast.first)));
+    expect(vStore.forecast, hasLength(1));
+    expect(vStore.forecastAt, vNow);
   });
 
   test('prévisions en panne : le dernier jeu et l\'archive restent', () async {

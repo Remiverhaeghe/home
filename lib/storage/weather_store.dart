@@ -8,6 +8,9 @@ abstract class WeatherStore {
   Future<({bool enabled, List<Reading> readings})> load();
 
   Future<void> save({required bool pEnabled, required List<Reading> pReadings});
+
+  /// Range les dernières prévisions pour le service d'arrière-plan.
+  Future<void> saveForecast(List<Reading> pForecast, DateTime pFetchedAt);
 }
 
 class MemoryWeatherStore implements WeatherStore {
@@ -15,6 +18,8 @@ class MemoryWeatherStore implements WeatherStore {
 
   bool enabled;
   List<Reading> readings;
+  List<Reading> forecast = [];
+  DateTime? forecastAt;
 
   @override
   Future<({bool enabled, List<Reading> readings})> load() async =>
@@ -24,6 +29,12 @@ class MemoryWeatherStore implements WeatherStore {
   Future<void> save({required bool pEnabled, required List<Reading> pReadings}) async {
     enabled = pEnabled;
     readings = pReadings;
+  }
+
+  @override
+  Future<void> saveForecast(List<Reading> pForecast, DateTime pFetchedAt) async {
+    forecast = pForecast;
+    forecastAt = pFetchedAt;
   }
 }
 
@@ -43,5 +54,13 @@ class FileWeatherStore implements WeatherStore {
     final vTemp = File('${file.path}.tmp');
     await vTemp.writeAsString(weatherJson(pEnabled: pEnabled, pReadings: pReadings), flush: true);
     await vTemp.rename(file.path);
+  }
+
+  @override
+  Future<void> saveForecast(List<Reading> pForecast, DateTime pFetchedAt) async {
+    final vFile = File('${file.parent.path}/previsions.json');
+    final vTemp = File('${vFile.path}.tmp');
+    await vTemp.writeAsString(forecastFileJson(pForecast, pFetchedAt), flush: true);
+    await vTemp.rename(vFile.path);
   }
 }
