@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/advice.dart';
+import '../logic/monthly_report.dart';
 import '../logic/pdf_report.dart';
 import '../logic/rooms.dart';
 import '../state/house_controller.dart';
@@ -66,6 +67,24 @@ class RoomsScreen extends StatelessWidget {
     }
   }
 
+  /// Rapport PDF du dernier mois entier : températures par pièce et notes de la maison.
+  Future<void> _exportMonth(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vNow = clock();
+    final vMonth = DateTime(vNow.year, vNow.month - 1);
+    final vReport = buildMonthlyReport(
+      sensors.sensors,
+      house.house,
+      vMonth,
+      notes?.notes ?? const [],
+    );
+    final vName = 'home-rapport-${vMonth.year}-${vMonth.month.toString().padLeft(2, '0')}.pdf';
+    if (await saveFile!(vName, buildMonthlyReportPdf(vReport, vNow))) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.roomsMonthPdfSaved)));
+    }
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -86,6 +105,13 @@ class RoomsScreen extends StatelessWidget {
                     ? null
                     : () => _export(pContext),
               ),
+            ),
+          if (saveFile != null)
+            IconButton(
+              key: const Key('rooms-month-pdf'),
+              tooltip: vTexts.roomsMonthPdfOpen,
+              icon: const Icon(Icons.event_note_outlined),
+              onPressed: () => _exportMonth(pContext),
             ),
         ],
       ),

@@ -1,0 +1,1 @@
+- Rapport du mois dernier en PDF (température moyenne et extrêmes par pièce, notes du mois), journal de chantier chronologique avec copie du texte, et soupçon de fenêtre restée ouverte quand la température d'une pièce chute vite puis reste basse plus de 30 minutes.
