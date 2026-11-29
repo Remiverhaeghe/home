@@ -53,11 +53,11 @@ class _AboutSettingsSectionState extends State<AboutSettingsSection> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final vEntry in vEntries.take(shownSettingsLines))
+                for (final (vIndex, vEntry) in vEntries.take(shownSettingsLines).indexed)
                   Text(
                     '${vFormat.format(vEntry.at)} · '
                     '${vTexts.settingKindLine(settingKindNamed(vEntry.message)?.name ?? 'other')}',
-                    key: const Key('settings-journal-line'),
+                    key: Key('settings-journal-line-$vIndex'),
                   ),
                 TextButton(
                   key: const Key('settings-journal-clear'),
