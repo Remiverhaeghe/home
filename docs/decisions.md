@@ -161,3 +161,10 @@ Contexte : la liste des capteurs était figée, rien ne gardait la trace des com
 Décision : tri, filtre et favoris se rangent dans `liste.json`. L'historique des commandes est un fichier partagé par l'appli et le service d'arrière-plan : on relit le fichier avant chaque ajout, 200 entrées au plus, les erreurs d'écriture sont avalées pour ne jamais bloquer une commande. Le `CHANGELOG.md` n'a pas de numéros de version : les nouveautés se repèrent par l'empreinte de chaque ligne, et au premier lancement tout est marqué vu. Le mode invité est la lecture seule, avec le code demandé pour en sortir ; le menu n'est pas réduit. Le thème horaire est clair de 7 h à 20 h.
 Écarté : un mode invité avec menu réduit (deux niveaux d'accès à maintenir pour un gain faible) ; des tailles de texte en plus (déjà présentes, évolution 499 abandonnée) ; une version dans le changelog pour les nouveautés.
 Limite : l'historique n'est qu'un journal local, rien ne l'empêche d'être effacé avec les données ; les horaires du thème ne suivent pas le lever du soleil.
+
+## 2026-11-29 : tests de dépôt contre trois erreurs déjà vues
+
+Contexte : en une après-midi de CI, deux clés de texte `quiet*` en double ont fait afficher « Pièces calmes » sur l'écran des heures silencieuses, et deux `setState` recevant un Future ont planté. Aucun outil ne les voit : `jsonDecode` garde la dernière clé, l'analyseur accepte `setState(() => _x = charge())`.
+Décision : `test/hygiene/` lit les fichiers `.arb` ligne à ligne (doublons, parité fr et en) et cherche dans `lib/` les `setState` asynchrones ou qui affectent le résultat d'un appel nommé `load`, `read`, `fetch`, `refresh`, `entries`, `find` ou `get`.
+Écarté : une règle d'analyse personnalisée (dépendance à ajouter pour deux motifs) ; une interdiction de tous les `setState` à corps expression (trop de cas sûrs).
+Limite : le test de `setState` repose sur le nom de l'appel, il ne voit pas un Future renvoyé par une méthode nommée autrement.
