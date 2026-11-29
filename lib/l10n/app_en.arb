@@ -456,6 +456,8 @@
   "themeSystem": "Phone",
   "themeLight": "Light",
   "themeDark": "Dark",
+  "themeSchedule": "Timed",
+  "themeScheduleHint": "Light from 7 am to 8 pm, dark at night.",
   "appearanceTextSize": "Text size",
   "textSizeNormal": "Normal",
   "textSizeLarge": "Large",

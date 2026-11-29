@@ -553,6 +553,8 @@
   "themeSystem": "Téléphone",
   "themeLight": "Clair",
   "themeDark": "Sombre",
+  "themeSchedule": "Horaire",
+  "themeScheduleHint": "Clair de 7 h à 20 h, sombre la nuit.",
   "appearanceTextSize": "Taille du texte",
   "textSizeNormal": "Normale",
   "textSizeLarge": "Grande",

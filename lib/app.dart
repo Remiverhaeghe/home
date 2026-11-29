@@ -69,6 +69,7 @@ class HomeApp extends StatefulWidget {
     this.link,
     this.probeStore,
     this.firstRun = false,
+    this.clock = DateTime.now,
   });
 
   final SensorsController controller;
@@ -118,6 +119,9 @@ class HomeApp extends StatefulWidget {
   /// Montrer la présentation du premier lancement avant l'écran des capteurs.
   final bool firstRun;
 
+  /// Heure de l'appli, pour le thème horaire ; remplacée dans les tests.
+  final DateTime Function() clock;
+
   @override
   State<HomeApp> createState() => _HomeAppState();
 }
@@ -130,12 +134,15 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
   final _noAppearance = ValueNotifier<int>(0);
 
   Timer? _planTimer;
+  Timer? _themeTimer;
   late var _showFirstRun = widget.firstRun;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.appearance?.addListener(_planThemeSwitch);
+    _planThemeSwitch();
     _syncPending();
     unawaited(_readExchange());
     if (widget.acController != null && widget.planController != null) {
@@ -225,8 +232,25 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     _planTimer?.cancel();
+    _themeTimer?.cancel();
+    widget.appearance?.removeListener(_planThemeSwitch);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  /// Thème horaire : redessine l'appli à 7 h et à 20 h. Sans ce thème, aucun minuteur ne tourne.
+  void _planThemeSwitch() {
+    _themeTimer?.cancel();
+    _themeTimer = null;
+    if (widget.appearance?.settings.theme != ThemeChoice.schedule) {
+      return;
+    }
+    _themeTimer = Timer(untilNextThemeSwitch(widget.clock()) + const Duration(seconds: 1), () {
+      if (mounted) {
+        setState(() {});
+      }
+      _planThemeSwitch();
+    });
   }
 
   /// Les relevés pris en arrière-plan sont rangés à l'ouverture et à chaque retour dans l'appli.
@@ -357,6 +381,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
       ThemeChoice.system => ThemeMode.system,
       ThemeChoice.light => ThemeMode.light,
       ThemeChoice.dark => ThemeMode.dark,
+      ThemeChoice.schedule => isDarkAt(widget.clock()) ? ThemeMode.dark : ThemeMode.light,
     },
     builder: (pContext, pChild) => MediaQuery(
       data: MediaQuery.of(pContext).copyWith(
