@@ -81,14 +81,11 @@ class _LiveScreenState extends State<LiveScreen> {
 
   /// Ajoute ou retire le capteur de ceux que le service relève, et démarre ou arrête le service.
   Future<void> _setBackground(Tp357Device pDevice, {required bool pOn}) async {
-    await _applyFollowed(
-      [
-        for (final vDevice in _followedInBackground)
-          if (vDevice.id != pDevice.id) vDevice,
-        if (pOn) FollowedDevice(id: pDevice.id, name: pDevice.name),
-      ],
-      pStart: pOn,
-    );
+    await _applyFollowed([
+      for (final vDevice in _followedInBackground)
+        if (vDevice.id != pDevice.id) vDevice,
+      if (pOn) FollowedDevice(id: pDevice.id, name: pDevice.name),
+    ], pStart: pOn);
   }
 
   /// Suit tous les capteurs à portée d'un coup, ou n'en suit plus aucun.
