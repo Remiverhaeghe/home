@@ -58,26 +58,26 @@ class AxisFrame extends StatelessWidget {
     // Les valeurs de l'axe sont décoratives pour un lecteur d'écran : le tracé a son libellé
     return ExcludeSemantics(
       child: SizedBox(
-      width: pWidth,
-      height: height,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          for (final vLabel in pLabels)
-            Positioned(
-              left: 0,
-              right: 0,
-              top: height * (1 - vLabel.position) - 7,
-              child: Text(
-                vLabel.text,
-                textAlign: pAlign,
-                maxLines: 1,
-                softWrap: false,
-                style: vStyle?.copyWith(color: vLabel.color),
+        width: pWidth,
+        height: height,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            for (final vLabel in pLabels)
+              Positioned(
+                left: 0,
+                right: 0,
+                top: height * (1 - vLabel.position) - 7,
+                child: Text(
+                  vLabel.text,
+                  textAlign: pAlign,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: vStyle?.copyWith(color: vLabel.color),
+                ),
               ),
-            ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }
