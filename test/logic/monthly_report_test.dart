@@ -6,6 +6,7 @@ import 'package:home/logic/monthly_report.dart';
 import 'package:home/logic/notes.dart';
 import 'package:home/logic/pdf_report.dart';
 import 'package:home/logic/reading.dart';
+import 'package:home/logic/site_journal.dart';
 
 const _house = House(
   places: {
@@ -95,5 +96,43 @@ void main() {
     final vText = latin1.decode(buildMonthlyReportPdf(vMany, DateTime(2026, 12, 1)));
 
     expect(RegExp('/Type /Page ').allMatches(vText).length, greaterThan(1));
+  });
+
+  test('une longue note est coupée en plusieurs lignes', () {
+    final vLong = HouseNote(
+      at: DateTime(2026, 11, 3),
+      text: List.filled(40, 'isolation').join(' '),
+    );
+    final vReport = MonthlyReport(month: DateTime(2026, 11), rooms: const [], notes: [vLong]);
+
+    final vText = latin1.decode(buildMonthlyReportPdf(vReport, DateTime(2026, 12, 1)));
+
+    expect(RegExp(r'\(03/11/2026').allMatches(vText), hasLength(1));
+    expect(RegExp(r'isolation\)').allMatches(vText).length, greaterThan(1));
+  });
+
+  test('le journal de chantier en PDF donne une ligne par entrée', () {
+    final vEntries = buildSiteJournal(
+      pNotes: [HouseNote(at: DateTime(2026, 11, 12), text: 'Murs enduits', room: 'Chambre')],
+      pDrying: {'Salon': DateTime(2026, 11, 21)},
+    );
+
+    final vText = latin1.decode(
+      buildSiteJournalPdf(
+        vEntries,
+        DateTime(2026, 12, 1),
+        pDryingLabel: 'Suivi du séchage commencé',
+      ),
+    );
+
+    expect(vText, contains('(Journal de chantier)'));
+    expect(vText, contains('12/11/2026 Chambre : Murs enduits'));
+    expect(vText, contains('21/11/2026 Salon : Suivi du s'));
+  });
+
+  test('un journal vide le dit', () {
+    final vText = latin1.decode(buildSiteJournalPdf([], DateTime(2026, 12, 1), pDryingLabel: 'x'));
+
+    expect(vText, contains('Aucune entr'));
   });
 }

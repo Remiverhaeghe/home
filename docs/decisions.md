@@ -216,3 +216,9 @@ Limite : une porte ouverte sur le froid ou une clim qui s'arrête donnent la mê
 Contexte : l'alerte « fenêtre ouverte ? » existait pour la chute brusque, sans tenir compte de la durée.
 Décision : une seconde alerte, `windowLeftOpen`, part quand un épisode de `openWindows` est en cours sur les trois dernières heures (chute rapide puis plus de 30 minutes sous le niveau d'avant). Niveau « important » par défaut, réglable avec les autres. L'indicateur d'accueil « Mini des 24 h » prend le plus bas des prévisions des 24 prochaines heures.
 Écarté : le résumé du soir avec les conseils de demain (les prévisions restent en mémoire, le service d'arrière-plan ne les voit pas ; les ranger demanderait un fichier de plus et un accès réseau du service) ; un réglage automatique de l'heure de départ du chauffage (Home conseille, il ne commande pas sur une prévision).
+
+## 2026-11-29 : rapports PDF au choix et journal en PDF
+
+Contexte : le rapport du mois était fixé sur le mois dernier ; le journal de chantier ne sortait qu'en texte.
+Décision : le rapport propose les douze derniers mois entiers, le journal a son PDF, les deux sur le même flux de texte (retour à la ligne vers 95 caractères, saut de page en bas).
+Écarté : la dépense de chauffage dans le rapport et un rapport de saison. Les heures de marche des clims et du poêle se comptent sur les N derniers jours jusqu'à maintenant : un mois passé demande de les calculer sur une plage, ce qui change `AcRuns` et `PelletRuns`. À faire à part, avec ses tests.

@@ -130,11 +130,45 @@ void main() {
         ),
       );
       await pTester.tap(find.byKey(const Key('rooms-month-pdf')));
-      await pTester.pump();
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('month-choice-1')));
+      await pTester.pumpAndSettle();
 
       expect(vName, 'home-rapport-2026-11.pdf');
       expect(latin1.decode(vBytes!), contains('Rapport de novembre 2026'));
       expect(find.text('Rapport du mois enregistré.'), findsOneWidget);
+    });
+
+    testWidgets('un autre mois se choisit, et fermer le choix n\'enregistre rien', (pTester) async {
+      final (vSensors, vHouse) = await controllers();
+      final vNames = <String>[];
+
+      await pTester.pumpWidget(
+        localized(
+          RoomsScreen(
+            sensors: vSensors,
+            house: vHouse,
+            clock: () => DateTime(2026, 12, 3, 12),
+            saveFile: (pName, _) async {
+              vNames.add(pName);
+
+              return true;
+            },
+          ),
+        ),
+      );
+      await pTester.tap(find.byKey(const Key('rooms-month-pdf')));
+      await pTester.pumpAndSettle();
+      await pTester.tapAt(const Offset(5, 5));
+      await pTester.pumpAndSettle();
+      expect(vNames, isEmpty);
+
+      await pTester.tap(find.byKey(const Key('rooms-month-pdf')));
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('month-choice-3')));
+      await pTester.pumpAndSettle();
+
+      expect(vNames, ['home-rapport-2026-09.pdf']);
     });
 
     testWidgets('renoncer à l\'enregistrement n\'affiche rien', (pTester) async {

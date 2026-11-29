@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,12 +17,22 @@ void main() {
     WidgetTester pTester, {
     List<HouseNote> pNotes = const [],
     Map<String, DateTime>? pDrying,
+    Future<bool> Function(String, Uint8List)? pSave,
   }) async {
     final vNotes = NotesController(MemoryNotesStore([...pNotes]));
     await vNotes.load();
     final vDrying = DryingController(MemoryDryingStore(pDrying));
     await vDrying.load();
-    await pTester.pumpWidget(localized(SiteJournalScreen(notes: vNotes, drying: vDrying)));
+    await pTester.pumpWidget(
+      localized(
+        SiteJournalScreen(
+          notes: vNotes,
+          drying: vDrying,
+          saveFile: pSave,
+          clock: () => DateTime(2026, 11, 29, 12),
+        ),
+      ),
+    );
   }
 
   final vNotes = [
@@ -80,5 +92,31 @@ void main() {
 
     expect(vCopied, contains('2026-11-12 Chambre : Plinthes posées'));
     expect(find.text('Journal copié.'), findsOneWidget);
+  });
+
+  testWidgets('le journal s\'exporte en PDF seulement avec un moyen d\'enregistrer', (
+    pTester,
+  ) async {
+    await show(pTester, pNotes: vNotes);
+    expect(find.byKey(const Key('journal-pdf')), findsNothing);
+
+    String? vName;
+    Uint8List? vBytes;
+    await show(
+      pTester,
+      pNotes: vNotes,
+      pSave: (pName, pBytes) async {
+        vName = pName;
+        vBytes = pBytes;
+
+        return true;
+      },
+    );
+    await pTester.tap(find.byKey(const Key('journal-pdf')));
+    await pTester.pump();
+
+    expect(vName, 'home-journal-chantier.pdf');
+    expect(latin1.decode(vBytes!), contains('Plinthes pos'));
+    expect(find.text('Journal enregistré.'), findsOneWidget);
   });
 }
