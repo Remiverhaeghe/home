@@ -11,7 +11,11 @@ void main() {
 
   List<Reading> hourly(DateTime pEnd, int pHours, double pTemp) => [
     for (var vHour = 0; vHour < pHours; vHour++)
-      Reading(at: pEnd.subtract(Duration(hours: vHour)), temp: pTemp, humidity: 55),
+      Reading(
+        at: pEnd.subtract(Duration(hours: vHour)),
+        temp: pTemp,
+        humidity: 55,
+      ),
   ];
 
   Future<void> show(WidgetTester pTester, Widget pChild) async {

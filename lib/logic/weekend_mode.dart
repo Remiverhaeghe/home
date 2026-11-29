@@ -14,7 +14,10 @@ import 'house_calendar.dart';
       : (DateTime.saturday - vToday.weekday) % 7;
   final vSaturday = DateTime(vToday.year, vToday.month, vToday.day + vToSaturday);
 
-  return (saturday: vSaturday, sunday: DateTime(vSaturday.year, vSaturday.month, vSaturday.day + 1));
+  return (
+    saturday: vSaturday,
+    sunday: DateTime(vSaturday.year, vSaturday.month, vSaturday.day + 1),
+  );
 }
 
 /// Le calendrier avec le week-end à venir décidé comme [pKind]. Les dates déjà passées ne sont pas

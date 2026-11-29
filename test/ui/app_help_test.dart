@@ -88,7 +88,11 @@ void main() {
     testWidgets('chaque écran a son aide, qui s\'ouvre en bas', (pTester) async {
       for (final vTopic in HelpTopic.values) {
         await pTester.pumpWidget(
-          localized(Scaffold(appBar: AppBar(actions: [HelpButton(topic: vTopic)]))),
+          localized(
+            Scaffold(
+              appBar: AppBar(actions: [HelpButton(topic: vTopic)]),
+            ),
+          ),
         );
 
         await pTester.tap(find.byKey(Key('help-${vTopic.name}')));
@@ -105,7 +109,9 @@ void main() {
       final vHandle = pTester.ensureSemantics();
       await pTester.pumpWidget(
         localized(
-          Scaffold(appBar: AppBar(actions: const [HelpButton(topic: HelpTopic.sensors)])),
+          Scaffold(
+            appBar: AppBar(actions: const [HelpButton(topic: HelpTopic.sensors)]),
+          ),
         ),
       );
 
