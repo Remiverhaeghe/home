@@ -121,4 +121,29 @@ void main() {
 
     expect(find.byTooltip('Rechercher'), findsOneWidget);
   });
+
+  /// Lien reçu pendant que l'appli est ouverte : on appelle l'observateur de l'appli, ce que fait
+  /// Flutter à la réception du message de navigation d'Android.
+  Future<void> pushLink(WidgetTester pTester, String pUri) async {
+    final vObserver = pTester.state(find.byType(HomeApp)) as WidgetsBindingObserver;
+    await vObserver.didPushRouteInformation(RouteInformation(uri: Uri.parse(pUri)));
+  }
+
+  testWidgets('un lien de pièce ouvre sa fiche, une pièce inconnue ne fait rien', (pTester) async {
+    await openApp(pTester);
+
+    await pushLink(pTester, 'home:///piece/Pi%C3%A8ce%20inconnue');
+    await pTester.pumpAndSettle();
+    expect(find.byTooltip('Rechercher'), findsOneWidget);
+
+    await pushLink(pTester, 'home:///piece/Salle%20de%20bain');
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('Salle de bain'), findsWidgets);
+    expect(find.byKey(const Key('sheet-now')), findsOneWidget);
+
+    await goBack(pTester);
+
+    expect(find.byTooltip('Rechercher'), findsOneWidget);
+  });
 }

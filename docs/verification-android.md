@@ -22,6 +22,10 @@ changement du natif, avec l'APK de la CI.
 - [ ] La tuile des réglages rapides bascule Absent et Retour.
 - [ ] Les raccourcis d'appli (appui long sur l'icône) lancent Absent et Retour.
 - [ ] Une commande déposée pendant que l'appli est fermée est prise à l'ouverture.
+- [ ] Le bouton « Épingler » d'une fiche de pièce fait demander la confirmation à Android ; le raccourci
+      apparaît sur l'écran d'accueil avec le nom de la pièce.
+- [ ] Le raccourci ouvre la fiche de la pièce, appli fermée comme appli déjà ouverte ; une pièce
+      supprimée depuis n'ouvre rien.
 
 ## Permissions et réseau
 

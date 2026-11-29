@@ -283,3 +283,10 @@ Décision : un parcours ouvre l'appli entière, passe par le menu des pièces, l
 Contexte : le budget se lisait pièce par pièce, et l'avertissement de sauvegarde n'existait que dans l'écran dédié.
 Décision : l'écran des pièces porte un total de la maison, somme des dépenses et des budgets prévus des pièces ; sans budget prévu, il ne donne que le dépensé. Le bilan du soir du dimanche reprend l'avertissement de sauvegarde, lu dans `derniere-sauvegarde.txt` par le service d'arrière-plan ; les autres soirs, rien, pour ne pas répéter.
 Écarté : un budget global saisi à part (il se contredirait avec la somme des pièces) ; un rappel chaque soir (il serait vite ignoré).
+
+## 2026-11-29 : raccourci d'une pièce épinglée
+
+Contexte : le natif ne versionne pas `MainActivity` (recréée par `flutter create`), donc pas de canal Flutter vers Android pour demander l'épinglage.
+Décision : l'appli envoie `home-pin:///<nom>` avec `url_launcher` ; l'activité native `PinRoomActivity` demande l'épinglage à Android, qui fait confirmer l'utilisateur. Le raccourci ouvre `home:///piece/<nom>` ; Flutter donne ce lien comme route de démarrage, lue à part (`initialRoute` reste « / ») et via `didPushRouteInformation` quand l'appli est ouverte. Une pièce inconnue n'ouvre rien.
+Écarté : un canal natif écrit dans `MainActivity` (fichier recréé à chaque `flutter create`) ; un raccourci statique par pièce (la liste des pièces change).
+Limite : `PinRoomActivity` est exportée pour recevoir le lien : une autre appli peut déclencher la même demande, que seule la confirmation de l'utilisateur fait aboutir. La CI compile l'APK mais n'exécute pas ce chemin : voir `docs/verification-android.md`.

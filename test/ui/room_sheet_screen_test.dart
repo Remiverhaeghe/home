@@ -274,6 +274,48 @@ void main() {
     expect(find.text('Dépenses exportées.'), findsOneWidget);
   });
 
+  testWidgets('le bouton d\'épinglage demande le raccourci de la pièce', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    final vAsked = <String>[];
+    var vOk = true;
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          pinRoom: (pRoom) async {
+            vAsked.add(pRoom);
+
+            return vOk;
+          },
+          clock: () => vNow,
+        ),
+      ),
+    );
+
+    await pTester.tap(find.byKey(const Key('sheet-pin')));
+    await pTester.pumpAndSettle();
+    expect(vAsked, ['Salon']);
+    expect(find.text('Android demande de confirmer l\'ajout du raccourci.'), findsOneWidget);
+
+    vOk = false;
+    await pTester.tap(find.byKey(const Key('sheet-pin')));
+    await pTester.pumpAndSettle();
+    expect(find.text('Le raccourci n\'a pas pu être demandé.'), findsOneWidget);
+  });
+
+  testWidgets('sans fonction d\'épinglage, le bouton n\'existe pas', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(room: 'Salon', sensors: vSensors, house: vHouse, clock: () => vNow),
+      ),
+    );
+
+    expect(find.byKey(const Key('sheet-pin')), findsNothing);
+  });
+
   testWidgets('une pièce sans capteur n\'a pas de fiche', (pTester) async {
     final (vSensors, vHouse) = await build();
 
