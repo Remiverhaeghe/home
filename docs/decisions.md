@@ -168,3 +168,10 @@ Contexte : en une après-midi de CI, deux clés de texte `quiet*` en double ont 
 Décision : `test/hygiene/` lit les fichiers `.arb` ligne à ligne (doublons, parité fr et en) et cherche dans `lib/` les `setState` asynchrones ou qui affectent le résultat d'un appel nommé `load`, `read`, `fetch`, `refresh`, `entries`, `find` ou `get`.
 Écarté : une règle d'analyse personnalisée (dépendance à ajouter pour deux motifs) ; une interdiction de tous les `setState` à corps expression (trop de cas sûrs).
 Limite : le test de `setState` repose sur le nom de l'appel, il ne voit pas un Future renvoyé par une méthode nommée autrement.
+
+## 2026-11-29 : capteurs Xiaomi, capteur déplacé et vieux relevés
+
+Contexte : le décodeur de trames Xiaomi n'était relié à rien ; un capteur déplacé de pièce fausse les courbes sans que rien ne le dise ; les relevés s'accumulent sans limite.
+Décision : les Xiaomi se lisent par leurs annonces (service 0x181A), sans connexion, pendant « Actualiser » et en parallèle des ThermoPro ; le capteur est rangé sous `Xiaomi` et les trois derniers octets de son adresse. Un capteur est « peut-être déplacé » quand chacun de ses deux derniers jours s'écarte d'au moins 3 °C et 12 points d'humidité de la moyenne des quatorze jours d'avant, dans le même sens, avec au moins sept jours de référence de six relevés. Les relevés de plus de deux ans s'archivent en CSV compressé avant tout retrait. Combler un trou passe par l'import CSV existant, qui remplace les relevés de même date.
+Écarté : connecter les Xiaomi (le micrologiciel libre annonce déjà tout) ; un retrait automatique des vieux relevés (on archive d'abord, sur demande) ; un second écran pour réparer les trous.
+Limite : la lecture des annonces suit la documentation du projet libre ATC1441, sans capteur pour la vérifier ; le « déplacé » confond un déplacement avec une absence prolongée ou un chauffage coupé, et le texte le dit.

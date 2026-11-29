@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../background/alert_notifier.dart';
 import '../background/background_control.dart';
 import '../ble/tp357_link.dart';
+import '../ble/xiaomi_link.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../storage/probe_store.dart';
 import '../logic/probes.dart';
@@ -109,6 +110,7 @@ class SensorsScreen extends StatelessWidget {
     this.pickCsv = pickNamedTextFiles,
     this.saveFile = saveFileDialog,
     this.link,
+    this.xiaomiLink,
     this.acController,
     this.planController,
     this.background,
@@ -140,6 +142,9 @@ class SensorsScreen extends StatelessWidget {
 
   /// Liaison Bluetooth ; créée à l'ouverture de l'écran des capteurs à portée si absente.
   final Tp357Link? link;
+
+  /// Écoute des capteurs Xiaomi ; sans elle, « Actualiser » ne lit que les ThermoPro.
+  final XiaomiLink? xiaomiLink;
 
   /// Climatisations ; le bouton qui les ouvre n'apparaît que si elles sont fournies.
   final AcController? acController;
@@ -217,11 +222,16 @@ class SensorsScreen extends StatelessWidget {
   Future<void> _refresh(BuildContext pContext) async {
     final vTexts = AppLocalizations.of(pContext);
     final vMessenger = ScaffoldMessenger.of(pContext);
-    final vCount = await controller.refreshFromBluetooth(
-      link ?? BleTp357Link(),
-      pDetail: detailLog,
-      pExpected: controller.sensors.length,
-    );
+    final vXiaomi = xiaomiLink;
+    final vResults = await Future.wait([
+      controller.refreshFromBluetooth(
+        link ?? BleTp357Link(),
+        pDetail: detailLog,
+        pExpected: controller.sensors.length,
+      ),
+      if (vXiaomi != null) controller.refreshFromXiaomi(vXiaomi),
+    ]);
+    final vCount = vResults.fold<int>(0, (pSum, pCount) => pSum + pCount);
     vMessenger.hideCurrentSnackBar();
     vMessenger.showSnackBar(SnackBar(content: Text(vTexts.refreshDone(vCount))));
   }

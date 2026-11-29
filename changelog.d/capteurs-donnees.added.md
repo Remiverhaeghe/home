@@ -1,0 +1,4 @@
+- Capteurs Xiaomi (micrologiciel ATC) : leurs annonces Bluetooth sont écoutées pendant « Actualiser » et rangées comme des capteurs.
+- Capteurs peut-être déplacés : deux jours très différents des deux semaines d'avant, signalés dans l'entretien des capteurs.
+- Vieux relevés : au-delà de deux ans, archivés en CSV compressé puis retirés ; rien n'est retiré si le fichier n'est pas enregistré.
+- La carte des trous indique comment combler un trou avec l'export CSV ThermoPro.
