@@ -81,13 +81,16 @@ class RoomSheetScreen extends StatelessWidget {
     ]);
     final vName =
         'home-piece-${room.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-|-$'), '')}.pdf';
-    if (await saveFile!(vName, buildRoomSheetPdf(
+    if (await saveFile!(
+      vName,
+      buildRoomSheetPdf(
         vSheet,
         vNow,
         pDays: vDays,
         pBudget: itemsOfRoom(budget?.items ?? const [], room),
         pPlanned: budget?.data.planned[room],
-      ))) {
+      ),
+    )) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.roomSheetPdfSaved)));
     }
   }

@@ -111,11 +111,10 @@ SiteBudgetData parseSiteBudget(String pText) {
 }
 
 /// Dépenses d'une pièce, de la plus ancienne à la plus récente.
-List<BudgetItem> itemsOfRoom(List<BudgetItem> pItems, String pRoom) =>
-    [
-      for (final vItem in pItems)
-        if (vItem.room == pRoom) vItem,
-    ]..sort((pA, pB) => pA.at.compareTo(pB.at));
+List<BudgetItem> itemsOfRoom(List<BudgetItem> pItems, String pRoom) => [
+  for (final vItem in pItems)
+    if (vItem.room == pRoom) vItem,
+]..sort((pA, pB) => pA.at.compareTo(pB.at));
 
 /// Total des dépenses d'une pièce.
 double roomTotal(List<BudgetItem> pItems, String pRoom) =>
