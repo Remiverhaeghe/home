@@ -28,6 +28,7 @@ import 'state/native_actions.dart';
 import 'storage/background_files.dart';
 import 'storage/native_inbox.dart';
 import 'storage/detail_log.dart';
+import 'storage/settings_journal.dart';
 import 'storage/error_log_store.dart';
 import 'logic/demo.dart';
 import 'storage/house_store.dart';
@@ -47,6 +48,7 @@ class HomeApp extends StatefulWidget {
     this.pelletController,
     this.errorLog,
     this.detailLog,
+    this.settingsJournal,
     this.houseController,
     this.weatherController,
     this.backupFiles,
@@ -71,6 +73,7 @@ class HomeApp extends StatefulWidget {
   final PelletController? pelletController;
   final ErrorLogStore? errorLog;
   final DetailLog? detailLog;
+  final SettingsJournal? settingsJournal;
   final HouseController? houseController;
   final WeatherController? weatherController;
   final BackupFiles? backupFiles;
@@ -328,6 +331,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
             notifier: widget.notifier,
             errorLog: widget.errorLog,
             detailLog: widget.detailLog,
+            settingsJournal: widget.settingsJournal,
             houseController: widget.houseController,
             weatherController: widget.weatherController,
             backupFiles: widget.backupFiles,

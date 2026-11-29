@@ -11,10 +11,12 @@ import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import '../storage/error_log_store.dart';
 import '../storage/probe_store.dart';
+import '../storage/settings_journal.dart';
 import 'about_detail_section.dart';
 import 'about_exchange_section.dart';
 import 'about_mode_section.dart';
 import 'about_report_section.dart';
+import 'about_settings_section.dart';
 
 /// À propos : version de l'appli et journal des erreurs, que l'on peut enregistrer dans un fichier
 /// pour le joindre à un signalement. Rien n'est envoyé nulle part.
@@ -26,6 +28,7 @@ class AboutScreen extends StatefulWidget {
     this.detail,
     this.files,
     this.probes,
+    this.settingsJournal,
     this.loadChangelog = _bundledChangelog,
   });
 
@@ -39,6 +42,9 @@ class AboutScreen extends StatefulWidget {
 
   /// Journal des sondes, dont le rapport de problème résume l'état.
   final ProbeStore? probes;
+
+  /// Journal des réglages changés ; sans lui, la section n'apparaît pas.
+  final SettingsJournal? settingsJournal;
 
   /// Lit le CHANGELOG livré avec l'appli ; remplacé dans les tests.
   final Future<String> Function() loadChangelog;
@@ -141,6 +147,10 @@ class _AboutScreenState extends State<AboutScreen> {
                   detail: widget.detail,
                   probes: widget.probes,
                 ),
+              ],
+              if (widget.settingsJournal case final SettingsJournal vJournal) ...[
+                const SizedBox(height: 24),
+                AboutSettingsSection(journal: vJournal),
               ],
               if (widget.detail case final DetailLog vDetail) ...[
                 const SizedBox(height: 24),

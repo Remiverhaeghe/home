@@ -3,8 +3,10 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/settings_kind.dart';
 import 'package:home/storage/detail_log.dart';
 import 'package:home/storage/error_log_store.dart';
+import 'package:home/storage/settings_journal.dart';
 import 'package:home/ui/about_screen.dart';
 
 import '../support/localized.dart';
@@ -124,5 +126,30 @@ void main() {
       pTester.widget<SelectableText>(find.byType(SelectableText).last).data,
       contains('[tour] début'),
     );
+  });
+
+  testWidgets('le journal des réglages liste les changements, puis se vide', (pTester) async {
+    final vJournal = MemorySettingsJournal(pNow: () => DateTime(2026, 11, 29, 10, 30));
+    await vJournal.add(SettingKind.vacation);
+    await vJournal.add(SettingKind.humidityAlertAt);
+    await pTester.pumpWidget(
+      localized(
+        AboutScreen(
+          log: MemoryErrorLogStore(),
+          saveFile: (_, _) async => true,
+          settingsJournal: vJournal,
+        ),
+      ),
+    );
+    await pTester.pumpAndSettle();
+    await pTester.scrollUntilVisible(find.byKey(const Key('settings-journal-clear')), 200);
+
+    expect(find.byKey(const Key('settings-journal-line')), findsNWidgets(2));
+    expect(find.textContaining('Seuil d\'humidité modifié'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('settings-journal-clear')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('settings-journal-empty')), findsOneWidget);
   });
 }

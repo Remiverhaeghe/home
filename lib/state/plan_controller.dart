@@ -10,13 +10,15 @@ import '../logic/daikin.dart';
 import '../logic/plan.dart';
 import '../logic/vacation.dart';
 import '../storage/plan_store.dart';
+import '../storage/settings_journal.dart';
 import 'ac_controller.dart';
 import 'sensors_controller.dart';
 
 /// Pilotage de la maison : réglages des pièces, des règles et des vacances, et application du plan
 /// à chaque passage de [tick].
 class PlanController extends ChangeNotifier {
-  PlanController(this._store, this._ac, this._sensors);
+  PlanController(this._store, this._ac, this._sensors, {SettingsJournal? journal})
+    : _journal = journal;
 
   /// Capteurs suivis en arrière-plan, seuls à pouvoir être signalés muets ; null avant la première
   /// lecture de la liste, tous sont alors surveillés.
@@ -34,6 +36,9 @@ class PlanController extends ChangeNotifier {
   final PlanStore _store;
   final AcController _ac;
   final SensorsController _sensors;
+
+  /// Journal des réglages changés ; null dans le service d'arrière-plan, qui ne règle rien.
+  final SettingsJournal? _journal;
   var _settings = const PlanSettings();
   final _lastRuns = <String, DateTime>{};
   final _windowSince = <String, DateTime>{};
@@ -67,8 +72,12 @@ class PlanController extends ChangeNotifier {
   }
 
   Future<void> _save(PlanSettings pSettings) async {
+    final vChanges = settingChanges(_settings, pSettings);
     _settings = pSettings;
     await _store.save(pSettings);
+    for (final vKind in vChanges) {
+      await _journal?.add(vKind);
+    }
     notifyListeners();
   }
 

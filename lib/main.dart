@@ -27,6 +27,7 @@ import 'state/relay_controller.dart';
 import 'state/sensors_controller.dart';
 import 'storage/ac_runs_store.dart';
 import 'storage/detail_log.dart';
+import 'storage/settings_journal.dart';
 import 'storage/error_log_store.dart';
 import 'storage/ac_store.dart';
 import 'storage/appearance_store.dart';
@@ -76,7 +77,13 @@ Future<void> main() async {
     detail: vDetail,
   );
   await vAc.load();
-  final vPlan = PlanController(FilePlanStore(vFolder), vAc, vController);
+  final vSettingsJournal = FileSettingsJournal(vFolder);
+  final vPlan = PlanController(
+    FilePlanStore(vFolder),
+    vAc,
+    vController,
+    journal: vSettingsJournal,
+  );
   await vPlan.load();
   final vRelays = RelayController(
     FileRelayStore(File('${vFolder.path}/relais.json')),
@@ -128,6 +135,7 @@ Future<void> main() async {
       probeStore: FileProbeStore(File('${vFolder.path}/sondes.json')),
       errorLog: vErrors,
       detailLog: vDetail,
+      settingsJournal: vSettingsJournal,
       houseController: vHouse,
       weatherController: vWeather,
       backupFiles: BackupFiles(vFolder),
