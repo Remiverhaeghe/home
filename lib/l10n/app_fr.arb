@@ -1054,6 +1054,7 @@
   "accessHint": "Un code protège l'appli quand elle revient au premier plan après plus de 30 secondes. Il ne protège pas le widget de l'écran d'accueil.",
   "accessReadOnly": "Lecture seule",
   "accessReadOnlyHelp": "Aucune commande n'est envoyée aux clims, aux portes ni pour allumer le poêle. Éteindre le poêle reste possible.",
+  "accessReadOnlyNeedsPin": "Pour quitter la lecture seule, tape ton code dans le champ ci-dessous, puis recommence.",
   "accessPinNew": "Nouveau code (4 à 8 chiffres)",
   "accessPinCurrent": "Code actuel",
   "accessPinSet": "Activer le code",

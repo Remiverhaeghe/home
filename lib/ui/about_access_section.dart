@@ -24,6 +24,32 @@ class _AboutAccessSectionState extends State<AboutAccessSection> {
     super.dispose();
   }
 
+  /// Sortir de la lecture seule demande le code quand il est défini : c'est le mode invité.
+  Future<void> _readOnly({required bool pOn}) async {
+    if (pOn) {
+      await widget.access.readOnly.set(pOn: true);
+
+      return;
+    }
+    final vTexts = AppLocalizations.of(context);
+    final vResult = await widget.access.lock.verify(_pin.text);
+    _pin.clear();
+    if (vResult == UnlockResult.ok) {
+      await widget.access.readOnly.set(pOn: false);
+    }
+    if (mounted) {
+      setState(
+        () => _message = switch (vResult) {
+          UnlockResult.ok => null,
+          UnlockResult.wrong => vTexts.accessReadOnlyNeedsPin,
+          UnlockResult.waiting => vTexts.lockWaiting(
+            (widget.access.lock.waitLeft.inMilliseconds / 1000).ceil(),
+          ),
+        },
+      );
+    }
+  }
+
   Future<void> _set() async {
     final vTexts = AppLocalizations.of(context);
     final vOk = await widget.access.lock.setPin(_pin.text);
@@ -71,7 +97,7 @@ class _AboutAccessSectionState extends State<AboutAccessSection> {
               title: Text(vTexts.accessReadOnly),
               subtitle: Text(vTexts.accessReadOnlyHelp),
               value: widget.access.readOnly.on,
-              onChanged: (pOn) => widget.access.readOnly.set(pOn: pOn),
+              onChanged: (pOn) => _readOnly(pOn: pOn),
             ),
             TextField(
               key: const Key('access-pin'),

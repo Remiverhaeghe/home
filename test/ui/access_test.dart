@@ -117,5 +117,34 @@ void main() {
 
       expect(vReadOnly.on, isTrue);
     });
+
+    testWidgets('avec un code, quitter la lecture seule le demande', (pTester) async {
+      await open(pTester);
+      await vLock.setPin('2468');
+      await vLock.unlock('2468');
+      await vReadOnly.set(pOn: true);
+      await pTester.pump();
+
+      await pTester.tap(find.byKey(const Key('access-read-only')));
+      await pTester.pump();
+      expect(vReadOnly.on, isTrue);
+      expect(find.textContaining('tape ton code'), findsOneWidget);
+
+      await pTester.enterText(find.byKey(const Key('access-pin')), '2468');
+      await pTester.tap(find.byKey(const Key('access-read-only')));
+      await pTester.pump();
+      expect(vReadOnly.on, isFalse);
+    });
+
+    testWidgets('sans code, la lecture seule se quitte librement', (pTester) async {
+      await open(pTester);
+      await vReadOnly.set(pOn: true);
+      await pTester.pump();
+
+      await pTester.tap(find.byKey(const Key('access-read-only')));
+      await pTester.pump();
+
+      expect(vReadOnly.on, isFalse);
+    });
   });
 }

@@ -1,0 +1,6 @@
+- Liste des capteurs personnalisable : tri, filtres, favoris, carte des nouveaux capteurs sans emplacement.
+- Historique des commandes envoyées aux clims, au poêle et aux relais, manuelles ou lancées par le plan.
+- Comparaison de deux périodes sur la fiche d'un capteur : moyenne, extrêmes et écart.
+- Nouveautés depuis la dernière visite, affichées une fois après une mise à jour.
+- Thème horaire, clair le jour et sombre la nuit.
+- Mode invité : quitter la lecture seule demande le code d'accès quand il est défini.

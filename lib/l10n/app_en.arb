@@ -852,6 +852,7 @@
   "accessHint": "A code protects the app when it comes back to the foreground after more than 30 seconds. It does not protect the home screen widget.",
   "accessReadOnly": "Read-only",
   "accessReadOnlyHelp": "No command is sent to the ACs, the doors or to start the stove. Switching the stove off stays possible.",
+  "accessReadOnlyNeedsPin": "To leave read-only mode, type your code in the field below, then try again.",
   "accessPinNew": "New code (4 to 8 digits)",
   "accessPinCurrent": "Current code",
   "accessPinSet": "Turn the code on",
