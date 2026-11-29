@@ -34,6 +34,7 @@ Future<bool> writeHomeWidget({required Directory pFolder, required DateTime pNow
         if (vEntry.value.outdoor) vEntry.key,
     },
     pLimits: sensorLimits(vHouse),
+    pRooms: sensorRooms(vHouse),
     pWindow: await FileWindowRulesStore(File('${pFolder.path}/fenetres.json')).load(),
   );
   await File('${pFolder.path}/widget.json').writeAsString(

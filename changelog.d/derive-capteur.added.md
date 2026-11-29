@@ -1,0 +1,1 @@
+Alerte « capteur qui dérive » : un capteur dont l'écart avec un autre capteur de la même pièce grandit (1 °C de température ou 8 points d'humidité entre les 4 jours d'avant et les 3 derniers jours) est signalé, avec le voisin à comparer. Niveau information, réglable comme les autres alertes.

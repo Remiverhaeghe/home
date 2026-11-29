@@ -53,6 +53,7 @@ class DashboardAlertsBlock extends StatelessWidget {
         for (final vSensor in sensors)
           if (house.placeOf(vSensor.name).outdoor) vSensor.name,
       },
+      pRooms: sensorRooms(house),
     );
 
     return _card(const Key('dash-alerts'), vTexts.dashAlertsTitle, pContext, [

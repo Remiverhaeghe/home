@@ -18,6 +18,7 @@ import 'logic/dashboard_prefs.dart';
 import 'logic/house.dart';
 import 'logic/probes.dart';
 import 'logic/room_link.dart';
+import 'logic/sensor_drift.dart';
 import 'logic/units.dart';
 import 'state/appearance_controller.dart';
 import 'state/command_log.dart';
@@ -257,6 +258,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
           if (vEntry.value.outdoor) vEntry.key,
       };
       widget.planController!.limits = sensorLimits(vHouse);
+      widget.planController!.rooms = sensorRooms(vHouse);
     }
     final vPellet = widget.pelletController;
     if (vPellet != null) {

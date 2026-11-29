@@ -165,6 +165,7 @@ class PlanScreen extends StatelessWidget {
       AlertKind.acUnreachable => pTexts.planAlertAcUnreachable(pAlert.sensorName),
       AlertKind.windowLeftOpen => pTexts.planAlertWindowLeftOpen(pAlert.sensorName),
       AlertKind.stockLow => pTexts.planAlertStockLow,
+      AlertKind.drift => pTexts.planAlertDrift(pAlert.sensorName),
     };
   }
 
@@ -211,6 +212,7 @@ class PlanScreen extends StatelessWidget {
             pHumidityLevel: plan.humidityAlertAt,
             pOutdoor: plan.outdoor,
             pLimits: plan.limits,
+            pRooms: plan.rooms,
           );
           final vDate = DateFormat.yMMMd(vLocale);
 

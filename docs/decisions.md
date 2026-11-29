@@ -333,3 +333,9 @@ Contexte : les pièces et le chauffage restaient cachés dans le menu « Plus »
 Décision : deux onglets de plus, présents seulement si l'appli a de quoi les remplir (maison, ou clim ou poêle), construits à la première visite. Le menu « Plus » garde ses entrées, rien n'est déplacé. L'onglet Chauffage est un point d'entrée vers les écrans existants (clims, poêle, pilotage), pas un nouvel écran de réglages. Le choix de démarrage vit dans `accueil.json` avec les blocs, donc repris par la sauvegarde ; un onglet absent ramène à l'accueil. L'ordre des onglets sert aussi d'index (`StartScreen`), ce qui garde `startTab: 1` = capteurs pour les tests existants.
 Écarté : retirer les entrées du menu « Plus » (deux chemins valent mieux qu'un tant que l'usage n'est pas tranché) ; un réglage de démarrage dans l'onglet Réglages (le choix suit le réglage de l'accueil, déjà ouvert par l'icône d'options).
 
+## 2026-11-29 : dérive d'un capteur jugée sur l'écart avec un voisin
+
+Contexte : un capteur qui se décalait lentement (pile, boîtier) ne déclenchait aucune alerte, ni muet ni figé.
+Décision : dans une pièce qui a au moins deux capteurs, l'écart de chacun avec le premier (par nom) est mesuré sur les 3 derniers jours puis sur les 4 jours d'avant ; un changement de 1 °C ou de 8 points d'humidité signale une dérive. Il faut 12 paires de relevés (à moins de 10 minutes l'une de l'autre) dans chaque période, sinon pas de verdict. C'est une alerte comme les autres (clé `capteur|drift`, niveau information, réglable), évaluée par `evaluateAlerts` avec la pièce de chaque capteur.
+Écarté : comparer à la météo ou à une valeur absolue (rien ne dit laquelle des deux mesures est juste) ; juger un capteur seul dans sa pièce (pas de référence). Si c'est le premier capteur qui dérive, les autres sont signalés contre lui : le message nomme le voisin pour que l'on sache lequel vérifier.
+
