@@ -4,8 +4,11 @@ import 'package:home/logic/reading.dart';
 
 final _base = DateTime(2026, 11, 29, 9);
 
-Reading _r(int pMinutes, double pTemp) =>
-    Reading(at: _base.add(Duration(minutes: pMinutes)), temp: pTemp, humidity: 50);
+Reading _r(int pMinutes, double pTemp) => Reading(
+  at: _base.add(Duration(minutes: pMinutes)),
+  temp: pTemp,
+  humidity: 50,
+);
 
 void main() {
   final vNow = _base.add(const Duration(hours: 3));

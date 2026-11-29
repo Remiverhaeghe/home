@@ -47,21 +47,24 @@ void main() {
     JournalEntry line(int pHour, String pTopic, String pMessage) =>
         JournalEntry(at: DateTime(2026, 11, 29, pHour), topic: pTopic, message: pMessage);
 
-    test('les notes de pièce et le séchage entrent dans la chronologie, le plus récent d\'abord', () {
-      final vEvents = houseTimeline(
-        journal: [line(8, eventTopic, 'clim : marche')],
-        notes: [
-          HouseNote(at: DateTime(2026, 11, 20), text: 'Chape coulée', room: 'Salon'),
-          HouseNote(at: DateTime(2026, 11, 21), text: 'Fenêtre changée'),
-        ],
-        drying: {'Salon': DateTime(2026, 11, 21, 18)},
-      );
+    test(
+      'les notes de pièce et le séchage entrent dans la chronologie, le plus récent d\'abord',
+      () {
+        final vEvents = houseTimeline(
+          journal: [line(8, eventTopic, 'clim : marche')],
+          notes: [
+            HouseNote(at: DateTime(2026, 11, 20), text: 'Chape coulée', room: 'Salon'),
+            HouseNote(at: DateTime(2026, 11, 21), text: 'Fenêtre changée'),
+          ],
+          drying: {'Salon': DateTime(2026, 11, 21, 18)},
+        );
 
-      expect(vEvents.first.kind, TimelineKind.command);
-      expect(vEvents[1].site?.kind, SiteKind.drying);
-      expect(vEvents[2].site?.text, 'Chape coulée');
-      expect(vEvents, hasLength(3));
-    });
+        expect(vEvents.first.kind, TimelineKind.command);
+        expect(vEvents[1].site?.kind, SiteKind.drying);
+        expect(vEvents[2].site?.text, 'Chape coulée');
+        expect(vEvents, hasLength(3));
+      },
+    );
 
     test('seuls les événements du journal sont retenus', () {
       expect(journalEventKind(line(8, eventTopic, 'clim : marche')), TimelineKind.command);

@@ -106,12 +106,7 @@ void main() {
     final vFolder = Directory.systemTemp.createTempSync('home_drying');
     addTearDown(() => vFolder.deleteSync(recursive: true));
     final vFiles = BackgroundFiles(vFolder);
-    await open(
-      pTester,
-      const [],
-      pWatched: {'Salon': DateTime(2026, 12, 1)},
-      pFiles: vFiles,
-    );
+    await open(pTester, const [], pWatched: {'Salon': DateTime(2026, 12, 1)}, pFiles: vFiles);
 
     for (final (vKey, vDays) in [('drying-remind-7', 7), ('drying-remind-30', 30)]) {
       await pTester.tap(find.byKey(Key(vKey)));

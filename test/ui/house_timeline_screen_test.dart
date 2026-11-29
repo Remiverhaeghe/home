@@ -116,9 +116,13 @@ void main() {
     expect(find.textContaining('Rien à montrer'), findsOneWidget);
   });
 
-  testWidgets('les notes de pièce et le séchage apparaissent sous le filtre Chantier', (pTester) async {
+  testWidgets('les notes de pièce et le séchage apparaissent sous le filtre Chantier', (
+    pTester,
+  ) async {
     final vNotes = NotesController(
-      MemoryNotesStore([HouseNote(at: DateTime(2026, 11, 28), text: 'Chape coulée', room: 'Salon')]),
+      MemoryNotesStore([
+        HouseNote(at: DateTime(2026, 11, 28), text: 'Chape coulée', room: 'Salon'),
+      ]),
     );
     await vNotes.load();
     final vDrying = DryingController(MemoryDryingStore({'Salon': DateTime(2026, 11, 29, 7)}));

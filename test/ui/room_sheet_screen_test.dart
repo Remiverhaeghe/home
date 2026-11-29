@@ -135,7 +135,9 @@ void main() {
   testWidgets('la fiche s\'exporte en PDF avec ses dimensions et ses notes', (pTester) async {
     final (vSensors, vHouse) = await build();
     final vNotes = NotesController(
-      MemoryNotesStore([HouseNote(at: DateTime(2026, 11, 20), text: 'Plinthes posées', room: 'Salon')]),
+      MemoryNotesStore([
+        HouseNote(at: DateTime(2026, 11, 20), text: 'Plinthes posées', room: 'Salon'),
+      ]),
     );
     await vNotes.load();
     String? vName;
@@ -174,7 +176,9 @@ void main() {
     final (vSensors, vHouse) = await build();
 
     await pTester.pumpWidget(
-      localized(RoomSheetScreen(room: 'Salon', sensors: vSensors, house: vHouse, clock: () => vNow)),
+      localized(
+        RoomSheetScreen(room: 'Salon', sensors: vSensors, house: vHouse, clock: () => vNow),
+      ),
     );
 
     expect(find.byKey(const Key('sheet-pdf')), findsNothing);
