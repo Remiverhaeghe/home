@@ -302,3 +302,9 @@ Décision : un fichier JSON commun `chantier-depenses` v1, identifiants stables,
 Contexte : l'appli s'ouvrait sur la liste des capteurs, la météo était introuvable, et « À propos » mélangeait la description (version, rapport) et des réglages.
 Décision : barre du bas à trois onglets, démarrage sur l'accueil. Les réglages (service, échange, accès, journaux) vont dans l'onglet Réglages, construit à la première visite ; « À propos » s'y ouvre et ne garde que la description. Les capteurs gardent leur écran et leur menu « Plus » tels quels : les déplacer vers l'accueil et d'autres onglets se fait par lots.
 Écarté : un écran de démarrage au choix dans cette étape (l'accueil suffit, à reprendre si besoin) ; tout refaire d'un coup (trop de tests de parcours à rejouer en une fois).
+
+## 2026-11-29 : accueil réglable, saint du jour et soleil sans réseau
+
+Contexte : l'accueil montrait deux blocs fixes ; Rémi veut choisir son contenu et y voir le soleil et le saint du jour.
+Décision : l'accueil est une liste de blocs (météo, soleil, saint, maison) que l'utilisateur montre, cache et réordonne ; le choix est dans `accueil.json`, repris par la sauvegarde. Le soleil se calcule avec `sun_times.dart` (déjà utilisé par le thème horaire) sur la position de la maison, sans réseau ; le schéma se redessine chaque minute. Le saint du jour vient d'un tableau fixe du calendrier catholique en France (`saints_data.dart`) ; Pâques est calculé par l'algorithme de Meeus, les fêtes mobiles s'en déduisent.
+Écarté : un service en ligne pour le saint ou le soleil (données sur le téléphone seulement) ; glisser-déposer pour l'ordre (des flèches se testent mieux et se manient d'une main).

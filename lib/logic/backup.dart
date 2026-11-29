@@ -24,6 +24,7 @@ const backupFileNames = [
   'apparence.json',
   'notes.json',
   'liste.json',
+  'accueil.json',
   'commandes.json',
   'carnet-entretien.json',
   'sechage.json',
