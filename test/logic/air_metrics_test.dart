@@ -63,10 +63,7 @@ void main() {
     List<Reading> days(int pCount, double pLow, double pHigh) => [
       for (var vDay = 1; vDay <= pCount; vDay++)
         for (var vHour = 0; vHour < 14; vHour++)
-          _at(
-            DateTime(2026, 12, 10 - vDay, vHour),
-            vHour == 6 ? pHigh : pLow,
-          ),
+          _at(DateTime(2026, 12, 10 - vDay, vHour), vHour == 6 ? pHigh : pLow),
     ];
 
     test('une amplitude de 10 °C par jour est suspecte', () {

@@ -1,8 +1,26 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/xiaomi_atc.dart';
 
-List<int> _frame({int pTempHigh = 0x00, int pTempLow = 0xE6, int pHumidity = 52, int pBattery = 87}) =>
-    [0xA4, 0xC1, 0x38, 0x12, 0x34, 0x56, pTempHigh, pTempLow, pHumidity, pBattery, 0x0B, 0xB8, 0x07];
+List<int> _frame({
+  int pTempHigh = 0x00,
+  int pTempLow = 0xE6,
+  int pHumidity = 52,
+  int pBattery = 87,
+}) => [
+  0xA4,
+  0xC1,
+  0x38,
+  0x12,
+  0x34,
+  0x56,
+  pTempHigh,
+  pTempLow,
+  pHumidity,
+  pBattery,
+  0x0B,
+  0xB8,
+  0x07,
+];
 
 void main() {
   test('une trame donne l\'adresse, la température, l\'humidité et la pile', () {

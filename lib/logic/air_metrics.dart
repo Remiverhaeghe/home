@@ -177,7 +177,9 @@ List<DateTime> daysWithoutReadings(List<Reading> pReadings, DateTime pNow, {int 
   if (pReadings.isEmpty) {
     return const [];
   }
-  final vFirst = pReadings.map((pReading) => pReading.at).reduce((pA, pB) => pA.isBefore(pB) ? pA : pB);
+  final vFirst = pReadings
+      .map((pReading) => pReading.at)
+      .reduce((pA, pB) => pA.isBefore(pB) ? pA : pB);
   final vToday = DateTime(pNow.year, pNow.month, pNow.day);
   final vSeen = {for (final vReading in pReadings) _dayKey(vReading.at)};
   final rMissing = <DateTime>[];

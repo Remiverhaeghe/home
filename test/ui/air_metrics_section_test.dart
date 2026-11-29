@@ -83,10 +83,7 @@ void main() {
       );
     }
 
-    final vSensor = Sensor(
-      name: 'S1',
-      readings: [_at(_now, 20.4, 50)],
-    );
+    final vSensor = Sensor(name: 'S1', readings: [_at(_now, 20.4, 50)]);
 
     testWidgets('un décalage est conseillé puis appliqué au capteur', (pTester) async {
       await open(pTester, [vSensor]);
