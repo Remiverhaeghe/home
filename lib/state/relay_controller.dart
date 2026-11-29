@@ -19,12 +19,8 @@ const pressLockout = Duration(seconds: 5);
 
 /// Boutons à relais de la maison et leurs commandes.
 class RelayController extends ChangeNotifier {
-  RelayController(
-    this._store,
-    this._link, {
-    DateTime Function() clock = DateTime.now,
-    this.detail,
-  }) : _clock = clock;
+  RelayController(this._store, this._link, {DateTime Function() clock = DateTime.now, this.detail})
+    : _clock = clock;
 
   final RelayStore _store;
   final RelayLink _link;

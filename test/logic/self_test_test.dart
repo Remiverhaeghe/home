@@ -20,28 +20,25 @@ void main() {
     expect(vOutcomes.last.result.state, CheckState.warning);
   });
 
-  test('une vérification qui lève une erreur est un échec, les suivantes passent quand même', () async {
-    final vOutcomes = await runSelfTest([
-      SelfTestCheck(title: 'Clim', run: () async => throw StateError('panne')),
-      check('Poêle', const CheckResult(CheckState.ok, 'Répond.')),
-    ]);
+  test(
+    'une vérification qui lève une erreur est un échec, les suivantes passent quand même',
+    () async {
+      final vOutcomes = await runSelfTest([
+        SelfTestCheck(title: 'Clim', run: () async => throw StateError('panne')),
+        check('Poêle', const CheckResult(CheckState.ok, 'Répond.')),
+      ]);
 
-    expect(vOutcomes.first.result.state, CheckState.failed);
-    expect(vOutcomes.first.result.detail, 'erreur : StateError');
-    expect(vOutcomes.last.result.state, CheckState.ok);
-  });
+      expect(vOutcomes.first.result.state, CheckState.failed);
+      expect(vOutcomes.first.result.detail, 'erreur : StateError');
+      expect(vOutcomes.last.result.state, CheckState.ok);
+    },
+  );
 
   test('une vérification trop lente est un échec', () async {
-    final vOutcomes = await runSelfTest(
-      [
-        SelfTestCheck(
-          title: 'Bluetooth',
-          run: () => Completer<CheckResult>().future,
-        ),
-        check('Poêle', const CheckResult(CheckState.ok, 'Répond.')),
-      ],
-      pTimeout: const Duration(milliseconds: 20),
-    );
+    final vOutcomes = await runSelfTest([
+      SelfTestCheck(title: 'Bluetooth', run: () => Completer<CheckResult>().future),
+      check('Poêle', const CheckResult(CheckState.ok, 'Répond.')),
+    ], pTimeout: const Duration(milliseconds: 20));
 
     expect(vOutcomes.first.result.state, CheckState.failed);
     expect(vOutcomes.first.result.detail, 'pas de réponse en 0 s');

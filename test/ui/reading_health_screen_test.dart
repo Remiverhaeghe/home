@@ -138,9 +138,17 @@ void main() {
       label: 'Salon',
       readings: [
         for (var vMinutes = 0; vMinutes <= 60; vMinutes += 5)
-          Reading(at: DateTime(2026, 12, 7, 6).add(Duration(minutes: vMinutes)), temp: 20, humidity: 50),
+          Reading(
+            at: DateTime(2026, 12, 7, 6).add(Duration(minutes: vMinutes)),
+            temp: 20,
+            humidity: 50,
+          ),
         for (var vMinutes = 0; vMinutes <= 180; vMinutes += 5)
-          Reading(at: DateTime(2026, 12, 7, 10).add(Duration(minutes: vMinutes)), temp: 20, humidity: 50),
+          Reading(
+            at: DateTime(2026, 12, 7, 10).add(Duration(minutes: vMinutes)),
+            temp: 20,
+            humidity: 50,
+          ),
       ],
     );
     final vJournal = MemoryDetailLog(on: true)

@@ -44,10 +44,7 @@ class ReadingGapsSection extends StatelessWidget {
         ),
         Padding(padding: const EdgeInsets.fromLTRB(4, 4, 4, 8), child: Text(vTexts.gapsHint)),
         if (vWithReadings.isEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-            child: Text(vTexts.gapsEmpty),
-          )
+          Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 8), child: Text(vTexts.gapsEmpty))
         else
           for (final vSensor in vWithReadings) _SensorGaps(vSensor, now, vEntries),
       ],

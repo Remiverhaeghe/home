@@ -98,7 +98,9 @@ class _SelfTestScreenState extends State<SelfTestScreen> {
                 title: Text(widget.checks[vIndex].title),
                 subtitle: vIndex < _outcomes.length
                     ? Text(_outcomes[vIndex].result.detail)
-                    : (_running && vIndex == _outcomes.length ? Text(vTexts.selfTestRunning) : null),
+                    : (_running && vIndex == _outcomes.length
+                          ? Text(vTexts.selfTestRunning)
+                          : null),
               ),
             ),
         ],
@@ -116,7 +118,11 @@ class _SelfTestScreenState extends State<SelfTestScreen> {
       };
     }
     if (_running && pIndex == _outcomes.length) {
-      return const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2));
+      return const SizedBox(
+        width: 24,
+        height: 24,
+        child: CircularProgressIndicator(strokeWidth: 2),
+      );
     }
 
     return const Icon(Icons.radio_button_unchecked);

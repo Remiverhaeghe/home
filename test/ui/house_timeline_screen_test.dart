@@ -44,7 +44,9 @@ void main() {
     }
   }
 
-  testWidgets('alertes, commandes et étapes se suivent, sans les simples requêtes', (pTester) async {
+  testWidgets('alertes, commandes et étapes se suivent, sans les simples requêtes', (
+    pTester,
+  ) async {
     await open(pTester);
 
     expect(find.text('Salon : risque de gel'), findsOneWidget);

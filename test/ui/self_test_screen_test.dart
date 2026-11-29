@@ -149,13 +149,15 @@ void main() {
       ..names['192.168.1.21'] = 'Chambre'
       ..states['192.168.1.21'] = FakeDaikinLink.coolingAt22();
 
-    final vOutcomes = await runSelfTest(buildSelfTestChecks(vTexts, ac: vTwo, localNetwork: () async => 'granted'));
+    final vOutcomes = await runSelfTest(
+      buildSelfTestChecks(vTexts, ac: vTwo, localNetwork: () async => 'granted'),
+    );
 
     expect(vOutcomes.where((pOutcome) => pOutcome.title.startsWith('Clim ')), hasLength(2));
     expect(
-      vOutcomes.where((pOutcome) => pOutcome.title.startsWith('Clim ')).every(
-        (pOutcome) => pOutcome.result.state == CheckState.ok,
-      ),
+      vOutcomes
+          .where((pOutcome) => pOutcome.title.startsWith('Clim '))
+          .every((pOutcome) => pOutcome.result.state == CheckState.ok),
       isTrue,
     );
   });

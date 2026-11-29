@@ -83,10 +83,7 @@ class ReadingsTaskHandler extends TaskHandler {
     try {
       final vRunner = _runner ??= PlanRunner(
         pFolder: pFolder,
-        pLink: HttpDaikinLink(
-          detail: FileDetailLog(pFolder),
-          responses: FileResponseLog(pFolder),
-        ),
+        pLink: HttpDaikinLink(detail: FileDetailLog(pFolder), responses: FileResponseLog(pFolder)),
         pPelletLink: HttpsPelletLink(
           detail: FileDetailLog(pFolder),
           responses: FileResponseLog(pFolder),

@@ -33,7 +33,8 @@ class SelfTestOutcome {
   final Duration took;
 
   /// Ligne du journal détaillé.
-  String get line => '$title : ${_label(result.state)} (${took.inMilliseconds} ms) ${result.detail}';
+  String get line =>
+      '$title : ${_label(result.state)} (${took.inMilliseconds} ms) ${result.detail}';
 
   static String _label(CheckState pState) => switch (pState) {
     CheckState.ok => 'bon',

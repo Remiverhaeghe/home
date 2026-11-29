@@ -100,7 +100,11 @@ void main() {
 
   group('relais', () {
     test('une impulsion envoyée est notée avec le nom du bouton', () async {
-      final vRelays = RelayController(MemoryRelayStore([_garage]), FakeRelayLink(), detail: vJournal);
+      final vRelays = RelayController(
+        MemoryRelayStore([_garage]),
+        FakeRelayLink(),
+        detail: vJournal,
+      );
       await vRelays.load();
 
       await vRelays.press(_garage);
@@ -109,7 +113,11 @@ void main() {
     });
 
     test('un second appui trop proche, refusé par le délai de garde, n\'est pas noté', () async {
-      final vRelays = RelayController(MemoryRelayStore([_garage]), FakeRelayLink(), detail: vJournal);
+      final vRelays = RelayController(
+        MemoryRelayStore([_garage]),
+        FakeRelayLink(),
+        detail: vJournal,
+      );
       await vRelays.load();
       await vRelays.press(_garage);
 

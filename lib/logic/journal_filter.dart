@@ -31,14 +31,7 @@ List<JournalEntry> parseJournal(String pText) {
     final vNumbers = [for (var vIndex = 1; vIndex <= 6; vIndex++) int.parse(vMatch.group(vIndex)!)];
     rEntries.add(
       JournalEntry(
-        at: DateTime(
-          vNumbers[0],
-          vNumbers[1],
-          vNumbers[2],
-          vNumbers[3],
-          vNumbers[4],
-          vNumbers[5],
-        ),
+        at: DateTime(vNumbers[0], vNumbers[1], vNumbers[2], vNumbers[3], vNumbers[4], vNumbers[5]),
         topic: vMatch.group(7)!,
         message: vMatch.group(8)!,
       ),

@@ -7,12 +7,7 @@ void main() {
   Reading at(DateTime pAt) => Reading(at: pAt, temp: 20, humidity: 50);
 
   List<Reading> every(DateTime pFrom, DateTime pTo, {int pMinutes = 5}) => [
-    for (
-      var vAt = pFrom;
-      !vAt.isAfter(pTo);
-      vAt = vAt.add(Duration(minutes: pMinutes))
-    )
-      at(vAt),
+    for (var vAt = pFrom; !vAt.isAfter(pTo); vAt = vAt.add(Duration(minutes: pMinutes))) at(vAt),
   ];
 
   group('trous', () {
@@ -168,10 +163,13 @@ void main() {
       expect(gapSegments(const []), isEmpty);
     });
 
-    test('l\'écart habituel fixe le seuil : trois heures ne sont pas un trou sur du relevé horaire', () {
-      expect(gapSegments(times([0, 60, 120, 300, 360])), isEmpty);
-      expect(gapSegments(times([0, 60, 120, 600, 660])), {3});
-    });
+    test(
+      'l\'écart habituel fixe le seuil : trois heures ne sont pas un trou sur du relevé horaire',
+      () {
+        expect(gapSegments(times([0, 60, 120, 300, 360])), isEmpty);
+        expect(gapSegments(times([0, 60, 120, 600, 660])), {3});
+      },
+    );
 
     test('un trou n\'est jamais plus court que le plancher de 30 minutes', () {
       expect(gapSegments(times([0, 5, 10, 40, 45, 50])), isEmpty);

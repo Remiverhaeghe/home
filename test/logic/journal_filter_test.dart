@@ -4,9 +4,17 @@ import 'package:home/logic/journal_filter.dart';
 
 void main() {
   final vText = [
-    detailEntry(DateTime(2026, 11, 29, 11, 0, 5), 'clim', '192.168.x.20 /common/basic_info : réponse en 310 ms'),
+    detailEntry(
+      DateTime(2026, 11, 29, 11, 0, 5),
+      'clim',
+      '192.168.x.20 /common/basic_info : réponse en 310 ms',
+    ),
     detailEntry(DateTime(2026, 11, 29, 11, 40), 'poele', '192.168.x.30 : étape 2 (« running »)'),
-    detailEntry(DateTime(2026, 11, 29, 11, 50), 'clim', 'commande vers 192.168.x.20 refusée : code 403'),
+    detailEntry(
+      DateTime(2026, 11, 29, 11, 50),
+      'clim',
+      'commande vers 192.168.x.20 refusée : code 403',
+    ),
     detailEntry(DateTime(2026, 11, 29, 11, 59, 30), 'service', 'tour terminé'),
   ].join('\n');
 
