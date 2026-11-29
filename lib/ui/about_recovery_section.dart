@@ -40,10 +40,7 @@ class _AboutRecoverySectionState extends State<AboutRecoverySection> {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: 24),
-              child: Text(
-                vTexts.recoveryTitle,
-                style: Theme.of(pContext).textTheme.titleMedium,
-              ),
+              child: Text(vTexts.recoveryTitle, style: Theme.of(pContext).textTheme.titleMedium),
             ),
             const SizedBox(height: 8),
             Text(vTexts.recoveryHelp),

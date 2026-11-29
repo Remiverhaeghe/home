@@ -4,11 +4,7 @@ import 'backup.dart';
 
 /// Résultat de la relecture d'une archive juste après son écriture.
 class ArchiveReport {
-  const ArchiveReport({
-    required this.at,
-    required this.files,
-    this.problems = const [],
-  });
+  const ArchiveReport({required this.at, required this.files, this.problems = const []});
 
   final DateTime at;
 

@@ -72,10 +72,8 @@ Map<String, SeasonRecord> updatedSeasons(
 /// La saison en cours et la précédente, dans la mesure où elles sont gardées.
 typedef SeasonPair = ({SeasonRecord? current, SeasonRecord? previous});
 
-SeasonPair seasonPair(Map<String, SeasonRecord> pSeasons, DateTime pNow) => (
-  current: pSeasons[seasonKey(pNow)],
-  previous: pSeasons['${seasonStart(pNow).year - 1}'],
-);
+SeasonPair seasonPair(Map<String, SeasonRecord> pSeasons, DateTime pNow) =>
+    (current: pSeasons[seasonKey(pNow)], previous: pSeasons['${seasonStart(pNow).year - 1}']);
 
 /// Ce que l'appli garde sur les saisons : l'objectif de dépense et chaque saison.
 class SeasonData {

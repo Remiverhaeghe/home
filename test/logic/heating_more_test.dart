@@ -22,7 +22,13 @@ void main() {
   });
 
   group('saisons', () {
-    const vReport = SeasonReport(days: 60, truncated: false, climHours: 100, stoveHours: 40, cost: 80);
+    const vReport = SeasonReport(
+      days: 60,
+      truncated: false,
+      climHours: 100,
+      stoveHours: 40,
+      cost: 80,
+    );
 
     test('la clé est l\'année du 1er octobre', () {
       expect(seasonKey(DateTime(2026, 12, 15)), '2026');
@@ -195,7 +201,10 @@ void main() {
       expect(vLater.projected, 400);
       expect(vLater.projectedOver, isTrue);
       expect(vLater.exceeded, isFalse);
-      expect(goalProgress(pSpent: 301, pGoal: 300, pDaysDone: 3, pSeasonDays: 200).exceeded, isTrue);
+      expect(
+        goalProgress(pSpent: 301, pGoal: 300, pDaysDone: 3, pSeasonDays: 200).exceeded,
+        isTrue,
+      );
     });
   });
 

@@ -113,8 +113,14 @@ void main() {
 
     expect(vStore.saved.seasons['2026']!.climHours, 2);
     expect(find.byKey(const Key('more-season-now')), findsOneWidget);
-    expect(find.textContaining('2025-2026 : 350,0 h de marche sur 90 jours relevés, 150,00 €'), findsOneWidget);
-    expect(find.textContaining('2026-2027 : 2,0 h de marche sur 68 jours relevés, 1,00 €'), findsOneWidget);
+    expect(
+      find.textContaining('2025-2026 : 350,0 h de marche sur 90 jours relevés, 150,00 €'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('2026-2027 : 2,0 h de marche sur 68 jours relevés, 1,00 €'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('sans saison précédente, pas de comparaison', (pTester) async {

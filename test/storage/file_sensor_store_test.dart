@@ -36,17 +36,20 @@ void main() {
     expect(await FileSensorStore(vFile).load(), isEmpty);
   });
 
-  test('un fichier abîmé est mis de côté, pour que l\'écriture suivante ne l\'efface pas', () async {
-    final vFile = File('${vFolder.path}/capteurs.json')..writeAsStringSync('{ pas du json');
-    final vStore = FileSensorStore(vFile);
+  test(
+    'un fichier abîmé est mis de côté, pour que l\'écriture suivante ne l\'efface pas',
+    () async {
+      final vFile = File('${vFolder.path}/capteurs.json')..writeAsStringSync('{ pas du json');
+      final vStore = FileSensorStore(vFile);
 
-    await vStore.load();
-    await vStore.save([bathroomSensor()]);
+      await vStore.load();
+      await vStore.save([bathroomSensor()]);
 
-    expect(File('${vFile.path}.abime').readAsStringSync(), '{ pas du json');
-    expect((await vStore.load()).single.name, 'Salle de bain');
-    expect(await quarantinedNames(vFolder), ['capteurs.json.abime']);
-  });
+      expect(File('${vFile.path}.abime').readAsStringSync(), '{ pas du json');
+      expect((await vStore.load()).single.name, 'Salle de bain');
+      expect(await quarantinedNames(vFolder), ['capteurs.json.abime']);
+    },
+  );
 
   test('une copie plus ancienne est remplacée, et effacer la mise de côté la retire', () async {
     final vFile = File('${vFolder.path}/capteurs.json');
