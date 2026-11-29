@@ -5,11 +5,14 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/advice.dart';
+import '../logic/month_heating.dart';
 import '../logic/monthly_report.dart';
 import '../logic/pdf_report.dart';
 import '../logic/rooms.dart';
 import '../state/house_controller.dart';
+import '../state/ac_controller.dart';
 import '../state/drying_controller.dart';
+import '../state/pellet_controller.dart';
 import '../storage/background_files.dart';
 import '../state/notes_controller.dart';
 import '../state/sensors_controller.dart';
@@ -40,6 +43,8 @@ class RoomsScreen extends StatelessWidget {
     this.notes,
     this.drying,
     this.files,
+    this.ac,
+    this.pellet,
     this.clock = DateTime.now,
   });
 
@@ -61,6 +66,10 @@ class RoomsScreen extends StatelessWidget {
 
   /// Carnet d'entretien : sert aux rappels de séchage.
   final BackgroundFiles? files;
+
+  /// Clims et poêle : donnent la dépense de chauffage du rapport du mois quand les jours gardés le couvrent.
+  final AcController? ac;
+  final PelletController? pellet;
 
   Future<void> _export(BuildContext pContext) async {
     final vTexts = AppLocalizations.of(pContext);
@@ -102,7 +111,16 @@ class RoomsScreen extends StatelessWidget {
       notes?.notes ?? const [],
     );
     final vName = 'home-rapport-${vMonth.year}-${vMonth.month.toString().padLeft(2, '0')}.pdf';
-    if (await saveFile!(vName, buildMonthlyReportPdf(vReport, vNow))) {
+    final vHeating = ac == null
+        ? null
+        : monthHeating(
+            pAc: ac!.runs,
+            pHosts: [for (final vUnit in ac!.units) vUnit.host],
+            pPellet: pellet?.stove == null ? null : pellet!.runs,
+            pMonth: vMonth,
+            pNow: vNow,
+          );
+    if (await saveFile!(vName, buildMonthlyReportPdf(vReport, vNow, pHeating: vHeating))) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.roomsMonthPdfSaved)));
     }
   }

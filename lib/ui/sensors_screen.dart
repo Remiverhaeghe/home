@@ -408,6 +408,8 @@ class SensorsScreen extends StatelessWidget {
                 notes: notes,
                 drying: drying,
                 files: files,
+                ac: acController,
+                pellet: pelletController,
                 probeNames: {
                   for (final vUnit in acController?.units ?? const <AcUnit>[])
                     acProbeId(vUnit.host): vUnit.name,

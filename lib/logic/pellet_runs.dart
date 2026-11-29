@@ -140,6 +140,20 @@ class PelletRuns {
     return vTotal / 60;
   }
 
+  /// Heures de marche du jour [pFrom] (compris) au jour [pTo] (exclu).
+  double hoursBetween(DateTime pFrom, DateTime pTo) {
+    final vFrom = _dayKey(pFrom);
+    final vTo = _dayKey(pTo);
+    var vTotal = 0;
+    for (final vEntry in minutesByDay.entries) {
+      if (vEntry.key.compareTo(vFrom) >= 0 && vEntry.key.compareTo(vTo) < 0) {
+        vTotal += vEntry.value;
+      }
+    }
+
+    return vTotal / 60;
+  }
+
   /// Heures de marche de la semaine d'avant : les 7 jours qui précèdent les 7 derniers.
   double hoursPreviousWeek(DateTime pNow) => hoursOver(14, pNow) - hoursOver(7, pNow);
 

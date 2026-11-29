@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/energy_insights.dart';
 import '../logic/heating_more.dart';
+import '../logic/pdf_report.dart';
 import '../logic/reading.dart';
 import '../state/ac_controller.dart';
 import '../state/house_controller.dart';
@@ -106,6 +107,18 @@ class _HeatingMoreSectionState extends State<HeatingMoreSection> {
         widget.pellet!.stove!.name: widget.pellet!.runs.minutesByDay,
     });
     final vSaved = await vSave('chauffage.csv', Uint8List.fromList(utf8.encode(vCsv)));
+    vMessenger.showSnackBar(
+      SnackBar(content: Text(vSaved ? vTexts.moreExportDone : vTexts.moreExportFailed)),
+    );
+  }
+
+  Future<void> _exportSeasons() async {
+    final vTexts = AppLocalizations.of(context);
+    final vMessenger = ScaffoldMessenger.of(context);
+    final vSaved = await widget.saveFile!(
+      'home-saisons.pdf',
+      buildSeasonReportPdf(_data, widget.now),
+    );
     vMessenger.showSnackBar(
       SnackBar(content: Text(vSaved ? vTexts.moreExportDone : vTexts.moreExportFailed)),
     );
@@ -222,6 +235,16 @@ class _HeatingMoreSectionState extends State<HeatingMoreSection> {
           ),
         ),
       ],
+      if (widget.saveFile != null && _data.seasons.isNotEmpty)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            key: const Key('more-season-pdf'),
+            onPressed: _exportSeasons,
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            label: Text(vTexts.moreSeasonPdf),
+          ),
+        ),
       if (widget.saveFile != null && (widget.ac.units.isNotEmpty || widget.pellet?.stove != null))
         Align(
           alignment: Alignment.centerLeft,

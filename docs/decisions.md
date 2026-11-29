@@ -234,3 +234,9 @@ Décision : la chronologie reprend `buildSiteJournal` (une sorte « Chantier »)
 Contexte : trois exports PDF de plus partagent l'assemblage du bilan ; le natif Android ne se teste pas ici.
 Décision : un test unique parcourt chaque générateur avec beaucoup de texte et vérifie références, longueurs et nombre de pages. `docs/verification-android.md` liste ce qui se coche sur l'appareil (notification, widgets, tuile, raccourcis, permissions, Bluetooth).
 Écarté : des seuils de conseil réglables de plus (rien n'indique qu'ils gênent) ; un test qui ouvre chaque entrée du menu (il demande tous les contrôleurs de l'appli, et les tests de parcours couvrent déjà les écrans principaux).
+
+## 2026-11-29 : chauffage sur une plage de dates
+
+Contexte : les heures de marche se comptaient seulement sur les N derniers jours jusqu'à maintenant.
+Décision : `RunLog`, `PelletRuns` et `AcRuns` savent compter du jour A (compris) au jour B (exclu), avec les mêmes règles d'heures creuses. La dépense d'un mois n'est donnée que si le mois est fini et tient dans les 90 jours gardés : sinon la ligne manque du rapport, plutôt qu'un chiffre trop bas. Le bilan des saisons en PDF reprend `saisons.json` tel quel, sans recalcul.
+Écarté : garder plus de 90 jours de marche (le fichier grossit, et les saisons gardées couvrent déjà la comparaison) ; un rapport de saison recalculé mois par mois (les mois de plus de 90 jours n'existent plus).

@@ -181,4 +181,16 @@ void main() {
     expect(vText, contains('2026-12-07;Salon;2,0'));
     expect(find.text('Fichier enregistré.'), findsOneWidget);
   });
+
+  testWidgets('le bilan des saisons s\'enregistre en PDF quand une saison est gardée', (
+    pTester,
+  ) async {
+    await open(pTester);
+
+    await pTester.tap(find.byKey(const Key('more-season-pdf')));
+    await pTester.pump();
+
+    expect(vSaved.single.$1, 'home-saisons.pdf');
+    expect(latin1.decode(vSaved.single.$2), contains('2026-2027'));
+  });
 }

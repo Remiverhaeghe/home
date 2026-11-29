@@ -1,0 +1,1 @@
+- Heures de marche et coût de chauffage calculés sur une plage de dates : le rapport PDF d'un mois passé porte la dépense (clims et poêle) quand les jours gardés le couvrent, et le bilan des saisons de chauffe s'enregistre en PDF.

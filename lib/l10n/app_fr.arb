@@ -1318,6 +1318,7 @@
   "moreGoalExceeded": "Objectif de {goal} € dépassé : {spent} € déjà dépensés.",
   "@moreGoalExceeded": {"placeholders": {"goal": {"type": "String"}, "spent": {"type": "String"}}},
   "moreExport": "Enregistrer les heures de marche (CSV)",
+  "moreSeasonPdf": "Enregistrer le bilan des saisons (PDF)",
   "moreExportDone": "Fichier enregistré.",
   "moreExportFailed": "Le fichier n'a pas été enregistré.",
   "energyShift": "Jusqu'à {amount} € par mois en décalant la marche vers les heures creuses.",
