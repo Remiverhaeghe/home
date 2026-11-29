@@ -12,7 +12,14 @@ import 'units_scope.dart';
 /// Carte d'un capteur : température en grand, humidité avec sa jauge, niveau de l'air, courbe du
 /// dernier jour et point de rosée.
 class SensorCard extends StatelessWidget {
-  const SensorCard({super.key, required this.sensor, this.onTap, this.place});
+  const SensorCard({
+    super.key,
+    required this.sensor,
+    this.onTap,
+    this.place,
+    this.favorite = false,
+    this.onFavorite,
+  });
 
   final Sensor sensor;
 
@@ -21,6 +28,10 @@ class SensorCard extends StatelessWidget {
 
   /// Ouvre le détail du capteur.
   final VoidCallback? onTap;
+
+  /// Capteur favori ; l'étoile n'apparaît que si [onFavorite] est donné.
+  final bool favorite;
+  final VoidCallback? onFavorite;
 
   @override
   Widget build(BuildContext pContext) {
@@ -57,6 +68,14 @@ class SensorCard extends StatelessWidget {
                   ),
                   if (vLevel != null)
                     _LevelChip(label: _levelLabel(vTexts, vLevel), color: vLevelColor),
+                  if (onFavorite != null)
+                    IconButton(
+                      key: Key('favorite-${sensor.name}'),
+                      visualDensity: VisualDensity.compact,
+                      tooltip: favorite ? vTexts.favoriteRemove : vTexts.favoriteAdd,
+                      icon: Icon(favorite ? Icons.star : Icons.star_border),
+                      onPressed: onFavorite,
+                    ),
                 ],
               ),
               if (vLast == null) ...[

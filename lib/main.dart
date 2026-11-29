@@ -20,6 +20,8 @@ import 'state/ac_controller.dart';
 import 'state/plan_controller.dart';
 import 'state/house_controller.dart';
 import 'state/appearance_controller.dart';
+import 'state/command_log.dart';
+import 'state/list_prefs_controller.dart';
 import 'state/notes_controller.dart';
 import 'state/pellet_controller.dart';
 import 'state/weather_controller.dart';
@@ -40,6 +42,8 @@ import 'storage/file_sensor_store.dart';
 import 'storage/house_store.dart';
 import 'storage/label_store.dart';
 import 'storage/plan_store.dart';
+import 'storage/command_store.dart';
+import 'storage/list_prefs_store.dart';
 import 'storage/notes_store.dart';
 import 'storage/pellet_runs_store.dart';
 import 'storage/pellet_store.dart';
@@ -74,12 +78,15 @@ Future<void> main() async {
   final vResponses = FileResponseLog(vFolder);
   final vReadOnly = ReadOnlyController(FileReadOnlyStore(vFolder));
   await vReadOnly.load();
+  final vCommands = CommandLog(FileCommandStore(File('${vFolder.path}/commandes.json')));
+  await vCommands.load();
   final vAc = AcController(
     FileAcStore(File('${vFolder.path}/climatisations.json')),
     HttpDaikinLink(detail: vDetail, responses: vResponses),
     runsStore: FileAcRunsStore(File('${vFolder.path}/marche-clims.json')),
     detail: vDetail,
     readOnly: vReadOnly,
+    commands: vCommands,
   );
   await vAc.load();
   final vSettingsJournal = FileSettingsJournal(vFolder);
@@ -92,6 +99,7 @@ Future<void> main() async {
     HttpRelayLink(detail: vDetail, responses: vResponses),
     detail: vDetail,
     readOnly: vReadOnly,
+    commands: vCommands,
   );
   await vRelays.load();
   final vPellet = PelletController(
@@ -100,6 +108,7 @@ Future<void> main() async {
     runsStore: FilePelletRunsStore(File('${vFolder.path}/marche-poele.json')),
     detail: vDetail,
     readOnly: vReadOnly,
+    commands: vCommands,
   );
   await vPellet.load();
   final vHouse = HouseController(FileHouseStore(File('${vFolder.path}/maison.json')));
@@ -113,6 +122,8 @@ Future<void> main() async {
   await vLook.load();
   final vNotes = NotesController(FileNotesStore(File('${vFolder.path}/notes.json')));
   await vNotes.load();
+  final vList = ListPrefsController(FileListPrefsStore(File('${vFolder.path}/liste.json')));
+  await vList.load();
   // Sans autorisation ou sans lieu, rien ne part ; au plus une récupération par heure
   unawaited(vWeather.refresh(vHouse.house.location));
   final vFiles = BackgroundFiles(vFolder);
@@ -146,6 +157,8 @@ Future<void> main() async {
       backupFiles: BackupFiles(vFolder),
       appearance: vLook,
       notes: vNotes,
+      listPrefs: vList,
+      commandLog: vCommands,
       onRestored: () async {
         await vController.load();
         await vAc.load();
@@ -156,6 +169,8 @@ Future<void> main() async {
         await vWeather.load();
         await vLook.load();
         await vNotes.load();
+        await vList.load();
+        await vCommands.load();
       },
       notifier: vNotifier,
       background: vBackground,

@@ -15,6 +15,8 @@ import 'logic/appearance.dart';
 import 'logic/house.dart';
 import 'logic/units.dart';
 import 'state/appearance_controller.dart';
+import 'state/command_log.dart';
+import 'state/list_prefs_controller.dart';
 import 'state/notes_controller.dart';
 import 'state/pellet_controller.dart';
 import 'state/probe_recorder.dart';
@@ -57,6 +59,8 @@ class HomeApp extends StatefulWidget {
     this.backupFiles,
     this.appearance,
     this.notes,
+    this.listPrefs,
+    this.commandLog,
     this.onRestored,
     this.notifier,
     this.background,
@@ -87,6 +91,12 @@ class HomeApp extends StatefulWidget {
   /// Thème et taille du texte ; sans lui, thème sombre et texte normal.
   final AppearanceController? appearance;
   final NotesController? notes;
+
+  /// Tri, filtre et favoris de la liste des capteurs.
+  final ListPrefsController? listPrefs;
+
+  /// Historique des commandes envoyées.
+  final CommandLog? commandLog;
   final Future<void> Function()? onRestored;
 
   /// Notifications d'alerte ; sans elles, les alertes restent visibles dans l'écran Pilotage.
@@ -388,6 +398,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
             backupFiles: widget.backupFiles,
             appearance: widget.appearance,
             notes: widget.notes,
+            listPrefs: widget.listPrefs,
+            commandLog: widget.commandLog,
             onRestored: widget.onRestored,
             background: widget.background,
             files: widget.files,

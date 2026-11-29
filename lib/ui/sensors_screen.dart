@@ -25,6 +25,9 @@ import '../logic/house.dart';
 import '../logic/thermopro_csv.dart';
 import '../state/appearance_controller.dart';
 import '../state/house_controller.dart';
+import '../logic/sensor_list.dart';
+import '../state/command_log.dart';
+import '../state/list_prefs_controller.dart';
 import '../state/notes_controller.dart';
 import '../storage/backup_files.dart';
 import '../state/pellet_controller.dart';
@@ -53,6 +56,9 @@ import 'reminders_screen.dart';
 import 'house_timeline_screen.dart';
 import 'self_test_checks.dart';
 import 'self_test_screen.dart';
+import 'command_history_screen.dart';
+import 'fresh_sensors_card.dart';
+import 'list_options_sheet.dart';
 import 'sensor_card.dart';
 import 'rooms_screen.dart';
 import 'sensor_detail_screen.dart';
@@ -115,6 +121,8 @@ class SensorsScreen extends StatelessWidget {
     this.backupFiles,
     this.appearance,
     this.notes,
+    this.listPrefs,
+    this.commandLog,
     this.onRestored,
     this.errorLog,
     this.detailLog,
@@ -159,6 +167,12 @@ class SensorsScreen extends StatelessWidget {
   final BackupFiles? backupFiles;
   final AppearanceController? appearance;
   final NotesController? notes;
+
+  /// Tri, filtre, regroupement et favoris de la liste ; sans lui, la liste reste groupée par étage.
+  final ListPrefsController? listPrefs;
+
+  /// Historique des commandes ; son écran n'apparaît que s'il est fourni.
+  final CommandLog? commandLog;
   final Future<void> Function()? onRestored;
 
   /// Journal d'erreurs ; son bouton « À propos » n'apparaît que s'il est fourni.
@@ -523,6 +537,23 @@ class SensorsScreen extends StatelessWidget {
               ),
             ),
           ),
+        if (commandLog != null)
+          _MenuEntry(
+            Icons.history,
+            pTexts.commandsOpen,
+            () => _open(
+              pContext,
+              (_) => CommandHistoryScreen(
+                log: commandLog!,
+                names: {
+                  for (final vUnit in acController?.units ?? const <AcUnit>[])
+                    maskHost(vUnit.host): vUnit.name,
+                  if (pelletController?.stove case final PelletStove vStove)
+                    maskHost(vStove.host): vStove.name,
+                },
+              ),
+            ),
+          ),
         if (files != null)
           _MenuEntry(
             Icons.timeline,
@@ -649,6 +680,16 @@ class SensorsScreen extends StatelessWidget {
             icon: const Icon(Icons.search),
             onPressed: () => _search(pContext),
           ),
+          if (listPrefs != null)
+            IconButton(
+              key: const Key('list-options'),
+              tooltip: vTexts.listOptionsOpen,
+              icon: const Icon(Icons.tune),
+              onPressed: () => showModalBottomSheet<void>(
+                context: pContext,
+                builder: (_) => ListOptionsSheet(controller: listPrefs!),
+              ),
+            ),
           IconButton(
             tooltip: vTexts.refreshOpen,
             icon: const Icon(Icons.refresh),
@@ -680,7 +721,7 @@ class SensorsScreen extends StatelessWidget {
         label: Text(vTexts.importFile),
       ),
       body: ListenableBuilder(
-        listenable: Listenable.merge([controller, ?houseController]),
+        listenable: Listenable.merge([controller, ?houseController, ?listPrefs]),
         builder: (pContext, _) {
           final vSensors = controller.sensors;
           if (vSensors.isEmpty) {
@@ -692,24 +733,48 @@ class SensorsScreen extends StatelessWidget {
             );
           }
           final vHouse = houseController?.house ?? const House();
-          final vGroups = groupSensors(vSensors, vHouse);
+          final vPrefs = listPrefs?.prefs ?? const ListPrefs();
+          final vNow = DateTime.now();
+          final vSections = listSections(vSensors, vHouse, vPrefs, vNow);
+          final vFresh = vSensors.where((pS) => isFreshSensor(pS, vHouse, vNow)).length;
           final vTitled = vHouse.places.isNotEmpty;
           final vItems = <Widget>[
-            for (final vGroup in vGroups) ...[
-              if (vTitled)
+            if (listPrefs != null && vFresh > 0 && vPrefs.filter != ListFilter.fresh)
+              FreshSensorsCard(
+                count: vFresh,
+                onShow: () => listPrefs!.setFilter(ListFilter.fresh),
+              ),
+            if (vSections.isEmpty)
+              Column(
+                key: const Key('list-empty-filter'),
+                children: [
+                  Text(vTexts.listFilterEmpty, textAlign: TextAlign.center),
+                  TextButton(
+                    key: const Key('list-clear-filter'),
+                    onPressed: () => listPrefs?.setFilter(ListFilter.all),
+                    child: Text(vTexts.listFilterClear),
+                  ),
+                ],
+              ),
+            for (final vSection in vSections) ...[
+              if (!vSection.flat && (vTitled || vSection.favorites))
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
-                    _groupTitle(vTexts, vGroup),
+                    _sectionTitle(vTexts, vSection),
                     style: Theme.of(pContext).textTheme.titleSmall,
                   ),
                 ),
               AdaptiveCards(
                 children: [
-                  for (final vSensor in vGroup.sensors)
+                  for (final vSensor in vSection.sensors)
                     SensorCard(
                       sensor: vSensor,
                       place: _placeSummary(vTexts, vHouse.placeOf(vSensor.name)),
+                      favorite: vPrefs.favorites.contains(vSensor.name),
+                      onFavorite: listPrefs == null
+                          ? null
+                          : () => listPrefs!.toggleFavorite(vSensor.name),
                       onTap: () => _openSensor(pContext, vSensor, vSensors, vHouse),
                     ),
                 ],
@@ -733,12 +798,15 @@ class SensorsScreen extends StatelessWidget {
   }
 }
 
-String _groupTitle(AppLocalizations pTexts, SensorGroup pGroup) {
-  if (pGroup.outdoor) {
+String _sectionTitle(AppLocalizations pTexts, ListSection pSection) {
+  if (pSection.favorites) {
+    return pTexts.groupFavorites;
+  }
+  if (pSection.outdoor) {
     return pTexts.groupOutdoor;
   }
 
-  return pGroup.floor == null ? pTexts.groupUnplaced : floorName(pTexts, pGroup.floor!);
+  return pSection.floor == null ? pTexts.groupUnplaced : floorName(pTexts, pSection.floor!);
 }
 
 /// « Chambre · Premier étage », ou rien quand l'emplacement est vide.
