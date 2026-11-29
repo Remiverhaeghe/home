@@ -10,11 +10,29 @@ import 'units_scope.dart';
 /// Courbes des moyennes par jour : température en ambre, humidité en bleu. Chaque courbe est
 /// ramenée à sa propre échelle (de son minimum à son maximum), pour que la forme se lise même
 /// quand la température varie de deux degrés et l'humidité de trente points.
-class DayChart extends StatelessWidget {
+class DayChart extends StatefulWidget {
   const DayChart({super.key, required this.days, required this.semanticLabel});
 
   final List<DayAverage> days;
   final String semanticLabel;
+
+  @override
+  State<DayChart> createState() => _DayChartState();
+}
+
+class _DayChartState extends State<DayChart> {
+  /// Jour montré par le curseur.
+  int? _picked;
+
+  List<DayAverage> get days => widget.days;
+  String get semanticLabel => widget.semanticLabel;
+
+  void _pick(double pDx, double pWidth) {
+    if (days.length < 2 || pWidth <= 0) {
+      return;
+    }
+    setState(() => _picked = ((pDx / pWidth).clamp(0.0, 1.0) * (days.length - 1)).round());
+  }
 
   @override
   Widget build(BuildContext pContext) {
@@ -32,7 +50,24 @@ class DayChart extends StatelessWidget {
       if (days.length > 1) vDate.format(days.last.day),
     ];
 
-    return AxisFrame(
+    final vPicked = _picked != null && _picked! < days.length ? days[_picked!] : null;
+    final vReadout = vPicked == null
+        ? vTexts.chartTouchHint
+        : vTexts.chartDayReadout(
+            vDate.format(vPicked.day),
+            vUnits.temp(vPicked.temp),
+            vTexts.humidityValue(vPicked.humidity.round().toString()),
+          );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          vReadout,
+          key: const Key('chart-readout'),
+          style: Theme.of(pContext).textTheme.labelMedium,
+        ),
+        AxisFrame(
       height: 160,
       left: days.isEmpty
           ? const []
@@ -53,15 +88,25 @@ class DayChart extends StatelessWidget {
       bottom: vDates,
       child: Semantics(
         label: semanticLabel,
-        child: CustomPaint(
-          painter: DayChartPainter(
-            days: days,
-            temperature: vColors.temperature,
-            humidity: vColors.humidity,
-            grid: Theme.of(pContext).colorScheme.outlineVariant,
+        child: LayoutBuilder(
+          builder: (pContext, pBox) => GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (pDetails) => _pick(pDetails.localPosition.dx, pBox.maxWidth),
+            onHorizontalDragUpdate: (pDetails) => _pick(pDetails.localPosition.dx, pBox.maxWidth),
+            child: CustomPaint(
+              painter: DayChartPainter(
+                days: days,
+                temperature: vColors.temperature,
+                humidity: vColors.humidity,
+                grid: Theme.of(pContext).colorScheme.outlineVariant,
+                picked: _picked,
+              ),
+            ),
           ),
         ),
       ),
+        ),
+      ],
     );
   }
 }
@@ -72,8 +117,11 @@ class DayChartPainter extends CustomPainter {
     required this.temperature,
     required this.humidity,
     required this.grid,
+    this.picked,
   });
 
+  /// Position du jour choisi, null sans curseur.
+  final int? picked;
   final List<DayAverage> days;
   final Color temperature;
   final Color humidity;
@@ -113,6 +161,17 @@ class DayChartPainter extends CustomPainter {
       final vY = pSize.height * vRow / 4;
       pCanvas.drawLine(Offset(0, vY), Offset(pSize.width, vY), vGrid);
     }
+    final vPicked = picked;
+    if (vPicked != null && vPicked < days.length) {
+      final vX = days.length == 1 ? pSize.width / 2 : pSize.width * vPicked / (days.length - 1);
+      pCanvas.drawLine(
+        Offset(vX, 0),
+        Offset(vX, pSize.height),
+        Paint()
+          ..color = grid
+          ..strokeWidth = 1.5,
+      );
+    }
     for (final (vValues, vColor) in [
       (days.map((pDay) => pDay.humidity).toList(), humidity),
       (days.map((pDay) => pDay.temp).toList(), temperature),
@@ -134,5 +193,6 @@ class DayChartPainter extends CustomPainter {
       pOld.days != days ||
       pOld.temperature != temperature ||
       pOld.humidity != humidity ||
-      pOld.grid != grid;
+      pOld.grid != grid ||
+      pOld.picked != picked;
 }

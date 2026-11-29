@@ -86,4 +86,48 @@ void main() {
     expect(find.text('17,0 °C'), findsOneWidget);
     expect(find.text('21,0 °C'), findsOneWidget);
   });
+
+  testWidgets('toucher la courbe d\'une sonde affiche l\'heure et la température du relevé', (
+    pTester,
+  ) async {
+    final vStart = DateTime(2026, 12, 1, 8);
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: ProbeChart(
+            probe: [
+              (at: vStart, temp: 18),
+              (at: vStart.add(const Duration(hours: 2)), temp: 20),
+              (at: vStart.add(const Duration(hours: 4)), temp: 22),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Touche la courbe pour lire une valeur.'), findsOneWidget);
+
+    final vBox = pTester.getRect(find.byType(CustomPaint).last);
+    await pTester.tapAt(Offset(vBox.right - 1, vBox.center.dy));
+    await pTester.pump();
+
+    expect(find.textContaining('12:00 : 22,0 °C'), findsOneWidget);
+  });
+
+  testWidgets('toucher la courbe des jours affiche la date, la température et l\'humidité', (
+    pTester,
+  ) async {
+    final vDays = [
+      for (var vIndex = 0; vIndex < 3; vIndex++)
+        DayAverage(day: DateTime(2026, 12, 1 + vIndex), temp: 18.0 + vIndex, humidity: 40.0 + vIndex * 10),
+    ];
+    await pTester.pumpWidget(
+      localized(Scaffold(body: DayChart(days: vDays, semanticLabel: 'courbe'))),
+    );
+
+    final vBox = pTester.getRect(find.byType(CustomPaint).last);
+    await pTester.tapAt(Offset(vBox.left + 1, vBox.center.dy));
+    await pTester.pump();
+
+    expect(find.textContaining('18,0 °C, 40 %'), findsOneWidget);
+  });
 }
