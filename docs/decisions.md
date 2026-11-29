@@ -253,3 +253,9 @@ Limite : sans bilan du soir activé, aucun conseil n'est envoyé en notification
 Contexte : les notes et le séchage disent ce qui a été fait dans une pièce, pas ce que ça a coûté.
 Décision : des dépenses saisies à la main (objet, montant en euros, jour), rangées dans `budget-chantier.json` et dans la sauvegarde, avec un total par pièce sur la fiche et dans son PDF. Home ne connaît aucun prix : rien n'est estimé. Un montant nul, négatif ou illisible est refusé, une ligne abîmée du fichier est ignorée.
 Écarté : un budget global de la maison (les totaux par pièce suffisent pour un devis) ; des catégories (plus de saisie pour peu de gain).
+
+## 2026-11-29 : état des sauvegardes et restauration partielle
+
+Contexte : rien ne disait depuis quand aucune sauvegarde n'avait été faite, et la restauration remplaçait tout.
+Décision : la date de la dernière sauvegarde est rangée dans `derniere-sauvegarde.txt`, volontairement hors de la sauvegarde (elle décrirait l'appareil, pas les données). L'écran avertit après 30 jours ou sans sauvegarde, et liste les fichiers dont le contenu n'est pas du JSON. La restauration affiche les fichiers de la sauvegarde, tous cochés, et ne remplace que ceux qui restent cochés ; chaque fichier remplacé garde sa copie `.avant`.
+Écarté : une notification de rappel (l'avertissement se voit dans l'écran où l'on agit, sans permission de plus) ; réparer un fichier illisible tout seul (on ne devine pas ce qu'il contenait).

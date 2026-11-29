@@ -23,6 +23,23 @@ class BackupFiles {
     return rFiles;
   }
 
+  /// Date de la dernière sauvegarde enregistrée par l'appli, null s'il n'y en a pas ou si le
+  /// fichier est illisible.
+  Future<DateTime?> lastBackup() async {
+    final vFile = File('${folder.path}/derniere-sauvegarde.txt');
+    if (!await vFile.exists()) {
+      return null;
+    }
+
+    return DateTime.tryParse((await vFile.readAsString()).trim());
+  }
+
+  Future<void> markBackup(DateTime pAt) async {
+    final vTemp = File('${folder.path}/derniere-sauvegarde.txt.tmp');
+    await vTemp.writeAsString(pAt.toIso8601String(), flush: true);
+    await vTemp.rename('${folder.path}/derniere-sauvegarde.txt');
+  }
+
   /// Remplace les fichiers par ceux de la sauvegarde. Chaque fichier remplacé est d'abord copié en
   /// `.avant`, puis le nouveau est écrit sans risque de fichier à moitié écrit. Renvoie le nombre
   /// de fichiers écrits.

@@ -1,0 +1,2 @@
+- Écran de sauvegarde : date de la dernière sauvegarde avec un avertissement au-delà de 30 jours, liste des fichiers de données illisibles.
+- Restauration : choix des fichiers à reprendre, tous cochés au départ.
