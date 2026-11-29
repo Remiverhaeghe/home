@@ -33,6 +33,7 @@ class AboutScreen extends StatefulWidget {
     this.probes,
     this.settingsJournal,
     this.access,
+    this.showSettings = true,
     this.loadChangelog = _bundledChangelog,
   });
 
@@ -52,6 +53,9 @@ class AboutScreen extends StatefulWidget {
 
   /// Code d'accès et lecture seule ; sans eux, la section n'apparaît pas.
   final AccessControls? access;
+
+  /// Réglages (service, échange, accès, journaux) montrés ici ; faux quand l'onglet Réglages les porte.
+  final bool showSettings;
 
   /// Lit le CHANGELOG livré avec l'appli ; remplacé dans les tests.
   final Future<String> Function() loadChangelog;
@@ -142,11 +146,13 @@ class _AboutScreenState extends State<AboutScreen> {
                 ),
               ],
               if (widget.files case final BackgroundFiles vFiles) ...[
-                const SizedBox(height: 24),
-                AboutModeSection(files: vFiles, detail: widget.detail),
-                AboutRecoverySection(files: vFiles),
-                const SizedBox(height: 24),
-                AboutExchangeSection(files: vFiles, detail: widget.detail),
+                if (widget.showSettings) ...[
+                  const SizedBox(height: 24),
+                  AboutModeSection(files: vFiles, detail: widget.detail),
+                  AboutRecoverySection(files: vFiles),
+                  const SizedBox(height: 24),
+                  AboutExchangeSection(files: vFiles, detail: widget.detail),
+                ],
                 const SizedBox(height: 24),
                 AboutReportSection(
                   files: vFiles,
@@ -156,18 +162,21 @@ class _AboutScreenState extends State<AboutScreen> {
                   probes: widget.probes,
                 ),
               ],
-              if (widget.access case final AccessControls vAccess) ...[
-                const SizedBox(height: 24),
-                AboutAccessSection(access: vAccess),
-              ],
-              if (widget.settingsJournal case final SettingsJournal vJournal) ...[
-                const SizedBox(height: 24),
-                AboutSettingsSection(journal: vJournal),
-              ],
-              if (widget.detail case final DetailLog vDetail) ...[
-                const SizedBox(height: 24),
-                AboutDetailSection(detail: vDetail, saveFile: widget.saveFile),
-              ],
+              if (widget.showSettings)
+                if (widget.access case final AccessControls vAccess) ...[
+                  const SizedBox(height: 24),
+                  AboutAccessSection(access: vAccess),
+                ],
+              if (widget.showSettings)
+                if (widget.settingsJournal case final SettingsJournal vJournal) ...[
+                  const SizedBox(height: 24),
+                  AboutSettingsSection(journal: vJournal),
+                ],
+              if (widget.showSettings)
+                if (widget.detail case final DetailLog vDetail) ...[
+                  const SizedBox(height: 24),
+                  AboutDetailSection(detail: vDetail, saveFile: widget.saveFile),
+                ],
             ],
           );
         },

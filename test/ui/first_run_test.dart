@@ -23,7 +23,9 @@ void main() {
     final vFiles = BackgroundFiles(vFolder);
     final vSensors = SensorsController(MemorySensorStore());
     await vSensors.load();
-    await pTester.pumpWidget(HomeApp(controller: vSensors, files: vFiles, firstRun: true));
+    await pTester.pumpWidget(
+      HomeApp(startTab: 1, controller: vSensors, files: vFiles, firstRun: true),
+    );
     await pTester.pumpAndSettle();
 
     expect(find.text('Bienvenue dans Home'), findsOneWidget);

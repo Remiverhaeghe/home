@@ -1,0 +1,98 @@
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../state/access_controls.dart';
+import '../storage/background_files.dart';
+import '../storage/detail_log.dart';
+import '../storage/error_log_store.dart';
+import '../storage/probe_store.dart';
+import '../storage/settings_journal.dart';
+import 'about_access_section.dart';
+import 'about_detail_section.dart';
+import 'about_exchange_section.dart';
+import 'about_mode_section.dart';
+import 'about_recovery_section.dart';
+import 'about_screen.dart';
+import 'about_settings_section.dart';
+
+/// Onglet Réglages : tout ce qui se règle (service de relevé, échange, accès, journal des réglages,
+/// journal détaillé). « À propos » ne garde que la version, les nouveautés et le rapport.
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({
+    super.key,
+    required this.saveFile,
+    this.errorLog,
+    this.detail,
+    this.files,
+    this.probes,
+    this.settingsJournal,
+    this.access,
+  });
+
+  final Future<bool> Function(String pFileName, Uint8List pBytes) saveFile;
+  final ErrorLogStore? errorLog;
+  final DetailLog? detail;
+  final BackgroundFiles? files;
+  final ProbeStore? probes;
+  final SettingsJournal? settingsJournal;
+  final AccessControls? access;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vLog = errorLog;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(vTexts.settingsTitle)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (vLog != null)
+            ListTile(
+              key: const Key('settings-about'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.info_outline),
+              title: Text(vTexts.aboutOpen),
+              subtitle: Text(vTexts.settingsAboutHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(pContext).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => AboutScreen(
+                    log: vLog,
+                    saveFile: saveFile,
+                    detail: detail,
+                    files: files,
+                    probes: probes,
+                    showSettings: false,
+                  ),
+                ),
+              ),
+            ),
+          if (files case final BackgroundFiles vFiles) ...[
+            const SizedBox(height: 16),
+            AboutModeSection(files: vFiles, detail: detail),
+            AboutRecoverySection(files: vFiles),
+            const SizedBox(height: 24),
+            AboutExchangeSection(files: vFiles, detail: detail),
+          ],
+          if (access case final AccessControls vAccess) ...[
+            const SizedBox(height: 24),
+            AboutAccessSection(access: vAccess),
+          ],
+          if (settingsJournal case final SettingsJournal vJournal) ...[
+            const SizedBox(height: 24),
+            AboutSettingsSection(journal: vJournal),
+          ],
+          if (detail case final DetailLog vDetail) ...[
+            const SizedBox(height: 24),
+            AboutDetailSection(detail: vDetail, saveFile: saveFile),
+          ],
+          if (files == null && access == null && settingsJournal == null && detail == null)
+            Text(vTexts.settingsEmpty, key: const Key('settings-empty')),
+        ],
+      ),
+    );
+  }
+}

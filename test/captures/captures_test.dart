@@ -56,7 +56,7 @@ Future<void> _openApp(WidgetTester pTester) async {
   await vSensors.load();
   final vHouse = HouseController(MemoryHouseStore(demoHouse()));
   await vHouse.load();
-  await pTester.pumpWidget(HomeApp(controller: vSensors, houseController: vHouse));
+  await pTester.pumpWidget(HomeApp(startTab: 1, controller: vSensors, houseController: vHouse));
   await pTester.pumpAndSettle();
 }
 

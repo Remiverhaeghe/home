@@ -65,7 +65,7 @@ void main() {
     final vController = AppearanceController(MemoryAppearanceStore());
     await vController.load();
     final vSensors = SensorsController(MemorySensorStore());
-    await pTester.pumpWidget(HomeApp(controller: vSensors, appearance: vController));
+    await pTester.pumpWidget(HomeApp(startTab: 1, controller: vSensors, appearance: vController));
     await pTester.pumpAndSettle();
 
     expect(find.text('Capteurs de la maison'), findsOneWidget);
@@ -91,7 +91,7 @@ void main() {
     await vController.load();
     final vSensors = SensorsController(MemorySensorStore());
 
-    await pTester.pumpWidget(HomeApp(controller: vSensors, appearance: vController));
+    await pTester.pumpWidget(HomeApp(startTab: 1, controller: vSensors, appearance: vController));
     await pTester.pumpAndSettle();
 
     final vContext = pTester.element(find.byType(Scaffold).first);

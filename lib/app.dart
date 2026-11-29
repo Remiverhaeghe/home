@@ -43,7 +43,10 @@ import 'logic/demo.dart';
 import 'storage/house_store.dart';
 import 'storage/sensor_store.dart';
 import 'ui/first_run_screen.dart';
+import 'ui/app_shell.dart';
+import 'ui/dashboard_screen.dart';
 import 'ui/sensors_screen.dart';
+import 'ui/settings_screen.dart';
 import 'ui/theme.dart';
 import 'ui/units_scope.dart';
 
@@ -79,10 +82,14 @@ class HomeApp extends StatefulWidget {
     this.xiaomiLink,
     this.probeStore,
     this.firstRun = false,
+    this.startTab = 0,
     this.clock = DateTime.now,
   });
 
   final SensorsController controller;
+
+  /// Onglet ouvert au démarrage : 0 accueil, 1 capteurs, 2 réglages.
+  final int startTab;
   final AcController? acController;
   final PlanController? planController;
 
@@ -454,34 +461,53 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     initialRoute: '/',
     home: _showFirstRun
         ? Builder(builder: _firstRunScreen)
-        : SensorsScreen(
-            controller: widget.controller,
-            xiaomiLink: widget.xiaomiLink,
-            acController: widget.acController,
-            planController: widget.planController,
-            relayController: widget.relayController,
-            pelletController: widget.pelletController,
-            probeStore: widget.probeStore,
-            notifier: widget.notifier,
-            errorLog: widget.errorLog,
-            detailLog: widget.detailLog,
-            settingsJournal: widget.settingsJournal,
-            access: widget.access,
-            houseController: widget.houseController,
-            weatherController: widget.weatherController,
-            backupFiles: widget.backupFiles,
-            appearance: widget.appearance,
-            notes: widget.notes,
-            drying: widget.drying,
-            budget: widget.budget,
-            pinRoom: widget.pinRoom,
-            roomLinks: _roomLinks,
-            listPrefs: widget.listPrefs,
-            commandLog: widget.commandLog,
-            seenNews: widget.seenNews,
-            onRestored: widget.onRestored,
-            background: widget.background,
-            files: widget.files,
+        : AppShell(
+            startTab: widget.startTab,
+            home: (pShowSensors) => DashboardScreen(
+              controller: widget.controller,
+              houseController: widget.houseController,
+              weatherController: widget.weatherController,
+              onShowSensors: pShowSensors,
+              clock: widget.clock,
+            ),
+            settings: SettingsScreen(
+              saveFile: saveFileDialog,
+              errorLog: widget.errorLog,
+              detail: widget.detailLog,
+              files: widget.files,
+              probes: widget.probeStore,
+              settingsJournal: widget.settingsJournal,
+              access: widget.access,
+            ),
+            sensors: SensorsScreen(
+              controller: widget.controller,
+              xiaomiLink: widget.xiaomiLink,
+              acController: widget.acController,
+              planController: widget.planController,
+              relayController: widget.relayController,
+              pelletController: widget.pelletController,
+              probeStore: widget.probeStore,
+              notifier: widget.notifier,
+              errorLog: widget.errorLog,
+              detailLog: widget.detailLog,
+              settingsJournal: widget.settingsJournal,
+              access: widget.access,
+              houseController: widget.houseController,
+              weatherController: widget.weatherController,
+              backupFiles: widget.backupFiles,
+              appearance: widget.appearance,
+              notes: widget.notes,
+              drying: widget.drying,
+              budget: widget.budget,
+              pinRoom: widget.pinRoom,
+              roomLinks: _roomLinks,
+              listPrefs: widget.listPrefs,
+              commandLog: widget.commandLog,
+              seenNews: widget.seenNews,
+              onRestored: widget.onRestored,
+              background: widget.background,
+              files: widget.files,
+            ),
           ),
   );
 }
