@@ -79,3 +79,5 @@ En attente : pas encore de NAS ni de VPN, les lots A et B démarrent quand il se
 7. Poêle, relais et alertes : lots 10, 11 et 16 de la liste de 100.
 
 Fait avec : journal détaillé des clims, version de l'APK dans les journaux, graduations avec unités sur les courbes.
+
+Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta cloud (compte développeur, 200 requêtes par jour) ou VPN vers la box ; poêle : à décrire. Voir `docs/decisions.md`.

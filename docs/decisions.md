@@ -78,3 +78,10 @@ Décision : un téléphone ou une tablette resté à la maison garde le service 
 Contexte : pas de NAS pour le moment, mais le reste peut se préparer. Hors de la maison, ni les capteurs Bluetooth ni les climatisations et le poêle (Wi-Fi local) ne sont joignables depuis le téléphone.
 Décision : un réglage « Normal » ou « Relais » dans « À propos » (le mot reste à confirmer), la règle `roomReference` (capteur récent, sinon clim, sinon poêle, au plus 15 minutes) et l'interface `HomeServerLink` avec une seule implémentation suspendue qui n'accède à rien. Le rattrapage des trous au retour attend le décodage des dates de l'historique.
 Écarté : brancher tout de suite un client HTTPS que rien ne permettrait de tester. À reconsidérer quand le NAS et le VPN existent.
+
+## 2026-11-29 : accès aux clims et au poêle hors de la maison, à préparer
+
+Contexte : Rémi joint ses clims et son poêle hors de la maison par les applis des fabricants et veut le même service dans Home, en lecture et en commande.
+Constats : l'API cloud Daikin Onecta demande une application enregistrée sur le portail développeur Daikin (identifiant et secret client), une redirection OAuth en HTTPS qui n'est pas `localhost`, et limite chaque application à 200 requêtes par jour (relevé conseillé toutes les 15 minutes, au moins 10 minutes entre deux marche/arrêt). Pour le poêle Ecoforest, aucune API cloud publique n'a été trouvée : les intégrations connues sont locales. L'accès distant de son appli reste à décrire avant d'écrire du code.
+Décision : rien n'est écrit tant que ces points ne sont pas levés. Piste moins coûteuse à comparer : un VPN vers la box, qui laisserait Home parler en local à tout (clims, poêle, relais, plus tard le NAS) avec la même vérification d'adresse privée.
+Écarté pour l'instant : un client cloud Daikin sans identifiants de développeur, et un client Ecoforest écrit sans documentation.
