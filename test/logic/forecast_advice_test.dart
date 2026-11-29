@@ -75,13 +75,16 @@ void main() {
       expect(vDays.single.value, -2);
     });
 
-    test('pas de gel prévu : liste vide ; un jour hors de la fenêtre de trois jours est ignoré', () {
-      final vForecast = _hours(DateTime(2026, 12, 10, 14), DateTime(2026, 12, 15), (pAt) {
-        return pAt.day == 14 ? -4 : 3;
-      });
+    test(
+      'pas de gel prévu : liste vide ; un jour hors de la fenêtre de trois jours est ignoré',
+      () {
+        final vForecast = _hours(DateTime(2026, 12, 10, 14), DateTime(2026, 12, 15), (pAt) {
+          return pAt.day == 14 ? -4 : 3;
+        });
 
-      expect(frostAhead(vForecast, _now), isEmpty);
-    });
+        expect(frostAhead(vForecast, _now), isEmpty);
+      },
+    );
 
     test('une journée à 31 °C est annoncée chaude, 29 °C non', () {
       final vForecast = _hours(DateTime(2026, 7, 10, 14), DateTime(2026, 7, 13), (pAt) {
@@ -112,7 +115,12 @@ void main() {
     });
 
     test('si l\'air extérieur est aussi humide que la pièce, aérer ne sert à rien', () {
-      final vForecast = _hours(DateTime(2026, 12, 10, 14), DateTime(2026, 12, 11, 14), (_) => 18, humidity: 90);
+      final vForecast = _hours(
+        DateTime(2026, 12, 10, 14),
+        DateTime(2026, 12, 11, 14),
+        (_) => 18,
+        humidity: 90,
+      );
 
       expect(bestAiringHour(vForecast, room, _now), isNull);
     });
@@ -143,7 +151,15 @@ void main() {
     });
 
     test('le rendement de la clim baisse avec le froid', () {
-      expect([-10.0, -5.0, 0.0, 2.0, 5.0, 7.0, 12.0].map(acCopAt), [1.8, 1.8, 2.3, 2.3, 3.0, 3.0, 3.8]);
+      expect([-10.0, -5.0, 0.0, 2.0, 5.0, 7.0, 12.0].map(acCopAt), [
+        1.8,
+        1.8,
+        2.3,
+        2.3,
+        3.0,
+        3.0,
+        3.8,
+      ]);
     });
 
     test('la moyenne des prochaines 24 h demande six heures de prévision', () {

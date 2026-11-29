@@ -95,7 +95,10 @@ class ForecastScreen extends StatelessWidget {
     }
     for (final vFrost in frostAhead(vForecast, pNow)) {
       rLines.add(
-        line(pTexts.adviceFrost(vDay.format(vFrost.day), vOne.format(vFrost.value)), 'advice-frost'),
+        line(
+          pTexts.adviceFrost(vDay.format(vFrost.day), vOne.format(vFrost.value)),
+          'advice-frost',
+        ),
       );
     }
     for (final vHot in hotDaysAhead(vForecast, pNow)) {
@@ -175,5 +178,6 @@ class _Message extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext pContext) => Padding(padding: const EdgeInsets.all(24), child: Text(text));
+  Widget build(BuildContext pContext) =>
+      Padding(padding: const EdgeInsets.all(24), child: Text(text));
 }
