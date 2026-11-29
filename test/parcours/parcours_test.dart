@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/app.dart';
 import 'package:home/state/house_controller.dart';
@@ -122,18 +123,25 @@ void main() {
     expect(find.byTooltip('Rechercher'), findsOneWidget);
   });
 
+  Future<void> pushLink(String pUri) async {
+    final vCall = const JSONMethodCodec().encodeMethodCall(
+      MethodCall('pushRouteInformation', {'location': pUri, 'uri': pUri, 'state': null}),
+    );
+    await ServicesBinding.instance.defaultBinaryMessenger.handlePlatformMessage(
+      'flutter/navigation',
+      vCall,
+      (_) {},
+    );
+  }
+
   testWidgets('un lien de pièce ouvre sa fiche, une pièce inconnue ne fait rien', (pTester) async {
     await openApp(pTester);
 
-    await WidgetsBinding.instance.handlePushRouteInformation(
-      RouteInformation(uri: Uri.parse('home:///piece/Pi%C3%A8ce%20inconnue')),
-    );
+    await pushLink('home:///piece/Pi%C3%A8ce%20inconnue');
     await pTester.pumpAndSettle();
     expect(find.byTooltip('Rechercher'), findsOneWidget);
 
-    await WidgetsBinding.instance.handlePushRouteInformation(
-      RouteInformation(uri: Uri.parse('home:///piece/Salle%20de%20bain')),
-    );
+    await pushLink('home:///piece/Salle%20de%20bain');
     await pTester.pumpAndSettle();
 
     expect(find.text('Salle de bain'), findsWidgets);

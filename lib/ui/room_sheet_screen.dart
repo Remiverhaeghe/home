@@ -72,6 +72,7 @@ class RoomSheetScreen extends StatelessWidget {
     final vTexts = AppLocalizations.of(pContext);
     final vMessenger = ScaffoldMessenger.of(pContext);
     final vAsked = await pinRoom!(room);
+    vMessenger.hideCurrentSnackBar();
     vMessenger.showSnackBar(
       SnackBar(content: Text(vAsked ? vTexts.roomSheetPinAsked : vTexts.roomSheetPinFailed)),
     );
