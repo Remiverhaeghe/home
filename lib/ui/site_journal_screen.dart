@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/pdf_report.dart';
 import '../logic/site_journal.dart';
 import '../state/drying_controller.dart';
 import '../state/notes_controller.dart';
@@ -10,10 +13,20 @@ import '../state/notes_controller.dart';
 /// Journal de chantier : notes de pièce et débuts de séchage, du plus ancien au plus récent, par
 /// pièce au choix, avec le texte à copier.
 class SiteJournalScreen extends StatefulWidget {
-  const SiteJournalScreen({super.key, required this.notes, this.drying});
+  const SiteJournalScreen({
+    super.key,
+    required this.notes,
+    this.drying,
+    this.saveFile,
+    this.clock = DateTime.now,
+  });
 
   final NotesController notes;
   final DryingController? drying;
+
+  /// Enregistre un fichier ; sans lui, pas d'export PDF.
+  final Future<bool> Function(String pFileName, Uint8List pBytes)? saveFile;
+  final DateTime Function() clock;
 
   @override
   State<SiteJournalScreen> createState() => _SiteJournalScreenState();
@@ -45,6 +58,27 @@ class _SiteJournalScreenState extends State<SiteJournalScreen> {
           appBar: AppBar(
             title: Text(vTexts.siteJournalTitle),
             actions: [
+              if (widget.saveFile != null)
+                IconButton(
+                  key: const Key('journal-pdf'),
+                  tooltip: vTexts.siteJournalPdf,
+                  icon: const Icon(Icons.picture_as_pdf_outlined),
+                  onPressed: vShown.isEmpty
+                      ? null
+                      : () async {
+                          final vMessenger = ScaffoldMessenger.of(pContext);
+                          final vPdf = buildSiteJournalPdf(
+                            vShown,
+                            widget.clock(),
+                            pDryingLabel: vTexts.siteJournalDrying,
+                          );
+                          if (await widget.saveFile!('home-journal-chantier.pdf', vPdf)) {
+                            vMessenger.showSnackBar(
+                              SnackBar(content: Text(vTexts.siteJournalPdfSaved)),
+                            );
+                          }
+                        },
+                ),
               IconButton(
                 key: const Key('journal-copy'),
                 tooltip: vTexts.siteJournalCopy,

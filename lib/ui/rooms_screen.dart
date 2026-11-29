@@ -67,12 +67,29 @@ class RoomsScreen extends StatelessWidget {
     }
   }
 
-  /// Rapport PDF du dernier mois entier : températures par pièce et notes de la maison.
+  /// Rapport PDF d'un des douze derniers mois entiers : températures par pièce et notes de la maison.
   Future<void> _exportMonth(BuildContext pContext) async {
     final vTexts = AppLocalizations.of(pContext);
     final vMessenger = ScaffoldMessenger.of(pContext);
     final vNow = clock();
-    final vMonth = DateTime(vNow.year, vNow.month - 1);
+    final vFormat = DateFormat.yMMMM(Localizations.localeOf(pContext).toString());
+    final vMonth = await showDialog<DateTime>(
+      context: pContext,
+      builder: (pDialog) => SimpleDialog(
+        title: Text(vTexts.roomsMonthChoose),
+        children: [
+          for (var vBack = 1; vBack <= 12; vBack++)
+            SimpleDialogOption(
+              key: Key('month-choice-$vBack'),
+              onPressed: () => Navigator.pop(pDialog, DateTime(vNow.year, vNow.month - vBack)),
+              child: Text(vFormat.format(DateTime(vNow.year, vNow.month - vBack))),
+            ),
+        ],
+      ),
+    );
+    if (vMonth == null) {
+      return;
+    }
     final vReport = buildMonthlyReport(
       sensors.sensors,
       house.house,

@@ -10,6 +10,7 @@ import 'climate_stats.dart';
 import 'house.dart';
 import 'monthly_report.dart';
 import 'notes.dart';
+import 'site_journal.dart';
 import 'reading.dart';
 import 'rooms.dart';
 
@@ -249,53 +250,97 @@ const _monthNames = [
   'décembre',
 ];
 
+/// Texte qui coule de haut en bas sur des pages A4 : retour à la ligne vers 95 caractères et saut
+/// de page en bas.
+class _TextFlow {
+  _TextFlow(String pTitle, String pSubtitle) {
+    pages.add(_current);
+    _current.text(pTitle, _margin, _y - 18, pSize: 20, pBold: true);
+    _current.text(pSubtitle, _margin, _y - 36);
+    _y -= 66;
+  }
+
+  final pages = <_PageContent>[];
+  var _current = _PageContent();
+  var _y = _pageHeight - _margin;
+
+  void gap(double pHeight) => _y -= pHeight;
+
+  void line(String pText, {bool pBold = false, double pSize = 10}) {
+    for (final vPart in _wrap(pText, pBold || pSize > 10 ? 70 : 95)) {
+      if (_y < _margin + 20) {
+        _current = _PageContent();
+        pages.add(_current);
+        _y = _pageHeight - _margin;
+      }
+      _current.text(vPart, _margin, _y, pBold: pBold, pSize: pSize);
+      _y -= pSize + 6;
+    }
+  }
+}
+
+/// Coupe [pText] aux espaces en lignes de [pWidth] caractères au plus ; un mot plus long reste entier.
+List<String> _wrap(String pText, int pWidth) {
+  final rLines = <String>[];
+  var vLine = '';
+  for (final vWord in pText.split(' ')) {
+    if (vLine.isNotEmpty && vLine.length + 1 + vWord.length > pWidth) {
+      rLines.add(vLine);
+      vLine = vWord;
+    } else {
+      vLine = vLine.isEmpty ? vWord : '$vLine $vWord';
+    }
+  }
+  rLines.add(vLine);
+
+  return rLines;
+}
+
 /// PDF du rapport d'un mois : une ligne par pièce (température moyenne et extrêmes, humidité
 /// moyenne), puis les notes du mois.
 Uint8List buildMonthlyReportPdf(MonthlyReport pReport, DateTime pNow) {
-  final vPage = _PageContent();
-  var vY = _pageHeight - _margin;
-  vPage.text(
+  final vFlow = _TextFlow(
     'Rapport de ${_monthNames[pReport.month.month - 1]} ${pReport.month.year}',
-    _margin,
-    vY - 18,
-    pSize: 20,
-    pBold: true,
-  );
-  vPage.text('Établi le ${_date(pNow)}', _margin, vY - 36);
-  vY -= 66;
-  final vPages = [vPage];
-  var vCurrent = vPage;
-  void line(String pText, {bool pBold = false, double pSize = 10}) {
-    if (vY < _margin + 20) {
-      vCurrent = _PageContent();
-      vPages.add(vCurrent);
-      vY = _pageHeight - _margin;
-    }
-    vCurrent.text(pText, _margin, vY, pBold: pBold, pSize: pSize);
-    vY -= pSize + 6;
-  }
-
-  line('Pièces', pBold: true, pSize: 13);
+    'Établi le ${_date(pNow)}',
+  )..line('Pièces', pBold: true, pSize: 13);
   if (pReport.rooms.isEmpty) {
-    line('Aucun relevé ce mois-ci.');
+    vFlow.line('Aucun relevé ce mois-ci.');
   }
   for (final vRoom in pReport.rooms) {
-    line(
+    vFlow.line(
       '${vRoom.room} : moyenne ${_number(vRoom.meanTemp)} °C '
       '(de ${_number(vRoom.minTemp)} à ${_number(vRoom.maxTemp)}), '
       'humidité ${vRoom.meanHumidity.round()} %',
     );
   }
-  vY -= 10;
-  line('Notes du mois', pBold: true, pSize: 13);
+  vFlow
+    ..gap(10)
+    ..line('Notes du mois', pBold: true, pSize: 13);
   if (pReport.notes.isEmpty) {
-    line('Aucune note.');
+    vFlow.line('Aucune note.');
   }
   for (final HouseNote vNote in pReport.notes) {
-    line('${_date(vNote.at)}${vNote.room == null ? '' : ' ${vNote.room}'} : ${vNote.text}');
+    vFlow.line('${_date(vNote.at)}${vNote.room == null ? '' : ' ${vNote.room}'} : ${vNote.text}');
   }
 
-  return _assemble(vPages);
+  return _assemble(vFlow.pages);
+}
+
+/// PDF du journal de chantier : une ligne par entrée, du plus ancien au plus récent. [pDryingLabel]
+/// est le texte d'un début de suivi du séchage.
+Uint8List buildSiteJournalPdf(List<SiteEntry> pEntries, DateTime pNow, {required String pDryingLabel}) {
+  final vFlow = _TextFlow('Journal de chantier', 'Établi le ${_date(pNow)}');
+  if (pEntries.isEmpty) {
+    vFlow.line('Aucune entrée.');
+  }
+  for (final vEntry in pEntries) {
+    vFlow.line(
+      '${_date(vEntry.at)} ${vEntry.room ?? ''} : '
+      '${vEntry.kind == SiteKind.drying ? pDryingLabel : vEntry.text}',
+    );
+  }
+
+  return _assemble(vFlow.pages);
 }
 
 String _date(DateTime pAt) =>
