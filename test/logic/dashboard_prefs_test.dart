@@ -24,6 +24,27 @@ void main() {
     expect(parseDashboardPrefs('{"shown":[]}').shown, isEmpty);
   });
 
+  test('l\'écran de démarrage se relit, un nom inconnu ramène à l\'accueil', () {
+    const vPrefs = DashboardPrefs(start: StartScreen.heating);
+
+    expect(parseDashboardPrefs(dashboardPrefsJson(vPrefs)).start, StartScreen.heating);
+    expect(parseDashboardPrefs('{"shown":[],"start":"inconnu"}').start, StartScreen.home);
+    expect(parseDashboardPrefs('{"shown":[]}').start, StartScreen.home);
+    expect(const DashboardPrefs().start, StartScreen.home);
+  });
+
+  test('le contrôleur range l\'écran de démarrage et la remise à zéro le garde', () async {
+    final vStore = MemoryDashboardPrefsStore();
+    final vController = DashboardPrefsController(vStore);
+    await vController.load();
+
+    await vController.setStart(StartScreen.rooms);
+    await vController.reset();
+
+    expect(vController.prefs.start, StartScreen.rooms);
+    expect(vStore.saved.start, StartScreen.rooms);
+  });
+
   test('un fichier abîmé redonne l\'accueil de départ', () {
     expect(parseDashboardPrefs('pas du json').shown, defaultDashBlocks);
     expect(parseDashboardPrefs('[]').shown, defaultDashBlocks);

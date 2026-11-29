@@ -13,6 +13,15 @@ String dashBlockLabel(AppLocalizations pTexts, DashBlock pBlock) => switch (pBlo
   DashBlock.heating => pTexts.dashBlockHeating,
   DashBlock.budget => pTexts.dashBlockBudget,
   DashBlock.rooms => pTexts.dashBlockRooms,
+  DashBlock.curves => pTexts.dashBlockCurves,
+};
+
+String startScreenLabel(AppLocalizations pTexts, StartScreen pScreen) => switch (pScreen) {
+  StartScreen.home => pTexts.navHome,
+  StartScreen.sensors => pTexts.navSensors,
+  StartScreen.rooms => pTexts.navRooms,
+  StartScreen.heating => pTexts.navHeating,
+  StartScreen.settings => pTexts.navSettings,
 };
 
 /// Choix des blocs de l'accueil : interrupteur pour chacun, flèches pour l'ordre des blocs montrés.
@@ -76,6 +85,19 @@ class DashboardOptionsSheet extends StatelessWidget {
                             ],
                           )
                         : null,
+                  ),
+                ListTile(
+                  title: Text(
+                    vTexts.dashStartTitle,
+                    style: Theme.of(pContext).textTheme.titleMedium,
+                  ),
+                ),
+                for (final vScreen in StartScreen.values)
+                  ListTile(
+                    key: Key('dash-start-${vScreen.name}'),
+                    title: Text(startScreenLabel(vTexts, vScreen)),
+                    trailing: controller.prefs.start == vScreen ? const Icon(Icons.check) : null,
+                    onTap: () => controller.setStart(vScreen),
                   ),
                 TextButton(
                   key: const Key('dash-reset'),

@@ -1,14 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/app.dart';
+import 'package:home/logic/dashboard_prefs.dart';
+import 'package:home/logic/pellet.dart';
 import 'package:home/logic/reading.dart';
+import 'package:home/state/dashboard_prefs_controller.dart';
+import 'package:home/state/house_controller.dart';
+import 'package:home/state/pellet_controller.dart';
 import 'package:home/state/sensors_controller.dart';
 import 'package:home/state/weather_controller.dart';
+import 'package:home/storage/dashboard_prefs_store.dart';
 import 'package:home/storage/error_log_store.dart';
+import 'package:home/storage/house_store.dart';
+import 'package:home/storage/pellet_store.dart';
 import 'package:home/storage/sensor_store.dart';
 import 'package:home/storage/weather_store.dart';
 
+import '../support/fake_pellet.dart';
 import '../support/fake_weather.dart';
+
+const _stove = PelletStove(name: 'Poêle', host: '192.168.1.60', serial: 'S', password: 'P');
 
 void main() {
   Future<SensorsController> sensors() async {
@@ -84,7 +95,7 @@ void main() {
   });
 
   testWidgets('À propos s\'ouvre depuis les réglages', (pTester) async {
-    await open(pTester, pStart: 2, pWithLog: true);
+    await open(pTester, pStart: 4, pWithLog: true);
 
     await pTester.tap(find.byKey(const Key('settings-about')));
     await pTester.pumpAndSettle();
@@ -93,8 +104,59 @@ void main() {
   });
 
   testWidgets('sans rien à régler, les réglages le disent', (pTester) async {
-    await open(pTester, pStart: 2);
+    await open(pTester, pStart: 4);
 
     expect(find.byKey(const Key('settings-empty')), findsOneWidget);
+  });
+
+  testWidgets('sans maison ni chauffage, la barre n\'a que trois onglets', (pTester) async {
+    await open(pTester);
+
+    expect(find.byKey(const Key('tab-rooms')), findsNothing);
+    expect(find.byKey(const Key('tab-heating')), findsNothing);
+  });
+
+  testWidgets('un onglet absent au démarrage ramène à l\'accueil', (pTester) async {
+    await open(pTester, pStart: 3);
+
+    expect(find.byKey(const Key('dash-outside')), findsOneWidget);
+  });
+
+  testWidgets('avec une maison et un poêle, les onglets Pièces et Chauffage apparaissent', (
+    pTester,
+  ) async {
+    pTester.view.physicalSize = const Size(1080, 3200);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
+    final vSensors = await sensors();
+    final vHouse = HouseController(MemoryHouseStore());
+    await vHouse.load();
+    final vPellet = PelletController(MemoryPelletStore(_stove), FakePelletLink());
+    await vPellet.load();
+    await pTester.pumpWidget(
+      HomeApp(controller: vSensors, houseController: vHouse, pelletController: vPellet),
+    );
+    await pTester.pumpAndSettle();
+
+    await pTester.tap(find.byKey(const Key('tab-heating')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('heating-pellet')), findsOneWidget);
+    expect(find.byKey(const Key('heating-ac')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('tab-rooms')));
+    await pTester.pumpAndSettle();
+    expect(find.text('Les pièces'), findsWidgets);
+  });
+
+  testWidgets('l\'écran de démarrage choisi s\'ouvre au lancement', (pTester) async {
+    final vSensors = await sensors();
+    final vPrefs = DashboardPrefsController(MemoryDashboardPrefsStore());
+    await vPrefs.load();
+    await vPrefs.setStart(StartScreen.sensors);
+    await pTester.pumpWidget(HomeApp(controller: vSensors, dashboardPrefs: vPrefs));
+    await pTester.pumpAndSettle();
+
+    expect(find.byTooltip('Rechercher'), findsOneWidget);
+    expect(find.byKey(const Key('dash-outside')), findsNothing);
   });
 }

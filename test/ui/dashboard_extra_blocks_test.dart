@@ -125,4 +125,28 @@ void main() {
     );
     expect(find.textContaining('Aucune pièce'), findsOneWidget);
   });
+
+  testWidgets('courbes : une ligne par capteur de l\'intérieur, pas ceux de dehors', (pTester) async {
+    final vIn = Sensor(
+      name: 'S1',
+      readings: [
+        Reading(at: vNow.subtract(const Duration(hours: 2)), temp: 19, humidity: 50),
+        Reading(at: vNow, temp: 21, humidity: 50),
+      ],
+    );
+    final vOut = Sensor(name: 'S2', readings: [Reading(at: vNow, temp: 3, humidity: 80)]);
+    const vHouse = House(
+      places: {'S1': SensorPlace(room: 'Salon'), 'S2': SensorPlace(outdoor: true)},
+    );
+
+    await pTester.pumpWidget(page(DashboardCurvesBlock(sensors: [vIn, vOut], house: vHouse)));
+
+    expect(find.byKey(const Key('dash-curve-S1')), findsOneWidget);
+    expect(find.byKey(const Key('dash-curve-S2')), findsNothing);
+    expect(find.textContaining('21'), findsOneWidget);
+
+    await pTester.pumpWidget(page(const DashboardCurvesBlock(sensors: [], house: House())));
+    expect(find.byKey(const Key('dash-curves-none')), findsOneWidget);
+  });
 }
+

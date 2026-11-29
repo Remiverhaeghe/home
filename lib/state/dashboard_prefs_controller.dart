@@ -49,4 +49,11 @@ class DashboardPrefsController extends ChangeNotifier {
   }
 
   Future<void> reset() => _change(defaultDashBlocks);
+
+  /// Choisit l'onglet ouvert au lancement.
+  Future<void> setStart(StartScreen pStart) async {
+    _prefs = _prefs.copyWith(start: pStart);
+    await _store.save(_prefs);
+    notifyListeners();
+  }
 }

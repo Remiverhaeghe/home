@@ -9,6 +9,9 @@ import '../logic/reading.dart';
 import '../logic/room_link.dart';
 import '../logic/rooms.dart';
 import '../logic/site_budget.dart';
+import '../logic/trend.dart';
+import 'sparkline.dart';
+import 'theme.dart';
 import 'units_scope.dart';
 
 Card _card(Key pKey, String pTitle, BuildContext pContext, List<Widget> pChildren) => Card(
@@ -166,3 +169,53 @@ class DashboardRoomsBlock extends StatelessWidget {
     ]);
   }
 }
+
+/// Une miniature de courbe par capteur de l'intérieur, sur le dernier jour, avec la température
+/// du moment. Les capteurs rangés dehors sont laissés à la météo.
+class DashboardCurvesBlock extends StatelessWidget {
+  const DashboardCurvesBlock({super.key, required this.sensors, required this.house});
+
+  final List<Sensor> sensors;
+  final House house;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vUnits = UnitsScope.of(pContext);
+    final vColors = HomeColors.of(pContext);
+    final vShown = [
+      for (final vSensor in sensors)
+        if (vSensor.last != null && !house.placeOf(vSensor.name).outdoor) vSensor,
+    ];
+
+    return _card(const Key('dash-curves'), vTexts.dashCurvesTitle, pContext, [
+      if (vShown.isEmpty)
+        Text(vTexts.dashCurvesNone, key: const Key('dash-curves-none'))
+      else
+        for (final vSensor in vShown)
+          Padding(
+            key: Key('dash-curve-${vSensor.name}'),
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: Text(vSensor.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: Sparkline(
+                    values: recentTemps(vSensor.readings),
+                    color: vColors.temperature,
+                    height: 28,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(vUnits.temp(vSensor.last!.temp)),
+              ],
+            ),
+          ),
+    ]);
+  }
+}
+

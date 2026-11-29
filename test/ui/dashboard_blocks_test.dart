@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/app.dart';
+import 'package:home/logic/dashboard_prefs.dart';
 import 'package:home/logic/house.dart';
 import 'package:home/state/dashboard_prefs_controller.dart';
 import 'package:home/state/house_controller.dart';
@@ -106,4 +107,20 @@ void main() {
     await pTester.pumpAndSettle();
     expect(vPrefs.prefs.shown.first.name, 'weather');
   });
+
+  testWidgets('l\'écran de démarrage se choisit dans le réglage de l\'accueil', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 3200);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
+    final vPrefs = await open(pTester, pLocation: vParis);
+
+    await pTester.tap(find.byKey(const Key('dash-options')));
+    await pTester.pumpAndSettle();
+    await pTester.ensureVisible(find.byKey(const Key('dash-start-sensors')));
+    await pTester.tap(find.byKey(const Key('dash-start-sensors')));
+    await pTester.pumpAndSettle();
+
+    expect(vPrefs.prefs.start, StartScreen.sensors);
+  });
 }
+

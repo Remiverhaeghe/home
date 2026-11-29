@@ -83,6 +83,7 @@ class DashboardScreen extends StatelessWidget {
         house: vHouse,
         links: roomLinks,
       ),
+      DashBlock.curves => DashboardCurvesBlock(sensors: controller.sensors, house: vHouse),
     };
   }
 

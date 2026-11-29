@@ -326,3 +326,10 @@ Décision : quatre blocs de plus (alertes, poêle, budget du chantier, pièces) 
 Contexte : Rémi veut garder une photo avec une note de chantier (mur ouvert, tableau électrique).
 Décision : `image_picker` en mode appareil photo, qui passe par l'application photo du système : aucune permission à déclarer, donc rien de plus dans le manifeste. La photo est copiée sous un nom à nous (`note-<horodatage>.jpg`) dans `photos/`, l'original temporaire est retiré. Le nom seul est rangé dans `notes.json` et ne peut pas sortir du dossier (`isPhotoName`). Une photo abandonnée ou une note supprimée efface le fichier.
 Écarté : la galerie (il faudrait lire les photos de l'utilisateur) ; mettre les images dans la sauvegarde JSON (fichier trop lourd, à reprendre en archive si besoin).
+
+## 2026-11-29 : onglets Pièces et Chauffage, démarrage au choix
+
+Contexte : les pièces et le chauffage restaient cachés dans le menu « Plus » des capteurs ; Rémi veut les atteindre d'un toucher et choisir l'écran d'ouverture.
+Décision : deux onglets de plus, présents seulement si l'appli a de quoi les remplir (maison, ou clim ou poêle), construits à la première visite. Le menu « Plus » garde ses entrées, rien n'est déplacé. L'onglet Chauffage est un point d'entrée vers les écrans existants (clims, poêle, pilotage), pas un nouvel écran de réglages. Le choix de démarrage vit dans `accueil.json` avec les blocs, donc repris par la sauvegarde ; un onglet absent ramène à l'accueil. L'ordre des onglets sert aussi d'index (`StartScreen`), ce qui garde `startTab: 1` = capteurs pour les tests existants.
+Écarté : retirer les entrées du menu « Plus » (deux chemins valent mieux qu'un tant que l'usage n'est pas tranché) ; un réglage de démarrage dans l'onglet Réglages (le choix suit le réglage de l'accueil, déjà ouvert par l'icône d'options).
+

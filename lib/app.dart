@@ -12,8 +12,11 @@ import 'state/plan_controller.dart';
 import 'state/house_controller.dart';
 import 'ble/tp357_link.dart';
 import 'ble/xiaomi_link.dart';
+import 'logic/ac_units.dart';
 import 'logic/appearance.dart';
+import 'logic/dashboard_prefs.dart';
 import 'logic/house.dart';
+import 'logic/probes.dart';
 import 'logic/room_link.dart';
 import 'logic/units.dart';
 import 'state/appearance_controller.dart';
@@ -47,6 +50,8 @@ import 'state/dashboard_prefs_controller.dart';
 import 'state/window_rules_controller.dart';
 import 'ui/app_shell.dart';
 import 'ui/dashboard_screen.dart';
+import 'ui/heating_screen.dart';
+import 'ui/rooms_screen.dart';
 import 'ui/sensors_screen.dart';
 import 'ui/settings_screen.dart';
 import 'ui/theme.dart';
@@ -472,7 +477,45 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     home: _showFirstRun
         ? Builder(builder: _firstRunScreen)
         : AppShell(
-            startTab: widget.startTab,
+            startTab: widget.startTab != 0
+                ? widget.startTab
+                : (widget.dashboardPrefs?.prefs.start ?? StartScreen.home).index,
+            rooms: widget.houseController == null
+                ? null
+                : RoomsScreen(
+                    sensors: widget.controller,
+                    house: widget.houseController!,
+                    weather: widget.weatherController,
+                    saveFile: saveFileDialog,
+                    probeStore: widget.probeStore,
+                    notes: widget.notes,
+                    drying: widget.drying,
+                    budget: widget.budget,
+                    pinRoom: widget.pinRoom,
+                    pickFile: pickTextFile,
+                    files: widget.files,
+                    ac: widget.acController,
+                    pellet: widget.pelletController,
+                    probeNames: {
+                      for (final vUnit in widget.acController?.units ?? const <AcUnit>[])
+                        acProbeId(vUnit.host): vUnit.name,
+                      if (widget.pelletController?.stove != null)
+                        stoveProbeId: widget.pelletController!.stove!.name,
+                    },
+                  ),
+            heating: widget.acController == null && widget.pelletController == null
+                ? null
+                : HeatingScreen(
+                    sensors: widget.controller,
+                    saveFile: saveFileDialog,
+                    ac: widget.acController,
+                    pellet: widget.pelletController,
+                    plan: widget.planController,
+                    relays: widget.relayController,
+                    house: widget.houseController,
+                    notifier: widget.notifier,
+                    files: widget.files,
+                  ),
             home: (pShowSensors) => DashboardScreen(
               controller: widget.controller,
               houseController: widget.houseController,

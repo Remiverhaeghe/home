@@ -3,23 +3,30 @@ library;
 
 import 'dart:convert';
 
-enum DashBlock { weather, sun, saint, house, alerts, heating, budget, rooms }
+enum DashBlock { weather, sun, saint, house, alerts, heating, budget, rooms, curves }
+
+/// Onglet ouvert au lancement de l'appli. L'ordre est celui de la barre du bas ; un onglet absent
+/// (pas de maison, pas de chauffage) ramène à l'accueil.
+enum StartScreen { home, sensors, rooms, heating, settings }
 
 /// Blocs montrés au départ ; les autres s'ajoutent dans le réglage de l'accueil.
 const defaultDashBlocks = [DashBlock.weather, DashBlock.sun, DashBlock.saint, DashBlock.house];
 
 /// Blocs montrés, dans l'ordre d'affichage.
 class DashboardPrefs {
-  const DashboardPrefs({this.shown = defaultDashBlocks});
+  const DashboardPrefs({this.shown = defaultDashBlocks, this.start = StartScreen.home});
 
   final List<DashBlock> shown;
+  final StartScreen start;
 
-  DashboardPrefs copyWith({List<DashBlock>? shown}) => DashboardPrefs(shown: shown ?? this.shown);
+  DashboardPrefs copyWith({List<DashBlock>? shown, StartScreen? start}) =>
+      DashboardPrefs(shown: shown ?? this.shown, start: start ?? this.start);
 }
 
 String dashboardPrefsJson(DashboardPrefs pPrefs) => const JsonEncoder.withIndent('  ').convert({
   'version': 1,
   'shown': [for (final vBlock in pPrefs.shown) vBlock.name],
+  'start': pPrefs.start.name,
 });
 
 /// Relit le fichier ; un fichier abîmé redonne l'accueil de départ, un bloc inconnu est ignoré et
@@ -39,7 +46,12 @@ DashboardPrefs parseDashboardPrefs(String pText) {
       }
     }
 
-    return DashboardPrefs(shown: vBlocks);
+    final vStart = StartScreen.values.firstWhere(
+      (pScreen) => pScreen.name == vDecoded['start'],
+      orElse: () => StartScreen.home,
+    );
+
+    return DashboardPrefs(shown: vBlocks, start: vStart);
   } on FormatException {
     return const DashboardPrefs();
   }
