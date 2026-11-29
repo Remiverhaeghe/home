@@ -166,7 +166,8 @@ class _AboutScreenState extends State<AboutScreen> {
                 const SizedBox(height: 24),
                 AboutAccessSection(access: vAccess),
               ],
-              if (widget.showSettings && widget.settingsJournal case final SettingsJournal vJournal) ...[
+              if (widget.showSettings && widget.settingsJournal
+                  case final SettingsJournal vJournal) ...[
                 const SizedBox(height: 24),
                 AboutSettingsSection(journal: vJournal),
               ],

@@ -14,7 +14,8 @@ void main() {
     );
     await vAppearance.load();
     await pTester.pumpWidget(
-      HomeApp(startTab: 1, 
+      HomeApp(
+        startTab: 1,
         controller: SensorsController(MemorySensorStore()),
         appearance: vAppearance,
         clock: () => pNow,
