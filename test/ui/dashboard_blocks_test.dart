@@ -123,4 +123,3 @@ void main() {
     expect(vPrefs.prefs.start, StartScreen.sensors);
   });
 }
-

@@ -113,7 +113,9 @@ class _AppShellState extends State<AppShell> {
         children: [
           for (final vScreen in vTabs)
             // Capteurs et accueil sont toujours construits ; les autres à la première visite
-            if (vScreen == StartScreen.home || vScreen == StartScreen.sensors || _seen.contains(vScreen))
+            if (vScreen == StartScreen.home ||
+                vScreen == StartScreen.sensors ||
+                _seen.contains(vScreen))
               _page(vScreen)
             else
               const SizedBox.shrink(),
