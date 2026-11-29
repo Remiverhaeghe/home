@@ -8,6 +8,8 @@ import 'dart:typed_data';
 
 import 'climate_stats.dart';
 import 'house.dart';
+import 'heating_more.dart';
+import 'month_heating.dart';
 import 'monthly_report.dart';
 import 'notes.dart';
 import 'room_sheet.dart';
@@ -299,11 +301,24 @@ List<String> _wrap(String pText, int pWidth) {
 
 /// PDF du rapport d'un mois : une ligne par pièce (température moyenne et extrêmes, humidité
 /// moyenne), puis les notes du mois.
-Uint8List buildMonthlyReportPdf(MonthlyReport pReport, DateTime pNow) {
+Uint8List buildMonthlyReportPdf(MonthlyReport pReport, DateTime pNow, {MonthHeating? pHeating}) {
   final vFlow = _TextFlow(
     'Rapport de ${_monthNames[pReport.month.month - 1]} ${pReport.month.year}',
     'Établi le ${_date(pNow)}',
-  )..line('Pièces', pBold: true, pSize: 13);
+  );
+  if (pHeating != null) {
+    vFlow
+      ..line('Chauffage', pBold: true, pSize: 13)
+      ..line(
+        [
+          'Environ ${_number(pHeating.total)} EUR',
+          if (pHeating.clim != null) 'clims ${_number(pHeating.clim!)} EUR',
+          if (pHeating.stove != null) 'poêle ${_number(pHeating.stove!)} EUR',
+        ].join(', '),
+      )
+      ..gap(10);
+  }
+  vFlow.line('Pièces', pBold: true, pSize: 13);
   if (pReport.rooms.isEmpty) {
     vFlow.line('Aucun relevé ce mois-ci.');
   }
@@ -322,6 +337,32 @@ Uint8List buildMonthlyReportPdf(MonthlyReport pReport, DateTime pNow) {
   }
   for (final HouseNote vNote in pReport.notes) {
     vFlow.line('${_date(vNote.at)}${vNote.room == null ? '' : ' ${vNote.room}'} : ${vNote.text}');
+  }
+
+  return _assemble(vFlow.pages);
+}
+
+/// PDF du bilan des saisons de chauffe gardées : jours relevés, heures de clim et de poêle et coût
+/// de chacune, de la plus ancienne à la plus récente, avec l'objectif de dépense s'il existe.
+Uint8List buildSeasonReportPdf(SeasonData pData, DateTime pNow) {
+  final vFlow = _TextFlow('Saisons de chauffe', 'Établi le ${_date(pNow)}');
+  if (pData.seasons.isEmpty) {
+    vFlow.line('Aucune saison gardée pour l\'instant.');
+  }
+  final vKeys = pData.seasons.keys.toList()..sort();
+  for (final vKey in vKeys) {
+    final vSeason = pData.seasons[vKey]!;
+    vFlow
+      ..line('$vKey-${int.parse(vKey) + 1}', pBold: true, pSize: 13)
+      ..line(
+        '${vSeason.days} jours relevés : ${_number(vSeason.climHours)} h de clim, '
+        '${_number(vSeason.stoveHours)} h de poêle'
+        '${vSeason.cost == null ? '' : ', environ ${_number(vSeason.cost!)} EUR'}',
+      )
+      ..gap(6);
+  }
+  if (pData.goal != null) {
+    vFlow.line('Objectif de dépense de la saison : ${_number(pData.goal!)} EUR');
   }
 
   return _assemble(vFlow.pages);

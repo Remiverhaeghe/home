@@ -96,6 +96,26 @@ class RunLog {
     return vTotal;
   }
 
+  /// Heures de marche du jour [pFrom] (compris) au jour [pTo] (exclu).
+  double hoursBetween(DateTime pFrom, DateTime pTo) => _sumBetween(minutesByDay, pFrom, pTo) / 60;
+
+  /// Heures creuses de marche du jour [pFrom] (compris) au jour [pTo] (exclu).
+  double offPeakHoursBetween(DateTime pFrom, DateTime pTo) =>
+      _sumBetween(offPeakByDay, pFrom, pTo) / 60;
+
+  static int _sumBetween(Map<String, int> pByDay, DateTime pFrom, DateTime pTo) {
+    final vFrom = _dayKey(pFrom);
+    final vTo = _dayKey(pTo);
+    var vTotal = 0;
+    for (final vEntry in pByDay.entries) {
+      if (vEntry.key.compareTo(vFrom) >= 0 && vEntry.key.compareTo(vTo) < 0) {
+        vTotal += vEntry.value;
+      }
+    }
+
+    return vTotal;
+  }
+
   /// Heures de la semaine d'avant : les 7 jours qui précèdent les 7 derniers.
   double hoursPreviousWeek(DateTime pNow) => hoursOver(14, pNow) - hoursOver(7, pNow);
 
@@ -230,6 +250,25 @@ class AcRuns {
       return vTotal * vKw * vPrice;
     }
     final vCheap = vLog.offPeakHoursOver(pDays, pNow);
+
+    return vKw * ((vTotal - vCheap) * vPrice + vCheap * vCheapPrice);
+  }
+
+  /// Coût de la clim [pHost] du jour [pFrom] (compris) au jour [pTo] (exclu), avec les mêmes règles
+  /// que [costOver] pour les heures creuses. Null sans puissance ni prix.
+  double? costBetween(String pHost, DateTime pFrom, DateTime pTo) {
+    final vKw = kwByHost[pHost];
+    final vPrice = pricePerKwh;
+    if (vKw == null || vPrice == null) {
+      return null;
+    }
+    final vLog = logOf(pHost);
+    final vTotal = vLog.hoursBetween(pFrom, pTo);
+    final vCheapPrice = offPeakPrice;
+    if (offPeak == null || vCheapPrice == null) {
+      return vTotal * vKw * vPrice;
+    }
+    final vCheap = vLog.offPeakHoursBetween(pFrom, pTo);
 
     return vKw * ((vTotal - vCheap) * vPrice + vCheap * vCheapPrice);
   }

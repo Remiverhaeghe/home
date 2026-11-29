@@ -1069,6 +1069,7 @@
   "moreGoalOver": "Goal of {goal} €: at the current pace, the season would end around {projected} €, above it.",
   "moreGoalExceeded": "Goal of {goal} € exceeded: {spent} € already spent.",
   "moreExport": "Save running hours (CSV)",
+  "moreSeasonPdf": "Save the seasons report (PDF)",
   "moreExportDone": "File saved.",
   "moreExportFailed": "The file was not saved.",
   "energyShift": "Up to {amount} € a month by shifting running time to off-peak hours.",
