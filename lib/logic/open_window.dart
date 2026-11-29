@@ -4,13 +4,12 @@
 library;
 
 import 'reading.dart';
+import 'window_rules.dart';
 
-/// Chute minimale, en °C, entre un relevé et ceux des [openWithinMinutes] suivantes.
-const openDropDegrees = 1.5;
-const openWithinMinutes = 20;
-
-/// Durée minimale sous le niveau d'avant la chute avant de parler de fenêtre ouverte.
-const openMinMinutes = 30;
+/// Seuils de départ, réglables dans les réglages (voir `window_rules.dart`).
+const openDropDegrees = defaultWindowDrop;
+const openWithinMinutes = defaultWindowWithin;
+const openMinMinutes = defaultWindowMin;
 
 class OpenWindow {
   const OpenWindow({
@@ -36,7 +35,13 @@ class OpenWindow {
 /// Soupçons trouvés dans les relevés de [pReadings] (du plus ancien au plus récent) sur les
 /// [pHours] dernières heures avant [pNow]. Une reprise de chauffe (retour à moins de 0,5 °C du
 /// niveau d'avant) termine l'épisode.
-List<OpenWindow> openWindows(List<Reading> pReadings, DateTime pNow, {int pHours = 24}) {
+List<OpenWindow> openWindows(
+  List<Reading> pReadings,
+  DateTime pNow, {
+  int pHours = 24,
+  WindowRules? pRules,
+}) {
+  final vRules = pRules ?? activeWindowRules;
   final vFrom = pNow.subtract(Duration(hours: pHours));
   final vReadings = [
     for (final vReading in pReadings)
@@ -49,11 +54,11 @@ List<OpenWindow> openWindows(List<Reading> pReadings, DateTime pNow, {int pHours
     var vDrop = 0.0;
     var vEnd = -1;
     for (var vNext = vIndex + 1; vNext < vReadings.length; vNext++) {
-      if (vReadings[vNext].at.difference(vStart.at).inMinutes > openWithinMinutes) {
+      if (vReadings[vNext].at.difference(vStart.at).inMinutes > vRules.withinMinutes) {
         break;
       }
       final vFall = vStart.temp - vReadings[vNext].temp;
-      if (vFall >= openDropDegrees && vFall > vDrop) {
+      if (vFall >= vRules.dropDegrees && vFall > vDrop) {
         vDrop = vFall;
         vEnd = vNext;
       }
@@ -73,7 +78,7 @@ List<OpenWindow> openWindows(List<Reading> pReadings, DateTime pNow, {int pHours
       vLast = vNext;
     }
     final vMinutes = vReadings[vLast].at.difference(vStart.at).inMinutes;
-    if (vMinutes >= openMinMinutes) {
+    if (vMinutes >= vRules.minMinutes) {
       rFound.add(
         OpenWindow(since: vStart.at, drop: vDrop, minutes: vMinutes, ongoing: !vRecovered),
       );

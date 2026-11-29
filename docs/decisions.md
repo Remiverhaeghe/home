@@ -309,6 +309,12 @@ Contexte : l'accueil montrait deux blocs fixes ; Rémi veut choisir son contenu 
 Décision : l'accueil est une liste de blocs (météo, soleil, saint, maison) que l'utilisateur montre, cache et réordonne ; le choix est dans `accueil.json`, repris par la sauvegarde. Le soleil se calcule avec `sun_times.dart` (déjà utilisé par le thème horaire) sur la position de la maison, sans réseau ; le schéma se redessine chaque minute. Le saint du jour vient d'un tableau fixe du calendrier catholique en France (`saints_data.dart`) ; Pâques est calculé par l'algorithme de Meeus, les fêtes mobiles s'en déduisent.
 Écarté : un service en ligne pour le saint ou le soleil (données sur le téléphone seulement) ; glisser-déposer pour l'ordre (des flèches se testent mieux et se manient d'une main).
 
+## 2026-11-29 : seuils de fenêtre dans un fichier à part
+
+Contexte : la détection d'une fenêtre ouverte avait trois seuils fixes ; Rémi veut les régler.
+Décision : `fenetres.json` et un contrôleur à part, pas dans les réglages du plan (cinq copies de ces réglages à garder d'accord). Les écrans lisent les seuils en vigueur (`activeWindowRules`), le service d'arrière-plan relit le fichier à chaque tour. Valeurs hors bornes : retour à la valeur de départ.
+Écarté : un réglage par pièce (aucun besoin exprimé) ; entrer dans `PlanSettings` (touche cinq appelants pour un réglage sans lien avec le plan).
+
 ## 2026-11-29 : blocs supplémentaires de l'accueil, à la demande
 
 Contexte : l'accueil réglable pouvait montrer plus que météo, soleil, saint et chiffres de la maison.

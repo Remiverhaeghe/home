@@ -24,6 +24,7 @@ import 'state/house_controller.dart';
 import 'state/appearance_controller.dart';
 import 'state/command_log.dart';
 import 'state/dashboard_prefs_controller.dart';
+import 'state/window_rules_controller.dart';
 import 'state/list_prefs_controller.dart';
 import 'state/drying_controller.dart';
 import 'state/site_budget_controller.dart';
@@ -49,6 +50,7 @@ import 'storage/label_store.dart';
 import 'storage/plan_store.dart';
 import 'storage/command_store.dart';
 import 'storage/dashboard_prefs_store.dart';
+import 'storage/window_rules_store.dart';
 import 'storage/list_prefs_store.dart';
 import 'storage/drying_store.dart';
 import 'storage/site_budget_store.dart';
@@ -143,6 +145,10 @@ Future<void> main() async {
     FileDashboardPrefsStore(File('${vFolder.path}/accueil.json')),
   );
   await vDashboard.load();
+  final vWindowRules = WindowRulesController(
+    FileWindowRulesStore(File('${vFolder.path}/fenetres.json')),
+  );
+  await vWindowRules.load();
   // Sans autorisation ou sans lieu, rien ne part ; au plus une récupération par heure
   unawaited(vWeather.refresh(vHouse.house.location));
   final vFiles = BackgroundFiles(vFolder);
@@ -182,6 +188,7 @@ Future<void> main() async {
       pinRoom: pinRoomShortcut,
       listPrefs: vList,
       dashboardPrefs: vDashboard,
+      windowRules: vWindowRules,
       commandLog: vCommands,
       seenNews: FileSeenNewsStore(File('${vFolder.path}/nouveautes-vues.json')),
       onRestored: () async {

@@ -126,4 +126,5 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] AI, accueil et réglages : barre du bas (Accueil, Capteurs, Réglages), page d'accueil avec la météo et les chiffres de la maison, onglet Réglages séparé de « À propos »
 - [x] AJ, accueil réglable : blocs montrés ou cachés et réordonnés (météo, soleil avec schéma, saint et fêtes du jour, chiffres de la maison)
 - [x] AK, accueil plus riche : alertes en cours, poêle, budget du chantier, raccourcis des pièces (blocs à ajouter dans le réglage de l'accueil)
-- [ ] AL, onglets Pièces et Chauffage, écran de démarrage au choix, miniatures de courbes sur l'accueil
+- [x] AL, seuils de fenêtre réglables (chute, délai, durée ; `fenetres.json`, lus aussi en arrière-plan)
+- [ ] AM, onglets Pièces et Chauffage, écran de démarrage au choix, miniatures de courbes sur l'accueil

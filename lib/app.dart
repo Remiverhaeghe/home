@@ -44,6 +44,7 @@ import 'storage/house_store.dart';
 import 'storage/sensor_store.dart';
 import 'ui/first_run_screen.dart';
 import 'state/dashboard_prefs_controller.dart';
+import 'state/window_rules_controller.dart';
 import 'ui/app_shell.dart';
 import 'ui/dashboard_screen.dart';
 import 'ui/sensors_screen.dart';
@@ -85,6 +86,7 @@ class HomeApp extends StatefulWidget {
     this.firstRun = false,
     this.startTab = 0,
     this.dashboardPrefs,
+    this.windowRules,
     this.clock = DateTime.now,
   });
 
@@ -95,6 +97,9 @@ class HomeApp extends StatefulWidget {
 
   /// Blocs de l'accueil et leur ordre ; sans lui, tous les blocs.
   final DashboardPrefsController? dashboardPrefs;
+
+  /// Seuils de détection d'une fenêtre ouverte, réglés dans Réglages.
+  final WindowRulesController? windowRules;
   final AcController? acController;
   final PlanController? planController;
 
@@ -487,6 +492,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               probes: widget.probeStore,
               settingsJournal: widget.settingsJournal,
               access: widget.access,
+              windowRules: widget.windowRules,
             ),
             sensors: SensorsScreen(
               controller: widget.controller,
