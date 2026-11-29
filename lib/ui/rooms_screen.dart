@@ -8,14 +8,19 @@ import '../logic/advice.dart';
 import '../logic/pdf_report.dart';
 import '../logic/rooms.dart';
 import '../state/house_controller.dart';
+import '../state/notes_controller.dart';
 import '../state/sensors_controller.dart';
 import '../state/weather_controller.dart';
 import '../storage/probe_store.dart';
+import 'floor_plan_section.dart';
 import 'house_screen.dart';
+import 'room_sheet_screen.dart';
+import 'rooms_atelier_section.dart';
 import 'rooms_analysis_section.dart';
 import 'rooms_heatmap.dart';
 import 'rooms_leak_section.dart';
 import 'rooms_probes.dart';
+import 'rooms_quiet_section.dart';
 import 'units_scope.dart';
 
 /// Les pièces : mesure du moment, humidité visée, pièce la plus fraîche et la plus humide, et
@@ -29,6 +34,7 @@ class RoomsScreen extends StatelessWidget {
     this.saveFile,
     this.probeStore,
     this.probeNames = const {},
+    this.notes,
     this.clock = DateTime.now,
   });
 
@@ -43,6 +49,9 @@ class RoomsScreen extends StatelessWidget {
   /// Journal des sondes du poêle et des clims, et leur nom ; sans eux, pas de section sondes.
   final ProbeStore? probeStore;
   final Map<String, String> probeNames;
+
+  /// Notes de la maison, pour celles de chaque pièce ; sans elles, la fiche n'en montre pas.
+  final NotesController? notes;
 
   Future<void> _export(BuildContext pContext) async {
     final vTexts = AppLocalizations.of(pContext);
@@ -118,6 +127,7 @@ class RoomsScreen extends StatelessWidget {
                 const SizedBox(height: 16),
               ],
               RoomsHeatMap(rooms: vRooms),
+              FloorPlanSection(sensors: sensors.sensors, house: house.house),
               if (probeStore != null)
                 RoomsProbes(
                   store: probeStore!,
@@ -131,6 +141,18 @@ class RoomsScreen extends StatelessWidget {
               for (final (vIndex, vRoom) in vRooms.indexed)
                 Card(
                   child: ListTile(
+                    key: Key('room-${vRoom.room}'),
+                    onTap: () => Navigator.of(pContext).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => RoomSheetScreen(
+                          room: vRoom.room,
+                          sensors: sensors,
+                          house: house,
+                          notes: notes,
+                          clock: clock,
+                        ),
+                      ),
+                    ),
                     title: Text(vRoom.room),
                     subtitle: Text(
                       [
@@ -150,6 +172,8 @@ class RoomsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+              RoomsQuietSection(sensors: sensors.sensors, house: house.house, now: clock()),
+              if (saveFile != null) RoomsAtelierSection(house: house.house, saveFile: saveFile!),
               RoomsAnalysisSection(
                 sensors: sensors.sensors,
                 house: house.house,

@@ -84,4 +84,38 @@ void main() {
     expect(await pTester.runAsync(vFiles.loadReminders), isEmpty);
     expect(find.text('Piles'), findsNothing);
   });
+
+  testWidgets('chaque « fait » s\'écrit dans le carnet, avec le rythme réel', (pTester) async {
+    await pTester.runAsync(
+      () => vFiles.saveReminders([
+        Reminder(name: 'Filtres', everyDays: 30, lastDone: DateTime(2026, 10, 1)),
+      ]),
+    );
+    await pTester.runAsync(
+      () => File(
+        '${vFolder.path}/carnet-entretien.json',
+      ).writeAsString('[{"nom":"Filtres","le":"2026-09-10T09:00:00.000"}]'),
+    );
+    await open(pTester);
+    expect(find.textContaining('Filtres · '), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('reminder-done-0')));
+    await settle(pTester);
+
+    final vText = await pTester.runAsync(
+      () => File('${vFolder.path}/carnet-entretien.json').readAsString(),
+    );
+    expect(vText, contains('2026-12-10'));
+    expect(find.textContaining('Filtres · '), findsNWidgets(2));
+    expect(find.textContaining('fait en pratique tous les 91 jours'), findsOneWidget);
+  });
+
+  testWidgets('sans entretien fait, le carnet le dit', (pTester) async {
+    await pTester.runAsync(
+      () => vFiles.saveReminders([Reminder(name: 'Piles', everyDays: 10, lastDone: vNow)]),
+    );
+    await open(pTester);
+
+    expect(find.textContaining('Rien de noté'), findsOneWidget);
+  });
 }

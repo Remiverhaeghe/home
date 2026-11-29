@@ -24,12 +24,17 @@ class NotesController extends ChangeNotifier {
   }
 
   /// Ajoute une note ; un texte vide est refusé (renvoie false).
-  Future<bool> add(DateTime pDay, String pText, {String? pSensor}) async {
+  Future<bool> add(DateTime pDay, String pText, {String? pSensor, String? pRoom}) async {
     if (pText.trim().isEmpty) {
       return false;
     }
     _notes = [
-      HouseNote(at: DateTime(pDay.year, pDay.month, pDay.day), text: pText.trim(), sensor: pSensor),
+      HouseNote(
+        at: DateTime(pDay.year, pDay.month, pDay.day),
+        text: pText.trim(),
+        sensor: pSensor,
+        room: pRoom,
+      ),
       ..._notes,
     ]..sort((pA, pB) => pB.at.compareTo(pA.at));
     await _store.save(_notes);

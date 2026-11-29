@@ -6,7 +6,7 @@ import 'dart:convert';
 import 'reading.dart';
 
 class HouseNote {
-  const HouseNote({required this.at, required this.text, this.sensor});
+  const HouseNote({required this.at, required this.text, this.sensor, this.room});
 
   /// Jour de la note, à minuit.
   final DateTime at;
@@ -14,6 +14,9 @@ class HouseNote {
 
   /// Capteur concerné par l'identifiant ; null pour toute la maison.
   final String? sensor;
+
+  /// Pièce concernée (travaux, chantier) ; null quand la note ne vise pas une pièce.
+  final String? room;
 }
 
 /// Fichier `notes.json`, version 1.
@@ -21,7 +24,12 @@ String notesJson(List<HouseNote> pNotes) => jsonEncode({
   'version': 1,
   'notes': [
     for (final vNote in pNotes)
-      {'at': vNote.at.toIso8601String(), 'text': vNote.text, 'sensor': vNote.sensor},
+      {
+        'at': vNote.at.toIso8601String(),
+        'text': vNote.text,
+        'sensor': vNote.sensor,
+        if (vNote.room != null) 'room': vNote.room,
+      },
   ],
 });
 
@@ -46,6 +54,7 @@ List<HouseNote> parseNotes(String pText) {
     final vAt = vEntry['at'] is String ? DateTime.tryParse(vEntry['at'] as String) : null;
     final vTextValue = vEntry['text'];
     final vSensor = vEntry['sensor'];
+    final vRoom = vEntry['room'];
     if (vAt == null || vTextValue is! String || vTextValue.trim().isEmpty) {
       continue;
     }
@@ -54,6 +63,7 @@ List<HouseNote> parseNotes(String pText) {
         at: DateTime(vAt.year, vAt.month, vAt.day),
         text: vTextValue.trim(),
         sensor: vSensor is String ? vSensor : null,
+        room: vRoom is String && vRoom.trim().isNotEmpty ? vRoom.trim() : null,
       ),
     );
   }
