@@ -59,9 +59,7 @@ class _AutoArchiveSectionState extends State<AutoArchiveSection> {
                   ? vTexts.archiveVerifiedOk(vReport.files, vWhen.format(vReport.at))
                   : vTexts.archiveVerifiedBad(vReport.problems.join(', ')),
               key: const Key('archive-report'),
-              style: TextStyle(
-                color: vReport.ok ? null : Theme.of(pContext).colorScheme.error,
-              ),
+              style: TextStyle(color: vReport.ok ? null : Theme.of(pContext).colorScheme.error),
             );
           },
         ),
