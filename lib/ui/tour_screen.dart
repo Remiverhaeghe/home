@@ -102,9 +102,13 @@ class _TourScreenState extends State<TourScreen> {
                     child: Text(vTexts.tourBack),
                   ),
                 ),
-                Text(
-                  vTexts.tourPosition(_page + 1, vSteps.length),
-                  key: const Key('tour-position'),
+                Flexible(
+                  child: Text(
+                    vTexts.tourPosition(_page + 1, vSteps.length),
+                    key: const Key('tour-position'),
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
                 FilledButton(
                   key: const Key('tour-next'),
