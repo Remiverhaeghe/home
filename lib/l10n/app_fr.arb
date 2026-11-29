@@ -572,6 +572,8 @@
   "dataSizeTitle": "Place prise par les données",
   "dataSizeTotal": "Total : {size}",
   "@dataSizeTotal": {"placeholders": {"size": {"type": "String"}}},
+  "dataSizeAlert": "Les données dépassent {limit} : purge les vieux relevés ou archive les capteurs muets, l'appli sera plus rapide.",
+  "@dataSizeAlert": {"placeholders": {"limit": {"type": "String"}}},
   "dataPurgeTitle": "Purger les vieux relevés",
   "dataPurgeHint": "Retire les relevés de plus de {days} jours pour alléger le fichier des capteurs ; la configuration n'est pas touchée.",
   "@dataPurgeHint": {"placeholders": {"days": {"type": "int"}}},

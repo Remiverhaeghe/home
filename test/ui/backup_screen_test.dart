@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/data_tools.dart';
 import 'package:home/logic/backup.dart';
 import 'package:home/logic/climate_exchange.dart';
 import 'package:home/logic/reading.dart';
@@ -126,6 +127,24 @@ void main() {
 
     expect(find.text('Total : 2,0 Ko'), findsOneWidget);
     expect(find.byKey(const Key('data-size-maison.json')), findsOneWidget);
+  });
+
+  testWidgets('des données trop lourdes déclenchent le conseil de faire de la place', (
+    pTester,
+  ) async {
+    File('${vFolder.path}/maison.json').writeAsStringSync('x' * dataSizeAlertBytes);
+    await open(pTester);
+    await settle(pTester);
+
+    expect(find.byKey(const Key('data-size-alert')), findsOneWidget);
+  });
+
+  testWidgets('des données légères n\'ont pas d\'alerte', (pTester) async {
+    File('${vFolder.path}/maison.json').writeAsStringSync('x' * 2048);
+    await open(pTester);
+    await settle(pTester);
+
+    expect(find.byKey(const Key('data-size-alert')), findsNothing);
   });
 
   testWidgets('sans archive, pas de bouton de restauration rapide', (pTester) async {

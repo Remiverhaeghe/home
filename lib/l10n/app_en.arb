@@ -471,6 +471,7 @@
   "archiveVerifiedBad": "Last archive is faulty ({names}): do not use it to restore, a new one is written next week.",
   "dataSizeTitle": "Space used by data",
   "dataSizeTotal": "Total: {size}",
+  "dataSizeAlert": "Data is over {limit}: purge old readings or archive silent sensors to keep the app fast.",
   "dataPurgeTitle": "Purge old readings",
   "dataPurgeHint": "Removes readings older than {days} days to lighten the sensors file; settings are not touched.",
   "dataPurgeConfirm": "Readings older than {days} days will be deleted. A copy of the file is kept as .avant.",

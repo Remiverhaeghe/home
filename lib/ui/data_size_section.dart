@@ -33,6 +33,15 @@ class DataSizeSection extends StatelessWidget {
             Text(vTexts.dataSizeTitle, style: Theme.of(pContext).textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(vTexts.dataSizeTotal(formatBytes(vTotal)), key: const Key('data-size-total')),
+            if (dataSizeAlert(vTotal))
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(
+                  vTexts.dataSizeAlert(formatBytes(dataSizeAlertBytes)),
+                  key: const Key('data-size-alert'),
+                  style: TextStyle(color: Theme.of(pContext).colorScheme.error),
+                ),
+              ),
             for (final vSize in vSizes.take(5))
               Text(
                 '${vSize.name} : ${formatBytes(vSize.bytes)}',
