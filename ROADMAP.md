@@ -95,7 +95,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 
 - [x] G, données et sécurité : archive relue, contrôle des relevés, journal des réglages, verrou par code, confirmation d'absence, lecture seule, poids des données, reprise après fichier abîmé
 - [x] H, chauffage et énergie : coût d'une consigne, deux hivers, dérive de montée en température, nuits, ouvertures de fenêtre, chaleur du poêle, poêle ou clim selon le prix, objectif de saison, export CSV du bilan
-- [ ] I, capteurs et air : piles faibles, emplacement, point de rosée, cycles, humidité absolue, qualité d'air, capteurs Xiaomi, jours sans relevé, étalonnage de référence
+- [x] I, capteurs et air : relevés qui se raréfient (piles faibles), emplacement, point de rosée, cycles, humidité absolue, tranche d'humidité, jours sans relevé, étalonnage de référence (capteurs Xiaomi : décodeur de trame seulement, pas encore relié au Bluetooth)
 - [ ] J, pièces et maison : fiche pièce, plan de l'étage, carte thermique sur le plan, notes de chantier, lien avec Atelier, carnet d'entretien, pièces inoccupées
 - [ ] K, appli : accueil personnalisable, mode invités, historique des commandes, favoris, tri et filtres, comparaison de périodes, tri des nouveaux capteurs, notes de version, thème automatique, tailles de texte
 - [x] L, qualité et vitrine : lecture des courbes par lecteur d'écran, parcours de bout en bout, captures, fiche du portfolio, architecture (délai par test et test de mutation : voir `docs/decisions.md`)

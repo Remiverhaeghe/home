@@ -25,6 +25,9 @@ class Units {
   /// Une température en °C exprimée dans l'unité choisie.
   double fromCelsius(double pCelsius) => isFahrenheit ? pCelsius * 9 / 5 + 32 : pCelsius;
 
+  /// Une température saisie dans l'unité choisie, ramenée en °C.
+  double toCelsius(double pDisplayed) => isFahrenheit ? (pDisplayed - 32) * 5 / 9 : pDisplayed;
+
   /// Un écart de température en °C : seul le facteur change, pas le décalage de 32.
   double deltaFromCelsius(double pCelsius) => isFahrenheit ? pCelsius * 9 / 5 : pCelsius;
 

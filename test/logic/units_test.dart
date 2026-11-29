@@ -44,4 +44,10 @@ void main() {
     expect(parseAppearance('{"version":1}').language, AppLanguage.french);
     expect(parseAppearance('{"version":1,"language":"de"}').language, AppLanguage.french);
   });
+
+  test('une température saisie revient en °C, dans les deux unités', () {
+    expect(Units(temperature: TemperatureUnit.celsius).toCelsius(21.5), 21.5);
+    expect(Units(temperature: TemperatureUnit.fahrenheit).toCelsius(70.7), closeTo(21.5, 0.01));
+    expect(Units(temperature: TemperatureUnit.fahrenheit).toCelsius(32), 0);
+  });
 }
