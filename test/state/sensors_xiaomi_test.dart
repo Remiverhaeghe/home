@@ -5,13 +5,8 @@ import 'package:home/storage/sensor_store.dart';
 
 import '../support/fake_xiaomi.dart';
 
-AtcReading _reading(String pMac, double pTemp, double pHumidity) => (
-  mac: pMac,
-  temp: pTemp,
-  humidity: pHumidity,
-  batteryPercent: 80,
-  batteryMilliVolts: 3000,
-);
+AtcReading _reading(String pMac, double pTemp, double pHumidity) =>
+    (mac: pMac, temp: pTemp, humidity: pHumidity, batteryPercent: 80, batteryMilliVolts: 3000);
 
 void main() {
   final vNow = DateTime(2026, 11, 29, 20);

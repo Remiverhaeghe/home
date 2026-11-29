@@ -14,19 +14,25 @@ void main() {
       expect(vForecast.reliable, isTrue);
     });
 
-    test('une valeur manquante n\'entre pas dans la somme, deux manquantes : pas de projection', () {
-      expect(monthForecast(pClim: null, pStove: 3, pNow: DateTime(2026, 12, 10))!.spent, 3);
-      expect(monthForecast(pClim: 3, pStove: null, pNow: DateTime(2026, 12, 10))!.spent, 3);
-      expect(monthForecast(pClim: null, pStove: null, pNow: DateTime(2026, 12, 10)), isNull);
-    });
+    test(
+      'une valeur manquante n\'entre pas dans la somme, deux manquantes : pas de projection',
+      () {
+        expect(monthForecast(pClim: null, pStove: 3, pNow: DateTime(2026, 12, 10))!.spent, 3);
+        expect(monthForecast(pClim: 3, pStove: null, pNow: DateTime(2026, 12, 10))!.spent, 3);
+        expect(monthForecast(pClim: null, pStove: null, pNow: DateTime(2026, 12, 10)), isNull);
+      },
+    );
 
-    test('le premier jour compte pour un jour entier, et sous cinq jours la projection est grossière', () {
-      final vForecast = monthForecast(pClim: 1, pStove: null, pNow: DateTime(2026, 12, 1, 6))!;
+    test(
+      'le premier jour compte pour un jour entier, et sous cinq jours la projection est grossière',
+      () {
+        final vForecast = monthForecast(pClim: 1, pStove: null, pNow: DateTime(2026, 12, 1, 6))!;
 
-      expect(vForecast.daysElapsed, 1);
-      expect(vForecast.projected, 31);
-      expect(vForecast.reliable, isFalse);
-    });
+        expect(vForecast.daysElapsed, 1);
+        expect(vForecast.projected, 31);
+        expect(vForecast.reliable, isFalse);
+      },
+    );
 
     test('le nombre de jours suit le mois, février compris', () {
       expect(monthForecast(pClim: 1, pStove: null, pNow: DateTime(2028, 2, 10))!.daysInMonth, 29);

@@ -253,13 +253,16 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     if (widget.appearance?.settings.theme != ThemeChoice.schedule) {
       return;
     }
-    _themeTimer = Timer(untilNextThemeSwitch(widget.clock(), pWhere: widget.houseController?.house.location) +
-        const Duration(seconds: 1), () {
-      if (mounted) {
-        setState(() {});
-      }
-      _planThemeSwitch();
-    });
+    _themeTimer = Timer(
+      untilNextThemeSwitch(widget.clock(), pWhere: widget.houseController?.house.location) +
+          const Duration(seconds: 1),
+      () {
+        if (mounted) {
+          setState(() {});
+        }
+        _planThemeSwitch();
+      },
+    );
   }
 
   /// Les relevés pris en arrière-plan sont rangés à l'ouverture et à chaque retour dans l'appli.

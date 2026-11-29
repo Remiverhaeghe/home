@@ -17,10 +17,8 @@ double _rad(double pDegrees) => pDegrees * math.pi / 180;
 /// Lever et coucher du jour calendaire [pDay] à la latitude et longitude données, en heure locale ;
 /// null quand le soleil ne se lève pas ou ne se couche pas ce jour-là (régions polaires).
 SunTimes? sunTimes(double pLatitude, double pLongitude, DateTime pDay) {
-  final vDayOfYear = DateTime.utc(pDay.year, pDay.month, pDay.day)
-          .difference(DateTime.utc(pDay.year))
-          .inDays +
-      1;
+  final vDayOfYear =
+      DateTime.utc(pDay.year, pDay.month, pDay.day).difference(DateTime.utc(pDay.year)).inDays + 1;
   final vGamma = 2 * math.pi / 365 * (vDayOfYear - 1);
   final vEquation =
       229.18 *
