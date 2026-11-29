@@ -7,6 +7,7 @@ import '../logic/host_mask.dart';
 import '../logic/house_timeline.dart';
 import '../net/daikin_link.dart';
 import '../storage/ac_runs_store.dart';
+import 'access_controls.dart';
 import '../storage/ac_store.dart';
 import '../storage/detail_log.dart';
 
@@ -31,6 +32,7 @@ class AcController extends ChangeNotifier {
     AcRunsStore? runsStore,
     DateTime Function() clock = DateTime.now,
     this.detail,
+    this.readOnly,
   }) : _runsStore = runsStore ?? MemoryAcRunsStore(),
        _clock = clock;
 
@@ -41,6 +43,10 @@ class AcController extends ChangeNotifier {
 
   /// Journal détaillé : ajouts, essais et échecs de lecture ou de commande.
   final DetailLog? detail;
+
+  /// Lecture seule : les commandes manuelles sont refusées ; le plan, lui, continue d'appliquer ses
+  /// réglages par [apply].
+  final ReadOnlyController? readOnly;
   var _runs = const AcRuns();
   List<AcUnit> _units = [];
   final _status = <String, AcStatus>{};
@@ -131,6 +137,13 @@ class AcController extends ChangeNotifier {
       pOffPeak: pOffPeak,
       pOffPeakPrice: pOffPeakPrice,
     );
+    await _runsStore.save(_runs);
+    notifyListeners();
+  }
+
+  /// Range la facture d'électricité réelle d'un mois (`aaaa-mm`), ou la retire avec null.
+  Future<void> setBill(String pMonth, double? pAmount) async {
+    _runs = _runs.withBill(pMonth, pAmount);
     await _runsStore.save(_runs);
     notifyListeners();
   }
@@ -258,11 +271,14 @@ class AcController extends ChangeNotifier {
   DaikinControl? _controlOf(String pHost) => _status[pHost]?.state?.control;
 
   Future<bool> setPower(String pHost, {required bool pOn}) =>
-      _send(pHost, _controlOf(pHost)?.copyWith(power: pOn));
+      _manual(pHost, _controlOf(pHost)?.copyWith(power: pOn));
 
   Future<bool> setMode(String pHost, DaikinMode pMode) =>
-      _send(pHost, _controlOf(pHost)?.withMode(pMode));
+      _manual(pHost, _controlOf(pHost)?.withMode(pMode));
 
   Future<bool> setSetpoint(String pHost, double pDegrees) =>
-      _send(pHost, _controlOf(pHost)?.withSetpoint(pDegrees));
+      _manual(pHost, _controlOf(pHost)?.withSetpoint(pDegrees));
+
+  Future<bool> _manual(String pHost, DaikinControl? pControl) async =>
+      (readOnly?.on ?? false) ? false : _send(pHost, pControl);
 }

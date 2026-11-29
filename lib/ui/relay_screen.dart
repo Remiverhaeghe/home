@@ -65,6 +65,7 @@ class RelayScreen extends StatelessWidget {
           PressResult.sent => vTexts.relaySent,
           PressResult.tooSoon => vTexts.relayTooSoon,
           PressResult.failed => vTexts.relayFailed,
+          PressResult.readOnly => vTexts.readOnlyRefused,
         }),
       ),
     );

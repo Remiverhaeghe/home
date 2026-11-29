@@ -7,13 +7,19 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../l10n/gen/app_localizations.dart';
 import '../logic/error_log.dart';
 import '../logic/release_notes.dart';
+import '../state/access_controls.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import '../storage/error_log_store.dart';
 import '../storage/probe_store.dart';
+import '../storage/settings_journal.dart';
+import 'about_access_section.dart';
 import 'about_detail_section.dart';
+import 'about_exchange_section.dart';
 import 'about_mode_section.dart';
+import 'about_recovery_section.dart';
 import 'about_report_section.dart';
+import 'about_settings_section.dart';
 
 /// À propos : version de l'appli et journal des erreurs, que l'on peut enregistrer dans un fichier
 /// pour le joindre à un signalement. Rien n'est envoyé nulle part.
@@ -25,6 +31,8 @@ class AboutScreen extends StatefulWidget {
     this.detail,
     this.files,
     this.probes,
+    this.settingsJournal,
+    this.access,
     this.loadChangelog = _bundledChangelog,
   });
 
@@ -38,6 +46,12 @@ class AboutScreen extends StatefulWidget {
 
   /// Journal des sondes, dont le rapport de problème résume l'état.
   final ProbeStore? probes;
+
+  /// Journal des réglages changés ; sans lui, la section n'apparaît pas.
+  final SettingsJournal? settingsJournal;
+
+  /// Code d'accès et lecture seule ; sans eux, la section n'apparaît pas.
+  final AccessControls? access;
 
   /// Lit le CHANGELOG livré avec l'appli ; remplacé dans les tests.
   final Future<String> Function() loadChangelog;
@@ -130,6 +144,9 @@ class _AboutScreenState extends State<AboutScreen> {
               if (widget.files case final BackgroundFiles vFiles) ...[
                 const SizedBox(height: 24),
                 AboutModeSection(files: vFiles, detail: widget.detail),
+                AboutRecoverySection(files: vFiles),
+                const SizedBox(height: 24),
+                AboutExchangeSection(files: vFiles, detail: widget.detail),
                 const SizedBox(height: 24),
                 AboutReportSection(
                   files: vFiles,
@@ -138,6 +155,14 @@ class _AboutScreenState extends State<AboutScreen> {
                   detail: widget.detail,
                   probes: widget.probes,
                 ),
+              ],
+              if (widget.access case final AccessControls vAccess) ...[
+                const SizedBox(height: 24),
+                AboutAccessSection(access: vAccess),
+              ],
+              if (widget.settingsJournal case final SettingsJournal vJournal) ...[
+                const SizedBox(height: 24),
+                AboutSettingsSection(journal: vJournal),
               ],
               if (widget.detail case final DetailLog vDetail) ...[
                 const SizedBox(height: 24),

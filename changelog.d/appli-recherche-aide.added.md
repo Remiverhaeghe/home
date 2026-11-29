@@ -1,0 +1,6 @@
+- Recherche : une loupe sur l'écran des capteurs trouve un capteur, une pièce ou un écran du menu, sans tenir compte des accents ni des majuscules.
+- Aide contextuelle : un bouton « ? » sur les écrans des capteurs, du bilan chauffage, du plan et de la santé du relevé explique l'écran en quelques lignes.
+- Visite guidée en cinq étapes, rouvrable depuis le menu « Plus ».
+- Tablette : les cartes de capteurs passent sur deux colonnes à partir de 720 px de large.
+- Lecteur d'écran : les boutons d'action, de recherche et d'aide ont un libellé et une zone de toucher d'au moins 48 px, vérifiés par des tests.
+- Anglais complet : les 472 textes qui manquaient sont traduits, l'appli n'affiche plus de français en anglais.

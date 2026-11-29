@@ -24,6 +24,13 @@ List<DataSize> dataSizes(Map<String, String> pFiles) =>
       return vBySize != 0 ? vBySize : pA.name.compareTo(pB.name);
     });
 
+/// Au-delà de cette taille totale, l'appli conseille de purger ou d'archiver : chaque ouverture
+/// relit tous les relevés, et le téléphone finit par ramer.
+const dataSizeAlertBytes = 20 * 1024 * 1024;
+
+/// Vrai quand les données pèsent assez pour conseiller de faire de la place.
+bool dataSizeAlert(int pTotalBytes) => pTotalBytes >= dataSizeAlertBytes;
+
 /// « 812 o », « 1,4 Ko », « 2,3 Mo » : une décimale dès le Ko, virgule française.
 String formatBytes(int pBytes) {
   if (pBytes < 1024) {

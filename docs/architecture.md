@@ -21,6 +21,25 @@ Tout reste sur le téléphone, dans des fichiers JSON du dossier de l'appli. Les
 
 Deux processus Dart écrivent : l'appli et le service d'arrière-plan. Ils ne se partagent pas la mémoire. Le service ajoute des lignes à `releves_en_attente.jsonl` que l'appli reprend, et les fichiers de données s'écrivent de façon atomique (un `.tmp` renommé).
 
+## Fichiers partagés entre l'appli et le service
+
+L'appli et le service d'arrière-plan sont deux processus : ils se parlent seulement par des fichiers du dossier de l'appli. Le code Kotlin (widget, tuile, raccourcis) y lit et y écrit aussi, sans moteur Dart.
+
+| Fichier | Écrit par | Lu par | Contenu |
+|---|---|---|---|
+| `suivi.json` | appli | service | capteurs que le service doit relever |
+| `releves_en_attente.jsonl` | service | appli | mesures prises appli fermée, rangées à l'ouverture |
+| `appli_ouverte.txt` | appli | service | dernier signe de vie : le plan reste à l'appli pendant 7 minutes |
+| `widget.json` | service | widgets Kotlin | pièces, mini-courbes et alertes affichées sur l'écran d'accueil |
+| `widget_pieces.json` | appli | service | pièces choisies pour le widget |
+| `commandes_natives.jsonl` | Kotlin, notification | service ou appli | demandes « absent » et « retour » (voir `lib/storage/native_inbox.dart`) |
+| `vacances.json` | appli ou service | tuile Kotlin | absence en cours, lue pour l'état de la tuile |
+| `sante-releves.json` | service | appli | réussite de chaque tour par capteur |
+| `journal-detail.txt` | les deux | appli | journal détaillé, filtrable |
+| `home-releves-<id>.json`, `home-alertes-<id>.jsonl` | téléphone relais | autre téléphone | dossier d'échange synchronisé (voir `docs/decisions.md`) |
+
+Les écritures de données passent par un `.tmp` renommé. Une demande native est prise par renommage (`.pris`) avant lecture : une demande déposée pendant la lecture attend le tour suivant.
+
 ## Tests
 
 - `test/logic/` : règles, sans Flutter, couverture de 95 % au moins sur `lib/logic/` contrôlée par la CI.

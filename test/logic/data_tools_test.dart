@@ -40,4 +40,9 @@ void main() {
     expect(vResult.sensors.first.label, 'Salon');
     expect(vResult.sensors.last.readings, isEmpty);
   });
+
+  test('l\'alerte de poids part au seuil, pas avant', () {
+    expect(dataSizeAlert(dataSizeAlertBytes - 1), isFalse);
+    expect(dataSizeAlert(dataSizeAlertBytes), isTrue);
+  });
 }

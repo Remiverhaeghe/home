@@ -1,0 +1,119 @@
+import 'package:flutter/material.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/app_lock.dart';
+import '../state/access_controls.dart';
+
+/// Accès à l'appli : code à quatre chiffres au moins, et lecture seule.
+class AboutAccessSection extends StatefulWidget {
+  const AboutAccessSection({super.key, required this.access});
+
+  final AccessControls access;
+
+  @override
+  State<AboutAccessSection> createState() => _AboutAccessSectionState();
+}
+
+class _AboutAccessSectionState extends State<AboutAccessSection> {
+  final _pin = TextEditingController();
+  String? _message;
+
+  @override
+  void dispose() {
+    _pin.dispose();
+    super.dispose();
+  }
+
+  Future<void> _set() async {
+    final vTexts = AppLocalizations.of(context);
+    final vOk = await widget.access.lock.setPin(_pin.text);
+    _pin.clear();
+    if (mounted) {
+      setState(() => _message = vOk ? vTexts.accessPinSaved : vTexts.accessPinInvalid);
+    }
+  }
+
+  Future<void> _remove() async {
+    final vTexts = AppLocalizations.of(context);
+    final vResult = await widget.access.lock.removePin(_pin.text);
+    _pin.clear();
+    if (mounted) {
+      setState(
+        () => _message = switch (vResult) {
+          UnlockResult.ok => vTexts.accessPinRemoved,
+          UnlockResult.wrong => vTexts.lockWrong,
+          UnlockResult.waiting => vTexts.lockWaiting(
+            (widget.access.lock.waitLeft.inMilliseconds / 1000).ceil(),
+          ),
+        },
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return ListenableBuilder(
+      listenable: Listenable.merge([widget.access.lock, widget.access.readOnly]),
+      builder: (pContext, _) {
+        final vEnabled = widget.access.lock.enabled;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(vTexts.accessTitle, style: Theme.of(pContext).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Text(vTexts.accessHint),
+            SwitchListTile(
+              key: const Key('access-read-only'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(vTexts.accessReadOnly),
+              subtitle: Text(vTexts.accessReadOnlyHelp),
+              value: widget.access.readOnly.on,
+              onChanged: (pOn) => widget.access.readOnly.set(pOn: pOn),
+            ),
+            TextField(
+              key: const Key('access-pin'),
+              controller: _pin,
+              obscureText: true,
+              keyboardType: TextInputType.number,
+              maxLength: pinMaxLength,
+              decoration: InputDecoration(
+                labelText: vEnabled ? vTexts.accessPinCurrent : vTexts.accessPinNew,
+              ),
+            ),
+            Wrap(
+              spacing: 8,
+              children: [
+                if (!vEnabled)
+                  FilledButton(
+                    key: const Key('access-pin-set'),
+                    onPressed: _set,
+                    child: Text(vTexts.accessPinSet),
+                  )
+                else ...[
+                  OutlinedButton(
+                    key: const Key('access-pin-remove'),
+                    onPressed: _remove,
+                    child: Text(vTexts.accessPinRemove),
+                  ),
+                  FilledButton.tonal(
+                    key: const Key('access-lock-now'),
+                    onPressed: widget.access.lock.lockNow,
+                    child: Text(vTexts.accessLockNow),
+                  ),
+                ],
+              ],
+            ),
+            if (_message != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(_message!, key: const Key('access-message')),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}

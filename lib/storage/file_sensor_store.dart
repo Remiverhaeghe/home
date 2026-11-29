@@ -2,6 +2,7 @@ import 'dart:io';
 
 import '../logic/climate_exchange.dart';
 import '../logic/reading.dart';
+import 'quarantine.dart';
 import 'sensor_store.dart';
 
 /// Capteurs rangés dans un fichier JSON au format d'échange, sur le téléphone seulement.
@@ -18,7 +19,10 @@ class FileSensorStore implements SensorStore {
     try {
       return parseExchange(await file.readAsString());
     } on ExchangeException {
-      // Fichier abîmé : on repart de zéro plutôt que de bloquer l'appli
+      // Fichier abîmé : on repart de zéro plutôt que de bloquer l'appli, mais le fichier est mis de
+      // côté pour que la prochaine écriture ne l'efface pas
+      await quarantine(file);
+
       return [];
     }
   }

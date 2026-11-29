@@ -22,9 +22,15 @@ import 'storage/probe_store.dart';
 import 'storage/backup_files.dart';
 import 'state/weather_controller.dart';
 import 'state/relay_controller.dart';
+import 'state/exchange_reader.dart';
 import 'state/sensors_controller.dart';
+import 'state/native_actions.dart';
 import 'storage/background_files.dart';
+import 'storage/native_inbox.dart';
 import 'storage/detail_log.dart';
+import 'storage/settings_journal.dart';
+import 'state/access_controls.dart';
+import 'ui/lock_screen.dart';
 import 'storage/error_log_store.dart';
 import 'logic/demo.dart';
 import 'storage/house_store.dart';
@@ -44,6 +50,8 @@ class HomeApp extends StatefulWidget {
     this.pelletController,
     this.errorLog,
     this.detailLog,
+    this.settingsJournal,
+    this.access,
     this.houseController,
     this.weatherController,
     this.backupFiles,
@@ -53,6 +61,7 @@ class HomeApp extends StatefulWidget {
     this.notifier,
     this.background,
     this.files,
+    this.nativeInbox,
     this.link,
     this.probeStore,
     this.firstRun = false,
@@ -67,6 +76,10 @@ class HomeApp extends StatefulWidget {
   final PelletController? pelletController;
   final ErrorLogStore? errorLog;
   final DetailLog? detailLog;
+  final SettingsJournal? settingsJournal;
+
+  /// Code d'accès et lecture seule.
+  final AccessControls? access;
   final HouseController? houseController;
   final WeatherController? weatherController;
   final BackupFiles? backupFiles;
@@ -82,6 +95,9 @@ class HomeApp extends StatefulWidget {
   /// Service de relevé en arrière-plan et fichiers qu'il partage avec l'appli.
   final BackgroundControl? background;
   final BackgroundFiles? files;
+
+  /// Demandes du widget, de la tuile et des raccourcis Android, lues au retour dans l'appli.
+  final NativeInbox? nativeInbox;
 
   /// Liaison Bluetooth ; remplacée par une fausse dans les tests.
   final Tp357Link? link;
@@ -111,6 +127,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _syncPending();
+    unawaited(_readExchange());
     if (widget.acController != null && widget.planController != null) {
       _planTimer = Timer.periodic(planInterval, (_) => unawaited(_runPlan()));
       unawaited(_runPlan());
@@ -159,6 +176,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
   /// Relit les climatisations puis applique le plan.
   Future<void> _runPlan() async {
     final vNow = DateTime.now();
+    await _applyNativeActions(vNow);
     // Le service d'arrière-plan s'efface tant que l'appli se signale
     await widget.files?.markAppOpen(vNow);
     final vFiles = widget.files;
@@ -204,9 +222,49 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
   /// Les relevés pris en arrière-plan sont rangés à l'ouverture et à chaque retour dans l'appli.
   @override
   void didChangeAppLifecycleState(AppLifecycleState pState) {
+    if (pState == AppLifecycleState.paused) {
+      widget.access?.lock.paused();
+    }
     if (pState == AppLifecycleState.resumed) {
+      widget.access?.lock.resumed();
       _syncPending();
+      unawaited(_readExchange());
+      unawaited(_applyNativeActions(DateTime.now()));
       unawaited(_refreshOnResume());
+    }
+  }
+
+  /// Applique « absent » ou « retour » demandés depuis l'extérieur de l'appli.
+  Future<void> _applyNativeActions(DateTime pNow) async {
+    final vInbox = widget.nativeInbox;
+    final vPlan = widget.planController;
+    if (vInbox == null || vPlan == null) {
+      return;
+    }
+    try {
+      await applyNativeActions(pInbox: vInbox, pPlan: vPlan, pNow: pNow);
+    } on Object {
+      // Une demande perdue ne doit jamais gêner l'appli
+    }
+  }
+
+  /// Relit le dossier d'échange (relevés et alertes d'un téléphone relais) quand l'utilisateur l'a
+  /// voulu. La lecture note elle-même ses échecs.
+  Future<void> _readExchange() async {
+    final vFiles = widget.files;
+    if (vFiles == null || !await vFiles.exchangeReadEnabled()) {
+      return;
+    }
+    try {
+      await readExchangeFolder(
+        pFiles: vFiles,
+        pSensors: widget.controller,
+        pNow: DateTime.now(),
+        pNotifier: widget.notifier,
+        pDetail: widget.detailLog,
+      );
+    } on Object {
+      // Le dossier d'échange ne doit jamais gêner l'appli
     }
   }
 
@@ -241,6 +299,46 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     builder: (pContext, _) => _app(widget.appearance?.settings ?? const AppearanceSettings()),
   );
 
+  /// Devant l'appli : l'écran de code tant qu'elle est verrouillée, et le bandeau de lecture seule.
+  Widget _guarded(Widget pChild) {
+    final vAccess = widget.access;
+    if (vAccess == null) {
+      return pChild;
+    }
+
+    return ListenableBuilder(
+      listenable: Listenable.merge([vAccess.lock, vAccess.readOnly]),
+      builder: (pContext, _) {
+        if (vAccess.lock.locked) {
+          return LockScreen(controller: vAccess.lock);
+        }
+        if (!vAccess.readOnly.on) {
+          return pChild;
+        }
+
+        return Column(
+          children: [
+            Expanded(child: pChild),
+            Material(
+              color: Theme.of(pContext).colorScheme.secondaryContainer,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text(
+                    AppLocalizations.of(pContext).readOnlyBanner,
+                    key: const Key('read-only-banner'),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _app(AppearanceSettings pLook) => MaterialApp(
     onGenerateTitle: (pContext) => AppLocalizations.of(pContext).appTitle,
     theme: buildTheme(pBrightness: Brightness.light, pContrast: pLook.highContrast),
@@ -260,7 +358,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
           clock12h: pLook.clock12h,
           pLocale: pLook.language.code,
         ),
-        child: pChild!,
+        child: _guarded(pChild!),
       ),
     ),
     locale: Locale(pLook.language.code),
@@ -283,6 +381,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
             notifier: widget.notifier,
             errorLog: widget.errorLog,
             detailLog: widget.detailLog,
+            settingsJournal: widget.settingsJournal,
+            access: widget.access,
             houseController: widget.houseController,
             weatherController: widget.weatherController,
             backupFiles: widget.backupFiles,

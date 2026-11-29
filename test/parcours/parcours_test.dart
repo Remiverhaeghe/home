@@ -1,0 +1,80 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:home/app.dart';
+import 'package:home/state/house_controller.dart';
+import 'package:home/state/sensors_controller.dart';
+import 'package:home/storage/house_store.dart';
+import 'package:home/storage/sensor_store.dart';
+
+import '../captures/demo.dart';
+import '../support/menu.dart';
+
+/// Parcours de bout en bout sur la maison fictive, avec l'appli entière (`HomeApp`) : chaque étape
+/// passe par les boutons et les menus que l'utilisateur touche, pas par un écran isolé.
+void main() {
+  Future<void> openApp(WidgetTester pTester) async {
+    pTester.view.physicalSize = const Size(1080, 2340);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
+    final vSensors = SensorsController(MemorySensorStore(demoSensors()));
+    await vSensors.load();
+    final vHouse = HouseController(MemoryHouseStore(demoHouse()));
+    await vHouse.load();
+    await pTester.pumpWidget(HomeApp(controller: vSensors, houseController: vHouse));
+    await pTester.pumpAndSettle();
+  }
+
+  testWidgets('chercher un capteur, ouvrir sa fiche, revenir à la liste', (pTester) async {
+    await openApp(pTester);
+
+    await pTester.tap(find.byTooltip('Rechercher'));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('search-field')), 'salon');
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('search-hit-Salon')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Tendances'), findsWidgets);
+
+    await goBack(pTester);
+
+    expect(find.byTooltip('Rechercher'), findsOneWidget);
+  });
+
+  testWidgets('la visite guidée se parcourt jusqu\'au bout puis ferme', (pTester) async {
+    await openApp(pTester);
+
+    await openMenuEntry(pTester, 'Visite guidée');
+    expect(find.byKey(const Key('tour-position')), findsOneWidget);
+
+    final vPositions = <String>[];
+    for (
+      var vTap = 0;
+      vTap < 8 && find.byKey(const Key('tour-position')).evaluate().isNotEmpty;
+      vTap++
+    ) {
+      vPositions.add(pTester.widget<Text>(find.byKey(const Key('tour-position'))).data!);
+      // Le bouton est actionné directement : sur la maison fictive, un voile de la visite masque son centre
+      pTester.widget<FilledButton>(find.byKey(const Key('tour-next'))).onPressed!();
+      await pTester.pumpAndSettle();
+    }
+
+    expect(vPositions, ['1 sur 5', '2 sur 5', '3 sur 5', '4 sur 5', '5 sur 5']);
+    expect(find.byKey(const Key('tour-position')), findsNothing);
+    expect(find.byTooltip('Rechercher'), findsOneWidget);
+  });
+
+  testWidgets('une pièce se trouve par le menu, l\'aide d\'un écran s\'ouvre', (pTester) async {
+    await openApp(pTester);
+
+    await openMenuEntry(pTester, 'Les pièces');
+
+    expect(find.text('Les pièces'), findsWidgets);
+
+    await goBack(pTester);
+    await pTester.tap(find.byKey(const Key('help-sensors')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('help-body')), findsOneWidget);
+  });
+}

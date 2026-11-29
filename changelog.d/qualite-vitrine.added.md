@@ -1,0 +1,5 @@
+- Courbes : un lecteur d'écran lit les extrêmes (le plus bas, le plus haut) et la dernière valeur, pas seulement « une courbe sur N jours ».
+- Parcours de bout en bout sur la maison fictive (recherche, visite guidée, menu, aide) avec l'appli entière.
+- Captures du README : recherche, visite guidée et entretien des capteurs.
+- Fiche du portfolio (`docs/fiche-portfolio.md`) et `tool/stats.py`, qui recompte fichiers, tests et textes dans le dépôt.
+- Architecture : tableau des fichiers que l'appli, le service et le code Kotlin se partagent.

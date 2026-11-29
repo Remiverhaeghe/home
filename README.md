@@ -18,7 +18,12 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Climatisations Daikin à module BRP069 : état, marche/arrêt, mode (auto, froid, chaud), consigne, et lien avec le capteur de la même pièce (voir [docs/daikin.md](docs/daikin.md)).
 - Pilotage : une température souhaitée par pièce et par profil (confort, nuit, éco, absent), un planning de la semaine par pièce, la détection d'une fenêtre ouverte (la clim se met au repos), des règles de seuil sur l'humidité et la température, et la température extérieure lue sur la clim pour ne pas chauffer l'été ni refroidir l'hiver. Le plan s'applique toutes les 5 minutes, appli ouverte ou fermée (le service d'arrière-plan prend le relais).
 - Mode vacances : la maison est tenue hors gel pendant l'absence, puis remonte en température la veille du retour.
+- Chauffage, suite du bilan : heure de départ d'après l'inertie mesurée, facture réelle contre estimation, week-end tranquille en un geste, fin de mois, clims plus lues depuis longtemps, score de confort sur 7 jours.
+- Entretien des capteurs : capteurs muets depuis plus de sept jours archivés dans un fichier, étalonnage de deux capteurs côte à côte avec décalage conseillé ; sur la fiche d'un capteur, journée type (semaine contre week-end) et même période l'an dernier.
+- Recherche, aide contextuelle et visite guidée : une loupe trouve un capteur, une pièce ou un écran ; un bouton « ? » explique chaque écran principal ; les cartes passent sur deux colonnes sur tablette ; l'appli est entièrement traduite en anglais.
+- Android natif : boutons « Absent » et « Retour » dans la notification du service, sur le widget, dans la tuile des réglages rapides et dans les raccourcis d'appli ; widget d'une pièce avec mini-courbe de 24 h. Les demandes passent par `commandes_natives.jsonl`, prises par le service (au tour suivant) ou par l'appli (à l'ouverture).
 - Affichage mural : une tablette accrochée montre chaque pièce en grand (température, humidité, consigne) en paysage et plein écran, l'écran restant allumé ; gros boutons pour allumer, éteindre et régler la consigne par 0,5 °C.
+- Sécurité des données : code d'accès, lecture seule, journal des réglages, contrôle des relevés, archive relue après écriture et fichier abîmé mis de côté.
 - Sauvegarde : un seul fichier pour tout enregistrer et tout restaurer, pour changer de téléphone.
 - Poêle à pellets Ecoforest : température de la pièce, marche et arrêt, consigne par pas de 0,5 °C, sur le réseau de la maison (voir `docs/poele-pellets.md`).
 - Garage et Velux : un gros bouton par commande, envoyé à un relais Wi-Fi Shelly branché en parallèle du bouton ou de la télécommande ; la porte demande confirmation (voir `docs/relais.md`).
@@ -36,6 +41,7 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Affichage mural : mode nuit, bandeau d'alertes, rotation par pages de six pièces.
 - Sauvegarde : restauration de la dernière archive automatique, place prise par les fichiers, purge des relevés de plus d'un an.
 - Affichage : heures sur 12 h au choix et contraste élevé.
+- Relais sans serveur : le téléphone relais dépose ses relevés et ses alertes dans un dossier synchronisé (Syncthing, Nextcloud, Drive), l'autre téléphone les relit et notifie les alertes.
 
 La suite est dans [ROADMAP.md](ROADMAP.md).
 
@@ -47,6 +53,10 @@ Une maison fictive, sans donnée réelle. La CI les régénère à chaque change
 | Capteurs | Courbes | Pièces | Tendances |
 | --- | --- | --- | --- |
 | ![Capteurs](docs/captures/01-capteurs.png) | ![Courbes](docs/captures/02-capteur.png) | ![Pièces](docs/captures/03-pieces.png) | ![Tendances](docs/captures/04-tendances.png) |
+
+| Recherche | Visite guidée | Entretien |
+|---|---|---|
+| ![Recherche](docs/captures/05-recherche.png) | ![Visite guidée](docs/captures/06-visite.png) | ![Entretien](docs/captures/07-entretien.png) |
 
 ## Installer sur le téléphone
 

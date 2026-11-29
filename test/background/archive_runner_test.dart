@@ -70,4 +70,15 @@ void main() {
 
     expect(await archiveIfDue(pFolder: vFolder, pNow: DateTime(2026, 12, 7)), isFalse);
   });
+
+  test('l\'archive écrite est relue et le résultat noté', () async {
+    await BackgroundFiles(vFolder).setArchiveEnabled(pOn: true);
+
+    await archiveIfDue(pFolder: vFolder, pNow: DateTime(2026, 12, 7));
+
+    final vReport = await BackgroundFiles(vFolder).archiveReport();
+    expect(vReport!.ok, isTrue);
+    expect(vReport.files, 1);
+    expect(vReport.at, DateTime(2026, 12, 7));
+  });
 }

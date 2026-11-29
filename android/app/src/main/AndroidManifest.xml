@@ -25,6 +25,8 @@
          coupée par l'économie de batterie : l'utilisateur décide à chaque fois. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Dossier d'échange entre deux téléphones : un dossier que Syncthing ou Nextcloud synchronise. Demandé à la main, seulement si l'utilisateur choisit un dossier -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <application
         android:label="Home"
         android:name="${applicationName}"
@@ -46,7 +48,29 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Appui long sur l'icône : « Absent » et « Retour ». -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
+        <!-- Cible des raccourcis : note la demande et se ferme, sans interface. -->
+        <activity
+            android:name=".ActionActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+        <!-- Tuile des réglages rapides : bascule l'absence de la maison. -->
+        <service
+            android:name=".AwayTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_away"
+            android:label="@string/tile_away_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
         <service
             android:name="com.pravera.flutter_foreground_task.service.ForegroundService"
             android:foregroundServiceType="connectedDevice"
@@ -61,6 +85,17 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/home_widget_info" />
+        </receiver>
+        <!-- Widget d'une seule pièce, avec sa mini-courbe des dernières 24 h. -->
+        <receiver
+            android:name=".RoomWidget"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/room_widget_info" />
         </receiver>
         <meta-data
             android:name="flutterEmbedding"

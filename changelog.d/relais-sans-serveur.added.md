@@ -1,0 +1,4 @@
+- Dossier d'échange entre deux téléphones sans serveur : le téléphone relais dépose ses relevés et ses alertes toutes les dix minutes dans un dossier que Syncthing, Nextcloud ou Drive porte jusqu'à l'autre téléphone.
+- Le téléphone de poche relit ce dossier à l'ouverture et à chaque retour : les relevés du relais s'ajoutent sans doublon, « dernier relevé reçu du relais il y a X » s'affiche, et les nouvelles alertes du relais arrivent en notification (aucune alerte ancienne à la première lecture).
+- Dépôt écrit en deux temps (fichier caché puis renommage) pour que l'autre téléphone ne lise jamais un fichier à moitié écrit ; chaque appareil a un identifiant de six caractères, sans lien avec son propriétaire.
+- Android demande l'accès à tous les fichiers pour écrire hors du dossier de l'appli : bouton dans « À propos », et un refus est écrit dans le journal sous le sujet « echange » avec son code.

@@ -1,10 +1,14 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import '../logic/airing.dart';
 import '../logic/home_mode.dart';
 import '../logic/alert_history.dart';
 import '../logic/alerts.dart';
 import '../logic/day_summary.dart';
+import '../logic/archive_check.dart';
+import '../logic/exchange_folder.dart';
 import '../logic/heating_costs.dart';
 import '../logic/home_widget.dart';
 import '../logic/pending_readings.dart';
@@ -20,7 +24,8 @@ import '../logic/reminders.dart';
 /// dans ses capteurs. `suivi.json` liste les capteurs que le service doit relever.
 class BackgroundFiles {
   BackgroundFiles(Directory pFolder)
-    : _pending = File('${pFolder.path}/releves_en_attente.jsonl'),
+    : folder = pFolder,
+      _pending = File('${pFolder.path}/releves_en_attente.jsonl'),
       _followed = File('${pFolder.path}/suivi.json'),
       _appOpen = File('${pFolder.path}/appli_ouverte.txt'),
       _summaryOn = File('${pFolder.path}/resume_actif.txt'),
@@ -42,9 +47,17 @@ class BackgroundFiles {
       _weeklySent = File('${pFolder.path}/bilan_semaine_envoye.txt'),
       _quiet = File('${pFolder.path}/heures-silencieuses.txt'),
       _mode = File('${pFolder.path}/mode-appareil.txt'),
+      _exchangeFolder = File('${pFolder.path}/echange-dossier.txt'),
+      _deviceTag = File('${pFolder.path}/echange-appareil.txt'),
+      _exchangeState = File('${pFolder.path}/echange-etat.json'),
+      _alertsSeen = File('${pFolder.path}/echange-alertes-vues.txt'),
+      _exchangeRead = File('${pFolder.path}/echange-lecture.txt'),
       _responses = File('${pFolder.path}/$responseLogName'),
+      _archiveReport = File('${pFolder.path}/archive_verification.json'),
       _alerts = File('${pFolder.path}/historique-alertes.jsonl');
 
+  /// Dossier privé de l'appli, où se trouvent aussi les fichiers mis de côté parce qu'illisibles.
+  final Directory folder;
   final File _pending;
   final File _responses;
   final File _followed;
@@ -56,8 +69,14 @@ class BackgroundFiles {
   final File _summaryHour;
   final File _quiet;
   final File _mode;
+  final File _exchangeFolder;
+  final File _deviceTag;
+  final File _exchangeState;
+  final File _alertsSeen;
+  final File _exchangeRead;
   final File _firstRun;
   final File _archiveOn;
+  final File _archiveReport;
   final File _eveningOn;
   final File _eveningHour;
   final File _eveningSent;
@@ -106,6 +125,82 @@ class BackgroundFiles {
 
   Future<void> setHomeMode(HomeMode pMode) => _mode.writeAsString(pMode.name, flush: true);
 
+  /// Dossier d'échange choisi (un dossier que l'outil de synchronisation partage), null si aucun.
+  Future<String?> exchangeFolder() async {
+    final vPath = await _exchangeFolder.exists()
+        ? (await _exchangeFolder.readAsString()).trim()
+        : '';
+
+    return vPath.isEmpty ? null : vPath;
+  }
+
+  Future<void> setExchangeFolder(String? pPath) async {
+    if (pPath == null || pPath.trim().isEmpty) {
+      if (await _exchangeFolder.exists()) {
+        await _exchangeFolder.delete();
+      }
+    } else {
+      await _exchangeFolder.writeAsString(pPath.trim(), flush: true);
+    }
+  }
+
+  /// Identifiant de cet appareil dans le dossier d'échange, tiré une seule fois.
+  Future<String> deviceTag([Random? pRandom]) async {
+    final vOld = await _deviceTag.exists() ? (await _deviceTag.readAsString()).trim() : '';
+    if (exchangeTagOf(exchangeFileFor(vOld)) != null) {
+      return vOld;
+    }
+    final rTag = newDeviceTag(pRandom ?? Random.secure());
+    await _deviceTag.writeAsString(rTag, flush: true);
+
+    return rTag;
+  }
+
+  /// Lire les fichiers des autres appareils : voulu par l'utilisateur, éteint au départ.
+  Future<bool> exchangeReadEnabled() => _exchangeRead.exists();
+
+  Future<void> setExchangeReadEnabled({required bool pOn}) async {
+    if (pOn) {
+      await _exchangeRead.writeAsString('1', flush: true);
+    } else if (await _exchangeRead.exists()) {
+      await _exchangeRead.delete();
+    }
+  }
+
+  /// Date de la dernière alerte du relais déjà montrée.
+  Future<DateTime?> exchangeAlertsSeen() async => await _alertsSeen.exists()
+      ? DateTime.tryParse((await _alertsSeen.readAsString()).trim())
+      : null;
+
+  Future<void> setExchangeAlertsSeen(DateTime pAt) =>
+      _alertsSeen.writeAsString(pAt.toIso8601String(), flush: true);
+
+  Future<ExchangeState> exchangeState() async {
+    try {
+      final vJson = jsonDecode(await _exchangeState.readAsString()) as Map<String, dynamic>;
+      DateTime? at(String pKey) => DateTime.tryParse('${vJson[pKey] ?? ''}');
+
+      return ExchangeState(
+        lastPublish: at('publish'),
+        lastRead: at('read'),
+        lastError: vJson['error'] as String?,
+        lastRelayReading: at('relay'),
+      );
+    } on Object {
+      return const ExchangeState();
+    }
+  }
+
+  Future<void> saveExchangeState(ExchangeState pState) => _exchangeState.writeAsString(
+    jsonEncode({
+      'publish': pState.lastPublish?.toIso8601String(),
+      'read': pState.lastRead?.toIso8601String(),
+      'error': pState.lastError,
+      'relay': pState.lastRelayReading?.toIso8601String(),
+    }),
+    flush: true,
+  );
+
   /// Le résumé du matin est-il voulu ? L'appli écrit le fichier, le service le lit.
   Future<bool> summaryEnabled() => _summaryOn.exists();
 
@@ -151,6 +246,16 @@ class BackgroundFiles {
   Future<void> markFirstRunDone() => _firstRun.writeAsString('1', flush: true);
 
   Future<bool> archiveEnabled() => _archiveOn.exists();
+
+  /// Relecture de la dernière archive écrite ; null avant la première ou si le fichier est abîmé.
+  Future<ArchiveReport?> archiveReport() async => await _archiveReport.exists()
+      ? parseArchiveReport(await _archiveReport.readAsString())
+      : null;
+
+  Future<void> saveArchiveReport(ArchiveReport pReport) async {
+    await _archiveReport.parent.create(recursive: true);
+    await _archiveReport.writeAsString(archiveReportJson(pReport), flush: true);
+  }
 
   Future<void> setArchiveEnabled({required bool pOn}) async {
     if (pOn) {

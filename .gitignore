@@ -35,10 +35,20 @@ lib/l10n/gen/
 !/android/app/src/main/kotlin/fr/remiverhaeghe/home/
 /android/app/src/main/kotlin/fr/remiverhaeghe/home/*
 !/android/app/src/main/kotlin/fr/remiverhaeghe/home/HomeWidget.kt
+!/android/app/src/main/kotlin/fr/remiverhaeghe/home/RoomWidget.kt
+!/android/app/src/main/kotlin/fr/remiverhaeghe/home/NativeCommands.kt
+!/android/app/src/main/kotlin/fr/remiverhaeghe/home/ActionActivity.kt
+!/android/app/src/main/kotlin/fr/remiverhaeghe/home/AwayTileService.kt
 !/android/app/src/main/res/
 /android/app/src/main/res/*
 !/android/app/src/main/res/layout/
 !/android/app/src/main/res/xml/
+!/android/app/src/main/res/drawable/
+/android/app/src/main/res/drawable/*
+!/android/app/src/main/res/drawable/ic_away.xml
+!/android/app/src/main/res/values/
+/android/app/src/main/res/values/*
+!/android/app/src/main/res/values/home_actions.xml
 /ios/
 /web/
 /linux/
@@ -52,3 +62,6 @@ key.properties
 
 # Captures générées par le workflow Captures
 test/captures/png/
+
+# Cache Python des outils
+__pycache__/

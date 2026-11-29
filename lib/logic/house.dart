@@ -109,6 +109,19 @@ class SensorPlace {
   final double? frostAt;
   final double? humidityAt;
 
+  /// Le même emplacement avec un autre décalage ; un décalage nul le retire.
+  SensorPlace withOffset(double? pOffset) => SensorPlace(
+    room: room,
+    floor: floor,
+    outdoor: outdoor,
+    ceiling: ceiling,
+    area: area,
+    spot: spot,
+    offset: pOffset == null || pOffset == 0 ? null : pOffset,
+    frostAt: frostAt,
+    humidityAt: humidityAt,
+  );
+
   /// Position dans la pièce, null quand elle n'est pas dite.
   final SensorSpot? spot;
 

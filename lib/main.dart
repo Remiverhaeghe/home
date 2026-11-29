@@ -27,11 +27,15 @@ import 'state/relay_controller.dart';
 import 'state/sensors_controller.dart';
 import 'storage/ac_runs_store.dart';
 import 'storage/detail_log.dart';
+import 'storage/settings_journal.dart';
+import 'storage/lock_store.dart';
+import 'state/access_controls.dart';
 import 'storage/error_log_store.dart';
 import 'storage/ac_store.dart';
 import 'storage/appearance_store.dart';
 import 'storage/backup_files.dart';
 import 'storage/background_files.dart';
+import 'storage/native_inbox.dart';
 import 'storage/file_sensor_store.dart';
 import 'storage/house_store.dart';
 import 'storage/label_store.dart';
@@ -68,19 +72,26 @@ Future<void> main() async {
   final vDetail = FileDetailLog(vFolder);
   await vDetail.enableOnce();
   final vResponses = FileResponseLog(vFolder);
+  final vReadOnly = ReadOnlyController(FileReadOnlyStore(vFolder));
+  await vReadOnly.load();
   final vAc = AcController(
     FileAcStore(File('${vFolder.path}/climatisations.json')),
     HttpDaikinLink(detail: vDetail, responses: vResponses),
     runsStore: FileAcRunsStore(File('${vFolder.path}/marche-clims.json')),
     detail: vDetail,
+    readOnly: vReadOnly,
   );
   await vAc.load();
-  final vPlan = PlanController(FilePlanStore(vFolder), vAc, vController);
+  final vSettingsJournal = FileSettingsJournal(vFolder);
+  final vLock = AppLockController(FileLockStore(vFolder));
+  await vLock.load();
+  final vPlan = PlanController(FilePlanStore(vFolder), vAc, vController, journal: vSettingsJournal);
   await vPlan.load();
   final vRelays = RelayController(
     FileRelayStore(File('${vFolder.path}/relais.json')),
     HttpRelayLink(detail: vDetail, responses: vResponses),
     detail: vDetail,
+    readOnly: vReadOnly,
   );
   await vRelays.load();
   final vPellet = PelletController(
@@ -88,6 +99,7 @@ Future<void> main() async {
     HttpsPelletLink(detail: vDetail, responses: vResponses),
     runsStore: FilePelletRunsStore(File('${vFolder.path}/marche-poele.json')),
     detail: vDetail,
+    readOnly: vReadOnly,
   );
   await vPellet.load();
   final vHouse = HouseController(FileHouseStore(File('${vFolder.path}/maison.json')));
@@ -127,6 +139,8 @@ Future<void> main() async {
       probeStore: FileProbeStore(File('${vFolder.path}/sondes.json')),
       errorLog: vErrors,
       detailLog: vDetail,
+      settingsJournal: vSettingsJournal,
+      access: AccessControls(lock: vLock, readOnly: vReadOnly),
       houseController: vHouse,
       weatherController: vWeather,
       backupFiles: BackupFiles(vFolder),
@@ -146,6 +160,7 @@ Future<void> main() async {
       notifier: vNotifier,
       background: vBackground,
       files: vFiles,
+      nativeInbox: NativeInbox(vFolder),
       firstRun: !await vFiles.firstRunDone() && vController.sensors.isEmpty,
     ),
   );

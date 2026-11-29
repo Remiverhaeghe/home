@@ -85,3 +85,50 @@ Contexte : Rémi joint ses clims et son poêle hors de la maison par les applis 
 Constats : l'API cloud Daikin Onecta demande une application enregistrée sur le portail développeur Daikin (identifiant et secret client), une redirection OAuth en HTTPS qui n'est pas `localhost`, et limite chaque application à 200 requêtes par jour (relevé conseillé toutes les 15 minutes, au moins 10 minutes entre deux marche/arrêt). Pour le poêle Ecoforest, aucune API cloud publique n'a été trouvée : les intégrations connues sont locales. L'accès distant de son appli reste à décrire avant d'écrire du code.
 Décision : rien n'est écrit tant que ces points ne sont pas levés. Piste moins coûteuse à comparer : un VPN vers la box, qui laisserait Home parler en local à tout (clims, poêle, relais, plus tard le NAS) avec la même vérification d'adresse privée.
 Écarté pour l'instant : un client cloud Daikin sans identifiants de développeur, et un client Ecoforest écrit sans documentation.
+
+## 2026-11-29 : relais sans serveur par un dossier synchronisé
+
+Contexte : pas de NAS ni de VPN, mais un téléphone resté à la maison relève déjà les capteurs et les alertes.
+Décision : le relais écrit `home-releves-<id>.json` et `home-alertes-<id>.jsonl` dans un dossier choisi à la main ; un outil de synchronisation le porte à l'autre téléphone, qui relit les fichiers des autres appareils (jamais le sien) avec l'import habituel, sans doublon. Aucune dépendance ajoutée : `dart:io` et l'accès à tous les fichiers d'Android (`MANAGE_EXTERNAL_STORAGE`).
+Écarté : un plugin d'accès aux dossiers d'Android (SAF), plus lourd et non vérifiable en CI ; un client réseau, qui demande un serveur.
+Limite : non vérifié sur un vrai téléphone ; un refus d'accès est écrit dans le journal sous « echange » avec son code.
+
+## 2026-11-29 : suite du bilan chauffage, ce qui est mesuré et ce qui ne l'est pas
+
+Contexte : six ajouts au bilan chauffage (heure de départ, facture réelle, week-end, fin de mois, lectures de chauffage, score de confort).
+Décision : l'heure de départ n'utilise que le temps de chauffe mesuré dans la pièce, sans coefficient de météo inventé. Le journal des heures de marche ne note que les jours où la clim a marché : un jour sans marche et un jour sans lecture se ressemblent. Home ne peut donc pas compter des « jours sans lecture » ; il signale seulement une clim dont la dernière lecture date de plus de douze heures. La facture se compare au coût des clims seules : au-delà du double, Home dit que le reste de la maison pèse plus. Le mode week-end passe par les décisions de date du calendrier de la maison, déjà lues par le planning.
+Écarté : reconstituer la marche manquante d'après la courbe de température (une supposition présentée comme un relevé) ; un coefficient d'inertie selon le froid extérieur, sans mesure pour le fonder.
+
+## 2026-11-29 : étalonnage et archivage des capteurs
+
+Contexte : deux capteurs côte à côte peuvent lire des températures différentes, et un capteur dont la pile est plate reste dans la liste.
+Décision : l'étalonnage apparie les relevés pris à moins de cinq minutes l'un de l'autre et prend l'écart médian ; il ne conseille un décalage que si l'écart interquartile reste sous 0,3 °C, sinon les capteurs ne sont pas dans les mêmes conditions. Le décalage va dans l'emplacement du capteur (`offset`), que les comparaisons de pièce lisent déjà ; les relevés bruts ne sont jamais modifiés. Archiver un capteur muet depuis sept jours enregistre d'abord ses relevés dans un fichier d'échange, puis le retire ; si le fichier n'est pas enregistré, il reste.
+Écarté : corriger les relevés eux-mêmes (on ne pourrait plus revenir en arrière) ; masquer un capteur sans le retirer (une liste de capteurs cachés à gérer dans tous les écrans).
+
+## 2026-11-29 : recherche, aide et anglais complet
+
+Contexte : l'écran des capteurs concentre un menu long, et seule une partie des textes existait en anglais.
+Décision : la recherche porte sur ce que l'appli connaît déjà (noms de capteurs et entrées du menu), comparés sans accents ni majuscules ; elle n'indexe pas les relevés. L'aide est un texte fixe par écran, rangé dans l'arb comme le reste. Les deux colonnes ne dépendent que de la largeur disponible (720 px), pas du type d'appareil. L'anglais reprend toutes les clés du français, avec les mêmes paramètres ; les heures s'écrivent « 7:00 » et non « 7 h ».
+Écarté : un moteur de recherche plein texte (une dépendance pour quelques dizaines d'entrées) ; une aide en ligne (l'appli reste hors ligne).
+Limite : lecteur d'écran vérifié par les contrôles de zone de toucher et de libellé de Flutter, pas sur TalkBack ; les courbes n'ont pas encore de description détaillée.
+
+## 2026-11-29 : actions natives Android par une boîte aux lettres
+
+Contexte : le widget, la tuile de réglages rapides et les raccourcis d'appli tournent sans moteur Dart ; la notification du service est la seule à en avoir un.
+Décision : le code Kotlin note la demande (« away » ou « back ») dans `commandes_natives.jsonl` ; le plan la prend au tour du service (appli fermée) ou l'appli à son ouverture. Seule la dernière demande compte. « Absent » dure jusqu'au lendemain 18 h, avec une heure de remontée avant, et « Retour » l'annule. Les boutons de la notification écrivent la même demande puis lancent le plan tout de suite. Le widget d'une pièce montre la première pièce de « Pièces du widget » : choisir une pièce par widget demanderait une activité de configuration.
+Écarté : un canal de méthode vers Flutter (il faudrait démarrer le moteur Dart pour chaque appui) ; une durée d'absence choisie à chaque appui (le geste doit tenir en un toucher, le scénario « Départ » du plan reste pour une date précise).
+Limite : le code natif est compilé et ses règles testées en CI, pas encore essayé sur un téléphone ; l'effet d'un appui sur le widget, la tuile ou un raccourci attend le prochain tour du service (cinq minutes au plus), et sans suivi des capteurs activé, l'ouverture de l'appli.
+
+## 2026-11-29 : délai par test et test de mutation, ce qui a été essayé
+
+Contexte : un `testWidgets` qui attend un fichier hors `runAsync` ne finit jamais et fait tomber toute la tâche « Tests » au délai de 15 minutes, sans ligne d'échec.
+Décision : le délai par test n'est pas posé dans la CI. Essai fait en CI sur une branche jetable : `flutter test --timeout=20s` n'interrompt pas un `testWidgets` bloqué, le processus a tourné jusqu'à l'arrêt forcé à 240 s. Le garde-fou reste le délai de la tâche et la règle d'écriture des tests (fichiers réels dans `runAsync`, contrôleurs de saisie dans un `StatefulWidget`). Le test de mutation n'est pas mis en place : l'outil n'est pas installable sans réseau ici et rien n'a été mesuré.
+Écarté : un `timeout:` sur chaque `testWidgets` (des centaines de tests à modifier pour un effet non démontré).
+Limite : un nouveau test qui se bloque coûte toujours un quart d'heure de CI avant d'être repéré.
+
+## 2026-11-29 : code d'accès, lecture seule et fichiers abîmés
+
+Contexte : la maison se commande depuis l'appli (clims, portes, poêle) et un téléphone peut être prêté ; un fichier de relevés illisible était remplacé par une liste vide, puis écrasé à la sauvegarde suivante.
+Décision : un code de 4 à 8 chiffres, gardé sous forme d'empreinte SHA-256 salée (5 000 passages), avec une attente qui double après trois essais ratés (30 s, plafond 15 min) ; l'appli se reverrouille après 30 s hors de l'écran, pas avant, pour ne pas l'imposer au retour d'un sélecteur de fichier. La lecture seule refuse les commandes manuelles (clim, relais, allumage et consigne du poêle) mais laisse le plan appliquer ses réglages et laisse éteindre le poêle. Un fichier de relevés illisible est renommé en `.abime`. Le journal des réglages note quoi et quand, jamais les valeurs. Le poids des données se juge sur le total (20 Mo), faute d'API de place libre en Dart pur.
+Écarté : `local_auth` (il demande une activité Flutter dans un `MainActivity.kt` qui n'est pas versionné) ; un code obligatoire pour la lecture seule ; mettre de côté tous les fichiers abîmés (seul celui des relevés a une valeur qui ne se reconstruit pas).
+Limite : le code protège l'appli, pas le widget de l'écran d'accueil, la tuile ni les raccourcis, qui agissent sans l'ouvrir ; l'empreinte garde un code court contre l'essai à la main, pas contre quelqu'un qui aurait copié le fichier du téléphone. Les autres fichiers abîmés (maison, plan) repartent toujours de zéro sans copie.
