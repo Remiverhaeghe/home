@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
+import '../l10n/gen/app_localizations.dart';
 import '../logic/climate_stats.dart';
+import 'axis_frame.dart';
 import 'theme.dart';
+import 'units_scope.dart';
 
 /// Courbes des moyennes par jour : température en ambre, humidité en bleu. Chaque courbe est
 /// ramenée à sa propre échelle (de son minimum à son maximum), pour que la forme se lise même
@@ -15,12 +19,40 @@ class DayChart extends StatelessWidget {
   @override
   Widget build(BuildContext pContext) {
     final vColors = HomeColors.of(pContext);
+    final vUnits = UnitsScope.of(pContext);
+    final vTexts = AppLocalizations.of(pContext);
+    final vDate = DateFormat.MMMd(Localizations.localeOf(pContext).toString());
+    final vTemps = days.map((pDay) => pDay.temp);
+    final vHumidities = days.map((pDay) => pDay.humidity);
+    double lowest(Iterable<double> pValues) => pValues.reduce((pA, pB) => pA < pB ? pA : pB);
+    double highest(Iterable<double> pValues) => pValues.reduce((pA, pB) => pA > pB ? pA : pB);
+    final vDates = [
+      if (days.isNotEmpty) vDate.format(days.first.day),
+      if (days.length > 2) vDate.format(days[days.length ~/ 2].day),
+      if (days.length > 1) vDate.format(days.last.day),
+    ];
 
     return Semantics(
       label: semanticLabel,
-      child: SizedBox(
+      child: AxisFrame(
         height: 160,
-        width: double.infinity,
+        left: days.isEmpty
+            ? const []
+            : scaleLabels(
+                pMin: lowest(vTemps),
+                pMax: highest(vTemps),
+                pFormat: vUnits.temp,
+                pColor: vColors.temperature,
+              ),
+        right: days.isEmpty
+            ? const []
+            : scaleLabels(
+                pMin: lowest(vHumidities),
+                pMax: highest(vHumidities),
+                pFormat: (pValue) => vTexts.humidityValue(pValue.round().toString()),
+                pColor: vColors.humidity,
+              ),
+        bottom: vDates,
         child: CustomPaint(
           painter: DayChartPainter(
             days: days,

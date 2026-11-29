@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import 'axis_frame.dart';
+import 'units_scope.dart';
 
 /// Courbe de températures d'une sonde, avec en option celle d'un capteur de la même pièce en
 /// trait plus fin pour comparer.
@@ -12,10 +16,41 @@ class ProbeChart extends StatelessWidget {
   @override
   Widget build(BuildContext pContext) {
     final vScheme = Theme.of(pContext).colorScheme;
+    final vUnits = UnitsScope.of(pContext);
+    final vAll = [...probe, ...overlay];
+    var vMin = 0.0;
+    var vMax = 0.0;
+    final vBottom = <String>[];
+    if (vAll.length >= 2) {
+      vMin = vAll.map((pR) => pR.temp).reduce((pA, pB) => pA < pB ? pA : pB);
+      vMax = vAll.map((pR) => pR.temp).reduce((pA, pB) => pA > pB ? pA : pB);
+      // Même élargissement que le tracé, pour que les graduations disent la vérité
+      if (vMax - vMin < 1) {
+        vMin -= 0.5;
+        vMax += 0.5;
+      }
+      final vFirst = vAll.map((pR) => pR.at).reduce((pA, pB) => pA.isBefore(pB) ? pA : pB);
+      final vLast = vAll.map((pR) => pR.at).reduce((pA, pB) => pA.isAfter(pB) ? pA : pB);
+      final vLocale = Localizations.localeOf(pContext).toString();
+      final vShort = vLast.difference(vFirst) <= const Duration(hours: 36);
+      String stamp(DateTime pAt) => vShort
+          ? vUnits.time(pAt)
+          : '${DateFormat.MMMd(vLocale).format(pAt)} ${vUnits.time(pAt)}';
+      vBottom.addAll([stamp(vFirst), stamp(vLast)]);
+    }
 
-    return SizedBox(
+    return AxisFrame(
       height: height,
-      width: double.infinity,
+      left: vAll.length < 2
+          ? const []
+          : scaleLabels(
+              pMin: vMin,
+              pMax: vMax,
+              pFormat: vUnits.temp,
+              pBottom: 0,
+              pTop: 1,
+            ),
+      bottom: vBottom,
       child: CustomPaint(
         painter: _ProbePainter(
           probe: probe,

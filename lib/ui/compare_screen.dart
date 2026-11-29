@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/compare.dart';
 import '../logic/reading.dart';
 import '../state/sensors_controller.dart';
+import 'axis_frame.dart';
 import 'units_scope.dart';
 
 /// Deux capteurs sur les mêmes courbes, avec une seule échelle pour les voir s'écarter.
@@ -34,6 +35,19 @@ class _CompareScreenState extends State<CompareScreen> {
     final vShown = vPairs.length > 30 ? vPairs.sublist(vPairs.length - 30) : vPairs;
     final vGap = meanGap(vShown);
     final vNumber = NumberFormat('0.0', Localizations.localeOf(pContext).toString());
+    final vDay = DateFormat.MMMd(Localizations.localeOf(pContext).toString());
+    final vDates = [
+      if (vShown.isNotEmpty) vDay.format(vShown.first.day),
+      if (vShown.length > 1) vDay.format(vShown.last.day),
+    ];
+    double low(Iterable<double> pValues) => pValues.reduce((pA, pB) => pA < pB ? pA : pB);
+    double high(Iterable<double> pValues) => pValues.reduce((pA, pB) => pA > pB ? pA : pB);
+    final vTemps = [for (final vPair in vShown) ...[vPair.tempA, vPair.tempB]];
+    final vHumidities = [for (final vPair in vShown) ...[vPair.humidityA, vPair.humidityB]];
+    final vTempLow = vTemps.isEmpty ? 0.0 : low(vTemps);
+    final vTempHigh = vTemps.isEmpty ? 0.0 : high(vTemps);
+    final vHumLow = vHumidities.isEmpty ? 0.0 : low(vHumidities);
+    final vHumHigh = vHumidities.isEmpty ? 0.0 : high(vHumidities);
     final vScheme = Theme.of(pContext).colorScheme;
 
     Widget picker(Sensor? pValue, Color pColor, ValueChanged<String?> pChanged) => Row(
@@ -69,8 +83,14 @@ class _CompareScreenState extends State<CompareScreen> {
             const SizedBox(height: 8),
             Semantics(
               label: vTexts.compareChartLabel(vShown.length),
-              child: SizedBox(
+              child: AxisFrame(
                 height: 160,
+                left: scaleLabels(
+                  pMin: vTempLow,
+                  pMax: vTempHigh,
+                  pFormat: UnitsScope.of(pContext).temp,
+                ),
+                bottom: vDates,
                 child: CustomPaint(
                   painter: ComparePainter(
                     a: [for (final vPair in vShown) vPair.tempA],
@@ -86,8 +106,14 @@ class _CompareScreenState extends State<CompareScreen> {
             const SizedBox(height: 16),
             Text(vTexts.compareHumidity, style: Theme.of(pContext).textTheme.titleMedium),
             const SizedBox(height: 8),
-            SizedBox(
+            AxisFrame(
               height: 160,
+              left: scaleLabels(
+                pMin: vHumLow,
+                pMax: vHumHigh,
+                pFormat: (pValue) => vTexts.humidityValue(pValue.round().toString()),
+              ),
+              bottom: vDates,
               child: CustomPaint(
                 painter: ComparePainter(
                   a: [for (final vPair in vShown) vPair.humidityA],
