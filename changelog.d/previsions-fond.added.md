@@ -1,0 +1,1 @@
+- Les dernières prévisions météo sont rangées dans `previsions.json` (jamais dans la sauvegarde, elles se périment en 12 heures) : le bilan du soir en notification ajoute « Demain : gel annoncé », journée chaude ou nuit plus froide que d'habitude.

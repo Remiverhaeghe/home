@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
+import 'package:home/logic/reading.dart';
 import 'package:home/logic/weather.dart';
 
 void main() {
@@ -29,5 +30,32 @@ void main() {
   test('une réponse inattendue donne une liste vide', () {
     expect(parseForecast('pas du json', pNow: DateTime(2026, 12, 10)), isEmpty);
     expect(parseForecast('{"hourly":{}}', pNow: DateTime(2026, 12, 10)), isEmpty);
+  });
+
+  group('fichier de prévisions rangé', () {
+    final vFetched = DateTime(2026, 12, 7, 18);
+    final vReadings = [Reading(at: DateTime(2026, 12, 8, 3), temp: -2.5, humidity: 88)];
+
+    test('il se relit tel quel quand il est récent', () {
+      final vBack = parseForecastFile(
+        forecastFileJson(vReadings, vFetched),
+        vFetched.add(const Duration(hours: 2)),
+      );
+
+      expect(vBack.single.temp, -2.5);
+      expect(vBack.single.at, DateTime(2026, 12, 8, 3));
+    });
+
+    test('trop vieux, il est ignoré', () {
+      final vOld = vFetched.add(forecastMaxAge + const Duration(minutes: 1));
+
+      expect(parseForecastFile(forecastFileJson(vReadings, vFetched), vOld), isEmpty);
+    });
+
+    test('abîmé ou d\'une autre version, il est ignoré', () {
+      expect(parseForecastFile('pas du json', vFetched), isEmpty);
+      expect(parseForecastFile('{"version":2}', vFetched), isEmpty);
+      expect(parseForecastFile('{"version":1,"readings":[]}', vFetched), isEmpty);
+    });
   });
 }

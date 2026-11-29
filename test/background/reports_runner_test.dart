@@ -7,6 +7,7 @@ import 'package:home/logic/reading.dart';
 import 'package:home/storage/background_files.dart';
 import 'package:home/storage/file_sensor_store.dart';
 import 'package:home/storage/house_store.dart';
+import 'package:home/storage/weather_store.dart';
 
 import '../support/fake_background.dart';
 
@@ -55,6 +56,28 @@ void main() {
     expect(await run(), 1);
     expect(vNotifier.summaries.single, contains('Bilan de la journée'));
     expect(await run(vNow.add(const Duration(minutes: 5))), 0);
+  });
+
+  test('le bilan du soir ajoute les conseils de demain quand des prévisions récentes existent', () async {
+    await vFiles.setEveningEnabled(pOn: true);
+    await FileWeatherStore(File('${vFolder.path}/meteo.json')).saveForecast([
+      for (var vHour = 0; vHour < 24; vHour++)
+        Reading(at: DateTime(2026, 12, 8, vHour), temp: -3, humidity: 80),
+    ], vNow.subtract(const Duration(hours: 1)));
+
+    expect(await run(), 1);
+    expect(vNotifier.summaries.single, contains('Demain : gel annoncé'));
+  });
+
+  test('des prévisions trop vieilles ne changent pas le bilan du soir', () async {
+    await vFiles.setEveningEnabled(pOn: true);
+    await FileWeatherStore(File('${vFolder.path}/meteo.json')).saveForecast([
+      for (var vHour = 0; vHour < 24; vHour++)
+        Reading(at: DateTime(2026, 12, 8, vHour), temp: -3, humidity: 80),
+    ], vNow.subtract(const Duration(days: 2)));
+
+    expect(await run(), 1);
+    expect(vNotifier.summaries.single, isNot(contains('Demain')));
   });
 
   test('l\'heure choisie du soir est respectée, une valeur illisible ramène à 20 h', () async {

@@ -240,3 +240,10 @@ Décision : un test unique parcourt chaque générateur avec beaucoup de texte e
 Contexte : les heures de marche se comptaient seulement sur les N derniers jours jusqu'à maintenant.
 Décision : `RunLog`, `PelletRuns` et `AcRuns` savent compter du jour A (compris) au jour B (exclu), avec les mêmes règles d'heures creuses. La dépense d'un mois n'est donnée que si le mois est fini et tient dans les 90 jours gardés : sinon la ligne manque du rapport, plutôt qu'un chiffre trop bas. Le bilan des saisons en PDF reprend `saisons.json` tel quel, sans recalcul.
 Écarté : garder plus de 90 jours de marche (le fichier grossit, et les saisons gardées couvrent déjà la comparaison) ; un rapport de saison recalculé mois par mois (les mois de plus de 90 jours n'existent plus).
+
+## 2026-11-29 : prévisions rangées pour le bilan du soir
+
+Contexte : les prévisions restaient en mémoire, donc le service d'arrière-plan ne pouvait pas en parler dans ses notifications.
+Décision : l'appli range les dernières prévisions dans `previsions.json` à chaque récupération (écriture sans fichier à moitié écrit, échec d'écriture sans conséquence). Le bilan du soir les lit : au-delà de 12 heures elles sont ignorées. Il ajoute « Demain : » avec le gel annoncé (c'est aussi l'alerte de la veille), la journée chaude et la nuit plus froide que d'habitude. Le service ne contacte toujours pas Open-Meteo : sans l'appli ouverte depuis plus de 12 heures, pas de conseil.
+Écarté : une notification de gel à part (le bilan du soir la porte déjà, à l'heure réglée par Rémi) ; ajouter `previsions.json` à la sauvegarde (une prévision restaurée serait fausse) ; des seuils de fenêtre ouverte réglables (aucun signe que l'alerte gêne).
+Limite : sans bilan du soir activé, aucun conseil n'est envoyé en notification.
