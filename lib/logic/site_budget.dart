@@ -6,7 +6,12 @@ import 'dart:convert';
 
 /// Une dépense de chantier.
 class BudgetItem {
-  const BudgetItem({required this.at, required this.room, required this.label, required this.amount});
+  const BudgetItem({
+    required this.at,
+    required this.room,
+    required this.label,
+    required this.amount,
+  });
 
   /// Jour de la dépense, à minuit.
   final DateTime at;
@@ -25,8 +30,10 @@ class BudgetItem {
 }
 
 /// Fichier `budget-chantier.json`, version 1.
-String siteBudgetJson(List<BudgetItem> pItems) =>
-    jsonEncode({'version': 1, 'items': [for (final vItem in pItems) vItem.toJson()]});
+String siteBudgetJson(List<BudgetItem> pItems) => jsonEncode({
+  'version': 1,
+  'items': [for (final vItem in pItems) vItem.toJson()],
+});
 
 /// Relit le fichier ; une ligne illisible ou à montant nul est ignorée, un fichier abîmé ou d'une
 /// autre version donne une liste vide.
@@ -71,11 +78,10 @@ List<BudgetItem> parseSiteBudget(String pText) {
 }
 
 /// Dépenses d'une pièce, de la plus ancienne à la plus récente.
-List<BudgetItem> itemsOfRoom(List<BudgetItem> pItems, String pRoom) =>
-    [
-      for (final vItem in pItems)
-        if (vItem.room == pRoom) vItem,
-    ]..sort((pA, pB) => pA.at.compareTo(pB.at));
+List<BudgetItem> itemsOfRoom(List<BudgetItem> pItems, String pRoom) => [
+  for (final vItem in pItems)
+    if (vItem.room == pRoom) vItem,
+]..sort((pA, pB) => pA.at.compareTo(pB.at));
 
 /// Total des dépenses d'une pièce.
 double roomTotal(List<BudgetItem> pItems, String pRoom) =>
