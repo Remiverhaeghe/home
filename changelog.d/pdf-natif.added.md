@@ -1,0 +1,1 @@
+- Test commun de structure des PDF (références, longueurs, nombre de pages) pour le rapport du mois, le journal et la fiche de pièce ; liste de vérifications à cocher sur l'appareil pour le natif Android (`docs/verification-android.md`).

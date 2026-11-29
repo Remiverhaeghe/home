@@ -228,3 +228,9 @@ Décision : le rapport propose les douze derniers mois entiers, le journal a son
 Contexte : notes et séchage vivaient sur la fiche de pièce, loin de la chronologie ; le séchage ne rappelait rien.
 Décision : la chronologie reprend `buildSiteJournal` (une sorte « Chantier »). Le rappel de séchage est une entrée du carnet d'entretien existant (nom `Séchage <pièce> : aller voir si c'est prêt`, 7, 14 ou 30 jours au choix, remplacée si elle existe déjà), donc il passe par les mêmes alertes et heures silencieuses. La fiche de pièce a son PDF sur le même flux de texte que le rapport.
 Écarté : une durée de séchage proposée par Home (elle dépend de l'épaisseur et du matériau, que Home ne connaît pas) ; la photo sur les notes (dépendance et permission à valider).
+
+## 2026-11-29 : structure des PDF et vérifications natives
+
+Contexte : trois exports PDF de plus partagent l'assemblage du bilan ; le natif Android ne se teste pas ici.
+Décision : un test unique parcourt chaque générateur avec beaucoup de texte et vérifie références, longueurs et nombre de pages. `docs/verification-android.md` liste ce qui se coche sur l'appareil (notification, widgets, tuile, raccourcis, permissions, Bluetooth).
+Écarté : des seuils de conseil réglables de plus (rien n'indique qu'ils gênent) ; un test qui ouvre chaque entrée du menu (il demande tous les contrôleurs de l'appli, et les tests de parcours couvrent déjà les écrans principaux).
