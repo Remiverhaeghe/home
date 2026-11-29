@@ -72,4 +72,48 @@ void main() {
     expect(find.byKey(const Key('energy-fuel')), findsNothing);
     expect(find.byKey(const Key('energy-stove-advice')), findsNothing);
   });
+
+  testWidgets('une marche qui dérive, le gain en heures creuses et la projection du mois', (
+    pTester,
+  ) async {
+    pTester.view.physicalSize = const Size(1200, 4000);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    String key(int pBack) {
+      final vDay = DateTime(vNow.year, vNow.month, vNow.day - pBack);
+
+      return '${vDay.year}-${vDay.month.toString().padLeft(2, '0')}-'
+          '${vDay.day.toString().padLeft(2, '0')}';
+    }
+
+    // Une semaine à 4 h par jour après trois semaines à 2 h, une heure creuse par jour
+    final vAc = AcController(
+      MemoryAcStore(const [AcUnit(name: 'Salon', host: 'a')]),
+      FakeDaikinLink(),
+      runsStore: MemoryAcRunsStore(
+        AcRuns(
+          logs: {
+            'a': RunLog(
+              minutesByDay: {
+                for (var vBack = 0; vBack < 28; vBack++) key(vBack): vBack < 7 ? 240 : 120,
+              },
+              offPeakByDay: {for (var vBack = 0; vBack < 28; vBack++) key(vBack): 60},
+            ),
+          },
+          kwByHost: const {'a': 1.0},
+          pricePerKwh: 0.5,
+          offPeak: const OffPeak(startHour: 22, endHour: 6),
+          offPeakPrice: 0.2,
+        ),
+      ),
+    );
+    await vAc.load();
+
+    await pTester.pumpWidget(localized(HeatingReportScreen(ac: vAc, clock: () => vNow)));
+
+    expect(find.byKey(const Key('energy-drift-Salon')), findsOneWidget);
+    expect(find.textContaining('100 % de plus de marche'), findsOneWidget);
+    expect(find.textContaining('Jusqu\'à 12,60 €'), findsOneWidget);
+    expect(find.textContaining('environ 52,70 €'), findsOneWidget);
+  });
 }

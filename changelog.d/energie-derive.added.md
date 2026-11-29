@@ -1,0 +1,1 @@
+Chauffage : alerte quand la marche d'une clim dérive de 30 % ou plus par rapport aux trois semaines précédentes, gain maximal en décalant la marche vers les heures creuses, et projection de la dépense de clim en fin de mois.
