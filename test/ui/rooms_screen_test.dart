@@ -47,9 +47,13 @@ void main() {
     );
     await vHouse.load();
 
+    pTester.view.physicalSize = const Size(800, 2400);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
     await pTester.pumpWidget(localized(RoomsScreen(sensors: vSensors, house: vHouse)));
 
-    expect(find.text('Chambre'), findsNWidgets(2));
+    // Une tuile de la carte thermique, une case du plan et la ligne de la liste
+    expect(find.text('Chambre'), findsNWidgets(3));
     expect(find.textContaining('La plus fraîche'), findsOneWidget);
     expect(find.textContaining('La plus humide'), findsOneWidget);
     expect(find.text('16,0 °C · 72,0 %'), findsOneWidget);

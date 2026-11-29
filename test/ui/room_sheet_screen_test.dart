@@ -1,0 +1,127 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/house.dart';
+import 'package:home/logic/notes.dart';
+import 'package:home/logic/reading.dart';
+import 'package:home/state/house_controller.dart';
+import 'package:home/state/notes_controller.dart';
+import 'package:home/state/sensors_controller.dart';
+import 'package:home/storage/house_store.dart';
+import 'package:home/storage/notes_store.dart';
+import 'package:home/storage/sensor_store.dart';
+import 'package:home/ui/room_sheet_screen.dart';
+
+import '../support/localized.dart';
+
+void main() {
+  final vNow = DateTime(2026, 11, 29, 12);
+
+  Future<(SensorsController, HouseController)> build({bool pSized = true}) async {
+    final vSensors = SensorsController(
+      MemorySensorStore([
+        Sensor(
+          name: 'a',
+          readings: [
+            for (var vHour = 5; vHour > 0; vHour--)
+              Reading(at: vNow.subtract(Duration(hours: vHour)), temp: 18 + vHour, humidity: 50),
+          ],
+        ),
+      ]),
+    );
+    await vSensors.load();
+    final vHouse = HouseController(
+      MemoryHouseStore(
+        House(
+          places: {
+            'a': SensorPlace(
+              room: 'Salon',
+              floor: 0,
+              area: pSized ? 25 : null,
+              ceiling: pSized ? 2.5 : null,
+            ),
+          },
+        ),
+      ),
+    );
+    await vHouse.load();
+
+    return (vSensors, vHouse);
+  }
+
+  testWidgets('la fiche montre le moment, la semaine et les dimensions', (pTester) async {
+    final (vSensors, vHouse) = await build();
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(room: 'Salon', sensors: vSensors, house: vHouse, clock: () => vNow),
+      ),
+    );
+
+    expect(find.text('Fiche : Salon'), findsOneWidget);
+    expect(find.text('Rez-de-chaussée'), findsOneWidget);
+    expect(find.byKey(const Key('sheet-now')).evaluate(), isNotEmpty);
+    expect(find.textContaining('19,0 °C'), findsWidgets);
+    expect(find.textContaining('de 19,0 °C à 23,0 °C'), findsOneWidget);
+    expect(find.textContaining('5 relevés'), findsOneWidget);
+    expect(find.text('25,0 m² sous 2,5 m de plafond'), findsOneWidget);
+    expect(find.textContaining('62,5 m³'), findsOneWidget);
+    expect(find.text('Capteurs : a'), findsOneWidget);
+    // Sans contrôleur de notes, pas de section de notes
+    expect(find.text('Notes et chantiers'), findsNothing);
+  });
+
+  testWidgets('sans dimensions, la fiche dit où les saisir', (pTester) async {
+    final (vSensors, vHouse) = await build(pSized: false);
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(room: 'Salon', sensors: vSensors, house: vHouse, clock: () => vNow),
+      ),
+    );
+
+    expect(find.byKey(const Key('sheet-no-size')), findsOneWidget);
+  });
+
+  testWidgets('une note ajoutée sur la fiche est rangée avec la pièce', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    final vStore = MemoryNotesStore([
+      HouseNote(at: DateTime(2026, 10, 1), text: 'Fenêtre changée', room: 'salon'),
+    ]);
+    final vNotes = NotesController(vStore);
+    await vNotes.load();
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          notes: vNotes,
+          clock: () => vNow,
+        ),
+      ),
+    );
+    expect(find.text('Fenêtre changée'), findsOneWidget);
+
+    await pTester.ensureVisible(find.byKey(const Key('sheet-note-add')));
+    await pTester.tap(find.byKey(const Key('sheet-note-add')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('room-note-text')), 'Peinture refaite');
+    await pTester.tap(find.byKey(const Key('room-note-save')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Peinture refaite'), findsOneWidget);
+    expect(vStore.saved.first.room, 'Salon');
+    expect(vStore.saved.first.at, DateTime(2026, 11, 29));
+  });
+
+  testWidgets('une pièce sans capteur n\'a pas de fiche', (pTester) async {
+    final (vSensors, vHouse) = await build();
+
+    await pTester.pumpWidget(
+      localized(RoomSheetScreen(room: 'Cave', sensors: vSensors, house: vHouse, clock: () => vNow)),
+    );
+
+    expect(find.textContaining('Range les capteurs dans des pièces'), findsOneWidget);
+  });
+}

@@ -35,6 +35,8 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Ré-importer un fichier ajoute les nouveaux relevés sans doubler les anciens.
 - Import d'un export CSV de l'appli ThermoPro ou d'un export fait par Home, pour récupérer l'historique des capteurs.
 - Écran des pièces : température et humidité du moment par pièce, pièce la plus fraîche et la plus humide, humidité visée et conseils d'aération (avec la météo extérieure si elle est autorisée).
+- Fiche d'une pièce (toucher une pièce de la liste) : mesure du moment, extrêmes et moyenne de la semaine, surface, hauteur et volume d'air, capteurs, notes et chantiers de la pièce. Plan schématique des étages : une case par pièce, de taille proportionnelle à la surface saisie et colorée par sa température (pas un plan à l'échelle). Pièces calmes : courbe presque plate depuis plusieurs jours, peut-être inoccupée. Dimensions des pièces rangées dans `home-pieces.json` pour Atelier (voir `docs/echange-pieces.md`).
+- Carnet d'entretien : chaque entretien marqué « Fait » s'écrit avec sa date dans `carnet-entretien.json`, avec le rythme réel mesuré à côté du rythme prévu.
 - Sondes et mesures : fiche d'un capteur (courbe, extrêmes), sondes du poêle et des clims avec humidité, décalage d'étalonnage et seuils par capteur, positions dans la pièce (stratification, capteur mal placé), export CSV.
 - Chauffage et énergie : lectures par pièce et par saison, durée de préchauffage observée, repères de coût.
 - Alertes et fiabilité : fenêtre ouverte, poêle ou clim sans effet, stock de pellets, historique hebdomadaire exportable, notification de test.

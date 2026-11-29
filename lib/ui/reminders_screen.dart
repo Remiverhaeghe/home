@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/maintenance_log.dart';
 import '../logic/reminders.dart';
 import '../storage/background_files.dart';
+import '../storage/maintenance_log_store.dart';
 
 /// Entretiens qui reviennent. Le service d'arrière-plan lit le même fichier et notifie ceux qui
 /// sont échus.
@@ -18,10 +21,17 @@ class RemindersScreen extends StatefulWidget {
 
 class _RemindersScreenState extends State<RemindersScreen> {
   List<Reminder>? _reminders;
+  var _log = <MaintenanceEntry>[];
+  late final MaintenanceLogStore _logStore = MaintenanceLogStore(widget.files.folder);
 
   @override
   void initState() {
     super.initState();
+    _logStore.load().then((pLog) {
+      if (mounted) {
+        setState(() => _log = pLog);
+      }
+    });
     widget.files.loadReminders().then((pReminders) {
       if (mounted) {
         setState(() => _reminders = pReminders);
@@ -32,6 +42,17 @@ class _RemindersScreenState extends State<RemindersScreen> {
   Future<void> _store(List<Reminder> pReminders) async {
     setState(() => _reminders = pReminders);
     await widget.files.saveReminders(pReminders);
+  }
+
+  /// Marque l'entretien comme fait : le rappel repart d'aujourd'hui et le carnet le retient.
+  Future<void> _done(List<Reminder> pReminders, int pIndex) async {
+    final vNow = widget.clock();
+    _log = addMaintenance(_log, MaintenanceEntry(name: pReminders[pIndex].name, at: vNow));
+    await _store([
+      for (var vOther = 0; vOther < pReminders.length; vOther++)
+        vOther == pIndex ? pReminders[vOther].done(vNow) : pReminders[vOther],
+    ]);
+    await _logStore.save(_log);
   }
 
   Future<void> _add() async {
@@ -91,12 +112,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                           key: Key('reminder-done-$vIndex'),
                           tooltip: vTexts.remindersDone,
                           icon: const Icon(Icons.done),
-                          onPressed: () => _store([
-                            for (var vOther = 0; vOther < vReminders.length; vOther++)
-                              vOther == vIndex
-                                  ? vReminders[vOther].done(widget.clock())
-                                  : vReminders[vOther],
-                          ]),
+                          onPressed: () => _done(vReminders, vIndex),
                         ),
                         IconButton(
                           key: Key('reminder-delete-$vIndex'),
@@ -110,8 +126,36 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       ],
                     ),
                   ),
+                _logSection(pContext, vTexts),
               ],
             ),
+    );
+  }
+
+  /// Les derniers entretiens faits, et le rythme réel de ceux faits au moins deux fois.
+  Widget _logSection(BuildContext pContext, AppLocalizations pTexts) {
+    final vDate = DateFormat.yMMMd(Localizations.localeOf(pContext).toString());
+    final vTheme = Theme.of(pContext).textTheme;
+    final vNames = {for (final vEntry in _log) vEntry.name};
+    final vReal = <String, double>{
+      for (final vName in vNames)
+        if (actualInterval(_log, vName) case final double vDays) vName: vDays,
+    };
+
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        key: const Key('maintenance-log'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(pTexts.remindersLog, style: vTheme.titleMedium),
+          if (_log.isEmpty) Text(pTexts.remindersLogEmpty),
+          for (final vEntry in _log.take(20))
+            Text(pTexts.remindersLogLine(vEntry.name, vDate.format(vEntry.at))),
+          for (final vEntry in vReal.entries)
+            Text(pTexts.remindersLogReal(vEntry.key, vEntry.value.round()), style: vTheme.bodySmall),
+        ],
+      ),
     );
   }
 }
