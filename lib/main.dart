@@ -23,6 +23,7 @@ import 'state/house_controller.dart';
 import 'state/appearance_controller.dart';
 import 'state/command_log.dart';
 import 'state/list_prefs_controller.dart';
+import 'state/drying_controller.dart';
 import 'state/notes_controller.dart';
 import 'state/pellet_controller.dart';
 import 'state/weather_controller.dart';
@@ -45,6 +46,7 @@ import 'storage/label_store.dart';
 import 'storage/plan_store.dart';
 import 'storage/command_store.dart';
 import 'storage/list_prefs_store.dart';
+import 'storage/drying_store.dart';
 import 'storage/notes_store.dart';
 import 'storage/seen_news_store.dart';
 import 'storage/pellet_runs_store.dart';
@@ -124,6 +126,8 @@ Future<void> main() async {
   await vLook.load();
   final vNotes = NotesController(FileNotesStore(File('${vFolder.path}/notes.json')));
   await vNotes.load();
+  final vDrying = DryingController(FileDryingStore(File('${vFolder.path}/sechage.json')));
+  await vDrying.load();
   final vList = ListPrefsController(FileListPrefsStore(File('${vFolder.path}/liste.json')));
   await vList.load();
   // Sans autorisation ou sans lieu, rien ne part ; au plus une récupération par heure
@@ -160,6 +164,7 @@ Future<void> main() async {
       backupFiles: BackupFiles(vFolder),
       appearance: vLook,
       notes: vNotes,
+      drying: vDrying,
       listPrefs: vList,
       commandLog: vCommands,
       seenNews: FileSeenNewsStore(File('${vFolder.path}/nouveautes-vues.json')),
@@ -173,6 +178,7 @@ Future<void> main() async {
         await vWeather.load();
         await vLook.load();
         await vNotes.load();
+        await vDrying.load();
         await vList.load();
         await vCommands.load();
       },

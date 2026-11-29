@@ -3,9 +3,11 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/room_sheet.dart';
+import '../state/drying_controller.dart';
 import '../state/house_controller.dart';
 import '../state/notes_controller.dart';
 import '../state/sensors_controller.dart';
+import 'drying_section.dart';
 import 'house_screen.dart' show floorName;
 import 'room_note_dialog.dart';
 import 'units_scope.dart';
@@ -18,6 +20,7 @@ class RoomSheetScreen extends StatelessWidget {
     required this.sensors,
     required this.house,
     this.notes,
+    this.drying,
     this.clock = DateTime.now,
   });
 
@@ -27,6 +30,9 @@ class RoomSheetScreen extends StatelessWidget {
 
   /// Notes de la maison ; sans elles, la fiche n'en montre pas.
   final NotesController? notes;
+
+  /// Suivi de séchage ; sans lui, la fiche n'en propose pas.
+  final DryingController? drying;
   final DateTime Function() clock;
 
   Future<void> _addNote(BuildContext pContext, String pRoom) async {
@@ -117,6 +123,19 @@ class RoomSheetScreen extends StatelessWidget {
               ],
               const SizedBox(height: 8),
               Text(vTexts.roomSheetSensors(vSheet.sensors.join(', '))),
+              if (drying != null) ...[
+                const SizedBox(height: 16),
+                DryingSection(
+                  room: vSheet.room,
+                  readings: [
+                    for (final vSensor in sensors.sensors)
+                      if (inRoom(house.house.placeOf(vSensor.name), vSheet.room))
+                        ...vSensor.readings,
+                  ],
+                  controller: drying!,
+                  now: clock(),
+                ),
+              ],
               if (notes != null) ...[
                 const SizedBox(height: 16),
                 Text(vTexts.roomSheetNotes, style: vTheme.titleMedium),

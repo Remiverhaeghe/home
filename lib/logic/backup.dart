@@ -25,6 +25,8 @@ const backupFileNames = [
   'notes.json',
   'liste.json',
   'commandes.json',
+  'carnet-entretien.json',
+  'sechage.json',
 ];
 
 /// Version du format de sauvegarde.

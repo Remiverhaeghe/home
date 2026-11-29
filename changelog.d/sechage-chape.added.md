@@ -1,0 +1,1 @@
+- Suivi du séchage d'une chape ou d'un enduit sur la fiche de la pièce : l'humidité de l'air baisse-t-elle encore, est-elle stable, remonte-t-elle (dès quatre jours complets de relevés).
