@@ -181,8 +181,7 @@ ListPrefs parseListPrefs(String pText) {
 
   return ListPrefs(
     sort: ListSort.values.where((pS) => pS.name == vSortName).firstOrNull ?? ListSort.place,
-    filter:
-        ListFilter.values.where((pF) => pF.name == vFilterName).firstOrNull ?? ListFilter.all,
+    filter: ListFilter.values.where((pF) => pF.name == vFilterName).firstOrNull ?? ListFilter.all,
     grouped: vRoot['grouped'] != false,
     favorites: vFavorites is List ? {...vFavorites.whereType<String>()} : const {},
   );

@@ -102,20 +102,20 @@ class _Block extends StatelessWidget {
         fit: BoxFit.scaleDown,
         alignment: Alignment.topLeft,
         child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            name,
-            style: TextStyle(color: vText),
-            overflow: TextOverflow.ellipsis,
-          ),
-          Text(
-            temp,
-            style: TextStyle(color: vText, fontWeight: FontWeight.bold),
-          ),
-          if (area != null) Text(area!, style: TextStyle(color: vText, fontSize: 12)),
-        ],
-      ),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              name,
+              style: TextStyle(color: vText),
+              overflow: TextOverflow.ellipsis,
+            ),
+            Text(
+              temp,
+              style: TextStyle(color: vText, fontWeight: FontWeight.bold),
+            ),
+            if (area != null) Text(area!, style: TextStyle(color: vText, fontSize: 12)),
+          ],
+        ),
       ),
     );
   }
