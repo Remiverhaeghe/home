@@ -231,10 +231,12 @@ class SensorsController extends ChangeNotifier {
           '${(vWatch.elapsedMilliseconds / 1000).toStringAsFixed(1)} s'
           '${pExpected == null ? '' : ' (attendus : $pExpected)'}',
     );
-    final vResults = await Future.wait([
-      for (var vRank = 0; vRank < vDevices.length; vRank++)
-        _readOnce(pLink, vDevices[vRank], pWait, vRank + 1, pDetail),
-    ]);
+    // Un capteur après l'autre : Android ne tient pas bien plusieurs connexions Bluetooth à la fois,
+    // lues ensemble un seul répondait (en 19 s) et les autres expiraient
+    final vResults = <bool>[];
+    for (var vRank = 0; vRank < vDevices.length; vRank++) {
+      vResults.add(await _readOnce(pLink, vDevices[vRank], pWait, vRank + 1, pDetail));
+    }
     await pDetail?.note(
       'actualisation',
       '${vDevices.length} capteur(s) à portée, ${vResults.where((pRead) => pRead).length} mesure(s) '
