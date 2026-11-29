@@ -29,7 +29,12 @@ Card _card(Key pKey, String pTitle, BuildContext pContext, List<Widget> pChildre
 
 /// Alertes du moment, calculées sur les derniers relevés (gel, humidité, capteur muet, aération…).
 class DashboardAlertsBlock extends StatelessWidget {
-  const DashboardAlertsBlock({super.key, required this.sensors, required this.house, required this.now});
+  const DashboardAlertsBlock({
+    super.key,
+    required this.sensors,
+    required this.house,
+    required this.now,
+  });
 
   final List<Sensor> sensors;
   final House house;
@@ -154,9 +159,7 @@ class DashboardRoomsBlock extends StatelessWidget {
               ActionChip(
                 key: Key('dash-room-${vRoom.room}'),
                 label: Text('${vRoom.room} · ${vUnits.temp(vRoom.temp)}'),
-                onPressed: links == null
-                    ? null
-                    : () => links!.value = RoomRequest(vRoom.room),
+                onPressed: links == null ? null : () => links!.value = RoomRequest(vRoom.room),
               ),
           ],
         ),
