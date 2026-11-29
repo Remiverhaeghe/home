@@ -90,3 +90,12 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] D, chauffage et énergie : heure de départ du chauffage, facture réelle contre estimée, mode week-end, économie de fin de mois, reprise des lectures, score de confort
 - [x] E, appli : recherche, visite guidée, aide contextuelle, deux colonnes sur tablette, lecteur d'écran, anglais complet
 - [x] F, natif Android (à vérifier sur appareil) : actions de notification, tuile de réglages rapides, raccourcis d'appli, widget d'une pièce, bouton « Absent »
+
+## Évolutions 457 à 506 (six groupes)
+
+- [ ] G, données et sécurité : test de restauration, contrôle des relevés, journal des réglages, verrou par code, confirmation d'absence, lecture seule, poids des données, reprise après fichier abîmé
+- [ ] H, chauffage et énergie : coût d'une consigne, deux hivers, dérive de montée en température, mode nuit, porte-fenêtre ouverte, chaleur du poêle, poêle ou clim selon le prix, objectif annuel, export CSV du bilan
+- [ ] I, capteurs et air : piles faibles, emplacement, point de rosée, cycles, humidité absolue, qualité d'air, capteurs Xiaomi, jours sans relevé, étalonnage de référence
+- [ ] J, pièces et maison : fiche pièce, plan de l'étage, carte thermique sur le plan, notes de chantier, lien avec Atelier, carnet d'entretien, pièces inoccupées
+- [ ] K, appli : accueil personnalisable, mode invités, historique des commandes, favoris, tri et filtres, comparaison de périodes, tri des nouveaux capteurs, notes de version, thème automatique, tailles de texte
+- [x] L, qualité et vitrine : lecture des courbes par lecteur d'écran, parcours de bout en bout, captures, fiche du portfolio, architecture (délai par test et test de mutation : voir `docs/decisions.md`)
