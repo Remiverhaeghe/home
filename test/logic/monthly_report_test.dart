@@ -139,13 +139,8 @@ void main() {
   });
 
   test('la fiche de pièce porte une courbe quand on lui donne des jours', () {
-    RoomSheet sheet() => const RoomSheet(
-      room: 'Salon',
-      sensors: ['a'],
-      notes: [],
-      days: 7,
-      readingCount: 4,
-    );
+    RoomSheet sheet() =>
+        const RoomSheet(room: 'Salon', sensors: ['a'], notes: [], days: 7, readingCount: 4);
 
     final vPlain = latin1.decode(buildRoomSheetPdf(sheet(), DateTime(2026, 12, 1)));
     final vCurve = latin1.decode(

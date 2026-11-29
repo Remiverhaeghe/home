@@ -24,7 +24,11 @@ class SeasonStats {
 }
 
 class SeasonComparison {
-  const SeasonComparison({required this.current, required this.previous, required this.elapsedDays});
+  const SeasonComparison({
+    required this.current,
+    required this.previous,
+    required this.elapsedDays,
+  });
 
   final SeasonStats current;
   final SeasonStats previous;

@@ -124,12 +124,15 @@ class RoomsScreen extends StatelessWidget {
             pMonth: vMonth,
             pNow: vNow,
           );
-    if (await saveFile!(vName, buildMonthlyReportPdf(
-          vReport,
-          vNow,
-          pHeating: vHeating,
-          pExpenses: itemsOfMonth(budget?.items ?? const [], vMonth),
-        ))) {
+    if (await saveFile!(
+      vName,
+      buildMonthlyReportPdf(
+        vReport,
+        vNow,
+        pHeating: vHeating,
+        pExpenses: itemsOfMonth(budget?.items ?? const [], vMonth),
+      ),
+    )) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.roomsMonthPdfSaved)));
     }
   }

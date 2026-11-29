@@ -353,7 +353,9 @@ Uint8List buildMonthlyReportPdf(
   if (pExpenses.isNotEmpty) {
     vFlow
       ..line('Dépenses de chantier', pBold: true, pSize: 13)
-      ..line('Total : ${_money(pExpenses.fold<double>(0, (pSum, pItem) => pSum + pItem.amount))} EUR');
+      ..line(
+        'Total : ${_money(pExpenses.fold<double>(0, (pSum, pItem) => pSum + pItem.amount))} EUR',
+      );
     final vRooms = totalsByRoom(pExpenses);
     for (final vRoom in (vRooms.keys.toList()..sort())) {
       vFlow.line('$vRoom : ${_money(vRooms[vRoom]!)} EUR');
