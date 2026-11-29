@@ -1,11 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/climate_stats.dart';
 import 'package:home/logic/house.dart';
 import 'package:home/logic/monthly_report.dart';
 import 'package:home/logic/notes.dart';
 import 'package:home/logic/pdf_report.dart';
 import 'package:home/logic/reading.dart';
+import 'package:home/logic/room_sheet.dart';
 import 'package:home/logic/site_journal.dart';
 
 const _house = House(
@@ -134,5 +136,25 @@ void main() {
     final vText = latin1.decode(buildSiteJournalPdf([], DateTime(2026, 12, 1), pDryingLabel: 'x'));
 
     expect(vText, contains('Aucune entr'));
+  });
+
+  test('la fiche de pièce porte une courbe quand on lui donne des jours', () {
+    RoomSheet sheet() =>
+        const RoomSheet(room: 'Salon', sensors: ['a'], notes: [], days: 7, readingCount: 4);
+
+    final vPlain = latin1.decode(buildRoomSheetPdf(sheet(), DateTime(2026, 12, 1)));
+    final vCurve = latin1.decode(
+      buildRoomSheetPdf(
+        sheet(),
+        DateTime(2026, 12, 1),
+        pDays: [
+          for (var vDay = 0; vDay < 5; vDay++)
+            DayAverage(day: DateTime(2026, 11, 25 + vDay), temp: 18.0 + vDay, humidity: 50),
+        ],
+      ),
+    );
+
+    expect(vPlain, isNot(contains('par jour')));
+    expect(vCurve, contains('par jour'));
   });
 }

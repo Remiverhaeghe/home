@@ -13,6 +13,7 @@ import 'month_heating.dart';
 import 'monthly_report.dart';
 import 'notes.dart';
 import 'room_sheet.dart';
+import 'site_budget.dart';
 import 'site_journal.dart';
 import 'reading.dart';
 import 'rooms.dart';
@@ -85,7 +86,12 @@ const _margin = 50.0;
 const _blockHeight = 170.0;
 const _roomsPerPage = 4;
 
+/// Hauteur du cadre d'une courbe.
+const _curveHeight = 90.0;
+
 String _number(double pValue) => pValue.toStringAsFixed(1).replaceAll('.', ',');
+
+String _money(double pValue) => pValue.toStringAsFixed(2).replaceAll('.', ',');
 
 /// Caractères hors du jeu Latin-1 de la police standard, ramenés à un équivalent simple.
 String _latin1Safe(String pText) {
@@ -133,7 +139,6 @@ class _PageContent {
 String _f(double pValue) => pValue.toStringAsFixed(2);
 
 void _drawRoom(_PageContent pPage, RoomReport pRoom, double pTop) {
-  final vWidth = _pageWidth - 2 * _margin;
   pPage.text(pRoom.room, _margin, pTop - 14, pSize: 13, pBold: true);
   pPage.text(
     'Maintenant : ${_number(pRoom.temp)} °C, humidité ${pRoom.humidity.round()} %',
@@ -153,13 +158,21 @@ void _drawRoom(_PageContent pPage, RoomReport pRoom, double pTop) {
     _margin,
     pTop - 46,
   );
-  final vBoxTop = pTop - 56;
-  const vBoxHeight = 90.0;
-  final vBoxBottom = vBoxTop - vBoxHeight;
-  pPage.rect(_margin, vBoxBottom, vWidth, vBoxHeight);
   final vDays = pRoom.days.length > reportDays
       ? pRoom.days.sublist(pRoom.days.length - reportDays)
       : pRoom.days;
+  _drawCurve(pPage, vDays, pTop - 56);
+}
+
+/// Courbe de la température moyenne par jour dans un cadre de 90 points de haut dont le haut est à
+/// [pBoxTop] ; [pDays] n'est pas vide.
+void _drawCurve(_PageContent pPage, List<DayAverage> pDays, double pBoxTop) {
+  final vWidth = _pageWidth - 2 * _margin;
+  final vBoxTop = pBoxTop;
+  const vBoxHeight = _curveHeight;
+  final vBoxBottom = vBoxTop - vBoxHeight;
+  pPage.rect(_margin, vBoxBottom, vWidth, vBoxHeight);
+  final vDays = pDays;
   final vLow = vDays.map((pD) => pD.temp).reduce((pA, pB) => pA < pB ? pA : pB);
   final vHigh = vDays.map((pD) => pD.temp).reduce((pA, pB) => pA > pB ? pA : pB);
   final vSpan = vHigh - vLow < 1 ? 1.0 : vHigh - vLow;
@@ -268,6 +281,20 @@ class _TextFlow {
   var _y = _pageHeight - _margin;
 
   void gap(double pHeight) => _y -= pHeight;
+
+  /// Courbe de la température moyenne par jour, sur une page à elle si elle ne tient pas.
+  void curve(List<DayAverage> pDays) {
+    if (pDays.isEmpty) {
+      return;
+    }
+    if (_y < _margin + _curveHeight + 30) {
+      _current = _PageContent();
+      pages.add(_current);
+      _y = _pageHeight - _margin;
+    }
+    _drawCurve(_current, pDays, _y);
+    _y -= _curveHeight + 24;
+  }
 
   void line(String pText, {bool pBold = false, double pSize = 10}) {
     for (final vPart in _wrap(pText, pBold || pSize > 10 ? 70 : 95)) {
@@ -390,8 +417,14 @@ Uint8List buildSiteJournalPdf(
 }
 
 /// PDF d'une fiche de pièce, à imprimer ou à donner pour un devis : niveau, surface, hauteur et
-/// volume, capteurs, mesures de la semaine et notes. Les nombres sont donnés au dixième, en °C.
-Uint8List buildRoomSheetPdf(RoomSheet pSheet, DateTime pNow) {
+/// volume, capteurs, mesures de la semaine, courbe de la température moyenne par jour ([pDays]) et
+/// notes. Les nombres sont donnés au dixième, en °C.
+Uint8List buildRoomSheetPdf(
+  RoomSheet pSheet,
+  DateTime pNow, {
+  List<DayAverage> pDays = const [],
+  List<BudgetItem> pBudget = const [],
+}) {
   final vFlow = _TextFlow('Pièce : ${pSheet.room}', 'Établie le ${_date(pNow)}');
   if (pSheet.floor != null) {
     vFlow.line('Niveau : ${pSheet.floor}');
@@ -421,6 +454,8 @@ Uint8List buildRoomSheetPdf(RoomSheet pSheet, DateTime pNow) {
       'moyenne ${_number(pSheet.tempMean!)} °C (${pSheet.readingCount} relevés)',
     );
   }
+  vFlow.gap(6);
+  vFlow.curve(pDays);
   vFlow.gap(8);
   vFlow.line('Notes', pBold: true, pSize: 13);
   if (pSheet.notes.isEmpty) {
@@ -428,6 +463,16 @@ Uint8List buildRoomSheetPdf(RoomSheet pSheet, DateTime pNow) {
   }
   for (final vNote in pSheet.notes.reversed) {
     vFlow.line('${_date(vNote.at)} : ${vNote.text}');
+  }
+  if (pBudget.isNotEmpty) {
+    vFlow.gap(8);
+    vFlow.line('Budget du chantier', pBold: true, pSize: 13);
+    for (final vItem in pBudget) {
+      vFlow.line('${_date(vItem.at)} : ${vItem.label}, ${_money(vItem.amount)} EUR');
+    }
+    vFlow.line(
+      'Total : ${_money(pBudget.fold<double>(0, (pSum, pItem) => pSum + pItem.amount))} EUR',
+    );
   }
 
   return _assemble(vFlow.pages);

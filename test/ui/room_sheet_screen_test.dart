@@ -8,9 +8,11 @@ import 'package:home/logic/notes.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/state/house_controller.dart';
 import 'package:home/state/notes_controller.dart';
+import 'package:home/state/site_budget_controller.dart';
 import 'package:home/state/sensors_controller.dart';
 import 'package:home/storage/house_store.dart';
 import 'package:home/storage/notes_store.dart';
+import 'package:home/storage/site_budget_store.dart';
 import 'package:home/storage/sensor_store.dart';
 import 'package:home/ui/room_sheet_screen.dart';
 
@@ -122,6 +124,74 @@ void main() {
     expect(vStore.saved.first.at, DateTime(2026, 11, 29));
   });
 
+  testWidgets('une dépense saisie sur la fiche est rangée avec la pièce et totalisée', (
+    pTester,
+  ) async {
+    final (vSensors, vHouse) = await build();
+    final vStore = MemorySiteBudgetStore();
+    final vBudget = SiteBudgetController(vStore);
+    await vBudget.load();
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          budget: vBudget,
+          clock: () => vNow,
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('budget-empty')), findsOneWidget);
+
+    await pTester.ensureVisible(find.byKey(const Key('budget-add')));
+    await pTester.tap(find.byKey(const Key('budget-add')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('budget-label')), 'Parquet');
+    await pTester.enterText(find.byKey(const Key('budget-amount')), '600,5');
+    await pTester.tap(find.byKey(const Key('budget-save')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Parquet'), findsOneWidget);
+    expect(find.textContaining('600'), findsWidgets);
+    expect(vStore.saved.single.room, 'Salon');
+    expect(vStore.saved.single.amount, 600.5);
+
+    await pTester.tap(find.byIcon(Icons.delete_outline));
+    await pTester.pumpAndSettle();
+    expect(vStore.saved, isEmpty);
+    expect(find.byKey(const Key('budget-empty')), findsOneWidget);
+  });
+
+  testWidgets('un montant invalide n\'enregistre rien', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    final vStore = MemorySiteBudgetStore();
+    final vBudget = SiteBudgetController(vStore);
+    await vBudget.load();
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          budget: vBudget,
+          clock: () => vNow,
+        ),
+      ),
+    );
+    await pTester.ensureVisible(find.byKey(const Key('budget-add')));
+    await pTester.tap(find.byKey(const Key('budget-add')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('budget-label')), 'Colle');
+    await pTester.enterText(find.byKey(const Key('budget-amount')), 'abc');
+    await pTester.tap(find.byKey(const Key('budget-save')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('budget-save')), findsOneWidget);
+    expect(vStore.saved, isEmpty);
+  });
+
   testWidgets('une pièce sans capteur n\'a pas de fiche', (pTester) async {
     final (vSensors, vHouse) = await build();
 
@@ -168,6 +238,7 @@ void main() {
     expect(vText, contains('(Pi\xE8ce : Salon)'));
     expect(vText, contains('Surface 25,0 m'));
     expect(vText, contains('volume 62,5'));
+    expect(vText, contains('Temp\xE9rature moyenne par jour'));
     expect(vText, contains('20/11/2026 : Plinthes pos'));
     expect(find.text('Fiche enregistrée.'), findsOneWidget);
   });

@@ -247,3 +247,9 @@ Contexte : les prévisions restaient en mémoire, donc le service d'arrière-pla
 Décision : l'appli range les dernières prévisions dans `previsions.json` à chaque récupération (écriture sans fichier à moitié écrit, échec d'écriture sans conséquence). Le bilan du soir les lit : au-delà de 12 heures elles sont ignorées. Il ajoute « Demain : » avec le gel annoncé (c'est aussi l'alerte de la veille), la journée chaude et la nuit plus froide que d'habitude. Le service ne contacte toujours pas Open-Meteo : sans l'appli ouverte depuis plus de 12 heures, pas de conseil.
 Écarté : une notification de gel à part (le bilan du soir la porte déjà, à l'heure réglée par Rémi) ; ajouter `previsions.json` à la sauvegarde (une prévision restaurée serait fausse) ; des seuils de fenêtre ouverte réglables (aucun signe que l'alerte gêne).
 Limite : sans bilan du soir activé, aucun conseil n'est envoyé en notification.
+
+## 2026-11-29 : budget de chantier par pièce
+
+Contexte : les notes et le séchage disent ce qui a été fait dans une pièce, pas ce que ça a coûté.
+Décision : des dépenses saisies à la main (objet, montant en euros, jour), rangées dans `budget-chantier.json` et dans la sauvegarde, avec un total par pièce sur la fiche et dans son PDF. Home ne connaît aucun prix : rien n'est estimé. Un montant nul, négatif ou illisible est refusé, une ligne abîmée du fichier est ignorée.
+Écarté : un budget global de la maison (les totaux par pièce suffisent pour un devis) ; des catégories (plus de saisie pour peu de gain).
