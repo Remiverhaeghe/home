@@ -989,6 +989,7 @@
   "commandKindRelay": "Relais",
   "commandSourcePlan": "plan de chauffe",
   "timelineKindMode": "Appareil",
+  "timelineKindSite": "Chantier",
   "readingHealthOpen": "Santé du relevé",
   "readingHealthTitle": "Santé du relevé",
   "readingHealthRefresh": "Actualiser",

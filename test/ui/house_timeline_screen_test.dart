@@ -5,6 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/alert_history.dart';
 import 'package:home/logic/alerts.dart';
 import 'package:home/logic/detail_log.dart';
+import 'package:home/logic/notes.dart';
+import 'package:home/state/drying_controller.dart';
+import 'package:home/state/notes_controller.dart';
+import 'package:home/storage/drying_store.dart';
+import 'package:home/storage/notes_store.dart';
 import 'package:home/storage/background_files.dart';
 import 'package:home/storage/detail_log.dart';
 import 'package:home/ui/house_timeline_screen.dart';
@@ -109,5 +114,33 @@ void main() {
     }
 
     expect(find.textContaining('Rien à montrer'), findsOneWidget);
+  });
+
+  testWidgets('les notes de pièce et le séchage apparaissent sous le filtre Chantier', (pTester) async {
+    final vNotes = NotesController(
+      MemoryNotesStore([HouseNote(at: DateTime(2026, 11, 28), text: 'Chape coulée', room: 'Salon')]),
+    );
+    await vNotes.load();
+    final vDrying = DryingController(MemoryDryingStore({'Salon': DateTime(2026, 11, 29, 7)}));
+    await vDrying.load();
+    await pTester.runAsync(() => vFiles.saveAlertHistory([]));
+    await pTester.pumpWidget(
+      localized(
+        HouseTimelineScreen(files: vFiles, detail: vJournal, notes: vNotes, drying: vDrying),
+      ),
+    );
+    for (var vTry = 0; vTry < 20; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await pTester.pump();
+    }
+
+    expect(find.text('Salon : Chape coulée'), findsOneWidget);
+    expect(find.text('Salon : Suivi du séchage commencé'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('timeline-kind-site')));
+    await pTester.pump();
+
+    expect(find.text('Salon : Chape coulée'), findsOneWidget);
+    expect(find.textContaining('étape 7'), findsNothing);
   });
 }

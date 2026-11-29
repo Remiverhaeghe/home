@@ -608,6 +608,8 @@ class SensorsScreen extends StatelessWidget {
               (_) => HouseTimelineScreen(
                 files: files!,
                 detail: detailLog,
+                notes: notes,
+                drying: drying,
                 names: {
                   for (final vUnit in acController?.units ?? const <AcUnit>[])
                     maskHost(vUnit.host): vUnit.name,

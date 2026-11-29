@@ -4,6 +4,8 @@ import 'package:home/logic/alerts.dart';
 import 'package:home/logic/daikin.dart';
 import 'package:home/logic/house_timeline.dart';
 import 'package:home/logic/journal_filter.dart';
+import 'package:home/logic/notes.dart';
+import 'package:home/logic/site_journal.dart';
 
 void main() {
   DaikinControl control({bool pPower = true, String pMode = '3', String pSetpoint = '22.0'}) =>
@@ -44,6 +46,22 @@ void main() {
   group('chronologie', () {
     JournalEntry line(int pHour, String pTopic, String pMessage) =>
         JournalEntry(at: DateTime(2026, 11, 29, pHour), topic: pTopic, message: pMessage);
+
+    test('les notes de pièce et le séchage entrent dans la chronologie, le plus récent d\'abord', () {
+      final vEvents = houseTimeline(
+        journal: [line(8, eventTopic, 'clim : marche')],
+        notes: [
+          HouseNote(at: DateTime(2026, 11, 20), text: 'Chape coulée', room: 'Salon'),
+          HouseNote(at: DateTime(2026, 11, 21), text: 'Fenêtre changée'),
+        ],
+        drying: {'Salon': DateTime(2026, 11, 21, 18)},
+      );
+
+      expect(vEvents.first.kind, TimelineKind.command);
+      expect(vEvents[1].site?.kind, SiteKind.drying);
+      expect(vEvents[2].site?.text, 'Chape coulée');
+      expect(vEvents, hasLength(3));
+    });
 
     test('seuls les événements du journal sont retenus', () {
       expect(journalEventKind(line(8, eventTopic, 'clim : marche')), TimelineKind.command);

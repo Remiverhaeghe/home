@@ -817,6 +817,7 @@
   "commandKindRelay": "Relays",
   "commandSourcePlan": "heating plan",
   "timelineKindMode": "Device",
+  "timelineKindSite": "Site work",
   "readingHealthOpen": "Reading health",
   "readingHealthTitle": "Reading health",
   "readingHealthRefresh": "Refresh",
