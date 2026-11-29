@@ -269,6 +269,7 @@ class PlanScreen extends StatelessWidget {
                       pellet: pellet,
                       sensors: sensors,
                       house: house,
+                      plan: plan,
                       clock: clock,
                     ),
                   ),

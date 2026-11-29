@@ -53,12 +53,12 @@ Home sur un écran dans la pièce principale, avec une vue 3D de la maison et la
 - [x] Lots 1 à 5 : sondes et mesures, chauffage et énergie, alertes et fiabilité, analyses croisées, confort et automatismes
 - [x] Lot 6, écran mural : mode nuit, bandeau d'alertes, rotation des pièces
 - [ ] Lot 6, Android natif (à vérifier sur appareil) : widget d'une seule pièce, mini-courbe, actions dans la notification, tuile de réglages rapides, raccourcis d'appli
-- [ ] Économie de fin de mois, reprise des lectures de chauffage
+- [x] Économie de fin de mois, lectures de chauffage en retard signalées
 - [x] Lot 7 : restauration rapide, taille des données, purge
 - [ ] Lot 7, à décider : sauvegarde chiffrée (bibliothèque à ajouter), archive complète, export et import de plan Atelier, partage d'image, synchro entre deux téléphones, journal des changements de configuration
 - [x] Lot 8 : heures sur 12 h et contraste élevé
 - [ ] Lot 8, à faire : anglais complet, lecteur d'écran, recherche, accueil personnalisable, assistant de tri des capteurs, visite guidée, aide contextuelle, deux colonnes sur tablette
-- [ ] Chauffage : heure de départ du chauffage, facture réelle contre estimée, mode week-end
+- [x] Chauffage : heure de départ du chauffage, facture réelle contre estimée, mode week-end
 
 ## Relevés à distance (serveur à la maison)
 
@@ -87,6 +87,6 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] B, fiabilité et dépannage : temps de réponse des appareils, carte des trous, courbes avec trous en pointillés, « Tout tester », journal filtrable, chronologie de la maison
 - [x] A, relais sans serveur : archive dans un dossier synchronisé, téléphone relais et téléphone de poche, alertes déposées par le relais
 - [ ] C, capteurs et analyses : étalonnage automatique, capteur muet à archiver, journée type, même période l'an dernier
-- [ ] D, chauffage et énergie : heure de départ du chauffage, facture réelle contre estimée, mode week-end, économie de fin de mois, reprise des lectures, score de confort
+- [x] D, chauffage et énergie : heure de départ du chauffage, facture réelle contre estimée, mode week-end, économie de fin de mois, reprise des lectures, score de confort
 - [ ] E, appli : recherche, visite guidée, aide contextuelle, deux colonnes sur tablette, lecteur d'écran, anglais complet
 - [ ] F, natif Android : actions de notification, tuile de réglages rapides, raccourcis d'appli, widget d'une pièce, bouton « Absent »

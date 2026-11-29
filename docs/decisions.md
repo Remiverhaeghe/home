@@ -92,3 +92,9 @@ Contexte : pas de NAS ni de VPN, mais un téléphone resté à la maison relève
 Décision : le relais écrit `home-releves-<id>.json` et `home-alertes-<id>.jsonl` dans un dossier choisi à la main ; un outil de synchronisation le porte à l'autre téléphone, qui relit les fichiers des autres appareils (jamais le sien) avec l'import habituel, sans doublon. Aucune dépendance ajoutée : `dart:io` et l'accès à tous les fichiers d'Android (`MANAGE_EXTERNAL_STORAGE`).
 Écarté : un plugin d'accès aux dossiers d'Android (SAF), plus lourd et non vérifiable en CI ; un client réseau, qui demande un serveur.
 Limite : non vérifié sur un vrai téléphone ; un refus d'accès est écrit dans le journal sous « echange » avec son code.
+
+## 2026-11-29 : suite du bilan chauffage, ce qui est mesuré et ce qui ne l'est pas
+
+Contexte : six ajouts au bilan chauffage (heure de départ, facture réelle, week-end, fin de mois, lectures de chauffage, score de confort).
+Décision : l'heure de départ n'utilise que le temps de chauffe mesuré dans la pièce, sans coefficient de météo inventé. Le journal des heures de marche ne note que les jours où la clim a marché : un jour sans marche et un jour sans lecture se ressemblent. Home ne peut donc pas compter des « jours sans lecture » ; il signale seulement une clim dont la dernière lecture date de plus de douze heures. La facture se compare au coût des clims seules : au-delà du double, Home dit que le reste de la maison pèse plus. Le mode week-end passe par les décisions de date du calendrier de la maison, déjà lues par le planning.
+Écarté : reconstituer la marche manquante d'après la courbe de température (une supposition présentée comme un relevé) ; un coefficient d'inertie selon le froid extérieur, sans mesure pour le fonder.

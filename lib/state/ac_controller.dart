@@ -135,6 +135,13 @@ class AcController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Range la facture d'électricité réelle d'un mois (`aaaa-mm`), ou la retire avec null.
+  Future<void> setBill(String pMonth, double? pAmount) async {
+    _runs = _runs.withBill(pMonth, pAmount);
+    await _runsStore.save(_runs);
+    notifyListeners();
+  }
+
   Future<void> _read(String pHost) async {
     try {
       _status[pHost] = AcStatus.read(await _link.read(pHost));

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/ac_units.dart';
 import 'package:home/logic/daikin.dart';
 import 'package:home/state/ac_controller.dart';
+import 'package:home/storage/ac_runs_store.dart';
 import 'package:home/storage/ac_store.dart';
 
 import '../support/fake_daikin.dart';
@@ -241,6 +242,23 @@ void main() {
 
     test('une clim pas encore lue est absente de la table', () {
       expect(vController.controls, isEmpty);
+    });
+  });
+
+  group('factures réelles', () {
+    test('une facture se range, se garde dans le fichier et se retire', () async {
+      final vRunsStore = MemoryAcRunsStore();
+      final vAc = AcController(vStore, vLink, runsStore: vRunsStore);
+
+      await vAc.setBill('2026-10', 82.5);
+
+      expect(vAc.runs.bills, {'2026-10': 82.5});
+      expect(vRunsStore.saved.bills, {'2026-10': 82.5});
+
+      await vAc.setBill('2026-10', null);
+
+      expect(vAc.runs.bills, isEmpty);
+      expect(vRunsStore.saved.bills, isEmpty);
     });
   });
 }

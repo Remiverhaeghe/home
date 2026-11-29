@@ -1,0 +1,6 @@
+- Heure de départ du chauffage par pièce : la prochaine plage de confort, le degré à gagner depuis le profil d'avant et le temps de chauffe mesuré donnent « lancer à 05:40 pour être à 21 °C à 07:00 » ; sans montée mesurée, aucune heure n'est inventée.
+- Facture réelle contre estimation : saisie de la facture d'électricité du mois dernier, comparée au coût estimé des clims (puissance et prix du kWh saisis) avec l'écart en pourcentage.
+- Week-end tranquille : un bouton fait suivre au prochain samedi et dimanche le planning d'un jour de repos, sans toucher à la semaine, et un autre revient au planning ordinaire.
+- Fin de mois : ce qu'il reste à dépenser par jour pour tenir le budget, et l'économie à faire au rythme actuel.
+- Clims plus lues depuis plus de douze heures signalées : leurs heures de marche et leur coût sont alors sous-estimés.
+- Score de confort par pièce sur 7 jours : part du temps dans la plage voulue (plus ou moins un degré) pendant les plages de confort du planning.

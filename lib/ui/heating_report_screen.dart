@@ -6,9 +6,11 @@ import '../logic/heating_costs.dart';
 import '../state/ac_controller.dart';
 import '../state/house_controller.dart';
 import '../state/pellet_controller.dart';
+import '../state/plan_controller.dart';
 import '../state/sensors_controller.dart';
 import 'heating_cost_bars.dart';
 import 'heating_insights_section.dart';
+import 'heating_plus_section.dart';
 import 'hour_choice.dart';
 
 /// Bilan du chauffage : heures de marche de chaque clim et du poêle, énergie et coût estimés avec
@@ -20,6 +22,7 @@ class HeatingReportScreen extends StatelessWidget {
     this.pellet,
     this.sensors,
     this.house,
+    this.plan,
     this.clock = DateTime.now,
   });
 
@@ -29,6 +32,9 @@ class HeatingReportScreen extends StatelessWidget {
   /// Capteurs et pièces : sans eux, la section des lectures croisées ne montre que la saison.
   final SensorsController? sensors;
   final HouseController? house;
+
+  /// Planning des pièces : sans lui, la suite du bilan (heure de départ, week-end, confort) manque.
+  final PlanController? plan;
   final DateTime Function() clock;
 
   /// Coût du poêle sur [pDays] jours, null sans poêle, sans débit ou sans prix du sac.
@@ -156,6 +162,8 @@ class HeatingReportScreen extends StatelessWidget {
                   house: house,
                   now: vNow,
                 ),
+              if (plan != null && sensors != null && ac.units.isNotEmpty)
+                HeatingPlusSection(ac: ac, plan: plan!, sensors: sensors!, now: vNow),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(onPressed: () => _edit(pContext), child: Text(vTexts.heatingSet)),
