@@ -24,4 +24,15 @@ void main() {
     ]);
     expect(unreadableFiles({}), isEmpty);
   });
+
+  test('le rappel du dimanche n\'existe que le dimanche et quand la sauvegarde est ancienne', () {
+    final vSunday = DateTime(2026, 12, 6, 20);
+    expect(backupReminder(null, vSunday), 'Aucune sauvegarde faite depuis cet appareil.');
+    expect(
+      backupReminder(DateTime(2026, 10, 1), vSunday),
+      'Dernière sauvegarde il y a 66 jours.',
+    );
+    expect(backupReminder(DateTime(2026, 12, 1), vSunday), isNull);
+    expect(backupReminder(null, DateTime(2026, 12, 7, 20)), isNull);
+  });
 }

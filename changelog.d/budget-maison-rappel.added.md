@@ -1,0 +1,2 @@
+- Écran des pièces : budget de toute la maison (dépensé, prévu, reste).
+- Bilan du soir du dimanche : rappel de sauvegarde quand elle manque ou date de plus de 30 jours.
