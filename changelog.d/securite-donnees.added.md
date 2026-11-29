@@ -1,0 +1,8 @@
+- Archive automatique : l'appli relit l'archive après l'avoir écrite et garde le résultat de la vérification, montré sous l'interrupteur.
+- Entretien des capteurs : contrôle des relevés impossibles (température ou humidité hors plage), datés du futur ou en double, avec retrait en un geste.
+- « À propos » : journal des réglages changés (pièces, automatismes, vacances, calendrier, seuils), sans les valeurs.
+- Code d'accès de 4 à 8 chiffres : l'appli se verrouille après plus de 30 secondes hors de l'écran, avec attente croissante après trois essais ratés. Seule l'empreinte du code est gardée.
+- Lecture seule : plus aucune commande aux clims, aux portes ni pour allumer le poêle ; l'arrêt du poêle reste permis ; le plan continue.
+- Absence : confirmation quand elle commence aujourd'hui, dure plus de deux semaines ou que le poêle marche.
+- Données : conseil de purge ou d'archivage au-delà de 20 Mo.
+- Un fichier de relevés illisible est mis de côté (`.abime`) au lieu d'être écrasé, et « À propos » le signale.

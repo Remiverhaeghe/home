@@ -93,7 +93,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 
 ## Évolutions 457 à 506 (six groupes)
 
-- [ ] G, données et sécurité : test de restauration, contrôle des relevés, journal des réglages, verrou par code, confirmation d'absence, lecture seule, poids des données, reprise après fichier abîmé
+- [x] G, données et sécurité : archive relue, contrôle des relevés, journal des réglages, verrou par code, confirmation d'absence, lecture seule, poids des données, reprise après fichier abîmé
 - [ ] H, chauffage et énergie : coût d'une consigne, deux hivers, dérive de montée en température, mode nuit, porte-fenêtre ouverte, chaleur du poêle, poêle ou clim selon le prix, objectif annuel, export CSV du bilan
 - [ ] I, capteurs et air : piles faibles, emplacement, point de rosée, cycles, humidité absolue, qualité d'air, capteurs Xiaomi, jours sans relevé, étalonnage de référence
 - [ ] J, pièces et maison : fiche pièce, plan de l'étage, carte thermique sur le plan, notes de chantier, lien avec Atelier, carnet d'entretien, pièces inoccupées
