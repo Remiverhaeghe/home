@@ -161,4 +161,41 @@ void main() {
     expect(find.byKey(const Key('care-calib-unstable')), findsOneWidget);
     expect(find.byKey(const Key('care-calib-apply')), findsNothing);
   });
+
+  testWidgets('le contrôle des relevés les compte, puis les retire sur demande', (pTester) async {
+    final vBad = _sensor('a', pLast: _now, pCount: 3);
+    await open(pTester, [
+      Sensor(
+        name: 'a',
+        readings: [
+          ...vBad.readings,
+          Reading(at: _now.add(const Duration(days: 2)), temp: 20, humidity: 50),
+          Reading(at: _now.subtract(const Duration(days: 1)), temp: 500, humidity: 50),
+        ],
+      ),
+    ]);
+
+    await pTester.tap(find.byKey(const Key('readings-check-run')));
+    await pTester.pump();
+    expect(find.byKey(const Key('readings-check-result')), findsOneWidget);
+    expect(find.textContaining('2 relevés douteux'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('readings-check-repair')));
+    await pTester.pump();
+    expect(find.byKey(const Key('readings-check-repaired')), findsOneWidget);
+    expect(vController.sensors.single.readings, hasLength(3));
+    expect(find.byKey(const Key('readings-check-repair')), findsNothing);
+  });
+
+  testWidgets('des relevés en ordre : le contrôle le dit, sans bouton de réparation', (
+    pTester,
+  ) async {
+    await open(pTester, [_sensor('a', pLast: _now)]);
+
+    await pTester.tap(find.byKey(const Key('readings-check-run')));
+    await pTester.pump();
+
+    expect(find.text('Tous les relevés sont en ordre.'), findsOneWidget);
+    expect(find.byKey(const Key('readings-check-repair')), findsNothing);
+  });
 }

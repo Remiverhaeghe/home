@@ -49,4 +49,40 @@ void main() {
     expect(vShifted.withOffset(0).offset, isNull);
     expect(vShifted.withOffset(null).offset, isNull);
   });
+
+  test('réparer retire les relevés douteux de tous les capteurs et enregistre', () async {
+    final vNow = DateTime(2026, 11, 29, 12);
+    final vStore = MemorySensorStore([
+      Sensor(
+        name: 'a',
+        readings: [
+          Reading(at: vNow.subtract(const Duration(hours: 1)), temp: 20, humidity: 50),
+          Reading(at: vNow.subtract(const Duration(hours: 2)), temp: 300, humidity: 50),
+        ],
+      ),
+      sensor('b'),
+    ]);
+    final vController = SensorsController(vStore);
+    await vController.load();
+    var vNotified = 0;
+    vController.addListener(() => vNotified++);
+
+    expect(await vController.repairReadings(vNow), 1);
+
+    expect(vController.sensors.first.readings, hasLength(1));
+    expect(vStore.saved.first.readings, hasLength(1));
+    expect(vNotified, 1);
+  });
+
+  test('réparer sans rien de douteux n\'écrit ni ne notifie', () async {
+    final vStore = MemorySensorStore([sensor('a')]);
+    final vController = SensorsController(vStore);
+    await vController.load();
+    var vNotified = 0;
+    vController.addListener(() => vNotified++);
+
+    expect(await vController.repairReadings(DateTime(2026, 11, 29)), 0);
+
+    expect(vNotified, 0);
+  });
 }

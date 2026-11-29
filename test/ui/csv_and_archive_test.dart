@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/storage/background_files.dart';
+import 'package:home/logic/archive_check.dart';
 import 'package:home/ui/auto_archive_section.dart';
 import 'package:home/ui/csv_export_button.dart';
 
@@ -73,5 +74,49 @@ void main() {
     );
 
     expect(await pTester.runAsync(vFiles.archiveEnabled), isTrue);
+  });
+
+  Future<void> showReport(WidgetTester pTester, ArchiveReport pReport) async {
+    final vFolder = Directory.systemTemp.createTempSync('home_archive_report');
+    addTearDown(() => vFolder.deleteSync(recursive: true));
+    final vFiles = BackgroundFiles(vFolder);
+    await pTester.runAsync(() => vFiles.saveArchiveReport(pReport));
+    await pTester.pumpWidget(localized(Scaffold(body: AutoArchiveSection(files: vFiles))));
+    for (var vTry = 0; vTry < 10; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await pTester.pump();
+    }
+  }
+
+  testWidgets('une archive relue à l\'identique le dit', (pTester) async {
+    await showReport(pTester, ArchiveReport(at: DateTime(2026, 12, 7), files: 12));
+
+    expect(find.byKey(const Key('archive-report')), findsOneWidget);
+    expect(find.textContaining('12 fichiers identiques à l\'original'), findsOneWidget);
+  });
+
+  testWidgets('une archive défectueuse nomme ses fichiers et déconseille de restaurer', (
+    pTester,
+  ) async {
+    await showReport(
+      pTester,
+      ArchiveReport(at: DateTime(2026, 12, 7), files: 10, problems: const ['pieces.json']),
+    );
+
+    expect(find.textContaining('défectueuse (pieces.json)'), findsOneWidget);
+  });
+
+  testWidgets('sans rapport, rien n\'est affiché', (pTester) async {
+    final vFolder = Directory.systemTemp.createTempSync('home_archive_none');
+    addTearDown(() => vFolder.deleteSync(recursive: true));
+    await pTester.pumpWidget(
+      localized(Scaffold(body: AutoArchiveSection(files: BackgroundFiles(vFolder)))),
+    );
+    for (var vTry = 0; vTry < 5; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await pTester.pump();
+    }
+
+    expect(find.byKey(const Key('archive-report')), findsNothing);
   });
 }

@@ -5,6 +5,7 @@ import '../logic/climate_exchange.dart';
 import '../logic/pending_readings.dart';
 import '../logic/periods.dart';
 import '../logic/reading.dart';
+import '../logic/reading_check.dart';
 import '../logic/sensor_log.dart';
 import '../logic/sensor_merge.dart';
 import '../storage/detail_log.dart';
@@ -118,6 +119,29 @@ class SensorsController extends ChangeNotifier {
     notifyListeners();
 
     return true;
+  }
+
+  /// Retire de tous les capteurs les relevés impossibles, datés du futur ou en double. Renvoie le
+  /// nombre de relevés retirés ; rien n'est écrit quand tout est en ordre.
+  Future<int> repairReadings(DateTime pNow) async {
+    var vRemoved = 0;
+    final vRepaired = <Sensor>[];
+    for (final vSensor in _sensors) {
+      final vKept = repairedReadings(vSensor.readings, pNow);
+      vRemoved += vSensor.readings.length - vKept.length;
+      vRepaired.add(
+        vKept.length == vSensor.readings.length
+            ? vSensor
+            : Sensor(name: vSensor.name, readings: vKept, label: vSensor.label),
+      );
+    }
+    if (vRemoved > 0) {
+      _sensors = vRepaired;
+      await _store.save(_sensors);
+      notifyListeners();
+    }
+
+    return vRemoved;
   }
 
   /// Retire un capteur et le nom qu'on lui avait donné : il disparaît de la liste. À appeler une fois

@@ -11,6 +11,7 @@ import '../logic/reading.dart';
 import '../logic/silent_sensors.dart';
 import '../state/house_controller.dart';
 import '../state/sensors_controller.dart';
+import 'readings_check_section.dart';
 import 'units_scope.dart';
 
 /// Entretien des capteurs : ceux muets depuis des jours, à archiver, et l'étalonnage de deux
@@ -154,6 +155,8 @@ class _SensorCareScreenState extends State<SensorCareScreen> {
                       child: Text(vTexts.careArchive),
                     ),
                   ),
+              const SizedBox(height: 24),
+              ReadingsCheckSection(controller: widget.controller, clock: widget.clock),
               const SizedBox(height: 24),
               Text(vTexts.careCalibTitle, style: vTheme.titleMedium),
               const SizedBox(height: 8),

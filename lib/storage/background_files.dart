@@ -7,6 +7,7 @@ import '../logic/home_mode.dart';
 import '../logic/alert_history.dart';
 import '../logic/alerts.dart';
 import '../logic/day_summary.dart';
+import '../logic/archive_check.dart';
 import '../logic/exchange_folder.dart';
 import '../logic/heating_costs.dart';
 import '../logic/home_widget.dart';
@@ -51,6 +52,7 @@ class BackgroundFiles {
       _alertsSeen = File('${pFolder.path}/echange-alertes-vues.txt'),
       _exchangeRead = File('${pFolder.path}/echange-lecture.txt'),
       _responses = File('${pFolder.path}/$responseLogName'),
+      _archiveReport = File('${pFolder.path}/archive_verification.json'),
       _alerts = File('${pFolder.path}/historique-alertes.jsonl');
 
   final File _pending;
@@ -71,6 +73,7 @@ class BackgroundFiles {
   final File _exchangeRead;
   final File _firstRun;
   final File _archiveOn;
+  final File _archiveReport;
   final File _eveningOn;
   final File _eveningHour;
   final File _eveningSent;
@@ -240,6 +243,15 @@ class BackgroundFiles {
   Future<void> markFirstRunDone() => _firstRun.writeAsString('1', flush: true);
 
   Future<bool> archiveEnabled() => _archiveOn.exists();
+
+  /// Relecture de la dernière archive écrite ; null avant la première ou si le fichier est abîmé.
+  Future<ArchiveReport?> archiveReport() async =>
+      await _archiveReport.exists() ? parseArchiveReport(await _archiveReport.readAsString()) : null;
+
+  Future<void> saveArchiveReport(ArchiveReport pReport) async {
+    await _archiveReport.parent.create(recursive: true);
+    await _archiveReport.writeAsString(archiveReportJson(pReport), flush: true);
+  }
 
   Future<void> setArchiveEnabled({required bool pOn}) async {
     if (pOn) {
