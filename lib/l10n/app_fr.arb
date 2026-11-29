@@ -950,7 +950,7 @@
   "@coolingLong": {"placeholders": {"temp": {"type": "String"}}},
   "coolingResult": "Elle passerait sous {temp} dans environ {duration}, vers {time}.",
   "@coolingResult": {"placeholders": {"temp": {"type": "String"}, "duration": {"type": "String"}, "time": {"type": "String"}}},
-  "coolingDuration": "{hours} h {minutes, plural, =0{} other{{minutes} min}}",
+  "coolingDuration": "{hours} h{minutes, plural, =0{} other{ {minutes} min}}",
   "@coolingDuration": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
   "coolingNote": "Estimation d'après la vitesse de refroidissement mesurée sur la pièce (environ {minutes} min par degré). Le froid dehors, le vent ou le soleil la changent.",
   "@coolingNote": {"placeholders": {"minutes": {"type": "int"}}},

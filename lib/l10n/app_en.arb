@@ -803,7 +803,7 @@
   "@coolingLong": {"placeholders": {"temp": {"type": "String"}}},
   "coolingResult": "It would drop below {temp} in about {duration}, around {time}.",
   "@coolingResult": {"placeholders": {"temp": {"type": "String"}, "duration": {"type": "String"}, "time": {"type": "String"}}},
-  "coolingDuration": "{hours} h {minutes, plural, =0{} other{{minutes} min}}",
+  "coolingDuration": "{hours} h{minutes, plural, =0{} other{ {minutes} min}}",
   "@coolingDuration": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
   "coolingNote": "Estimate from the cooling speed measured in this room (about {minutes} min per degree). Cold outside, wind or sun change it.",
   "@coolingNote": {"placeholders": {"minutes": {"type": "int"}}},
