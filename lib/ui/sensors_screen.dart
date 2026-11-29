@@ -29,6 +29,7 @@ import '../logic/sensor_list.dart';
 import '../state/command_log.dart';
 import '../state/list_prefs_controller.dart';
 import '../state/notes_controller.dart';
+import '../storage/seen_news_store.dart';
 import '../storage/backup_files.dart';
 import '../state/pellet_controller.dart';
 import '../state/weather_controller.dart';
@@ -60,6 +61,7 @@ import 'command_history_screen.dart';
 import 'fresh_sensors_card.dart';
 import 'list_options_sheet.dart';
 import 'sensor_card.dart';
+import 'whats_new_card.dart';
 import 'rooms_screen.dart';
 import 'sensor_detail_screen.dart';
 import 'wall_display.dart';
@@ -123,6 +125,7 @@ class SensorsScreen extends StatelessWidget {
     this.notes,
     this.listPrefs,
     this.commandLog,
+    this.seenNews,
     this.onRestored,
     this.errorLog,
     this.detailLog,
@@ -173,6 +176,9 @@ class SensorsScreen extends StatelessWidget {
 
   /// Historique des commandes ; son écran n'apparaît que s'il est fourni.
   final CommandLog? commandLog;
+
+  /// Nouveautés déjà montrées ; sans lui, la carte des nouveautés n'apparaît pas.
+  final SeenNewsStore? seenNews;
   final Future<void> Function()? onRestored;
 
   /// Journal d'erreurs ; son bouton « À propos » n'apparaît que s'il est fourni.
@@ -782,7 +788,7 @@ class SensorsScreen extends StatelessWidget {
             ],
           ];
 
-          return RefreshIndicator(
+          final vList = RefreshIndicator(
             onRefresh: () => _refresh(pContext),
             child: ListView.separated(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -791,6 +797,16 @@ class SensorsScreen extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (_, pIndex) => vItems[pIndex],
             ),
+          );
+          if (seenNews == null) {
+            return vList;
+          }
+
+          return Column(
+            children: [
+              WhatsNewCard(store: seenNews!),
+              Expanded(child: vList),
+            ],
           );
         },
       ),

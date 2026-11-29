@@ -45,6 +45,7 @@ import 'storage/plan_store.dart';
 import 'storage/command_store.dart';
 import 'storage/list_prefs_store.dart';
 import 'storage/notes_store.dart';
+import 'storage/seen_news_store.dart';
 import 'storage/pellet_runs_store.dart';
 import 'storage/pellet_store.dart';
 import 'storage/probe_store.dart';
@@ -159,6 +160,7 @@ Future<void> main() async {
       notes: vNotes,
       listPrefs: vList,
       commandLog: vCommands,
+      seenNews: FileSeenNewsStore(File('${vFolder.path}/nouveautes-vues.json')),
       onRestored: () async {
         await vController.load();
         await vAc.load();

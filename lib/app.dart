@@ -18,6 +18,7 @@ import 'state/appearance_controller.dart';
 import 'state/command_log.dart';
 import 'state/list_prefs_controller.dart';
 import 'state/notes_controller.dart';
+import 'storage/seen_news_store.dart';
 import 'state/pellet_controller.dart';
 import 'state/probe_recorder.dart';
 import 'storage/probe_store.dart';
@@ -61,6 +62,7 @@ class HomeApp extends StatefulWidget {
     this.notes,
     this.listPrefs,
     this.commandLog,
+    this.seenNews,
     this.onRestored,
     this.notifier,
     this.background,
@@ -98,6 +100,9 @@ class HomeApp extends StatefulWidget {
 
   /// Historique des commandes envoyées.
   final CommandLog? commandLog;
+
+  /// Nouveautés déjà montrées, pour la carte « Nouveautés » de la liste.
+  final SeenNewsStore? seenNews;
   final Future<void> Function()? onRestored;
 
   /// Notifications d'alerte ; sans elles, les alertes restent visibles dans l'écran Pilotage.
@@ -425,6 +430,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
             notes: widget.notes,
             listPrefs: widget.listPrefs,
             commandLog: widget.commandLog,
+            seenNews: widget.seenNews,
             onRestored: widget.onRestored,
             background: widget.background,
             files: widget.files,
