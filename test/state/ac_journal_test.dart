@@ -19,8 +19,14 @@ void main() {
   });
 
   test('un refus d\'Android se reconnaît à son code, un autre échec garde le sien', () {
-    final vDenied = SocketException('Connection failed', osError: const OSError('Operation not permitted', 1));
-    final vRefused = SocketException('Connection failed', osError: const OSError('Connection refused', 111));
+    final vDenied = SocketException(
+      'Connection failed',
+      osError: const OSError('Operation not permitted', 1),
+    );
+    final vRefused = SocketException(
+      'Connection failed',
+      osError: const OSError('Connection refused', 111),
+    );
 
     expect(socketProblem(vDenied), 'permission refusée par Android (code 1)');
     expect(socketProblem(vRefused), 'injoignable (Connection refused, code 111)');
