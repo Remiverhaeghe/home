@@ -21,7 +21,11 @@ const nightMinReadingsForAdvice = 6;
 const usualNightsNeeded = 3;
 
 class PreheatAdvice {
-  const PreheatAdvice({required this.forecastMin, required this.usualMin, required this.extraMinutes});
+  const PreheatAdvice({
+    required this.forecastMin,
+    required this.usualMin,
+    required this.extraMinutes,
+  });
 
   /// Minimum extérieur prévu cette nuit.
   final double forecastMin;
@@ -172,7 +176,12 @@ AiringWindow? bestAiringHour(List<Reading> pForecast, Reading pRoom, DateTime pN
 enum HeatChoice { stove, ac }
 
 class HeatComparison {
-  const HeatComparison({required this.choice, required this.stoveCost, required this.acCost, required this.cop});
+  const HeatComparison({
+    required this.choice,
+    required this.stoveCost,
+    required this.acCost,
+    required this.cop,
+  });
 
   final HeatChoice choice;
 
