@@ -32,7 +32,7 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Historique des commandes (clims, poêle, relais), manuelles ou du plan, filtrable par appareil, rangé dans `commandes.json` (200 entrées au plus).
 - Comparaison de deux périodes d'un capteur (deux dernières semaines, deux derniers mois ou dates au choix), à partir de 12 relevés par période.
 - Nouveautés : après une mise à jour, les lignes nouvelles du `CHANGELOG.md` s'affichent une fois sur la liste des capteurs.
-- Thème « Horaire » : clair le jour, sombre de 20 h à 7 h. Mode invité : la lecture seule ne se quitte qu'avec le code quand il est défini.
+- Thème « Horaire » : clair le jour, sombre la nuit, au lever et au coucher du soleil à la maison quand son lieu est saisi, sinon de 20 h à 7 h. Accueil : quatre indicateurs au plus, au choix, en tête de la liste. Mode invité : la lecture seule ne se quitte qu'avec le code quand il est défini.
 - Sécurité des données : code d'accès, lecture seule, journal des réglages, contrôle des relevés, archive relue après écriture et fichier abîmé mis de côté.
 - Sauvegarde : un seul fichier pour tout enregistrer et tout restaurer, pour changer de téléphone.
 - Poêle à pellets Ecoforest : température de la pièce, marche et arrêt, consigne par pas de 0,5 °C, sur le réseau de la maison (voir `docs/poele-pellets.md`).

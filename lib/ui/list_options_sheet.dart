@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/home_indicators.dart';
 import '../logic/sensor_list.dart';
 import '../state/list_prefs_controller.dart';
+import 'home_indicators_strip.dart';
 
 String sortLabel(AppLocalizations pTexts, ListSort pSort) => switch (pSort) {
   ListSort.place => pTexts.sortPlace,
@@ -74,6 +76,27 @@ class ListOptionsSheet extends StatelessWidget {
                 title: Text(vTexts.listOptionsGrouped),
                 value: vPrefs.grouped,
                 onChanged: (pValue) => controller.setGrouped(pGrouped: pValue),
+              ),
+              const SizedBox(height: 8),
+              Text(vTexts.indicatorsTitle, style: vTheme.titleMedium),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final vKind in HomeIndicator.values)
+                    FilterChip(
+                      key: Key('indicator-choice-${vKind.name}'),
+                      label: Text(indicatorLabel(vTexts, vKind)),
+                      selected: vPrefs.indicators.contains(vKind),
+                      onSelected: (_) async {
+                        final vMessenger = ScaffoldMessenger.of(pContext);
+                        if (!await controller.toggleIndicator(vKind)) {
+                          vMessenger.showSnackBar(
+                            SnackBar(content: Text(vTexts.indicatorsFull)),
+                          );
+                        }
+                      },
+                    ),
+                ],
               ),
               if (vPrefs.isCustom)
                 Align(

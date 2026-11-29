@@ -182,3 +182,10 @@ Contexte : l'écran du chauffage ne projetait la fin du mois que pour la clim et
 Décision : la dépense du mois est la somme de la clim et du poêle depuis le 1er, étendue linéairement au dernier jour (au moins un jour compté) ; une valeur manquante sort de la somme, deux manquantes suppriment la ligne ; sous cinq jours écoulés, le texte dit que l'estimation est très grossière. Le rappel de commande part sous 21 jours d'autonomie, au rythme des sept derniers jours, le temps d'une livraison.
 Écarté : « chauffer plus tôt demain » (demande des prévisions météo, donc un nouvel accès réseau que Rémi n'a pas validé) ; un comparatif hiver contre hiver (les deux hivers existent déjà dans le bilan de saison) ; une projection corrigée des degrés-jours (trop peu d'historique pour la caler).
 Limite : le froid de la fin du mois change tout et n'est pas prévu ; le stock de pellets compté depuis la dernière saisie se trompe si des sacs ont été ajoutés sans la ressaisir.
+
+## 2026-11-29 : soleil pour le thème, indicateurs de l'accueil
+
+Contexte : le thème horaire changeait à heure fixe, même en été quand la nuit tombe à 22 h ; l'accueil ne montrait que la liste.
+Décision : le thème « Horaire » suit le lever et le coucher du soleil à la maison quand son lieu est saisi (formule simplifiée de la NOAA, calculée sur le téléphone, aucun accès réseau), sinon 20 h et 7 h ; les jours sans lever ni coucher retombent sur les heures fixes. Les indicateurs de l'accueil sont au plus quatre, rangés dans `liste.json` avec le reste de l'affichage de la liste, calculés sur les relevés de moins de six heures, dehors exclu des pièces. Effacer l'historique des commandes demande confirmation et écrit le fichier avant de vider l'écran.
+Écarté : un thème « Soleil » à part (cinq choix ne tiennent pas sur la ligne) ; un raccourci d'écran d'accueil vers une pièce (natif Android, impossible à vérifier ici) ; des indicateurs de coût ou de pellets (ils ont leur écran).
+Limite : la formule du soleil est juste à quelques minutes près ; un changement de lieu ne replanifie le minuteur du thème qu'au prochain changement.

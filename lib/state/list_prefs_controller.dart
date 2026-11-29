@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../logic/home_indicators.dart';
 import '../logic/sensor_list.dart';
 import '../storage/list_prefs_store.dart';
 
@@ -39,6 +40,22 @@ class ListPrefsController extends ChangeNotifier {
     return _change(_prefs.copyWith(favorites: vFavorites));
   }
 
-  /// Remet l'affichage de départ ; les favoris sont gardés.
-  Future<void> reset() => _change(ListPrefs(favorites: _prefs.favorites));
+  /// Ajoute ou retire un indicateur de l'accueil ; au-delà de [maxIndicators], l'ajout est refusé
+  /// (false).
+  Future<bool> toggleIndicator(HomeIndicator pKind) async {
+    final vChosen = [..._prefs.indicators];
+    if (!vChosen.remove(pKind)) {
+      if (vChosen.length >= maxIndicators) {
+        return false;
+      }
+      vChosen.add(pKind);
+    }
+    await _change(_prefs.copyWith(indicators: vChosen));
+
+    return true;
+  }
+
+  /// Remet l'affichage de départ ; les favoris et les indicateurs sont gardés.
+  Future<void> reset() =>
+      _change(ListPrefs(favorites: _prefs.favorites, indicators: _prefs.indicators));
 }
