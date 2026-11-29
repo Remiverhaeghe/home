@@ -218,4 +218,3 @@ class DashboardCurvesBlock extends StatelessWidget {
     ]);
   }
 }
-
