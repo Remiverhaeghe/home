@@ -20,8 +20,18 @@ void main() {
       final vSensor = Sensor(
         name: 'Chambre',
         readings: [
-          for (final (vMinutes, vTemp) in [(70, 20.0), (60, 20.0), (50, 18.0), (30, 17.5), (0, 17.0)])
-            Reading(at: _now.subtract(Duration(minutes: vMinutes)), temp: vTemp, humidity: 50),
+          for (final (vMinutes, vTemp) in [
+            (70, 20.0),
+            (60, 20.0),
+            (50, 18.0),
+            (30, 17.5),
+            (0, 17.0),
+          ])
+            Reading(
+              at: _now.subtract(Duration(minutes: vMinutes)),
+              temp: vTemp,
+              humidity: 50,
+            ),
         ],
       );
 
@@ -39,8 +49,18 @@ void main() {
       final vSensor = Sensor(
         name: 'Chambre',
         readings: [
-          for (final (vMinutes, vTemp) in [(70, 20.0), (60, 18.0), (30, 17.5), (10, 19.8), (0, 20.0)])
-            Reading(at: _now.subtract(Duration(minutes: vMinutes)), temp: vTemp, humidity: 50),
+          for (final (vMinutes, vTemp) in [
+            (70, 20.0),
+            (60, 18.0),
+            (30, 17.5),
+            (10, 19.8),
+            (0, 20.0),
+          ])
+            Reading(
+              at: _now.subtract(Duration(minutes: vMinutes)),
+              temp: vTemp,
+              humidity: 50,
+            ),
         ],
       );
 
