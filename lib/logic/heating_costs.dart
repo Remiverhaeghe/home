@@ -97,8 +97,7 @@ class RunLog {
   }
 
   /// Heures de marche du jour [pFrom] (compris) au jour [pTo] (exclu).
-  double hoursBetween(DateTime pFrom, DateTime pTo) =>
-      _sumBetween(minutesByDay, pFrom, pTo) / 60;
+  double hoursBetween(DateTime pFrom, DateTime pTo) => _sumBetween(minutesByDay, pFrom, pTo) / 60;
 
   /// Heures creuses de marche du jour [pFrom] (compris) au jour [pTo] (exclu).
   double offPeakHoursBetween(DateTime pFrom, DateTime pTo) =>
