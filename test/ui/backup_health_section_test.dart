@@ -7,14 +7,13 @@ import '../support/localized.dart';
 void main() {
   final vNow = DateTime(2026, 11, 29, 20);
 
-  Future<void> show(WidgetTester pTester, DateTime? pLast, List<String> pBad) =>
-      pTester.pumpWidget(
-        localized(
-          SingleChildScrollView(
-            child: BackupHealthSection(last: pLast, now: vNow, unreadable: pBad),
-          ),
-        ),
-      );
+  Future<void> show(WidgetTester pTester, DateTime? pLast, List<String> pBad) => pTester.pumpWidget(
+    localized(
+      SingleChildScrollView(
+        child: BackupHealthSection(last: pLast, now: vNow, unreadable: pBad),
+      ),
+    ),
+  );
 
   testWidgets('sans sauvegarde, l\'appli le dit', (pTester) async {
     await show(pTester, null, const []);
