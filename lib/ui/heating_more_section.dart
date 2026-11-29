@@ -100,8 +100,10 @@ class _HeatingMoreSectionState extends State<HeatingMoreSection> {
       return;
     }
     final vCsv = heatingCsv({
-      for (final vUnit in widget.ac.units) vUnit.name: widget.ac.runs.logOf(vUnit.host).minutesByDay,
-      if (widget.pellet?.stove != null) widget.pellet!.stove!.name: widget.pellet!.runs.minutesByDay,
+      for (final vUnit in widget.ac.units)
+        vUnit.name: widget.ac.runs.logOf(vUnit.host).minutesByDay,
+      if (widget.pellet?.stove != null)
+        widget.pellet!.stove!.name: widget.pellet!.runs.minutesByDay,
     });
     final vSaved = await vSave('chauffage.csv', Uint8List.fromList(utf8.encode(vCsv)));
     vMessenger.showSnackBar(
@@ -220,8 +222,7 @@ class _HeatingMoreSectionState extends State<HeatingMoreSection> {
           ),
         ),
       ],
-      if (widget.saveFile != null &&
-          (widget.ac.units.isNotEmpty || widget.pellet?.stove != null))
+      if (widget.saveFile != null && (widget.ac.units.isNotEmpty || widget.pellet?.stove != null))
         Align(
           alignment: Alignment.centerLeft,
           child: OutlinedButton.icon(
