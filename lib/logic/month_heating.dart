@@ -46,9 +46,10 @@ MonthHeating? monthHeating({
     }
     clim = vSum.isNaN ? null : vSum;
   }
-  final vStove = pPellet == null
-      ? null
-      : pPellet.costFor(pPellet.kgFor(pPellet.hoursBetween(vFrom, vTo)));
+  double? vStove;
+  if (pPellet != null) {
+    vStove = pPellet.costFor(pPellet.kgFor(pPellet.hoursBetween(vFrom, vTo)));
+  }
   if (clim == null && vStove == null) {
     return null;
   }
