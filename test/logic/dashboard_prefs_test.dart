@@ -11,7 +11,7 @@ void main() {
   });
 
   test('le fichier se relit, un bloc inconnu ou répété est ignoré', () {
-    final vPrefs = DashboardPrefs(shown: [DashBlock.saint, DashBlock.weather]);
+    const vPrefs = DashboardPrefs(shown: [DashBlock.saint, DashBlock.weather]);
 
     expect(parseDashboardPrefs(dashboardPrefsJson(vPrefs)).shown, [
       DashBlock.saint,
