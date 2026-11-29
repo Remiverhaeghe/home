@@ -5,6 +5,7 @@ import 'dart:io';
 import '../logic/daikin.dart';
 import '../logic/host_mask.dart';
 import '../storage/detail_log.dart';
+import '../storage/response_log.dart';
 import 'local_network.dart';
 
 /// Liaison avec les climatisations ; remplacée par une fausse dans les tests.
@@ -22,10 +23,13 @@ abstract interface class DaikinLink {
 /// HTTP sur le réseau local, sans aucun envoi hors de la maison : les adresses sont vérifiées
 /// avant chaque requête.
 class HttpDaikinLink implements DaikinLink {
-  HttpDaikinLink({this.detail});
+  HttpDaikinLink({this.detail, this.responses});
 
   /// Journal détaillé : chaque requête, chaque échec et chaque étape de la recherche y sont notés.
   final DetailLog? detail;
+
+  /// Temps de réponse de chaque requête, pour repérer un Wi-Fi faible.
+  final ResponseLog? responses;
 
   static const _timeout = Duration(seconds: 4);
   static const _discoveryPort = 30050;
@@ -49,6 +53,7 @@ class HttpDaikinLink implements DaikinLink {
       }
       final vBody = await vResponse.transform(utf8.decoder).join().timeout(_timeout);
       await _note('$vTag : réponse en ${vWatch.elapsedMilliseconds} ms (réseau local : $vAccess)');
+      await _seen(maskHost(pHost), vWatch.elapsedMilliseconds);
 
       return vBody;
     } on SocketException catch (pError) {
@@ -56,15 +61,26 @@ class HttpDaikinLink implements DaikinLink {
       await _note(
         '$vTag : $vReason après ${vWatch.elapsedMilliseconds} ms (réseau local : $vAccess)',
       );
+      await _seen(maskHost(pHost), null);
       throw DaikinException(vReason);
     } on TimeoutException {
       await _note('$vTag : pas de réponse en ${_timeout.inSeconds} s (réseau local : $vAccess)');
+      await _seen(maskHost(pHost), null);
       throw const DaikinException('injoignable (délai dépassé)');
     } on DaikinException catch (pError) {
       await _note('$vTag : ${pError.reason} après ${vWatch.elapsedMilliseconds} ms');
+      await _seen(maskHost(pHost), null);
       rethrow;
     } finally {
       vClient.close(force: true);
+    }
+  }
+
+  Future<void> _seen(String pHost, int? pMilliseconds) async {
+    try {
+      await responses?.record(pHost, pMilliseconds);
+    } on Object {
+      // Le temps de réponse ne doit jamais empêcher une requête
     }
   }
 

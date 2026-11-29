@@ -5,6 +5,7 @@ import 'dart:io';
 import '../logic/host_mask.dart';
 import '../logic/pellet.dart';
 import '../storage/detail_log.dart';
+import '../storage/response_log.dart';
 import 'local_network.dart';
 
 class PelletException implements Exception {
@@ -28,15 +29,26 @@ abstract interface class PelletLink {
 /// HTTPS sur le réseau local. Le poêle présente un certificat auto-signé : il n'est accepté que
 /// pour l'adresse déjà vérifiée comme privée, jamais pour un autre serveur.
 class HttpsPelletLink implements PelletLink {
-  HttpsPelletLink({this.detail});
+  HttpsPelletLink({this.detail, this.responses});
 
   /// Journal détaillé : chaque requête, chaque échec et chaque changement d'étape du poêle.
   final DetailLog? detail;
+
+  /// Temps de réponse de chaque requête, pour repérer un Wi-Fi faible.
+  final ResponseLog? responses;
 
   static const _timeout = Duration(seconds: 5);
 
   /// Dernière étape vue par adresse, pour ne noter que les changements.
   static final _stages = <String, int?>{};
+
+  Future<void> _seen(String pHost, int? pMilliseconds) async {
+    try {
+      await responses?.record(pHost, pMilliseconds);
+    } on Object {
+      // Le temps de réponse ne doit jamais empêcher une requête
+    }
+  }
 
   Future<void> _note(String pMessage) async {
     try {
@@ -76,20 +88,25 @@ class HttpsPelletLink implements PelletLink {
       }
 
       await _note('$vTag : réponse en ${vWatch.elapsedMilliseconds} ms (réseau local : $vAccess)');
+      await _seen(maskHost(pStove.host), vWatch.elapsedMilliseconds);
 
       return vText;
     } on SocketException catch (pError) {
       final vReason = socketProblem(pError);
       await _note('$vTag : $vReason (réseau local : $vAccess)');
+      await _seen(maskHost(pStove.host), null);
       throw PelletException(vReason);
     } on HandshakeException {
       await _note('$vTag : échec de la connexion sécurisée (certificat du poêle)');
+      await _seen(maskHost(pStove.host), null);
       throw const PelletException('injoignable (connexion sécurisée refusée)');
     } on TimeoutException {
       await _note('$vTag : pas de réponse en ${_timeout.inSeconds} s (réseau local : $vAccess)');
+      await _seen(maskHost(pStove.host), null);
       throw const PelletException('injoignable (délai dépassé)');
     } on PelletException catch (pError) {
       await _note('$vTag : ${pError.message}');
+      await _seen(maskHost(pStove.host), null);
       rethrow;
     } finally {
       vClient.close(force: true);

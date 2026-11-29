@@ -40,6 +40,7 @@ class PlanRunner {
       FileAcStore(File('${pFolder.path}/climatisations.json')),
       pLink,
       runsStore: FileAcRunsStore(File('${pFolder.path}/marche-clims.json')),
+      detail: FileDetailLog(pFolder),
     );
     _plan = PlanController(FilePlanStore(pFolder), _ac, _sensors);
     if (pPelletLink != null) {
@@ -47,6 +48,7 @@ class PlanRunner {
         FilePelletStore(File('${pFolder.path}/poele.json')),
         pPelletLink,
         runsStore: FilePelletRunsStore(File('${pFolder.path}/marche-poele.json')),
+        detail: FileDetailLog(pFolder),
       );
     }
   }

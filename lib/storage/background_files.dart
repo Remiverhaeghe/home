@@ -10,6 +10,7 @@ import '../logic/home_widget.dart';
 import '../logic/pending_readings.dart';
 import '../logic/read_health.dart';
 import '../logic/reports.dart';
+import '../logic/response_times.dart';
 import '../logic/reminders.dart';
 
 /// Fichiers partagés entre l'appli et le service d'arrière-plan, qui tourne dans un autre
@@ -41,9 +42,11 @@ class BackgroundFiles {
       _weeklySent = File('${pFolder.path}/bilan_semaine_envoye.txt'),
       _quiet = File('${pFolder.path}/heures-silencieuses.txt'),
       _mode = File('${pFolder.path}/mode-appareil.txt'),
+      _responses = File('${pFolder.path}/$responseLogName'),
       _alerts = File('${pFolder.path}/historique-alertes.jsonl');
 
   final File _pending;
+  final File _responses;
   final File _followed;
   final File _appOpen;
   final File _summaryOn;
@@ -269,6 +272,10 @@ class BackgroundFiles {
   /// Santé du relevé en arrière-plan : le service l'écrit à chaque tour, l'appli la lit.
   Future<ReadHealth> loadHealth() async =>
       await _health.exists() ? parseReadHealth(await _health.readAsString()) : const ReadHealth();
+
+  /// Temps de réponse des clims, du poêle et des relais, notés par l'appli et par le service.
+  Future<List<ResponseSample>> loadResponses() async =>
+      await _responses.exists() ? parseResponses(await _responses.readAsString()) : const [];
 
   Future<void> saveHealth(ReadHealth pHealth) =>
       _health.writeAsString(readHealthJson(pHealth), flush: true);

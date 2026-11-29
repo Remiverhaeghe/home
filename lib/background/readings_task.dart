@@ -16,6 +16,7 @@ import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import '../storage/error_log_store.dart';
 import '../storage/file_sensor_store.dart';
+import '../storage/response_log.dart';
 import 'alert_delivery.dart';
 import 'alert_notifier.dart';
 import 'archive_runner.dart';
@@ -82,8 +83,11 @@ class ReadingsTaskHandler extends TaskHandler {
     try {
       final vRunner = _runner ??= PlanRunner(
         pFolder: pFolder,
-        pLink: HttpDaikinLink(detail: FileDetailLog(pFolder)),
-        pPelletLink: HttpsPelletLink(detail: FileDetailLog(pFolder)),
+        pLink: HttpDaikinLink(detail: FileDetailLog(pFolder), responses: FileResponseLog(pFolder)),
+        pPelletLink: HttpsPelletLink(
+          detail: FileDetailLog(pFolder),
+          responses: FileResponseLog(pFolder),
+        ),
       );
       final vAlerts = await vRunner.run(DateTime.now(), pDetail: pDetail);
       if (vAlerts.isNotEmpty) {

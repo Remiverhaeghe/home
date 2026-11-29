@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/reading_gaps.dart';
 import 'axis_frame.dart';
+import 'dashed_line.dart';
 import 'units_scope.dart';
 
 /// Courbe de températures d'une sonde, avec en option celle d'un capteur de la même pièce en
@@ -168,9 +170,25 @@ class _ProbePainter extends CustomPainter {
       if (pSeries.length < 2) {
         return;
       }
-      final vPath = Path()..moveTo(point(pSeries.first).dx, point(pSeries.first).dy);
-      for (final vR in pSeries.skip(1)) {
-        vPath.lineTo(point(vR).dx, point(vR).dy);
+      final vGaps = gapSegments([for (final vR in pSeries) vR.at]);
+      final vFirst = point(pSeries.first);
+      final vPath = Path()..moveTo(vFirst.dx, vFirst.dy);
+      for (var vAt = 1; vAt < pSeries.length; vAt++) {
+        final vTo = point(pSeries[vAt]);
+        if (vGaps.contains(vAt)) {
+          // Un trou : on ne sait pas ce qui s'est passé, le trait est pâle et en pointillés
+          drawDashedLine(
+            pCanvas,
+            point(pSeries[vAt - 1]),
+            vTo,
+            Paint()
+              ..color = pColor.withValues(alpha: 0.5)
+              ..strokeWidth = pWidth,
+          );
+          vPath.moveTo(vTo.dx, vTo.dy);
+        } else {
+          vPath.lineTo(vTo.dx, vTo.dy);
+        }
       }
       pCanvas.drawPath(
         vPath,
