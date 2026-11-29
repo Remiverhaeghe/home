@@ -120,6 +120,26 @@ class SensorsController extends ChangeNotifier {
     return true;
   }
 
+  /// Retire un capteur et le nom qu'on lui avait donné : il disparaît de la liste. À appeler une fois
+  /// ses relevés enregistrés ailleurs. Renvoie false pour un capteur inconnu.
+  Future<bool> removeSensor(String pSensorName) async {
+    if (!_sensors.any((pSensor) => pSensor.name == pSensorName)) {
+      return false;
+    }
+    _sensors = [
+      for (final vSensor in _sensors)
+        if (vSensor.name != pSensorName) vSensor,
+    ];
+    await _store.save(_sensors);
+    if (_labels.containsKey(pSensorName)) {
+      _labels = {..._labels}..remove(pSensorName);
+      await _labelStore.save(_labels);
+    }
+    notifyListeners();
+
+    return true;
+  }
+
   DateTime? _lastRefresh;
 
   /// Dernière actualisation par Bluetooth, null avant la première.

@@ -12,10 +12,12 @@ import '../state/notes_controller.dart';
 import 'csv_export_button.dart';
 import 'day_chart.dart';
 import 'insights_section.dart';
+import 'last_year_section.dart';
 import 'notes_section.dart';
 import 'periods_section.dart';
 import 'theme.dart';
 import 'trends_section.dart';
+import 'typical_day_section.dart';
 import 'units_scope.dart';
 
 /// Détail d'un capteur : courbes des quatorze derniers jours, minimum et maximum.
@@ -31,6 +33,7 @@ class SensorDetailScreen extends StatefulWidget {
     this.house = const House(),
     this.onSplit,
     this.saveFile,
+    this.clock = DateTime.now,
   });
 
   final Sensor sensor;
@@ -56,6 +59,9 @@ class SensorDetailScreen extends StatefulWidget {
 
   /// Enregistre un fichier ; sans lui, pas d'export CSV.
   final Future<bool> Function(String pFileName, Uint8List pBytes)? saveFile;
+
+  /// Date du jour, pour la journée type et la comparaison avec l'an dernier.
+  final DateTime Function() clock;
 
   /// Nombre de jours montrés sur les courbes.
   static const shownDays = 14;
@@ -183,6 +189,8 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
           ],
           InsightsSection(readings: sensor.readings),
           TrendsSection(readings: sensor.readings, outdoor: widget.outdoor),
+          TypicalDaySection(readings: sensor.readings, now: widget.clock()),
+          LastYearSection(readings: sensor.readings, now: widget.clock()),
         ],
       ),
     );

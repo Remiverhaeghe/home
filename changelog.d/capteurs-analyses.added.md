@@ -1,0 +1,4 @@
+- Étalonnage de deux capteurs côte à côte : les relevés pris au même moment donnent l'écart médian ; si l'écart est stable, Home conseille un décalage et l'applique d'un geste, sinon il dit que les capteurs ne sont sans doute pas côte à côte.
+- Capteurs muets depuis plus de sept jours : listés dans « Entretien des capteurs », archivés dans un fichier d'échange puis retirés de la liste après confirmation ; rien n'est retiré si le fichier n'est pas enregistré.
+- Journée type d'un capteur : température moyenne de chaque heure, en semaine et le week-end, sur les 30 derniers jours.
+- Même période l'an dernier : température et humidité moyennes des 30 derniers jours contre les mêmes dates un an plus tôt, avec l'écart ; rien n'est comparé sans assez de relevés des deux côtés.
