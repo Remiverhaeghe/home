@@ -95,7 +95,9 @@ class AxisFrame extends StatelessWidget {
                 _side(pContext, left, leftWidth, TextAlign.right),
                 const SizedBox(width: 4),
               ],
-              Expanded(child: SizedBox(height: height, child: child)),
+              Expanded(
+                child: SizedBox(height: height, child: child),
+              ),
               if (right.isNotEmpty) ...[
                 const SizedBox(width: 4),
                 _side(pContext, right, rightWidth, TextAlign.left),

@@ -80,7 +80,9 @@ class WeekHeatmap extends StatelessWidget {
             height: 8,
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [for (var vStep = 0; vStep <= 4; vStep++) _fill(vMin + (vMax - vMin) * vStep / 4)],
+                colors: [
+                  for (var vStep = 0; vStep <= 4; vStep++) _fill(vMin + (vMax - vMin) * vStep / 4),
+                ],
               ),
             ),
           ),

@@ -29,10 +29,7 @@ void main() {
       localized(
         Scaffold(
           body: ProbeChart(
-            probe: [
-              (at: vStart, temp: 18),
-              (at: vStart.add(const Duration(hours: 4)), temp: 22),
-            ],
+            probe: [(at: vStart, temp: 18), (at: vStart.add(const Duration(hours: 4)), temp: 22)],
           ),
         ),
       ),
@@ -47,11 +44,19 @@ void main() {
   testWidgets('la courbe des jours donne °C à gauche, % à droite et les dates', (pTester) async {
     final vDays = [
       for (var vIndex = 0; vIndex < 3; vIndex++)
-        DayAverage(day: DateTime(2026, 12, 1 + vIndex), temp: 18.0 + vIndex, humidity: 40.0 + vIndex * 10),
+        DayAverage(
+          day: DateTime(2026, 12, 1 + vIndex),
+          temp: 18.0 + vIndex,
+          humidity: 40.0 + vIndex * 10,
+        ),
     ];
 
     await pTester.pumpWidget(
-      localized(Scaffold(body: DayChart(days: vDays, semanticLabel: 'courbe'))),
+      localized(
+        Scaffold(
+          body: DayChart(days: vDays, semanticLabel: 'courbe'),
+        ),
+      ),
     );
 
     expect(find.text('20,0 °C'), findsOneWidget);
@@ -68,7 +73,10 @@ void main() {
     await pTester.pumpWidget(
       localized(
         Scaffold(
-          body: WeekHeatmap(grid: vGrid, dayNames: const ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim']),
+          body: WeekHeatmap(
+            grid: vGrid,
+            dayNames: const ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'],
+          ),
         ),
       ),
     );
