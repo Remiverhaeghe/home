@@ -37,6 +37,7 @@ import 'plan_screen.dart';
 import 'appearance_screen.dart';
 import 'backup_screen.dart';
 import 'compare_screen.dart';
+import 'sensor_care_screen.dart';
 import 'house_screen.dart';
 import 'pellet_screen.dart';
 import 'relay_screen.dart';
@@ -330,6 +331,19 @@ class SensorsScreen extends StatelessWidget {
             Icons.compare_arrows,
             pTexts.compareOpen,
             () => _open(pContext, (_) => CompareScreen(controller: controller)),
+          ),
+        if (controller.sensors.isNotEmpty)
+          _MenuEntry(
+            Icons.build_outlined,
+            pTexts.careOpen,
+            () => _open(
+              pContext,
+              (_) => SensorCareScreen(
+                controller: controller,
+                saveFile: saveFile,
+                house: houseController,
+              ),
+            ),
           ),
       ],
       [

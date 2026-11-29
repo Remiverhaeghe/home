@@ -98,3 +98,9 @@ Limite : non vérifié sur un vrai téléphone ; un refus d'accès est écrit da
 Contexte : six ajouts au bilan chauffage (heure de départ, facture réelle, week-end, fin de mois, lectures de chauffage, score de confort).
 Décision : l'heure de départ n'utilise que le temps de chauffe mesuré dans la pièce, sans coefficient de météo inventé. Le journal des heures de marche ne note que les jours où la clim a marché : un jour sans marche et un jour sans lecture se ressemblent. Home ne peut donc pas compter des « jours sans lecture » ; il signale seulement une clim dont la dernière lecture date de plus de douze heures. La facture se compare au coût des clims seules : au-delà du double, Home dit que le reste de la maison pèse plus. Le mode week-end passe par les décisions de date du calendrier de la maison, déjà lues par le planning.
 Écarté : reconstituer la marche manquante d'après la courbe de température (une supposition présentée comme un relevé) ; un coefficient d'inertie selon le froid extérieur, sans mesure pour le fonder.
+
+## 2026-11-29 : étalonnage et archivage des capteurs
+
+Contexte : deux capteurs côte à côte peuvent lire des températures différentes, et un capteur dont la pile est plate reste dans la liste.
+Décision : l'étalonnage apparie les relevés pris à moins de cinq minutes l'un de l'autre et prend l'écart médian ; il ne conseille un décalage que si l'écart interquartile reste sous 0,3 °C, sinon les capteurs ne sont pas dans les mêmes conditions. Le décalage va dans l'emplacement du capteur (`offset`), que les comparaisons de pièce lisent déjà ; les relevés bruts ne sont jamais modifiés. Archiver un capteur muet depuis sept jours enregistre d'abord ses relevés dans un fichier d'échange, puis le retire ; si le fichier n'est pas enregistré, il reste.
+Écarté : corriger les relevés eux-mêmes (on ne pourrait plus revenir en arrière) ; masquer un capteur sans le retirer (une liste de capteurs cachés à gérer dans tous les écrans).
