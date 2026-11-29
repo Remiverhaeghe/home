@@ -133,3 +133,4 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] AP, rappel d'entretien du poêle selon l'usage : rappels d'entretien qui reviennent après un nombre d'heures de marche (journal de marche du poêle), mêmes alertes et même carnet que les rappels au calendrier
 - [x] AQ, bilan annuel en PDF depuis l'écran des pièces : par pièce moyenne, extrêmes, humidité, mois le plus chaud et le plus froid ; dépenses de chantier ; chauffage des mois chiffrables ; notes de l'année
 - [x] AR, devis ou facture joint à une dépense de chantier (PDF, JPG, PNG choisi dans le sélecteur du système, rangé dans le dossier de l'appli, copie enregistrable à la demande)
+- [x] AS, simulation d'un arrêt du chauffage sur la fiche de pièce : en combien de temps la pièce passerait sous 15, 16, 17 ou 18 °C, d'après sa vitesse de refroidissement mesurée

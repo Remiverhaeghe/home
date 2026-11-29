@@ -7,6 +7,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/climate_stats.dart';
 import '../logic/notes.dart';
 import '../logic/pdf_report.dart';
+import '../logic/reading.dart';
 import '../logic/room_sheet.dart';
 import '../logic/site_budget.dart';
 import '../state/drying_controller.dart';
@@ -16,6 +17,7 @@ import '../state/house_controller.dart';
 import '../state/notes_controller.dart';
 import '../state/sensors_controller.dart';
 import 'drying_section.dart';
+import 'room_cooling_section.dart';
 import 'season_compare_section.dart';
 import 'site_budget_section.dart';
 import 'house_screen.dart' show floorName;
@@ -67,6 +69,19 @@ class RoomSheetScreen extends StatelessWidget {
     if (vInput != null) {
       await notes!.add(clock(), vInput.text, pRoom: pRoom, pPhoto: vInput.photo);
     }
+  }
+
+  /// Relevés du capteur de la pièce qui en a le plus : une courbe de refroidissement ne se mesure pas
+  /// sur plusieurs capteurs mêlés, dont les relevés s'entrecroisent.
+  List<Reading> _mainReadings(String pRoom) {
+    var vBest = const <Reading>[];
+    for (final vSensor in sensors.sensors) {
+      if (inRoom(house.house.placeOf(vSensor.name), pRoom) && vSensor.readings.length > vBest.length) {
+        vBest = vSensor.readings;
+      }
+    }
+
+    return vBest;
   }
 
   /// Miniature de la photo d'une note ; un toucher l'ouvre en grand.
@@ -235,6 +250,11 @@ class RoomSheetScreen extends StatelessWidget {
                   for (final vSensor in sensors.sensors)
                     if (inRoom(house.house.placeOf(vSensor.name), vSheet.room)) ...vSensor.readings,
                 ],
+                now: clock(),
+              ),
+              const SizedBox(height: 16),
+              RoomCoolingSection(
+                readings: _mainReadings(vSheet.room),
                 now: clock(),
               ),
               if (drying != null) ...[

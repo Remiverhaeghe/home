@@ -357,3 +357,9 @@ Contexte : le devis d'un artisan (PDF) se perd dans les mails ; Rémi veut le re
 Décision : le sélecteur de fichiers du système (déjà utilisé pour les imports) donne le fichier, copié sous un nom à nous (`devis-<horodatage>.pdf|jpg|png`) dans `devis/` ; seul ce nom est rangé dans `budget-chantier.json` et il ne peut pas sortir du dossier (`isQuoteName`). Ouvrir un PDF demanderait une visionneuse et un fournisseur de fichiers : on propose plutôt d'enregistrer une copie là où le téléphone sait l'ouvrir. Dix méga-octets au plus, trois types acceptés. Le devis s'efface avec sa dépense ou si la saisie est annulée.
 Écarté : afficher les PDF dans l'appli (dépendance de plus) ; mettre le nom du devis dans l'échange avec Atelier (le fichier n'existe pas de l'autre côté) ; compresser ou numériser (hors sujet).
 
+## 2026-11-29 : simulation d'un arrêt du chauffage, projection linéaire assumée
+
+Contexte : savoir combien de temps tient la chaleur d'une pièce, par exemple avant de couper la nuit ou en partant.
+Décision : projection linéaire avec la vitesse de refroidissement moyenne déjà mesurée par `coolingRate` (relevés des 30 derniers jours, épisodes où la pièce ne fait que descendre), sur le capteur de la pièce qui a le plus de relevés : des capteurs mêlés feraient remonter la courbe et fausseraient la vitesse. Pas de projection sans relevé de moins de 90 minutes ni sans baisse mesurée ; au-delà de 48 h on écrit « plus de deux jours ». La note sous le résultat donne la vitesse utilisée et dit que le froid dehors, le vent ou le soleil la changent.
+Écarté : un modèle exponentiel avec la température extérieure (il faudrait en estimer deux paramètres sur peu de données, pour une précision qu'on ne saurait pas vérifier) ; une simulation du réchauffement (la puissance du chauffage n'est pas connue).
+
