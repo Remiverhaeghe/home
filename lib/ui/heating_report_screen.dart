@@ -14,6 +14,7 @@ import '../storage/season_store.dart';
 import 'heating_cost_bars.dart';
 import 'heating_insights_section.dart';
 import 'heating_more_section.dart';
+import 'forecast_section.dart';
 import 'help_button.dart';
 import 'heating_plus_section.dart';
 import 'hour_choice.dart';
@@ -137,6 +138,8 @@ class HeatingReportScreen extends StatelessWidget {
                       subtitle: Text(_stoveText(vTexts, vHours, vMoney, vNow)),
                     ),
                   ),
+                const SizedBox(height: 12),
+                ForecastSection(ac: ac, pellet: pellet, now: vNow),
                 const SizedBox(height: 12),
                 Text(vTexts.heatingMonthTitle, style: Theme.of(pContext).textTheme.titleMedium),
                 const SizedBox(height: 4),
