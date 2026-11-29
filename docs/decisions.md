@@ -85,3 +85,10 @@ Contexte : Rémi joint ses clims et son poêle hors de la maison par les applis 
 Constats : l'API cloud Daikin Onecta demande une application enregistrée sur le portail développeur Daikin (identifiant et secret client), une redirection OAuth en HTTPS qui n'est pas `localhost`, et limite chaque application à 200 requêtes par jour (relevé conseillé toutes les 15 minutes, au moins 10 minutes entre deux marche/arrêt). Pour le poêle Ecoforest, aucune API cloud publique n'a été trouvée : les intégrations connues sont locales. L'accès distant de son appli reste à décrire avant d'écrire du code.
 Décision : rien n'est écrit tant que ces points ne sont pas levés. Piste moins coûteuse à comparer : un VPN vers la box, qui laisserait Home parler en local à tout (clims, poêle, relais, plus tard le NAS) avec la même vérification d'adresse privée.
 Écarté pour l'instant : un client cloud Daikin sans identifiants de développeur, et un client Ecoforest écrit sans documentation.
+
+## 2026-11-29 : relais sans serveur par un dossier synchronisé
+
+Contexte : pas de NAS ni de VPN, mais un téléphone resté à la maison relève déjà les capteurs et les alertes.
+Décision : le relais écrit `home-releves-<id>.json` et `home-alertes-<id>.jsonl` dans un dossier choisi à la main ; un outil de synchronisation le porte à l'autre téléphone, qui relit les fichiers des autres appareils (jamais le sien) avec l'import habituel, sans doublon. Aucune dépendance ajoutée : `dart:io` et l'accès à tous les fichiers d'Android (`MANAGE_EXTERNAL_STORAGE`).
+Écarté : un plugin d'accès aux dossiers d'Android (SAF), plus lourd et non vérifiable en CI ; un client réseau, qui demande un serveur.
+Limite : non vérifié sur un vrai téléphone ; un refus d'accès est écrit dans le journal sous « echange » avec son code.

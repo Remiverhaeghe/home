@@ -21,6 +21,7 @@ import 'alert_delivery.dart';
 import 'alert_notifier.dart';
 import 'archive_runner.dart';
 import 'day_summary_runner.dart';
+import 'exchange_runner.dart';
 import 'plan_runner.dart';
 import 'reports_runner.dart';
 import 'widget_writer.dart';
@@ -244,6 +245,16 @@ class ReadingsTaskHandler extends TaskHandler {
     }
   }
 
+  /// Dépose les relevés dans le dossier d'échange quand cet appareil est le relais. Un échec ne doit
+  /// pas arrêter le relevé.
+  Future<void> _exchange(Directory pFolder, DetailLog pDetail) async {
+    try {
+      await publishIfDue(pFolder: pFolder, pNow: DateTime.now(), pDetail: pDetail);
+    } on Object catch (pCaught) {
+      await pDetail.note('echange', 'échec : ${pCaught.runtimeType}');
+    }
+  }
+
   Future<void> _round() async {
     // Un tour long ne doit pas se superposer au suivant
     if (_busy) {
@@ -301,6 +312,7 @@ class ReadingsTaskHandler extends TaskHandler {
       await _plan(vFolder, vDetail);
       await _summary(vFolder, vDetail);
       await _archive(vFolder, vDetail);
+      await _exchange(vFolder, vDetail);
       await _reports(vFolder, vDetail);
       await _widget(vFolder, vDetail);
       await vDetail.note('tour', 'fin après ${DateTime.now().difference(vStart).inSeconds} s');
