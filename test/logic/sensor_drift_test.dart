@@ -98,10 +98,7 @@ void main() {
     );
 
     expect(vGap, closeTo(2, 0.001));
-    expect(
-      meanGap(const [], sensor('A').readings, vNow, vNow, pHumidity: false),
-      isNull,
-    );
+    expect(meanGap(const [], sensor('A').readings, vNow, vNow, pHumidity: false), isNull);
   });
 
   test('les pièces des capteurs laissent de côté dehors et sans pièce', () {
@@ -124,10 +121,7 @@ void main() {
     expect(vAlerts.map((pAlert) => pAlert.key), contains('B|drift'));
     expect(vAlerts.where((pAlert) => pAlert.kind == AlertKind.drift), hasLength(1));
     expect(defaultAlertLevel(AlertKind.drift), AlertLevel.info);
-    expect(
-      alertSummary([const SensorAlert(sensorName: 'B', kind: AlertKind.drift)]),
-      'Dérive : B',
-    );
+    expect(alertSummary([const SensorAlert(sensorName: 'B', kind: AlertKind.drift)]), 'Dérive : B');
     expect(evaluateAlerts(vSensors, vNow).any((pAlert) => pAlert.kind == AlertKind.drift), isFalse);
   });
 
