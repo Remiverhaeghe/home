@@ -134,9 +134,13 @@ class AcRuns {
     this.monthlyBudget,
     this.offPeak,
     this.offPeakPrice,
+    this.bills = const {},
   });
 
   final Map<String, RunLog> logs;
+
+  /// Factures d'électricité réelles saisies, en euros, par mois (`aaaa-mm`).
+  final Map<String, double> bills;
 
   /// Puissance électrique moyenne en marche, en kW, donnée par l'utilisateur pour chaque clim.
   final Map<String, double> kwByHost;
@@ -165,7 +169,28 @@ class AcRuns {
     monthlyBudget: monthlyBudget,
     offPeak: offPeak,
     offPeakPrice: offPeakPrice,
+    bills: bills,
   );
+
+  /// Range la facture réelle d'un mois ; un montant nul ou négatif la retire.
+  AcRuns withBill(String pMonth, double? pAmount) {
+    final vBills = {...bills};
+    if (pAmount == null || pAmount <= 0) {
+      vBills.remove(pMonth);
+    } else {
+      vBills[pMonth] = pAmount;
+    }
+
+    return AcRuns(
+      logs: logs,
+      kwByHost: kwByHost,
+      pricePerKwh: pricePerKwh,
+      monthlyBudget: monthlyBudget,
+      offPeak: offPeak,
+      offPeakPrice: offPeakPrice,
+      bills: vBills,
+    );
+  }
 
   AcRuns withSettings({
     required Map<String, double> pKwByHost,
@@ -180,6 +205,7 @@ class AcRuns {
     monthlyBudget: pMonthlyBudget,
     offPeak: pOffPeak != null && pOffPeak.isValid ? pOffPeak : null,
     offPeakPrice: pOffPeakPrice,
+    bills: bills,
   );
 
   /// Énergie estimée de la clim [pHost] sur [pDays] jours, null sans puissance donnée.
@@ -247,6 +273,7 @@ String acRunsJson(AcRuns pRuns) => jsonEncode({
   if (pRuns.offPeak != null)
     'creuses': {'debut': pRuns.offPeak!.startHour, 'fin': pRuns.offPeak!.endHour},
   if (pRuns.offPeakPrice != null) 'prixCreuxKwh': pRuns.offPeakPrice,
+  if (pRuns.bills.isNotEmpty) 'factures': pRuns.bills,
 });
 
 /// Lit le fichier ; absent ou abîmé, il redonne un journal vide.
@@ -262,6 +289,7 @@ AcRuns parseAcRuns(String pJson) {
     final vBudget = vRoot['budgetMensuel'];
     final vCheap = vRoot['creuses'];
     final vCheapPrice = vRoot['prixCreuxKwh'];
+    final vBills = vRoot['factures'];
     final vWindow = vCheap is Map<String, dynamic> && vCheap['debut'] is int && vCheap['fin'] is int
         ? OffPeak(startHour: vCheap['debut'] as int, endHour: vCheap['fin'] as int)
         : null;
@@ -281,6 +309,12 @@ AcRuns parseAcRuns(String pJson) {
       monthlyBudget: vBudget is num && vBudget > 0 ? vBudget.toDouble() : null,
       offPeak: vWindow != null && vWindow.isValid ? vWindow : null,
       offPeakPrice: vCheapPrice is num && vCheapPrice > 0 ? vCheapPrice.toDouble() : null,
+      bills: {
+        if (vBills is Map<String, dynamic>)
+          for (final vEntry in vBills.entries)
+            if (vEntry.value is num && (vEntry.value as num) > 0)
+              vEntry.key: (vEntry.value as num).toDouble(),
+      },
     );
   } on FormatException {
     return const AcRuns();

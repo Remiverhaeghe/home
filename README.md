@@ -18,6 +18,7 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Climatisations Daikin à module BRP069 : état, marche/arrêt, mode (auto, froid, chaud), consigne, et lien avec le capteur de la même pièce (voir [docs/daikin.md](docs/daikin.md)).
 - Pilotage : une température souhaitée par pièce et par profil (confort, nuit, éco, absent), un planning de la semaine par pièce, la détection d'une fenêtre ouverte (la clim se met au repos), des règles de seuil sur l'humidité et la température, et la température extérieure lue sur la clim pour ne pas chauffer l'été ni refroidir l'hiver. Le plan s'applique toutes les 5 minutes, appli ouverte ou fermée (le service d'arrière-plan prend le relais).
 - Mode vacances : la maison est tenue hors gel pendant l'absence, puis remonte en température la veille du retour.
+- Chauffage, suite du bilan : heure de départ d'après l'inertie mesurée, facture réelle contre estimation, week-end tranquille en un geste, fin de mois, clims plus lues depuis longtemps, score de confort sur 7 jours.
 - Affichage mural : une tablette accrochée montre chaque pièce en grand (température, humidité, consigne) en paysage et plein écran, l'écran restant allumé ; gros boutons pour allumer, éteindre et régler la consigne par 0,5 °C.
 - Sauvegarde : un seul fichier pour tout enregistrer et tout restaurer, pour changer de téléphone.
 - Poêle à pellets Ecoforest : température de la pièce, marche et arrêt, consigne par pas de 0,5 °C, sur le réseau de la maison (voir `docs/poele-pellets.md`).
