@@ -345,3 +345,9 @@ Contexte : un poêle à pellets s'encrasse avec l'usage, pas avec le calendrier 
 Décision : un rappel gagne une option `heures` (à la place de `jours`) dans `rappels.json`, comptée sur le journal de marche existant (`marche-poele.json`). L'échéance se calcule depuis le lendemain du jour de l'entretien, car le journal range la marche par jour et non par heure ; on sous-compte donc au plus une journée. Le service d'arrière-plan lit le même journal pour l'alerte, qui reste une alerte d'entretien comme les autres. Sans journal de marche, un rappel d'usage n'est jamais échu.
 Écarté : un type de rappel à part avec son fichier (deux listes, deux écrans pour une même idée) ; compter les pellets consommés (le débit est une saisie de l'utilisateur, les heures sont mesurées). Le journal ne garde que 90 jours : un intervalle de plus de 90 jours de marche ne se mesure pas, ce qui couvre les entretiens d'un poêle (quelques dizaines d'heures).
 
+## 2026-11-29 : bilan annuel, chauffage partiel assumé
+
+Contexte : le rapport PDF s'arrêtait au mois ; Rémi veut une vue de l'année (pièces, chantier, chauffage).
+Décision : un bilan par année civile, calculé comme le rapport mensuel directement sur les relevés (mêmes pièces, mêmes notes) avec le mois le plus chaud et le plus froid de chaque pièce. Le chauffage est la somme des mois que `monthHeating` sait chiffrer ; comme l'appli ne garde que 90 jours de marche, le PDF écrit « N mois sur 12 chiffrés » plutôt qu'un total trop bas présenté comme complet. Le bouton vit dans son propre fichier (`rooms_year_pdf_button.dart`) pour ne pas alourdir l'écran des pièces ; on choisit l'année en cours ou l'une des trois d'avant.
+Écarté : allonger le journal de marche au-delà de 90 jours dans ce lot (changement de format du fichier, à décider à part) ; reprendre les saisons de chauffe gardées (autre découpage, déjà dans son propre PDF).
+
