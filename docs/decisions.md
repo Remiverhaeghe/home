@@ -66,3 +66,9 @@ Contexte : comparer les pièces avec l'extérieur (écart, amortissement du bât
 Décision : un interrupteur, désactivé au départ, autorise la récupération auprès d'Open-Meteo, sans compte ni clé. Seules les coordonnées de la maison partent, vers ce seul serveur ; les relevés sont gardés 400 jours sur le téléphone, une récupération par heure au plus.
 Écarté : un service météo à compte (clé à stocker, quotas), et l'estimation de l'extérieur par les climatisations, qui n'existe pas sur tous les modules. À reconsidérer si une sonde extérieure Bluetooth est posée.
 
+
+## 2026-11-29 : un petit serveur à la maison pour lire les relevés à distance
+
+Contexte : le Bluetooth ne porte pas hors de la maison, et un téléphone qui sort ne relève plus rien. Le NAS existe maintenant, ce que l'entrée du 2026-11-27 réservait.
+Décision : un téléphone ou une tablette resté à la maison garde le service de relevé et dépose après chaque tour le fichier d'échange JSON sur un service du NAS ; le téléphone de Rémi le relit de partout. Le service ne vit pas dans ce dépôt (Python sans dépendance, dépôt à part, déployé selon `docs/securite.md` du NAS). Accès par le VPN de la maison, aucun port ouvert sur Internet, jeton long par appareil (empreinte côté serveur, secret dans `flutter_secure_storage`). L'appli garde `isPrivateAddress` : l'adresse du NAS doit être privée, ce qui reste vrai en VPN.
+Écarté : un dossier synchronisé (Drive, Syncthing) qui passe par des tiers, et le partage à la main, trop fragile. À reconsidérer si le VPN n'est pas en place.
