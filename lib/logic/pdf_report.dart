@@ -13,6 +13,7 @@ import 'month_heating.dart';
 import 'monthly_report.dart';
 import 'notes.dart';
 import 'room_sheet.dart';
+import 'site_budget.dart';
 import 'site_journal.dart';
 import 'reading.dart';
 import 'rooms.dart';
@@ -89,6 +90,8 @@ const _roomsPerPage = 4;
 const _curveHeight = 90.0;
 
 String _number(double pValue) => pValue.toStringAsFixed(1).replaceAll('.', ',');
+
+String _money(double pValue) => pValue.toStringAsFixed(2).replaceAll('.', ',');
 
 /// Caractères hors du jeu Latin-1 de la police standard, ramenés à un équivalent simple.
 String _latin1Safe(String pText) {
@@ -420,6 +423,7 @@ Uint8List buildRoomSheetPdf(
   RoomSheet pSheet,
   DateTime pNow, {
   List<DayAverage> pDays = const [],
+  List<BudgetItem> pBudget = const [],
 }) {
   final vFlow = _TextFlow('Pièce : ${pSheet.room}', 'Établie le ${_date(pNow)}');
   if (pSheet.floor != null) {
@@ -459,6 +463,16 @@ Uint8List buildRoomSheetPdf(
   }
   for (final vNote in pSheet.notes.reversed) {
     vFlow.line('${_date(vNote.at)} : ${vNote.text}');
+  }
+  if (pBudget.isNotEmpty) {
+    vFlow.gap(8);
+    vFlow.line('Budget du chantier', pBold: true, pSize: 13);
+    for (final vItem in pBudget) {
+      vFlow.line('${_date(vItem.at)} : ${vItem.label}, ${_money(vItem.amount)} EUR');
+    }
+    vFlow.line(
+      'Total : ${_money(pBudget.fold<double>(0, (pSum, pItem) => pSum + pItem.amount))} EUR',
+    );
   }
 
   return _assemble(vFlow.pages);

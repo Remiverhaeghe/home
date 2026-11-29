@@ -19,6 +19,7 @@ import 'state/appearance_controller.dart';
 import 'state/command_log.dart';
 import 'state/list_prefs_controller.dart';
 import 'state/drying_controller.dart';
+import 'state/site_budget_controller.dart';
 import 'state/notes_controller.dart';
 import 'storage/seen_news_store.dart';
 import 'state/pellet_controller.dart';
@@ -63,6 +64,7 @@ class HomeApp extends StatefulWidget {
     this.appearance,
     this.notes,
     this.drying,
+    this.budget,
     this.listPrefs,
     this.commandLog,
     this.seenNews,
@@ -99,6 +101,7 @@ class HomeApp extends StatefulWidget {
   final AppearanceController? appearance;
   final NotesController? notes;
   final DryingController? drying;
+  final SiteBudgetController? budget;
 
   /// Tri, filtre et favoris de la liste des capteurs.
   final ListPrefsController? listPrefs;
@@ -443,6 +446,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
             appearance: widget.appearance,
             notes: widget.notes,
             drying: widget.drying,
+            budget: widget.budget,
             listPrefs: widget.listPrefs,
             commandLog: widget.commandLog,
             seenNews: widget.seenNews,

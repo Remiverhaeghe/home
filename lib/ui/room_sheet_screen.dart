@@ -7,12 +7,15 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/climate_stats.dart';
 import '../logic/pdf_report.dart';
 import '../logic/room_sheet.dart';
+import '../logic/site_budget.dart';
 import '../state/drying_controller.dart';
+import '../state/site_budget_controller.dart';
 import '../storage/background_files.dart';
 import '../state/house_controller.dart';
 import '../state/notes_controller.dart';
 import '../state/sensors_controller.dart';
 import 'drying_section.dart';
+import 'site_budget_section.dart';
 import 'house_screen.dart' show floorName;
 import 'room_note_dialog.dart';
 import 'units_scope.dart';
@@ -26,6 +29,7 @@ class RoomSheetScreen extends StatelessWidget {
     required this.house,
     this.notes,
     this.drying,
+    this.budget,
     this.files,
     this.saveFile,
     this.clock = DateTime.now,
@@ -40,6 +44,9 @@ class RoomSheetScreen extends StatelessWidget {
 
   /// Suivi de séchage ; sans lui, la fiche n'en propose pas.
   final DryingController? drying;
+
+  /// Budget de chantier ; sans lui, la fiche n'en montre pas.
+  final SiteBudgetController? budget;
   final BackgroundFiles? files;
 
   /// Enregistre un fichier ; sans lui, pas d'export PDF de la fiche.
@@ -74,7 +81,12 @@ class RoomSheetScreen extends StatelessWidget {
     ]);
     final vName =
         'home-piece-${room.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-|-$'), '')}.pdf';
-    if (await saveFile!(vName, buildRoomSheetPdf(vSheet, vNow, pDays: vDays))) {
+    if (await saveFile!(vName, buildRoomSheetPdf(
+        vSheet,
+        vNow,
+        pDays: vDays,
+        pBudget: itemsOfRoom(budget?.items ?? const [], room),
+      ))) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.roomSheetPdfSaved)));
     }
   }
@@ -102,7 +114,7 @@ class RoomSheetScreen extends StatelessWidget {
         ],
       ),
       body: ListenableBuilder(
-        listenable: Listenable.merge([sensors, house, ?notes]),
+        listenable: Listenable.merge([sensors, house, ?notes, ?budget]),
         builder: (pContext, _) {
           final vSheet = roomSheet(
             room,
@@ -181,6 +193,10 @@ class RoomSheetScreen extends StatelessWidget {
                   now: clock(),
                   files: files,
                 ),
+              ],
+              if (budget != null) ...[
+                const SizedBox(height: 16),
+                SiteBudgetSection(room: vSheet.room, controller: budget!, now: clock()),
               ],
               if (notes != null) ...[
                 const SizedBox(height: 16),
