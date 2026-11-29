@@ -141,7 +141,7 @@ void main() {
   });
 
   test('le budget prévu repris ne remplace pas celui d\'une pièce déjà réglée', () {
-    final vImport = ChantierImport(items: const [], planned: const {'Salon': 100, 'Cuisine': 300});
+    const vImport = ChantierImport(items: [], planned: {'Salon': 100, 'Cuisine': 300});
     final vMerged = mergeChantier(vData, vImport);
 
     expect(vMerged.added, 0);
