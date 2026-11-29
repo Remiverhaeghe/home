@@ -60,14 +60,17 @@ void main() {
   });
 
   group('dépense du mois', () {
-    MonthHeating? month({PelletRuns? pPellet, AcRuns pAc = vAc, List<String> pHosts = const ['a']}) =>
-        monthHeating(
-          pAc: pAc,
-          pHosts: pHosts,
-          pPellet: pPellet,
-          pMonth: DateTime(2026, 11, 20),
-          pNow: vNow,
-        );
+    MonthHeating? month({
+      PelletRuns? pPellet,
+      AcRuns pAc = vAc,
+      List<String> pHosts = const ['a'],
+    }) => monthHeating(
+      pAc: pAc,
+      pHosts: pHosts,
+      pPellet: pPellet,
+      pMonth: DateTime(2026, 11, 20),
+      pNow: vNow,
+    );
 
     test('clim seule', () {
       expect(month()!.clim, closeTo(3.0, 1e-9));

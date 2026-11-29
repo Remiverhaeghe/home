@@ -301,11 +301,7 @@ List<String> _wrap(String pText, int pWidth) {
 
 /// PDF du rapport d'un mois : une ligne par pièce (température moyenne et extrêmes, humidité
 /// moyenne), puis les notes du mois.
-Uint8List buildMonthlyReportPdf(
-  MonthlyReport pReport,
-  DateTime pNow, {
-  MonthHeating? pHeating,
-}) {
+Uint8List buildMonthlyReportPdf(MonthlyReport pReport, DateTime pNow, {MonthHeating? pHeating}) {
   final vFlow = _TextFlow(
     'Rapport de ${_monthNames[pReport.month.month - 1]} ${pReport.month.year}',
     'Établi le ${_date(pNow)}',

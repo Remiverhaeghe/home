@@ -42,8 +42,7 @@ void main() {
 
   test('une nuit plus froide que les précédentes conseille de chauffer plus tôt', () {
     final vArchive = [
-      for (var vBack = 1; vBack <= 5; vBack++)
-        ..._day(DateTime(2026, 12, 7 - vBack), 6),
+      for (var vBack = 1; vBack <= 5; vBack++) ..._day(DateTime(2026, 12, 7 - vBack), 6),
     ];
     final vForecast = [
       for (var vHour = 22; vHour < 24; vHour++)
