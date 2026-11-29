@@ -24,7 +24,8 @@ import '../logic/reminders.dart';
 /// dans ses capteurs. `suivi.json` liste les capteurs que le service doit relever.
 class BackgroundFiles {
   BackgroundFiles(Directory pFolder)
-    : _pending = File('${pFolder.path}/releves_en_attente.jsonl'),
+    : folder = pFolder,
+      _pending = File('${pFolder.path}/releves_en_attente.jsonl'),
       _followed = File('${pFolder.path}/suivi.json'),
       _appOpen = File('${pFolder.path}/appli_ouverte.txt'),
       _summaryOn = File('${pFolder.path}/resume_actif.txt'),
@@ -55,6 +56,8 @@ class BackgroundFiles {
       _archiveReport = File('${pFolder.path}/archive_verification.json'),
       _alerts = File('${pFolder.path}/historique-alertes.jsonl');
 
+  /// Dossier privé de l'appli, où se trouvent aussi les fichiers mis de côté parce qu'illisibles.
+  final Directory folder;
   final File _pending;
   final File _responses;
   final File _followed;
