@@ -36,6 +36,7 @@ void main() {
       siteBudgetJson(SiteBudgetData(items: vItems, planned: const {'Salon': 900})),
     );
     expect(vBack.items.length, 3);
+    expect(vBack.items.map((pItem) => pItem.id), vItems.map((pItem) => pItem.id));
     expect(vBack.items.first.label, 'Plinthes');
     expect(vBack.items.first.amount, 80.5);
     expect(vBack.items.first.at, DateTime(2026, 11, 22));
