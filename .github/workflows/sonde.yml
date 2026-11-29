@@ -1,0 +1,33 @@
+name: Sonde
+
+on:
+  push:
+    branches: [sonde-delai]
+
+permissions:
+  contents: read
+
+jobs:
+  sonde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+      - run: flutter pub get && flutter gen-l10n
+      - name: Avec --timeout=20s
+        continue-on-error: true
+        run: |
+          start=$(date +%s)
+          timeout 240 flutter test test/sonde/hang_test.dart --timeout=20s || echo "sortie $?"
+          echo "durée $(( $(date +%s) - start )) s"
+      - name: Avec --timeout=20s et reporter expanded
+        continue-on-error: true
+        run: |
+          start=$(date +%s)
+          timeout 240 flutter test test/sonde/hang_test.dart --timeout=20s --reporter expanded || echo "sortie $?"
+          echo "durée $(( $(date +%s) - start )) s"
