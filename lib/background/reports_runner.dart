@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../logic/backup_health.dart';
 import '../logic/day_summary.dart';
 import '../logic/pending_readings.dart';
 import '../logic/reports.dart';
@@ -43,9 +44,13 @@ Future<int> sendReportsIfDue({
     final vSummary = buildEveningSummary(vSensors, vHouse, pNow);
     if (vSummary != null) {
       final vAdvice = await _tomorrowAdvice(pFolder, pNow);
+      final vReminder = backupReminder(await _lastBackup(pFolder), pNow);
+      final vBody = vAdvice.isEmpty
+          ? vSummary.body
+          : '${vSummary.body} Demain : ${vAdvice.join(' ; ')}.';
       await pNotifier.showSummary(
         vSummary.title,
-        vAdvice.isEmpty ? vSummary.body : '${vSummary.body} Demain : ${vAdvice.join(' ; ')}.',
+        vReminder == null ? vBody : '$vBody $vReminder',
         pId: eveningNotificationId,
       );
       await vFiles.markEveningSent(pNow);
@@ -62,6 +67,13 @@ Future<int> sendReportsIfDue({
   }
 
   return vSent;
+}
+
+/// Date de la dernière sauvegarde notée par l'appli, null sans fichier lisible.
+Future<DateTime?> _lastBackup(Directory pFolder) async {
+  final vFile = File('${pFolder.path}/derniere-sauvegarde.txt');
+
+  return await vFile.exists() ? DateTime.tryParse((await vFile.readAsString()).trim()) : null;
 }
 
 /// Conseils de demain d'après les prévisions rangées par l'appli ; vide sans fichier récent.

@@ -40,3 +40,16 @@ List<String> unreadableFiles(Map<String, String> pFiles) {
 
   return rNames;
 }
+
+/// Phrase du bilan du dimanche soir quand la sauvegarde manque ou date de plus de
+/// [backupStaleDays] jours ; null sinon et les autres jours, pour ne pas répéter le rappel chaque soir.
+String? backupReminder(DateTime? pLast, DateTime pNow) {
+  if (pNow.weekday != DateTime.sunday || !backupStale(pLast, pNow)) {
+    return null;
+  }
+  final vAge = backupAgeDays(pLast, pNow);
+
+  return vAge == null
+      ? 'Aucune sauvegarde faite depuis cet appareil.'
+      : 'Dernière sauvegarde il y a $vAge jours.';
+}

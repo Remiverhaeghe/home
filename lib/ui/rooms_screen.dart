@@ -14,6 +14,7 @@ import '../state/ac_controller.dart';
 import '../logic/site_budget.dart';
 import '../state/drying_controller.dart';
 import '../state/site_budget_controller.dart';
+import 'house_budget_card.dart';
 import '../state/pellet_controller.dart';
 import '../storage/background_files.dart';
 import '../state/notes_controller.dart';
@@ -218,6 +219,7 @@ class RoomsScreen extends StatelessWidget {
                   clock: clock,
                   saveFile: saveFile,
                 ),
+              if (budget != null) HouseBudgetCard(controller: budget!),
               RoomsLeakSection(sensors: sensors.sensors, house: house.house),
               for (final (vIndex, vRoom) in vRooms.indexed)
                 Card(

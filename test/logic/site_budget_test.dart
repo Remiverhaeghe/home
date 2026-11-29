@@ -173,4 +173,25 @@ void main() {
       isNot(contains('Dépenses de chantier')),
     );
   });
+
+  test('le budget de la maison additionne les dépenses et les budgets prévus', () {
+    expect(houseBudget(const SiteBudgetData()), isNull);
+
+    final vSpentOnly = houseBudget(SiteBudgetData(items: vItems))!;
+    expect(vSpentOnly.spent, 800.5);
+    expect(vSpentOnly.planned, 0);
+    expect(vSpentOnly.rooms, 2);
+    expect(vSpentOnly.remaining, isNull);
+
+    final vWithPlan = houseBudget(
+      SiteBudgetData(items: vItems, planned: const {'Salon': 700, 'Cuisine': 300}),
+    )!;
+    expect(vWithPlan.planned, 1000);
+    expect(vWithPlan.rooms, 3);
+    expect(vWithPlan.remaining, 199.5);
+
+    final vOnlyPlan = houseBudget(const SiteBudgetData(planned: {'Salon': 500}))!;
+    expect(vOnlyPlan.spent, 0);
+    expect(vOnlyPlan.remaining, 500);
+  });
 }

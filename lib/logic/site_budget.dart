@@ -148,6 +148,33 @@ double? remaining(SiteBudgetData pData, String pRoom) {
   return vPlanned == null ? null : vPlanned - roomTotal(pData.items, pRoom);
 }
 
+/// Budget de toute la maison : dépensé, prévu (somme des budgets prévus des pièces) et nombre de
+/// pièces concernées.
+class HouseBudget {
+  const HouseBudget({required this.spent, required this.planned, required this.rooms});
+
+  final double spent;
+  final double planned;
+  final int rooms;
+
+  /// Reste du budget prévu, négatif au-delà ; null quand aucun budget n'est prévu.
+  double? get remaining => planned > 0 ? planned - spent : null;
+}
+
+/// Totaux de la maison. Null quand il n'y a ni dépense ni budget prévu.
+HouseBudget? houseBudget(SiteBudgetData pData) {
+  final vRooms = {...pData.items.map((pItem) => pItem.room), ...pData.planned.keys};
+  if (vRooms.isEmpty) {
+    return null;
+  }
+
+  return HouseBudget(
+    spent: pData.items.fold<double>(0, (pSum, pItem) => pSum + pItem.amount),
+    planned: pData.planned.values.fold<double>(0, (pSum, pValue) => pSum + pValue),
+    rooms: vRooms.length,
+  );
+}
+
 /// Dépenses faites dans le mois de [pMonth].
 List<BudgetItem> itemsOfMonth(List<BudgetItem> pItems, DateTime pMonth) => [
   for (final vItem in pItems)

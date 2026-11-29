@@ -277,3 +277,9 @@ Décision : le conseil de rafraîchissement vise une pièce à 24 °C ou plus et
 Contexte : les parcours de bout en bout couvraient la recherche, la visite guidée et le menu des pièces, pas la saisie sur une fiche.
 Décision : un parcours ouvre l'appli entière, passe par le menu des pièces, la fiche du salon, saisit une dépense et revient à la liste. Le raccourci vers une pièce épinglée reste reporté : il demande un canal Flutter vers `ShortcutManager` et une ouverture directe de la fiche, que la CI ne vérifie pas (elle compile l'APK sans l'exécuter).
 Écarté : écrire le code natif sans pouvoir l'essayer (une erreur casserait l'APK de toute la chaîne de branches).
+
+## 2026-11-29 : budget de la maison et rappel de sauvegarde du dimanche
+
+Contexte : le budget se lisait pièce par pièce, et l'avertissement de sauvegarde n'existait que dans l'écran dédié.
+Décision : l'écran des pièces porte un total de la maison, somme des dépenses et des budgets prévus des pièces ; sans budget prévu, il ne donne que le dépensé. Le bilan du soir du dimanche reprend l'avertissement de sauvegarde, lu dans `derniere-sauvegarde.txt` par le service d'arrière-plan ; les autres soirs, rien, pour ne pas répéter.
+Écarté : un budget global saisi à part (il se contredirait avec la somme des pièces) ; un rappel chaque soir (il serait vite ignoré).
