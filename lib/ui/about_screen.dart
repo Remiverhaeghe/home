@@ -162,7 +162,7 @@ class _AboutScreenState extends State<AboutScreen> {
                   probes: widget.probes,
                 ),
               ],
-              if (widget.showSettings && widget.access case final AccessControls vAccess) ...[
+              if (widget.showSettings) if (widget.access case final AccessControls vAccess) ...[
                 const SizedBox(height: 24),
                 AboutAccessSection(access: vAccess),
               ],
@@ -171,7 +171,7 @@ class _AboutScreenState extends State<AboutScreen> {
                 const SizedBox(height: 24),
                 AboutSettingsSection(journal: vJournal),
               ],
-              if (widget.showSettings && widget.detail case final DetailLog vDetail) ...[
+              if (widget.showSettings) if (widget.detail case final DetailLog vDetail) ...[
                 const SizedBox(height: 24),
                 AboutDetailSection(detail: vDetail, saveFile: widget.saveFile),
               ],
