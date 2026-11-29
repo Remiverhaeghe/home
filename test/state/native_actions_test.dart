@@ -48,9 +48,7 @@ void main() {
   });
 
   test('« retour » annule l\'absence en cours', () async {
-    await vPlan.setVacation(
-      VacationMode(from: vNow, until: vNow.add(const Duration(days: 5))),
-    );
+    await vPlan.setVacation(VacationMode(from: vNow, until: vNow.add(const Duration(days: 5))));
     await vInbox.post(NativeAction.back, vNow);
 
     expect(await apply(), NativeAction.back);

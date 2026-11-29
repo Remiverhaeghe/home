@@ -10,8 +10,11 @@ class NativeInbox {
   final File _file;
 
   /// Dépose une demande, comme le fait le code natif.
-  Future<void> post(NativeAction pAction, DateTime pAt) =>
-      _file.writeAsString('${nativeActionLine(pAction, pAt)}\n', mode: FileMode.append, flush: true);
+  Future<void> post(NativeAction pAction, DateTime pAt) => _file.writeAsString(
+    '${nativeActionLine(pAction, pAt)}\n',
+    mode: FileMode.append,
+    flush: true,
+  );
 
   /// Prend les demandes en attente et vide la boîte. Sans fichier, rien à prendre.
   Future<List<NativeAction>> take() async {
