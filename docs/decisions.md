@@ -308,3 +308,9 @@ Décision : barre du bas à trois onglets, démarrage sur l'accueil. Les réglag
 Contexte : l'accueil montrait deux blocs fixes ; Rémi veut choisir son contenu et y voir le soleil et le saint du jour.
 Décision : l'accueil est une liste de blocs (météo, soleil, saint, maison) que l'utilisateur montre, cache et réordonne ; le choix est dans `accueil.json`, repris par la sauvegarde. Le soleil se calcule avec `sun_times.dart` (déjà utilisé par le thème horaire) sur la position de la maison, sans réseau ; le schéma se redessine chaque minute. Le saint du jour vient d'un tableau fixe du calendrier catholique en France (`saints_data.dart`) ; Pâques est calculé par l'algorithme de Meeus, les fêtes mobiles s'en déduisent.
 Écarté : un service en ligne pour le saint ou le soleil (données sur le téléphone seulement) ; glisser-déposer pour l'ordre (des flèches se testent mieux et se manient d'une main).
+
+## 2026-11-29 : blocs supplémentaires de l'accueil, à la demande
+
+Contexte : l'accueil réglable pouvait montrer plus que météo, soleil, saint et chiffres de la maison.
+Décision : quatre blocs de plus (alertes, poêle, budget du chantier, pièces) branchés sur les contrôleurs existants, sans nouvelle donnée ni nouveau calcul. Ils ne sont pas montrés au départ : l'accueil reste léger et chacun ajoute ce qu'il veut. Une pastille de pièce passe par la même demande que le raccourci épinglé (`RoomRequest`), donc la fiche s'ouvre par-dessus l'accueil.
+Écarté : tout montrer d'office (accueil long à parcourir) ; la climatisation dans le bloc poêle (état multiple par appareil, à traiter à part).

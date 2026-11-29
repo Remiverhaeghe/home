@@ -9,6 +9,10 @@ String dashBlockLabel(AppLocalizations pTexts, DashBlock pBlock) => switch (pBlo
   DashBlock.sun => pTexts.dashBlockSun,
   DashBlock.saint => pTexts.dashBlockSaint,
   DashBlock.house => pTexts.dashBlockHouse,
+  DashBlock.alerts => pTexts.dashBlockAlerts,
+  DashBlock.heating => pTexts.dashBlockHeating,
+  DashBlock.budget => pTexts.dashBlockBudget,
+  DashBlock.rooms => pTexts.dashBlockRooms,
 };
 
 /// Choix des blocs de l'accueil : interrupteur pour chacun, flèches pour l'ordre des blocs montrés.

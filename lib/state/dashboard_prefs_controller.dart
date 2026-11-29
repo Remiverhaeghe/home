@@ -48,5 +48,5 @@ class DashboardPrefsController extends ChangeNotifier {
     return _change(vShown);
   }
 
-  Future<void> reset() => _change(DashBlock.values);
+  Future<void> reset() => _change(defaultDashBlocks);
 }
