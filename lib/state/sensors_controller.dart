@@ -158,10 +158,7 @@ class SensorsController extends ChangeNotifier {
     final vDevices = <Tp357Device>[];
     // La recherche s'arrête dès que tous les capteurs attendus sont vus : inutile d'attendre la fin
     // du délai quand tout le monde a répondu
-    await for (final vDevice in pLink.scan().timeout(
-      pScan,
-      onTimeout: (pSink) => pSink.close(),
-    )) {
+    await for (final vDevice in pLink.scan().timeout(pScan, onTimeout: (pSink) => pSink.close())) {
       vDevices.add(vDevice);
       if (pExpected != null && vDevices.length >= pExpected) {
         break;
