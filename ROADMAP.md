@@ -88,5 +88,5 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] A, relais sans serveur : archive dans un dossier synchronisé, téléphone relais et téléphone de poche, alertes déposées par le relais
 - [x] C, capteurs et analyses : étalonnage automatique, capteur muet à archiver, journée type, même période l'an dernier
 - [x] D, chauffage et énergie : heure de départ du chauffage, facture réelle contre estimée, mode week-end, économie de fin de mois, reprise des lectures, score de confort
-- [ ] E, appli : recherche, visite guidée, aide contextuelle, deux colonnes sur tablette, lecteur d'écran, anglais complet
+- [x] E, appli : recherche, visite guidée, aide contextuelle, deux colonnes sur tablette, lecteur d'écran, anglais complet
 - [ ] F, natif Android : actions de notification, tuile de réglages rapides, raccourcis d'appli, widget d'une pièce, bouton « Absent »

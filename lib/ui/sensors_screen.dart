@@ -37,7 +37,11 @@ import 'plan_screen.dart';
 import 'appearance_screen.dart';
 import 'backup_screen.dart';
 import 'compare_screen.dart';
+import 'adaptive_cards.dart';
+import 'help_button.dart';
+import 'search_screen.dart';
 import 'sensor_care_screen.dart';
+import 'tour_screen.dart';
 import 'house_screen.dart';
 import 'pellet_screen.dart';
 import 'relay_screen.dart';
@@ -274,8 +278,72 @@ class SensorsScreen extends StatelessWidget {
   void _open(BuildContext pContext, WidgetBuilder pBuilder) =>
       Navigator.push<void>(pContext, MaterialPageRoute(builder: pBuilder));
 
-  /// Menu « Plus » : les écrans et actions rangés par famille, pour garder la barre lisible.
-  Widget _moreMenu(BuildContext pContext, AppLocalizations pTexts) {
+  /// Ouvre la fiche d'un capteur, avec ce qu'elle sait de la maison.
+  void _openSensor(BuildContext pContext, Sensor pSensor, List<Sensor> pSensors, House pHouse) =>
+      Navigator.push<void>(
+    pContext,
+    MaterialPageRoute(
+      builder: (_) => SensorDetailScreen(
+        sensor: pSensor,
+        onRename: (pLabel) => controller.rename(pSensor.name, pLabel),
+        onSplit: (pFrom, pTo, pName) =>
+            controller.splitPeriod(pSensor.name, pFrom, pTo, pName),
+        outdoor: weatherController?.readings ?? const [],
+        notes: notes,
+        others: pSensors,
+        house: pHouse,
+        saveFile: saveFile,
+        onEditPlace: houseController == null
+            ? null
+            : () async {
+                final vPlace = await editPlace(
+                  pContext,
+                  houseController!.house.placeOf(pSensor.name),
+                );
+                if (vPlace != null) {
+                  await houseController!.setPlace(pSensor.name, vPlace);
+                }
+              },
+      ),
+    ),
+  );
+
+  /// Ouvre la recherche : les capteurs (nom, nom donné, pièce) et les écrans du menu « Plus ».
+  void _search(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vHouse = houseController?.house ?? const House();
+    final vSensors = controller.sensors;
+    final vNavigator = Navigator.of(pContext);
+    final vScreens = [
+      for (final vGroup in _menuGroups(pContext, vTexts))
+        for (final vEntry in vGroup)
+          if (vEntry.enabled)
+            SearchItem(
+              title: vEntry.label,
+              icon: vEntry.icon,
+              onTap: () {
+                vNavigator.pop();
+                vEntry.onTap();
+              },
+            ),
+    ];
+    final vItems = [
+      for (final vSensor in vSensors)
+        SearchItem(
+          title: vSensor.title,
+          subtitle: _placeSummary(vTexts, vHouse.placeOf(vSensor.name)),
+          words: [vSensor.name, vHouse.placeOf(vSensor.name).room],
+          onTap: () {
+            vNavigator.pop();
+            _openSensor(pContext, vSensor, vSensors, vHouse);
+          },
+        ),
+    ];
+    _open(pContext, (_) => SearchScreen(sensors: vItems, screens: vScreens));
+  }
+
+  /// Les écrans du menu « Plus », par familles ; la recherche les reprend.
+  List<List<_MenuEntry>> _menuGroups(BuildContext pContext, AppLocalizations pTexts) {
     final vGroups = <List<_MenuEntry>>[
       [
         if (houseController != null)
@@ -494,6 +562,7 @@ class SensorsScreen extends StatelessWidget {
             pTexts.appearanceOpen,
             () => _open(pContext, (_) => AppearanceScreen(controller: appearance!)),
           ),
+        _MenuEntry(Icons.tour_outlined, pTexts.tourOpen, () => _open(pContext, (_) => const TourScreen())),
         if (errorLog != null)
           _MenuEntry(
             Icons.info_outline,
@@ -511,6 +580,13 @@ class SensorsScreen extends StatelessWidget {
           ),
       ],
     ].where((pGroup) => pGroup.isNotEmpty).toList();
+
+    return vGroups;
+  }
+
+  /// Menu « Plus » : les écrans et actions rangés par famille, pour garder la barre lisible.
+  Widget _moreMenu(BuildContext pContext, AppLocalizations pTexts) {
+    final vGroups = _menuGroups(pContext, pTexts);
     final vActions = <_MenuEntry>[];
     final vItems = <PopupMenuEntry<int>>[];
     for (var vGroup = 0; vGroup < vGroups.length; vGroup++) {
@@ -550,6 +626,12 @@ class SensorsScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(vTexts.sensorsTitle),
         actions: [
+          const HelpButton(topic: HelpTopic.sensors),
+          IconButton(
+            tooltip: vTexts.searchOpen,
+            icon: const Icon(Icons.search),
+            onPressed: () => _search(pContext),
+          ),
           IconButton(
             tooltip: vTexts.refreshOpen,
             icon: const Icon(Icons.refresh),
@@ -605,38 +687,16 @@ class SensorsScreen extends StatelessWidget {
                     style: Theme.of(pContext).textTheme.titleSmall,
                   ),
                 ),
-              for (final vSensor in vGroup.sensors)
-                SensorCard(
-                  sensor: vSensor,
-                  place: _placeSummary(vTexts, vHouse.placeOf(vSensor.name)),
-                  onTap: () => Navigator.push<void>(
-                    pContext,
-                    MaterialPageRoute(
-                      builder: (_) => SensorDetailScreen(
-                        sensor: vSensor,
-                        onRename: (pLabel) => controller.rename(vSensor.name, pLabel),
-                        onSplit: (pFrom, pTo, pName) =>
-                            controller.splitPeriod(vSensor.name, pFrom, pTo, pName),
-                        outdoor: weatherController?.readings ?? const [],
-                        notes: notes,
-                        others: vSensors,
-                        house: vHouse,
-                        saveFile: saveFile,
-                        onEditPlace: houseController == null
-                            ? null
-                            : () async {
-                                final vPlace = await editPlace(
-                                  pContext,
-                                  houseController!.house.placeOf(vSensor.name),
-                                );
-                                if (vPlace != null) {
-                                  await houseController!.setPlace(vSensor.name, vPlace);
-                                }
-                              },
-                      ),
+              AdaptiveCards(
+                children: [
+                  for (final vSensor in vGroup.sensors)
+                    SensorCard(
+                      sensor: vSensor,
+                      place: _placeSummary(vTexts, vHouse.placeOf(vSensor.name)),
+                      onTap: () => _openSensor(pContext, vSensor, vSensors, vHouse),
                     ),
-                  ),
-                ),
+                ],
+              ),
             ],
           ];
 
