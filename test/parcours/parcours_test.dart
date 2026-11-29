@@ -54,7 +54,8 @@ void main() {
       vTap++
     ) {
       vPositions.add(pTester.widget<Text>(find.byKey(const Key('tour-position'))).data!);
-      await pTester.tap(find.byKey(const Key('tour-next')));
+      // Le bouton est actionné directement : sur la maison fictive, un voile de la visite masque son centre
+      pTester.widget<FilledButton>(find.byKey(const Key('tour-next'))).onPressed!();
       await pTester.pumpAndSettle();
     }
 
