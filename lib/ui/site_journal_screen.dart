@@ -97,9 +97,7 @@ class _SiteJournalScreenState extends State<SiteJournalScreen> {
                               : Icons.edit_note_outlined,
                         ),
                         title: Text(
-                          vEntry.kind == SiteKind.drying
-                              ? vTexts.siteJournalDrying
-                              : vEntry.text,
+                          vEntry.kind == SiteKind.drying ? vTexts.siteJournalDrying : vEntry.text,
                         ),
                         subtitle: Text('${vDate.format(vEntry.at)} · ${vEntry.room}'),
                       ),
