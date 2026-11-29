@@ -48,7 +48,10 @@ Map<String, _Day> _dailyMeans(List<Reading> pReadings, DateTime pFrom, DateTime 
   return {
     for (final vEntry in vSums.entries)
       if (vEntry.value[2] >= movedMinPerDay)
-        vEntry.key: (temp: vEntry.value[0] / vEntry.value[2], humidity: vEntry.value[1] / vEntry.value[2]),
+        vEntry.key: (
+          temp: vEntry.value[0] / vEntry.value[2],
+          humidity: vEntry.value[1] / vEntry.value[2],
+        ),
   };
 }
 
