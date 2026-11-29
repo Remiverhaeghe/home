@@ -222,3 +222,9 @@ Décision : une seconde alerte, `windowLeftOpen`, part quand un épisode de `ope
 Contexte : le rapport du mois était fixé sur le mois dernier ; le journal de chantier ne sortait qu'en texte.
 Décision : le rapport propose les douze derniers mois entiers, le journal a son PDF, les deux sur le même flux de texte (retour à la ligne vers 95 caractères, saut de page en bas).
 Écarté : la dépense de chauffage dans le rapport et un rapport de saison. Les heures de marche des clims et du poêle se comptent sur les N derniers jours jusqu'à maintenant : un mois passé demande de les calculer sur une plage, ce qui change `AcRuns` et `PelletRuns`. À faire à part, avec ses tests.
+
+## 2026-11-29 : chronologie du chantier, rappel de séchage, fiche de pièce en PDF
+
+Contexte : notes et séchage vivaient sur la fiche de pièce, loin de la chronologie ; le séchage ne rappelait rien.
+Décision : la chronologie reprend `buildSiteJournal` (une sorte « Chantier »). Le rappel de séchage est une entrée du carnet d'entretien existant (nom `Séchage <pièce> : aller voir si c'est prêt`, 7, 14 ou 30 jours au choix, remplacée si elle existe déjà), donc il passe par les mêmes alertes et heures silencieuses. La fiche de pièce a son PDF sur le même flux de texte que le rapport.
+Écarté : une durée de séchage proposée par Home (elle dépend de l'épaisseur et du matériau, que Home ne connaît pas) ; la photo sur les notes (dépendance et permission à valider).

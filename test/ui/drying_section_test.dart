@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/state/drying_controller.dart';
+import 'package:home/storage/background_files.dart';
 import 'package:home/storage/drying_store.dart';
 import 'package:home/ui/drying_section.dart';
 
@@ -23,6 +26,7 @@ void main() {
     WidgetTester pTester,
     List<Reading> pReadings, {
     Map<String, DateTime>? pWatched,
+    BackgroundFiles? pFiles,
   }) async {
     vStore = MemoryDryingStore(pWatched);
     vController = DryingController(vStore);
@@ -35,6 +39,7 @@ void main() {
             readings: pReadings,
             controller: vController,
             now: _now,
+            files: pFiles,
           ),
         ),
       ),
@@ -93,5 +98,45 @@ void main() {
 
     expect(vStore.saved, isEmpty);
     expect(find.byKey(const Key('drying-off')), findsOneWidget);
+  });
+
+  testWidgets('le rappel s\'ajoute au carnet d\'entretien, remplacé s\'il existe déjà', (
+    pTester,
+  ) async {
+    final vFolder = Directory.systemTemp.createTempSync('home_drying');
+    addTearDown(() => vFolder.deleteSync(recursive: true));
+    final vFiles = BackgroundFiles(vFolder);
+    await open(
+      pTester,
+      const [],
+      pWatched: {'Salon': DateTime(2026, 12, 1)},
+      pFiles: vFiles,
+    );
+
+    for (final (vKey, vDays) in [('drying-remind-7', 7), ('drying-remind-30', 30)]) {
+      await pTester.tap(find.byKey(Key(vKey)));
+      // Vrai fichier : on attend qu'il porte la valeur voulue plutôt qu'un délai fixe
+      for (var vTry = 0; vTry < 100; vTry++) {
+        final vNow = await pTester.runAsync(vFiles.loadReminders);
+        if (vNow!.length == 1 && vNow.single.everyDays == vDays) {
+          break;
+        }
+        await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      }
+      await pTester.pump();
+    }
+    final vReminders = await pTester.runAsync(vFiles.loadReminders);
+
+    expect(vReminders, hasLength(1));
+    expect(vReminders!.single.name, contains('Salon'));
+    expect(vReminders.single.everyDays, 30);
+    expect(vReminders.single.lastDone, _now);
+    expect(find.textContaining('dans 30 jours'), findsWidgets);
+  });
+
+  testWidgets('sans carnet, pas de bouton de rappel', (pTester) async {
+    await open(pTester, const [], pWatched: {'Salon': DateTime(2026, 12, 1)});
+
+    expect(find.byKey(const Key('drying-remind-7')), findsNothing);
   });
 }

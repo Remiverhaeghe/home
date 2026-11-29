@@ -10,6 +10,7 @@ import 'climate_stats.dart';
 import 'house.dart';
 import 'monthly_report.dart';
 import 'notes.dart';
+import 'room_sheet.dart';
 import 'site_journal.dart';
 import 'reading.dart';
 import 'rooms.dart';
@@ -338,6 +339,50 @@ Uint8List buildSiteJournalPdf(List<SiteEntry> pEntries, DateTime pNow, {required
       '${_date(vEntry.at)} ${vEntry.room ?? ''} : '
       '${vEntry.kind == SiteKind.drying ? pDryingLabel : vEntry.text}',
     );
+  }
+
+  return _assemble(vFlow.pages);
+}
+
+/// PDF d'une fiche de pièce, à imprimer ou à donner pour un devis : niveau, surface, hauteur et
+/// volume, capteurs, mesures de la semaine et notes. Les nombres sont donnés au dixième, en °C.
+Uint8List buildRoomSheetPdf(RoomSheet pSheet, DateTime pNow) {
+  final vFlow = _TextFlow('Pièce : ${pSheet.room}', 'Établie le ${_date(pNow)}');
+  if (pSheet.floor != null) {
+    vFlow.line('Niveau : ${pSheet.floor}');
+  }
+  final vArea = pSheet.area;
+  final vCeiling = pSheet.ceiling;
+  vFlow.line(
+    vArea == null && vCeiling == null
+        ? 'Surface et hauteur non renseignées.'
+        : [
+            if (vArea != null) 'Surface ${_number(vArea)} m²',
+            if (vCeiling != null) 'hauteur sous plafond ${_number(vCeiling)} m',
+            if (pSheet.volume != null) 'volume ${_number(pSheet.volume!)} m³',
+          ].join(', '),
+  );
+  vFlow.line('Capteurs : ${pSheet.sensors.join(', ')}');
+  vFlow.gap(8);
+  vFlow.line('Mesures', pBold: true, pSize: 13);
+  vFlow.line(
+    pSheet.temp == null
+        ? 'Pas de relevé récent.'
+        : 'Maintenant : ${_number(pSheet.temp!)} °C, humidité ${pSheet.humidity!.round()} %',
+  );
+  if (pSheet.tempMin != null) {
+    vFlow.line(
+      '${pSheet.days} derniers jours : de ${_number(pSheet.tempMin!)} à ${_number(pSheet.tempMax!)} °C, '
+      'moyenne ${_number(pSheet.tempMean!)} °C (${pSheet.readingCount} relevés)',
+    );
+  }
+  vFlow.gap(8);
+  vFlow.line('Notes', pBold: true, pSize: 13);
+  if (pSheet.notes.isEmpty) {
+    vFlow.line('Aucune note.');
+  }
+  for (final vNote in pSheet.notes.reversed) {
+    vFlow.line('${_date(vNote.at)} : ${vNote.text}');
   }
 
   return _assemble(vFlow.pages);
