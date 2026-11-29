@@ -39,7 +39,10 @@ MonthForecast? monthForecast({
   }
   final vSpent = (pClim ?? 0) + (pStove ?? 0);
   final vDaysInMonth = DateTime(pNow.year, pNow.month + 1, 0).day;
-  final vElapsed = (pNow.day - 1 + (pNow.hour * 60 + pNow.minute) / 1440).clamp(1.0, vDaysInMonth.toDouble());
+  final vElapsed = (pNow.day - 1 + (pNow.hour * 60 + pNow.minute) / 1440).clamp(
+    1.0,
+    vDaysInMonth.toDouble(),
+  );
 
   return MonthForecast(
     spent: vSpent,

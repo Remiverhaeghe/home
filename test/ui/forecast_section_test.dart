@@ -36,7 +36,11 @@ void main() {
     DateTime pNow, {
     PelletController? pPellet,
   }) => pTester.pumpWidget(
-    localized(Scaffold(body: ForecastSection(ac: pAc, pellet: pPellet, now: pNow))),
+    localized(
+      Scaffold(
+        body: ForecastSection(ac: pAc, pellet: pPellet, now: pNow),
+      ),
+    ),
   );
 
   testWidgets('la dépense du mois est projetée à la fin du mois', (pTester) async {
