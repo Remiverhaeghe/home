@@ -1,0 +1,1 @@
+- Tests de dépôt : clés de textes en double, parité français et anglais, `setState` qui reçoit un Future.

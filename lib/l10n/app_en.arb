@@ -1033,7 +1033,6 @@
   "pelletStopNote": "The stop applies within the following half hour, with the app open or the background service active: a stove lit by hand later is not switched off.",
   "pelletStopSet": "Choose the time",
   "pelletStopClear": "Remove",
-  "relayOpen": "Garage and roof windows",
   "@alertHistoryLine": {
     "placeholders": {
       "sensor": {

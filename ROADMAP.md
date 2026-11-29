@@ -99,3 +99,11 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] J, pièces et maison : fiche pièce, plan schématique de l'étage coloré par température, notes de chantier par pièce, fichier de dimensions pour Atelier (Atelier ne le lit pas encore), carnet d'entretien, pièces calmes (indice d'inoccupation, pas une détection de présence)
 - [x] K, appli : liste des capteurs personnalisable (tri, filtres, favoris, sections), mode invité (quitter la lecture seule demande le code), historique des commandes, comparaison de deux périodes, nouveaux capteurs à placer, nouveautés depuis la dernière visite, thème horaire (les tailles de texte existaient déjà)
 - [x] L, qualité et vitrine : lecture des courbes par lecteur d'écran, parcours de bout en bout, captures, fiche du portfolio, architecture (délai par test et test de mutation : voir `docs/decisions.md`)
+
+## Évolutions 507 et suivantes (cinq groupes)
+
+- [x] M, garde-fous : test des clés de textes en double et de la parité français-anglais, test des `setState` qui reçoivent un Future
+- [ ] N, capteurs et données : Xiaomi en Bluetooth, capteur déplacé, archivage des vieux relevés, réparation d'un trou par CSV
+- [ ] O, chauffage et énergie : facture prévisionnelle du mois, chauffer plus tôt demain, rappel de commande de pellets, hiver contre hiver
+- [ ] P, appli : thème selon le soleil, effacer l'historique des commandes, raccourci vers une pièce, accueil à quatre indicateurs
+- [ ] Q, maison et chantier : Atelier lit `home-pieces.json`, photos des notes de pièce, séchage d'une chape
