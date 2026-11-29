@@ -53,10 +53,7 @@ void main() {
     final vCurrent = _days(DateTime(2026, 10), DateTime(2026, 11, 29), (_) => 19);
     expect(compareSeasons(vCurrent, vNow), isNull);
 
-    final vShort = [
-      ..._days(DateTime(2025, 10), DateTime(2025, 10, 5), (_) => 17),
-      ...vCurrent,
-    ];
+    final vShort = [..._days(DateTime(2025, 10), DateTime(2025, 10, 5), (_) => 17), ...vCurrent];
     expect(compareSeasons(vShort, vNow), isNull);
     expect(compareSeasons(const [], vNow), isNull);
   });
@@ -71,10 +68,13 @@ void main() {
   });
 
   test('un jour avec moins de 12 relevés ne compte pas', () {
-    final vReadings = [
-      ..._days(DateTime(2025, 10), DateTime(2025, 11, 29), (_) => 17),
-      ..._days(DateTime(2026, 10), DateTime(2026, 11, 29), (_) => 19),
-    ]..removeWhere((pReading) => pReading.at.year == 2026 && pReading.at.month == 10 && pReading.at.hour > 4);
+    final vReadings =
+        [
+          ..._days(DateTime(2025, 10), DateTime(2025, 11, 29), (_) => 17),
+          ..._days(DateTime(2026, 10), DateTime(2026, 11, 29), (_) => 19),
+        ]..removeWhere(
+          (pReading) => pReading.at.year == 2026 && pReading.at.month == 10 && pReading.at.hour > 4,
+        );
 
     expect(compareSeasons(vReadings, vNow)!.current.days, 28);
   });
