@@ -36,8 +36,7 @@ void main() {
 
     expect(find.text('Tendances'), findsWidgets);
 
-    await pTester.pageBack();
-    await pTester.pumpAndSettle();
+    await goBack(pTester);
 
     expect(find.byTooltip('Rechercher'), findsOneWidget);
   });
@@ -48,11 +47,14 @@ void main() {
     await openMenuEntry(pTester, 'Visite guidée');
     expect(find.byKey(const Key('tour-position')), findsOneWidget);
 
-    for (var vStep = 0; vStep < 5; vStep++) {
+    final vPositions = <String>[];
+    for (var vTap = 0; vTap < 8 && find.byKey(const Key('tour-position')).evaluate().isNotEmpty; vTap++) {
+      vPositions.add(pTester.widget<Text>(find.byKey(const Key('tour-position'))).data!);
       await pTester.tap(find.byKey(const Key('tour-next')));
       await pTester.pumpAndSettle();
     }
 
+    expect(vPositions, ['1 sur 5', '2 sur 5', '3 sur 5', '4 sur 5', '5 sur 5']);
     expect(find.byKey(const Key('tour-position')), findsNothing);
     expect(find.byTooltip('Rechercher'), findsOneWidget);
   });
@@ -64,8 +66,7 @@ void main() {
 
     expect(find.text('Les pièces'), findsWidgets);
 
-    await pTester.pageBack();
-    await pTester.pumpAndSettle();
+    await goBack(pTester);
     await pTester.tap(find.byKey(const Key('help-sensors')));
     await pTester.pumpAndSettle();
 

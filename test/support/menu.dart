@@ -22,3 +22,14 @@ Future<bool> menuHas(WidgetTester pTester, String pLabel) async {
 
   return vFound;
 }
+
+/// Revient à l'écran d'avant : le bouton de retour de la barre, sinon la pile de navigation.
+Future<void> goBack(WidgetTester pTester) async {
+  final vButton = find.byTooltip('Retour');
+  if (vButton.evaluate().isNotEmpty) {
+    await pTester.tap(vButton.first);
+  } else {
+    pTester.state<NavigatorState>(find.byType(Navigator).first).pop();
+  }
+  await pTester.pumpAndSettle();
+}
