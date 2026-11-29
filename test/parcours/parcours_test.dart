@@ -48,7 +48,11 @@ void main() {
     expect(find.byKey(const Key('tour-position')), findsOneWidget);
 
     final vPositions = <String>[];
-    for (var vTap = 0; vTap < 8 && find.byKey(const Key('tour-position')).evaluate().isNotEmpty; vTap++) {
+    for (
+      var vTap = 0;
+      vTap < 8 && find.byKey(const Key('tour-position')).evaluate().isNotEmpty;
+      vTap++
+    ) {
       vPositions.add(pTester.widget<Text>(find.byKey(const Key('tour-position'))).data!);
       await pTester.tap(find.byKey(const Key('tour-next')));
       await pTester.pumpAndSettle();
