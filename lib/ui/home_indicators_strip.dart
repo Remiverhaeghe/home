@@ -10,6 +10,7 @@ String indicatorLabel(AppLocalizations pTexts, HomeIndicator pKind) => switch (p
   HomeIndicator.mostHumid => pTexts.indicatorMostHumid,
   HomeIndicator.average => pTexts.indicatorAverage,
   HomeIndicator.silent => pTexts.indicatorSilent,
+  HomeIndicator.nextMin => pTexts.indicatorNextMin,
 };
 
 /// Les indicateurs choisis, en tête de la liste des capteurs : un petit bloc par chiffre.

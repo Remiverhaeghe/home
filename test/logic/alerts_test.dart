@@ -16,6 +16,40 @@ void main() {
       expect(evaluateAlerts([_sensor('A', 20, 50)], _now), isEmpty);
     });
 
+    test('une chute qui dure plus de 30 minutes alerte « fenêtre restée ouverte »', () {
+      final vSensor = Sensor(
+        name: 'Chambre',
+        readings: [
+          for (final (vMinutes, vTemp) in [(70, 20.0), (60, 20.0), (50, 18.0), (30, 17.5), (0, 17.0)])
+            Reading(at: _now.subtract(Duration(minutes: vMinutes)), temp: vTemp, humidity: 50),
+        ],
+      );
+
+      final vKinds = evaluateAlerts([vSensor], _now).map((pAlert) => pAlert.kind);
+
+      expect(vKinds, contains(AlertKind.windowLeftOpen));
+      expect(
+        evaluateAlerts([vSensor], _now, pOutdoor: {'Chambre'}).map((pAlert) => pAlert.kind),
+        isNot(contains(AlertKind.windowLeftOpen)),
+      );
+      expect(defaultAlertLevel(AlertKind.windowLeftOpen), AlertLevel.important);
+    });
+
+    test('une température revenue à la normale n\'alerte plus', () {
+      final vSensor = Sensor(
+        name: 'Chambre',
+        readings: [
+          for (final (vMinutes, vTemp) in [(70, 20.0), (60, 18.0), (30, 17.5), (10, 19.8), (0, 20.0)])
+            Reading(at: _now.subtract(Duration(minutes: vMinutes)), temp: vTemp, humidity: 50),
+        ],
+      );
+
+      expect(
+        evaluateAlerts([vSensor], _now).map((pAlert) => pAlert.kind),
+        isNot(contains(AlertKind.windowLeftOpen)),
+      );
+    });
+
     test('le gel alerte sous le seuil', () {
       final vAlerts = evaluateAlerts([_sensor('A', 4.9, 50), _sensor('B', 5, 50)], _now);
 

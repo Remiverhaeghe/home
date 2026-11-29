@@ -43,6 +43,7 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Une carte par capteur : température, humidité, température de condensation (en dessous, l'eau se dépose sur les parois), niveau de l'air (sec sous 40 %, humide au-delà de 60 %) et date du dernier relevé.
 - Ré-importer un fichier ajoute les nouveaux relevés sans doubler les anciens.
 - Import d'un export CSV de l'appli ThermoPro ou d'un export fait par Home, pour récupérer l'historique des capteurs.
+- Alerte de fenêtre restée ouverte (plus de 30 minutes au frais) et indicateur « Mini des 24 h » sur l'accueil.
 - Rapport du mois dernier en PDF depuis l'écran des pièces ; journal de chantier chronologique (notes de pièce et séchage) ; soupçon de fenêtre restée ouverte dans les soins des capteurs.
 - Prévisions et conseils (météo en ligne autorisée) : chauffer plus tôt quand la nuit sera plus froide que d'habitude, gel ou chaleur annoncés, meilleur moment pour aérer, poêle ou clim le moins cher demain, fin de mois corrigée du froid annoncé. Estimations aux rendements supposés.
 - Écran des pièces : température et humidité du moment par pièce, pièce la plus fraîche et la plus humide, humidité visée et conseils d'aération (avec la météo extérieure si elle est autorisée).

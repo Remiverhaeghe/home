@@ -1,0 +1,1 @@
+- Alerte « fenêtre restée ouverte » : quand la température d'une pièce chute vite puis reste basse plus de 30 minutes, Home notifie (niveau important, réglable comme les autres) ; indicateur d'accueil « Mini des 24 h » tiré des prévisions météo.

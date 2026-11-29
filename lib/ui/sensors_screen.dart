@@ -785,7 +785,13 @@ class SensorsScreen extends StatelessWidget {
           final vItems = <Widget>[
             if (vPrefs.indicators.isNotEmpty)
               HomeIndicatorsStrip(
-                values: indicatorValues(vPrefs.indicators, vSensors, vHouse, vNow),
+                values: indicatorValues(
+                  vPrefs.indicators,
+                  vSensors,
+                  vHouse,
+                  vNow,
+                  pForecast: weatherController?.forecast ?? const [],
+                ),
               ),
             if (listPrefs != null && vFresh > 0 && vPrefs.filter != ListFilter.fresh)
               FreshSensorsCard(count: vFresh, onShow: () => listPrefs!.setFilter(ListFilter.fresh)),

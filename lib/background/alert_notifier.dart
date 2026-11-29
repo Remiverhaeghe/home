@@ -103,6 +103,7 @@ String alertTitle(SensorAlert pAlert) => switch (pAlert.kind) {
   AlertKind.stoveNoEffect => 'Poêle sans effet',
   AlertKind.acNoEffect => 'Clim sans effet',
   AlertKind.acUnreachable => 'Clim injoignable',
+  AlertKind.windowLeftOpen => 'Fenêtre restée ouverte ?',
   AlertKind.stockLow => 'Pellets bientôt épuisés',
 };
 

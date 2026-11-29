@@ -83,4 +83,25 @@ void main() {
       expect(parseListPrefs(listPrefsJson(vPrefs)).indicators, vPrefs.indicators);
     });
   });
+
+  test('le mini des 24 h vient de la prévision, sans prévision il n\'y a pas de valeur', () {
+    final vForecast = [
+      Reading(at: _now.subtract(const Duration(hours: 1)), temp: -9, humidity: 80),
+      Reading(at: _now.add(const Duration(hours: 5)), temp: 2, humidity: 80),
+      Reading(at: _now.add(const Duration(hours: 15)), temp: -1, humidity: 80),
+      Reading(at: _now.add(const Duration(hours: 30)), temp: -8, humidity: 80),
+    ];
+
+    final vWith = indicatorValues(
+      [HomeIndicator.nextMin],
+      vSensors,
+      vHouse,
+      _now,
+      pForecast: vForecast,
+    );
+    final vWithout = indicatorValues([HomeIndicator.nextMin], vSensors, vHouse, _now);
+
+    expect(vWith.single.value, -1);
+    expect(vWithout.single.value, isNull);
+  });
 }
