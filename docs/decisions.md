@@ -351,3 +351,9 @@ Contexte : le rapport PDF s'arrêtait au mois ; Rémi veut une vue de l'année (
 Décision : un bilan par année civile, calculé comme le rapport mensuel directement sur les relevés (mêmes pièces, mêmes notes) avec le mois le plus chaud et le plus froid de chaque pièce. Le chauffage est la somme des mois que `monthHeating` sait chiffrer ; comme l'appli ne garde que 90 jours de marche, le PDF écrit « N mois sur 12 chiffrés » plutôt qu'un total trop bas présenté comme complet. Le bouton vit dans son propre fichier (`rooms_year_pdf_button.dart`) pour ne pas alourdir l'écran des pièces ; on choisit l'année en cours ou l'une des trois d'avant.
 Écarté : allonger le journal de marche au-delà de 90 jours dans ce lot (changement de format du fichier, à décider à part) ; reprendre les saisons de chauffe gardées (autre découpage, déjà dans son propre PDF).
 
+## 2026-11-29 : devis joint à une dépense, sans ouvrir de fichier ni demander de permission
+
+Contexte : le devis d'un artisan (PDF) se perd dans les mails ; Rémi veut le retrouver avec la dépense.
+Décision : le sélecteur de fichiers du système (déjà utilisé pour les imports) donne le fichier, copié sous un nom à nous (`devis-<horodatage>.pdf|jpg|png`) dans `devis/` ; seul ce nom est rangé dans `budget-chantier.json` et il ne peut pas sortir du dossier (`isQuoteName`). Ouvrir un PDF demanderait une visionneuse et un fournisseur de fichiers : on propose plutôt d'enregistrer une copie là où le téléphone sait l'ouvrir. Dix méga-octets au plus, trois types acceptés. Le devis s'efface avec sa dépense ou si la saisie est annulée.
+Écarté : afficher les PDF dans l'appli (dépendance de plus) ; mettre le nom du devis dans l'échange avec Atelier (le fichier n'existe pas de l'autre côté) ; compresser ou numériser (hors sujet).
+

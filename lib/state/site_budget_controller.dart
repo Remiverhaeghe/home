@@ -2,13 +2,18 @@ import 'package:flutter/foundation.dart';
 
 import '../logic/chantier_exchange.dart';
 import '../logic/site_budget.dart';
+import '../storage/quote_files.dart';
 import '../storage/site_budget_store.dart';
 
 /// Dépenses de chantier par pièce et budget prévu.
 class SiteBudgetController extends ChangeNotifier {
-  SiteBudgetController(this._store, {DateTime Function() clock = DateTime.now}) : _clock = clock;
+  SiteBudgetController(this._store, {DateTime Function() clock = DateTime.now, this.quotes})
+    : _clock = clock;
 
   final SiteBudgetStore _store;
+
+  /// Devis et factures joints aux dépenses ; sans lui, pas de pièce jointe.
+  final QuoteFiles? quotes;
   final DateTime Function() _clock;
   var _sequence = 0;
   var _data = const SiteBudgetData();
@@ -35,6 +40,7 @@ class SiteBudgetController extends ChangeNotifier {
     String pLabel,
     double pAmount, {
     ExpenseKind pKind = ExpenseKind.other,
+    String? pQuote,
   }) async {
     if (pLabel.trim().isEmpty || !(pAmount > 0) || !pAmount.isFinite) {
       return false;
@@ -49,6 +55,7 @@ class SiteBudgetController extends ChangeNotifier {
             label: pLabel.trim(),
             amount: pAmount,
             kind: pKind,
+            quote: pQuote,
             id: 'home:${_clock().microsecondsSinceEpoch}-${_sequence++}',
           ),
         ],
@@ -59,15 +66,22 @@ class SiteBudgetController extends ChangeNotifier {
     return true;
   }
 
-  Future<void> remove(BudgetItem pItem) => _set(
-    SiteBudgetData(
-      items: [
-        for (final vItem in _data.items)
-          if (!identical(vItem, pItem)) vItem,
-      ],
-      planned: _data.planned,
-    ),
-  );
+  /// Retire une dépense et le devis qui lui était joint.
+  Future<void> remove(BudgetItem pItem) async {
+    final vQuote = pItem.quote;
+    if (vQuote != null) {
+      await quotes?.delete(vQuote);
+    }
+    await _set(
+      SiteBudgetData(
+        items: [
+          for (final vItem in _data.items)
+            if (!identical(vItem, pItem)) vItem,
+        ],
+        planned: _data.planned,
+      ),
+    );
+  }
 
   /// Reprend les dépenses d'un fichier d'échange (Atelier ou un autre téléphone) : celles dont
   /// l'identifiant est déjà là sont ignorées. Renvoie le nombre de dépenses ajoutées, ou null quand

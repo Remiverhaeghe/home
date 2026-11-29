@@ -29,6 +29,7 @@ import 'state/list_prefs_controller.dart';
 import 'state/drying_controller.dart';
 import 'state/site_budget_controller.dart';
 import 'native/photo_capture.dart';
+import 'native/quote_picker.dart';
 import 'state/notes_controller.dart';
 import 'state/pellet_controller.dart';
 import 'state/weather_controller.dart';
@@ -55,7 +56,9 @@ import 'storage/window_rules_store.dart';
 import 'storage/list_prefs_store.dart';
 import 'storage/drying_store.dart';
 import 'storage/site_budget_store.dart';
+import 'ui/sensors_screen.dart' show saveFileDialog;
 import 'storage/note_photos.dart';
+import 'storage/quote_files.dart';
 import 'storage/notes_store.dart';
 import 'storage/seen_news_store.dart';
 import 'storage/pellet_runs_store.dart';
@@ -142,6 +145,7 @@ Future<void> main() async {
   await vDrying.load();
   final vBudget = SiteBudgetController(
     FileSiteBudgetStore(File('${vFolder.path}/budget-chantier.json')),
+    quotes: FileQuoteFiles(Directory('${vFolder.path}/devis'), pickQuote, saveFileDialog),
   );
   await vBudget.load();
   final vList = ListPrefsController(FileListPrefsStore(File('${vFolder.path}/liste.json')));
