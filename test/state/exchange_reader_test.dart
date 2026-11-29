@@ -39,7 +39,10 @@ void main() {
     final vLast = pLast ?? DateTime(2026, 11, 29, 11, 58);
     File('${vTarget.path}/home-releves-bbbbbb.json').writeAsStringSync(
       exchangeJson([
-        Sensor(name: 'Salon', readings: [Reading(at: vLast, temp: 19.5, humidity: 48)]),
+        Sensor(
+          name: 'Salon',
+          readings: [Reading(at: vLast, temp: 19.5, humidity: 48)],
+        ),
       ]),
     );
     File('${vTarget.path}/home-alertes-bbbbbb.jsonl').writeAsStringSync(alertHistoryText(pAlerts));
@@ -101,12 +104,7 @@ void main() {
     relayFiles(pAlerts: [alert(8)]);
     await vFiles.setExchangeFolder(vTarget.path);
     final vNotifier = FakeAlertNotifier();
-    await readExchangeFolder(
-      pFiles: vFiles,
-      pSensors: vSensors,
-      pNow: vNow,
-      pNotifier: vNotifier,
-    );
+    await readExchangeFolder(pFiles: vFiles, pSensors: vSensors, pNow: vNow, pNotifier: vNotifier);
 
     relayFiles(pAlerts: [alert(8), alert(11)]);
     final vSecond = await readExchangeFolder(

@@ -94,7 +94,10 @@ void main() {
 
   group('problème de dossier', () {
     test('un refus d\'Android dit quoi faire', () {
-      expect(folderProblem('Permission denied', 13), contains('accès refusé par Android (code 13)'));
+      expect(
+        folderProblem('Permission denied', 13),
+        contains('accès refusé par Android (code 13)'),
+      );
       expect(folderProblem('Operation not permitted', 1), contains('tous les fichiers'));
     });
 

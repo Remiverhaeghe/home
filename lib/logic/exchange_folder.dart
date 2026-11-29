@@ -29,7 +29,9 @@ String? alertsTagOf(String pFileName) => _alertsName.firstMatch(pFileName)?.grou
 String newDeviceTag(Random pRandom) {
   const vDigits = '0123456789abcdef';
 
-  return [for (var vIndex = 0; vIndex < 6; vIndex++) vDigits[pRandom.nextInt(vDigits.length)]].join();
+  return [
+    for (var vIndex = 0; vIndex < 6; vIndex++) vDigits[pRandom.nextInt(vDigits.length)],
+  ].join();
 }
 
 /// Le dépôt est dû quand aucun n'a eu lieu, ou que le dernier a plus de [exchangeEvery].
@@ -63,10 +65,9 @@ SensorAlert alertOf(AlertEntry pEntry) =>
     SensorAlert(sensorName: pEntry.sensorName, kind: pEntry.kind);
 
 /// Motif lisible d'un échec d'accès au dossier : 1 et 13 (EPERM, EACCES) sont les refus d'Android.
-String folderProblem(String pMessage, int? pCode) =>
-    pCode == 1 || pCode == 13
-        ? 'accès refusé par Android (code $pCode) : donne l\'accès à tous les fichiers à Home'
-        : 'dossier inutilisable ($pMessage${pCode == null ? '' : ', code $pCode'})';
+String folderProblem(String pMessage, int? pCode) => pCode == 1 || pCode == 13
+    ? 'accès refusé par Android (code $pCode) : donne l\'accès à tous les fichiers à Home'
+    : 'dossier inutilisable ($pMessage${pCode == null ? '' : ', code $pCode'})';
 
 /// Ce que l'appli sait du dernier dépôt et de la dernière lecture.
 class ExchangeState {

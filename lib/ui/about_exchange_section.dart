@@ -100,7 +100,10 @@ class _AboutExchangeSectionState extends State<AboutExchangeSection> {
 
   Future<void> _allow() async {
     final vGranted = await widget.askAccess();
-    await widget.detail?.note('echange', 'accès à tous les fichiers : ${vGranted ? 'accordé' : 'refusé'}');
+    await widget.detail?.note(
+      'echange',
+      'accès à tous les fichiers : ${vGranted ? 'accordé' : 'refusé'}',
+    );
     _reload();
   }
 
@@ -139,7 +142,9 @@ class _AboutExchangeSectionState extends State<AboutExchangeSection> {
           children: [
             Text(vTexts.exchangeTitle, style: Theme.of(pContext).textTheme.titleMedium),
             const SizedBox(height: 8),
-            Text(vView.mode == HomeMode.relay ? vTexts.exchangeRelayHint : vTexts.exchangeNormalHint),
+            Text(
+              vView.mode == HomeMode.relay ? vTexts.exchangeRelayHint : vTexts.exchangeNormalHint,
+            ),
             const SizedBox(height: 8),
             Text(
               vView.folder == null ? vTexts.exchangeNoFolder : vTexts.exchangeFolder(vView.folder!),

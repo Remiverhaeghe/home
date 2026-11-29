@@ -60,7 +60,9 @@ Future<ExchangeReadResult> readExchangeFolder({
     final vSeen = await pFiles.exchangeAlertsSeen();
     final vNew = unseenAlerts(vAlerts, vSeen);
     if (vAlerts.isNotEmpty) {
-      final vNewest = vAlerts.map((pEntry) => pEntry.at).reduce((pA, pB) => pA.isAfter(pB) ? pA : pB);
+      final vNewest = vAlerts
+          .map((pEntry) => pEntry.at)
+          .reduce((pA, pB) => pA.isAfter(pB) ? pA : pB);
       await pFiles.setExchangeAlertsSeen(vNewest);
     } else if (vSeen == null) {
       await pFiles.setExchangeAlertsSeen(pNow);

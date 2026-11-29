@@ -36,8 +36,7 @@ void main() {
     vTarget.deleteSync(recursive: true);
   });
 
-  List<String> names() =>
-      vTarget.listSync().map((pF) => pF.uri.pathSegments.last).toList()..sort();
+  List<String> names() => vTarget.listSync().map((pF) => pF.uri.pathSegments.last).toList()..sort();
 
   Future<void> relay() async {
     await vFiles.setHomeMode(HomeMode.relay);

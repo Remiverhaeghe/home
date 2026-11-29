@@ -121,7 +121,9 @@ class BackgroundFiles {
 
   /// Dossier d'échange choisi (un dossier que l'outil de synchronisation partage), null si aucun.
   Future<String?> exchangeFolder() async {
-    final vPath = await _exchangeFolder.exists() ? (await _exchangeFolder.readAsString()).trim() : '';
+    final vPath = await _exchangeFolder.exists()
+        ? (await _exchangeFolder.readAsString()).trim()
+        : '';
 
     return vPath.isEmpty ? null : vPath;
   }
@@ -160,8 +162,9 @@ class BackgroundFiles {
   }
 
   /// Date de la dernière alerte du relais déjà montrée.
-  Future<DateTime?> exchangeAlertsSeen() async =>
-      await _alertsSeen.exists() ? DateTime.tryParse((await _alertsSeen.readAsString()).trim()) : null;
+  Future<DateTime?> exchangeAlertsSeen() async => await _alertsSeen.exists()
+      ? DateTime.tryParse((await _alertsSeen.readAsString()).trim())
+      : null;
 
   Future<void> setExchangeAlertsSeen(DateTime pAt) =>
       _alertsSeen.writeAsString(pAt.toIso8601String(), flush: true);

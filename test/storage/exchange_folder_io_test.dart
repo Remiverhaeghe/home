@@ -14,10 +14,9 @@ void main() {
       await writeInFolder(vFolder, 'home-releves-a1b2c3.json', '{"a":1}');
 
       expect(File('${vFolder.path}/home-releves-a1b2c3.json').readAsStringSync(), '{"a":1}');
-      expect(
-        vFolder.listSync().map((pEntity) => pEntity.uri.pathSegments.last),
-        ['home-releves-a1b2c3.json'],
-      );
+      expect(vFolder.listSync().map((pEntity) => pEntity.uri.pathSegments.last), [
+        'home-releves-a1b2c3.json',
+      ]);
     });
 
     test('un nouveau dépôt remplace l\'ancien', () async {
