@@ -196,3 +196,10 @@ Contexte : Rémi fait des travaux ; une chape ou un enduit se couvre quand il es
 Décision : sur la fiche d'une pièce, « Suivre le séchage » range la pièce et la date dans `sechage.json`. La tendance se lit sur les trois derniers jours complets du suivi (au moins six relevés par jour, quatre jours en tout) : une variation de 1 point par jour ou plus, vers le bas, le haut ou rien. Le texte dit toujours que l'air n'est pas le matériau. Le carnet d'entretien, oublié de la sauvegarde au lot J, y entre avec `sechage.json`.
 Écarté : dire « sec » ou « prêt à carreler » (seul un hygromètre de matériau le sait) ; des photos sur les notes de pièce (il faut ajouter une dépendance de sélecteur d'images et une permission, à décider) ; faire lire `home-pieces.json` par Atelier depuis ce dépôt (c'est un autre dépôt, avec son propre lot).
 Limite : une pièce aérée ou chauffée fait baisser l'humidité de l'air sans que la chape sèche davantage.
+
+## 2026-11-29 : prévisions météo et conseils
+
+Contexte : Rémi a accepté l'accès à la météo pour « chauffer plus tôt demain ».
+Décision : une seconde demande au même serveur Open-Meteo, mêmes coordonnées seules, trois jours d'heures à venir, faite avec la récupération des relevés et seulement si la météo est autorisée. Les prévisions restent en mémoire. Chaque conseil est un calcul de `lib/logic/forecast_advice.dart` aux hypothèses écrites : 10 minutes d'avance par degré d'écart avec le froid habituel de la nuit (entre 15 et 60 minutes, à partir de 3 °C d'écart), gel au minimum de 0 °C ou moins, chaleur à 30 °C ou plus, aération entre 8 h et 21 h si l'air dehors est au moins 1 g/m³ plus sec, poêle à 0,9 de rendement contre une clim au rendement supposé selon la température, fin de mois corrigée par le rapport des degrés-jours (base 18 °C) prévus et déjà vus, borné entre 0,3 et 3.
+Écarté : commander un appareil à partir d'une prévision (Home conseille seulement) ; ranger les prévisions sur le téléphone (elles se périment en quelques heures).
+Limite : les rendements sont des ordres de grandeur, pas ceux de la clim de la maison ; une prévision à trois jours se trompe.

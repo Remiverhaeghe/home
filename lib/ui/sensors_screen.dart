@@ -48,6 +48,7 @@ import 'appearance_screen.dart';
 import 'backup_screen.dart';
 import 'compare_screen.dart';
 import 'adaptive_cards.dart';
+import 'forecast_screen.dart';
 import 'help_button.dart';
 import 'home_indicators_strip.dart';
 import 'search_screen.dart';
@@ -433,6 +434,20 @@ class SensorsScreen extends StatelessWidget {
             () => _open(
               pContext,
               (_) => HouseScreen(controller: houseController!, weather: weatherController),
+            ),
+          ),
+        if (weatherController != null)
+          _MenuEntry(
+            Icons.wb_twilight_outlined,
+            pTexts.forecastOpen,
+            () => _open(
+              pContext,
+              (_) => ForecastScreen(
+                weather: weatherController!,
+                sensors: controller.sensors,
+                ac: acController,
+                pellet: pelletController,
+              ),
             ),
           ),
         if (planController != null)

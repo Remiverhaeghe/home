@@ -6,6 +6,23 @@ import '../logic/month_forecast.dart';
 import '../state/ac_controller.dart';
 import '../state/pellet_controller.dart';
 
+/// Dépense du mois en cours jusqu'à maintenant, clim et poêle ; une valeur est nulle quand il manque
+/// une puissance, un prix ou un débit.
+({double? clim, double? stove}) monthSpendSoFar(
+  AcController pAc,
+  PelletController? pPellet,
+  DateTime pNow,
+) {
+  final vHosts = [for (final vUnit in pAc.units) vUnit.host];
+  final vRuns = pPellet?.runs;
+  final vStove = pPellet?.stove == null || vRuns == null
+      ? null
+      : vRuns.costFor(vRuns.kgFor(vRuns.hoursSince(DateTime(pNow.year, pNow.month), pNow)));
+  final vClim = vHosts.isEmpty ? null : pAc.runs.totalCost(vHosts, pNow.day, pNow);
+
+  return (clim: vClim, stove: vStove);
+}
+
 /// Ce que le chauffage coûtera à la fin du mois au rythme actuel, et le rappel de commander des
 /// pellets quand le stock tient moins de trois semaines.
 class ForecastSection extends StatelessWidget {
@@ -20,13 +37,9 @@ class ForecastSection extends StatelessWidget {
     final vTexts = AppLocalizations.of(pContext);
     final vTheme = Theme.of(pContext).textTheme;
     final vMoney = NumberFormat('0.00', Localizations.localeOf(pContext).toString());
-    final vHosts = [for (final vUnit in ac.units) vUnit.host];
+    final vSpend = monthSpendSoFar(ac, pellet, now);
     final vRuns = pellet?.runs;
-    final vStove = pellet?.stove == null || vRuns == null
-        ? null
-        : vRuns.costFor(vRuns.kgFor(vRuns.hoursSince(DateTime(now.year, now.month), now)));
-    final vClim = vHosts.isEmpty ? null : ac.runs.totalCost(vHosts, now.day, now);
-    final vForecast = monthForecast(pClim: vClim, pStove: vStove, pNow: now);
+    final vForecast = monthForecast(pClim: vSpend.clim, pStove: vSpend.stove, pNow: now);
     final vReorderDays = vRuns?.autonomyDays(now);
 
     return Column(
