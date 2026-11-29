@@ -102,9 +102,17 @@ void main() {
     await pTester.tap(find.byKey(const Key('reminder-done-0')));
     await settle(pTester);
 
-    final vText = await pTester.runAsync(
-      () => File('${vFolder.path}/carnet-entretien.json').readAsString(),
-    );
+    // Les écritures sont de vrais fichiers : on attend le carnet jusqu'à deux secondes
+    var vText = '';
+    for (var vTry = 0; vTry < 40 && !vText.contains('2026-12-10'); vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      vText =
+          await pTester.runAsync(
+            () => File('${vFolder.path}/carnet-entretien.json').readAsString(),
+          ) ??
+          '';
+    }
+    await settle(pTester);
     expect(vText, contains('2026-12-10'));
     expect(find.textContaining('Filtres · '), findsNWidgets(2));
     expect(find.textContaining('fait en pratique tous les 91 jours'), findsOneWidget);
