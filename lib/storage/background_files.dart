@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/airing.dart';
+import '../logic/home_mode.dart';
 import '../logic/alert_history.dart';
 import '../logic/alerts.dart';
 import '../logic/day_summary.dart';
@@ -39,6 +40,7 @@ class BackgroundFiles {
       _weeklyOn = File('${pFolder.path}/bilan_semaine_actif.txt'),
       _weeklySent = File('${pFolder.path}/bilan_semaine_envoye.txt'),
       _quiet = File('${pFolder.path}/heures-silencieuses.txt'),
+      _mode = File('${pFolder.path}/mode-appareil.txt'),
       _alerts = File('${pFolder.path}/historique-alertes.jsonl');
 
   final File _pending;
@@ -50,6 +52,7 @@ class BackgroundFiles {
   final File _widgetRooms;
   final File _summaryHour;
   final File _quiet;
+  final File _mode;
   final File _firstRun;
   final File _archiveOn;
   final File _eveningOn;
@@ -93,6 +96,12 @@ class BackgroundFiles {
 
     return vSeen != null && pNow.difference(vSeen) < pWithin;
   }
+
+  /// Rôle de l'appareil, choisi dans « À propos » ; normal tant que rien n'est écrit.
+  Future<HomeMode> homeMode() async =>
+      HomeMode.parse(await _mode.exists() ? await _mode.readAsString() : null);
+
+  Future<void> setHomeMode(HomeMode pMode) => _mode.writeAsString(pMode.name, flush: true);
 
   /// Le résumé du matin est-il voulu ? L'appli écrit le fichier, le service le lit.
   Future<bool> summaryEnabled() => _summaryOn.exists();

@@ -12,6 +12,7 @@ import '../storage/detail_log.dart';
 import '../storage/error_log_store.dart';
 import '../storage/probe_store.dart';
 import 'about_detail_section.dart';
+import 'about_mode_section.dart';
 import 'about_report_section.dart';
 
 /// À propos : version de l'appli et journal des erreurs, que l'on peut enregistrer dans un fichier
@@ -127,6 +128,8 @@ class _AboutScreenState extends State<AboutScreen> {
                 ),
               ],
               if (widget.files case final BackgroundFiles vFiles) ...[
+                const SizedBox(height: 24),
+                AboutModeSection(files: vFiles, detail: widget.detail),
                 const SizedBox(height: 24),
                 AboutReportSection(
                   files: vFiles,

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/home_mode.dart';
 import 'package:home/logic/pending_readings.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/storage/background_files.dart';
@@ -96,4 +97,12 @@ void main() {
       expect(await vFiles.readIntervalMinutes(), 5);
     },
   );
+
+  test('le rôle de l\'appareil est normal au départ, puis celui qu\'on a choisi', () async {
+    expect(await vFiles.homeMode(), HomeMode.normal);
+
+    await vFiles.setHomeMode(HomeMode.relay);
+
+    expect(await vFiles.homeMode(), HomeMode.relay);
+  });
 }

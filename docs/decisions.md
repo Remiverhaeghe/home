@@ -72,3 +72,9 @@ Décision : un interrupteur, désactivé au départ, autorise la récupération 
 Contexte : le Bluetooth ne porte pas hors de la maison, et un téléphone qui sort ne relève plus rien. Le NAS existe maintenant, ce que l'entrée du 2026-11-27 réservait.
 Décision : un téléphone ou une tablette resté à la maison garde le service de relevé et dépose après chaque tour le fichier d'échange JSON sur un service du NAS ; le téléphone de Rémi le relit de partout. Le service ne vit pas dans ce dépôt (Python sans dépendance, dépôt à part, déployé selon `docs/securite.md` du NAS). Accès par le VPN de la maison, aucun port ouvert sur Internet, jeton long par appareil (empreinte côté serveur, secret dans `flutter_secure_storage`). L'appli garde `isPrivateAddress` : l'adresse du NAS doit être privée, ce qui reste vrai en VPN.
 Écarté : un dossier synchronisé (Drive, Syncthing) qui passe par des tiers, et le partage à la main, trop fragile. À reconsidérer si le VPN n'est pas en place.
+
+## 2026-11-29 : mode « relais » et référence de température, en suspens
+
+Contexte : pas de NAS pour le moment, mais le reste peut se préparer. Hors de la maison, ni les capteurs Bluetooth ni les climatisations et le poêle (Wi-Fi local) ne sont joignables depuis le téléphone.
+Décision : un réglage « Normal » ou « Relais » dans « À propos » (le mot reste à confirmer), la règle `roomReference` (capteur récent, sinon clim, sinon poêle, au plus 15 minutes) et l'interface `HomeServerLink` avec une seule implémentation suspendue qui n'accède à rien. Le rattrapage des trous au retour attend le décodage des dates de l'historique.
+Écarté : brancher tout de suite un client HTTPS que rien ne permettrait de tester. À reconsidérer quand le NAS et le VPN existent.
