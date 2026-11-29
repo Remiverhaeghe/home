@@ -61,9 +61,8 @@ WindowRules parseWindowRules(String pText) {
     if (vDecoded is! Map<String, Object?>) {
       return const WindowRules();
     }
-    double? drop(Object? pValue) => pValue is num &&
-            pValue >= windowDropRange.min &&
-            pValue <= windowDropRange.max
+    double? drop(Object? pValue) =>
+        pValue is num && pValue >= windowDropRange.min && pValue <= windowDropRange.max
         ? pValue.toDouble()
         : null;
     int? whole(Object? pValue, ({int min, int max}) pRange) =>

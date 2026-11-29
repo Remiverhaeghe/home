@@ -17,7 +17,11 @@ void main() {
     final vController = WindowRulesController(MemoryWindowRulesStore());
     await vController.load();
     await pTester.pumpWidget(
-      localized(Scaffold(body: SingleChildScrollView(child: WindowRulesSection(controller: vController)))),
+      localized(
+        Scaffold(
+          body: SingleChildScrollView(child: WindowRulesSection(controller: vController)),
+        ),
+      ),
     );
 
     expect(find.text('1,5 °C'), findsWidgets);

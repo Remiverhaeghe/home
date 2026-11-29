@@ -209,7 +209,12 @@ List<SensorAlert> evaluateAlerts(
       rAlerts.add(SensorAlert(sensorName: vSensor.name, kind: AlertKind.window, value: vLast.temp));
     }
     if (!pOutdoor.contains(vSensor.name) &&
-        openWindows(vSensor.readings, pNow, pHours: 3, pRules: pWindow).any((pWindow) => pWindow.ongoing)) {
+        openWindows(
+          vSensor.readings,
+          pNow,
+          pHours: 3,
+          pRules: pWindow,
+        ).any((pWindow) => pWindow.ongoing)) {
       rAlerts.add(
         SensorAlert(sensorName: vSensor.name, kind: AlertKind.windowLeftOpen, value: vLast.temp),
       );
