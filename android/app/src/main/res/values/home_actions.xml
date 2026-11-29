@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_away_short">Absent</string>
+    <string name="action_away_long">Maison en absence</string>
+    <string name="action_back_short">Retour</string>
+    <string name="action_back_long">Retour à la maison</string>
+    <string name="tile_away_label">Absent</string>
+    <string name="room_widget_label">Température d\'une pièce</string>
+    <string name="room_widget_curve">Courbe de température des dernières 24 heures</string>
+</resources>

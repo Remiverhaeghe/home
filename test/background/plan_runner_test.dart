@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:home/background/plan_runner.dart';
 import 'package:home/logic/ac_units.dart';
 import 'package:home/logic/comfort.dart';
+import 'package:home/logic/native_action.dart';
 import 'package:home/logic/pending_readings.dart';
 import 'package:home/logic/plan.dart';
 import 'package:home/logic/pellet.dart';
@@ -12,6 +13,7 @@ import 'package:home/logic/vacation.dart';
 import 'package:home/storage/ac_store.dart';
 import 'package:home/storage/background_files.dart';
 import 'package:home/storage/file_sensor_store.dart';
+import 'package:home/storage/native_inbox.dart';
 import 'package:home/storage/pellet_store.dart';
 import 'package:home/storage/plan_store.dart';
 
@@ -73,6 +75,25 @@ void main() {
 
     expect(vAlerts, isEmpty);
     expect(vLink.written, isEmpty);
+  });
+
+  test('un « absent » déposé par le widget lance l\'absence au tour suivant', () async {
+    await NativeInbox(vFolder).post(NativeAction.away, vNow);
+
+    await PlanRunner(pFolder: vFolder, pLink: vLink).run(vNow);
+
+    final vSettings = await FilePlanStore(vFolder).load();
+    expect(vSettings.vacation?.isActiveAt(vNow), isTrue);
+    expect(vSettings.vacation?.until, DateTime(2026, 12, 2, 18));
+  });
+
+  test('appli ouverte, la demande reste dans la boîte pour l\'appli', () async {
+    await vFiles.markAppOpen(vNow.subtract(const Duration(minutes: 3)));
+    await NativeInbox(vFolder).post(NativeAction.away, vNow);
+
+    await PlanRunner(pFolder: vFolder, pLink: vLink).run(vNow);
+
+    expect(await NativeInbox(vFolder).take(), [NativeAction.away]);
   });
 
   test('un tour sans relevé récent ne commande rien', () async {

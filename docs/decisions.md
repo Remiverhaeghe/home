@@ -111,3 +111,10 @@ Contexte : l'écran des capteurs concentre un menu long, et seule une partie des
 Décision : la recherche porte sur ce que l'appli connaît déjà (noms de capteurs et entrées du menu), comparés sans accents ni majuscules ; elle n'indexe pas les relevés. L'aide est un texte fixe par écran, rangé dans l'arb comme le reste. Les deux colonnes ne dépendent que de la largeur disponible (720 px), pas du type d'appareil. L'anglais reprend toutes les clés du français, avec les mêmes paramètres ; les heures s'écrivent « 7:00 » et non « 7 h ».
 Écarté : un moteur de recherche plein texte (une dépendance pour quelques dizaines d'entrées) ; une aide en ligne (l'appli reste hors ligne).
 Limite : lecteur d'écran vérifié par les contrôles de zone de toucher et de libellé de Flutter, pas sur TalkBack ; les courbes n'ont pas encore de description détaillée.
+
+## 2026-11-29 : actions natives Android par une boîte aux lettres
+
+Contexte : le widget, la tuile de réglages rapides et les raccourcis d'appli tournent sans moteur Dart ; la notification du service est la seule à en avoir un.
+Décision : le code Kotlin note la demande (« away » ou « back ») dans `commandes_natives.jsonl` ; le plan la prend au tour du service (appli fermée) ou l'appli à son ouverture. Seule la dernière demande compte. « Absent » dure jusqu'au lendemain 18 h, avec une heure de remontée avant, et « Retour » l'annule. Les boutons de la notification écrivent la même demande puis lancent le plan tout de suite. Le widget d'une pièce montre la première pièce de « Pièces du widget » : choisir une pièce par widget demanderait une activité de configuration.
+Écarté : un canal de méthode vers Flutter (il faudrait démarrer le moteur Dart pour chaque appui) ; une durée d'absence choisie à chaque appui (le geste doit tenir en un toucher, le scénario « Départ » du plan reste pour une date précise).
+Limite : écrit sans appareil sous la main, compilé seulement en CI ; l'effet d'un appui sur le widget, la tuile ou un raccourci attend le prochain tour du service (cinq minutes au plus), et sans suivi des capteurs activé, l'ouverture de l'appli. À vérifier sur le téléphone.

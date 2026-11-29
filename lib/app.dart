@@ -24,7 +24,9 @@ import 'state/weather_controller.dart';
 import 'state/relay_controller.dart';
 import 'state/exchange_reader.dart';
 import 'state/sensors_controller.dart';
+import 'state/native_actions.dart';
 import 'storage/background_files.dart';
+import 'storage/native_inbox.dart';
 import 'storage/detail_log.dart';
 import 'storage/error_log_store.dart';
 import 'logic/demo.dart';
@@ -54,6 +56,7 @@ class HomeApp extends StatefulWidget {
     this.notifier,
     this.background,
     this.files,
+    this.nativeInbox,
     this.link,
     this.probeStore,
     this.firstRun = false,
@@ -83,6 +86,9 @@ class HomeApp extends StatefulWidget {
   /// Service de relevé en arrière-plan et fichiers qu'il partage avec l'appli.
   final BackgroundControl? background;
   final BackgroundFiles? files;
+
+  /// Demandes du widget, de la tuile et des raccourcis Android, lues au retour dans l'appli.
+  final NativeInbox? nativeInbox;
 
   /// Liaison Bluetooth ; remplacée par une fausse dans les tests.
   final Tp357Link? link;
@@ -161,6 +167,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
   /// Relit les climatisations puis applique le plan.
   Future<void> _runPlan() async {
     final vNow = DateTime.now();
+    await _applyNativeActions(vNow);
     // Le service d'arrière-plan s'efface tant que l'appli se signale
     await widget.files?.markAppOpen(vNow);
     final vFiles = widget.files;
@@ -209,7 +216,22 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     if (pState == AppLifecycleState.resumed) {
       _syncPending();
       unawaited(_readExchange());
+      unawaited(_applyNativeActions(DateTime.now()));
       unawaited(_refreshOnResume());
+    }
+  }
+
+  /// Applique « absent » ou « retour » demandés depuis l'extérieur de l'appli.
+  Future<void> _applyNativeActions(DateTime pNow) async {
+    final vInbox = widget.nativeInbox;
+    final vPlan = widget.planController;
+    if (vInbox == null || vPlan == null) {
+      return;
+    }
+    try {
+      await applyNativeActions(pInbox: vInbox, pPlan: vPlan, pNow: pNow);
+    } on Object {
+      // Une demande perdue ne doit jamais gêner l'appli
     }
   }
 

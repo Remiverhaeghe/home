@@ -7,6 +7,7 @@ import '../net/daikin_link.dart';
 import '../net/pellet_link.dart';
 import '../state/ac_controller.dart';
 import '../state/pellet_controller.dart';
+import '../state/native_actions.dart';
 import '../state/plan_controller.dart';
 import '../state/probe_recorder.dart';
 import '../state/sensors_controller.dart';
@@ -16,6 +17,7 @@ import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import '../storage/file_sensor_store.dart';
 import '../storage/house_store.dart';
+import '../storage/native_inbox.dart';
 import '../storage/pellet_runs_store.dart';
 import '../storage/pellet_store.dart';
 import '../storage/plan_store.dart';
@@ -74,6 +76,7 @@ class PlanRunner {
     await _sensors.load();
     await _ac.load();
     await _plan.load();
+    await applyNativeActions(pInbox: NativeInbox(_folder), pPlan: _plan, pNow: pNow);
     _plan.watched = {for (final vDevice in await _files.loadFollowed()) vDevice.name};
     final vHouse = await FileHouseStore(File('${_folder.path}/maison.json')).load();
     _plan.outdoor = {

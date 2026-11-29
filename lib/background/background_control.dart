@@ -1,5 +1,6 @@
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 
+import 'notification_actions.dart';
 import 'readings_task.dart';
 
 /// Service d'arrière-plan qui relève les capteurs suivis ; remplacé par un faux dans les tests.
@@ -62,6 +63,7 @@ class ForegroundBackgroundControl implements BackgroundControl {
       serviceId: _serviceId,
       notificationTitle: pTitle,
       notificationText: pText,
+      notificationButtons: serviceButtons,
       callback: readingsTaskStart,
     );
 
