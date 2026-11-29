@@ -24,14 +24,16 @@ void main() {
     await vNotes.load();
     final vDrying = DryingController(MemoryDryingStore(pDrying));
     await vDrying.load();
-    await pTester.pumpWidget(localized(
+    await pTester.pumpWidget(
+      localized(
         SiteJournalScreen(
           notes: vNotes,
           drying: vDrying,
           saveFile: pSave,
           clock: () => DateTime(2026, 11, 29, 12),
         ),
-      ));
+      ),
+    );
   }
 
   final vNotes = [
@@ -93,7 +95,9 @@ void main() {
     expect(find.text('Journal copié.'), findsOneWidget);
   });
 
-  testWidgets('le journal s\'exporte en PDF seulement avec un moyen d\'enregistrer', (pTester) async {
+  testWidgets('le journal s\'exporte en PDF seulement avec un moyen d\'enregistrer', (
+    pTester,
+  ) async {
     await show(pTester, pNotes: vNotes);
     expect(find.byKey(const Key('journal-pdf')), findsNothing);
 
