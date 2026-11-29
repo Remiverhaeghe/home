@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/app.dart';
 import 'package:home/state/house_controller.dart';
@@ -123,22 +122,21 @@ void main() {
     expect(find.byTooltip('Rechercher'), findsOneWidget);
   });
 
-  Future<void> pushLink(String pUri) async {
-    final vCall = const JSONMethodCodec().encodeMethodCall(
-      MethodCall('pushRouteInformation', {'location': pUri, 'uri': pUri, 'state': null}),
-    );
-    final vMessenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    await vMessenger.handlePlatformMessage('flutter/navigation', vCall, (_) {});
+  /// Lien reçu pendant que l'appli est ouverte : on appelle l'observateur de l'appli, ce que fait
+  /// Flutter à la réception du message de navigation d'Android.
+  Future<void> pushLink(WidgetTester pTester, String pUri) async {
+    final vObserver = pTester.state(find.byType(HomeApp)) as WidgetsBindingObserver;
+    await vObserver.didPushRouteInformation(RouteInformation(uri: Uri.parse(pUri)));
   }
 
   testWidgets('un lien de pièce ouvre sa fiche, une pièce inconnue ne fait rien', (pTester) async {
     await openApp(pTester);
 
-    await pushLink('home:///piece/Pi%C3%A8ce%20inconnue');
+    await pushLink(pTester, 'home:///piece/Pi%C3%A8ce%20inconnue');
     await pTester.pumpAndSettle();
     expect(find.byTooltip('Rechercher'), findsOneWidget);
 
-    await pushLink('home:///piece/Salle%20de%20bain');
+    await pushLink(pTester, 'home:///piece/Salle%20de%20bain');
     await pTester.pumpAndSettle();
 
     expect(find.text('Salle de bain'), findsWidgets);
