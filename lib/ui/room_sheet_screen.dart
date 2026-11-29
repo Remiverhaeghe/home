@@ -64,7 +64,8 @@ class RoomSheetScreen extends StatelessWidget {
     if (vSheet == null) {
       return;
     }
-    final vName = 'home-piece-${room.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-|-$'), '')}.pdf';
+    final vName =
+        'home-piece-${room.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-|-$'), '')}.pdf';
     if (await saveFile!(vName, buildRoomSheetPdf(vSheet, vNow))) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.roomSheetPdfSaved)));
     }

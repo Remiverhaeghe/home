@@ -329,7 +329,11 @@ Uint8List buildMonthlyReportPdf(MonthlyReport pReport, DateTime pNow) {
 
 /// PDF du journal de chantier : une ligne par entrée, du plus ancien au plus récent. [pDryingLabel]
 /// est le texte d'un début de suivi du séchage.
-Uint8List buildSiteJournalPdf(List<SiteEntry> pEntries, DateTime pNow, {required String pDryingLabel}) {
+Uint8List buildSiteJournalPdf(
+  List<SiteEntry> pEntries,
+  DateTime pNow, {
+  required String pDryingLabel,
+}) {
   final vFlow = _TextFlow('Journal de chantier', 'Établi le ${_date(pNow)}');
   if (pEntries.isEmpty) {
     vFlow.line('Aucune entrée.');

@@ -16,7 +16,10 @@ void main() {
   test('du plus ancien au plus récent, sans les notes sans pièce', () {
     final vEntries = buildSiteJournal(pNotes: vNotes, pDrying: {});
 
-    expect([for (final vEntry in vEntries) vEntry.text], ['Murs enduits', 'Plinthes posées', 'Chape coulée']);
+    expect(
+      [for (final vEntry in vEntries) vEntry.text],
+      ['Murs enduits', 'Plinthes posées', 'Chape coulée'],
+    );
   });
 
   test('le début du séchage entre au jour du suivi', () {

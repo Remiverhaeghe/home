@@ -45,7 +45,11 @@ class OpenWindowsSection extends StatelessWidget {
         const SizedBox(height: 8),
         if (vLines.isEmpty)
           Text(vTexts.openWindowsNone, key: const Key('open-none'))
-        else ...[Text(vTexts.openWindowsHint), const SizedBox(height: 8), ...vLines],
+        else ...[
+          Text(vTexts.openWindowsHint),
+          const SizedBox(height: 8),
+          ...vLines,
+        ],
       ],
     );
   }

@@ -36,12 +36,13 @@ List<SiteEntry> buildSiteJournal({
         ),
   ];
   // Tri stable : Dart garantit l'ordre d'origine pour les dates égales avec ce comparateur
-  final rSorted = [for (var vIndex = 0; vIndex < vEntries.length; vIndex++) (vIndex, vEntries[vIndex])]
-    ..sort((pA, pB) {
-      final vCompare = pA.$2.at.compareTo(pB.$2.at);
+  final rSorted =
+      [for (var vIndex = 0; vIndex < vEntries.length; vIndex++) (vIndex, vEntries[vIndex])]
+        ..sort((pA, pB) {
+          final vCompare = pA.$2.at.compareTo(pB.$2.at);
 
-      return vCompare != 0 ? vCompare : pA.$1.compareTo(pB.$1);
-    });
+          return vCompare != 0 ? vCompare : pA.$1.compareTo(pB.$1);
+        });
 
   return [for (final vPair in rSorted) vPair.$2];
 }
