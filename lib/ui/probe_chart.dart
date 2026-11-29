@@ -31,8 +31,12 @@ class _ProbeChartState extends State<ProbeChart> {
       return;
     }
     final vAll = [...probe, ...overlay];
-    final vStart = vAll.map((pR) => pR.at.millisecondsSinceEpoch).reduce((pA, pB) => pA < pB ? pA : pB);
-    final vEnd = vAll.map((pR) => pR.at.millisecondsSinceEpoch).reduce((pA, pB) => pA > pB ? pA : pB);
+    final vStart = vAll
+        .map((pR) => pR.at.millisecondsSinceEpoch)
+        .reduce((pA, pB) => pA < pB ? pA : pB);
+    final vEnd = vAll
+        .map((pR) => pR.at.millisecondsSinceEpoch)
+        .reduce((pA, pB) => pA > pB ? pA : pB);
     final vTarget = vStart + (vEnd - vStart) * (pDx / pWidth).clamp(0.0, 1.0);
     var vBest = probe.first;
     for (final vReading in probe) {
@@ -82,30 +86,34 @@ class _ProbeChartState extends State<ProbeChart> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(vReadout, key: const Key('chart-readout'), style: Theme.of(pContext).textTheme.labelMedium),
+        Text(
+          vReadout,
+          key: const Key('chart-readout'),
+          style: Theme.of(pContext).textTheme.labelMedium,
+        ),
         AxisFrame(
-      height: height,
-      left: vAll.length < 2
-          ? const []
-          : scaleLabels(pMin: vMin, pMax: vMax, pFormat: vUnits.temp, pBottom: 0, pTop: 1),
-      bottom: vBottom,
-      child: LayoutBuilder(
-        builder: (pContext, pBox) => GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: (pDetails) => _pick(pDetails.localPosition.dx, pBox.maxWidth),
-          onHorizontalDragUpdate: (pDetails) => _pick(pDetails.localPosition.dx, pBox.maxWidth),
-          child: CustomPaint(
-            painter: _ProbePainter(
-              probe: probe,
-              overlay: overlay,
-              probeColor: vScheme.primary,
-              overlayColor: vScheme.tertiary,
-              gridColor: vScheme.outlineVariant,
-              picked: vPicked,
+          height: height,
+          left: vAll.length < 2
+              ? const []
+              : scaleLabels(pMin: vMin, pMax: vMax, pFormat: vUnits.temp, pBottom: 0, pTop: 1),
+          bottom: vBottom,
+          child: LayoutBuilder(
+            builder: (pContext, pBox) => GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (pDetails) => _pick(pDetails.localPosition.dx, pBox.maxWidth),
+              onHorizontalDragUpdate: (pDetails) => _pick(pDetails.localPosition.dx, pBox.maxWidth),
+              child: CustomPaint(
+                painter: _ProbePainter(
+                  probe: probe,
+                  overlay: overlay,
+                  probeColor: vScheme.primary,
+                  overlayColor: vScheme.tertiary,
+                  gridColor: vScheme.outlineVariant,
+                  picked: vPicked,
+                ),
+              ),
             ),
           ),
-        ),
-      ),
         ),
       ],
     );

@@ -145,7 +145,9 @@ void main() {
         .record('clim:h', vNow.subtract(const Duration(hours: 2)), 20)
         .record('clim:h', vNow, 22);
 
-    await pTester.pumpWidget(localized(ProbeDetailScreen(name: 'Clim salon', readings: readingsOf(vLong))));
+    await pTester.pumpWidget(
+      localized(ProbeDetailScreen(name: 'Clim salon', readings: readingsOf(vLong))),
+    );
 
     // Une semaine au départ : le relevé de 10 jours est écarté, le graduation basse est 18
     expect(find.text('18,0 °C'), findsOneWidget);

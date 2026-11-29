@@ -118,10 +118,18 @@ void main() {
   ) async {
     final vDays = [
       for (var vIndex = 0; vIndex < 3; vIndex++)
-        DayAverage(day: DateTime(2026, 12, 1 + vIndex), temp: 18.0 + vIndex, humidity: 40.0 + vIndex * 10),
+        DayAverage(
+          day: DateTime(2026, 12, 1 + vIndex),
+          temp: 18.0 + vIndex,
+          humidity: 40.0 + vIndex * 10,
+        ),
     ];
     await pTester.pumpWidget(
-      localized(Scaffold(body: DayChart(days: vDays, semanticLabel: 'courbe'))),
+      localized(
+        Scaffold(
+          body: DayChart(days: vDays, semanticLabel: 'courbe'),
+        ),
+      ),
     );
 
     final vBox = pTester.getRect(find.byType(CustomPaint).last);

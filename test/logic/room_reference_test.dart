@@ -20,8 +20,14 @@ void main() {
   });
 
   test('un capteur muet laisse la place à la clim, puis au poêle', () {
-    expect(roomReference(pNow: vNow, pSensor: [at(40, 20)], pAc: [at(2, 21)])?.source, ReferenceSource.ac);
-    expect(roomReference(pNow: vNow, pSensor: [at(40, 20)], pStove: [at(2, 22)])?.source, ReferenceSource.stove);
+    expect(
+      roomReference(pNow: vNow, pSensor: [at(40, 20)], pAc: [at(2, 21)])?.source,
+      ReferenceSource.ac,
+    );
+    expect(
+      roomReference(pNow: vNow, pSensor: [at(40, 20)], pStove: [at(2, 22)])?.source,
+      ReferenceSource.stove,
+    );
   });
 
   test('dans une même source, le relevé le plus récent gagne', () {
