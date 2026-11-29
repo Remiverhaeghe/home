@@ -30,8 +30,9 @@ void main() {
     void Function(String, String)? pSaved,
   }) => pTester.pumpWidget(
     localized(
-      SingleChildScrollView(
-        child: RoomsChantierSection(
+      Scaffold(
+        body: SingleChildScrollView(
+          child: RoomsChantierSection(
           budget: pBudget,
           saveFile: (pName, pBytes) async {
             pSaved?.call(pName, utf8.decode(pBytes));
@@ -40,6 +41,7 @@ void main() {
           },
           pickFile: () async => pPicked,
           clock: () => DateTime(2026, 11, 29, 21),
+        ),
         ),
       ),
     ),
