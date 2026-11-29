@@ -116,8 +116,9 @@ void main() {
       expect(device(pMedian: 2000).quality, ResponseQuality.poor);
     });
 
-    test('quelques échecs rendent la liaison lente, un échec sur cinq la rend fragile', () {
-      expect(device(pFailures: 1).quality, ResponseQuality.slow);
+    test('plus d\'un échec sur vingt rend la liaison lente, un sur cinq la rend fragile', () {
+      expect(device(pFailures: 1).quality, ResponseQuality.good);
+      expect(device(pFailures: 2).quality, ResponseQuality.slow);
       expect(device(pFailures: 4).quality, ResponseQuality.poor);
     });
 

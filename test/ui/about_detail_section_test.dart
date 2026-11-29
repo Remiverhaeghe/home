@@ -30,16 +30,18 @@ void main() {
   Future<void> open(WidgetTester pTester, {DateTime? pClock}) async {
     await pTester.pumpWidget(
       localized(
-        SingleChildScrollView(
-          child: AboutDetailSection(
-            detail: vLog,
-            clock: () => pClock ?? vNow,
-            saveFile: (pName, pBytes) async {
-              vName = pName;
-              vBytes = pBytes;
+        Scaffold(
+          body: SingleChildScrollView(
+            child: AboutDetailSection(
+              detail: vLog,
+              clock: () => pClock ?? vNow,
+              saveFile: (pName, pBytes) async {
+                vName = pName;
+                vBytes = pBytes;
 
-              return true;
-            },
+                return true;
+              },
+            ),
           ),
         ),
       ),

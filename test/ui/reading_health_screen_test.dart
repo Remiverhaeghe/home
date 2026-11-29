@@ -26,7 +26,15 @@ void main() {
   });
   tearDown(() => vFolder.deleteSync(recursive: true));
 
+  /// L'écran est long : sur un petit écran, la liste n'aurait pas construit ses dernières lignes.
+  void tallScreen(WidgetTester pTester) {
+    pTester.view.physicalSize = const Size(1200, 4000);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+  }
+
   Future<void> open(WidgetTester pTester, {ReadHealth? pHealth}) async {
+    tallScreen(pTester);
     if (pHealth != null) {
       await pTester.runAsync(() => vFiles.saveHealth(pHealth));
     }
@@ -154,6 +162,7 @@ void main() {
     final vJournal = MemoryDetailLog(on: true)
       ..text = detailEntry(DateTime(2026, 12, 7, 7, 5), 'service', 'processus de relevé arrêté');
 
+    tallScreen(pTester);
     await pTester.pumpWidget(
       localized(
         ReadingHealthScreen(
