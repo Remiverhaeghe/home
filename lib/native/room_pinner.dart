@@ -7,7 +7,10 @@ import '../logic/room_link.dart';
 /// quand la demande n'a pas pu partir. Remplacée par une fausse dans les tests.
 Future<bool> pinRoomShortcut(String pRoom) async {
   try {
-    return await launchUrl(Uri.parse(pinLink(pRoom)), mode: LaunchMode.externalNonBrowserApplication);
+    return await launchUrl(
+      Uri.parse(pinLink(pRoom)),
+      mode: LaunchMode.externalNonBrowserApplication,
+    );
   } on Object {
     return false;
   }

@@ -739,7 +739,8 @@ class SensorsScreen extends StatelessWidget {
   /// n'ouvre rien.
   void _openRoomLink(BuildContext pContext, String pRoom) {
     final vHouse = houseController;
-    if (vHouse == null || roomSheet(pRoom, controller.sensors, vHouse.house, const [], DateTime.now()) == null) {
+    if (vHouse == null ||
+        roomSheet(pRoom, controller.sensors, vHouse.house, const [], DateTime.now()) == null) {
       return;
     }
     _open(
