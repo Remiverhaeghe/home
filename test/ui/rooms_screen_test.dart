@@ -109,6 +109,34 @@ void main() {
       expect(find.text('Bilan enregistré.'), findsOneWidget);
     });
 
+    testWidgets('le rapport du mois dernier s\'enregistre sous le nom du mois', (pTester) async {
+      final (vSensors, vHouse) = await controllers();
+      String? vName;
+      Uint8List? vBytes;
+
+      await pTester.pumpWidget(
+        localized(
+          RoomsScreen(
+            sensors: vSensors,
+            house: vHouse,
+            clock: () => DateTime(2026, 12, 3, 12),
+            saveFile: (pName, pBytes) async {
+              vName = pName;
+              vBytes = pBytes;
+
+              return true;
+            },
+          ),
+        ),
+      );
+      await pTester.tap(find.byKey(const Key('rooms-month-pdf')));
+      await pTester.pump();
+
+      expect(vName, 'home-rapport-2026-11.pdf');
+      expect(latin1.decode(vBytes!), contains('Rapport de novembre 2026'));
+      expect(find.text('Rapport du mois enregistré.'), findsOneWidget);
+    });
+
     testWidgets('renoncer à l\'enregistrement n\'affiche rien', (pTester) async {
       final (vSensors, vHouse) = await controllers();
 

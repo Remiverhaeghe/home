@@ -995,6 +995,8 @@
   "alertLevelName": "{level, select, critical{Critical} important{Important} info{Info} other{Info}}",
   "roomsPdfOpen": "Export the report as PDF",
   "roomsPdfSaved": "Report saved.",
+  "roomsMonthPdfOpen": "Export last month's report as PDF",
+  "roomsMonthPdfSaved": "Month report saved.",
   "heatingOpen": "Heating report",
   "heatingTitle": "Heating report",
   "heatingEmpty": "Add an air conditioner or the stove to track their running hours.",

@@ -8,6 +8,8 @@ import 'dart:typed_data';
 
 import 'climate_stats.dart';
 import 'house.dart';
+import 'monthly_report.dart';
+import 'notes.dart';
 import 'reading.dart';
 import 'rooms.dart';
 
@@ -191,14 +193,19 @@ Uint8List buildReportPdf(List<RoomReport> pRooms, DateTime pNow) {
     vPages.add(vPage);
   }
 
+  return _assemble(vPages);
+}
+
+/// Assemble les pages en un fichier PDF : catalogue, pages, deux polices et un contenu par page.
+Uint8List _assemble(List<_PageContent> pPages) {
   // Objets : 1 catalogue, 2 pages, 3 et 4 polices, puis (page, contenu) pour chaque page
   final vObjects = <String>[
     '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [${[for (var vI = 0; vI < vPages.length; vI++) '${5 + vI * 2} 0 R'].join(' ')}] /Count ${vPages.length} >>',
+    '<< /Type /Pages /Kids [${[for (var vI = 0; vI < pPages.length; vI++) '${5 + vI * 2} 0 R'].join(' ')}] /Count ${pPages.length} >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
   ];
-  for (final (vIndex, vPage) in vPages.indexed) {
+  for (final (vIndex, vPage) in pPages.indexed) {
     final vContentNumber = 6 + vIndex * 2;
     final vLength = latin1.encode(vPage.operators).length;
     vObjects
@@ -226,3 +233,70 @@ Uint8List buildReportPdf(List<RoomReport> pRooms, DateTime pNow) {
 
   return vOut.toBytes();
 }
+
+const _monthNames = [
+  'janvier',
+  'février',
+  'mars',
+  'avril',
+  'mai',
+  'juin',
+  'juillet',
+  'août',
+  'septembre',
+  'octobre',
+  'novembre',
+  'décembre',
+];
+
+/// PDF du rapport d'un mois : une ligne par pièce (température moyenne et extrêmes, humidité
+/// moyenne), puis les notes du mois.
+Uint8List buildMonthlyReportPdf(MonthlyReport pReport, DateTime pNow) {
+  final vPage = _PageContent();
+  var vY = _pageHeight - _margin;
+  vPage.text(
+    'Rapport de ${_monthNames[pReport.month.month - 1]} ${pReport.month.year}',
+    _margin,
+    vY - 18,
+    pSize: 20,
+    pBold: true,
+  );
+  vPage.text('Établi le ${_date(pNow)}', _margin, vY - 36);
+  vY -= 66;
+  final vPages = [vPage];
+  var vCurrent = vPage;
+  void line(String pText, {bool pBold = false, double pSize = 10}) {
+    if (vY < _margin + 20) {
+      vCurrent = _PageContent();
+      vPages.add(vCurrent);
+      vY = _pageHeight - _margin;
+    }
+    vCurrent.text(pText, _margin, vY, pBold: pBold, pSize: pSize);
+    vY -= pSize + 6;
+  }
+
+  line('Pièces', pBold: true, pSize: 13);
+  if (pReport.rooms.isEmpty) {
+    line('Aucun relevé ce mois-ci.');
+  }
+  for (final vRoom in pReport.rooms) {
+    line(
+      '${vRoom.room} : moyenne ${_number(vRoom.meanTemp)} °C '
+      '(de ${_number(vRoom.minTemp)} à ${_number(vRoom.maxTemp)}), '
+      'humidité ${vRoom.meanHumidity.round()} %',
+    );
+  }
+  vY -= 10;
+  line('Notes du mois', pBold: true, pSize: 13);
+  if (pReport.notes.isEmpty) {
+    line('Aucune note.');
+  }
+  for (final HouseNote vNote in pReport.notes) {
+    line('${_date(vNote.at)}${vNote.room == null ? '' : ' ${vNote.room}'} : ${vNote.text}');
+  }
+
+  return _assemble(vPages);
+}
+
+String _date(DateTime pAt) =>
+    '${pAt.day.toString().padLeft(2, '0')}/${pAt.month.toString().padLeft(2, '0')}/${pAt.year}';
