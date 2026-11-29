@@ -57,7 +57,9 @@ void main() {
     );
     await vSensors.load();
     vPlanStore = MemoryPlanStore(
-      PlanSettings(rooms: [if (pRoom) const Room(acHost: _host, schedule: defaultSchedule)]),
+      PlanSettings(
+        rooms: [if (pRoom) const Room(acHost: _host, schedule: defaultSchedule)],
+      ),
     );
     vPlan = PlanController(vPlanStore, vAc, vSensors);
     await vPlan.load();
@@ -88,10 +90,7 @@ void main() {
     final vStart = pTester.widget<Text>(find.byKey(const Key('plus-start-S1'))).data!;
     expect(vStart, contains('lancer à 05:40'));
     expect(vStart, contains('à 07:00'));
-    expect(
-      find.text('S1 : 100 % du temps dans la plage voulue'),
-      findsOneWidget,
-    );
+    expect(find.text('S1 : 100 % du temps dans la plage voulue'), findsOneWidget);
   });
 
   testWidgets('sans montée mesurée ni assez de relevés, rien n\'est inventé', (pTester) async {
@@ -126,10 +125,7 @@ void main() {
 
     await open(pTester);
 
-    expect(
-      find.textContaining('facture 8,00 € pour 5,00 € estimés (+60 %)'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('facture 8,00 € pour 5,00 € estimés (+60 %)'), findsOneWidget);
   });
 
   testWidgets('sans estimation possible, le dit', (pTester) async {
@@ -231,9 +227,7 @@ void main() {
 
   testWidgets('une clim plus lue depuis longtemps est signalée', (pTester) async {
     await build(
-      pRuns: AcRuns(
-        logs: {_host: RunLog(lastAt: _now.subtract(const Duration(hours: 20)))},
-      ),
+      pRuns: AcRuns(logs: {_host: RunLog(lastAt: _now.subtract(const Duration(hours: 20)))}),
     );
 
     await open(pTester);
@@ -244,9 +238,7 @@ void main() {
 
   testWidgets('une clim lue récemment n\'est pas signalée', (pTester) async {
     await build(
-      pRuns: AcRuns(
-        logs: {_host: RunLog(lastAt: _now.subtract(const Duration(hours: 1)))},
-      ),
+      pRuns: AcRuns(logs: {_host: RunLog(lastAt: _now.subtract(const Duration(hours: 1)))}),
     );
 
     await open(pTester);

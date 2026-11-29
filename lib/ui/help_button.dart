@@ -5,12 +5,13 @@ import '../l10n/gen/app_localizations.dart';
 /// Les écrans qui ont une aide.
 enum HelpTopic { sensors, heating, plan, reading }
 
-({String title, String body}) _helpOf(AppLocalizations pTexts, HelpTopic pTopic) => switch (pTopic) {
-  HelpTopic.sensors => (title: pTexts.helpSensorsTitle, body: pTexts.helpSensorsBody),
-  HelpTopic.heating => (title: pTexts.helpHeatingTitle, body: pTexts.helpHeatingBody),
-  HelpTopic.plan => (title: pTexts.helpPlanTitle, body: pTexts.helpPlanBody),
-  HelpTopic.reading => (title: pTexts.helpReadingTitle, body: pTexts.helpReadingBody),
-};
+({String title, String body}) _helpOf(AppLocalizations pTexts, HelpTopic pTopic) =>
+    switch (pTopic) {
+      HelpTopic.sensors => (title: pTexts.helpSensorsTitle, body: pTexts.helpSensorsBody),
+      HelpTopic.heating => (title: pTexts.helpHeatingTitle, body: pTexts.helpHeatingBody),
+      HelpTopic.plan => (title: pTexts.helpPlanTitle, body: pTexts.helpPlanBody),
+      HelpTopic.reading => (title: pTexts.helpReadingTitle, body: pTexts.helpReadingBody),
+    };
 
 /// Bouton « ? » de la barre d'un écran : ouvre en bas de l'écran ce qu'il faut savoir sur lui.
 class HelpButton extends StatelessWidget {

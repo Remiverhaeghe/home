@@ -8,7 +8,11 @@ void main() {
   /// Un relevé par heure sur [pHours] heures qui se terminent à [pEnd].
   List<Reading> hourly(DateTime pEnd, int pHours, double pTemp, double pHumidity) => [
     for (var vHour = 0; vHour < pHours; vHour++)
-      Reading(at: pEnd.subtract(Duration(hours: vHour)), temp: pTemp, humidity: pHumidity),
+      Reading(
+        at: pEnd.subtract(Duration(hours: vHour)),
+        temp: pTemp,
+        humidity: pHumidity,
+      ),
   ];
 
   test('les trente derniers jours contre les mêmes dates un an plus tôt', () {

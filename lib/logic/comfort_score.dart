@@ -52,5 +52,7 @@ ComfortScore? comfortScore({
     }
   }
 
-  return vCounted < comfortScoreMinReadings ? null : ComfortScore(inside: vInside, counted: vCounted);
+  return vCounted < comfortScoreMinReadings
+      ? null
+      : ComfortScore(inside: vInside, counted: vCounted);
 }

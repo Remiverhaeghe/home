@@ -61,11 +61,7 @@ void main() {
   });
 
   test('la température de confort de la pièce fait la référence', () {
-    const vCool = Room(
-      acHost: 'h',
-      schedule: defaultSchedule,
-      targets: RoomTargets(comfort: 19),
-    );
+    const vCool = Room(acHost: 'h', schedule: defaultSchedule, targets: RoomTargets(comfort: 19));
 
     final vScore = comfortScore(pRoom: vCool, pReadings: daytime((_) => 19.5), pNow: vNow)!;
 

@@ -5,7 +5,8 @@ library;
 
 import 'heating_costs.dart';
 
-String monthKey(int pYear, int pMonth) => '${pYear.toString().padLeft(4, '0')}-'
+String monthKey(int pYear, int pMonth) =>
+    '${pYear.toString().padLeft(4, '0')}-'
     '${pMonth.toString().padLeft(2, '0')}';
 
 /// Coût estimé du mois [pMonth] de l'année [pYear] pour les clims [pHosts], d'après leurs heures de

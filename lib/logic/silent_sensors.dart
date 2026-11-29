@@ -42,7 +42,9 @@ List<SilentSensor> silentSensors(
 
 /// Nom de fichier d'archive pour un capteur : lettres, chiffres, tiret et soulignement seulement.
 String archiveFileName(String pSensorName) {
-  final vSafe = pSensorName.replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_').replaceAll(RegExp(r'^_+|_+$'), '');
+  final vSafe = pSensorName
+      .replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_')
+      .replaceAll(RegExp(r'^_+|_+$'), '');
 
   return 'home-archive-${vSafe.isEmpty ? 'capteur' : vSafe}.json';
 }
