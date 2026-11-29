@@ -88,6 +88,7 @@ void main() {
       ),
     );
     await pTester.pump();
+    await pTester.pump();
   }
 
   testWidgets('le coût d\'un degré et les ouvertures de fenêtre sont montrés par pièce', (

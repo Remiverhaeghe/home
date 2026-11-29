@@ -23,6 +23,7 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Recherche, aide contextuelle et visite guidée : une loupe trouve un capteur, une pièce ou un écran ; un bouton « ? » explique chaque écran principal ; les cartes passent sur deux colonnes sur tablette ; l'appli est entièrement traduite en anglais.
 - Android natif : boutons « Absent » et « Retour » dans la notification du service, sur le widget, dans la tuile des réglages rapides et dans les raccourcis d'appli ; widget d'une pièce avec mini-courbe de 24 h. Les demandes passent par `commandes_natives.jsonl`, prises par le service (au tour suivant) ou par l'appli (à l'ouverture).
 - Affichage mural : une tablette accrochée montre chaque pièce en grand (température, humidité, consigne) en paysage et plein écran, l'écran restant allumé ; gros boutons pour allumer, éteindre et régler la consigne par 0,5 °C.
+- Chauffage, saisons et détails : coût d'un degré, deux saisons côte à côte, montée en température qui ralentit, nuits, fenêtres, objectif de saison, export CSV.
 - Sécurité des données : code d'accès, lecture seule, journal des réglages, contrôle des relevés, archive relue après écriture et fichier abîmé mis de côté.
 - Sauvegarde : un seul fichier pour tout enregistrer et tout restaurer, pour changer de téléphone.
 - Poêle à pellets Ecoforest : température de la pièce, marche et arrêt, consigne par pas de 0,5 °C, sur le réseau de la maison (voir `docs/poele-pellets.md`).
