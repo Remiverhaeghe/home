@@ -52,6 +52,27 @@ void main() {
     expect(find.byKey(const Key('forecast-off')), findsOneWidget);
   });
 
+  testWidgets('une pièce chaude reçoit le conseil de rafraîchir la nuit', (pTester) async {
+    final vSensors = [
+      Sensor(
+        name: 'Salon',
+        readings: [Reading(at: DateTime(2026, 11, 27, 11), temp: 27, humidity: 50)],
+      ),
+      Sensor(
+        name: 'Chambre',
+        readings: [Reading(at: DateTime(2026, 11, 27, 11), temp: 20, humidity: 50)],
+      ),
+    ];
+    await show(
+      pTester,
+      await weather(pTester, pEnabled: true, pForecastReadings: _forecast()),
+      vSensors,
+    );
+
+    expect(find.byKey(const Key('advice-cooling-Salon')), findsOneWidget);
+    expect(find.byKey(const Key('advice-cooling-Chambre')), findsNothing);
+  });
+
   testWidgets('autorisée mais sans prévision reçue : message d\'attente', (pTester) async {
     await show(pTester, await weather(pTester, pEnabled: true), const []);
 

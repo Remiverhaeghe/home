@@ -173,6 +173,51 @@ AiringWindow? bestAiringHour(List<Reading> pForecast, Reading pRoom, DateTime pN
   return rBest != null && rBest.inside - rBest.outside >= airingMinGap ? rBest : null;
 }
 
+/// Heures de la nuit où ouvrir rafraîchit une pièce : de 21 h à 7 h.
+const coolingFromHour = 21;
+const coolingToHour = 7;
+
+/// Température de la pièce à partir de laquelle Home conseille de la rafraîchir la nuit, en °C.
+const roomHotAt = 24.0;
+
+/// Écart minimum entre la pièce et l'air extérieur prévu pour que l'ouvrir serve, en °C.
+const coolingMinGap = 3.0;
+
+class CoolingWindow {
+  const CoolingWindow({required this.at, required this.outside, required this.inside});
+
+  final DateTime at;
+
+  /// Température extérieure prévue à cette heure, en °C.
+  final double outside;
+
+  /// Dernière température de la pièce, en °C.
+  final double inside;
+}
+
+/// Heure la plus fraîche des prochaines 24 h, entre 21 h et 7 h, pour ouvrir une pièce chaude : la
+/// pièce doit être à [roomHotAt] ou plus et l'air dehors d'au moins [coolingMinGap] de moins. Null
+/// sinon. Ne tient pas compte de l'humidité ni du vent.
+CoolingWindow? bestCoolingHour(List<Reading> pForecast, Reading pRoom, DateTime pNow) {
+  if (pRoom.temp < roomHotAt) {
+    return null;
+  }
+  final vLimit = pNow.add(const Duration(hours: 24));
+  CoolingWindow? rBest;
+  for (final vReading in pForecast) {
+    final vHour = vReading.at.hour;
+    final vNight = vHour >= coolingFromHour || vHour <= coolingToHour;
+    if (vReading.at.isBefore(pNow) || !vReading.at.isBefore(vLimit) || !vNight) {
+      continue;
+    }
+    if (rBest == null || vReading.temp < rBest.outside) {
+      rBest = CoolingWindow(at: vReading.at, outside: vReading.temp, inside: pRoom.temp);
+    }
+  }
+
+  return rBest != null && rBest.inside - rBest.outside >= coolingMinGap ? rBest : null;
+}
+
 enum HeatChoice { stove, ac }
 
 class HeatComparison {

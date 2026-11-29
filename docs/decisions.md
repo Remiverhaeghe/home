@@ -265,3 +265,9 @@ Décision : la date de la dernière sauvegarde est rangée dans `derniere-sauveg
 Contexte : le budget de chantier ne montrait que ce qui était dépensé.
 Décision : le même fichier `budget-chantier.json` (version 1) porte maintenant un budget prévu par pièce et la nature de chaque dépense (matériaux, main d'œuvre, autre) ; un fichier de l'ancien format se relit, ses dépenses sont « autre ». Les totaux par nature ne s'affichent que si plusieurs natures sont utilisées. L'export CSV (point-virgule, virgule décimale) couvre toutes les pièces. Le rapport PDF du mois reprend les dépenses datées du mois, par pièce.
 Écarté : un budget prévu global (le reste se lit pièce par pièce) ; une nature obligatoire (la saisie reste rapide, « autre » par défaut).
+
+## 2026-11-29 : rafraîchir la nuit et comparer les saisons
+
+Contexte : les conseils de ventilation ne parlaient que d'humidité ; la comparaison de saisons existante ne porte que sur la dépense de chauffage.
+Décision : le conseil de rafraîchissement vise une pièce à 24 °C ou plus et une heure entre 21 h et 7 h où l'air extérieur prévu est d'au moins 3 °C plus frais ; il ignore l'humidité et le vent. La comparaison de saisons d'une pièce se calcule sur les relevés gardés (jours d'au moins 12 relevés), du 1er octobre à hier contre la même durée un an avant, avec au moins 7 jours de chaque côté ; sans relevés de l'an dernier (archivés), rien ne s'affiche.
+Écarté : lire `saisons.json` pour la comparaison (il garde la dépense et les heures, pas les températures par pièce) ; des seuils de fenêtre ouverte réglables (le réglage doit atteindre le service d'arrière-plan et les cinq appelants de `evaluateAlerts`, pour une alerte qui n'a pas gêné jusqu'ici).
