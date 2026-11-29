@@ -20,7 +20,9 @@ class _AboutRecoverySectionState extends State<AboutRecoverySection> {
 
   Future<void> _clear() async {
     await clearQuarantine(widget.files.folder);
-    setState(() => _names = quarantinedNames(widget.files.folder));
+    setState(() {
+      _names = quarantinedNames(widget.files.folder);
+    });
   }
 
   @override
