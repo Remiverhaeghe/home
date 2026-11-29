@@ -82,7 +82,7 @@ class ReadingsTaskHandler extends TaskHandler {
     try {
       final vRunner = _runner ??= PlanRunner(
         pFolder: pFolder,
-        pLink: HttpDaikinLink(),
+        pLink: HttpDaikinLink(detail: FileDetailLog(pFolder)),
         pPelletLink: HttpsPelletLink(),
       );
       final vAlerts = await vRunner.run(DateTime.now(), pDetail: pDetail);

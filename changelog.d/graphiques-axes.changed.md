@@ -1,1 +1,0 @@
-- Les courbes (détail d'un capteur, sonde, comparaison) ont des graduations avec leur unité (°C, %) et des repères de dates ou d'heures. La grille « température moyenne par heure et par jour » indique les heures et une légende du plus froid au plus chaud en °C.
