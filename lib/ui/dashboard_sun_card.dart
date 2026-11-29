@@ -81,8 +81,9 @@ class _DashboardSunCardState extends State<DashboardSunCard> {
                 ),
               ),
               const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 16,
                 children: [
                   Text(
                     vTexts.dashSunrise(vHour.format(vTimes.sunrise)),
