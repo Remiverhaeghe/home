@@ -8,6 +8,7 @@ import '../logic/advice.dart';
 import '../logic/pdf_report.dart';
 import '../logic/rooms.dart';
 import '../state/house_controller.dart';
+import '../state/drying_controller.dart';
 import '../state/notes_controller.dart';
 import '../state/sensors_controller.dart';
 import '../state/weather_controller.dart';
@@ -35,6 +36,7 @@ class RoomsScreen extends StatelessWidget {
     this.probeStore,
     this.probeNames = const {},
     this.notes,
+    this.drying,
     this.clock = DateTime.now,
   });
 
@@ -52,6 +54,7 @@ class RoomsScreen extends StatelessWidget {
 
   /// Notes de la maison, pour celles de chaque pièce ; sans elles, la fiche n'en montre pas.
   final NotesController? notes;
+  final DryingController? drying;
 
   Future<void> _export(BuildContext pContext) async {
     final vTexts = AppLocalizations.of(pContext);
@@ -149,6 +152,7 @@ class RoomsScreen extends StatelessWidget {
                           sensors: sensors,
                           house: house,
                           notes: notes,
+                          drying: drying,
                           clock: clock,
                         ),
                       ),

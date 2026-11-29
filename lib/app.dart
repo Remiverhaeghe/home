@@ -18,6 +18,7 @@ import 'logic/units.dart';
 import 'state/appearance_controller.dart';
 import 'state/command_log.dart';
 import 'state/list_prefs_controller.dart';
+import 'state/drying_controller.dart';
 import 'state/notes_controller.dart';
 import 'storage/seen_news_store.dart';
 import 'state/pellet_controller.dart';
@@ -61,6 +62,7 @@ class HomeApp extends StatefulWidget {
     this.backupFiles,
     this.appearance,
     this.notes,
+    this.drying,
     this.listPrefs,
     this.commandLog,
     this.seenNews,
@@ -96,6 +98,7 @@ class HomeApp extends StatefulWidget {
   /// Thème et taille du texte ; sans lui, thème sombre et texte normal.
   final AppearanceController? appearance;
   final NotesController? notes;
+  final DryingController? drying;
 
   /// Tri, filtre et favoris de la liste des capteurs.
   final ListPrefsController? listPrefs;
@@ -436,6 +439,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
             backupFiles: widget.backupFiles,
             appearance: widget.appearance,
             notes: widget.notes,
+            drying: widget.drying,
             listPrefs: widget.listPrefs,
             commandLog: widget.commandLog,
             seenNews: widget.seenNews,

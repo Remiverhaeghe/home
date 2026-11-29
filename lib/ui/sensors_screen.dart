@@ -30,6 +30,7 @@ import '../state/house_controller.dart';
 import '../logic/sensor_list.dart';
 import '../state/command_log.dart';
 import '../state/list_prefs_controller.dart';
+import '../state/drying_controller.dart';
 import '../state/notes_controller.dart';
 import '../storage/seen_news_store.dart';
 import '../storage/backup_files.dart';
@@ -127,6 +128,7 @@ class SensorsScreen extends StatelessWidget {
     this.backupFiles,
     this.appearance,
     this.notes,
+    this.drying,
     this.listPrefs,
     this.commandLog,
     this.seenNews,
@@ -177,6 +179,7 @@ class SensorsScreen extends StatelessWidget {
   final BackupFiles? backupFiles;
   final AppearanceController? appearance;
   final NotesController? notes;
+  final DryingController? drying;
 
   /// Tri, filtre, regroupement et favoris de la liste ; sans lui, la liste reste groupée par étage.
   final ListPrefsController? listPrefs;
@@ -401,6 +404,7 @@ class SensorsScreen extends StatelessWidget {
                 saveFile: saveFile,
                 probeStore: probeStore,
                 notes: notes,
+                drying: drying,
                 probeNames: {
                   for (final vUnit in acController?.units ?? const <AcUnit>[])
                     acProbeId(vUnit.host): vUnit.name,

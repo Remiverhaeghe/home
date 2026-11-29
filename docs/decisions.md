@@ -189,3 +189,10 @@ Contexte : le thème horaire changeait à heure fixe, même en été quand la nu
 Décision : le thème « Horaire » suit le lever et le coucher du soleil à la maison quand son lieu est saisi (formule simplifiée de la NOAA, calculée sur le téléphone, aucun accès réseau), sinon 20 h et 7 h ; les jours sans lever ni coucher retombent sur les heures fixes. Les indicateurs de l'accueil sont au plus quatre, rangés dans `liste.json` avec le reste de l'affichage de la liste, calculés sur les relevés de moins de six heures, dehors exclu des pièces. Effacer l'historique des commandes demande confirmation et écrit le fichier avant de vider l'écran.
 Écarté : un thème « Soleil » à part (cinq choix ne tiennent pas sur la ligne) ; un raccourci d'écran d'accueil vers une pièce (natif Android, impossible à vérifier ici) ; des indicateurs de coût ou de pellets (ils ont leur écran).
 Limite : la formule du soleil est juste à quelques minutes près ; un changement de lieu ne replanifie le minuteur du thème qu'au prochain changement.
+
+## 2026-11-29 : séchage d'une chape et limites du chantier
+
+Contexte : Rémi fait des travaux ; une chape ou un enduit se couvre quand il est sec, et Home ne mesure que l'air.
+Décision : sur la fiche d'une pièce, « Suivre le séchage » range la pièce et la date dans `sechage.json`. La tendance se lit sur les trois derniers jours complets du suivi (au moins six relevés par jour, quatre jours en tout) : une variation de 1 point par jour ou plus, vers le bas, le haut ou rien. Le texte dit toujours que l'air n'est pas le matériau. Le carnet d'entretien, oublié de la sauvegarde au lot J, y entre avec `sechage.json`.
+Écarté : dire « sec » ou « prêt à carreler » (seul un hygromètre de matériau le sait) ; des photos sur les notes de pièce (il faut ajouter une dépendance de sélecteur d'images et une permission, à décider) ; faire lire `home-pieces.json` par Atelier depuis ce dépôt (c'est un autre dépôt, avec son propre lot).
+Limite : une pièce aérée ou chauffée fait baisser l'humidité de l'air sans que la chape sèche davantage.
