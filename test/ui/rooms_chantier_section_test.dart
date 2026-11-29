@@ -33,15 +33,15 @@ void main() {
       Scaffold(
         body: SingleChildScrollView(
           child: RoomsChantierSection(
-          budget: pBudget,
-          saveFile: (pName, pBytes) async {
-            pSaved?.call(pName, utf8.decode(pBytes));
+            budget: pBudget,
+            saveFile: (pName, pBytes) async {
+              pSaved?.call(pName, utf8.decode(pBytes));
 
-            return true;
-          },
-          pickFile: () async => pPicked,
-          clock: () => DateTime(2026, 11, 29, 21),
-        ),
+              return true;
+            },
+            pickFile: () async => pPicked,
+            clock: () => DateTime(2026, 11, 29, 21),
+          ),
         ),
       ),
     ),
