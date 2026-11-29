@@ -1,0 +1,168 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/alerts.dart';
+import '../logic/house.dart';
+import '../logic/pellet.dart';
+import '../logic/reading.dart';
+import '../logic/room_link.dart';
+import '../logic/rooms.dart';
+import '../logic/site_budget.dart';
+import 'units_scope.dart';
+
+Card _card(Key pKey, String pTitle, BuildContext pContext, List<Widget> pChildren) => Card(
+  key: pKey,
+  margin: EdgeInsets.zero,
+  child: Padding(
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(pTitle, style: Theme.of(pContext).textTheme.titleMedium),
+        const SizedBox(height: 8),
+        ...pChildren,
+      ],
+    ),
+  ),
+);
+
+/// Alertes du moment, calculées sur les derniers relevés (gel, humidité, capteur muet, aération…).
+class DashboardAlertsBlock extends StatelessWidget {
+  const DashboardAlertsBlock({
+    super.key,
+    required this.sensors,
+    required this.house,
+    required this.now,
+  });
+
+  final List<Sensor> sensors;
+  final House house;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vAlerts = evaluateAlerts(
+      sensors,
+      now,
+      pOutdoor: {
+        for (final vSensor in sensors)
+          if (house.placeOf(vSensor.name).outdoor) vSensor.name,
+      },
+    );
+
+    return _card(const Key('dash-alerts'), vTexts.dashAlertsTitle, pContext, [
+      if (vAlerts.isEmpty)
+        Text(vTexts.dashAlertsNone, key: const Key('dash-alerts-none'))
+      else
+        for (final vAlert in vAlerts)
+          Text(alertSummary([vAlert]), key: Key('dash-alert-${vAlert.key}')),
+    ]);
+  }
+}
+
+/// État du poêle : allumé ou éteint, température de la pièce et consigne.
+class DashboardHeatingBlock extends StatelessWidget {
+  const DashboardHeatingBlock({super.key, required this.state});
+
+  final PelletState? state;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vUnits = UnitsScope.of(pContext);
+    final vState = state;
+
+    return _card(const Key('dash-heating'), vTexts.dashHeatingTitle, pContext, [
+      if (vState == null)
+        Text(vTexts.dashHeatingNone)
+      else
+        Text(
+          vState.isOn
+              ? vTexts.dashHeatingOn(vUnits.temp(vState.roomC), vUnits.temp(vState.targetC))
+              : vTexts.dashHeatingOff(vUnits.temp(vState.roomC)),
+          key: Key(vState.isOn ? 'dash-stove-on' : 'dash-stove-off'),
+        ),
+    ]);
+  }
+}
+
+/// Dépensé et reste du budget prévu du chantier de la maison.
+class DashboardBudgetBlock extends StatelessWidget {
+  const DashboardBudgetBlock({super.key, required this.data});
+
+  final SiteBudgetData data;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMoney = NumberFormat('0.00', Localizations.localeOf(pContext).toString());
+    final vBudget = houseBudget(data);
+    final vLeft = vBudget?.remaining;
+
+    return _card(const Key('dash-budget'), vTexts.dashBudgetTitle, pContext, [
+      if (vBudget == null)
+        Text(vTexts.dashBudgetNone)
+      else if (vLeft == null)
+        Text(vTexts.dashBudgetSpent(vMoney.format(vBudget.spent)))
+      else if (vLeft >= 0)
+        Text(
+          vTexts.dashBudgetLeft(
+            vMoney.format(vBudget.spent),
+            vMoney.format(vBudget.planned),
+            vMoney.format(vLeft),
+          ),
+        )
+      else
+        Text(
+          vTexts.dashBudgetOver(
+            vMoney.format(vBudget.spent),
+            vMoney.format(vBudget.planned),
+            vMoney.format(-vLeft),
+          ),
+        ),
+    ]);
+  }
+}
+
+/// Une pastille par pièce avec sa température ; toucher ouvre la fiche de la pièce.
+class DashboardRoomsBlock extends StatelessWidget {
+  const DashboardRoomsBlock({
+    super.key,
+    required this.sensors,
+    required this.house,
+    required this.links,
+  });
+
+  final List<Sensor> sensors;
+  final House house;
+
+  /// Reçoit la pièce demandée ; l'écran des capteurs ouvre la fiche par-dessus l'accueil.
+  final ValueNotifier<RoomRequest?>? links;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vUnits = UnitsScope.of(pContext);
+    final vRooms = roomStatuses(sensors, house);
+
+    return _card(const Key('dash-rooms'), vTexts.dashRoomsTitle, pContext, [
+      if (vRooms.isEmpty)
+        Text(vTexts.dashRoomsNone)
+      else
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final vRoom in vRooms)
+              ActionChip(
+                key: Key('dash-room-${vRoom.room}'),
+                label: Text('${vRoom.room} · ${vUnits.temp(vRoom.temp)}'),
+                onPressed: links == null ? null : () => links!.value = RoomRequest(vRoom.room),
+              ),
+          ],
+        ),
+    ]);
+  }
+}

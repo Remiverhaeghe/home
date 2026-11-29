@@ -2,13 +2,18 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/dashboard_prefs.dart';
+import '../logic/site_budget.dart';
 import '../logic/home_indicators.dart';
 import '../logic/house.dart';
 import '../logic/reading.dart';
+import '../logic/room_link.dart';
 import '../state/dashboard_prefs_controller.dart';
 import '../state/house_controller.dart';
+import '../state/pellet_controller.dart';
+import '../state/site_budget_controller.dart';
 import '../state/sensors_controller.dart';
 import '../state/weather_controller.dart';
+import 'dashboard_extra_blocks.dart';
 import 'dashboard_options_sheet.dart';
 import 'dashboard_saint_card.dart';
 import 'dashboard_sun_card.dart';
@@ -32,6 +37,9 @@ class DashboardScreen extends StatelessWidget {
     required this.onShowSensors,
     this.houseController,
     this.weatherController,
+    this.pelletController,
+    this.budget,
+    this.roomLinks,
     this.prefs,
     this.clock = DateTime.now,
   });
@@ -39,6 +47,11 @@ class DashboardScreen extends StatelessWidget {
   final SensorsController controller;
   final HouseController? houseController;
   final WeatherController? weatherController;
+  final PelletController? pelletController;
+  final SiteBudgetController? budget;
+
+  /// Pièce demandée depuis l'accueil, ouverte par l'écran des capteurs.
+  final ValueNotifier<RoomRequest?>? roomLinks;
 
   /// Choix des blocs ; sans lui, tous les blocs dans l'ordre de départ.
   final DashboardPrefsController? prefs;
@@ -57,6 +70,18 @@ class DashboardScreen extends StatelessWidget {
         house: vHouse,
         forecast: weatherController?.forecast ?? const [],
         now: clock(),
+      ),
+      DashBlock.alerts => DashboardAlertsBlock(
+        sensors: controller.sensors,
+        house: vHouse,
+        now: clock(),
+      ),
+      DashBlock.heating => DashboardHeatingBlock(state: pelletController?.state),
+      DashBlock.budget => DashboardBudgetBlock(data: budget?.data ?? const SiteBudgetData()),
+      DashBlock.rooms => DashboardRoomsBlock(
+        sensors: controller.sensors,
+        house: vHouse,
+        links: roomLinks,
       ),
     };
   }
@@ -84,7 +109,14 @@ class DashboardScreen extends StatelessWidget {
         ],
       ),
       body: ListenableBuilder(
-        listenable: Listenable.merge([controller, ?houseController, ?weatherController, ?vPrefs]),
+        listenable: Listenable.merge([
+          controller,
+          ?houseController,
+          ?weatherController,
+          ?pelletController,
+          ?budget,
+          ?vPrefs,
+        ]),
         builder: (pContext, _) {
           final vShown = vPrefs?.prefs.shown ?? const DashboardPrefs().shown;
 

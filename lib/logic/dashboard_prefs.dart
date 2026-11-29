@@ -3,11 +3,14 @@ library;
 
 import 'dart:convert';
 
-enum DashBlock { weather, sun, saint, house }
+enum DashBlock { weather, sun, saint, house, alerts, heating, budget, rooms }
 
-/// Blocs montrés, dans l'ordre d'affichage. Au départ : tous.
+/// Blocs montrés au départ ; les autres s'ajoutent dans le réglage de l'accueil.
+const defaultDashBlocks = [DashBlock.weather, DashBlock.sun, DashBlock.saint, DashBlock.house];
+
+/// Blocs montrés, dans l'ordre d'affichage.
 class DashboardPrefs {
-  const DashboardPrefs({this.shown = DashBlock.values});
+  const DashboardPrefs({this.shown = defaultDashBlocks});
 
   final List<DashBlock> shown;
 

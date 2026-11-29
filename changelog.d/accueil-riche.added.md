@@ -1,0 +1,1 @@
+- Accueil : quatre blocs à ajouter depuis le réglage — alertes en cours, état du poêle, budget du chantier (dépensé et reste) et pastilles des pièces qui ouvrent leur fiche.

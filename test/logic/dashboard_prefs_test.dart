@@ -6,8 +6,8 @@ import 'package:home/state/dashboard_prefs_controller.dart';
 import 'package:home/storage/dashboard_prefs_store.dart';
 
 void main() {
-  test('au départ tous les blocs sont montrés', () {
-    expect(const DashboardPrefs().shown, DashBlock.values);
+  test('au départ les quatre premiers blocs sont montrés', () {
+    expect(const DashboardPrefs().shown, defaultDashBlocks);
   });
 
   test('le fichier se relit, un bloc inconnu ou répété est ignoré', () {
@@ -25,9 +25,9 @@ void main() {
   });
 
   test('un fichier abîmé redonne l\'accueil de départ', () {
-    expect(parseDashboardPrefs('pas du json').shown, DashBlock.values);
-    expect(parseDashboardPrefs('[]').shown, DashBlock.values);
-    expect(parseDashboardPrefs('{"shown":3}').shown, DashBlock.values);
+    expect(parseDashboardPrefs('pas du json').shown, defaultDashBlocks);
+    expect(parseDashboardPrefs('[]').shown, defaultDashBlocks);
+    expect(parseDashboardPrefs('{"shown":3}').shown, defaultDashBlocks);
   });
 
   test('le contrôleur cache, remet, déplace et range', () async {
@@ -55,7 +55,7 @@ void main() {
     expect(vController.prefs.shown.last, DashBlock.house);
 
     await vController.reset();
-    expect(vController.prefs.shown, DashBlock.values);
+    expect(vController.prefs.shown, defaultDashBlocks);
   });
 
   test('le soleil avance du lever au coucher, et n\'est pas là la nuit', () {
