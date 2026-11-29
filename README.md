@@ -27,7 +27,7 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Chauffage, saisons et détails : coût d'un degré, deux saisons côte à côte, montée en température qui ralentit, nuits, fenêtres, objectif de saison, export CSV.
 - Bilan du chauffage : dépense estimée à la fin du mois (clim et poêle) et rappel de commande de pellets sous trois semaines d'autonomie.
 - Séchage d'une chape ou d'un enduit : suivi de l'humidité de l'air de la pièce depuis sa fiche (indicatif, voir `docs/decisions.md`), rangé dans `sechage.json`.
-- Budget de chantier : dépenses saisies à la main sur la fiche d'une pièce (objet, montant), total par pièce, repris dans la fiche PDF ; rangé dans `budget-chantier.json` et dans la sauvegarde.
+- Budget de chantier : dépenses saisies à la main sur la fiche d'une pièce (objet, montant), total par pièce, repris dans la fiche PDF ; budget prévu par pièce avec le reste, nature de la dépense, export CSV, dépenses du mois dans le rapport PDF ; rangé dans `budget-chantier.json` et dans la sauvegarde.
 - Sauvegarde : date de la dernière sauvegarde (`derniere-sauvegarde.txt`, hors sauvegarde), avertissement après 30 jours, fichiers illisibles signalés, restauration au choix fichier par fichier.
 - Capteurs Xiaomi (micrologiciel libre ATC) : annonces Bluetooth écoutées pendant « Actualiser », sans connexion ; pas encore essayé sur un capteur.
 - Entretien des capteurs : capteurs peut-être déplacés (profil très changé depuis deux jours), archivage en CSV compressé des relevés de plus de deux ans.

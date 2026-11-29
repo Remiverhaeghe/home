@@ -1,8 +1,11 @@
-/// Budget de chantier par pièce : des dépenses saisies à la main (matériaux, artisan), avec un
-/// total par pièce. Rien n'est supposé : Home ne connaît aucun prix.
+/// Budget de chantier par pièce : des dépenses saisies à la main (matériaux, artisan), un budget
+/// prévu par pièce et les totaux. Rien n'est supposé : Home ne connaît aucun prix.
 library;
 
 import 'dart:convert';
+
+/// Nature d'une dépense ; `other` quand on ne précise pas.
+enum ExpenseKind { materials, labour, other }
 
 /// Une dépense de chantier.
 class BudgetItem {
@@ -11,6 +14,7 @@ class BudgetItem {
     required this.room,
     required this.label,
     required this.amount,
+    this.kind = ExpenseKind.other,
   });
 
   /// Jour de la dépense, à minuit.
@@ -20,32 +24,46 @@ class BudgetItem {
 
   /// Montant en euros, strictement positif.
   final double amount;
+  final ExpenseKind kind;
 
   Map<String, Object> toJson() => {
     'at': at.toIso8601String(),
     'room': room,
     'label': label,
     'amount': amount,
+    'kind': kind.name,
   };
 }
 
-/// Fichier `budget-chantier.json`, version 1.
-String siteBudgetJson(List<BudgetItem> pItems) => jsonEncode({
+/// Contenu de `budget-chantier.json` : les dépenses et le budget prévu par pièce.
+class SiteBudgetData {
+  const SiteBudgetData({this.items = const [], this.planned = const {}});
+
+  final List<BudgetItem> items;
+
+  /// Budget prévu par pièce, en euros.
+  final Map<String, double> planned;
+}
+
+/// Fichier `budget-chantier.json`, version 1 ; `kind` et `planned` s'ajoutent au format d'origine
+/// sans le casser.
+String siteBudgetJson(SiteBudgetData pData) => jsonEncode({
   'version': 1,
-  'items': [for (final vItem in pItems) vItem.toJson()],
+  'items': [for (final vItem in pData.items) vItem.toJson()],
+  'planned': pData.planned,
 });
 
 /// Relit le fichier ; une ligne illisible ou à montant nul est ignorée, un fichier abîmé ou d'une
-/// autre version donne une liste vide.
-List<BudgetItem> parseSiteBudget(String pText) {
+/// autre version est vide. Une nature inconnue ou absente devient `other`.
+SiteBudgetData parseSiteBudget(String pText) {
   final Object? vRoot;
   try {
     vRoot = jsonDecode(pText);
   } on FormatException {
-    return [];
+    return const SiteBudgetData();
   }
   if (vRoot is! Map<String, dynamic> || vRoot['version'] != 1 || vRoot['items'] is! List) {
-    return [];
+    return const SiteBudgetData();
   }
   final rItems = <BudgetItem>[];
   for (final vEntry in vRoot['items'] as List) {
@@ -62,19 +80,34 @@ List<BudgetItem> parseSiteBudget(String pText) {
         vLabel is String &&
         vLabel.trim().isNotEmpty &&
         vAmount is num &&
-        vAmount > 0) {
+        vAmount > 0 &&
+        vAmount.isFinite) {
       rItems.add(
         BudgetItem(
           at: DateTime(vAt.year, vAt.month, vAt.day),
           room: vRoom,
           label: vLabel,
           amount: vAmount.toDouble(),
+          kind: ExpenseKind.values.firstWhere(
+            (pKind) => pKind.name == vEntry['kind'],
+            orElse: () => ExpenseKind.other,
+          ),
         ),
       );
     }
   }
+  final rPlanned = <String, double>{};
+  final vPlanned = vRoot['planned'];
+  if (vPlanned is Map) {
+    for (final vEntry in vPlanned.entries) {
+      final vValue = vEntry.value;
+      if (vEntry.key is String && vValue is num && vValue > 0 && vValue.isFinite) {
+        rPlanned[vEntry.key as String] = vValue.toDouble();
+      }
+    }
+  }
 
-  return rItems;
+  return SiteBudgetData(items: rItems, planned: rPlanned);
 }
 
 /// Dépenses d'une pièce, de la plus ancienne à la plus récente.
@@ -95,4 +128,47 @@ Map<String, double> totalsByRoom(List<BudgetItem> pItems) {
   }
 
   return rTotals;
+}
+
+/// Total par nature de dépense, pour les natures qui en ont.
+Map<ExpenseKind, double> totalsByKind(List<BudgetItem> pItems) {
+  final rTotals = <ExpenseKind, double>{};
+  for (final vItem in pItems) {
+    rTotals[vItem.kind] = (rTotals[vItem.kind] ?? 0) + vItem.amount;
+  }
+
+  return rTotals;
+}
+
+/// Reste du budget prévu d'une pièce : positif tant qu'il reste de la marge, négatif au-delà.
+/// Null quand aucun budget n'est prévu pour la pièce.
+double? remaining(SiteBudgetData pData, String pRoom) {
+  final vPlanned = pData.planned[pRoom];
+
+  return vPlanned == null ? null : vPlanned - roomTotal(pData.items, pRoom);
+}
+
+/// Dépenses faites dans le mois de [pMonth].
+List<BudgetItem> itemsOfMonth(List<BudgetItem> pItems, DateTime pMonth) => [
+  for (final vItem in pItems)
+    if (vItem.at.year == pMonth.year && vItem.at.month == pMonth.month) vItem,
+];
+
+String _two(int pValue) => pValue.toString().padLeft(2, '0');
+
+/// Les dépenses en CSV (séparateur point-virgule, virgule décimale pour un tableur français) :
+/// date, pièce, nature, objet, montant. Les points-virgules et retours à la ligne du texte sont
+/// remplacés pour ne pas casser les colonnes.
+String siteBudgetCsv(List<BudgetItem> pItems) {
+  String clean(String pText) => pText.replaceAll(RegExp(r'[;\r\n]+'), ' ').trim();
+  final vSorted = [...pItems]..sort((pA, pB) => pA.at.compareTo(pB.at));
+  final vBuffer = StringBuffer('date;piece;nature;objet;montant\n');
+  for (final vItem in vSorted) {
+    vBuffer.writeln(
+      '${vItem.at.year}-${_two(vItem.at.month)}-${_two(vItem.at.day)};${clean(vItem.room)};'
+      '${vItem.kind.name};${clean(vItem.label)};${vItem.amount.toStringAsFixed(2).replaceAll('.', ',')}',
+    );
+  }
+
+  return vBuffer.toString();
 }

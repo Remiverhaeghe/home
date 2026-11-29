@@ -328,7 +328,12 @@ List<String> _wrap(String pText, int pWidth) {
 
 /// PDF du rapport d'un mois : une ligne par pièce (température moyenne et extrêmes, humidité
 /// moyenne), puis les notes du mois.
-Uint8List buildMonthlyReportPdf(MonthlyReport pReport, DateTime pNow, {MonthHeating? pHeating}) {
+Uint8List buildMonthlyReportPdf(
+  MonthlyReport pReport,
+  DateTime pNow, {
+  MonthHeating? pHeating,
+  List<BudgetItem> pExpenses = const [],
+}) {
   final vFlow = _TextFlow(
     'Rapport de ${_monthNames[pReport.month.month - 1]} ${pReport.month.year}',
     'Établi le ${_date(pNow)}',
@@ -344,6 +349,18 @@ Uint8List buildMonthlyReportPdf(MonthlyReport pReport, DateTime pNow, {MonthHeat
         ].join(', '),
       )
       ..gap(10);
+  }
+  if (pExpenses.isNotEmpty) {
+    vFlow
+      ..line('Dépenses de chantier', pBold: true, pSize: 13)
+      ..line(
+        'Total : ${_money(pExpenses.fold<double>(0, (pSum, pItem) => pSum + pItem.amount))} EUR',
+      );
+    final vRooms = totalsByRoom(pExpenses);
+    for (final vRoom in (vRooms.keys.toList()..sort())) {
+      vFlow.line('$vRoom : ${_money(vRooms[vRoom]!)} EUR');
+    }
+    vFlow.gap(10);
   }
   vFlow.line('Pièces', pBold: true, pSize: 13);
   if (pReport.rooms.isEmpty) {
@@ -424,6 +441,7 @@ Uint8List buildRoomSheetPdf(
   DateTime pNow, {
   List<DayAverage> pDays = const [],
   List<BudgetItem> pBudget = const [],
+  double? pPlanned,
 }) {
   final vFlow = _TextFlow('Pièce : ${pSheet.room}', 'Établie le ${_date(pNow)}');
   if (pSheet.floor != null) {
@@ -464,15 +482,21 @@ Uint8List buildRoomSheetPdf(
   for (final vNote in pSheet.notes.reversed) {
     vFlow.line('${_date(vNote.at)} : ${vNote.text}');
   }
-  if (pBudget.isNotEmpty) {
+  if (pBudget.isNotEmpty || pPlanned != null) {
     vFlow.gap(8);
     vFlow.line('Budget du chantier', pBold: true, pSize: 13);
     for (final vItem in pBudget) {
       vFlow.line('${_date(vItem.at)} : ${vItem.label}, ${_money(vItem.amount)} EUR');
     }
-    vFlow.line(
-      'Total : ${_money(pBudget.fold<double>(0, (pSum, pItem) => pSum + pItem.amount))} EUR',
-    );
+    final vSpent = pBudget.fold<double>(0, (pSum, pItem) => pSum + pItem.amount);
+    vFlow.line('Total : ${_money(vSpent)} EUR');
+    if (pPlanned != null) {
+      vFlow.line(
+        vSpent <= pPlanned
+            ? 'Budget prévu : ${_money(pPlanned)} EUR, reste ${_money(pPlanned - vSpent)} EUR'
+            : 'Budget prévu : ${_money(pPlanned)} EUR, dépassé de ${_money(vSpent - pPlanned)} EUR',
+      );
+    }
   }
 
   return _assemble(vFlow.pages);

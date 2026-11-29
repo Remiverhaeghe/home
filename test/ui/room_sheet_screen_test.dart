@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
+import 'package:home/logic/site_budget.dart';
 import 'package:home/logic/notes.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/state/house_controller.dart';
@@ -155,12 +156,12 @@ void main() {
 
     expect(find.text('Parquet'), findsOneWidget);
     expect(find.textContaining('600'), findsWidgets);
-    expect(vStore.saved.single.room, 'Salon');
-    expect(vStore.saved.single.amount, 600.5);
+    expect(vStore.saved.items.single.room, 'Salon');
+    expect(vStore.saved.items.single.amount, 600.5);
 
     await pTester.tap(find.byIcon(Icons.delete_outline));
     await pTester.pumpAndSettle();
-    expect(vStore.saved, isEmpty);
+    expect(vStore.saved.items, isEmpty);
     expect(find.byKey(const Key('budget-empty')), findsOneWidget);
   });
 
@@ -189,7 +190,88 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('budget-save')), findsOneWidget);
-    expect(vStore.saved, isEmpty);
+    expect(vStore.saved.items, isEmpty);
+  });
+
+  testWidgets('le budget prévu, la nature et le reste se saisissent sur la fiche', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    final vStore = MemorySiteBudgetStore();
+    final vBudget = SiteBudgetController(vStore);
+    await vBudget.load();
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          budget: vBudget,
+          clock: () => vNow,
+        ),
+      ),
+    );
+
+    await pTester.ensureVisible(find.byKey(const Key('budget-plan')));
+    await pTester.tap(find.byKey(const Key('budget-plan')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('budget-planned-amount')), '500');
+    await pTester.tap(find.byKey(const Key('budget-planned-save')));
+    await pTester.pumpAndSettle();
+    expect(vStore.saved.planned, {'Salon': 500});
+
+    await pTester.ensureVisible(find.byKey(const Key('budget-add')));
+    await pTester.tap(find.byKey(const Key('budget-add')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('budget-label')), 'Parquet');
+    await pTester.enterText(find.byKey(const Key('budget-amount')), '600');
+    await pTester.tap(find.byKey(const Key('budget-kind')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.text('Matériaux').last);
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('budget-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vStore.saved.items.single.kind, ExpenseKind.materials);
+    expect(find.textContaining('Dépassé de 100,00'), findsOneWidget);
+  });
+
+  testWidgets('l\'export CSV des dépenses part dans un fichier', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    final vBudget = SiteBudgetController(
+      MemorySiteBudgetStore(
+        SiteBudgetData(
+          items: [
+            BudgetItem(at: DateTime(2026, 11, 20), room: 'Salon', label: 'Colle', amount: 12),
+          ],
+        ),
+      ),
+    );
+    await vBudget.load();
+    String? vName;
+    String? vContent;
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          budget: vBudget,
+          saveFile: (pName, pBytes) async {
+            vName = pName;
+            vContent = utf8.decode(pBytes);
+
+            return true;
+          },
+          clock: () => vNow,
+        ),
+      ),
+    );
+    await pTester.ensureVisible(find.byKey(const Key('budget-csv')));
+    await pTester.tap(find.byKey(const Key('budget-csv')));
+    await pTester.pumpAndSettle();
+
+    expect(vName, 'home-budget-chantier.csv');
+    expect(vContent, contains('2026-11-20;Salon;other;Colle;12,00'));
+    expect(find.text('Dépenses exportées.'), findsOneWidget);
   });
 
   testWidgets('une pièce sans capteur n\'a pas de fiche', (pTester) async {
