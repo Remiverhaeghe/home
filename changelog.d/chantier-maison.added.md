@@ -1,0 +1,1 @@
+- Chronologie de la maison : les notes de pièce et les débuts de séchage y entrent (filtre « Chantier »). Séchage : un rappel de 7, 14 ou 30 jours s'ajoute au carnet d'entretien pour aller voir si la chape est prête. Fiche de pièce exportable en PDF (niveau, dimensions, volume, capteurs, mesures, notes).

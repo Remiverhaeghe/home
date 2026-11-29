@@ -4,7 +4,9 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/drying.dart';
 import '../logic/reading.dart';
+import '../logic/reminders.dart';
 import '../state/drying_controller.dart';
+import '../storage/background_files.dart';
 
 /// Suivi du séchage d'une chape ou d'un enduit sur la fiche d'une pièce : l'humidité de l'air
 /// baisse-t-elle encore ? Le texte rappelle que l'air n'est pas le matériau.
@@ -15,6 +17,7 @@ class DryingSection extends StatelessWidget {
     required this.readings,
     required this.controller,
     required this.now,
+    this.files,
   });
 
   final String room;
@@ -23,6 +26,24 @@ class DryingSection extends StatelessWidget {
   final List<Reading> readings;
   final DryingController controller;
   final DateTime now;
+
+  /// Fichiers où vit le carnet d'entretien ; sans eux, pas de rappel.
+  final BackgroundFiles? files;
+
+  /// Un rappel du carnet d'entretien dans [pDays] jours : aller voir si la chape est prête. Un
+  /// rappel du même nom est remplacé.
+  Future<void> _remind(BuildContext pContext, int pDays) async {
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vTexts = AppLocalizations.of(pContext);
+    final vName = vTexts.dryingReminderName(room);
+    final vKnown = await files!.loadReminders();
+    await files!.saveReminders([
+      for (final vReminder in vKnown)
+        if (vReminder.name != vName) vReminder,
+      Reminder(name: vName, everyDays: pDays, lastDone: now),
+    ]);
+    vMessenger.showSnackBar(SnackBar(content: Text(vTexts.dryingReminderSet(pDays))));
+  }
 
   @override
   Widget build(BuildContext pContext) {
@@ -55,6 +76,18 @@ class DryingSection extends StatelessWidget {
                 DryingTrend.rising => vTexts.dryingRising(vPoints.format(vResult.perDay!.abs())),
               }, key: const Key('drying-trend')),
               Text(vTexts.dryingLimit, style: vTheme.bodySmall),
+              if (files != null)
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final vDays in const [7, 14, 30])
+                      ActionChip(
+                        key: Key('drying-remind-$vDays'),
+                        label: Text(vTexts.dryingRemindIn(vDays)),
+                        onPressed: () => _remind(pContext, vDays),
+                      ),
+                  ],
+                ),
             ],
             Align(
               alignment: Alignment.centerLeft,

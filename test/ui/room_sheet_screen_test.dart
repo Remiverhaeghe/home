@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
@@ -127,5 +130,57 @@ void main() {
     );
 
     expect(find.textContaining('Range les capteurs dans des pièces'), findsOneWidget);
+  });
+
+  testWidgets('la fiche s\'exporte en PDF avec ses dimensions et ses notes', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    final vNotes = NotesController(
+      MemoryNotesStore([
+        HouseNote(at: DateTime(2026, 11, 20), text: 'Plinthes posées', room: 'Salon'),
+      ]),
+    );
+    await vNotes.load();
+    String? vName;
+    Uint8List? vBytes;
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          notes: vNotes,
+          clock: () => vNow,
+          saveFile: (pName, pBytes) async {
+            vName = pName;
+            vBytes = pBytes;
+
+            return true;
+          },
+        ),
+      ),
+    );
+    await pTester.tap(find.byKey(const Key('sheet-pdf')));
+    await pTester.pump();
+
+    final vText = latin1.decode(vBytes!);
+    expect(vName, 'home-piece-salon.pdf');
+    expect(vText, contains('(Pi\xE8ce : Salon)'));
+    expect(vText, contains('Surface 25,0 m'));
+    expect(vText, contains('volume 62,5'));
+    expect(vText, contains('20/11/2026 : Plinthes pos'));
+    expect(find.text('Fiche enregistrée.'), findsOneWidget);
+  });
+
+  testWidgets('sans moyen d\'enregistrer, pas de bouton PDF', (pTester) async {
+    final (vSensors, vHouse) = await build();
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(room: 'Salon', sensors: vSensors, house: vHouse, clock: () => vNow),
+      ),
+    );
+
+    expect(find.byKey(const Key('sheet-pdf')), findsNothing);
   });
 }

@@ -5,13 +5,23 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/alerts.dart';
 import '../logic/house_timeline.dart';
 import '../logic/journal_filter.dart';
+import '../logic/site_journal.dart';
+import '../state/drying_controller.dart';
+import '../state/notes_controller.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 
 /// Chronologie de la maison : alertes, commandes envoyées, étapes du poêle et rôle de l'appareil
 /// sur une seule liste, le plus récent en haut, avec un filtre par sorte d'événement.
 class HouseTimelineScreen extends StatefulWidget {
-  const HouseTimelineScreen({super.key, required this.files, this.detail, this.names = const {}});
+  const HouseTimelineScreen({
+    super.key,
+    required this.files,
+    this.detail,
+    this.names = const {},
+    this.notes,
+    this.drying,
+  });
 
   final BackgroundFiles files;
 
@@ -20,6 +30,10 @@ class HouseTimelineScreen extends StatefulWidget {
 
   /// Adresses masquées du journal (`192.168.x.20`) et le nom que l'écran leur donne.
   final Map<String, String> names;
+
+  /// Notes de pièce et suivis de séchage ; sans eux, ils n'apparaissent pas.
+  final NotesController? notes;
+  final DryingController? drying;
 
   @override
   State<HouseTimelineScreen> createState() => _HouseTimelineScreenState();
@@ -32,6 +46,8 @@ class _HouseTimelineScreenState extends State<HouseTimelineScreen> {
   Future<List<TimelineEvent>> _load() async => houseTimeline(
     alerts: await widget.files.loadAlertHistory(),
     journal: parseJournal(await widget.detail?.read() ?? ''),
+    notes: widget.notes?.notes ?? const [],
+    drying: widget.drying?.watched ?? const {},
   );
 
   String _named(String pText) {
@@ -133,6 +149,12 @@ class _HouseTimelineScreenState extends State<HouseTimelineScreen> {
 
   String _title(AppLocalizations pTexts, TimelineEvent pEvent) {
     final vAlert = pEvent.alert;
+    final vSite = pEvent.site;
+    if (vSite != null) {
+      return vSite.kind == SiteKind.drying
+          ? '${vSite.room} : ${pTexts.siteJournalDrying}'
+          : '${vSite.room} : ${vSite.text}';
+    }
 
     return vAlert == null
         ? _named(pEvent.text)
@@ -144,6 +166,7 @@ class _HouseTimelineScreenState extends State<HouseTimelineScreen> {
     TimelineKind.command => pTexts.timelineKindCommand,
     TimelineKind.stage => pTexts.timelineKindStage,
     TimelineKind.mode => pTexts.timelineKindMode,
+    TimelineKind.site => pTexts.timelineKindSite,
   };
 
   IconData _icon(TimelineEvent pEvent) => switch (pEvent.kind) {
@@ -152,5 +175,6 @@ class _HouseTimelineScreenState extends State<HouseTimelineScreen> {
     TimelineKind.command => Icons.touch_app_outlined,
     TimelineKind.stage => Icons.local_fire_department_outlined,
     TimelineKind.mode => Icons.devices_other,
+    TimelineKind.site => Icons.construction_outlined,
   };
 }

@@ -1,9 +1,13 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/pdf_report.dart';
 import '../logic/room_sheet.dart';
 import '../state/drying_controller.dart';
+import '../storage/background_files.dart';
 import '../state/house_controller.dart';
 import '../state/notes_controller.dart';
 import '../state/sensors_controller.dart';
@@ -21,6 +25,8 @@ class RoomSheetScreen extends StatelessWidget {
     required this.house,
     this.notes,
     this.drying,
+    this.files,
+    this.saveFile,
     this.clock = DateTime.now,
   });
 
@@ -33,6 +39,10 @@ class RoomSheetScreen extends StatelessWidget {
 
   /// Suivi de séchage ; sans lui, la fiche n'en propose pas.
   final DryingController? drying;
+  final BackgroundFiles? files;
+
+  /// Enregistre un fichier ; sans lui, pas d'export PDF de la fiche.
+  final Future<bool> Function(String pFileName, Uint8List pBytes)? saveFile;
   final DateTime Function() clock;
 
   Future<void> _addNote(BuildContext pContext, String pRoom) async {
@@ -42,6 +52,22 @@ class RoomSheetScreen extends StatelessWidget {
     );
     if (vText != null) {
       await notes!.add(clock(), vText, pRoom: pRoom);
+    }
+  }
+
+  /// Fiche de la pièce en PDF, pour un devis ou un artisan.
+  Future<void> _exportPdf(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vNow = clock();
+    final vSheet = roomSheet(room, sensors.sensors, house.house, notes?.notes ?? const [], vNow);
+    if (vSheet == null) {
+      return;
+    }
+    final vName =
+        'home-piece-${room.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-|-$'), '')}.pdf';
+    if (await saveFile!(vName, buildRoomSheetPdf(vSheet, vNow))) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.roomSheetPdfSaved)));
     }
   }
 
@@ -55,7 +81,18 @@ class RoomSheetScreen extends StatelessWidget {
     final vTheme = Theme.of(pContext).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.roomSheetTitle(room))),
+      appBar: AppBar(
+        title: Text(vTexts.roomSheetTitle(room)),
+        actions: [
+          if (saveFile != null)
+            IconButton(
+              key: const Key('sheet-pdf'),
+              tooltip: vTexts.roomSheetPdf,
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              onPressed: () => _exportPdf(pContext),
+            ),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: Listenable.merge([sensors, house, ?notes]),
         builder: (pContext, _) {
@@ -134,6 +171,7 @@ class RoomSheetScreen extends StatelessWidget {
                   ],
                   controller: drying!,
                   now: clock(),
+                  files: files,
                 ),
               ],
               if (notes != null) ...[

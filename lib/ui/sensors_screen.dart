@@ -407,6 +407,7 @@ class SensorsScreen extends StatelessWidget {
                 probeStore: probeStore,
                 notes: notes,
                 drying: drying,
+                files: files,
                 probeNames: {
                   for (final vUnit in acController?.units ?? const <AcUnit>[])
                     acProbeId(vUnit.host): vUnit.name,
@@ -610,6 +611,8 @@ class SensorsScreen extends StatelessWidget {
               (_) => HouseTimelineScreen(
                 files: files!,
                 detail: detailLog,
+                notes: notes,
+                drying: drying,
                 names: {
                   for (final vUnit in acController?.units ?? const <AcUnit>[])
                     maskHost(vUnit.host): vUnit.name,
