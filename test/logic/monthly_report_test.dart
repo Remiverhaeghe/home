@@ -99,7 +99,10 @@ void main() {
   });
 
   test('une longue note est coupée en plusieurs lignes', () {
-    final vLong = HouseNote(at: DateTime(2026, 11, 3), text: List.filled(40, 'isolation').join(' '));
+    final vLong = HouseNote(
+      at: DateTime(2026, 11, 3),
+      text: List.filled(40, 'isolation').join(' '),
+    );
     final vReport = MonthlyReport(month: DateTime(2026, 11), rooms: const [], notes: [vLong]);
 
     final vText = latin1.decode(buildMonthlyReportPdf(vReport, DateTime(2026, 12, 1)));
@@ -115,7 +118,11 @@ void main() {
     );
 
     final vText = latin1.decode(
-      buildSiteJournalPdf(vEntries, DateTime(2026, 12, 1), pDryingLabel: 'Suivi du séchage commencé'),
+      buildSiteJournalPdf(
+        vEntries,
+        DateTime(2026, 12, 1),
+        pDryingLabel: 'Suivi du séchage commencé',
+      ),
     );
 
     expect(vText, contains('(Journal de chantier)'));

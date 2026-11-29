@@ -13,7 +13,12 @@ const openWithinMinutes = 20;
 const openMinMinutes = 30;
 
 class OpenWindow {
-  const OpenWindow({required this.since, required this.drop, required this.minutes, required this.ongoing});
+  const OpenWindow({
+    required this.since,
+    required this.drop,
+    required this.minutes,
+    required this.ongoing,
+  });
 
   /// Début de la chute.
   final DateTime since;

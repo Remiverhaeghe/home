@@ -441,7 +441,9 @@ class SensorsScreen extends StatelessWidget {
           _MenuEntry(
             Icons.construction_outlined,
             pTexts.siteJournalOpen,
-            () => _open(pContext, (_) => SiteJournalScreen(notes: notes!, drying: drying, saveFile: saveFile),
+            () => _open(
+              pContext,
+              (_) => SiteJournalScreen(notes: notes!, drying: drying, saveFile: saveFile),
             ),
           ),
         if (weatherController != null)

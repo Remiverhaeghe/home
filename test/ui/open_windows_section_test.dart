@@ -7,13 +7,18 @@ import '../support/localized.dart';
 
 final _now = DateTime(2026, 11, 29, 12);
 
-Reading _r(int pMinutes, double pTemp) =>
-    Reading(at: DateTime(2026, 11, 29, 9).add(Duration(minutes: pMinutes)), temp: pTemp, humidity: 50);
+Reading _r(int pMinutes, double pTemp) => Reading(
+  at: DateTime(2026, 11, 29, 9).add(Duration(minutes: pMinutes)),
+  temp: pTemp,
+  humidity: 50,
+);
 
 void main() {
   Future<void> show(WidgetTester pTester, List<Sensor> pSensors) => pTester.pumpWidget(
     localized(
-      Scaffold(body: OpenWindowsSection(sensors: pSensors, now: _now)),
+      Scaffold(
+        body: OpenWindowsSection(sensors: pSensors, now: _now),
+      ),
     ),
   );
 
@@ -29,10 +34,7 @@ void main() {
 
   testWidgets('une température revenue à la normale le dit', (pTester) async {
     await show(pTester, [
-      Sensor(
-        name: 'salon',
-        readings: [_r(0, 20), _r(10, 18), _r(40, 18), _r(60, 20)],
-      ),
+      Sensor(name: 'salon', readings: [_r(0, 20), _r(10, 18), _r(40, 18), _r(60, 20)]),
     ]);
 
     expect(find.textContaining('revenu à la normale'), findsOneWidget);
