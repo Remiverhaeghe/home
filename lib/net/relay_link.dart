@@ -58,13 +58,17 @@ class HttpRelayLink implements RelayLink {
       if (vResponse.statusCode != 200) {
         throw RelayException('code ${vResponse.statusCode}');
       }
-      await _note('impulsion $vTag : faite en ${vWatch.elapsedMilliseconds} ms (réseau local : $vAccess)');
+      await _note(
+        'impulsion $vTag : faite en ${vWatch.elapsedMilliseconds} ms (réseau local : $vAccess)',
+      );
     } on SocketException catch (pError) {
       final vReason = socketProblem(pError);
       await _note('impulsion $vTag : $vReason (réseau local : $vAccess)');
       throw RelayException(vReason);
     } on TimeoutException {
-      await _note('impulsion $vTag : pas de réponse en ${_timeout.inSeconds} s (réseau local : $vAccess)');
+      await _note(
+        'impulsion $vTag : pas de réponse en ${_timeout.inSeconds} s (réseau local : $vAccess)',
+      );
       throw const RelayException('injoignable (délai dépassé)');
     } on RelayException catch (pError) {
       await _note('impulsion $vTag : ${pError.message}');
