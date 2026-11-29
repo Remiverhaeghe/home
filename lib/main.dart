@@ -77,12 +77,12 @@ Future<void> main() async {
   await vPlan.load();
   final vRelays = RelayController(
     FileRelayStore(File('${vFolder.path}/relais.json')),
-    HttpRelayLink(),
+    HttpRelayLink(detail: vDetail),
   );
   await vRelays.load();
   final vPellet = PelletController(
     FilePelletStore(File('${vFolder.path}/poele.json')),
-    HttpsPelletLink(),
+    HttpsPelletLink(detail: vDetail),
     runsStore: FilePelletRunsStore(File('${vFolder.path}/marche-poele.json')),
   );
   await vPellet.load();

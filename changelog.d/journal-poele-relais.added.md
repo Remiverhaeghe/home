@@ -1,0 +1,1 @@
+- Le journal détaillé note les impulsions des relais (nom, sortie, durée, motif d'échec) et tout ce que fait le poêle : requêtes, durées, échecs, changements d'étape.

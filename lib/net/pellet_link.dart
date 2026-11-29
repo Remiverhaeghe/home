@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../logic/host_mask.dart';
 import '../logic/pellet.dart';
+import '../storage/detail_log.dart';
 import 'local_network.dart';
 
 class PelletException implements Exception {
@@ -26,7 +28,23 @@ abstract interface class PelletLink {
 /// HTTPS sur le réseau local. Le poêle présente un certificat auto-signé : il n'est accepté que
 /// pour l'adresse déjà vérifiée comme privée, jamais pour un autre serveur.
 class HttpsPelletLink implements PelletLink {
+  HttpsPelletLink({this.detail});
+
+  /// Journal détaillé : chaque requête, chaque échec et chaque changement d'étape du poêle.
+  final DetailLog? detail;
+
   static const _timeout = Duration(seconds: 5);
+
+  /// Dernière étape vue par adresse, pour ne noter que les changements.
+  static final _stages = <String, int?>{};
+
+  Future<void> _note(String pMessage) async {
+    try {
+      await detail?.note('poele', pMessage);
+    } on Object {
+      // Le journal ne doit jamais empêcher de parler au poêle
+    }
+  }
 
   Future<String> _post(PelletStove pStove, String pBody) async {
     final Uri vUri;
@@ -35,7 +53,9 @@ class HttpsPelletLink implements PelletLink {
     } on FormatException {
       throw const PelletException('adresse hors du réseau de la maison');
     }
-    await requestLocalNetwork();
+    final vWatch = Stopwatch()..start();
+    final vTag = '${maskHost(pStove.host)} ${pBody.split('&').first}';
+    final vAccess = await requestLocalNetwork();
     final vClient = HttpClient()
       ..connectionTimeout = _timeout
       ..badCertificateCallback = (pCert, pHost, pPort) => pHost == pStove.host;
@@ -55,13 +75,22 @@ class HttpsPelletLink implements PelletLink {
         throw PelletException('code ${vResponse.statusCode}');
       }
 
+      await _note('$vTag : réponse en ${vWatch.elapsedMilliseconds} ms (réseau local : $vAccess)');
+
       return vText;
     } on SocketException catch (pError) {
-      throw PelletException(socketProblem(pError));
+      final vReason = socketProblem(pError);
+      await _note('$vTag : $vReason (réseau local : $vAccess)');
+      throw PelletException(vReason);
     } on HandshakeException {
-      throw const PelletException('injoignable');
+      await _note('$vTag : échec de la connexion sécurisée (certificat du poêle)');
+      throw const PelletException('injoignable (connexion sécurisée refusée)');
     } on TimeoutException {
-      throw const PelletException('injoignable');
+      await _note('$vTag : pas de réponse en ${_timeout.inSeconds} s (réseau local : $vAccess)');
+      throw const PelletException('injoignable (délai dépassé)');
+    } on PelletException catch (pError) {
+      await _note('$vTag : ${pError.message}');
+      rethrow;
     } finally {
       vClient.close(force: true);
     }
@@ -71,7 +100,16 @@ class HttpsPelletLink implements PelletLink {
   Future<PelletState> read(PelletStove pStove) async {
     final vState = PelletState.parse(await _post(pStove, pelletReadBody));
     if (vState == null) {
+      await _note('${maskHost(pStove.host)} : réponse incomplète, état illisible');
       throw const PelletException('réponse incomplète');
+    }
+    final vBefore = _stages[pStove.host];
+    if (!_stages.containsKey(pStove.host) || vBefore != vState.code) {
+      await _note(
+        '${maskHost(pStove.host)} : étape ${vState.code} (« ${vState.phase.name} »)'
+        '${_stages.containsKey(pStove.host) ? ', avant : $vBefore' : ''}',
+      );
+      _stages[pStove.host] = vState.code;
     }
 
     return vState;
