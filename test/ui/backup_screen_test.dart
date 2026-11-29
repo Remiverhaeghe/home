@@ -55,7 +55,8 @@ void main() {
     await pTester.runAsync(() async {
       await pTester.tap(find.text('Enregistrer une sauvegarde'));
       // La lecture des fichiers est réelle : on attend la sauvegarde plutôt qu'un délai fixe
-      for (var vTry = 0; vTry < 100 && vSavedName == null; vTry++) {
+      final vMark = File('${vFolder.path}/derniere-sauvegarde.txt');
+      for (var vTry = 0; vTry < 100 && !(vSavedName != null && vMark.existsSync()); vTry++) {
         await Future<void>.delayed(const Duration(milliseconds: 50));
       }
     });
