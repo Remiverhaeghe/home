@@ -129,4 +129,27 @@ void main() {
     expect(vController.lastRefresh, vStart.add(const Duration(minutes: 10)));
     expect(await vAgain, 0);
   });
+
+  test('les capteurs sont lus l\'un après l\'autre, pas en même temps', () async {
+    final vController = SensorsController(MemorySensorStore());
+    final vLink = FakeTp357Link();
+    final vDetail = MemoryDetailLog(on: true);
+    final vWatch = Stopwatch()..start();
+
+    final vDone = vController.refreshFromBluetooth(
+      vLink,
+      pScan: const Duration(milliseconds: 20),
+      pWait: const Duration(milliseconds: 200),
+      pDetail: vDetail,
+    );
+    vLink.devices.add((id: '1', name: 'TP357 (A1B2)'));
+    vLink.devices.add((id: '2', name: 'TP357 (C3D4)'));
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    expect(await vDone, 0);
+    expect(vWatch.elapsedMilliseconds, greaterThanOrEqualTo(380));
+    final vText = vDetail.text;
+    expect(vText.indexOf('capteur 1 : échec'), lessThan(vText.indexOf('capteur 2 : échec')));
+    expect(vText, contains('tour en'));
+  });
 }
