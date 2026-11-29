@@ -11,6 +11,7 @@ import '../logic/archive_check.dart';
 import '../logic/exchange_folder.dart';
 import '../logic/heating_costs.dart';
 import '../logic/home_widget.dart';
+import '../logic/pellet_runs.dart';
 import '../logic/pending_readings.dart';
 import '../logic/read_health.dart';
 import '../logic/reports.dart';
@@ -263,6 +264,13 @@ class BackgroundFiles {
     } else if (await _archiveOn.exists()) {
       await _archiveOn.delete();
     }
+  }
+
+  /// Journal de marche du poêle, pour les rappels d'entretien selon l'usage.
+  Future<PelletRuns> loadPelletRuns() async {
+    final vFile = File('${folder.path}/marche-poele.json');
+
+    return await vFile.exists() ? parsePelletRuns(await vFile.readAsString()) : const PelletRuns();
   }
 
   Future<List<Reminder>> loadReminders() async =>

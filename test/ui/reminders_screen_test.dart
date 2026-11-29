@@ -126,4 +126,48 @@ void main() {
 
     expect(find.textContaining('Rien de noté'), findsOneWidget);
   });
+
+  testWidgets('un rappel selon le poêle s\'ajoute avec ses heures et dit ce qui reste', (
+    pTester,
+  ) async {
+    await pTester.runAsync(
+      () => File('${vFolder.path}/marche-poele.json').writeAsString(
+        '{"version":1,"jours":{"2026-12-08":600}}',
+      ),
+    );
+    await open(pTester);
+
+    await pTester.tap(find.byKey(const Key('reminder-add')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('reminder-name')), 'Vider le cendrier');
+    await pTester.tap(find.byKey(const Key('reminder-usage')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('reminder-days')), '50');
+    await pTester.tap(find.byKey(const Key('reminder-save')));
+    await pTester.pumpAndSettle();
+    await settle(pTester);
+
+    final vSaved = await pTester.runAsync(vFiles.loadReminders);
+    expect(vSaved!.single.everyHours, 50);
+    expect(find.textContaining('Toutes les 50 h de marche'), findsOneWidget);
+    // Créé aujourd'hui : la marche d'avant ne compte pas
+    expect(find.textContaining('Encore 50 h de marche'), findsOneWidget);
+  });
+
+  testWidgets('un rappel d\'usage dépassé le dit', (pTester) async {
+    await pTester.runAsync(
+      () => File('${vFolder.path}/marche-poele.json').writeAsString(
+        '{"version":1,"jours":{"2026-12-08":3300}}',
+      ),
+    );
+    await pTester.runAsync(
+      () => vFiles.saveReminders([
+        Reminder.usage(name: 'Brasero', pHours: 50, lastDone: DateTime(2026, 12, 1)),
+      ]),
+    );
+    await open(pTester);
+
+    expect(find.textContaining('5 h de marche de trop'), findsOneWidget);
+  });
 }
+

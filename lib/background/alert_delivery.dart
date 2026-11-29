@@ -16,7 +16,7 @@ Future<List<SensorAlert>> deliverAlerts({
   // Les entretiens échus voyagent avec les alertes : même historique, mêmes heures silencieuses
   final vAlerts = [
     ...pAlerts,
-    ...dueReminderAlerts(await pFiles.loadReminders(), pNow),
+    ...dueReminderAlerts(await pFiles.loadReminders(), pNow, pRuns: await pFiles.loadPelletRuns()),
     ...airingAlerts(await pFiles.airingUntil(), pNow),
   ];
   if (vAlerts.isEmpty) {

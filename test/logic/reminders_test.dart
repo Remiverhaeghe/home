@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/alerts.dart';
+import 'package:home/logic/pellet_runs.dart';
 import 'package:home/logic/reminders.dart';
 
 void main() {
@@ -49,4 +50,66 @@ void main() {
     expect(vBack.single.lastDone, vStart);
     expect(parseReminders('pas du json'), isEmpty);
   });
+
+  group('rappel selon les heures de marche du poêle', () {
+    // 2 h par jour du 2 au 11 décembre ; l'entretien a été fait le 1er à 18 h
+    final vRuns = PelletRuns(
+      minutesByDay: {
+        '2026-12-01': 300,
+        for (var vDay = 2; vDay <= 11; vDay++) '2026-12-${vDay.toString().padLeft(2, '0')}': 120,
+      },
+    );
+    final vUsage = Reminder.usage(
+      name: 'Vider le cendrier',
+      pHours: 30,
+      lastDone: DateTime(2026, 12, 1, 18),
+    );
+
+    test('les heures restantes ne comptent pas la marche du jour de l\'entretien', () {
+      expect(vUsage.hoursLeft(vRuns, DateTime(2026, 12, 11, 20)), closeTo(10, 0.001));
+      expect(vUsage.byUsage, isTrue);
+      expect(vUsage.everyHours, 30);
+    });
+
+    test('il est échu quand les heures sont atteintes, jamais sans journal de marche', () {
+      expect(vUsage.isDue(DateTime(2026, 12, 11, 20), pRuns: vRuns), isFalse);
+      expect(vUsage.isDue(DateTime(2026, 12, 16), pRuns: vRuns), isFalse);
+      final vBusy = PelletRuns(minutesByDay: {'2026-12-05': 31 * 60});
+      expect(vUsage.isDue(DateTime(2026, 12, 6), pRuns: vBusy), isTrue);
+      expect(vUsage.hoursLeft(vBusy, DateTime(2026, 12, 6)), closeTo(-1, 0.001));
+      expect(vUsage.isDue(DateTime(2027, 6, 1)), isFalse);
+      expect(vUsage.hoursLeft(null, DateTime(2026, 12, 6)), isNull);
+      expect(vReminder.hoursLeft(vRuns, DateTime(2026, 12, 6)), isNull);
+    });
+
+    test('« fait » repart des heures de marche d\'aujourd\'hui et garde l\'usage', () {
+      final vDone = vUsage.done(DateTime(2026, 12, 11, 20));
+
+      expect(vDone.everyHours, 30);
+      expect(vDone.hoursLeft(vRuns, DateTime(2026, 12, 11, 20)), closeTo(30, 0.001));
+    });
+
+    test('il s\'écrit avec ses heures, se relit, et un nombre d\'heures hors bornes est ignoré', () {
+      final vText = remindersJson([vUsage, vReminder]).replaceFirst(
+        ']',
+        ',{"nom":"X","heures":0,"fait":"2026-11-01"},{"nom":"Y","heures":9999,"fait":"2026-11-01"}]',
+      );
+
+      final vBack = parseReminders(vText);
+
+      expect(vBack.map((pReminder) => pReminder.name), ['Vider le cendrier', 'Filtres du salon']);
+      expect(vBack.first.everyHours, 30);
+      expect(vBack.last.everyHours, isNull);
+      expect(vBack.last.everyDays, 30);
+    });
+
+    test('une alerte d\'entretien n\'est donnée qu\'avec le journal de marche', () {
+      final vBusy = PelletRuns(minutesByDay: {'2026-12-05': 31 * 60});
+      final vNow = DateTime(2026, 12, 6);
+
+      expect(dueReminderAlerts([vUsage], vNow), isEmpty);
+      expect(dueReminderAlerts([vUsage], vNow, pRuns: vBusy).single.sensorName, 'Vider le cendrier');
+    });
+  });
 }
+
