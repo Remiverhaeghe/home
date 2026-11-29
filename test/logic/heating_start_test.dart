@@ -82,12 +82,7 @@ void main() {
     );
     final vCalendar = HouseCalendar(overrides: {DateTime(2026, 11, 30): DayOverride.rest});
 
-    final vStart = heatingStart(
-      pRoom: vWeekdays,
-      pTime: vSlow,
-      pNow: vNow,
-      pCalendar: vCalendar,
-    )!;
+    final vStart = heatingStart(pRoom: vWeekdays, pTime: vSlow, pNow: vNow, pCalendar: vCalendar)!;
 
     expect(vStart.slotAt, DateTime(2026, 11, 30, 10));
   });

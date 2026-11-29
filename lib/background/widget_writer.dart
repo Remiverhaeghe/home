@@ -39,7 +39,9 @@ Future<bool> writeHomeWidget({required Directory pFolder, required DateTime pNow
       vRooms,
       pNow,
       await vFiles.widgetRooms(),
-      [for (final vAlert in vAlerts) alertSummary([vAlert])],
+      [
+        for (final vAlert in vAlerts) alertSummary([vAlert]),
+      ],
       {for (final vRoom in vRooms) vRoom.room.toLowerCase(): roomCurve(vSensors, vRoom, pNow)},
     ),
     flush: true,

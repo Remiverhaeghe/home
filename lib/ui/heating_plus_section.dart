@@ -198,7 +198,8 @@ class _HeatingPlusSectionState extends State<HeatingPlusSection> {
           children: [
             FilledButton.tonal(
               key: const Key('plus-weekend-set'),
-              onPressed: () => _weekend((pCalendar) => withWeekend(pCalendar, DayOverride.rest, vNow)),
+              onPressed: () =>
+                  _weekend((pCalendar) => withWeekend(pCalendar, DayOverride.rest, vNow)),
               child: Text(vTexts.plusWeekendSet),
             ),
             if (vDecision != null)

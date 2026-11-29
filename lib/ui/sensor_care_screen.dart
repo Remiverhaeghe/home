@@ -88,7 +88,9 @@ class _SensorCareScreenState extends State<SensorCareScreen> {
     final vMessenger = ScaffoldMessenger.of(context);
     final vUnits = UnitsScope.of(context);
     await vHouse.setPlace(pTargetName, vHouse.house.placeOf(pTargetName).withOffset(pOffset));
-    vMessenger.showSnackBar(SnackBar(content: Text(vTexts.careCalibApplied(vUnits.delta(pOffset)))));
+    vMessenger.showSnackBar(
+      SnackBar(content: Text(vTexts.careCalibApplied(vUnits.delta(pOffset)))),
+    );
   }
 
   Sensor? _find(List<Sensor> pSensors, String? pName) =>
@@ -145,9 +147,7 @@ class _SensorCareScreenState extends State<SensorCareScreen> {
                   ListTile(
                     key: Key('care-silent-${vItem.sensor.name}'),
                     contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      vTexts.careSilentLine(vItem.sensor.title, vItem.silentFor.inDays),
-                    ),
+                    title: Text(vTexts.careSilentLine(vItem.sensor.title, vItem.silentFor.inDays)),
                     trailing: OutlinedButton(
                       key: Key('care-archive-${vItem.sensor.name}'),
                       onPressed: () => _archive(vItem.sensor),

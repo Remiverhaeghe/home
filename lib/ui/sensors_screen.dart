@@ -281,32 +281,31 @@ class SensorsScreen extends StatelessWidget {
   /// Ouvre la fiche d'un capteur, avec ce qu'elle sait de la maison.
   void _openSensor(BuildContext pContext, Sensor pSensor, List<Sensor> pSensors, House pHouse) =>
       Navigator.push<void>(
-    pContext,
-    MaterialPageRoute(
-      builder: (_) => SensorDetailScreen(
-        sensor: pSensor,
-        onRename: (pLabel) => controller.rename(pSensor.name, pLabel),
-        onSplit: (pFrom, pTo, pName) =>
-            controller.splitPeriod(pSensor.name, pFrom, pTo, pName),
-        outdoor: weatherController?.readings ?? const [],
-        notes: notes,
-        others: pSensors,
-        house: pHouse,
-        saveFile: saveFile,
-        onEditPlace: houseController == null
-            ? null
-            : () async {
-                final vPlace = await editPlace(
-                  pContext,
-                  houseController!.house.placeOf(pSensor.name),
-                );
-                if (vPlace != null) {
-                  await houseController!.setPlace(pSensor.name, vPlace);
-                }
-              },
-      ),
-    ),
-  );
+        pContext,
+        MaterialPageRoute(
+          builder: (_) => SensorDetailScreen(
+            sensor: pSensor,
+            onRename: (pLabel) => controller.rename(pSensor.name, pLabel),
+            onSplit: (pFrom, pTo, pName) => controller.splitPeriod(pSensor.name, pFrom, pTo, pName),
+            outdoor: weatherController?.readings ?? const [],
+            notes: notes,
+            others: pSensors,
+            house: pHouse,
+            saveFile: saveFile,
+            onEditPlace: houseController == null
+                ? null
+                : () async {
+                    final vPlace = await editPlace(
+                      pContext,
+                      houseController!.house.placeOf(pSensor.name),
+                    );
+                    if (vPlace != null) {
+                      await houseController!.setPlace(pSensor.name, vPlace);
+                    }
+                  },
+          ),
+        ),
+      );
 
   /// Ouvre la recherche : les capteurs (nom, nom donné, pièce) et les écrans du menu « Plus ».
   void _search(BuildContext pContext) {
@@ -562,7 +561,11 @@ class SensorsScreen extends StatelessWidget {
             pTexts.appearanceOpen,
             () => _open(pContext, (_) => AppearanceScreen(controller: appearance!)),
           ),
-        _MenuEntry(Icons.tour_outlined, pTexts.tourOpen, () => _open(pContext, (_) => const TourScreen())),
+        _MenuEntry(
+          Icons.tour_outlined,
+          pTexts.tourOpen,
+          () => _open(pContext, (_) => const TourScreen()),
+        ),
         if (errorLog != null)
           _MenuEntry(
             Icons.info_outline,

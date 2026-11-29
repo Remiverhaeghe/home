@@ -29,9 +29,9 @@ void main() {
   });
 
   test('un fichier écrit par le code natif (ligne en JSON) se lit', () async {
-    File('${vFolder.path}/commandes_natives.jsonl').writeAsStringSync(
-      '{"action":"away","at":"2026-12-07T18:30:00.123"}\n',
-    );
+    File(
+      '${vFolder.path}/commandes_natives.jsonl',
+    ).writeAsStringSync('{"action":"away","at":"2026-12-07T18:30:00.123"}\n');
 
     expect(await vInbox.take(), [NativeAction.away]);
   });
