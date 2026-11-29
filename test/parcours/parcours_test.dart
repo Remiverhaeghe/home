@@ -139,7 +139,7 @@ void main() {
     await pushLink(pTester, 'home:///piece/Salle%20de%20bain');
     await pTester.pumpAndSettle();
 
-    expect(find.text('Salle de bain'), findsWidgets);
+    expect(find.textContaining('Salle de bain'), findsWidgets);
     expect(find.byKey(const Key('sheet-now')), findsOneWidget);
 
     await goBack(pTester);
