@@ -91,7 +91,7 @@ void main() {
   });
 
   testWidgets('retirer le dossier le défait', (pTester) async {
-    await vFiles.setExchangeFolder('/a');
+    await pTester.runAsync(() => vFiles.setExchangeFolder('/a'));
     await show(pTester);
 
     await pTester.tap(find.byKey(const Key('exchange-remove')));
@@ -102,7 +102,7 @@ void main() {
   });
 
   testWidgets('sans accès aux fichiers, le bouton d\'accès apparaît', (pTester) async {
-    await vFiles.setExchangeFolder('/a');
+    await pTester.runAsync(() => vFiles.setExchangeFolder('/a'));
     final vAsked = <bool>[];
     await show(pTester, pAccess: false, pAsked: vAsked);
 
@@ -114,14 +114,14 @@ void main() {
   });
 
   testWidgets('avec l\'accès, pas de bouton d\'accès', (pTester) async {
-    await vFiles.setExchangeFolder('/a');
+    await pTester.runAsync(() => vFiles.setExchangeFolder('/a'));
     await show(pTester);
 
     expect(find.byKey(const Key('exchange-access')), findsNothing);
   });
 
   testWidgets('l\'interrupteur de lecture se retient', (pTester) async {
-    await vFiles.setExchangeFolder('/a');
+    await pTester.runAsync(() => vFiles.setExchangeFolder('/a'));
     await show(pTester);
 
     await pTester.tap(find.byKey(const Key('exchange-read')));
@@ -134,13 +134,15 @@ void main() {
   testWidgets('le dernier dépôt, la dernière lecture, le relevé du relais et le problème', (
     pTester,
   ) async {
-    await vFiles.setExchangeFolder('/a');
-    await vFiles.saveExchangeState(
-      ExchangeState(
-        lastPublish: vNow.subtract(const Duration(minutes: 7)),
-        lastRead: vNow.subtract(const Duration(hours: 5)),
-        lastRelayReading: vNow.subtract(const Duration(minutes: 12)),
-        lastError: 'accès refusé par Android (code 13)',
+    await pTester.runAsync(() => vFiles.setExchangeFolder('/a'));
+    await pTester.runAsync(
+      () => vFiles.saveExchangeState(
+        ExchangeState(
+          lastPublish: vNow.subtract(const Duration(minutes: 7)),
+          lastRead: vNow.subtract(const Duration(hours: 5)),
+          lastRelayReading: vNow.subtract(const Duration(minutes: 12)),
+          lastError: 'accès refusé par Android (code 13)',
+        ),
       ),
     );
     await show(pTester);
@@ -152,7 +154,7 @@ void main() {
   });
 
   testWidgets('sans dépôt ni lecture, « jamais » et pas de relevé du relais', (pTester) async {
-    await vFiles.setExchangeFolder('/a');
+    await pTester.runAsync(() => vFiles.setExchangeFolder('/a'));
     await show(pTester);
 
     expect(find.text('Dernier dépôt : jamais'), findsOneWidget);
