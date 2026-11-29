@@ -80,11 +80,7 @@ double? meanGap(
 /// 4 jours d'avant. Une dérive est signalée quand l'écart a bougé de [driftTempChange] °C ou
 /// [driftHumidityChange] points. Si c'est le premier qui dérive, tous les autres sont signalés
 /// contre lui : le message nomme le voisin pour que l'on sache lequel vérifier.
-List<SensorDrift> sensorDrifts(
-  List<Sensor> pSensors,
-  Map<String, String> pRooms,
-  DateTime pNow,
-) {
+List<SensorDrift> sensorDrifts(List<Sensor> pSensors, Map<String, String> pRooms, DateTime pNow) {
   final vRecentFrom = pNow.subtract(const Duration(days: 3));
   final vEarlyFrom = pNow.subtract(const Duration(days: 7));
   final rDrifts = <SensorDrift>[];
@@ -144,4 +140,3 @@ Map<String, String> sensorRooms(House pHouse) => {
     if (!vEntry.value.outdoor && vEntry.value.room.trim().isNotEmpty)
       vEntry.key: vEntry.value.room.trim().toLowerCase(),
 };
-
