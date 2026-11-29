@@ -22,6 +22,7 @@ import '../state/access_controls.dart';
 import '../storage/error_log_store.dart';
 import '../state/ac_controller.dart';
 import '../state/plan_controller.dart';
+import '../logic/home_indicators.dart';
 import '../logic/house.dart';
 import '../logic/thermopro_csv.dart';
 import '../state/appearance_controller.dart';
@@ -47,6 +48,7 @@ import 'backup_screen.dart';
 import 'compare_screen.dart';
 import 'adaptive_cards.dart';
 import 'help_button.dart';
+import 'home_indicators_strip.dart';
 import 'search_screen.dart';
 import 'sensor_care_screen.dart';
 import 'tour_screen.dart';
@@ -755,6 +757,10 @@ class SensorsScreen extends StatelessWidget {
           final vFresh = vSensors.where((pS) => isFreshSensor(pS, vHouse, vNow)).length;
           final vTitled = vHouse.places.isNotEmpty;
           final vItems = <Widget>[
+            if (vPrefs.indicators.isNotEmpty)
+              HomeIndicatorsStrip(
+                values: indicatorValues(vPrefs.indicators, vSensors, vHouse, vNow),
+              ),
             if (listPrefs != null && vFresh > 0 && vPrefs.filter != ListFilter.fresh)
               FreshSensorsCard(count: vFresh, onShow: () => listPrefs!.setFilter(ListFilter.fresh)),
             if (vSections.isEmpty)

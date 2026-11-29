@@ -3,6 +3,7 @@ library;
 
 import 'dart:convert';
 
+import 'home_indicators.dart';
 import 'house.dart';
 import 'reading.dart';
 
@@ -20,6 +21,7 @@ class ListPrefs {
     this.filter = ListFilter.all,
     this.grouped = true,
     this.favorites = const {},
+    this.indicators = const [],
   });
 
   final ListSort sort;
@@ -31,13 +33,22 @@ class ListPrefs {
   /// Identifiants des capteurs favoris.
   final Set<String> favorites;
 
-  ListPrefs copyWith({ListSort? sort, ListFilter? filter, bool? grouped, Set<String>? favorites}) =>
-      ListPrefs(
-        sort: sort ?? this.sort,
-        filter: filter ?? this.filter,
-        grouped: grouped ?? this.grouped,
-        favorites: favorites ?? this.favorites,
-      );
+  /// Indicateurs montrés en haut de l'accueil, dans l'ordre du choix (quatre au plus).
+  final List<HomeIndicator> indicators;
+
+  ListPrefs copyWith({
+    ListSort? sort,
+    ListFilter? filter,
+    bool? grouped,
+    Set<String>? favorites,
+    List<HomeIndicator>? indicators,
+  }) => ListPrefs(
+    sort: sort ?? this.sort,
+    filter: filter ?? this.filter,
+    grouped: grouped ?? this.grouped,
+    favorites: favorites ?? this.favorites,
+    indicators: indicators ?? this.indicators,
+  );
 
   /// Vrai quand l'affichage de départ est modifié (tri, filtre ou liste à plat).
   bool get isCustom => sort != ListSort.place || filter != ListFilter.all || !grouped;
@@ -162,6 +173,7 @@ String listPrefsJson(ListPrefs pPrefs) => jsonEncode({
   'filter': pPrefs.filter.name,
   'grouped': pPrefs.grouped,
   'favorites': pPrefs.favorites.toList()..sort(),
+  'indicators': [for (final vKind in pPrefs.indicators) vKind.name],
 });
 
 /// Relit le fichier ; une valeur inconnue ou un fichier abîmé redonnent l'affichage de départ.
@@ -178,11 +190,20 @@ ListPrefs parseListPrefs(String pText) {
   final vFavorites = vRoot['favorites'];
   final vSortName = vRoot['sort'];
   final vFilterName = vRoot['filter'];
+  final vIndicators = vRoot['indicators'];
 
   return ListPrefs(
     sort: ListSort.values.where((pS) => pS.name == vSortName).firstOrNull ?? ListSort.place,
     filter: ListFilter.values.where((pF) => pF.name == vFilterName).firstOrNull ?? ListFilter.all,
     grouped: vRoot['grouped'] != false,
     favorites: vFavorites is List ? {...vFavorites.whereType<String>()} : const {},
+    indicators: vIndicators is List
+        ? [
+            ...{
+              for (final vName in vIndicators.whereType<String>())
+                ?HomeIndicator.values.where((pKind) => pKind.name == vName).firstOrNull,
+            },
+          ].take(maxIndicators).toList()
+        : const [],
   );
 }

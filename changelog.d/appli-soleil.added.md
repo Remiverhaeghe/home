@@ -1,0 +1,3 @@
+- Thème horaire selon le soleil : sombre du coucher au lever à la maison quand son lieu est saisi, sinon de 20 h à 7 h.
+- Historique des commandes : bouton pour l'effacer, avec confirmation.
+- Accueil : jusqu'à quatre indicateurs au choix (pièce la plus fraîche, la plus chaude, la plus humide, température moyenne, capteurs muets), réglés dans les options de la liste.

@@ -105,5 +105,5 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] M, garde-fous : test des clés de textes en double et de la parité français-anglais, test des `setState` qui reçoivent un Future
 - [x] N, capteurs et données : Xiaomi en Bluetooth (écoute des annonces, jamais essayée sur un capteur), capteur peut-être déplacé, archivage des relevés de plus de deux ans en CSV compressé, trou comblé par l'import CSV existant (indiqué sur la carte des trous)
 - [x] O, chauffage et énergie : dépense estimée à la fin du mois (clim et poêle), rappel de commande de pellets sous trois semaines d'autonomie ; « chauffer plus tôt demain » attend les prévisions météo (accès réseau à valider), « hiver contre hiver » existe déjà (deux hivers)
-- [ ] P, appli : thème selon le soleil, effacer l'historique des commandes, raccourci vers une pièce, accueil à quatre indicateurs
+- [x] P, appli : thème horaire selon le lever et le coucher du soleil à la maison, effacement de l'historique des commandes, accueil à quatre indicateurs au choix ; raccourci vers une pièce reporté (natif Android, à essayer sur l'appareil)
 - [ ] Q, maison et chantier : Atelier lit `home-pieces.json`, photos des notes de pièce, séchage d'une chape

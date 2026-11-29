@@ -71,4 +71,31 @@ void main() {
 
     expect(find.text('relais « Velux »'), findsOneWidget);
   });
+
+  testWidgets('effacer demande confirmation, annuler garde tout, confirmer vide l\'historique', (
+    pTester,
+  ) async {
+    final vStore = MemoryCommandStore([
+      CommandEntry(at: DateTime(2026, 11, 29, 9), kind: CommandKind.stove, text: 'poêle : marche'),
+    ]);
+    final vLog = CommandLog(vStore);
+    await vLog.load();
+    await pTester.pumpWidget(localized(CommandHistoryScreen(log: vLog)));
+    await pTester.pumpAndSettle();
+
+    await pTester.tap(find.byKey(const Key('commands-clear')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('commands-clear-cancel')));
+    await pTester.pumpAndSettle();
+    expect(vLog.history, hasLength(1));
+
+    await pTester.tap(find.byKey(const Key('commands-clear')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('commands-clear-confirm')));
+    await pTester.pumpAndSettle();
+
+    expect(vLog.history, isEmpty);
+    expect(vStore.saved, isEmpty);
+    expect(find.byKey(const Key('commands-empty')), findsOneWidget);
+  });
 }
