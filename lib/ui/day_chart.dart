@@ -32,9 +32,7 @@ class DayChart extends StatelessWidget {
       if (days.length > 1) vDate.format(days.last.day),
     ];
 
-    return Semantics(
-      label: semanticLabel,
-      child: AxisFrame(
+    return AxisFrame(
         height: 160,
         left: days.isEmpty
             ? const []
@@ -53,15 +51,17 @@ class DayChart extends StatelessWidget {
                 pColor: vColors.humidity,
               ),
         bottom: vDates,
-        child: CustomPaint(
+        child: Semantics(
+          label: semanticLabel,
+          child: CustomPaint(
           painter: DayChartPainter(
             days: days,
             temperature: vColors.temperature,
             humidity: vColors.humidity,
             grid: Theme.of(pContext).colorScheme.outlineVariant,
           ),
+          ),
         ),
-      ),
     );
   }
 }

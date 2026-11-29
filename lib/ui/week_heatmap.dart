@@ -23,7 +23,7 @@ class WeekHeatmap extends StatelessWidget {
     final vValues = [
       for (final vRow in grid)
         for (final vCell in vRow)
-          if (vCell != null) vCell,
+          ?vCell,
     ];
 
     return Semantics(

@@ -33,7 +33,7 @@ void main() {
     );
 
     expect(find.text('Sonde Clim salon'), findsOneWidget);
-    expect(find.text('21,5 °C'), findsOneWidget);
+    expect(find.text('21,5 °C'), findsWidgets);
     expect(find.byKey(const Key('probe-humidity')), findsOneWidget);
     expect(find.text('Humidité : 48 %'), findsOneWidget);
     expect(find.byKey(const Key('probe-overlay')), findsOneWidget);

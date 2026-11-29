@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../logic/daikin.dart';
+import '../logic/host_mask.dart';
+import '../storage/detail_log.dart';
 import 'local_network.dart';
 
 /// Liaison avec les climatisations ; remplacée par une fausse dans les tests.
@@ -20,6 +22,11 @@ abstract interface class DaikinLink {
 /// HTTP sur le réseau local, sans aucun envoi hors de la maison : les adresses sont vérifiées
 /// avant chaque requête.
 class HttpDaikinLink implements DaikinLink {
+  HttpDaikinLink({this.detail});
+
+  /// Journal détaillé : chaque requête, chaque échec et chaque étape de la recherche y sont notés.
+  final DetailLog? detail;
+
   static const _timeout = Duration(seconds: 4);
   static const _discoveryPort = 30050;
   static const _discoveryWindow = Duration(seconds: 4);
@@ -30,9 +37,9 @@ class HttpDaikinLink implements DaikinLink {
     if (!isPrivateAddress(pHost)) {
       throw const DaikinException('adresse hors du réseau de la maison');
     }
-    if (!await requestLocalNetworkAccess()) {
-      throw const DaikinException('accès au réseau local refusé');
-    }
+    final vWatch = Stopwatch()..start();
+    final vTag = '${maskHost(pHost)} ${pPath.split('?').first}';
+    final vAccess = await requestLocalNetwork();
     final vClient = HttpClient()..connectionTimeout = _timeout;
     try {
       final vRequest = await vClient.getUrl(Uri.parse('http://$pHost$pPath')).timeout(_timeout);
@@ -40,14 +47,30 @@ class HttpDaikinLink implements DaikinLink {
       if (vResponse.statusCode != 200) {
         throw DaikinException('code ${vResponse.statusCode}');
       }
+      final vBody = await vResponse.transform(utf8.decoder).join().timeout(_timeout);
+      await _note('$vTag : réponse en ${vWatch.elapsedMilliseconds} ms (réseau local : $vAccess)');
 
-      return await vResponse.transform(utf8.decoder).join().timeout(_timeout);
-    } on SocketException {
-      throw const DaikinException('injoignable');
+      return vBody;
+    } on SocketException catch (pError) {
+      final vReason = socketProblem(pError);
+      await _note('$vTag : $vReason après ${vWatch.elapsedMilliseconds} ms (réseau local : $vAccess)');
+      throw DaikinException(vReason);
     } on TimeoutException {
-      throw const DaikinException('injoignable');
+      await _note('$vTag : pas de réponse en ${_timeout.inSeconds} s (réseau local : $vAccess)');
+      throw const DaikinException('injoignable (délai dépassé)');
+    } on DaikinException catch (pError) {
+      await _note('$vTag : ${pError.reason} après ${vWatch.elapsedMilliseconds} ms');
+      rethrow;
     } finally {
       vClient.close(force: true);
+    }
+  }
+
+  Future<void> _note(String pMessage) async {
+    try {
+      await detail?.note('clim', pMessage);
+    } on Object {
+      // Le journal ne doit jamais empêcher de parler à une clim
     }
   }
 
@@ -70,18 +93,26 @@ class HttpDaikinLink implements DaikinLink {
 
   @override
   Stream<String> discover() async* {
-    if (!await requestLocalNetworkAccess()) {
-      return;
-    }
+    final vWatch = Stopwatch()..start();
+    final vAccess = await requestLocalNetwork();
     final vLocals = await _localAddresses();
+    await _note(
+      'recherche : réseau local $vAccess, adresses du téléphone : '
+      '${vLocals.isEmpty ? 'aucune' : vLocals.map(maskHost).join(', ')}',
+    );
     final vSeen = <String>{...vLocals};
     // Diffusion UDP d'abord, puis balayage du réseau pour les box qui la bloquent
+    var vFound = 0;
     await for (final vHost in _discoverUdp(vLocals, vSeen)) {
+      vFound++;
       yield vHost;
     }
+    await _note('recherche : diffusion UDP terminée, $vFound module(s) en ${vWatch.elapsedMilliseconds} ms');
     await for (final vHost in _discoverBySweep(vLocals, vSeen)) {
+      vFound++;
       yield vHost;
     }
+    await _note('recherche terminée : $vFound module(s) trouvé(s) en ${vWatch.elapsedMilliseconds} ms');
   }
 
   /// Adresses IPv4 de réseau privé du téléphone.
@@ -94,7 +125,9 @@ class HttpDaikinLink implements DaikinLink {
           for (final vAddress in vInterface.addresses)
             if (isPrivateAddress(vAddress.address)) vAddress.address,
       ];
-    } on SocketException {
+    } on SocketException catch (pError) {
+      await _note('recherche : liste des interfaces impossible (${socketProblem(pError)})');
+
       return const [];
     }
   }
@@ -103,7 +136,8 @@ class HttpDaikinLink implements DaikinLink {
     final RawDatagramSocket vSocket;
     try {
       vSocket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
-    } on SocketException {
+    } on SocketException catch (pError) {
+      await _note('recherche : socket UDP impossible (${socketProblem(pError)})');
       return;
     }
     vSocket.broadcastEnabled = true;
@@ -115,8 +149,8 @@ class HttpDaikinLink implements DaikinLink {
           InternetAddress(vTarget),
           _discoveryPort,
         );
-      } on SocketException {
-        // Une destination refusée n'empêche pas les autres
+      } on SocketException catch (pError) {
+        await _note('recherche : envoi UDP vers ${maskHost(vTarget)} refusé (${socketProblem(pError)})');
       }
     }
     final vEnd = DateTime.now().add(_discoveryWindow);
@@ -146,6 +180,7 @@ class HttpDaikinLink implements DaikinLink {
   Stream<String> _discoverBySweep(List<String> pLocals, Set<String> pSeen) async* {
     final vHosts = <String>{for (final vLocal in pLocals) ...subnetHosts(vLocal)}..removeAll(pSeen);
     final vList = vHosts.toList();
+    await _note('recherche : balayage de ${vList.length} adresse(s)');
     for (var vStart = 0; vStart < vList.length; vStart += _sweepBatch) {
       final vBatch = vList.skip(vStart).take(_sweepBatch);
       final vFound = await Future.wait(vBatch.map(_isDaikin));

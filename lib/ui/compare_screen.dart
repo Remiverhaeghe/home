@@ -81,9 +81,7 @@ class _CompareScreenState extends State<CompareScreen> {
           else ...[
             Text(vTexts.compareTemperature, style: Theme.of(pContext).textTheme.titleMedium),
             const SizedBox(height: 8),
-            Semantics(
-              label: vTexts.compareChartLabel(vShown.length),
-              child: AxisFrame(
+            AxisFrame(
                 height: 160,
                 left: scaleLabels(
                   pMin: vTempLow,
@@ -91,17 +89,19 @@ class _CompareScreenState extends State<CompareScreen> {
                   pFormat: UnitsScope.of(pContext).temp,
                 ),
                 bottom: vDates,
-                child: CustomPaint(
-                  painter: ComparePainter(
-                    a: [for (final vPair in vShown) vPair.tempA],
-                    b: [for (final vPair in vShown) vPair.tempB],
-                    colorA: vScheme.primary,
-                    colorB: vScheme.secondary,
-                    grid: vScheme.outlineVariant,
+                child: Semantics(
+                  label: vTexts.compareChartLabel(vShown.length),
+                  child: CustomPaint(
+                    painter: ComparePainter(
+                      a: [for (final vPair in vShown) vPair.tempA],
+                      b: [for (final vPair in vShown) vPair.tempB],
+                      colorA: vScheme.primary,
+                      colorB: vScheme.secondary,
+                      grid: vScheme.outlineVariant,
+                    ),
+                    size: Size.infinite,
                   ),
-                  size: Size.infinite,
                 ),
-              ),
             ),
             const SizedBox(height: 16),
             Text(vTexts.compareHumidity, style: Theme.of(pContext).textTheme.titleMedium),
