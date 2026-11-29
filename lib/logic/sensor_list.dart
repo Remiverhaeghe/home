@@ -31,17 +31,13 @@ class ListPrefs {
   /// Identifiants des capteurs favoris.
   final Set<String> favorites;
 
-  ListPrefs copyWith({
-    ListSort? sort,
-    ListFilter? filter,
-    bool? grouped,
-    Set<String>? favorites,
-  }) => ListPrefs(
-    sort: sort ?? this.sort,
-    filter: filter ?? this.filter,
-    grouped: grouped ?? this.grouped,
-    favorites: favorites ?? this.favorites,
-  );
+  ListPrefs copyWith({ListSort? sort, ListFilter? filter, bool? grouped, Set<String>? favorites}) =>
+      ListPrefs(
+        sort: sort ?? this.sort,
+        filter: filter ?? this.filter,
+        grouped: grouped ?? this.grouped,
+        favorites: favorites ?? this.favorites,
+      );
 
   /// Vrai quand l'affichage de départ est modifié (tri, filtre ou liste à plat).
   bool get isCustom => sort != ListSort.place || filter != ListFilter.all || !grouped;

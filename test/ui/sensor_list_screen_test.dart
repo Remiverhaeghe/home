@@ -34,7 +34,11 @@ void main() {
     pTester.view.devicePixelRatio = 2;
     addTearDown(pTester.view.reset);
     final vSensors = SensorsController(
-      MemorySensorStore([sensor('salon', 21), sensor('chambre', 17), sensor('neuf', 19, pAgeDays: 1)]),
+      MemorySensorStore([
+        sensor('salon', 21),
+        sensor('chambre', 17),
+        sensor('neuf', 19, pAgeDays: 1),
+      ]),
     );
     await vSensors.load();
     final vHouse = HouseController(

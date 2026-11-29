@@ -10,7 +10,11 @@ void main() {
     name: pName,
     readings: [
       if (pTemp != null) ...[
-        Reading(at: vNow.subtract(Duration(days: pAgeDays)), temp: pTemp, humidity: pHumidity),
+        Reading(
+          at: vNow.subtract(Duration(days: pAgeDays)),
+          temp: pTemp,
+          humidity: pHumidity,
+        ),
         Reading(at: vNow.subtract(const Duration(hours: 1)), temp: pTemp, humidity: pHumidity),
       ],
     ],
@@ -112,21 +116,19 @@ void main() {
     );
   });
 
-  test('un capteur est nouveau s\'il n\'est pas rangé et a commencé il y a moins d\'une semaine', () {
-    expect(isFreshSensor(sensor('neuf', pTemp: 20, pAgeDays: 2), vHouse, vNow), isTrue);
-    expect(isFreshSensor(sensor('vieux', pTemp: 20), vHouse, vNow), isFalse);
-    expect(isFreshSensor(sensor('salon', pTemp: 20, pAgeDays: 1), vHouse, vNow), isFalse);
-    expect(isFreshSensor(sensor('muet'), vHouse, vNow), isFalse);
-  });
+  test(
+    'un capteur est nouveau s\'il n\'est pas rangé et a commencé il y a moins d\'une semaine',
+    () {
+      expect(isFreshSensor(sensor('neuf', pTemp: 20, pAgeDays: 2), vHouse, vNow), isTrue);
+      expect(isFreshSensor(sensor('vieux', pTemp: 20), vHouse, vNow), isFalse);
+      expect(isFreshSensor(sensor('salon', pTemp: 20, pAgeDays: 1), vHouse, vNow), isFalse);
+      expect(isFreshSensor(sensor('muet'), vHouse, vNow), isFalse);
+    },
+  );
 
   test('les filtres gardent favoris, nouveaux ou capteurs sans emplacement', () {
     List<String> filtered(ListFilter pFilter, {Set<String> pFavorites = const {}}) => names(
-      listSections(
-        vSensors,
-        vHouse,
-        ListPrefs(filter: pFilter, favorites: pFavorites),
-        vNow,
-      ),
+      listSections(vSensors, vHouse, ListPrefs(filter: pFilter, favorites: pFavorites), vNow),
     );
 
     expect(filtered(ListFilter.favorites, pFavorites: {'salon'}), ['salon']);

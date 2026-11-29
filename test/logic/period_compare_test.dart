@@ -23,10 +23,7 @@ void main() {
   });
 
   test('les statistiques d\'une période donnent moyennes et extrêmes', () {
-    final vStats = periodStats(
-      november(),
-      DayRange(DateTime(2026, 11, 1), DateTime(2026, 11, 7)),
-    )!;
+    final vStats = periodStats(november(), DayRange(DateTime(2026, 11, 1), DateTime(2026, 11, 7)))!;
 
     expect(vStats.count, 7 * 12);
     expect(vStats.tempMean, 18);

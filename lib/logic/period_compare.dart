@@ -14,9 +14,12 @@ class DayRange {
   DateTime get start => DateTime(from.year, from.month, from.day);
   DateTime get end => DateTime(to.year, to.month, to.day + 1);
 
-  int get days => DateTime.utc(to.year, to.month, to.day)
-      .difference(DateTime.utc(from.year, from.month, from.day))
-      .inDays +
+  int get days =>
+      DateTime.utc(
+        to.year,
+        to.month,
+        to.day,
+      ).difference(DateTime.utc(from.year, from.month, from.day)).inDays +
       1;
 }
 
@@ -110,8 +113,5 @@ PeriodComparison? comparePeriods(List<Reading> pReadings, DayRange pA, DayRange 
   final vPreviousMonth = DateTime(pNow.year, pNow.month - 1);
   final vBefore = DateTime(pNow.year, pNow.month - 2);
 
-  return (
-    month(vBefore.year, vBefore.month),
-    month(vPreviousMonth.year, vPreviousMonth.month),
-  );
+  return (month(vBefore.year, vBefore.month), month(vPreviousMonth.year, vPreviousMonth.month));
 }

@@ -51,7 +51,9 @@ void main() {
     expect(find.text('relais « Garage » : impulsion'), findsOneWidget);
   });
 
-  testWidgets('un filtre ne garde qu\'une sorte, et le dit quand il n\'y en a pas', (pTester) async {
+  testWidgets('un filtre ne garde qu\'une sorte, et le dit quand il n\'y en a pas', (
+    pTester,
+  ) async {
     final vLog = await logWith([
       CommandEntry(at: DateTime(2026, 11, 28), kind: CommandKind.relay, text: 'relais « Velux »'),
     ]);

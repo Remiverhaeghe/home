@@ -26,10 +26,7 @@ void main() {
   }
 
   testWidgets('le thème horaire est sombre la nuit', (pTester) async {
-    expect(
-      await modeAt(pTester, DateTime(2026, 11, 29, 22), ThemeChoice.schedule),
-      ThemeMode.dark,
-    );
+    expect(await modeAt(pTester, DateTime(2026, 11, 29, 22), ThemeChoice.schedule), ThemeMode.dark);
   });
 
   testWidgets('le thème horaire est clair le jour', (pTester) async {

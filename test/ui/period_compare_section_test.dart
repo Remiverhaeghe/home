@@ -22,7 +22,9 @@ void main() {
 
   Widget section(List<Reading> pReadings) => localized(
     Scaffold(
-      body: SingleChildScrollView(child: PeriodCompareSection(readings: pReadings, now: vNow)),
+      body: SingleChildScrollView(
+        child: PeriodCompareSection(readings: pReadings, now: vNow),
+      ),
     ),
   );
 

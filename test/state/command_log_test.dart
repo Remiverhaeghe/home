@@ -95,11 +95,7 @@ void main() {
       serial: 's',
       password: 'secret-fictif',
     );
-    final vPellet = PelletController(
-      MemoryPelletStore(vStove),
-      FakePelletLink(),
-      commands: vLog,
-    );
+    final vPellet = PelletController(MemoryPelletStore(vStove), FakePelletLink(), commands: vLog);
     await vPellet.load();
 
     await vPellet.setPower(pOn: true);

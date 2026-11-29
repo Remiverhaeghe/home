@@ -746,10 +746,7 @@ class SensorsScreen extends StatelessWidget {
           final vTitled = vHouse.places.isNotEmpty;
           final vItems = <Widget>[
             if (listPrefs != null && vFresh > 0 && vPrefs.filter != ListFilter.fresh)
-              FreshSensorsCard(
-                count: vFresh,
-                onShow: () => listPrefs!.setFilter(ListFilter.fresh),
-              ),
+              FreshSensorsCard(count: vFresh, onShow: () => listPrefs!.setFilter(ListFilter.fresh)),
             if (vSections.isEmpty)
               Column(
                 key: const Key('list-empty-filter'),

@@ -42,7 +42,10 @@ class _PeriodCompareSectionState extends State<PeriodCompareSection> {
       lastDate: vLast,
       initialDateRange: pCurrent == null
           ? null
-          : DateTimeRange(start: pCurrent.start, end: pCurrent.start.add(Duration(days: pCurrent.days - 1))),
+          : DateTimeRange(
+              start: pCurrent.start,
+              end: pCurrent.start.add(Duration(days: pCurrent.days - 1)),
+            ),
     );
 
     return vPicked == null ? null : DayRange(vPicked.start, vPicked.end);

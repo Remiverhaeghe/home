@@ -77,7 +77,10 @@ class _WhatsNewCardState extends State<WhatsNewCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(vTexts.whatsNewTitle(_lines.length), style: Theme.of(pContext).textTheme.titleMedium),
+            Text(
+              vTexts.whatsNewTitle(_lines.length),
+              style: Theme.of(pContext).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             for (final vLine in vShown)
               Padding(
