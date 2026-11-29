@@ -12,6 +12,7 @@ import '../logic/silent_sensors.dart';
 import '../state/house_controller.dart';
 import '../state/sensors_controller.dart';
 import 'readings_check_section.dart';
+import 'reference_calibration_section.dart';
 import 'units_scope.dart';
 
 /// Entretien des capteurs : ceux muets depuis des jours, à archiver, et l'étalonnage de deux
@@ -181,6 +182,10 @@ class _SensorCareScreenState extends State<SensorCareScreen> {
                 ),
                 const SizedBox(height: 8),
                 _calibration(pContext, vA, vB),
+              ],
+              if (widget.house != null) ...[
+                const SizedBox(height: 24),
+                ReferenceCalibrationSection(sensors: vSensors, house: widget.house!),
               ],
             ],
           );

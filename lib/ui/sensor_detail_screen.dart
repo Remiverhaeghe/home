@@ -7,6 +7,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/climate_stats.dart';
 import '../logic/house.dart';
 import '../logic/reading.dart';
+import 'air_metrics_section.dart';
 import 'analysis_section.dart';
 import '../state/notes_controller.dart';
 import 'csv_export_button.dart';
@@ -188,6 +189,7 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
             ),
           ],
           InsightsSection(readings: sensor.readings),
+          AirMetricsSection(readings: sensor.readings, now: widget.clock()),
           TrendsSection(readings: sensor.readings, outdoor: widget.outdoor),
           TypicalDaySection(readings: sensor.readings, now: widget.clock()),
           LastYearSection(readings: sensor.readings, now: widget.clock()),
