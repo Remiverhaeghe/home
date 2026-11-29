@@ -24,6 +24,10 @@ void main() {
     int pStart = 0,
     bool pWithLog = false,
   }) async {
+    // Écran haut : l'accueil est une liste, ses blocs du bas ne sont construits que s'ils sont visibles
+    pTester.view.physicalSize = const Size(1080, 3200);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
     final vSensors = await sensors();
     await pTester.pumpWidget(
       HomeApp(
