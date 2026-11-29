@@ -122,6 +122,23 @@ class ForecastScreen extends StatelessWidget {
         );
       }
     }
+    for (final vSensor in sensors) {
+      final vLast = vSensor.last;
+      final vCooling = vLast == null ? null : bestCoolingHour(vForecast, vLast, pNow);
+      if (vCooling != null) {
+        rLines.add(
+          line(
+            pTexts.adviceCooling(
+              vSensor.title,
+              vCooling.at.hour,
+              vOne.format(vCooling.outside),
+              vOne.format(vCooling.inside),
+            ),
+            'advice-cooling-${vSensor.name}',
+          ),
+        );
+      }
+    }
     final vPrices = pellet == null || ac == null ? null : fuelPrices(pellet!.runs, ac!.runs);
     final vHeat = stoveOrAc(vPrices, nextDayMean(vForecast, pNow));
     if (vHeat != null) {

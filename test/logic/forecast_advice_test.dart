@@ -126,6 +126,46 @@ void main() {
     });
   });
 
+  group('rafraîchir la nuit', () {
+    final hot = Reading(at: DateTime(2026, 12, 10, 13), temp: 27, humidity: 50);
+
+    test('l\'heure la plus fraîche de la nuit, quand la pièce est chaude', () {
+      final vForecast = [
+        ..._hours(DateTime(2026, 12, 10, 14), DateTime(2026, 12, 11, 14), (_) => 20),
+        Reading(at: DateTime(2026, 12, 11, 4), temp: 12, humidity: 50),
+        Reading(at: DateTime(2026, 12, 10, 16), temp: 5, humidity: 50),
+      ];
+
+      final vWindow = bestCoolingHour(vForecast, hot, _now)!;
+
+      expect(vWindow.at, DateTime(2026, 12, 11, 4));
+      expect(vWindow.outside, 12);
+      expect(vWindow.inside, 27);
+    });
+
+    test('une pièce sous 24 °C n\'a pas besoin d\'être rafraîchie', () {
+      final vForecast = _hours(DateTime(2026, 12, 10, 14), DateTime(2026, 12, 11, 14), (_) => 5);
+
+      expect(bestCoolingHour(vForecast, Reading(at: _now, temp: 23.9, humidity: 50), _now), isNull);
+    });
+
+    test('sans écart de 3 °C avec l\'air extérieur, ouvrir ne sert à rien', () {
+      final vForecast = _hours(DateTime(2026, 12, 10, 14), DateTime(2026, 12, 11, 14), (_) => 24.5);
+
+      expect(bestCoolingHour(vForecast, hot, _now), isNull);
+    });
+
+    test('hors de la nuit ou au-delà de 24 h, rien n\'est retenu', () {
+      final vForecast = [
+        Reading(at: DateTime(2026, 12, 11, 12), temp: 0, humidity: 50),
+        Reading(at: DateTime(2026, 12, 12, 3), temp: 0, humidity: 50),
+        Reading(at: DateTime(2026, 12, 10, 2), temp: 0, humidity: 50),
+      ];
+
+      expect(bestCoolingHour(vForecast, hot, _now), isNull);
+    });
+  });
+
   group('poêle ou clim', () {
     const prices = FuelPrices(pellet: 0.09, electric: 0.25);
 

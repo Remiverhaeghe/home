@@ -29,6 +29,7 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Séchage d'une chape ou d'un enduit : suivi de l'humidité de l'air de la pièce depuis sa fiche (indicatif, voir `docs/decisions.md`), rangé dans `sechage.json`.
 - Budget de chantier : dépenses saisies à la main sur la fiche d'une pièce (objet, montant), total par pièce, repris dans la fiche PDF ; budget prévu par pièce avec le reste, nature de la dépense, export CSV, dépenses du mois dans le rapport PDF ; rangé dans `budget-chantier.json` et dans la sauvegarde.
 - Sauvegarde : date de la dernière sauvegarde (`derniere-sauvegarde.txt`, hors sauvegarde), avertissement après 30 jours, fichiers illisibles signalés, restauration au choix fichier par fichier.
+- Conseils de confort : ouvrir la nuit pour rafraîchir une pièce à 24 °C ou plus quand l'air extérieur prévu est d'au moins 3 °C plus frais ; la fiche d'une pièce compare la saison de chauffe en cours à la précédente (température moyenne, jours sous 18 °C) à durée égale.
 - Capteurs Xiaomi (micrologiciel libre ATC) : annonces Bluetooth écoutées pendant « Actualiser », sans connexion ; pas encore essayé sur un capteur.
 - Entretien des capteurs : capteurs peut-être déplacés (profil très changé depuis deux jours), archivage en CSV compressé des relevés de plus de deux ans.
 - Liste des capteurs : tri (emplacement, nom, plus chaud, plus frais, plus humide, dernier relevé), filtres (tous, favoris, récents, sans emplacement), étoile de favori, carte des nouveaux capteurs à placer, réglages rangés dans `liste.json`.
