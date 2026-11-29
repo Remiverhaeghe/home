@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/pending_readings.dart';
 import 'package:home/state/sensors_controller.dart';
 import 'package:home/storage/background_files.dart';
+import 'package:home/storage/detail_log.dart';
 import 'package:home/storage/sensor_store.dart';
 import 'package:home/ui/live_screen.dart';
 
@@ -35,6 +36,8 @@ void main() {
     }
   }
 
+  final vDetail = MemoryDetailLog(on: true);
+
   Future<void> follow(WidgetTester pTester, {bool pWithBackground = true}) async {
     await pTester.pumpWidget(
       localized(
@@ -43,6 +46,7 @@ void main() {
           controller: SensorsController(MemorySensorStore()),
           background: pWithBackground ? vBackground : null,
           files: pWithBackground ? vFiles : null,
+          detail: vDetail,
         ),
       ),
     );
@@ -125,5 +129,42 @@ void main() {
     await follow(pTester);
 
     expect(pTester.widget<Switch>(find.byType(Switch)).value, isTrue);
+  });
+
+  testWidgets('un seul interrupteur suit tous les capteurs à portée et le journal le dit', (
+    pTester,
+  ) async {
+    await pTester.pumpWidget(
+      localized(
+        LiveScreen(
+          link: vLink,
+          controller: SensorsController(MemorySensorStore()),
+          background: vBackground,
+          files: vFiles,
+          detail: vDetail,
+        ),
+      ),
+    );
+    vLink.devices.add((id: 'AA', name: 'TP357 (1A2B)'));
+    vLink.devices.add((id: 'BB', name: 'TP357 (3C4D)'));
+    await pTester.pump();
+
+    await pTester.tap(find.byKey(const Key('background-all')));
+    await settle(pTester);
+
+    expect(vBackground.starts, 1);
+    expect((await pTester.runAsync(vFiles.loadFollowed))!.map((pDevice) => pDevice.id), [
+      'AA',
+      'BB',
+    ]);
+    expect(find.textContaining('2 capteurs relevés'), findsOneWidget);
+    expect(vDetail.text, contains('demande : 2 capteur(s) suivi(s)'));
+    expect(vDetail.text, contains('service démarré'));
+
+    await pTester.tap(find.byKey(const Key('background-all')));
+    await settle(pTester);
+
+    expect(vBackground.stops, 1);
+    expect(vDetail.text, contains('service arrêté'));
   });
 }

@@ -47,8 +47,19 @@ class ReadingsTaskHandler extends TaskHandler {
   DateTime? _lastRound;
   final _misses = <String, int>{};
 
+  /// Note un événement du service lui-même, avant tout tour : sans elle, un service qui ne tourne
+  /// jamais ne laisse aucune trace.
+  Future<void> _note(String pMessage) async {
+    try {
+      await FileDetailLog(await getApplicationDocumentsDirectory()).note('service', pMessage);
+    } on Object {
+      // Le journal ne doit jamais gêner le service
+    }
+  }
+
   @override
-  Future<void> onStart(DateTime timestamp, TaskStarter starter) async {}
+  Future<void> onStart(DateTime timestamp, TaskStarter starter) =>
+      _note('processus de relevé démarré (${starter.name})');
 
   @override
   void onRepeatEvent(DateTime timestamp) {
@@ -56,7 +67,8 @@ class ReadingsTaskHandler extends TaskHandler {
   }
 
   @override
-  Future<void> onDestroy(DateTime timestamp, bool isTimeout) async {}
+  Future<void> onDestroy(DateTime timestamp, bool isTimeout) =>
+      _note('processus de relevé arrêté${isTimeout ? ' (délai dépassé)' : ''}');
 
   @override
   void onReceiveData(Object data) {}
@@ -231,6 +243,7 @@ class ReadingsTaskHandler extends TaskHandler {
   Future<void> _round() async {
     // Un tour long ne doit pas se superposer au suivant
     if (_busy) {
+      await _note('tour ignoré : le tour précédent n\'est pas fini');
       return;
     }
     _busy = true;
@@ -243,6 +256,11 @@ class ReadingsTaskHandler extends TaskHandler {
         vMinutes = adaptiveReadMinutes(vStart, moving: await _isMoving(vFolder, vFiles));
       }
       if (!readRoundDue(vStart, _lastRound, vMinutes)) {
+        await FileDetailLog(vFolder).note(
+          'tour',
+          'ignoré : pas encore l\'heure (rythme $vMinutes min, dernier tour '
+              '${_lastRound == null ? 'jamais' : 'il y a ${vStart.difference(_lastRound!).inMinutes} min'})',
+        );
         return;
       }
       _lastRound = vStart;

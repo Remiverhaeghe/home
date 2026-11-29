@@ -11,6 +11,7 @@ import '../logic/reading.dart';
 import '../logic/tp357.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
+import '../storage/detail_log.dart';
 import 'diagnostic_screen.dart';
 import 'theme.dart';
 import 'units_scope.dart';
@@ -24,6 +25,7 @@ class LiveScreen extends StatefulWidget {
     required this.controller,
     this.background,
     this.files,
+    this.detail,
   });
 
   final Tp357Link link;
@@ -32,6 +34,9 @@ class LiveScreen extends StatefulWidget {
   /// Relevé en arrière-plan : l'interrupteur n'apparaît que si le service et ses fichiers sont fournis.
   final BackgroundControl? background;
   final BackgroundFiles? files;
+
+  /// Journal détaillé : chaque démarrage ou arrêt du relevé en arrière-plan y est noté.
+  final DetailLog? detail;
 
   @override
   State<LiveScreen> createState() => _LiveScreenState();
@@ -76,19 +81,46 @@ class _LiveScreenState extends State<LiveScreen> {
 
   /// Ajoute ou retire le capteur de ceux que le service relève, et démarre ou arrête le service.
   Future<void> _setBackground(Tp357Device pDevice, {required bool pOn}) async {
+    await _applyFollowed(
+      [
+        for (final vDevice in _followedInBackground)
+          if (vDevice.id != pDevice.id) vDevice,
+        if (pOn) FollowedDevice(id: pDevice.id, name: pDevice.name),
+      ],
+      pStart: pOn,
+    );
+  }
+
+  /// Suit tous les capteurs à portée d'un coup, ou n'en suit plus aucun.
+  Future<void> _setAllBackground({required bool pOn}) => _applyFollowed(
+    pOn
+        ? [
+            ..._followedInBackground,
+            for (final vDevice in _devices)
+              if (!_followedInBackground.any((pKnown) => pKnown.id == vDevice.id))
+                FollowedDevice(id: vDevice.id, name: vDevice.name),
+          ]
+        : const [],
+    pStart: pOn,
+  );
+
+  /// Enregistre la liste suivie, puis démarre ou arrête le service. Chaque étape va au journal.
+  Future<void> _applyFollowed(List<FollowedDevice> pNext, {required bool pStart}) async {
     final vFiles = widget.files!;
     final vBackground = widget.background!;
     final vTexts = AppLocalizations.of(context);
-    final vNext = [
-      for (final vDevice in _followedInBackground)
-        if (vDevice.id != pDevice.id) vDevice,
-      if (pOn) FollowedDevice(id: pDevice.id, name: pDevice.name),
-    ];
-    if (pOn) {
+    final vDetail = widget.detail;
+    await vDetail?.note(
+      'service',
+      'demande : ${pNext.length} capteur(s) suivi(s) en arrière-plan '
+          '(avant : ${_followedInBackground.length})',
+    );
+    if (pStart && pNext.isNotEmpty) {
       final vStarted = await vBackground.start(
         pTitle: vTexts.backgroundNotificationTitle,
         pText: vTexts.backgroundNotificationText,
       );
+      await vDetail?.note('service', vStarted ? 'service démarré' : 'démarrage refusé');
       if (!vStarted) {
         if (mounted) {
           ScaffoldMessenger.of(
@@ -98,12 +130,13 @@ class _LiveScreenState extends State<LiveScreen> {
         return;
       }
     }
-    await vFiles.saveFollowed(vNext);
-    if (vNext.isEmpty) {
+    await vFiles.saveFollowed(pNext);
+    if (pNext.isEmpty) {
       await vBackground.stop();
+      await vDetail?.note('service', 'service arrêté : plus aucun capteur suivi');
     }
     if (mounted) {
-      setState(() => _followedInBackground = vNext);
+      setState(() => _followedInBackground = pNext);
     }
   }
 
@@ -140,6 +173,22 @@ class _LiveScreenState extends State<LiveScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (widget.background != null && widget.files != null) ...[
+            Card(
+              child: SwitchListTile(
+                key: const Key('background-all'),
+                title: Text(vTexts.backgroundAll),
+                subtitle: Text(
+                  _followedInBackground.isEmpty
+                      ? vTexts.backgroundAllOff
+                      : vTexts.backgroundAllOn(_followedInBackground.length),
+                ),
+                value: _followedInBackground.isNotEmpty,
+                onChanged: (pOn) => _setAllBackground(pOn: pOn),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           if (_failed) ...[
             Text(
               vTexts.bluetoothError,

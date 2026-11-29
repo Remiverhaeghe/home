@@ -42,6 +42,7 @@ class AboutReportSection extends StatelessWidget {
       pReadMinutes: await files.readIntervalMinutes(),
       pQuiet: await files.quietHours(),
       pSummaryOn: await files.summaryEnabled(),
+      pFollowed: (await files.loadFollowed()).length,
       pErrors: await log.read(),
       pDetail: await detail?.read() ?? '',
       pProbes: await probes?.load() ?? const ProbeLog(),

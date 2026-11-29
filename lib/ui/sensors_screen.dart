@@ -179,6 +179,7 @@ class SensorsScreen extends StatelessWidget {
     final vCount = await controller.refreshFromBluetooth(
       link ?? BleTp357Link(),
       pDetail: detailLog,
+      pExpected: controller.sensors.length,
     );
     vMessenger.hideCurrentSnackBar();
     vMessenger.showSnackBar(SnackBar(content: Text(vTexts.refreshDone(vCount))));
@@ -505,6 +506,7 @@ class SensorsScreen extends StatelessWidget {
                 controller: controller,
                 background: background,
                 files: files,
+                detail: detailLog,
               ),
             ),
           ),
