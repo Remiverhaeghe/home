@@ -171,10 +171,10 @@ void main() {
   group('poêle', () {
     test('la chaleur vient du débit donné, sinon rien', () {
       const vKey = '2026-12-14';
-      final vRuns = PelletRuns(minutesByDay: {vKey: 120}, kgPerHour: 1.5);
+      final vRuns = const PelletRuns(minutesByDay: {vKey: 120}, kgPerHour: 1.5);
 
       expect(stoveHeatKwh(vRuns, 7, _now), closeTo(2 * 1.5 * pelletKwhPerKg, 1e-9));
-      expect(stoveHeatKwh(PelletRuns(minutesByDay: {vKey: 120}), 7, _now), isNull);
+      expect(stoveHeatKwh(const PelletRuns(minutesByDay: {vKey: 120}), 7, _now), isNull);
       expect(stoveHeatKwh(const PelletRuns(kgPerHour: 1.5), 7, _now), isNull);
     });
 
