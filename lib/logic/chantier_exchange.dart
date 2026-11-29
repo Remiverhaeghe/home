@@ -135,5 +135,8 @@ ChantierImport? parseChantierExchange(String pText) {
     return (data: pData, added: 0);
   }
 
-  return (data: SiteBudgetData(items: [...pData.items, ...vNew], planned: vPlanned), added: vNew.length);
+  return (
+    data: SiteBudgetData(items: [...pData.items, ...vNew], planned: vPlanned),
+    added: vNew.length,
+  );
 }

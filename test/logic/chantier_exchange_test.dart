@@ -4,8 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/chantier_exchange.dart';
 import 'package:home/logic/site_budget.dart';
 
-String _atelier(List<Map<String, Object?>> pExpenses) =>
-    jsonEncode({'format': 'chantier-depenses', 'version': 1, 'source': 'atelier', 'expenses': pExpenses});
+String _atelier(List<Map<String, Object?>> pExpenses) => jsonEncode({
+  'format': 'chantier-depenses',
+  'version': 1,
+  'source': 'atelier',
+  'expenses': pExpenses,
+});
 
 void main() {
   final vNow = DateTime(2026, 11, 29, 21);
@@ -65,7 +69,10 @@ void main() {
       ]),
     )!;
 
-    expect([for (final vItem in vParsed.items) vItem.id], ['atelier:a1', 'atelier:a2', 'atelier:a3']);
+    expect(
+      [for (final vItem in vParsed.items) vItem.id],
+      ['atelier:a1', 'atelier:a2', 'atelier:a3'],
+    );
     expect(vParsed.items.first.room, 'Atelier');
     expect(vParsed.items.first.label, 'Colle');
     expect(vParsed.items[1].room, 'Cuisine');
@@ -88,8 +95,14 @@ void main() {
     expect(parseChantierExchange('pas du json'), isNull);
     expect(parseChantierExchange('[]'), isNull);
     expect(parseChantierExchange('{"format":"autre","version":1,"expenses":[]}'), isNull);
-    expect(parseChantierExchange('{"format":"chantier-depenses","version":2,"expenses":[]}'), isNull);
-    expect(parseChantierExchange('{"format":"chantier-depenses","version":1,"expenses":3}'), isNull);
+    expect(
+      parseChantierExchange('{"format":"chantier-depenses","version":2,"expenses":[]}'),
+      isNull,
+    );
+    expect(
+      parseChantierExchange('{"format":"chantier-depenses","version":1,"expenses":3}'),
+      isNull,
+    );
   });
 
   test('les lignes invalides sont ignorées une à une', () {

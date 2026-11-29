@@ -43,7 +43,13 @@ class BudgetItem {
 
 /// Identifiant d'une dépense d'un fichier qui n'en avait pas : le même contenu donne toujours le
 /// même identifiant, pour que l'échange avec Atelier ne la double pas.
-String legacyBudgetId(DateTime pAt, String pRoom, String pLabel, double pAmount, ExpenseKind pKind) {
+String legacyBudgetId(
+  DateTime pAt,
+  String pRoom,
+  String pLabel,
+  double pAmount,
+  ExpenseKind pKind,
+) {
   var vHash = 0x811c9dc5;
   for (final vUnit in '${pAt.toIso8601String()}|$pRoom|$pLabel|$pAmount|${pKind.name}'.codeUnits) {
     vHash = ((vHash ^ vUnit) * 0x01000193) & 0xffffffff;
