@@ -85,12 +85,7 @@ Future<void> main() async {
   final vSettingsJournal = FileSettingsJournal(vFolder);
   final vLock = AppLockController(FileLockStore(vFolder));
   await vLock.load();
-  final vPlan = PlanController(
-    FilePlanStore(vFolder),
-    vAc,
-    vController,
-    journal: vSettingsJournal,
-  );
+  final vPlan = PlanController(FilePlanStore(vFolder), vAc, vController, journal: vSettingsJournal);
   await vPlan.load();
   final vRelays = RelayController(
     FileRelayStore(File('${vFolder.path}/relais.json')),

@@ -134,40 +134,46 @@ void main() {
     expect(await vController.press(vGarage), PressResult.sent);
   });
 
-  test('en lecture seule, la clim refuse les commandes manuelles mais pas celles du plan', () async {
-    const vHost = '192.168.1.20';
-    final vReadOnly = ReadOnlyController(MemoryReadOnlyStore(on: true));
-    await vReadOnly.load();
-    final vLink = FakeDaikinLink()
-      ..names[vHost] = 'Salon'
-      ..states[vHost] = FakeDaikinLink.coolingAt22();
-    final vAc = AcController(MemoryAcStore(), vLink, readOnly: vReadOnly);
-    await vAc.add(vHost);
+  test(
+    'en lecture seule, la clim refuse les commandes manuelles mais pas celles du plan',
+    () async {
+      const vHost = '192.168.1.20';
+      final vReadOnly = ReadOnlyController(MemoryReadOnlyStore(on: true));
+      await vReadOnly.load();
+      final vLink = FakeDaikinLink()
+        ..names[vHost] = 'Salon'
+        ..states[vHost] = FakeDaikinLink.coolingAt22();
+      final vAc = AcController(MemoryAcStore(), vLink, readOnly: vReadOnly);
+      await vAc.add(vHost);
 
-    expect(await vAc.setPower(vHost, pOn: false), isFalse);
-    expect(await vAc.setMode(vHost, DaikinMode.heat), isFalse);
-    expect(await vAc.setSetpoint(vHost, 25), isFalse);
-    expect(vLink.written, isEmpty);
+      expect(await vAc.setPower(vHost, pOn: false), isFalse);
+      expect(await vAc.setMode(vHost, DaikinMode.heat), isFalse);
+      expect(await vAc.setSetpoint(vHost, 25), isFalse);
+      expect(vLink.written, isEmpty);
 
-    final vControl = vAc.statusOf(vHost)!.state!.control;
-    expect(await vAc.apply(vHost, vControl.copyWith(power: false)), isTrue);
-    expect(vLink.written, hasLength(1));
-  });
+      final vControl = vAc.statusOf(vHost)!.state!.control;
+      expect(await vAc.apply(vHost, vControl.copyWith(power: false)), isTrue);
+      expect(vLink.written, hasLength(1));
+    },
+  );
 
-  test('en lecture seule, le poêle ne s\'allume pas et garde sa consigne, mais s\'éteint', () async {
-    final vReadOnly = ReadOnlyController(MemoryReadOnlyStore(on: true));
-    await vReadOnly.load();
-    final vLink = FakePelletLink();
-    const vStove = PelletStove(name: 'Poêle', host: '192.168.1.60', serial: 's', password: 'p');
-    final vPellet = PelletController(MemoryPelletStore(vStove), vLink, readOnly: vReadOnly);
-    await vPellet.load();
+  test(
+    'en lecture seule, le poêle ne s\'allume pas et garde sa consigne, mais s\'éteint',
+    () async {
+      final vReadOnly = ReadOnlyController(MemoryReadOnlyStore(on: true));
+      await vReadOnly.load();
+      final vLink = FakePelletLink();
+      const vStove = PelletStove(name: 'Poêle', host: '192.168.1.60', serial: 's', password: 'p');
+      final vPellet = PelletController(MemoryPelletStore(vStove), vLink, readOnly: vReadOnly);
+      await vPellet.load();
 
-    expect(await vPellet.setPower(pOn: true), PelletResult.refused);
-    expect(await vPellet.setTarget(22), PelletResult.refused);
-    expect(vLink.powers, isEmpty);
-    expect(vLink.targets, isEmpty);
+      expect(await vPellet.setPower(pOn: true), PelletResult.refused);
+      expect(await vPellet.setTarget(22), PelletResult.refused);
+      expect(vLink.powers, isEmpty);
+      expect(vLink.targets, isEmpty);
 
-    expect(await vPellet.setPower(pOn: false), PelletResult.done);
-    expect(vLink.powers, [false]);
-  });
+      expect(await vPellet.setPower(pOn: false), PelletResult.done);
+      expect(vLink.powers, [false]);
+    },
+  );
 }

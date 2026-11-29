@@ -248,8 +248,9 @@ class BackgroundFiles {
   Future<bool> archiveEnabled() => _archiveOn.exists();
 
   /// Relecture de la dernière archive écrite ; null avant la première ou si le fichier est abîmé.
-  Future<ArchiveReport?> archiveReport() async =>
-      await _archiveReport.exists() ? parseArchiveReport(await _archiveReport.readAsString()) : null;
+  Future<ArchiveReport?> archiveReport() async => await _archiveReport.exists()
+      ? parseArchiveReport(await _archiveReport.readAsString())
+      : null;
 
   Future<void> saveArchiveReport(ArchiveReport pReport) async {
     await _archiveReport.parent.create(recursive: true);

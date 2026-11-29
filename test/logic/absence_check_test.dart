@@ -4,8 +4,10 @@ import 'package:home/logic/vacation.dart';
 
 void main() {
   final vNow = DateTime(2026, 12, 1, 12);
-  VacationMode vacation(DateTime pFrom, int pDays) =>
-      VacationMode(from: pFrom, until: pFrom.add(Duration(days: pDays)));
+  VacationMode vacation(DateTime pFrom, int pDays) => VacationMode(
+    from: pFrom,
+    until: pFrom.add(Duration(days: pDays)),
+  );
 
   test('une absence lointaine et courte ne demande rien', () {
     expect(absenceWarnings(vacation(DateTime(2026, 12, 18), 10), vNow, pStoveOn: false), isEmpty);
