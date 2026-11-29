@@ -59,7 +59,11 @@ void main() {
     final vOld = cooling(pLast: vNow.subtract(const Duration(days: 40)), pEnd: 19);
     final vRecent = [
       for (var vStep = 8; vStep >= 0; vStep--)
-        Reading(at: vNow.subtract(Duration(hours: vStep)), temp: 19 + vStep * 1.0, humidity: 50),
+        Reading(
+          at: vNow.subtract(Duration(hours: vStep)),
+          temp: 19 + vStep * 1.0,
+          humidity: 50,
+        ),
     ];
 
     final vForecast = coolingForecast([...vOld, ...vRecent], 16, vNow)!;

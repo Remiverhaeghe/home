@@ -55,10 +55,7 @@ class _RoomCoolingSectionState extends State<RoomCoolingSection> {
         if (vForecast == null)
           Text(vTexts.coolingNone, key: const Key('cooling-none'))
         else if (vForecast.alreadyBelow)
-          Text(
-            vTexts.coolingAlready(vUnits.temp(_threshold)),
-            key: const Key('cooling-result'),
-          )
+          Text(vTexts.coolingAlready(vUnits.temp(_threshold)), key: const Key('cooling-result'))
         else if (vForecast.tooLong)
           Text(vTexts.coolingLong(vUnits.temp(_threshold)), key: const Key('cooling-result'))
         else
@@ -66,9 +63,7 @@ class _RoomCoolingSectionState extends State<RoomCoolingSection> {
             vTexts.coolingResult(
               vUnits.temp(_threshold),
               _duration(vTexts, vForecast.hours),
-              vTime.format(
-                widget.now.add(Duration(minutes: (vForecast.hours * 60).round())),
-              ),
+              vTime.format(widget.now.add(Duration(minutes: (vForecast.hours * 60).round()))),
             ),
             key: const Key('cooling-result'),
           ),

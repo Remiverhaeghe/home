@@ -76,7 +76,8 @@ class RoomSheetScreen extends StatelessWidget {
   List<Reading> _mainReadings(String pRoom) {
     var vBest = const <Reading>[];
     for (final vSensor in sensors.sensors) {
-      if (inRoom(house.house.placeOf(vSensor.name), pRoom) && vSensor.readings.length > vBest.length) {
+      if (inRoom(house.house.placeOf(vSensor.name), pRoom) &&
+          vSensor.readings.length > vBest.length) {
         vBest = vSensor.readings;
       }
     }
@@ -253,10 +254,7 @@ class RoomSheetScreen extends StatelessWidget {
                 now: clock(),
               ),
               const SizedBox(height: 16),
-              RoomCoolingSection(
-                readings: _mainReadings(vSheet.room),
-                now: clock(),
-              ),
+              RoomCoolingSection(readings: _mainReadings(vSheet.room), now: clock()),
               if (drying != null) ...[
                 const SizedBox(height: 16),
                 DryingSection(
