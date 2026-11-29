@@ -37,7 +37,10 @@ class DashboardOptionsSheet extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  title: Text(vTexts.dashOptionsTitle, style: Theme.of(pContext).textTheme.titleMedium),
+                  title: Text(
+                    vTexts.dashOptionsTitle,
+                    style: Theme.of(pContext).textTheme.titleMedium,
+                  ),
                   subtitle: Text(vTexts.dashOptionsHelp),
                 ),
                 for (final vBlock in vOrder)

@@ -5,10 +5,16 @@ import 'package:home/logic/saints_data.dart';
 void main() {
   test('le calendrier compte un nom par jour, 29 février compris', () {
     expect(saintsByMonth.length, 12);
-    expect([for (final vMonth in saintsByMonth) vMonth.length], [
-      31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31, //
-    ]);
-    expect(saintsByMonth.expand((pMonth) => pMonth).every((pName) => pName.trim().isNotEmpty), isTrue);
+    expect(
+      [for (final vMonth in saintsByMonth) vMonth.length],
+      [
+        31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31, //
+      ],
+    );
+    expect(
+      saintsByMonth.expand((pMonth) => pMonth).every((pName) => pName.trim().isNotEmpty),
+      isTrue,
+    );
   });
 
   test('le saint du jour suit la date', () {
@@ -50,10 +56,13 @@ void main() {
     expect(feastsOfDay(DateTime(2026, 11, 29)), isEmpty);
   });
 
-  test('quand la Pentecôte tombe le dernier dimanche de mai, la fête des mères passe au 7 juin', () {
-    // 2009 : Pâques le 12 avril, Pentecôte le 31 mai
-    expect(easterSunday(2009), DateTime(2009, 4, 12));
-    expect(feastsOfDay(DateTime(2009, 5, 31)), ['Pentecôte']);
-    expect(feastsOfDay(DateTime(2009, 6, 7)), ['Fête des mères']);
-  });
+  test(
+    'quand la Pentecôte tombe le dernier dimanche de mai, la fête des mères passe au 7 juin',
+    () {
+      // 2009 : Pâques le 12 avril, Pentecôte le 31 mai
+      expect(easterSunday(2009), DateTime(2009, 4, 12));
+      expect(feastsOfDay(DateTime(2009, 5, 31)), ['Pentecôte']);
+      expect(feastsOfDay(DateTime(2009, 6, 7)), ['Fête des mères']);
+    },
+  );
 }

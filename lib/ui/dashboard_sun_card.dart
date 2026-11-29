@@ -84,15 +84,15 @@ class _DashboardSunCardState extends State<DashboardSunCard> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(vTexts.dashSunrise(vHour.format(vTimes.sunrise)), key: const Key('dash-rise')),
+                  Text(
+                    vTexts.dashSunrise(vHour.format(vTimes.sunrise)),
+                    key: const Key('dash-rise'),
+                  ),
                   Text(vTexts.dashSunset(vHour.format(vTimes.sunset)), key: const Key('dash-set')),
                 ],
               ),
               Text(
-                vTexts.dashDayLength(
-                  dayLength(vTimes).inHours,
-                  dayLength(vTimes).inMinutes % 60,
-                ),
+                vTexts.dashDayLength(dayLength(vTimes).inHours, dayLength(vTimes).inMinutes % 60),
                 style: vTheme.textTheme.bodySmall,
               ),
             ],

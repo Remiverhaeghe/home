@@ -13,11 +13,14 @@ void main() {
   test('le fichier se relit, un bloc inconnu ou répété est ignoré', () {
     final vPrefs = DashboardPrefs(shown: [DashBlock.saint, DashBlock.weather]);
 
-    expect(parseDashboardPrefs(dashboardPrefsJson(vPrefs)).shown, [DashBlock.saint, DashBlock.weather]);
-    expect(
-      parseDashboardPrefs('{"shown":["sun","inconnu","sun","house"]}').shown,
-      [DashBlock.sun, DashBlock.house],
-    );
+    expect(parseDashboardPrefs(dashboardPrefsJson(vPrefs)).shown, [
+      DashBlock.saint,
+      DashBlock.weather,
+    ]);
+    expect(parseDashboardPrefs('{"shown":["sun","inconnu","sun","house"]}').shown, [
+      DashBlock.sun,
+      DashBlock.house,
+    ]);
     expect(parseDashboardPrefs('{"shown":[]}').shown, isEmpty);
   });
 
@@ -40,7 +43,12 @@ void main() {
     expect(vController.prefs.shown.last, DashBlock.sun);
 
     await vController.move(DashBlock.sun, -1);
-    expect(vController.prefs.shown, [DashBlock.weather, DashBlock.saint, DashBlock.sun, DashBlock.house]);
+    expect(vController.prefs.shown, [
+      DashBlock.weather,
+      DashBlock.saint,
+      DashBlock.sun,
+      DashBlock.house,
+    ]);
     await vController.move(DashBlock.weather, -1);
     await vController.move(DashBlock.house, 1);
     expect(vController.prefs.shown.first, DashBlock.weather);
@@ -60,7 +68,10 @@ void main() {
     expect(sunProgress(vTimes, DateTime(2026, 11, 29, 17, 1)), isNull);
     expect(dayLength(vTimes), const Duration(hours: 9));
     expect(
-      sunProgress(SunTimes(sunrise: DateTime(2026, 11, 29, 8), sunset: DateTime(2026, 11, 29, 8)), DateTime(2026, 11, 29, 8)),
+      sunProgress(
+        SunTimes(sunrise: DateTime(2026, 11, 29, 8), sunset: DateTime(2026, 11, 29, 8)),
+        DateTime(2026, 11, 29, 8),
+      ),
       isNull,
     );
   });
