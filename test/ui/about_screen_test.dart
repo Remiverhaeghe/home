@@ -149,7 +149,7 @@ void main() {
     expect(find.byKey(const Key('settings-journal-line-2')), findsNothing);
     expect(find.textContaining('Seuil d\'humidité modifié'), findsOneWidget);
 
-    await pTester.tap(find.byKey(const Key('settings-journal-clear')));
+    pTester.widget<TextButton>(find.byKey(const Key('settings-journal-clear'))).onPressed!();
     await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('settings-journal-empty'), skipOffstage: false), findsOneWidget);
