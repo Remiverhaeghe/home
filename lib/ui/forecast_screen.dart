@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
-import '../logic/air_metrics.dart';
 import '../logic/energy_insights.dart';
 import '../logic/forecast_advice.dart';
 import '../logic/month_forecast.dart';

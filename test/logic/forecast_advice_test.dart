@@ -96,7 +96,7 @@ void main() {
   });
 
   group('bon moment pour aérer', () {
-    const room = Reading(at: DateTime(2026, 12, 10, 13), temp: 20, humidity: 75);
+    final room = Reading(at: DateTime(2026, 12, 10, 13), temp: 20, humidity: 75);
 
     test('l\'heure la plus sèche de la journée, entre 8 h et 21 h', () {
       final vForecast = [
