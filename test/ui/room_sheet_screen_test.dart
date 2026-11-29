@@ -168,6 +168,7 @@ void main() {
     expect(vText, contains('(Pi\xE8ce : Salon)'));
     expect(vText, contains('Surface 25,0 m'));
     expect(vText, contains('volume 62,5'));
+    expect(vText, contains('Temp\xE9rature moyenne par jour'));
     expect(vText, contains('20/11/2026 : Plinthes pos'));
     expect(find.text('Fiche enregistrée.'), findsOneWidget);
   });

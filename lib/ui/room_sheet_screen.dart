@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/climate_stats.dart';
 import '../logic/pdf_report.dart';
 import '../logic/room_sheet.dart';
 import '../state/drying_controller.dart';
@@ -64,9 +65,16 @@ class RoomSheetScreen extends StatelessWidget {
     if (vSheet == null) {
       return;
     }
+    final vFrom = DateTime(vNow.year, vNow.month, vNow.day - (vSheet.days - 1));
+    final vDays = dailyAverages([
+      for (final vSensor in sensors.sensors)
+        if (inRoom(house.house.placeOf(vSensor.name), room))
+          for (final vReading in vSensor.readings)
+            if (!vReading.at.isBefore(vFrom)) vReading,
+    ]);
     final vName =
         'home-piece-${room.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-|-$'), '')}.pdf';
-    if (await saveFile!(vName, buildRoomSheetPdf(vSheet, vNow))) {
+    if (await saveFile!(vName, buildRoomSheetPdf(vSheet, vNow, pDays: vDays))) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.roomSheetPdfSaved)));
     }
   }
