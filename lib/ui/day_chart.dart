@@ -67,7 +67,9 @@ class _DayChartState extends State<DayChart> {
           key: const Key('chart-readout'),
           style: Theme.of(pContext).textTheme.labelMedium,
         ),
-        AxisFrame(
+        Semantics(
+          label: semanticLabel,
+          child: AxisFrame(
       height: 160,
       left: days.isEmpty
           ? const []
@@ -86,25 +88,23 @@ class _DayChartState extends State<DayChart> {
               pColor: vColors.humidity,
             ),
       bottom: vDates,
-      child: Semantics(
-        label: semanticLabel,
-        child: LayoutBuilder(
-          builder: (pContext, pBox) => GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (pDetails) => _pick(pDetails.localPosition.dx, pBox.maxWidth),
-            onHorizontalDragUpdate: (pDetails) => _pick(pDetails.localPosition.dx, pBox.maxWidth),
-            child: CustomPaint(
-              painter: DayChartPainter(
-                days: days,
-                temperature: vColors.temperature,
-                humidity: vColors.humidity,
-                grid: Theme.of(pContext).colorScheme.outlineVariant,
-                picked: _picked,
-              ),
+      child: LayoutBuilder(
+        builder: (pContext, pBox) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (pDetails) => _pick(pDetails.localPosition.dx, pBox.maxWidth),
+          onHorizontalDragUpdate: (pDetails) => _pick(pDetails.localPosition.dx, pBox.maxWidth),
+          child: CustomPaint(
+            painter: DayChartPainter(
+              days: days,
+              temperature: vColors.temperature,
+              humidity: vColors.humidity,
+              grid: Theme.of(pContext).colorScheme.outlineVariant,
+              picked: _picked,
             ),
           ),
         ),
       ),
+          ),
         ),
       ],
     );

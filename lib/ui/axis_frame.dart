@@ -55,7 +55,9 @@ class AxisFrame extends StatelessWidget {
   Widget _side(BuildContext pContext, List<AxisLabel> pLabels, double pWidth, TextAlign pAlign) {
     final vStyle = Theme.of(pContext).textTheme.labelSmall;
 
-    return SizedBox(
+    // Les valeurs de l'axe sont décoratives pour un lecteur d'écran : le tracé a son libellé
+    return ExcludeSemantics(
+      child: SizedBox(
       width: pWidth,
       height: height,
       child: Stack(
@@ -75,6 +77,7 @@ class AxisFrame extends StatelessWidget {
               ),
             ),
         ],
+      ),
       ),
     );
   }
@@ -106,14 +109,16 @@ class AxisFrame extends StatelessWidget {
           ),
         ),
         if (bottom.isNotEmpty)
-          Padding(
-            padding: EdgeInsets.only(left: vLeft, right: vRight),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (final vText in bottom)
-                  Text(vText, style: Theme.of(pContext).textTheme.labelSmall),
-              ],
+          ExcludeSemantics(
+            child: Padding(
+              padding: EdgeInsets.only(left: vLeft, right: vRight),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (final vText in bottom)
+                    Text(vText, style: Theme.of(pContext).textTheme.labelSmall),
+                ],
+              ),
             ),
           ),
       ],
