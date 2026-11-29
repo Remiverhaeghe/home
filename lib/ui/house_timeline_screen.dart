@@ -55,7 +55,9 @@ class _HouseTimelineScreenState extends State<HouseTimelineScreen> {
           IconButton(
             tooltip: vTexts.readingHealthRefresh,
             icon: const Icon(Icons.refresh),
-            onPressed: () => setState(() => _events = _load()),
+            onPressed: () => setState(() {
+              _events = _load();
+            }),
           ),
         ],
       ),
