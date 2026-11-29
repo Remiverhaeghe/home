@@ -11,6 +11,8 @@ import '../logic/reading.dart';
 import '../logic/silent_sensors.dart';
 import '../state/house_controller.dart';
 import '../state/sensors_controller.dart';
+import 'moved_sensors_section.dart';
+import 'old_readings_section.dart';
 import 'readings_check_section.dart';
 import 'reference_calibration_section.dart';
 import 'units_scope.dart';
@@ -156,6 +158,14 @@ class _SensorCareScreenState extends State<SensorCareScreen> {
                       child: Text(vTexts.careArchive),
                     ),
                   ),
+              const SizedBox(height: 24),
+              MovedSensorsSection(sensors: vSensors, now: widget.clock()),
+              const SizedBox(height: 24),
+              OldReadingsSection(
+                controller: widget.controller,
+                saveFile: widget.saveFile,
+                now: widget.clock(),
+              ),
               const SizedBox(height: 24),
               ReadingsCheckSection(controller: widget.controller, clock: widget.clock),
               const SizedBox(height: 24),

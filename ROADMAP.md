@@ -103,7 +103,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 ## Évolutions 507 et suivantes (cinq groupes)
 
 - [x] M, garde-fous : test des clés de textes en double et de la parité français-anglais, test des `setState` qui reçoivent un Future
-- [ ] N, capteurs et données : Xiaomi en Bluetooth, capteur déplacé, archivage des vieux relevés, réparation d'un trou par CSV
+- [x] N, capteurs et données : Xiaomi en Bluetooth (écoute des annonces, jamais essayée sur un capteur), capteur peut-être déplacé, archivage des relevés de plus de deux ans en CSV compressé, trou comblé par l'import CSV existant (indiqué sur la carte des trous)
 - [ ] O, chauffage et énergie : facture prévisionnelle du mois, chauffer plus tôt demain, rappel de commande de pellets, hiver contre hiver
 - [ ] P, appli : thème selon le soleil, effacer l'historique des commandes, raccourci vers une pièce, accueil à quatre indicateurs
 - [ ] Q, maison et chantier : Atelier lit `home-pieces.json`, photos des notes de pièce, séchage d'une chape

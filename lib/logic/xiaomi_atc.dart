@@ -47,3 +47,12 @@ AtcReading? parseAtcFrame(List<int> pFrame) {
 const atcLowBattery = 15;
 
 bool isAtcBatteryLow(AtcReading pReading) => pReading.batteryPercent <= atcLowBattery;
+
+/// Nom sous lequel un capteur Xiaomi est rangé : les trois derniers octets de son adresse
+/// suffisent à le reconnaître parmi les autres.
+String xiaomiSensorName(String pMac) {
+  final vParts = pMac.split(':');
+  final vTail = vParts.length >= 3 ? vParts.sublist(vParts.length - 3).join('') : pMac;
+
+  return 'Xiaomi $vTail';
+}

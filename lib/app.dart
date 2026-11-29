@@ -11,6 +11,7 @@ import 'state/ac_controller.dart';
 import 'state/plan_controller.dart';
 import 'state/house_controller.dart';
 import 'ble/tp357_link.dart';
+import 'ble/xiaomi_link.dart';
 import 'logic/appearance.dart';
 import 'logic/house.dart';
 import 'logic/units.dart';
@@ -69,6 +70,7 @@ class HomeApp extends StatefulWidget {
     this.files,
     this.nativeInbox,
     this.link,
+    this.xiaomiLink,
     this.probeStore,
     this.firstRun = false,
     this.clock = DateTime.now,
@@ -117,6 +119,7 @@ class HomeApp extends StatefulWidget {
 
   /// Liaison Bluetooth ; remplacée par une fausse dans les tests.
   final Tp357Link? link;
+  final XiaomiLink? xiaomiLink;
 
   /// Journal des sondes du poêle et des clims.
   final ProbeStore? probeStore;
@@ -413,6 +416,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
         ? Builder(builder: _firstRunScreen)
         : SensorsScreen(
             controller: widget.controller,
+            xiaomiLink: widget.xiaomiLink,
             acController: widget.acController,
             planController: widget.planController,
             relayController: widget.relayController,

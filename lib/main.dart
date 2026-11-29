@@ -7,6 +7,7 @@ import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
+import 'ble/xiaomi_link.dart';
 import 'background/alert_notifier.dart';
 import 'background/background_control.dart';
 import 'background/service_watch.dart';
@@ -144,6 +145,7 @@ Future<void> main() async {
   runApp(
     HomeApp(
       controller: vController,
+      xiaomiLink: BleXiaomiLink(),
       acController: vAc,
       planController: vPlan,
       relayController: vRelays,
