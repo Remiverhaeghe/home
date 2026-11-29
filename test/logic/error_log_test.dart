@@ -82,4 +82,12 @@ void main() {
       expect(vLogged, [3, 12, 24, 36]);
     });
   });
+
+  test('un journal exporté commence par la version complète de l\'APK', () {
+    final vText = withVersionHeader('ligne 1');
+
+    expect(vText.split('\n').first, 'Home $appVersionFull');
+    expect(vText.split('\n').last, 'ligne 1');
+    expect(appVersionFull, startsWith('$appVersion (build '));
+  });
 }

@@ -66,3 +66,22 @@ Contexte : comparer les pièces avec l'extérieur (écart, amortissement du bât
 Décision : un interrupteur, désactivé au départ, autorise la récupération auprès d'Open-Meteo, sans compte ni clé. Seules les coordonnées de la maison partent, vers ce seul serveur ; les relevés sont gardés 400 jours sur le téléphone, une récupération par heure au plus.
 Écarté : un service météo à compte (clé à stocker, quotas), et l'estimation de l'extérieur par les climatisations, qui n'existe pas sur tous les modules. À reconsidérer si une sonde extérieure Bluetooth est posée.
 
+
+## 2026-11-29 : un petit serveur à la maison pour lire les relevés à distance
+
+Contexte : le Bluetooth ne porte pas hors de la maison, et un téléphone qui sort ne relève plus rien. Le NAS existe maintenant, ce que l'entrée du 2026-11-27 réservait.
+Décision : un téléphone ou une tablette resté à la maison garde le service de relevé et dépose après chaque tour le fichier d'échange JSON sur un service du NAS ; le téléphone de Rémi le relit de partout. Le service ne vit pas dans ce dépôt (Python sans dépendance, dépôt à part, déployé selon `docs/securite.md` du NAS). Accès par le VPN de la maison, aucun port ouvert sur Internet, jeton long par appareil (empreinte côté serveur, secret dans `flutter_secure_storage`). L'appli garde `isPrivateAddress` : l'adresse du NAS doit être privée, ce qui reste vrai en VPN.
+Écarté : un dossier synchronisé (Drive, Syncthing) qui passe par des tiers, et le partage à la main, trop fragile. À reconsidérer si le VPN n'est pas en place.
+
+## 2026-11-29 : mode « relais » et référence de température, en suspens
+
+Contexte : pas de NAS pour le moment, mais le reste peut se préparer. Hors de la maison, ni les capteurs Bluetooth ni les climatisations et le poêle (Wi-Fi local) ne sont joignables depuis le téléphone.
+Décision : un réglage « Normal » ou « Relais » dans « À propos » (le mot reste à confirmer), la règle `roomReference` (capteur récent, sinon clim, sinon poêle, au plus 15 minutes) et l'interface `HomeServerLink` avec une seule implémentation suspendue qui n'accède à rien. Le rattrapage des trous au retour attend le décodage des dates de l'historique.
+Écarté : brancher tout de suite un client HTTPS que rien ne permettrait de tester. À reconsidérer quand le NAS et le VPN existent.
+
+## 2026-11-29 : accès aux clims et au poêle hors de la maison, à préparer
+
+Contexte : Rémi joint ses clims et son poêle hors de la maison par les applis des fabricants et veut le même service dans Home, en lecture et en commande.
+Constats : l'API cloud Daikin Onecta demande une application enregistrée sur le portail développeur Daikin (identifiant et secret client), une redirection OAuth en HTTPS qui n'est pas `localhost`, et limite chaque application à 200 requêtes par jour (relevé conseillé toutes les 15 minutes, au moins 10 minutes entre deux marche/arrêt). Pour le poêle Ecoforest, aucune API cloud publique n'a été trouvée : les intégrations connues sont locales. L'accès distant de son appli reste à décrire avant d'écrire du code.
+Décision : rien n'est écrit tant que ces points ne sont pas levés. Piste moins coûteuse à comparer : un VPN vers la box, qui laisserait Home parler en local à tout (clims, poêle, relais, plus tard le NAS) avec la même vérification d'adresse privée.
+Écarté pour l'instant : un client cloud Daikin sans identifiants de développeur, et un client Ecoforest écrit sans documentation.

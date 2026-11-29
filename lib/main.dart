@@ -64,10 +64,13 @@ Future<void> main() async {
     FileLabelStore(File('${vFolder.path}/noms-capteurs.json')),
   );
   await vController.load();
+  final vDetail = FileDetailLog(vFolder);
+  await vDetail.enableOnce();
   final vAc = AcController(
     FileAcStore(File('${vFolder.path}/climatisations.json')),
-    HttpDaikinLink(),
+    HttpDaikinLink(detail: vDetail),
     runsStore: FileAcRunsStore(File('${vFolder.path}/marche-clims.json')),
+    detail: vDetail,
   );
   await vAc.load();
   final vPlan = PlanController(FilePlanStore(vFolder), vAc, vController);
@@ -97,8 +100,6 @@ Future<void> main() async {
   // Sans autorisation ou sans lieu, rien ne part ; au plus une récupération par heure
   unawaited(vWeather.refresh(vHouse.house.location));
   final vFiles = BackgroundFiles(vFolder);
-  final vDetail = FileDetailLog(vFolder);
-  await vDetail.enableOnce();
   final vBackground = ForegroundBackgroundControl();
   final vFrench = lookupAppLocalizations(const Locale('fr'));
   unawaited(

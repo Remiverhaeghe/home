@@ -32,9 +32,7 @@ class HttpRelayLink implements RelayLink {
     } on FormatException {
       throw const RelayException('adresse hors du réseau de la maison');
     }
-    if (!await requestLocalNetworkAccess()) {
-      throw const RelayException('accès au réseau local refusé');
-    }
+    await requestLocalNetwork();
     final vClient = HttpClient()..connectionTimeout = _timeout;
     try {
       final vRequest = await vClient.getUrl(vUri).timeout(_timeout);
@@ -43,8 +41,8 @@ class HttpRelayLink implements RelayLink {
       if (vResponse.statusCode != 200) {
         throw RelayException('code ${vResponse.statusCode}');
       }
-    } on SocketException {
-      throw const RelayException('injoignable');
+    } on SocketException catch (pError) {
+      throw RelayException(socketProblem(pError));
     } on TimeoutException {
       throw const RelayException('injoignable');
     } finally {

@@ -3,9 +3,11 @@ import 'package:flutter/foundation.dart';
 import '../logic/ac_units.dart';
 import '../logic/daikin.dart';
 import '../logic/heating_costs.dart';
+import '../logic/host_mask.dart';
 import '../net/daikin_link.dart';
 import '../storage/ac_runs_store.dart';
 import '../storage/ac_store.dart';
+import '../storage/detail_log.dart';
 
 /// Ce qui empêche d'ajouter une climatisation.
 enum AddProblem { notPrivate, alreadyKnown, unreachable }
@@ -27,6 +29,7 @@ class AcController extends ChangeNotifier {
     this._link, {
     AcRunsStore? runsStore,
     DateTime Function() clock = DateTime.now,
+    this.detail,
   }) : _runsStore = runsStore ?? MemoryAcRunsStore(),
        _clock = clock;
 
@@ -34,6 +37,9 @@ class AcController extends ChangeNotifier {
   final DaikinLink _link;
   final AcRunsStore _runsStore;
   final DateTime Function() _clock;
+
+  /// Journal détaillé : ajouts, essais et échecs de lecture ou de commande.
+  final DetailLog? detail;
   var _runs = const AcRuns();
   List<AcUnit> _units = [];
   final _status = <String, AcStatus>{};
@@ -51,7 +57,22 @@ class AcController extends ChangeNotifier {
   };
 
   /// Adresses des modules qui répondent sur le réseau de la maison.
-  Stream<String> discover() => _link.discover();
+  Stream<String> discover() async* {
+    try {
+      yield* _link.discover();
+    } on Object catch (pError) {
+      await _note('recherche en échec : ${pError.runtimeType}');
+      rethrow;
+    }
+  }
+
+  Future<void> _note(String pMessage) async {
+    try {
+      await detail?.note('clim', pMessage);
+    } on Object {
+      // Le journal ne doit jamais bloquer une clim
+    }
+  }
 
   Future<void> load() async {
     _runs = await _runsStore.load();
@@ -107,8 +128,9 @@ class AcController extends ChangeNotifier {
   Future<void> _read(String pHost) async {
     try {
       _status[pHost] = AcStatus.read(await _link.read(pHost));
-    } on DaikinException {
+    } on DaikinException catch (pError) {
       _status[pHost] = const AcStatus.failed();
+      await _note('lecture de ${maskHost(pHost)} impossible : ${pError.reason}');
     }
   }
 
@@ -118,6 +140,7 @@ class AcController extends ChangeNotifier {
     final vHost = pHost.trim();
     if (!isPrivateAddress(vHost)) {
       const vReason = 'adresse hors du réseau de la maison';
+      await _note('essai ${maskHost(vHost)} refusé : $vReason');
 
       return const ModuleProbe(identityProblem: vReason, stateProblem: vReason);
     }
@@ -135,6 +158,11 @@ class AcController extends ChangeNotifier {
       vStateProblem = _reason(pError);
     }
 
+    await _note(
+      'essai ${maskHost(vHost)} : identité ${vIdentityProblem ?? 'ok'}, '
+      'état ${vStateProblem ?? 'ok'}',
+    );
+
     return ModuleProbe(name: vName, identityProblem: vIdentityProblem, stateProblem: vStateProblem);
   }
 
@@ -146,17 +174,21 @@ class AcController extends ChangeNotifier {
   Future<AddProblem?> add(String pHost, {String? pName}) async {
     final vHost = pHost.trim();
     if (!isPrivateAddress(vHost)) {
+      await _note('ajout refusé : adresse hors du réseau de la maison');
       return AddProblem.notPrivate;
     }
     if (_units.any((pUnit) => pUnit.host == vHost)) {
+      await _note('ajout de ${maskHost(vHost)} : déjà dans la liste');
       return AddProblem.alreadyKnown;
     }
     final DaikinInfo vInfo;
     try {
       vInfo = await _link.info(vHost);
-    } on DaikinException {
+    } on DaikinException catch (pError) {
+      await _note('ajout de ${maskHost(vHost)} refusé : ${pError.reason}');
       return AddProblem.unreachable;
     }
+    await _note('ajout de ${maskHost(vHost)} : module « ${vInfo.name} » ajouté');
     final vName = (pName?.trim().isNotEmpty ?? false) ? pName!.trim() : vInfo.name;
     _units = [..._units, AcUnit(name: vName.isEmpty ? vHost : vName, host: vHost)];
     await _store.save(_units);
@@ -193,7 +225,8 @@ class AcController extends ChangeNotifier {
     }
     try {
       await _link.write(pHost, pControl);
-    } on DaikinException {
+    } on DaikinException catch (pError) {
+      await _note('commande vers ${maskHost(pHost)} refusée : ${pError.reason}');
       return false;
     } finally {
       await _read(pHost);

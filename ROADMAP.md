@@ -59,3 +59,25 @@ Home sur un écran dans la pièce principale, avec une vue 3D de la maison et la
 - [x] Lot 8 : heures sur 12 h et contraste élevé
 - [ ] Lot 8, à faire : anglais complet, lecteur d'écran, recherche, accueil personnalisable, assistant de tri des capteurs, visite guidée, aide contextuelle, deux colonnes sur tablette
 - [ ] Chauffage : heure de départ du chauffage, facture réelle contre estimée, mode week-end
+
+## Relevés à distance (serveur à la maison)
+
+En attente : pas encore de NAS ni de VPN, les lots A et B démarrent quand il sera là.
+
+- Lot A : service du NAS (dépôt à part) : dépôt du fichier d'échange par jeton, lecture, journal, tests.
+- Lot B : `lib/net/home_server_link.dart` (interface, fausse dans les tests), réglage adresse et jeton, envoi après chaque tour de relevé, relecture sur le téléphone sorti avec « relevé il y a X ».
+- Lot C : rattrapage des trous à partir de l'historique des capteurs, dès que les dates sont décodées (capture diagnostic + export ThermoPro).
+
+## Évolutions du 29 novembre 2026 (sept points validés)
+
+1. Relevé fiable en arrière-plan : relevés en parallèle dans un tour, relance après redémarrage, alerte si aucun relevé depuis longtemps.
+2. Lecture rapide par l'annonce Bluetooth, activée après vérification automatique contre une vraie mesure.
+3. Décodage des dates de l'historique des capteurs et rattrapage des trous au retour (capture et export ThermoPro nécessaires).
+4. Import dans Home de l'export CSV de Home (séparateur `;`, virgule décimale).
+5. Courbes interactives : valeur et heure au toucher, choix de la période (24 h, 7 jours, 30 jours).
+6. Relevés à distance par un serveur à la maison (lots A et B ci-dessus, en attente du NAS et du VPN).
+7. Poêle, relais et alertes : lots 10, 11 et 16 de la liste de 100.
+
+Fait avec : journal détaillé des clims, version de l'APK dans les journaux, graduations avec unités sur les courbes.
+
+Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta cloud (compte développeur, 200 requêtes par jour) ou VPN vers la box ; poêle : à décrire. Voir `docs/decisions.md`.

@@ -10,6 +10,9 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Widget d'écran d'accueil : température et humidité de pièces au choix (six au plus, selon la taille du widget), rafraîchi au plus toutes les 30 minutes par Android, lu dans `widget.json` écrit par le relevé en arrière-plan (suivi des capteurs activé).
 - Relevé en arrière-plan : un service Android relève les capteurs suivis toutes les 5 minutes, appli fermée, avec une notification discrète.
 - Courbes par jour et extrêmes sur les quatorze derniers jours, en touchant la carte d'un capteur.
+- Courbes lisibles : graduations avec leur unité (°C, %), dates ou heures en dessous, valeur du point au toucher, et choix de la période (24 h, 7 jours, 30 jours, tout) sur la fiche d'une sonde.
+- Journal détaillé : relevés, service d'arrière-plan et climatisations (permission du réseau local, chaque requête, recherche) sont notés, avec la version de l'APK en tête des exports (voir « À propos »).
+- Rôle de l'appareil dans « À propos » : normal, ou relais pour un appareil resté à la maison (en suspens, en attente d'un serveur à la maison ; voir `docs/decisions.md`).
 - Écran de diagnostic de l'historique du capteur, qui affiche les trames brutes pour vérifier leur décodage (voir [docs/tp357.md](docs/tp357.md)).
 - Climatisations Daikin à module BRP069 : état, marche/arrêt, mode (auto, froid, chaud), consigne, et lien avec le capteur de la même pièce (voir [docs/daikin.md](docs/daikin.md)).
 - Pilotage : une température souhaitée par pièce et par profil (confort, nuit, éco, absent), un planning de la semaine par pièce, la détection d'une fenêtre ouverte (la clim se met au repos), des règles de seuil sur l'humidité et la température, et la température extérieure lue sur la clim pour ne pas chauffer l'été ni refroidir l'hiver. Le plan s'applique toutes les 5 minutes, appli ouverte ou fermée (le service d'arrière-plan prend le relais).
@@ -22,7 +25,7 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Import d'un fichier d'échange JSON contenant plusieurs capteurs.
 - Une carte par capteur : température, humidité, température de condensation (en dessous, l'eau se dépose sur les parois), niveau de l'air (sec sous 40 %, humide au-delà de 60 %) et date du dernier relevé.
 - Ré-importer un fichier ajoute les nouveaux relevés sans doubler les anciens.
-- Import d'un export CSV de l'appli ThermoPro, pour récupérer l'historique gardé par les capteurs.
+- Import d'un export CSV de l'appli ThermoPro ou d'un export fait par Home, pour récupérer l'historique des capteurs.
 - Écran des pièces : température et humidité du moment par pièce, pièce la plus fraîche et la plus humide, humidité visée et conseils d'aération (avec la météo extérieure si elle est autorisée).
 - Sondes et mesures : fiche d'un capteur (courbe, extrêmes), sondes du poêle et des clims avec humidité, décalage d'étalonnage et seuils par capteur, positions dans la pièce (stratification, capteur mal placé), export CSV.
 - Chauffage et énergie : lectures par pièce et par saison, durée de préchauffage observée, repères de coût.

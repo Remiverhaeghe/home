@@ -35,9 +35,7 @@ class HttpsPelletLink implements PelletLink {
     } on FormatException {
       throw const PelletException('adresse hors du réseau de la maison');
     }
-    if (!await requestLocalNetworkAccess()) {
-      throw const PelletException('accès au réseau local refusé');
-    }
+    await requestLocalNetwork();
     final vClient = HttpClient()
       ..connectionTimeout = _timeout
       ..badCertificateCallback = (pCert, pHost, pPort) => pHost == pStove.host;
@@ -58,8 +56,8 @@ class HttpsPelletLink implements PelletLink {
       }
 
       return vText;
-    } on SocketException {
-      throw const PelletException('injoignable');
+    } on SocketException catch (pError) {
+      throw PelletException(socketProblem(pError));
     } on HandshakeException {
       throw const PelletException('injoignable');
     } on TimeoutException {

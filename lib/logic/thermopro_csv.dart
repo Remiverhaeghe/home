@@ -38,7 +38,7 @@ ThermoproCsv? parseThermoproCsv(String pText, String pFileName, {int pStepMinute
   final vLines = pText.replaceAll('﻿', '').split(RegExp(r'\r?\n'));
   final vHeader = vLines.indexWhere((pLine) => pLine.trim().startsWith('Date,Heure,'));
   if (vHeader < 0) {
-    return null;
+    return parseHomeCsv(pText, pFileName);
   }
   final vByStep = <int, Reading>{};
   var vSkipped = 0;
@@ -74,6 +74,68 @@ ThermoproCsv? parseThermoproCsv(String pText, String pFileName, {int pStepMinute
   return ThermoproCsv(
     sensorName: thermoproSensorName(pFileName),
     readings: vReadings,
+    skipped: vSkipped,
+  );
+}
+
+/// Nom du capteur d'après un fichier exporté par Home : `home-TP357S-B5D0-.csv` donne
+/// « TP357S-B5D0 ».
+String homeSensorName(String pFileName) {
+  final vFile = pFileName.split(RegExp(r'[\\/]')).last;
+  final vStem = vFile.replaceFirst(RegExp(r'\.csv$', caseSensitive: false), '');
+  final vName = vStem
+      .replaceFirst(RegExp(r'^home-', caseSensitive: false), '')
+      .replaceAll(RegExp(r'^-+|-+$'), '')
+      .trim();
+
+  return vName.isEmpty ? 'Capteur' : vName;
+}
+
+final _homeLine = RegExp(r'^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2});([^;]*);([^;]*)$');
+
+double? _homeNumber(String? pText) => double.tryParse((pText ?? '').trim().replaceAll(',', '.'));
+
+/// Lit un export fait par Home (`date;temperature_c;humidite_pct`, virgule décimale), pour remettre
+/// dans un capteur des relevés exportés plus tôt. Renvoie null si le texte n'en est pas un.
+ThermoproCsv? parseHomeCsv(String pText, String pFileName) {
+  final vLines = pText.replaceAll('\uFEFF', '').split(RegExp(r'\r?\n'));
+  final vHeader = vLines.indexWhere((pLine) => pLine.trim().startsWith('date;temperature_c;'));
+  if (vHeader < 0) {
+    return null;
+  }
+  final rReadings = <Reading>[];
+  var vSkipped = 0;
+  for (final vRaw in vLines.skip(vHeader + 1)) {
+    final vText = vRaw.trim();
+    if (vText.isEmpty) {
+      continue;
+    }
+    final vMatch = _homeLine.firstMatch(vText);
+    final vTemp = _homeNumber(vMatch?.group(6));
+    final vHumidity = _homeNumber(vMatch?.group(7));
+    if (vMatch == null || vTemp == null || vHumidity == null) {
+      vSkipped++;
+      continue;
+    }
+    rReadings.add(
+      Reading(
+        at: DateTime(
+          int.parse(vMatch.group(1)!),
+          int.parse(vMatch.group(2)!),
+          int.parse(vMatch.group(3)!),
+          int.parse(vMatch.group(4)!),
+          int.parse(vMatch.group(5)!),
+        ),
+        temp: vTemp,
+        humidity: vHumidity,
+      ),
+    );
+  }
+  rReadings.sort((pA, pB) => pA.at.compareTo(pB.at));
+
+  return ThermoproCsv(
+    sensorName: homeSensorName(pFileName),
+    readings: rReadings,
     skipped: vSkipped,
   );
 }

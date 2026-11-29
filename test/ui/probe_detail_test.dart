@@ -33,7 +33,7 @@ void main() {
     );
 
     expect(find.text('Sonde Clim salon'), findsOneWidget);
-    expect(find.text('21,5 °C'), findsOneWidget);
+    expect(find.text('21,5 °C'), findsWidgets);
     expect(find.byKey(const Key('probe-humidity')), findsOneWidget);
     expect(find.text('Humidité : 48 %'), findsOneWidget);
     expect(find.byKey(const Key('probe-overlay')), findsOneWidget);
@@ -136,6 +136,28 @@ void main() {
     expect(find.byKey(const Key('spots-misplaced-Poêle')), findsNothing);
     expect(find.byKey(const Key('strat-Salon')), findsOneWidget);
     expect(find.textContaining('Brasser l\'air'), findsOneWidget);
+  });
+
+  testWidgets('la période de la courbe se choisit : 24 h garde le dernier jour', (pTester) async {
+    final vLong = const ProbeLog()
+        .record('clim:h', vNow.subtract(const Duration(days: 10)), 15)
+        .record('clim:h', vNow.subtract(const Duration(days: 3)), 18)
+        .record('clim:h', vNow.subtract(const Duration(hours: 2)), 20)
+        .record('clim:h', vNow, 22);
+
+    await pTester.pumpWidget(
+      localized(ProbeDetailScreen(name: 'Clim salon', readings: readingsOf(vLong))),
+    );
+
+    // Une semaine au départ : le relevé de 10 jours est écarté, le graduation basse est 18
+    expect(find.text('18,0 °C'), findsOneWidget);
+    await pTester.tap(find.text('24 h'));
+    await pTester.pump();
+    expect(find.text('20,0 °C'), findsWidgets);
+    expect(find.text('18,0 °C'), findsNothing);
+    await pTester.tap(find.text('Tout'));
+    await pTester.pump();
+    expect(find.text('15,0 °C'), findsOneWidget);
   });
 }
 

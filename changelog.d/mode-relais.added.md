@@ -1,0 +1,1 @@
+- Réglage « Normal » ou « Relais » dans « À propos » (le mode relais ne fait rien de plus tant que le serveur de la maison n'existe pas), règle de température de référence d'une pièce (capteur récent, sinon clim, sinon poêle) et interface du serveur de la maison, en suspens.

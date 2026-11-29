@@ -1,0 +1,1 @@
+- Courbes interactives : un toucher ou un glissement sur la courbe d'une sonde ou des jours affiche la date, l'heure, la température et l'humidité du point. La fiche d'une sonde propose 24 h, 7 jours, 30 jours ou tout l'historique.

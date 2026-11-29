@@ -1,0 +1,1 @@
+- Les journaux exportés et le rapport de problème portent la version de l'APK (numéro de construction et commit), et le journal détaillé la note à chaque démarrage de l'appli et du service.
