@@ -35,12 +35,12 @@ class RoomsQuietSection extends StatelessWidget {
         key: const Key('rooms-quiet'),
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(vTexts.quietTitle, style: vTheme.titleMedium),
-          Text(vTexts.quietHint, style: vTheme.bodySmall),
+          Text(vTexts.quietRoomsTitle, style: vTheme.titleMedium),
+          Text(vTexts.quietRoomsHint, style: vTheme.bodySmall),
           const SizedBox(height: 4),
           for (final vRoom in vQuiet)
             Text(
-              vTexts.quietLine(
+              vTexts.quietRoomsLine(
                 vRoom.room,
                 vUnits.delta(vRoom.tempSwing).replaceFirst('+', ''),
                 vRoom.humiditySwing.round().toString(),

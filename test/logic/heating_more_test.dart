@@ -124,7 +124,7 @@ void main() {
   group('nuits', () {
     test('la moyenne ne compte que de 23 h à 6 h', () {
       final vReadings = [
-        for (var vDay = 1; vDay <= 7; vDay++) ...[
+        for (var vDay = 2; vDay <= 9; vDay++) ...[
           _at(DateTime(2026, 12, vDay, 23), 17),
           _at(DateTime(2026, 12, vDay, 0, 30), 17),
           _at(DateTime(2026, 12, vDay, 3), 16),

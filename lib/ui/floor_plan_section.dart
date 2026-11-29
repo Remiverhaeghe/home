@@ -98,7 +98,10 @@ class _Block extends StatelessWidget {
       height: height,
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(color: vFill, borderRadius: BorderRadius.circular(4)),
-      child: Column(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.topLeft,
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
@@ -112,6 +115,7 @@ class _Block extends StatelessWidget {
           ),
           if (area != null) Text(area!, style: TextStyle(color: vText, fontSize: 12)),
         ],
+      ),
       ),
     );
   }
