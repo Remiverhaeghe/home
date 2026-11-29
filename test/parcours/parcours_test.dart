@@ -22,7 +22,7 @@ void main() {
     await vSensors.load();
     final vHouse = HouseController(MemoryHouseStore(demoHouse()));
     await vHouse.load();
-    await pTester.pumpWidget(HomeApp(controller: vSensors, houseController: vHouse));
+    await pTester.pumpWidget(HomeApp(startTab: 1, controller: vSensors, houseController: vHouse));
     await pTester.pumpAndSettle();
   }
 
@@ -92,7 +92,7 @@ void main() {
     final vBudget = SiteBudgetController(vStore);
     await vBudget.load();
     await pTester.pumpWidget(
-      HomeApp(controller: vSensors, houseController: vHouse, budget: vBudget),
+      HomeApp(startTab: 1, controller: vSensors, houseController: vHouse, budget: vBudget),
     );
     await pTester.pumpAndSettle();
 

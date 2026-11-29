@@ -11,6 +11,7 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Relevé en arrière-plan : un service Android relève les capteurs suivis toutes les 5 minutes, appli fermée, avec une notification discrète.
 - Courbes par jour et extrêmes sur les quatorze derniers jours, en touchant la carte d'un capteur.
 - Courbes lisibles : graduations avec leur unité (°C, %), dates ou heures en dessous, valeur du point au toucher, et choix de la période (24 h, 7 jours, 30 jours, tout) sur la fiche d'une sonde.
+- Navigation : barre du bas à trois onglets. Accueil (météo dehors, température moyenne, plus froide, plus chaude et humidité de la maison), Capteurs (la liste et le menu « Plus »), Réglages (service de relevé, échange, accès, journaux). « À propos » s'ouvre depuis Réglages et ne garde que la version, les nouveautés, le journal des erreurs et le rapport de problème.
 - Journal détaillé : relevés, service d'arrière-plan et climatisations (permission du réseau local, chaque requête, recherche) sont notés, avec la version de l'APK en tête des exports (voir « À propos »).
 - Rôle de l'appareil dans « À propos » : normal, ou relais pour un appareil resté à la maison (en suspens, en attente d'un serveur à la maison ; voir `docs/decisions.md`).
 - Fiabilité et dépannage : temps de réponse des clims, du poêle et des relais, carte des trous de relevé sur 30 jours (trous en pointillés sur les courbes), « Tout tester » (service, batterie, réseau local, Bluetooth, clims, poêle), journal filtrable par sujet ou par mot, chronologie des alertes et des commandes.

@@ -296,3 +296,9 @@ Limite : `PinRoomActivity` est exportée pour recevoir le lien : une autre appli
 Contexte : Atelier gère déjà le chantier (dépenses, tickets) ; refaire la même chose dans Home aurait créé deux sources.
 Décision : un fichier JSON commun `chantier-depenses` v1, identifiants stables, préfixe `home:` / `atelier:` selon l'origine, et chaque côté n'exporte que ce qu'il a saisi. Reprendre un fichier deux fois n'ajoute rien. Les dépenses sans pièce arrivent sous « Atelier ». Le budget prévu par pièce reste à Home.
 Écarté : une synchronisation réseau (données sur le téléphone seulement) ; une base partagée (les deux applis sont indépendantes) ; renvoyer tout ce qu'on connaît (boucle d'écho).
+
+## 2026-11-29 : accueil, capteurs et réglages en onglets
+
+Contexte : l'appli s'ouvrait sur la liste des capteurs, la météo était introuvable, et « À propos » mélangeait la description (version, rapport) et des réglages.
+Décision : barre du bas à trois onglets, démarrage sur l'accueil. Les réglages (service, échange, accès, journaux) vont dans l'onglet Réglages, construit à la première visite ; « À propos » s'y ouvre et ne garde que la description. Les capteurs gardent leur écran et leur menu « Plus » tels quels : les déplacer vers l'accueil et d'autres onglets se fait par lots.
+Écarté : un écran de démarrage au choix dans cette étape (l'accueil suffit, à reprendre si besoin) ; tout refaire d'un coup (trop de tests de parcours à rejouer en une fois).
