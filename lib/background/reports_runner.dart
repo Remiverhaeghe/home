@@ -45,7 +45,9 @@ Future<int> sendReportsIfDue({
     if (vSummary != null) {
       final vAdvice = await _tomorrowAdvice(pFolder, pNow);
       final vReminder = backupReminder(await _lastBackup(pFolder), pNow);
-      final vBody = vAdvice.isEmpty ? vSummary.body : '${vSummary.body} Demain : ${vAdvice.join(' ; ')}.';
+      final vBody = vAdvice.isEmpty
+          ? vSummary.body
+          : '${vSummary.body} Demain : ${vAdvice.join(' ; ')}.';
       await pNotifier.showSummary(
         vSummary.title,
         vReminder == null ? vBody : '$vBody $vReminder',
