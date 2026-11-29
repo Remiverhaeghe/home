@@ -62,6 +62,8 @@ Home sur un écran dans la pièce principale, avec une vue 3D de la maison et la
 
 ## Relevés à distance (serveur à la maison)
 
+En attente : pas encore de NAS ni de VPN, les lots A et B démarrent quand il sera là.
+
 - Lot A : service du NAS (dépôt à part) : dépôt du fichier d'échange par jeton, lecture, journal, tests.
 - Lot B : `lib/net/home_server_link.dart` (interface, fausse dans les tests), réglage adresse et jeton, envoi après chaque tour de relevé, relecture sur le téléphone sorti avec « relevé il y a X ».
 - Lot C : rattrapage des trous à partir de l'historique des capteurs, dès que les dates sont décodées (capture diagnostic + export ThermoPro).
