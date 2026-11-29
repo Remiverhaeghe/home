@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../background/alert_notifier.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../logic/absence_check.dart';
 import '../logic/ac_units.dart';
 import '../logic/alerts.dart';
 import '../logic/comfort.dart';
@@ -17,6 +18,7 @@ import '../state/plan_controller.dart';
 import '../state/relay_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
+import 'absence_confirm_dialog.dart';
 import 'alert_levels_section.dart';
 import 'heating_diagnostic_screen.dart';
 import 'boost_dialog.dart';
@@ -130,7 +132,14 @@ class PlanScreen extends StatelessWidget {
     }
     // Le dernier jour d'absence est compris : le retour est le lendemain à minuit
     final vReturn = DateUtils.dateOnly(vRange.end).add(const Duration(days: 1));
-    await plan.setVacation(VacationMode(from: DateUtils.dateOnly(vRange.start), until: vReturn));
+    final vVacation = VacationMode(from: DateUtils.dateOnly(vRange.start), until: vReturn);
+    final vWarnings = absenceWarnings(vVacation, clock(), pStoveOn: plan.stoveRunning);
+    if (vWarnings.isNotEmpty) {
+      if (!pContext.mounted || !await confirmAbsence(pContext, vWarnings)) {
+        return;
+      }
+    }
+    await plan.setVacation(vVacation);
   }
 
   String _alertText(

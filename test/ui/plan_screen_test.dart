@@ -118,6 +118,26 @@ void main() {
     expect(find.text('Programmer une absence'), findsOneWidget);
   });
 
+  testWidgets('une absence qui commence aujourd\'hui demande confirmation', (pTester) async {
+    await open(pTester);
+    vChosen = DateTimeRange(start: DateTime(2026, 12, 1), end: DateTime(2026, 12, 3));
+
+    await pTester.tap(find.text('Programmer une absence'));
+    await pTester.pumpAndSettle();
+    expect(find.text('Lancer l\'absence ?'), findsOneWidget);
+    expect(vStore.saved.vacation, isNull);
+
+    await pTester.tap(find.byKey(const Key('absence-cancel')));
+    await pTester.pumpAndSettle();
+    expect(vStore.saved.vacation, isNull);
+
+    await pTester.tap(find.text('Programmer une absence'));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('absence-confirm')));
+    await pTester.pumpAndSettle();
+    expect(vStore.saved.vacation?.from, DateTime(2026, 12, 1));
+  });
+
   testWidgets('renoncer au choix des dates ne programme rien', (pTester) async {
     await open(pTester);
 
