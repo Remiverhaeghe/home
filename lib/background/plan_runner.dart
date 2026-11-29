@@ -6,6 +6,7 @@ import '../logic/pending_readings.dart';
 import '../net/daikin_link.dart';
 import '../net/pellet_link.dart';
 import '../state/ac_controller.dart';
+import '../state/command_log.dart';
 import '../state/pellet_controller.dart';
 import '../state/native_actions.dart';
 import '../state/plan_controller.dart';
@@ -14,6 +15,7 @@ import '../state/sensors_controller.dart';
 import '../storage/ac_runs_store.dart';
 import '../storage/ac_store.dart';
 import '../storage/background_files.dart';
+import '../storage/command_store.dart';
 import '../storage/detail_log.dart';
 import '../storage/file_sensor_store.dart';
 import '../storage/house_store.dart';
@@ -38,11 +40,13 @@ class PlanRunner {
       _sensorFile = FileSensorStore(File('${pFolder.path}/capteurs.json')),
       _sensorStore = MemorySensorStore() {
     _sensors = SensorsController(_sensorStore);
+    final vCommands = CommandLog(FileCommandStore(File('${pFolder.path}/commandes.json')));
     _ac = AcController(
       FileAcStore(File('${pFolder.path}/climatisations.json')),
       pLink,
       runsStore: FileAcRunsStore(File('${pFolder.path}/marche-clims.json')),
       detail: FileDetailLog(pFolder),
+      commands: vCommands,
     );
     _plan = PlanController(FilePlanStore(pFolder), _ac, _sensors);
     if (pPelletLink != null) {
@@ -51,6 +55,7 @@ class PlanRunner {
         pPelletLink,
         runsStore: FilePelletRunsStore(File('${pFolder.path}/marche-poele.json')),
         detail: FileDetailLog(pFolder),
+        commands: vCommands,
       );
     }
   }

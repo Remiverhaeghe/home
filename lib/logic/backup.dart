@@ -23,6 +23,8 @@ const backupFileNames = [
   'meteo.json',
   'apparence.json',
   'notes.json',
+  'liste.json',
+  'commandes.json',
 ];
 
 /// Version du format de sauvegarde.

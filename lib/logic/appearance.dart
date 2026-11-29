@@ -5,7 +5,29 @@ import 'dart:convert';
 
 import 'units.dart';
 
-enum ThemeChoice { system, light, dark }
+/// Le thème « horaire » suit l'heure : clair le jour, sombre la nuit.
+enum ThemeChoice { system, light, dark, schedule }
+
+/// Heures où le thème horaire passe au sombre (à 20 h) puis au clair (à 7 h).
+const scheduleDarkFrom = 20;
+const scheduleDarkUntil = 7;
+
+/// Vrai quand le thème horaire est sombre à cette heure.
+bool isDarkAt(DateTime pNow) => pNow.hour >= scheduleDarkFrom || pNow.hour < scheduleDarkUntil;
+
+/// Temps avant le prochain changement du thème horaire.
+Duration untilNextThemeSwitch(DateTime pNow) {
+  final vNext = isDarkAt(pNow)
+      ? DateTime(
+          pNow.year,
+          pNow.month,
+          pNow.hour >= scheduleDarkFrom ? pNow.day + 1 : pNow.day,
+          scheduleDarkUntil,
+        )
+      : DateTime(pNow.year, pNow.month, pNow.day, scheduleDarkFrom);
+
+  return vNext.difference(pNow);
+}
 
 /// Langue des textes ; le français reste celle de départ.
 enum AppLanguage { french, english }

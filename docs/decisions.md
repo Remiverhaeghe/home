@@ -154,3 +154,10 @@ Décision : le plan des étages est schématique, une case par pièce dont le c�
 Écarté : saisir des positions de pièces à la main (un éditeur de plan pour une information que rien ne contrôle) ; déduire l'occupation d'une pièce de l'humidité ou du CO2 (non mesuré) ; envoyer les dimensions à Atelier directement (aucune permission réseau, et Atelier n'a pas de lecteur).
 Limite : une pièce bien régulée et vide donne la même courbe plate qu'une pièce chauffée en continu et occupée, d'où l'indice et non la détection ; Atelier ne lit pas encore `home-pieces.json`.
 
+
+## 2026-11-29 : liste personnalisable, historique des commandes, nouveautés et mode invité
+
+Contexte : la liste des capteurs était figée, rien ne gardait la trace des commandes envoyées, la lecture seule se quittait d'un geste, et le thème système et les tailles de texte existaient déjà.
+Décision : tri, filtre et favoris se rangent dans `liste.json`. L'historique des commandes est un fichier partagé par l'appli et le service d'arrière-plan : on relit le fichier avant chaque ajout, 200 entrées au plus, les erreurs d'écriture sont avalées pour ne jamais bloquer une commande. Le `CHANGELOG.md` n'a pas de numéros de version : les nouveautés se repèrent par l'empreinte de chaque ligne, et au premier lancement tout est marqué vu. Le mode invité est la lecture seule, avec le code demandé pour en sortir ; le menu n'est pas réduit. Le thème horaire est clair de 7 h à 20 h.
+Écarté : un mode invité avec menu réduit (deux niveaux d'accès à maintenir pour un gain faible) ; des tailles de texte en plus (déjà présentes, évolution 499 abandonnée) ; une version dans le changelog pour les nouveautés.
+Limite : l'historique n'est qu'un journal local, rien ne l'empêche d'être effacé avec les données ; les horaires du thème ne suivent pas le lever du soleil.

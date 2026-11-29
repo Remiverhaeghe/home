@@ -25,6 +25,11 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Affichage mural : une tablette accrochée montre chaque pièce en grand (température, humidité, consigne) en paysage et plein écran, l'écran restant allumé ; gros boutons pour allumer, éteindre et régler la consigne par 0,5 °C.
 - Air et capteur : point de rosée, humidité absolue, cycles, emplacement suspect, jours sans relevé, étalonnage sur un thermomètre de référence.
 - Chauffage, saisons et détails : coût d'un degré, deux saisons côte à côte, montée en température qui ralentit, nuits, fenêtres, objectif de saison, export CSV.
+- Liste des capteurs : tri (emplacement, nom, plus chaud, plus frais, plus humide, dernier relevé), filtres (tous, favoris, récents, sans emplacement), étoile de favori, carte des nouveaux capteurs à placer, réglages rangés dans `liste.json`.
+- Historique des commandes (clims, poêle, relais), manuelles ou du plan, filtrable par appareil, rangé dans `commandes.json` (200 entrées au plus).
+- Comparaison de deux périodes d'un capteur (deux dernières semaines, deux derniers mois ou dates au choix), à partir de 12 relevés par période.
+- Nouveautés : après une mise à jour, les lignes nouvelles du `CHANGELOG.md` s'affichent une fois sur la liste des capteurs.
+- Thème « Horaire » : clair le jour, sombre de 20 h à 7 h. Mode invité : la lecture seule ne se quitte qu'avec le code quand il est défini.
 - Sécurité des données : code d'accès, lecture seule, journal des réglages, contrôle des relevés, archive relue après écriture et fichier abîmé mis de côté.
 - Sauvegarde : un seul fichier pour tout enregistrer et tout restaurer, pour changer de téléphone.
 - Poêle à pellets Ecoforest : température de la pièce, marche et arrêt, consigne par pas de 0,5 °C, sur le réseau de la maison (voir `docs/poele-pellets.md`).

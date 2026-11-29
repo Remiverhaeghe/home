@@ -6,6 +6,8 @@ import '../logic/relay.dart';
 import '../net/relay_link.dart';
 import 'access_controls.dart';
 import '../storage/detail_log.dart';
+import '../logic/command_history.dart';
+import 'command_log.dart';
 import '../storage/relay_store.dart';
 
 /// Ce qui empêche d'ajouter un bouton.
@@ -26,6 +28,7 @@ class RelayController extends ChangeNotifier {
     DateTime Function() clock = DateTime.now,
     this.detail,
     this.readOnly,
+    this.commands,
   }) : _clock = clock;
 
   final RelayStore _store;
@@ -37,6 +40,9 @@ class RelayController extends ChangeNotifier {
 
   /// Lecture seule : aucune impulsion n'est envoyée tant qu'elle est active.
   final ReadOnlyController? readOnly;
+
+  /// Historique des commandes, toujours tenu.
+  final CommandLog? commands;
   List<RelayButton> _buttons = [];
   final _lastPress = <String, DateTime>{};
 
@@ -107,6 +113,7 @@ class RelayController extends ChangeNotifier {
     } on Object {
       // Le journal ne doit jamais bloquer un relais
     }
+    await commands?.add(CommandKind.relay, 'relais « ${pButton.name} » : impulsion');
 
     return PressResult.sent;
   }

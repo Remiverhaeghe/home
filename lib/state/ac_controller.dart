@@ -10,6 +10,8 @@ import '../storage/ac_runs_store.dart';
 import 'access_controls.dart';
 import '../storage/ac_store.dart';
 import '../storage/detail_log.dart';
+import '../logic/command_history.dart';
+import 'command_log.dart';
 
 /// Ce qui empêche d'ajouter une climatisation.
 enum AddProblem { notPrivate, alreadyKnown, unreachable }
@@ -33,6 +35,7 @@ class AcController extends ChangeNotifier {
     DateTime Function() clock = DateTime.now,
     this.detail,
     this.readOnly,
+    this.commands,
   }) : _runsStore = runsStore ?? MemoryAcRunsStore(),
        _clock = clock;
 
@@ -47,6 +50,9 @@ class AcController extends ChangeNotifier {
   /// Lecture seule : les commandes manuelles sont refusées ; le plan, lui, continue d'appliquer ses
   /// réglages par [apply].
   final ReadOnlyController? readOnly;
+
+  /// Historique des commandes, toujours tenu.
+  final CommandLog? commands;
   var _runs = const AcRuns();
   List<AcUnit> _units = [];
   final _status = <String, AcStatus>{};
@@ -242,7 +248,11 @@ class AcController extends ChangeNotifier {
 
   /// Envoie les nouveaux réglages puis relit l'appareil. Renvoie false si l'appareil ne répond pas
   /// ou refuse.
-  Future<bool> _send(String pHost, DaikinControl? pControl) async {
+  Future<bool> _send(
+    String pHost,
+    DaikinControl? pControl, {
+    CommandSource pSource = CommandSource.manual,
+  }) async {
     if (pControl == null) {
       return false;
     }
@@ -259,6 +269,7 @@ class AcController extends ChangeNotifier {
     final vChange = acChangeText(vBefore, pControl);
     if (vChange != null) {
       await _event('clim ${maskHost(pHost)} : $vChange');
+      await commands?.add(CommandKind.ac, 'clim ${maskHost(pHost)} : $vChange', pSource: pSource);
     }
 
     return true;
@@ -266,7 +277,8 @@ class AcController extends ChangeNotifier {
 
   /// Envoie des réglages déjà calculés, par exemple ceux du plan. Renvoie false si l'appareil ne
   /// répond pas ou refuse.
-  Future<bool> apply(String pHost, DaikinControl pControl) => _send(pHost, pControl);
+  Future<bool> apply(String pHost, DaikinControl pControl) =>
+      _send(pHost, pControl, pSource: CommandSource.plan);
 
   DaikinControl? _controlOf(String pHost) => _status[pHost]?.state?.control;
 

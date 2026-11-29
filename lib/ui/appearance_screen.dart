@@ -32,10 +32,16 @@ class AppearanceScreen extends StatelessWidget {
                   ButtonSegment(value: ThemeChoice.system, label: Text(vTexts.themeSystem)),
                   ButtonSegment(value: ThemeChoice.light, label: Text(vTexts.themeLight)),
                   ButtonSegment(value: ThemeChoice.dark, label: Text(vTexts.themeDark)),
+                  ButtonSegment(value: ThemeChoice.schedule, label: Text(vTexts.themeSchedule)),
                 ],
                 selected: {vSettings.theme},
                 onSelectionChanged: (pChoice) => controller.setTheme(pChoice.first),
               ),
+              if (vSettings.theme == ThemeChoice.schedule)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(vTexts.themeScheduleHint, key: const Key('theme-schedule-hint')),
+                ),
               const SizedBox(height: 24),
               Text(vTexts.appearanceTextSize, style: Theme.of(pContext).textTheme.titleMedium),
               const SizedBox(height: 8),

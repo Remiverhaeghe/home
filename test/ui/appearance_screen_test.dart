@@ -27,6 +27,21 @@ void main() {
     expect(vStore.saved.textScale, 1.3);
   });
 
+  testWidgets('le thème horaire se choisit et explique ses heures', (pTester) async {
+    final vStore = MemoryAppearanceStore();
+    final vController = AppearanceController(vStore);
+    await pTester.pumpWidget(localized(AppearanceScreen(controller: vController)));
+
+    expect(find.byKey(const Key('theme-schedule-hint')), findsNothing);
+
+    await pTester.tap(find.text('Horaire'));
+    await pTester.pumpAndSettle();
+
+    expect(vStore.saved.theme, ThemeChoice.schedule);
+    expect(find.byKey(const Key('theme-schedule-hint')), findsOneWidget);
+    expect(find.text('Clair de 7 h à 20 h, sombre la nuit.'), findsOneWidget);
+  });
+
   testWidgets('le choix de l\'unité est rangé et change l\'exemple', (pTester) async {
     final vStore = MemoryAppearanceStore();
     final vController = AppearanceController(vStore);
