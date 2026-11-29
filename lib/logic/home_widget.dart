@@ -27,12 +27,15 @@ List<String> parseWidgetRooms(String pText) {
 /// Contenu de `widget.json`, lu par le widget Android : les pièces avec leur température et leur
 /// humidité du moment. Les pièces de [pChosen] passent d'abord, dans l'ordre choisi ; sans choix,
 /// ce sont les premières par ordre alphabétique. [pAlerts] sont les alertes en cours, déjà écrites
-/// en français comme dans la notification. Le widget ne fait que l'afficher.
+/// en français comme dans la notification. [pCurves] donne, par nom de pièce en minuscules, la
+/// mini-courbe des dernières 24 h (`courbe`) que lit le widget d'une pièce. Le widget ne fait que
+/// l'afficher.
 String widgetJson(
   List<RoomStatus> pRooms,
   DateTime pNow, [
   List<String> pChosen = const [],
   List<String> pAlerts = const [],
+  Map<String, List<double>> pCurves = const {},
 ]) {
   final vByName = {for (final vRoom in pRooms) vRoom.room.toLowerCase(): vRoom};
   final vPicked = [
@@ -52,6 +55,10 @@ String widgetJson(
           'nom': vRoom.room,
           'temp': double.parse(vRoom.temp.toStringAsFixed(1)),
           'hum': vRoom.humidity.round(),
+          'courbe': [
+            for (final vTemp in pCurves[vRoom.room.toLowerCase()] ?? const <double>[])
+              double.parse(vTemp.toStringAsFixed(1)),
+          ],
         },
     ],
   });

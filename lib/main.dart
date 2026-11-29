@@ -32,6 +32,7 @@ import 'storage/ac_store.dart';
 import 'storage/appearance_store.dart';
 import 'storage/backup_files.dart';
 import 'storage/background_files.dart';
+import 'storage/native_inbox.dart';
 import 'storage/file_sensor_store.dart';
 import 'storage/house_store.dart';
 import 'storage/label_store.dart';
@@ -146,6 +147,7 @@ Future<void> main() async {
       notifier: vNotifier,
       background: vBackground,
       files: vFiles,
+      nativeInbox: NativeInbox(vFolder),
       firstRun: !await vFiles.firstRunDone() && vController.sensors.isEmpty,
     ),
   );

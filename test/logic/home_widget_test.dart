@@ -78,4 +78,29 @@ void main() {
 
     expect(vJson['alertes'], ['a', 'b', 'c']);
   });
+
+  test('la mini-courbe d\'une pièce est arrondie et retrouvée sans tenir compte de la casse', () {
+    final vJson =
+        jsonDecode(
+              widgetJson(
+                [room('Salon', 20)],
+                DateTime(2026, 12, 7),
+                const [],
+                const [],
+                {
+                  'salon': [18.04, 19.26, 20],
+                },
+              ),
+            )
+            as Map;
+    final vSalon = (vJson['pieces'] as List).single as Map;
+
+    expect(vSalon['courbe'], [18.0, 19.3, 20.0]);
+  });
+
+  test('sans courbe connue, le widget reçoit une liste vide', () {
+    final vJson = jsonDecode(widgetJson([room('Salon', 20)], DateTime(2026, 12, 7))) as Map;
+
+    expect(((vJson['pieces'] as List).single as Map)['courbe'], isEmpty);
+  });
 }

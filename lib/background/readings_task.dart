@@ -22,6 +22,7 @@ import 'alert_notifier.dart';
 import 'archive_runner.dart';
 import 'day_summary_runner.dart';
 import 'exchange_runner.dart';
+import 'notification_actions.dart';
 import 'plan_runner.dart';
 import 'reports_runner.dart';
 import 'widget_writer.dart';
@@ -75,6 +76,26 @@ class ReadingsTaskHandler extends TaskHandler {
   @override
   void onReceiveData(Object data) {}
 
+  /// « Absent » et « Retour » dans la notification : la demande est notée, puis le plan la prend
+  /// tout de suite au lieu d'attendre le prochain tour.
+  @override
+  void onNotificationButtonPressed(String id) {
+    unawaited(_button(id));
+  }
+
+  Future<void> _button(String pId) async {
+    try {
+      final vFolder = await getApplicationDocumentsDirectory();
+      if (await postButtonAction(vFolder, pId, DateTime.now())) {
+        final vDetail = FileDetailLog(vFolder);
+        await vDetail.note('service', 'bouton « $pId » de la notification');
+        await _plan(vFolder, vDetail);
+      }
+    } on Object catch (pCaught) {
+      await _note('bouton « $pId » en échec : ${pCaught.runtimeType}');
+    }
+  }
+
   PlanRunner? _runner;
   final AlertNotifier _notifier = LocalAlertNotifier();
 
@@ -105,6 +126,7 @@ class ReadingsTaskHandler extends TaskHandler {
         await FlutterForegroundTask.updateService(
           notificationTitle: 'Alerte',
           notificationText: alertSummary(vAudible),
+          notificationButtons: serviceButtons,
         );
       }
     } on Object catch (pCaught) {

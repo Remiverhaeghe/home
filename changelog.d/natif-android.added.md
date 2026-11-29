@@ -1,0 +1,5 @@
+- Notification du service : boutons « Absent » et « Retour », sans ouvrir l'appli. « Absent » met la maison hors gel jusqu'au lendemain 18 h.
+- Tuile des réglages rapides « Absent » : allumée quand la maison est en absence, un appui bascule.
+- Raccourcis d'appli (appui long sur l'icône) : « Absent » et « Retour ».
+- Widget d'écran d'accueil : boutons « Absent » et « Retour » sous les pièces.
+- Widget d'une seule pièce : la première pièce de « Pièces du widget », avec sa mini-courbe des dernières 24 h.

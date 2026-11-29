@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="away"
+        android:enabled="true"
+        android:icon="@drawable/ic_away"
+        android:shortcutLongLabel="@string/action_away_long"
+        android:shortcutShortLabel="@string/action_away_short">
+        <intent
+            android:action="fr.remiverhaeghe.home.ACTION_AWAY"
+            android:targetClass="fr.remiverhaeghe.home.ActionActivity"
+            android:targetPackage="fr.remiverhaeghe.home" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="back"
+        android:enabled="true"
+        android:icon="@drawable/ic_away"
+        android:shortcutLongLabel="@string/action_back_long"
+        android:shortcutShortLabel="@string/action_back_short">
+        <intent
+            android:action="fr.remiverhaeghe.home.ACTION_BACK"
+            android:targetClass="fr.remiverhaeghe.home.ActionActivity"
+            android:targetPackage="fr.remiverhaeghe.home" />
+    </shortcut>
+</shortcuts>

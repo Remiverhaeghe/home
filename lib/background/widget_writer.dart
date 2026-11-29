@@ -4,6 +4,7 @@ import '../logic/alerts.dart';
 import '../logic/home_widget.dart';
 import '../logic/house.dart';
 import '../logic/pending_readings.dart';
+import '../logic/room_curve.dart';
 import '../logic/rooms.dart';
 import '../storage/background_files.dart';
 import '../storage/file_sensor_store.dart';
@@ -34,9 +35,15 @@ Future<bool> writeHomeWidget({required Directory pFolder, required DateTime pNow
     pLimits: sensorLimits(vHouse),
   );
   await File('${pFolder.path}/widget.json').writeAsString(
-    widgetJson(vRooms, pNow, await vFiles.widgetRooms(), [
-      for (final vAlert in vAlerts) alertSummary([vAlert]),
-    ]),
+    widgetJson(
+      vRooms,
+      pNow,
+      await vFiles.widgetRooms(),
+      [
+        for (final vAlert in vAlerts) alertSummary([vAlert]),
+      ],
+      {for (final vRoom in vRooms) vRoom.room.toLowerCase(): roomCurve(vSensors, vRoom, pNow)},
+    ),
     flush: true,
   );
 

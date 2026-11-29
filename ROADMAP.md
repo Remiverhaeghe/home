@@ -52,7 +52,7 @@ Home sur un écran dans la pièce principale, avec une vue 3D de la maison et la
 
 - [x] Lots 1 à 5 : sondes et mesures, chauffage et énergie, alertes et fiabilité, analyses croisées, confort et automatismes
 - [x] Lot 6, écran mural : mode nuit, bandeau d'alertes, rotation des pièces
-- [ ] Lot 6, Android natif (à vérifier sur appareil) : widget d'une seule pièce, mini-courbe, actions dans la notification, tuile de réglages rapides, raccourcis d'appli
+- [x] Lot 6, Android natif (à vérifier sur appareil) : widget d'une seule pièce, mini-courbe, actions dans la notification, tuile de réglages rapides, raccourcis d'appli
 - [x] Économie de fin de mois, lectures de chauffage en retard signalées
 - [x] Lot 7 : restauration rapide, taille des données, purge
 - [ ] Lot 7, à décider : sauvegarde chiffrée (bibliothèque à ajouter), archive complète, export et import de plan Atelier, partage d'image, synchro entre deux téléphones, journal des changements de configuration
@@ -89,4 +89,4 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] C, capteurs et analyses : étalonnage automatique, capteur muet à archiver, journée type, même période l'an dernier
 - [x] D, chauffage et énergie : heure de départ du chauffage, facture réelle contre estimée, mode week-end, économie de fin de mois, reprise des lectures, score de confort
 - [x] E, appli : recherche, visite guidée, aide contextuelle, deux colonnes sur tablette, lecteur d'écran, anglais complet
-- [ ] F, natif Android : actions de notification, tuile de réglages rapides, raccourcis d'appli, widget d'une pièce, bouton « Absent »
+- [x] F, natif Android (à vérifier sur appareil) : actions de notification, tuile de réglages rapides, raccourcis d'appli, widget d'une pièce, bouton « Absent »

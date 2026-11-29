@@ -21,7 +21,8 @@ import java.util.Locale
  * Il ne lit que `widget.json`, écrit par le relevé en arrière-plan dans le dossier des documents
  * de l'appli. Aucun réseau, aucune autre donnée. Android ne rafraîchit un widget que toutes les
  * 30 minutes au mieux : une alarme inexacte, reprogrammée à chaque passage, le relit toutes les
- * cinq minutes tant qu'un widget est posé.
+ * cinq minutes tant qu'un widget est posé. Les boutons « Absent » et « Retour » notent une demande
+ * pour Home (voir [NativeCommands]).
  */
 class HomeWidget : AppWidgetProvider() {
 
@@ -35,6 +36,9 @@ class HomeWidget : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
+        if (NativeCommands.handle(context, intent.action)) {
+            return
+        }
         if (intent.action == ACTION_REFRESH) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, HomeWidget::class.java))
@@ -67,6 +71,14 @@ class HomeWidget : AppWidgetProvider() {
             if (open != null) {
                 views.setOnClickPendingIntent(R.id.widget_root, open)
             }
+            views.setOnClickPendingIntent(
+                R.id.widget_away,
+                actionIntent(context, NativeCommands.ACTION_AWAY, 2),
+            )
+            views.setOnClickPendingIntent(
+                R.id.widget_back,
+                actionIntent(context, NativeCommands.ACTION_BACK, 3),
+            )
             manager.updateAppWidget(id, views)
         }
         scheduleRefresh(context)
@@ -109,6 +121,12 @@ class HomeWidget : AppWidgetProvider() {
         } catch (e: Exception) {
             Data(listOf("Relevés illisibles"), emptyList())
         }
+    }
+
+    /** Bouton du widget : la demande part en diffusion vers ce même widget, qui la note. */
+    private fun actionIntent(context: Context, action: String, code: Int): PendingIntent {
+        val intent = Intent(context, HomeWidget::class.java).setAction(action)
+        return PendingIntent.getBroadcast(context, code, intent, PendingIntent.FLAG_IMMUTABLE)
     }
 
     private fun alarmManager(context: Context) =
