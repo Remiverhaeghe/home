@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/climate_stats.dart';
+import '../logic/series_summary.dart';
 import 'axis_frame.dart';
 import 'theme.dart';
 import 'units_scope.dart';
@@ -50,6 +51,11 @@ class _DayChartState extends State<DayChart> {
       if (days.length > 1) vDate.format(days.last.day),
     ];
 
+    final vSummary = summarizeSeries([for (final vDay in days) vDay.temp]);
+    final vDescription = vSummary == null
+        ? semanticLabel
+        : '$semanticLabel. ${vSummary.isFlat ? vTexts.chartSummaryFlat(vUnits.temp(vSummary.last)) : vTexts.chartSummary(vUnits.temp(vSummary.low), vDate.format(days[vSummary.lowIndex].day), vUnits.temp(vSummary.high), vDate.format(days[vSummary.highIndex].day), vUnits.temp(vSummary.last))}';
+
     final vPicked = _picked != null && _picked! < days.length ? days[_picked!] : null;
     final vReadout = vPicked == null
         ? vTexts.chartTouchHint
@@ -69,7 +75,7 @@ class _DayChartState extends State<DayChart> {
         ),
         Semantics(
           container: true,
-          label: semanticLabel,
+          label: vDescription,
           child: AxisFrame(
             height: 160,
             left: days.isEmpty
