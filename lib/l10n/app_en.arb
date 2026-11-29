@@ -787,6 +787,8 @@
   "dryingLimit": "The room air is not the screed: only a material hygrometer says whether it is ready for a floor covering.",
   "roomSheetNoteAdd": "Add a note",
   "roomSheetNoteText": "What changed (paint, window, insulation)",
+  "roomNotePhotoAdd": "Attach a photo",
+  "roomNotePhotoRemove": "Remove the photo",
   "roomSheetPin": "Pin the room to the home screen",
   "roomSheetPinAsked": "Android is asking you to confirm the shortcut.",
   "roomSheetPinFailed": "The shortcut could not be requested.",

@@ -58,4 +58,24 @@ void main() {
 
     expect(beforeAfter(vReadings, DateTime(2026, 11, 15), pNow: DateTime(2026, 12, 20)), isNull);
   });
+
+  test('la photo jointe survit à l\'aller-retour JSON', () {
+    final vBack = parseNotes(
+      notesJson([HouseNote(at: DateTime(2026, 5, 1), text: 'Mur', photo: 'note-12.jpg')]),
+    );
+
+    expect(vBack.single.photo, 'note-12.jpg');
+  });
+
+  test('un nom de photo qui sort du dossier est ignoré', () {
+    final vBack = parseNotes(
+      '{"version":1,"notes":[{"at":"2026-05-01","text":"a","photo":"../secret.jpg"},'
+      '{"at":"2026-05-02","text":"b","photo":"x.png"}]}',
+    );
+
+    expect(vBack.map((pNote) => pNote.photo), [null, null]);
+    expect(isPhotoName('note-1.jpg'), isTrue);
+    expect(isPhotoName('a/b.jpg'), isFalse);
+    expect(isPhotoName('..jpg'), isFalse);
+  });
 }
