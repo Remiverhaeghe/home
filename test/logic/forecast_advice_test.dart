@@ -146,10 +146,7 @@ void main() {
     test('une pièce sous 24 °C n\'a pas besoin d\'être rafraîchie', () {
       final vForecast = _hours(DateTime(2026, 12, 10, 14), DateTime(2026, 12, 11, 14), (_) => 5);
 
-      expect(
-        bestCoolingHour(vForecast, Reading(at: _now, temp: 23.9, humidity: 50), _now),
-        isNull,
-      );
+      expect(bestCoolingHour(vForecast, Reading(at: _now, temp: 23.9, humidity: 50), _now), isNull);
     });
 
     test('sans écart de 3 °C avec l\'air extérieur, ouvrir ne sert à rien', () {

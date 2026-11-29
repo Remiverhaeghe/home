@@ -22,7 +22,10 @@ void main() {
   ];
 
   test('les dépenses d\'une pièce sont triées par date et totalisées', () {
-    expect([for (final vItem in itemsOfRoom(vItems, 'Salon')) vItem.label], ['Parquet', 'Plinthes']);
+    expect(
+      [for (final vItem in itemsOfRoom(vItems, 'Salon')) vItem.label],
+      ['Parquet', 'Plinthes'],
+    );
     expect(roomTotal(vItems, 'Salon'), 680.5);
     expect(roomTotal(vItems, 'Cuisine'), 0);
     expect(totalsByRoom(vItems), {'Salon': 680.5, 'Chambre': 120});
@@ -74,13 +77,7 @@ void main() {
   });
 
   test('la fiche PDF reprend les dépenses et leur total', () {
-    const vSheet = RoomSheet(
-      room: 'Salon',
-      sensors: ['a'],
-      notes: [],
-      days: 7,
-      readingCount: 0,
-    );
+    const vSheet = RoomSheet(room: 'Salon', sensors: ['a'], notes: [], days: 7, readingCount: 0);
     final vWith = String.fromCharCodes(
       buildRoomSheetPdf(vSheet, vDay, pBudget: itemsOfRoom(vItems, 'Salon')),
     );
@@ -125,16 +122,19 @@ void main() {
     expect(itemsOfMonth(vItems, DateTime(2026, 10)), isEmpty);
   });
 
-  test('le CSV est trié par date, avec la virgule décimale et sans point-virgule dans le texte', () {
-    final vCsv = siteBudgetCsv([
-      ...vItems,
-      BudgetItem(at: vDay, room: 'Cave', label: 'a;b\nc', amount: 1),
-    ]).trim().split('\n');
-    expect(vCsv.first, 'date;piece;nature;objet;montant');
-    expect(vCsv.length, 5);
-    expect(vCsv.last, '2026-11-22;Salon;materials;Plinthes;80,50');
-    expect(vCsv, contains('2026-11-20;Cave;other;a b c;1,00'));
-  });
+  test(
+    'le CSV est trié par date, avec la virgule décimale et sans point-virgule dans le texte',
+    () {
+      final vCsv = siteBudgetCsv([
+        ...vItems,
+        BudgetItem(at: vDay, room: 'Cave', label: 'a;b\nc', amount: 1),
+      ]).trim().split('\n');
+      expect(vCsv.first, 'date;piece;nature;objet;montant');
+      expect(vCsv.length, 5);
+      expect(vCsv.last, '2026-11-22;Salon;materials;Plinthes;80,50');
+      expect(vCsv, contains('2026-11-20;Cave;other;a b c;1,00'));
+    },
+  );
 
   test('le contrôleur garde le budget prévu et le retire à zéro', () async {
     final vStore = MemorySiteBudgetStore();
@@ -164,12 +164,13 @@ void main() {
 
   test('le rapport du mois reprend les dépenses par pièce', () {
     final vReport = buildMonthlyReport(const [], const House(), DateTime(2026, 11), const []);
-    final vText = String.fromCharCodes(
-      buildMonthlyReportPdf(vReport, vDay, pExpenses: vItems),
-    );
+    final vText = String.fromCharCodes(buildMonthlyReportPdf(vReport, vDay, pExpenses: vItems));
     expect(vText, contains('Dépenses de chantier'));
     expect(vText, contains('Total : 800,50 EUR'));
     expect(vText, contains('Chambre : 120,00 EUR'));
-    expect(String.fromCharCodes(buildMonthlyReportPdf(vReport, vDay)), isNot(contains('Dépenses de chantier')));
+    expect(
+      String.fromCharCodes(buildMonthlyReportPdf(vReport, vDay)),
+      isNot(contains('Dépenses de chantier')),
+    );
   });
 }
