@@ -133,5 +133,9 @@ ThermoproCsv? parseHomeCsv(String pText, String pFileName) {
   }
   rReadings.sort((pA, pB) => pA.at.compareTo(pB.at));
 
-  return ThermoproCsv(sensorName: homeSensorName(pFileName), readings: rReadings, skipped: vSkipped);
+  return ThermoproCsv(
+    sensorName: homeSensorName(pFileName),
+    readings: rReadings,
+    skipped: vSkipped,
+  );
 }

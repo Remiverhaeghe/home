@@ -19,7 +19,11 @@ void main() {
     final vFiles = BackgroundFiles(vFolder);
     final vDetail = MemoryDetailLog(on: true);
     await pTester.pumpWidget(
-      localized(Scaffold(body: AboutModeSection(files: vFiles, detail: vDetail))),
+      localized(
+        Scaffold(
+          body: AboutModeSection(files: vFiles, detail: vDetail),
+        ),
+      ),
     );
     for (var vTry = 0; vTry < 10; vTry++) {
       await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));

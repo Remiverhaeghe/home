@@ -68,43 +68,44 @@ class _DayChartState extends State<DayChart> {
           style: Theme.of(pContext).textTheme.labelMedium,
         ),
         AxisFrame(
-      height: 160,
-      left: days.isEmpty
-          ? const []
-          : scaleLabels(
-              pMin: lowest(vTemps),
-              pMax: highest(vTemps),
-              pFormat: vUnits.temp,
-              pColor: vColors.temperature,
-            ),
-      right: days.isEmpty
-          ? const []
-          : scaleLabels(
-              pMin: lowest(vHumidities),
-              pMax: highest(vHumidities),
-              pFormat: (pValue) => vTexts.humidityValue(pValue.round().toString()),
-              pColor: vColors.humidity,
-            ),
-      bottom: vDates,
-      child: Semantics(
-        label: semanticLabel,
-        child: LayoutBuilder(
-          builder: (pContext, pBox) => GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (pDetails) => _pick(pDetails.localPosition.dx, pBox.maxWidth),
-            onHorizontalDragUpdate: (pDetails) => _pick(pDetails.localPosition.dx, pBox.maxWidth),
-            child: CustomPaint(
-              painter: DayChartPainter(
-                days: days,
-                temperature: vColors.temperature,
-                humidity: vColors.humidity,
-                grid: Theme.of(pContext).colorScheme.outlineVariant,
-                picked: _picked,
+          height: 160,
+          left: days.isEmpty
+              ? const []
+              : scaleLabels(
+                  pMin: lowest(vTemps),
+                  pMax: highest(vTemps),
+                  pFormat: vUnits.temp,
+                  pColor: vColors.temperature,
+                ),
+          right: days.isEmpty
+              ? const []
+              : scaleLabels(
+                  pMin: lowest(vHumidities),
+                  pMax: highest(vHumidities),
+                  pFormat: (pValue) => vTexts.humidityValue(pValue.round().toString()),
+                  pColor: vColors.humidity,
+                ),
+          bottom: vDates,
+          child: Semantics(
+            label: semanticLabel,
+            child: LayoutBuilder(
+              builder: (pContext, pBox) => GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (pDetails) => _pick(pDetails.localPosition.dx, pBox.maxWidth),
+                onHorizontalDragUpdate: (pDetails) =>
+                    _pick(pDetails.localPosition.dx, pBox.maxWidth),
+                child: CustomPaint(
+                  painter: DayChartPainter(
+                    days: days,
+                    temperature: vColors.temperature,
+                    humidity: vColors.humidity,
+                    grid: Theme.of(pContext).colorScheme.outlineVariant,
+                    picked: _picked,
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-      ),
         ),
       ],
     );
