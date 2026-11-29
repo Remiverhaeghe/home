@@ -24,7 +24,9 @@ class _AboutSettingsSectionState extends State<AboutSettingsSection> {
 
   Future<void> _clear() async {
     await widget.journal.clear();
-    setState(() => _entries = widget.journal.entries());
+    setState(() {
+      _entries = widget.journal.entries();
+    });
   }
 
   @override
