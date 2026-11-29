@@ -33,35 +33,35 @@ class DayChart extends StatelessWidget {
     ];
 
     return AxisFrame(
-        height: 160,
-        left: days.isEmpty
-            ? const []
-            : scaleLabels(
-                pMin: lowest(vTemps),
-                pMax: highest(vTemps),
-                pFormat: vUnits.temp,
-                pColor: vColors.temperature,
-              ),
-        right: days.isEmpty
-            ? const []
-            : scaleLabels(
-                pMin: lowest(vHumidities),
-                pMax: highest(vHumidities),
-                pFormat: (pValue) => vTexts.humidityValue(pValue.round().toString()),
-                pColor: vColors.humidity,
-              ),
-        bottom: vDates,
-        child: Semantics(
-          label: semanticLabel,
-          child: CustomPaint(
+      height: 160,
+      left: days.isEmpty
+          ? const []
+          : scaleLabels(
+              pMin: lowest(vTemps),
+              pMax: highest(vTemps),
+              pFormat: vUnits.temp,
+              pColor: vColors.temperature,
+            ),
+      right: days.isEmpty
+          ? const []
+          : scaleLabels(
+              pMin: lowest(vHumidities),
+              pMax: highest(vHumidities),
+              pFormat: (pValue) => vTexts.humidityValue(pValue.round().toString()),
+              pColor: vColors.humidity,
+            ),
+      bottom: vDates,
+      child: Semantics(
+        label: semanticLabel,
+        child: CustomPaint(
           painter: DayChartPainter(
             days: days,
             temperature: vColors.temperature,
             humidity: vColors.humidity,
             grid: Theme.of(pContext).colorScheme.outlineVariant,
           ),
-          ),
         ),
+      ),
     );
   }
 }
