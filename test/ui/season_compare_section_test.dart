@@ -17,13 +17,13 @@ void main() {
   testWidgets('la comparaison dit si la saison est plus douce ou plus fraîche', (pTester) async {
     await pTester.pumpWidget(
       localized(
-        SeasonCompareSection(
+        SingleChildScrollView(child: SeasonCompareSection(
           readings: [
             ..._days(DateTime(2025, 10), DateTime(2025, 11, 29), 17),
             ..._days(DateTime(2026, 10), DateTime(2026, 11, 29), 19),
           ],
           now: vNow,
-        ),
+        )),
       ),
     );
 
@@ -35,26 +35,26 @@ void main() {
   testWidgets('une saison plus fraîche ou presque identique se dit autrement', (pTester) async {
     await pTester.pumpWidget(
       localized(
-        SeasonCompareSection(
+        SingleChildScrollView(child: SeasonCompareSection(
           readings: [
             ..._days(DateTime(2025, 10), DateTime(2025, 11, 29), 19),
             ..._days(DateTime(2026, 10), DateTime(2026, 11, 29), 17),
           ],
           now: vNow,
-        ),
+        )),
       ),
     );
     expect(find.textContaining('plus fraîche de 2,0'), findsOneWidget);
 
     await pTester.pumpWidget(
       localized(
-        SeasonCompareSection(
+        SingleChildScrollView(child: SeasonCompareSection(
           readings: [
             ..._days(DateTime(2025, 10), DateTime(2025, 11, 29), 19),
             ..._days(DateTime(2026, 10), DateTime(2026, 11, 29), 19.2),
           ],
           now: vNow,
-        ),
+        )),
       ),
     );
     expect(find.textContaining('demi-degré'), findsOneWidget);
@@ -63,10 +63,10 @@ void main() {
   testWidgets('sans saison précédente, rien ne s\'affiche', (pTester) async {
     await pTester.pumpWidget(
       localized(
-        SeasonCompareSection(
+        SingleChildScrollView(child: SeasonCompareSection(
           readings: _days(DateTime(2026, 10), DateTime(2026, 11, 29), 19),
           now: vNow,
-        ),
+        )),
       ),
     );
 

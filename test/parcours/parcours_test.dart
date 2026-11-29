@@ -97,6 +97,11 @@ void main() {
     await pTester.pumpAndSettle();
 
     await openMenuEntry(pTester, 'Les pièces');
+    await pTester.scrollUntilVisible(
+      find.byKey(const Key('room-Salon')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await pTester.tap(find.byKey(const Key('room-Salon')));
     await pTester.pumpAndSettle();
     await pTester.ensureVisible(find.byKey(const Key('budget-add')));
