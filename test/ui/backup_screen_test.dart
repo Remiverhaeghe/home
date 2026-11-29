@@ -128,6 +128,10 @@ void main() {
     File('${vFolder.path}/notes.json').writeAsStringSync('{}');
     await open(pTester);
     await settle(pTester);
+    for (var vTry = 0; vTry < 100 && find.text('Total : 2,0 Ko').evaluate().isEmpty; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await pTester.pump();
+    }
 
     expect(find.text('Total : 2,0 Ko'), findsOneWidget);
     expect(find.byKey(const Key('data-size-maison.json')), findsOneWidget);
