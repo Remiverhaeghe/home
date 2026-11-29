@@ -34,6 +34,7 @@ class WindowRules {
   );
 
   @override
+  // ignore: avoid_renaming_method_parameters
   bool operator ==(Object pOther) =>
       pOther is WindowRules &&
       pOther.dropDegrees == dropDegrees &&
