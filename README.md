@@ -25,6 +25,7 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Affichage mural : une tablette accrochée montre chaque pièce en grand (température, humidité, consigne) en paysage et plein écran, l'écran restant allumé ; gros boutons pour allumer, éteindre et régler la consigne par 0,5 °C.
 - Air et capteur : point de rosée, humidité absolue, cycles, emplacement suspect, jours sans relevé, étalonnage sur un thermomètre de référence.
 - Chauffage, saisons et détails : coût d'un degré, deux saisons côte à côte, montée en température qui ralentit, nuits, fenêtres, objectif de saison, export CSV.
+- Bilan du chauffage : dépense estimée à la fin du mois (clim et poêle) et rappel de commande de pellets sous trois semaines d'autonomie.
 - Capteurs Xiaomi (micrologiciel libre ATC) : annonces Bluetooth écoutées pendant « Actualiser », sans connexion ; pas encore essayé sur un capteur.
 - Entretien des capteurs : capteurs peut-être déplacés (profil très changé depuis deux jours), archivage en CSV compressé des relevés de plus de deux ans.
 - Liste des capteurs : tri (emplacement, nom, plus chaud, plus frais, plus humide, dernier relevé), filtres (tous, favoris, récents, sans emplacement), étoile de favori, carte des nouveaux capteurs à placer, réglages rangés dans `liste.json`.

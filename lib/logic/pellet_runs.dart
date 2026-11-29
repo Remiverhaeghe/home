@@ -14,6 +14,9 @@ const keptRunDays = 90;
 /// Au-dessous de ce nombre de jours d'autonomie, le stock est dit bas.
 const lowStockDays = 3;
 
+/// Autonomie sous laquelle Home rappelle de commander des pellets : le temps d'une livraison.
+const reorderDays = 21;
+
 /// Durée pendant laquelle l'arrêt programmé s'applique, après son heure.
 const stopWindowMinutes = 30;
 
@@ -178,6 +181,13 @@ class PelletRuns {
     }
 
     return vLeft / (kgPerHour! * vWeekHours / 7);
+  }
+
+  /// Vrai quand le stock tient moins de [reorderDays] jours au rythme des 7 derniers jours.
+  bool needsReorder(DateTime pNow) {
+    final vDays = autonomyDays(pNow);
+
+    return vDays != null && vDays < reorderDays;
   }
 
   /// Vrai quand il reste moins de [lowStockDays] jours de pellets.
