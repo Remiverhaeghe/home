@@ -116,4 +116,26 @@ void main() {
 
     expect(find.byTooltip('Rechercher'), findsOneWidget);
   });
+
+  testWidgets('un lien de pièce ouvre sa fiche, une pièce inconnue ne fait rien', (pTester) async {
+    await openApp(pTester);
+
+    await WidgetsBinding.instance.handlePushRouteInformation(
+      RouteInformation(uri: Uri.parse('home:///piece/Pi%C3%A8ce%20inconnue')),
+    );
+    await pTester.pumpAndSettle();
+    expect(find.byTooltip('Rechercher'), findsOneWidget);
+
+    await WidgetsBinding.instance.handlePushRouteInformation(
+      RouteInformation(uri: Uri.parse('home:///piece/Salle%20de%20bain')),
+    );
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Salle de bain'), findsWidgets);
+    expect(find.byKey(const Key('sheet-now')), findsOneWidget);
+
+    await goBack(pTester);
+
+    expect(find.byTooltip('Rechercher'), findsOneWidget);
+  });
 }

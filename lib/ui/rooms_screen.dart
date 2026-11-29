@@ -46,6 +46,7 @@ class RoomsScreen extends StatelessWidget {
     this.notes,
     this.drying,
     this.budget,
+    this.pinRoom,
     this.files,
     this.ac,
     this.pellet,
@@ -68,6 +69,7 @@ class RoomsScreen extends StatelessWidget {
   final NotesController? notes;
   final DryingController? drying;
   final SiteBudgetController? budget;
+  final Future<bool> Function(String pRoom)? pinRoom;
 
   /// Carnet d'entretien : sert aux rappels de séchage.
   final BackgroundFiles? files;
@@ -234,6 +236,7 @@ class RoomsScreen extends StatelessWidget {
                           notes: notes,
                           drying: drying,
                           budget: budget,
+                          pinRoom: pinRoom,
                           files: files,
                           saveFile: saveFile,
                           clock: clock,

@@ -1,0 +1,1 @@
+- Fiche d'une pièce : bouton pour épingler un raccourci sur l'écran d'accueil d'Android, qui ouvre directement la fiche.

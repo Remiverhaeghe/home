@@ -30,6 +30,8 @@ import '../state/house_controller.dart';
 import '../logic/sensor_list.dart';
 import '../state/command_log.dart';
 import '../state/list_prefs_controller.dart';
+import '../logic/room_link.dart';
+import '../logic/room_sheet.dart';
 import '../state/drying_controller.dart';
 import '../state/site_budget_controller.dart';
 import '../state/notes_controller.dart';
@@ -69,6 +71,8 @@ import 'fresh_sensors_card.dart';
 import 'list_options_sheet.dart';
 import 'sensor_card.dart';
 import 'whats_new_card.dart';
+import 'room_link_listener.dart';
+import 'room_sheet_screen.dart';
 import 'rooms_screen.dart';
 import 'sensor_detail_screen.dart';
 import 'wall_display.dart';
@@ -133,6 +137,8 @@ class SensorsScreen extends StatelessWidget {
     this.notes,
     this.drying,
     this.budget,
+    this.pinRoom,
+    this.roomLinks,
     this.listPrefs,
     this.commandLog,
     this.seenNews,
@@ -185,6 +191,12 @@ class SensorsScreen extends StatelessWidget {
   final NotesController? notes;
   final DryingController? drying;
   final SiteBudgetController? budget;
+
+  /// Épingle un raccourci de pièce sur l'écran d'accueil d'Android.
+  final Future<bool> Function(String pRoom)? pinRoom;
+
+  /// Pièces demandées par un lien (raccourci d'écran d'accueil).
+  final ValueNotifier<RoomRequest?>? roomLinks;
 
   /// Tri, filtre, regroupement et favoris de la liste ; sans lui, la liste reste groupée par étage.
   final ListPrefsController? listPrefs;
@@ -411,6 +423,7 @@ class SensorsScreen extends StatelessWidget {
                 notes: notes,
                 drying: drying,
                 budget: budget,
+                pinRoom: pinRoom,
                 files: files,
                 ac: acController,
                 pellet: pelletController,
@@ -722,8 +735,34 @@ class SensorsScreen extends StatelessWidget {
     );
   }
 
+  /// Ouvre la fiche d'une pièce demandée par un lien ; une pièce inconnue ou une maison sans plan
+  /// n'ouvre rien.
+  void _openRoomLink(BuildContext pContext, String pRoom) {
+    final vHouse = houseController;
+    if (vHouse == null || roomSheet(pRoom, controller.sensors, vHouse.house, const [], DateTime.now()) == null) {
+      return;
+    }
+    _open(
+      pContext,
+      (_) => RoomSheetScreen(
+        room: pRoom,
+        sensors: controller,
+        house: vHouse,
+        notes: notes,
+        drying: drying,
+        budget: budget,
+        pinRoom: pinRoom,
+        files: files,
+        saveFile: saveFile,
+      ),
+    );
+  }
+
   @override
-  Widget build(BuildContext pContext) {
+  Widget build(BuildContext pContext) =>
+      RoomLinkListener(links: roomLinks, onOpen: _openRoomLink, child: _scaffold(pContext));
+
+  Widget _scaffold(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
 
     return Scaffold(

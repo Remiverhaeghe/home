@@ -13,6 +13,7 @@ import 'background/background_control.dart';
 import 'background/service_watch.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'logic/error_log.dart';
+import 'native/room_pinner.dart';
 import 'net/daikin_link.dart';
 import 'net/pellet_link.dart';
 import 'net/weather_link.dart';
@@ -172,6 +173,7 @@ Future<void> main() async {
       notes: vNotes,
       drying: vDrying,
       budget: vBudget,
+      pinRoom: pinRoomShortcut,
       listPrefs: vList,
       commandLog: vCommands,
       seenNews: FileSeenNewsStore(File('${vFolder.path}/nouveautes-vues.json')),

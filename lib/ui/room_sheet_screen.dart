@@ -31,6 +31,7 @@ class RoomSheetScreen extends StatelessWidget {
     this.notes,
     this.drying,
     this.budget,
+    this.pinRoom,
     this.files,
     this.saveFile,
     this.clock = DateTime.now,
@@ -48,6 +49,9 @@ class RoomSheetScreen extends StatelessWidget {
 
   /// Budget de chantier ; sans lui, la fiche n'en montre pas.
   final SiteBudgetController? budget;
+
+  /// Demande l'épinglage d'un raccourci vers la pièce ; sans lui, pas de bouton.
+  final Future<bool> Function(String pRoom)? pinRoom;
   final BackgroundFiles? files;
 
   /// Enregistre un fichier ; sans lui, pas d'export PDF de la fiche.
@@ -62,6 +66,15 @@ class RoomSheetScreen extends StatelessWidget {
     if (vText != null) {
       await notes!.add(clock(), vText, pRoom: pRoom);
     }
+  }
+
+  Future<void> _pin(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vAsked = await pinRoom!(room);
+    vMessenger.showSnackBar(
+      SnackBar(content: Text(vAsked ? vTexts.roomSheetPinAsked : vTexts.roomSheetPinFailed)),
+    );
   }
 
   /// Fiche de la pièce en PDF, pour un devis ou un artisan.
@@ -109,6 +122,13 @@ class RoomSheetScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(vTexts.roomSheetTitle(room)),
         actions: [
+          if (pinRoom != null)
+            IconButton(
+              key: const Key('sheet-pin'),
+              tooltip: vTexts.roomSheetPin,
+              icon: const Icon(Icons.push_pin_outlined),
+              onPressed: () => _pin(pContext),
+            ),
           if (saveFile != null)
             IconButton(
               key: const Key('sheet-pdf'),

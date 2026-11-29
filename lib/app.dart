@@ -14,6 +14,7 @@ import 'ble/tp357_link.dart';
 import 'ble/xiaomi_link.dart';
 import 'logic/appearance.dart';
 import 'logic/house.dart';
+import 'logic/room_link.dart';
 import 'logic/units.dart';
 import 'state/appearance_controller.dart';
 import 'state/command_log.dart';
@@ -65,6 +66,7 @@ class HomeApp extends StatefulWidget {
     this.notes,
     this.drying,
     this.budget,
+    this.pinRoom,
     this.listPrefs,
     this.commandLog,
     this.seenNews,
@@ -102,6 +104,9 @@ class HomeApp extends StatefulWidget {
   final NotesController? notes;
   final DryingController? drying;
   final SiteBudgetController? budget;
+
+  /// Épingle un raccourci de pièce sur l'écran d'accueil ; sans lui, pas de bouton.
+  final Future<bool> Function(String pRoom)? pinRoom;
 
   /// Tri, filtre et favoris de la liste des capteurs.
   final ListPrefsController? listPrefs;
@@ -147,6 +152,9 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
   /// Écouté à la place du contrôleur d'apparence quand il n'y en a pas.
   final _noAppearance = ValueNotifier<int>(0);
 
+  /// Pièces demandées par un lien : raccourci épinglé, lu au démarrage et quand l'appli est déjà ouverte.
+  final _roomLinks = ValueNotifier<RoomRequest?>(null);
+
   Timer? _planTimer;
   Timer? _themeTimer;
   late var _showFirstRun = widget.firstRun;
@@ -155,6 +163,10 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final vStartRoom = roomFromLink(WidgetsBinding.instance.platformDispatcher.defaultRouteName);
+    if (vStartRoom != null) {
+      _roomLinks.value = RoomRequest(vStartRoom);
+    }
     widget.appearance?.addListener(_planThemeSwitch);
     _planThemeSwitch();
     _syncPending();
@@ -249,6 +261,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     _themeTimer?.cancel();
     widget.appearance?.removeListener(_planThemeSwitch);
     WidgetsBinding.instance.removeObserver(this);
+    _roomLinks.dispose();
     super.dispose();
   }
 
@@ -269,6 +282,18 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
         _planThemeSwitch();
       },
     );
+  }
+
+  /// Un lien de pièce reçu pendant que l'appli est ouverte ; les autres routes suivent leur cours.
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation pInformation) async {
+    final vRoom = roomFromLink(pInformation.uri.toString());
+    if (vRoom == null) {
+      return super.didPushRouteInformation(pInformation);
+    }
+    _roomLinks.value = RoomRequest(vRoom);
+
+    return true;
   }
 
   /// Les relevés pris en arrière-plan sont rangés à l'ouverture et à chaque retour dans l'appli.
@@ -425,6 +450,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
       GlobalCupertinoLocalizations.delegate,
     ],
     supportedLocales: AppLocalizations.supportedLocales,
+    // Un lien de pièce n'est pas une route : il est lu à part (`_roomLinks`), l'accueil s'ouvre toujours
+    initialRoute: '/',
     home: _showFirstRun
         ? Builder(builder: _firstRunScreen)
         : SensorsScreen(
@@ -447,6 +474,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
             notes: widget.notes,
             drying: widget.drying,
             budget: widget.budget,
+            pinRoom: widget.pinRoom,
+            roomLinks: _roomLinks,
             listPrefs: widget.listPrefs,
             commandLog: widget.commandLog,
             seenNews: widget.seenNews,
