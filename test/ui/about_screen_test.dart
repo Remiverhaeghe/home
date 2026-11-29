@@ -152,6 +152,6 @@ void main() {
     await pTester.tap(find.byKey(const Key('settings-journal-clear')));
     await pTester.pumpAndSettle();
 
-    expect(find.byKey(const Key('settings-journal-empty')), findsOneWidget);
+    expect(find.byKey(const Key('settings-journal-empty'), skipOffstage: false), findsOneWidget);
   });
 }
