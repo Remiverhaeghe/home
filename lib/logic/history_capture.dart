@@ -33,7 +33,7 @@ List<String> historyCaptureNotes(
     'historique ${pPeriod.name} : ${pFrames.length} trame(s), $vRecords relevé(s) décodé(s), '
         '$vSeconds s'
         '${vHeaders.isEmpty ? '' : ', en-tête de ${vHeaders.reduce((pA, pB) => pA < pB ? pA : pB)} '
-            'à ${vHeaders.reduce((pA, pB) => pA > pB ? pA : pB)}'}',
+                  'à ${vHeaders.reduce((pA, pB) => pA > pB ? pA : pB)}'}',
   ];
   for (var vIndex = 0; vIndex < pFrames.length; vIndex++) {
     final vInHead = vIndex < captureHead;
