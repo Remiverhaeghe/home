@@ -1,0 +1,1 @@
+- Actualisation au premier plan : les capteurs Bluetooth sont lus l'un après l'autre. Lus ensemble, un seul répondait et les autres expiraient après 20 s.
