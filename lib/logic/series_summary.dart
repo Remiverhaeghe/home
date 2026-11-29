@@ -21,7 +21,7 @@ class SeriesSummary {
 
   /// Vrai quand la courbe ne bouge pas (écart d'un dixième ou moins) : inutile de citer deux
   /// extrêmes qui sont la même valeur.
-  bool get isFlat => high - low <= 0.1;
+  bool get isFlat => high - low <= 0.1 + 1e-9;
 }
 
 /// Résumé d'une série de valeurs ; null sous deux valeurs, où il n'y a pas de courbe à décrire.
