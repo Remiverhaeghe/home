@@ -1,0 +1,1 @@
+- Diagnostic d'un capteur : le bouton « Écrire un résumé dans le journal » note dans le journal détaillé le nombre de trames, de relevés décodés, la durée et les premières et dernières trames brutes, pour décoder les dates en les comparant à un export de l'appli ThermoPro.

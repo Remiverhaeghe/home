@@ -236,7 +236,11 @@ class _LiveScreenState extends State<LiveScreen> {
                         onPressed: () => Navigator.push<void>(
                           pContext,
                           MaterialPageRoute(
-                            builder: (_) => DiagnosticScreen(link: widget.link, device: vFollowed),
+                            builder: (_) => DiagnosticScreen(
+                              link: widget.link,
+                              device: vFollowed,
+                              detail: widget.detail,
+                            ),
                           ),
                         ),
                         child: Text(vTexts.diagnosticOpen),
