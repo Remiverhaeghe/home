@@ -163,6 +163,7 @@ class PlanScreen extends StatelessWidget {
       AlertKind.stoveNoEffect => pTexts.planAlertStoveNoEffect(pAlert.sensorName),
       AlertKind.acNoEffect => pTexts.planAlertAcNoEffect(pAlert.sensorName),
       AlertKind.acUnreachable => pTexts.planAlertAcUnreachable(pAlert.sensorName),
+      AlertKind.windowLeftOpen => pTexts.planAlertWindowLeftOpen(pAlert.sensorName),
       AlertKind.stockLow => pTexts.planAlertStockLow,
     };
   }

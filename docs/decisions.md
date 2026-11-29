@@ -210,3 +210,9 @@ Contexte : dernier groupe de la série ; le bilan PDF existait déjà pour les q
 Décision : le rapport du mois reprend l'écrivain de PDF sans dépendance et couvre le dernier mois entier (une ligne par pièce, notes du mois). Une fenêtre est soupçonnée quand une pièce perd 1,5 °C ou plus en 20 minutes et reste sous le niveau d'avant la chute plus de 30 minutes ; la remontée à 0,5 °C du niveau d'avant termine l'épisode. Le journal de chantier réunit les notes rattachées à une pièce et les débuts de séchage, du plus ancien au plus récent.
 Écarté : une seconde comparaison de deux pièces sur une courbe (la comparaison de deux capteurs, jour par jour, existe déjà) ; la dépense de chauffage dans le rapport du mois (l'écran des pièces ne connaît ni les clims ni le poêle) ; un test de couverture du natif Android (Kotlin et manifeste ne se vérifient pas sans l'appareil).
 Limite : une porte ouverte sur le froid ou une clim qui s'arrête donnent la même courbe qu'une fenêtre, et le texte le dit.
+
+## 2026-11-29 : fenêtre restée ouverte notifiée, mini des 24 h
+
+Contexte : l'alerte « fenêtre ouverte ? » existait pour la chute brusque, sans tenir compte de la durée.
+Décision : une seconde alerte, `windowLeftOpen`, part quand un épisode de `openWindows` est en cours sur les trois dernières heures (chute rapide puis plus de 30 minutes sous le niveau d'avant). Niveau « important » par défaut, réglable avec les autres. L'indicateur d'accueil « Mini des 24 h » prend le plus bas des prévisions des 24 prochaines heures.
+Écarté : le résumé du soir avec les conseils de demain (les prévisions restent en mémoire, le service d'arrière-plan ne les voit pas ; les ranger demanderait un fichier de plus et un accès réseau du service) ; un réglage automatique de l'heure de départ du chauffage (Home conseille, il ne commande pas sur une prévision).

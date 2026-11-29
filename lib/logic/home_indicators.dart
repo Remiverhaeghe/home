@@ -5,7 +5,7 @@ library;
 import 'house.dart';
 import 'reading.dart';
 
-enum HomeIndicator { coldest, warmest, mostHumid, average, silent }
+enum HomeIndicator { coldest, warmest, mostHumid, average, silent, nextMin }
 
 /// Nombre d'indicateurs affichables à la fois.
 const maxIndicators = 4;
@@ -39,8 +39,9 @@ List<IndicatorValue> indicatorValues(
   List<HomeIndicator> pChosen,
   List<Sensor> pSensors,
   House pHouse,
-  DateTime pNow,
-) {
+  DateTime pNow, {
+  List<Reading> pForecast = const [],
+}) {
   final vInside = [
     for (final vSensor in pSensors)
       if (!pHouse.placeOf(vSensor.name).outdoor && _isFresh(vSensor, pNow)) vSensor,
@@ -95,6 +96,19 @@ List<IndicatorValue> indicatorValues(
               ? null
               : vInside.fold<double>(0, (pSum, pSensor) => pSum + temp(pSensor)) / vInside.length,
         ),
+        HomeIndicator.nextMin => () {
+          final vTemps = [
+            for (final vReading in pForecast)
+              if (!vReading.at.isBefore(pNow) &&
+                  vReading.at.isBefore(pNow.add(const Duration(hours: 24))))
+                vReading.temp,
+          ];
+
+          return IndicatorValue(
+            kind: vKind,
+            value: vTemps.isEmpty ? null : vTemps.reduce((pA, pB) => pA < pB ? pA : pB),
+          );
+        }(),
         HomeIndicator.silent => IndicatorValue(
           kind: vKind,
           value: pSensors
