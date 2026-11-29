@@ -30,7 +30,7 @@ String newSalt(Random pRandom) =>
 
 /// Empreinte du code : jamais le code lui-même n'est rangé.
 String hashPin(String pPin, String pSalt) {
-  var vBytes = utf8.encode('$pSalt:$pPin');
+  List<int> vBytes = utf8.encode('$pSalt:$pPin');
   for (var vRound = 0; vRound < pinRounds; vRound++) {
     vBytes = sha256.convert(vBytes).bytes;
   }

@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/app_lock.dart';
-import 'package:home/logic/ac_units.dart';
 import 'package:home/logic/daikin.dart';
 import 'package:home/logic/pellet.dart';
 import 'package:home/logic/relay.dart';

@@ -36,7 +36,7 @@ void main() {
     expect(vEntries.first.at, _now);
   });
 
-  test('enregistrer deux fois la même valeur ne journalise qu'une fois', () async {
+  test('enregistrer deux fois la même valeur ne journalise qu\'une fois', () async {
     final vJournal = MemorySettingsJournal(pNow: () => _now);
     final vPlan = _plan(vJournal);
     await vPlan.setHumidityAlertAt(65);
