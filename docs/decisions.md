@@ -290,3 +290,9 @@ Contexte : le natif ne versionne pas `MainActivity` (recréée par `flutter crea
 Décision : l'appli envoie `home-pin:///<nom>` avec `url_launcher` ; l'activité native `PinRoomActivity` demande l'épinglage à Android, qui fait confirmer l'utilisateur. Le raccourci ouvre `home:///piece/<nom>` ; Flutter donne ce lien comme route de démarrage, lue à part (`initialRoute` reste « / ») et via `didPushRouteInformation` quand l'appli est ouverte. Une pièce inconnue n'ouvre rien.
 Écarté : un canal natif écrit dans `MainActivity` (fichier recréé à chaque `flutter create`) ; un raccourci statique par pièce (la liste des pièces change).
 Limite : `PinRoomActivity` est exportée pour recevoir le lien : une autre appli peut déclencher la même demande, que seule la confirmation de l'utilisateur fait aboutir. La CI compile l'APK mais n'exécute pas ce chemin : voir `docs/verification-android.md`.
+
+## 2026-11-29 : dépenses de chantier échangées avec Atelier
+
+Contexte : Atelier gère déjà le chantier (dépenses, tickets) ; refaire la même chose dans Home aurait créé deux sources.
+Décision : un fichier JSON commun `chantier-depenses` v1, identifiants stables, préfixe `home:` / `atelier:` selon l'origine, et chaque côté n'exporte que ce qu'il a saisi. Reprendre un fichier deux fois n'ajoute rien. Les dépenses sans pièce arrivent sous « Atelier ». Le budget prévu par pièce reste à Home.
+Écarté : une synchronisation réseau (données sur le téléphone seulement) ; une base partagée (les deux applis sont indépendantes) ; renvoyer tout ce qu'on connaît (boucle d'écho).

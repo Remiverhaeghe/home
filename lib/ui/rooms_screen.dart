@@ -25,6 +25,7 @@ import 'floor_plan_section.dart';
 import 'house_screen.dart';
 import 'room_sheet_screen.dart';
 import 'rooms_atelier_section.dart';
+import 'rooms_chantier_section.dart';
 import 'rooms_analysis_section.dart';
 import 'rooms_heatmap.dart';
 import 'rooms_leak_section.dart';
@@ -47,6 +48,7 @@ class RoomsScreen extends StatelessWidget {
     this.drying,
     this.budget,
     this.pinRoom,
+    this.pickFile,
     this.files,
     this.ac,
     this.pellet,
@@ -70,6 +72,9 @@ class RoomsScreen extends StatelessWidget {
   final DryingController? drying;
   final SiteBudgetController? budget;
   final Future<bool> Function(String pRoom)? pinRoom;
+
+  /// Choisit un fichier texte ; sans lui, pas d'import des dépenses d'Atelier.
+  final Future<String?> Function()? pickFile;
 
   /// Carnet d'entretien : sert aux rappels de séchage.
   final BackgroundFiles? files;
@@ -264,6 +269,13 @@ class RoomsScreen extends StatelessWidget {
                 ),
               RoomsQuietSection(sensors: sensors.sensors, house: house.house, now: clock()),
               if (saveFile != null) RoomsAtelierSection(house: house.house, saveFile: saveFile!),
+              if (saveFile != null && budget != null && pickFile != null)
+                RoomsChantierSection(
+                  budget: budget!,
+                  saveFile: saveFile!,
+                  pickFile: pickFile!,
+                  clock: clock,
+                ),
               RoomsAnalysisSection(
                 sensors: sensors.sensors,
                 house: house.house,

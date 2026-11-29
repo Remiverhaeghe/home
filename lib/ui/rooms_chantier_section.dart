@@ -1,0 +1,86 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/chantier_exchange.dart';
+import '../state/site_budget_controller.dart';
+
+/// Échange des dépenses de chantier avec Atelier : Atelier garde le budget global et les tickets,
+/// Home les achats faits pour une pièce. Chaque côté reprend l'autre sans doubler.
+class RoomsChantierSection extends StatelessWidget {
+  const RoomsChantierSection({
+    super.key,
+    required this.budget,
+    required this.saveFile,
+    required this.pickFile,
+    this.clock = DateTime.now,
+  });
+
+  final SiteBudgetController budget;
+  final Future<bool> Function(String pFileName, Uint8List pBytes) saveFile;
+  final Future<String?> Function() pickFile;
+  final DateTime Function() clock;
+
+  Future<void> _export(BuildContext pContext) async {
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vSaved = AppLocalizations.of(pContext).atelierSaved;
+    final vBytes = Uint8List.fromList(utf8.encode(chantierExportJson(budget.data, clock())));
+    if (await saveFile('home-chantier.json', vBytes)) {
+      vMessenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(vSaved)));
+    }
+  }
+
+  Future<void> _import(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vText = await pickFile();
+    if (vText == null) {
+      return;
+    }
+    final vAdded = await budget.importExchange(vText);
+    vMessenger.hideCurrentSnackBar();
+    vMessenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          vAdded == null ? vTexts.atelierBudgetBad : vTexts.atelierBudgetImported(vAdded),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vTheme = Theme.of(pContext).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(vTexts.atelierBudgetTitle, style: vTheme.titleMedium),
+          Text(vTexts.atelierBudgetHint, style: vTheme.bodySmall),
+          Wrap(
+            spacing: 8,
+            children: [
+              OutlinedButton(
+                key: const Key('atelier-budget-export'),
+                onPressed: () => _export(pContext),
+                child: Text(vTexts.atelierBudgetExport),
+              ),
+              OutlinedButton(
+                key: const Key('atelier-budget-import'),
+                onPressed: () => _import(pContext),
+                child: Text(vTexts.atelierBudgetImport),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

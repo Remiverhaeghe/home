@@ -1,13 +1,16 @@
 import 'package:flutter/foundation.dart';
 
+import '../logic/chantier_exchange.dart';
 import '../logic/site_budget.dart';
 import '../storage/site_budget_store.dart';
 
 /// Dépenses de chantier par pièce et budget prévu.
 class SiteBudgetController extends ChangeNotifier {
-  SiteBudgetController(this._store);
+  SiteBudgetController(this._store, {DateTime Function() clock = DateTime.now}) : _clock = clock;
 
   final SiteBudgetStore _store;
+  final DateTime Function() _clock;
+  var _sequence = 0;
   var _data = const SiteBudgetData();
 
   List<BudgetItem> get items => List.unmodifiable(_data.items);
@@ -46,6 +49,7 @@ class SiteBudgetController extends ChangeNotifier {
             label: pLabel.trim(),
             amount: pAmount,
             kind: pKind,
+            id: 'home:${_clock().microsecondsSinceEpoch}-${_sequence++}',
           ),
         ],
         planned: _data.planned,
@@ -64,6 +68,22 @@ class SiteBudgetController extends ChangeNotifier {
       planned: _data.planned,
     ),
   );
+
+  /// Reprend les dépenses d'un fichier d'échange (Atelier ou un autre téléphone) : celles dont
+  /// l'identifiant est déjà là sont ignorées. Renvoie le nombre de dépenses ajoutées, ou null quand
+  /// le fichier n'est pas un échange de dépenses de chantier.
+  Future<int?> importExchange(String pText) async {
+    final vParsed = parseChantierExchange(pText);
+    if (vParsed == null) {
+      return null;
+    }
+    final vMerged = mergeChantier(_data, vParsed);
+    if (vMerged.added > 0 || !identical(vMerged.data, _data)) {
+      await _set(vMerged.data);
+    }
+
+    return vMerged.added;
+  }
 
   /// Fixe le budget prévu d'une pièce ; un montant nul ou négatif le retire. Renvoie false pour
   /// un montant qui n'est pas un nombre.

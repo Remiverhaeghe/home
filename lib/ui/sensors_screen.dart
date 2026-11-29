@@ -424,6 +424,7 @@ class SensorsScreen extends StatelessWidget {
                 drying: drying,
                 budget: budget,
                 pinRoom: pinRoom,
+                pickFile: pickFile,
                 files: files,
                 ac: acController,
                 pellet: pelletController,

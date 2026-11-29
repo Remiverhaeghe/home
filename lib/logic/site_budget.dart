@@ -9,13 +9,18 @@ enum ExpenseKind { materials, labour, other }
 
 /// Une dépense de chantier.
 class BudgetItem {
-  const BudgetItem({
+  BudgetItem({
     required this.at,
     required this.room,
     required this.label,
     required this.amount,
     this.kind = ExpenseKind.other,
-  });
+    String? id,
+  }) : id = id ?? legacyBudgetId(at, room, label, amount, kind);
+
+  /// Identifiant stable, pour l'échange avec Atelier : `home:` pour une dépense saisie ici,
+  /// `atelier:` pour une dépense reçue d'Atelier.
+  final String id;
 
   /// Jour de la dépense, à minuit.
   final DateTime at;
@@ -27,12 +32,30 @@ class BudgetItem {
   final ExpenseKind kind;
 
   Map<String, Object> toJson() => {
+    'id': id,
     'at': at.toIso8601String(),
     'room': room,
     'label': label,
     'amount': amount,
     'kind': kind.name,
   };
+}
+
+/// Identifiant d'une dépense d'un fichier qui n'en avait pas : le même contenu donne toujours le
+/// même identifiant, pour que l'échange avec Atelier ne la double pas.
+String legacyBudgetId(
+  DateTime pAt,
+  String pRoom,
+  String pLabel,
+  double pAmount,
+  ExpenseKind pKind,
+) {
+  var vHash = 0x811c9dc5;
+  for (final vUnit in '${pAt.toIso8601String()}|$pRoom|$pLabel|$pAmount|${pKind.name}'.codeUnits) {
+    vHash = ((vHash ^ vUnit) * 0x01000193) & 0xffffffff;
+  }
+
+  return 'home:old-${vHash.toRadixString(16)}';
 }
 
 /// Contenu de `budget-chantier.json` : les dépenses et le budget prévu par pièce.
@@ -92,6 +115,9 @@ SiteBudgetData parseSiteBudget(String pText) {
             (pKind) => pKind.name == vEntry['kind'],
             orElse: () => ExpenseKind.other,
           ),
+          id: vEntry['id'] is String && (vEntry['id'] as String).isNotEmpty
+              ? vEntry['id'] as String
+              : null,
         ),
       );
     }

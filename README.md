@@ -52,7 +52,7 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Rapport du mois dernier en PDF depuis l'écran des pièces ; journal de chantier chronologique (notes de pièce et séchage) ; soupçon de fenêtre restée ouverte dans les soins des capteurs.
 - Prévisions et conseils (météo en ligne autorisée) : chauffer plus tôt quand la nuit sera plus froide que d'habitude, gel ou chaleur annoncés, meilleur moment pour aérer, poêle ou clim le moins cher demain, fin de mois corrigée du froid annoncé. Estimations aux rendements supposés.
 - Écran des pièces : température et humidité du moment par pièce, pièce la plus fraîche et la plus humide, humidité visée et conseils d'aération (avec la météo extérieure si elle est autorisée).
-- Fiche d'une pièce (toucher une pièce de la liste) : mesure du moment, extrêmes et moyenne de la semaine, surface, hauteur et volume d'air, capteurs, notes et chantiers de la pièce. Plan schématique des étages : une case par pièce, de taille proportionnelle à la surface saisie et colorée par sa température (pas un plan à l'échelle). Pièces calmes : courbe presque plate depuis plusieurs jours, peut-être inoccupée. Dimensions des pièces rangées dans `home-pieces.json` pour Atelier (voir `docs/echange-pieces.md`).
+- Fiche d'une pièce (toucher une pièce de la liste) : mesure du moment, extrêmes et moyenne de la semaine, surface, hauteur et volume d'air, capteurs, notes et chantiers de la pièce. Plan schématique des étages : une case par pièce, de taille proportionnelle à la surface saisie et colorée par sa température (pas un plan à l'échelle). Pièces calmes : courbe presque plate depuis plusieurs jours, peut-être inoccupée. Dimensions des pièces rangées dans `home-pieces.json` pour Atelier (voir `docs/echange-pieces.md`). Dépenses de chantier échangées avec Atelier par un fichier commun (voir `docs/echange-chantier.md`).
 - Carnet d'entretien : chaque entretien marqué « Fait » s'écrit avec sa date dans `carnet-entretien.json`, avec le rythme réel mesuré à côté du rythme prévu.
 - Sondes et mesures : fiche d'un capteur (courbe, extrêmes), sondes du poêle et des clims avec humidité, décalage d'étalonnage et seuils par capteur, positions dans la pièce (stratification, capteur mal placé), export CSV.
 - Chauffage et énergie : lectures par pièce et par saison, durée de préchauffage observée, repères de coût.
@@ -129,6 +129,7 @@ La CI refuse une couverture de `lib/logic` sous 95 %.
 | Fichier | Contenu |
 |---|---|
 | [docs/echange-climat.md](docs/echange-climat.md) | Format du fichier d'échange avec Atelier |
+| [docs/echange-chantier.md](docs/echange-chantier.md) | Échange des dépenses de chantier avec Atelier |
 | [docs/tp357.md](docs/tp357.md) | Ce que l'on sait du Bluetooth du TP357 et ce qui reste à vérifier |
 | [docs/daikin.md](docs/daikin.md) | API locale des climatisations Daikin, limites et points à vérifier |
 | [docs/poele-pellets.md](docs/poele-pellets.md) | Poêle à pellets Ecoforest : réseau, identifiants, requêtes |
