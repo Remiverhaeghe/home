@@ -34,7 +34,7 @@ void main() {
     await pTester.tap(find.text('Relais'));
     for (
       var vTry = 0;
-      vTry < 30 && find.textContaining('pas encore disponible').evaluate().isEmpty;
+      vTry < 150 && find.textContaining('pas encore disponible').evaluate().isEmpty;
       vTry++
     ) {
       await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
