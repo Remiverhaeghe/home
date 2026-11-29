@@ -39,7 +39,7 @@ void main() {
 
     expect(vStore.saved.theme, ThemeChoice.schedule);
     expect(find.byKey(const Key('theme-schedule-hint')), findsOneWidget);
-    expect(find.text('Clair de 7 h à 20 h, sombre la nuit.'), findsOneWidget);
+    expect(find.text('Clair le jour, sombre la nuit : du lever au coucher du soleil à la maison quand son lieu est saisi, sinon de 7 h à 20 h.'), findsOneWidget);
   });
 
   testWidgets('le choix de l\'unité est rangé et change l\'exemple', (pTester) async {

@@ -20,6 +20,14 @@ class CommandLog extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Efface tout l'historique. Contrairement à un ajout, une erreur d'écriture se voit : on ne dit
+  /// pas « effacé » si le fichier est resté plein.
+  Future<void> clear() async {
+    await _store.save(const []);
+    _history = [];
+    notifyListeners();
+  }
+
   /// Note une commande qui a abouti.
   Future<void> add(
     CommandKind pKind,

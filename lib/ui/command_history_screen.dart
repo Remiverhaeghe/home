@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/command_history.dart';
 import '../state/command_log.dart';
+import 'command_clear_dialog.dart';
 
 /// Historique des commandes envoyées aux clims, au poêle et aux relais : quoi, quand, et si c'est
 /// un geste dans l'appli ou le plan de chauffe. Le plus récent en haut.
@@ -57,7 +58,21 @@ class _CommandHistoryScreenState extends State<CommandHistoryScreen> {
     final vDate = DateFormat.yMMMd(vLocale).add_Hm();
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.commandsTitle)),
+      appBar: AppBar(
+        title: Text(vTexts.commandsTitle),
+        actions: [
+          IconButton(
+            key: const Key('commands-clear'),
+            tooltip: vTexts.commandsClear,
+            icon: const Icon(Icons.delete_outline),
+            onPressed: () async {
+              if (await confirmCommandClear(pContext)) {
+                await widget.log.clear();
+              }
+            },
+          ),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: widget.log,
         builder: (pContext, _) {

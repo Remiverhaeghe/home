@@ -253,7 +253,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     if (widget.appearance?.settings.theme != ThemeChoice.schedule) {
       return;
     }
-    _themeTimer = Timer(untilNextThemeSwitch(widget.clock()) + const Duration(seconds: 1), () {
+    _themeTimer = Timer(untilNextThemeSwitch(widget.clock(), pWhere: widget.houseController?.house.location) +
+        const Duration(seconds: 1), () {
       if (mounted) {
         setState(() {});
       }
@@ -389,7 +390,10 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
       ThemeChoice.system => ThemeMode.system,
       ThemeChoice.light => ThemeMode.light,
       ThemeChoice.dark => ThemeMode.dark,
-      ThemeChoice.schedule => isDarkAt(widget.clock()) ? ThemeMode.dark : ThemeMode.light,
+      ThemeChoice.schedule =>
+        isDarkAt(widget.clock(), pWhere: widget.houseController?.house.location)
+            ? ThemeMode.dark
+            : ThemeMode.light,
     },
     builder: (pContext, pChild) => MediaQuery(
       data: MediaQuery.of(pContext).copyWith(
