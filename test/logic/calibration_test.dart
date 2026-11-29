@@ -5,9 +5,17 @@ import 'package:home/logic/reading.dart';
 void main() {
   final vStart = DateTime(2026, 11, 20, 8);
 
-  List<Reading> series(double Function(int) pTemp, {int pCount = 40, Duration pShift = Duration.zero}) => [
+  List<Reading> series(
+    double Function(int) pTemp, {
+    int pCount = 40,
+    Duration pShift = Duration.zero,
+  }) => [
     for (var vIndex = 0; vIndex < pCount; vIndex++)
-      Reading(at: vStart.add(Duration(minutes: 10 * vIndex)).add(pShift), temp: pTemp(vIndex), humidity: 50),
+      Reading(
+        at: vStart.add(Duration(minutes: 10 * vIndex)).add(pShift),
+        temp: pTemp(vIndex),
+        humidity: 50,
+      ),
   ];
 
   test('deux capteurs côte à côte avec un écart stable : le décalage est conseillé', () {

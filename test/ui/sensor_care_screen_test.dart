@@ -15,17 +15,18 @@ import '../support/localized.dart';
 
 final _now = DateTime(2026, 11, 29, 12);
 
-Sensor _sensor(String pName, {required DateTime pLast, double pTemp = 20, int pCount = 40}) => Sensor(
-  name: pName,
-  readings: [
-    for (var vIndex = 0; vIndex < pCount; vIndex++)
-      Reading(
-        at: pLast.subtract(Duration(minutes: 10 * (pCount - 1 - vIndex))),
-        temp: pTemp,
-        humidity: 50,
-      ),
-  ],
-);
+Sensor _sensor(String pName, {required DateTime pLast, double pTemp = 20, int pCount = 40}) =>
+    Sensor(
+      name: pName,
+      readings: [
+        for (var vIndex = 0; vIndex < pCount; vIndex++)
+          Reading(
+            at: pLast.subtract(Duration(minutes: 10 * (pCount - 1 - vIndex))),
+            temp: pTemp,
+            humidity: 50,
+          ),
+      ],
+    );
 
 void main() {
   late MemorySensorStore vStore;
@@ -112,11 +113,10 @@ void main() {
     expect(find.textContaining('Fichier non enregistré'), findsOneWidget);
   });
 
-  testWidgets('deux capteurs côte à côte : le décalage est conseillé puis appliqué', (pTester) async {
-    await open(pTester, [
-      _sensor('ref', pLast: _now),
-      _sensor('b', pLast: _now, pTemp: 19.4),
-    ]);
+  testWidgets('deux capteurs côte à côte : le décalage est conseillé puis appliqué', (
+    pTester,
+  ) async {
+    await open(pTester, [_sensor('ref', pLast: _now), _sensor('b', pLast: _now, pTemp: 19.4)]);
 
     expect(find.byKey(const Key('care-calib-advice')), findsOneWidget);
     expect(find.textContaining('+0,6'), findsWidgets);
@@ -136,7 +136,10 @@ void main() {
   });
 
   testWidgets('trop peu de relevés communs', (pTester) async {
-    await open(pTester, [_sensor('ref', pLast: _now, pCount: 5), _sensor('b', pLast: _now, pCount: 5)]);
+    await open(pTester, [
+      _sensor('ref', pLast: _now, pCount: 5),
+      _sensor('b', pLast: _now, pCount: 5),
+    ]);
 
     expect(find.byKey(const Key('care-calib-not-enough')), findsOneWidget);
   });
