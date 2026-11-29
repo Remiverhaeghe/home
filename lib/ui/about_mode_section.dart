@@ -23,7 +23,9 @@ class _AboutModeSectionState extends State<AboutModeSection> {
   Future<void> _choose(HomeMode pMode) async {
     await widget.files.setHomeMode(pMode);
     await widget.detail?.note('mode', 'rôle de l\'appareil : ${pMode.name}');
-    setState(() => _mode = Future.value(pMode));
+    setState(() {
+      _mode = Future.value(pMode);
+    });
   }
 
   @override

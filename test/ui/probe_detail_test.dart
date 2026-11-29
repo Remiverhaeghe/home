@@ -160,3 +160,5 @@ void main() {
     expect(find.text('15,0 °C'), findsOneWidget);
   });
 }
+
+List<ProbeReading> readingsOf(ProbeLog pLog) => pLog.series.values.first;

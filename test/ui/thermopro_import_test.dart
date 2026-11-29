@@ -74,7 +74,10 @@ void main() {
     await openMenuEntry(pTester, 'Importer un export ThermoPro');
     await pTester.pumpAndSettle();
 
-    expect(find.text('Ce fichier n\'est pas un export de l\'appli ThermoPro.'), findsOneWidget);
+    expect(
+      find.text('Ce fichier n\'est ni un export de l\'appli ThermoPro ni un export de Home.'),
+      findsOneWidget,
+    );
     expect(vController.sensors, isEmpty);
   });
 
