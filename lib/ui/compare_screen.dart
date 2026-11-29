@@ -86,6 +86,7 @@ class _CompareScreenState extends State<CompareScreen> {
             Text(vTexts.compareTemperature, style: Theme.of(pContext).textTheme.titleMedium),
             const SizedBox(height: 8),
             Semantics(
+              container: true,
               label: vTexts.compareChartLabel(vShown.length),
               child: AxisFrame(
                 height: 160,

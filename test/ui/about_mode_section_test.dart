@@ -32,7 +32,7 @@ void main() {
     expect(find.textContaining('Le téléphone de tous les jours'), findsOneWidget);
 
     await pTester.tap(find.text('Relais'));
-    for (var vTry = 0; vTry < 30 && vDetail.text.isEmpty; vTry++) {
+    for (var vTry = 0; vTry < 30 && find.textContaining('pas encore disponible').evaluate().isEmpty; vTry++) {
       await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
       await pTester.pump();
     }

@@ -68,6 +68,7 @@ class _DayChartState extends State<DayChart> {
           style: Theme.of(pContext).textTheme.labelMedium,
         ),
         Semantics(
+          container: true,
           label: semanticLabel,
           child: AxisFrame(
             height: 160,
