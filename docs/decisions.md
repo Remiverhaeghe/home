@@ -271,3 +271,9 @@ Décision : le même fichier `budget-chantier.json` (version 1) porte maintenant
 Contexte : les conseils de ventilation ne parlaient que d'humidité ; la comparaison de saisons existante ne porte que sur la dépense de chauffage.
 Décision : le conseil de rafraîchissement vise une pièce à 24 °C ou plus et une heure entre 21 h et 7 h où l'air extérieur prévu est d'au moins 3 °C plus frais ; il ignore l'humidité et le vent. La comparaison de saisons d'une pièce se calcule sur les relevés gardés (jours d'au moins 12 relevés), du 1er octobre à hier contre la même durée un an avant, avec au moins 7 jours de chaque côté ; sans relevés de l'an dernier (archivés), rien ne s'affiche.
 Écarté : lire `saisons.json` pour la comparaison (il garde la dépense et les heures, pas les températures par pièce) ; des seuils de fenêtre ouverte réglables (le réglage doit atteindre le service d'arrière-plan et les cinq appelants de `evaluateAlerts`, pour une alerte qui n'a pas gêné jusqu'ici).
+
+## 2026-11-29 : parcours de la dépense de chantier, raccourci de pièce reporté
+
+Contexte : les parcours de bout en bout couvraient la recherche, la visite guidée et le menu des pièces, pas la saisie sur une fiche.
+Décision : un parcours ouvre l'appli entière, passe par le menu des pièces, la fiche du salon, saisit une dépense et revient à la liste. Le raccourci vers une pièce épinglée reste reporté : il demande un canal Flutter vers `ShortcutManager` et une ouverture directe de la fiche, que la CI ne vérifie pas (elle compile l'APK sans l'exécuter).
+Écarté : écrire le code natif sans pouvoir l'essayer (une erreur casserait l'APK de toute la chaîne de branches).
