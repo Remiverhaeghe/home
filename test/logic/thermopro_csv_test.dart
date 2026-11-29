@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/reading.dart';
+import 'package:home/logic/readings_csv.dart';
 import 'package:home/logic/thermopro_csv.dart';
 
 const _header =
@@ -55,5 +57,42 @@ void main() {
       pStepMinutes: 1,
     )!;
     expect(vAll.readings, hasLength(2));
+  });
+
+  group('export de Home', () {
+    const vText =
+        'date;temperature_c;humidite_pct\n'
+        '2026-11-28 17:36;17,3;40,0\n'
+        '2026-11-28 17:43;17,2;41,0\n'
+        'ligne abîmée\n'
+        '2026-11-28 17:47;-;41,0\n';
+
+    test('un export de Home se relit, avec le nom du capteur tiré du fichier', () {
+      final vCsv = parseThermoproCsv(vText, 'home-TP357S-B5D0-.csv');
+
+      expect(vCsv, isNotNull);
+      expect(vCsv!.sensorName, 'TP357S-B5D0');
+      expect(vCsv.readings.map((pR) => pR.temp), [17.3, 17.2]);
+      expect(vCsv.readings.first.at, DateTime(2026, 11, 28, 17, 36));
+      expect(vCsv.readings.first.humidity, 40);
+      expect(vCsv.skipped, 2);
+    });
+
+    test('ce que Home exporte, Home le relit', () {
+      final vReadings = [
+        Reading(at: DateTime(2026, 12, 1, 8, 5), temp: 19.5, humidity: 55),
+        Reading(at: DateTime(2026, 12, 1, 8, 15), temp: 20.1, humidity: 54),
+      ];
+
+      final vBack = parseHomeCsv(readingsCsv(vReadings), 'home-Salon.csv');
+
+      expect(vBack!.sensorName, 'Salon');
+      expect(vBack.readings.map((pR) => pR.at), vReadings.map((pR) => pR.at));
+      expect(vBack.readings.map((pR) => pR.temp), [19.5, 20.1]);
+    });
+
+    test('un texte sans en-tête reste refusé', () {
+      expect(parseThermoproCsv('a;b;c\n1;2;3', 'x.csv'), isNull);
+    });
   });
 }

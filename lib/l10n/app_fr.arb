@@ -607,7 +607,7 @@
   "@csvNew": {"placeholders": {"name": {"type": "String"}}},
   "csvDone": "{count} relevés importés dans {sensor} ({skipped} lignes sans mesure ignorées).",
   "@csvDone": {"placeholders": {"count": {"type": "int"}, "sensor": {"type": "String"}, "skipped": {"type": "int"}}},
-  "csvNotCsv": "Ce fichier n'est pas un export de l'appli ThermoPro.",
+  "csvNotCsv": "Ce fichier n'est ni un export de l'appli ThermoPro ni un export de Home.",
   "csvEmpty": "Aucun relevé valide dans ce fichier.",
   "csvManyDone": "{files, plural, =0{Aucun fichier importé} =1{1 fichier importé} other{{files} fichiers importés}}, {count} relevés ; {ignored, plural, =0{aucun fichier ignoré} =1{1 fichier ignoré} other{{ignored} fichiers ignorés}}.",
   "@csvManyDone": {"placeholders": {"files": {"type": "int"}, "count": {"type": "int"}, "ignored": {"type": "int"}}},

@@ -1,0 +1,1 @@
+- L'import CSV relit aussi les exports faits par Home (séparateur « ; », virgule décimale) : le nom du capteur vient du nom du fichier.
