@@ -8,7 +8,11 @@ void main() {
 
   group('le week-end à venir', () {
     test('en semaine, c\'est le prochain', () {
-      for (final vDay in [DateTime(2026, 11, 30), DateTime(2026, 12, 2), DateTime(2026, 12, 4, 23)]) {
+      for (final vDay in [
+        DateTime(2026, 11, 30),
+        DateTime(2026, 12, 2),
+        DateTime(2026, 12, 4, 23),
+      ]) {
         final vWeekend = comingWeekend(vDay);
 
         expect(vWeekend.saturday, vSaturday, reason: '$vDay');
