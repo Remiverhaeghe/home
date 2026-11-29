@@ -10,6 +10,7 @@ import '../state/plan_controller.dart';
 import '../state/sensors_controller.dart';
 import 'heating_cost_bars.dart';
 import 'heating_insights_section.dart';
+import 'help_button.dart';
 import 'heating_plus_section.dart';
 import 'hour_choice.dart';
 
@@ -68,7 +69,10 @@ class HeatingReportScreen extends StatelessWidget {
     final vMoney = NumberFormat('0.00', vLocale);
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.heatingTitle)),
+      appBar: AppBar(
+        title: Text(vTexts.heatingTitle),
+        actions: const [HelpButton(topic: HelpTopic.heating)],
+      ),
       body: ListenableBuilder(
         listenable: Listenable.merge([ac, ?pellet, ?sensors, ?house]),
         builder: (pContext, _) {

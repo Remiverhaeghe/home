@@ -9,6 +9,7 @@ import '../logic/reading.dart';
 import '../logic/response_times.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
+import 'help_button.dart';
 import 'range_test_section.dart';
 import 'reading_gaps_section.dart';
 import 'response_times_section.dart';
@@ -95,6 +96,7 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
       appBar: AppBar(
         title: Text(vTexts.readingHealthTitle),
         actions: [
+          const HelpButton(topic: HelpTopic.reading),
           IconButton(
             tooltip: vTexts.readingHealthRefresh,
             icon: const Icon(Icons.refresh),

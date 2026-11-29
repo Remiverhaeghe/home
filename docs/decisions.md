@@ -104,3 +104,10 @@ Décision : l'heure de départ n'utilise que le temps de chauffe mesuré dans la
 Contexte : deux capteurs côte à côte peuvent lire des températures différentes, et un capteur dont la pile est plate reste dans la liste.
 Décision : l'étalonnage apparie les relevés pris à moins de cinq minutes l'un de l'autre et prend l'écart médian ; il ne conseille un décalage que si l'écart interquartile reste sous 0,3 °C, sinon les capteurs ne sont pas dans les mêmes conditions. Le décalage va dans l'emplacement du capteur (`offset`), que les comparaisons de pièce lisent déjà ; les relevés bruts ne sont jamais modifiés. Archiver un capteur muet depuis sept jours enregistre d'abord ses relevés dans un fichier d'échange, puis le retire ; si le fichier n'est pas enregistré, il reste.
 Écarté : corriger les relevés eux-mêmes (on ne pourrait plus revenir en arrière) ; masquer un capteur sans le retirer (une liste de capteurs cachés à gérer dans tous les écrans).
+
+## 2026-11-29 : recherche, aide et anglais complet
+
+Contexte : l'écran des capteurs concentre un menu long, et seule une partie des textes existait en anglais.
+Décision : la recherche porte sur ce que l'appli connaît déjà (noms de capteurs et entrées du menu), comparés sans accents ni majuscules ; elle n'indexe pas les relevés. L'aide est un texte fixe par écran, rangé dans l'arb comme le reste. Les deux colonnes ne dépendent que de la largeur disponible (720 px), pas du type d'appareil. L'anglais reprend toutes les clés du français, avec les mêmes paramètres ; les heures s'écrivent « 7:00 » et non « 7 h ».
+Écarté : un moteur de recherche plein texte (une dépendance pour quelques dizaines d'entrées) ; une aide en ligne (l'appli reste hors ligne).
+Limite : lecteur d'écran vérifié par les contrôles de zone de toucher et de libellé de Flutter, pas sur TalkBack ; les courbes n'ont pas encore de description détaillée.

@@ -20,6 +20,7 @@ import '../storage/background_files.dart';
 import 'alert_levels_section.dart';
 import 'heating_diagnostic_screen.dart';
 import 'boost_dialog.dart';
+import 'help_button.dart';
 import 'heating_report_screen.dart';
 import 'plan_humidity_section.dart';
 import 'plan_room_card.dart';
@@ -184,7 +185,10 @@ class PlanScreen extends StatelessWidget {
     final vUnits = UnitsScope.of(pContext);
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.planTitle)),
+      appBar: AppBar(
+        title: Text(vTexts.planTitle),
+        actions: const [HelpButton(topic: HelpTopic.plan)],
+      ),
       body: ListenableBuilder(
         listenable: Listenable.merge([plan, ac, sensors]),
         builder: (pContext, _) {
