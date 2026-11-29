@@ -92,9 +92,9 @@ void main() {
       ]),
     );
     await pTester.runAsync(
-      () => File('${vFolder.path}/carnet-entretien.json').writeAsString(
-        '[{"nom":"Filtres","le":"2026-09-10T09:00:00.000"}]',
-      ),
+      () => File(
+        '${vFolder.path}/carnet-entretien.json',
+      ).writeAsString('[{"nom":"Filtres","le":"2026-09-10T09:00:00.000"}]'),
     );
     await open(pTester);
     expect(find.textContaining('Filtres · '), findsOneWidget);

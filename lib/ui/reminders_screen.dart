@@ -153,7 +153,10 @@ class _RemindersScreenState extends State<RemindersScreen> {
           for (final vEntry in _log.take(20))
             Text(pTexts.remindersLogLine(vEntry.name, vDate.format(vEntry.at))),
           for (final vEntry in vReal.entries)
-            Text(pTexts.remindersLogReal(vEntry.key, vEntry.value.round()), style: vTheme.bodySmall),
+            Text(
+              pTexts.remindersLogReal(vEntry.key, vEntry.value.round()),
+              style: vTheme.bodySmall,
+            ),
         ],
       ),
     );

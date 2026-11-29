@@ -57,11 +57,30 @@ void main() {
   });
 
   test('sans capteur dans la pièce, il n\'y a pas de fiche', () {
-    expect(roomSheet('Cave', [sensor('a', [20])], vHouse, const [], vNow), isNull);
+    expect(
+      roomSheet(
+        'Cave',
+        [
+          sensor('a', [20]),
+        ],
+        vHouse,
+        const [],
+        vNow,
+      ),
+      isNull,
+    );
   });
 
   test('les relevés de plus d\'une semaine ne comptent pas dans les extrêmes', () {
-    final vSheet = roomSheet('Chambre', [sensor('c', [10], pDaysAgo: 9)], vHouse, const [], vNow);
+    final vSheet = roomSheet(
+      'Chambre',
+      [
+        sensor('c', [10], pDaysAgo: 9),
+      ],
+      vHouse,
+      const [],
+      vNow,
+    );
 
     expect(vSheet!.tempMin, isNull);
     expect(vSheet.readingCount, 0);
@@ -69,7 +88,15 @@ void main() {
   });
 
   test('sans volume quand la hauteur manque', () {
-    final vSheet = roomSheet('Chambre', [sensor('c', [10])], vHouse, const [], vNow);
+    final vSheet = roomSheet(
+      'Chambre',
+      [
+        sensor('c', [10]),
+      ],
+      vHouse,
+      const [],
+      vNow,
+    );
 
     expect(vSheet!.volume, isNull);
     expect(vSheet.area, isNull);
@@ -83,7 +110,15 @@ void main() {
       HouseNote(at: DateTime(2026, 8, 1), text: 'Maison'),
     ];
 
-    final vSheet = roomSheet('Salon', [sensor('a', [20])], vHouse, vNotes, vNow);
+    final vSheet = roomSheet(
+      'Salon',
+      [
+        sensor('a', [20]),
+      ],
+      vHouse,
+      vNotes,
+      vNow,
+    );
 
     expect(vSheet!.notes.map((pNote) => pNote.text), ['Peinture', 'Fenêtre']);
   });

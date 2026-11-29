@@ -23,7 +23,11 @@ void main() {
           name: 'a',
           readings: [
             for (var vHour = 5; vHour > 0; vHour--)
-              Reading(at: vNow.subtract(Duration(hours: vHour)), temp: 18 + vHour, humidity: 50),
+              Reading(
+                at: vNow.subtract(Duration(hours: vHour)),
+                temp: 18 + vHour,
+                humidity: 50,
+              ),
           ],
         ),
       ]),

@@ -49,9 +49,7 @@ List<FloorSchematic> floorSchematics(List<Sensor> pSensors, House pHouse) {
     }
     vByFloor
         .putIfAbsent(vRoom.floor, () => [])
-        .add(
-          FloorBlock(room: vRoom.room, temp: vRoom.temp, humidity: vRoom.humidity, area: vArea),
-        );
+        .add(FloorBlock(room: vRoom.room, temp: vRoom.temp, humidity: vRoom.humidity, area: vArea));
   }
   final vFloors = vByFloor.keys.toList()..sort((pA, pB) => (pB ?? -99).compareTo(pA ?? -99));
 

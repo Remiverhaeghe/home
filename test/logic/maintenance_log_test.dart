@@ -15,7 +15,10 @@ void main() {
     for (var vIndex = 0; vIndex < maintenanceLogMax + 5; vIndex++) {
       vLog = addMaintenance(
         vLog,
-        MaintenanceEntry(name: 'E$vIndex', at: DateTime(2026, 1, 1).add(Duration(days: vIndex))),
+        MaintenanceEntry(
+          name: 'E$vIndex',
+          at: DateTime(2026, 1, 1).add(Duration(days: vIndex)),
+        ),
       );
     }
 

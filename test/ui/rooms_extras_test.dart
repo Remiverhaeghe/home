@@ -45,7 +45,11 @@ void main() {
     addTearDown(pTester.view.reset);
 
     await pTester.pumpWidget(
-      localized(Scaffold(body: FloorPlanSection(sensors: [flat('a'), flat('b')], house: vHouse))),
+      localized(
+        Scaffold(
+          body: FloorPlanSection(sensors: [flat('a'), flat('b')], house: vHouse),
+        ),
+      ),
     );
 
     expect(find.text('Plan des étages'), findsOneWidget);
@@ -59,7 +63,11 @@ void main() {
 
   testWidgets('sans capteur rangé, le plan ne montre rien', (pTester) async {
     await pTester.pumpWidget(
-      localized(Scaffold(body: FloorPlanSection(sensors: [flat('a')], house: const House()))),
+      localized(
+        Scaffold(
+          body: FloorPlanSection(sensors: [flat('a')], house: const House()),
+        ),
+      ),
     );
 
     expect(find.text('Plan des étages'), findsNothing);

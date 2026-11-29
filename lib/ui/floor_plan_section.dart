@@ -55,7 +55,9 @@ class FloorPlanSection extends StatelessWidget {
                     celsius: vBlock.temp,
                     width: (vBlock.side * _pixelsPerMeter).clamp(_minWidth, 220.0),
                     height: (vBlock.side * _pixelsPerMeter * 0.8).clamp(56.0, 180.0),
-                    area: vBlock.area == null ? null : vTexts.roomSheetArea(vBlock.area!.round().toString()),
+                    area: vBlock.area == null
+                        ? null
+                        : vTexts.roomSheetArea(vBlock.area!.round().toString()),
                   ),
               ],
             ),
@@ -99,8 +101,15 @@ class _Block extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(name, style: TextStyle(color: vText), overflow: TextOverflow.ellipsis),
-          Text(temp, style: TextStyle(color: vText, fontWeight: FontWeight.bold)),
+          Text(
+            name,
+            style: TextStyle(color: vText),
+            overflow: TextOverflow.ellipsis,
+          ),
+          Text(
+            temp,
+            style: TextStyle(color: vText, fontWeight: FontWeight.bold),
+          ),
           if (area != null) Text(area!, style: TextStyle(color: vText, fontSize: 12)),
         ],
       ),
