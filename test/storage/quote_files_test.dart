@@ -37,26 +37,29 @@ void main() {
     expect(await build(() async => throw StateError('pas de sélecteur')).attach(), isNull);
   });
 
-  test('exporter donne le contenu au sélecteur d\'enregistrement, un nom étranger est refusé', () async {
-    String? vName;
-    Uint8List? vBytes;
-    final vQuotes = build(
-      () => picked('d.pdf'),
-      pSave: (pName, pBytes) async {
-        vName = pName;
-        vBytes = pBytes;
+  test(
+    'exporter donne le contenu au sélecteur d\'enregistrement, un nom étranger est refusé',
+    () async {
+      String? vName;
+      Uint8List? vBytes;
+      final vQuotes = build(
+        () => picked('d.pdf'),
+        pSave: (pName, pBytes) async {
+          vName = pName;
+          vBytes = pBytes;
 
-        return true;
-      },
-    );
-    final vStored = (await vQuotes.attach())!;
+          return true;
+        },
+      );
+      final vStored = (await vQuotes.attach())!;
 
-    expect(await vQuotes.export(vStored), isTrue);
-    expect(vName, 'devis-7.pdf');
-    expect(vBytes, [5, 5, 5]);
-    expect(await vQuotes.export('../x.pdf'), isFalse);
-    expect(await vQuotes.export('devis-99.pdf'), isFalse);
-  });
+      expect(await vQuotes.export(vStored), isTrue);
+      expect(vName, 'devis-7.pdf');
+      expect(vBytes, [5, 5, 5]);
+      expect(await vQuotes.export('../x.pdf'), isFalse);
+      expect(await vQuotes.export('devis-99.pdf'), isFalse);
+    },
+  );
 
   test('supprimer efface le fichier et ignore un nom hors dossier', () async {
     final vOutside = File('${vTemp.path}/dehors.pdf')..writeAsBytesSync([1]);

@@ -47,12 +47,8 @@ class MemoryQuoteFiles implements QuoteFiles {
 /// Dossier `devis` de l'appli. [pick] ouvre le sélecteur de fichiers, [save] propose
 /// l'enregistrement d'une copie.
 class FileQuoteFiles implements QuoteFiles {
-  FileQuoteFiles(
-    this.folder,
-    this.pick,
-    this.save, {
-    DateTime Function() clock = DateTime.now,
-  }) : _clock = clock;
+  FileQuoteFiles(this.folder, this.pick, this.save, {DateTime Function() clock = DateTime.now})
+    : _clock = clock;
 
   final Directory folder;
   final Future<PickedQuote?> Function() pick;

@@ -210,14 +210,12 @@ void main() {
     final vBack = parseSiteBudget(siteBudgetJson(SiteBudgetData(items: vItems)));
     expect(vBack.items.single.quote, 'devis-12.pdf');
 
-    final vText = siteBudgetJson(SiteBudgetData(items: vItems)).replaceFirst(
-      'devis-12.pdf',
-      '../secret.pdf',
-    );
+    final vText = siteBudgetJson(
+      SiteBudgetData(items: vItems),
+    ).replaceFirst('devis-12.pdf', '../secret.pdf');
     expect(parseSiteBudget(vText).items.single.quote, isNull);
     expect(isQuoteName('devis-1.png'), isTrue);
     expect(isQuoteName('a/b.pdf'), isFalse);
     expect(isQuoteName('devis.exe'), isFalse);
   });
 }
-
