@@ -14,7 +14,10 @@ void main() {
   ];
 
   test('les dépenses d\'une pièce sont triées par date et totalisées', () {
-    expect([for (final vItem in itemsOfRoom(vItems, 'Salon')) vItem.label], ['Parquet', 'Plinthes']);
+    expect(
+      [for (final vItem in itemsOfRoom(vItems, 'Salon')) vItem.label],
+      ['Parquet', 'Plinthes'],
+    );
     expect(roomTotal(vItems, 'Salon'), 680.5);
     expect(roomTotal(vItems, 'Cuisine'), 0);
     expect(totalsByRoom(vItems), {'Salon': 680.5, 'Chambre': 120});
@@ -62,13 +65,7 @@ void main() {
   });
 
   test('la fiche PDF reprend les dépenses et leur total', () {
-    const vSheet = RoomSheet(
-      room: 'Salon',
-      sensors: ['a'],
-      notes: [],
-      days: 7,
-      readingCount: 0,
-    );
+    const vSheet = RoomSheet(room: 'Salon', sensors: ['a'], notes: [], days: 7, readingCount: 0);
     final vWith = String.fromCharCodes(
       buildRoomSheetPdf(vSheet, vDay, pBudget: itemsOfRoom(vItems, 'Salon')),
     );
