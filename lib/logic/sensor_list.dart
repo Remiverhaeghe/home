@@ -176,11 +176,13 @@ ListPrefs parseListPrefs(String pText) {
     return const ListPrefs();
   }
   final vFavorites = vRoot['favorites'];
+  final vSortName = vRoot['sort'];
+  final vFilterName = vRoot['filter'];
 
   return ListPrefs(
-    sort: ListSort.values.where((pS) => pS.name == vRoot['sort']).firstOrNull ?? ListSort.place,
+    sort: ListSort.values.where((pS) => pS.name == vSortName).firstOrNull ?? ListSort.place,
     filter:
-        ListFilter.values.where((pF) => pF.name == vRoot['filter']).firstOrNull ?? ListFilter.all,
+        ListFilter.values.where((pF) => pF.name == vFilterName).firstOrNull ?? ListFilter.all,
     grouped: vRoot['grouped'] != false,
     favorites: vFavorites is List ? {...vFavorites.whereType<String>()} : const {},
   );
