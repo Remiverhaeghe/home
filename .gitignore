@@ -62,3 +62,6 @@ key.properties
 
 # Captures générées par le workflow Captures
 test/captures/png/
+
+# Cache Python des outils
+__pycache__/
