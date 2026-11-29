@@ -42,8 +42,12 @@ class _CompareScreenState extends State<CompareScreen> {
     ];
     double low(Iterable<double> pValues) => pValues.reduce((pA, pB) => pA < pB ? pA : pB);
     double high(Iterable<double> pValues) => pValues.reduce((pA, pB) => pA > pB ? pA : pB);
-    final vTemps = [for (final vPair in vShown) ...[vPair.tempA, vPair.tempB]];
-    final vHumidities = [for (final vPair in vShown) ...[vPair.humidityA, vPair.humidityB]];
+    final vTemps = [
+      for (final vPair in vShown) ...[vPair.tempA, vPair.tempB],
+    ];
+    final vHumidities = [
+      for (final vPair in vShown) ...[vPair.humidityA, vPair.humidityB],
+    ];
     final vTempLow = vTemps.isEmpty ? 0.0 : low(vTemps);
     final vTempHigh = vTemps.isEmpty ? 0.0 : high(vTemps);
     final vHumLow = vHumidities.isEmpty ? 0.0 : low(vHumidities);

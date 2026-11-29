@@ -33,9 +33,8 @@ class ProbeChart extends StatelessWidget {
       final vLast = vAll.map((pR) => pR.at).reduce((pA, pB) => pA.isAfter(pB) ? pA : pB);
       final vLocale = Localizations.localeOf(pContext).toString();
       final vShort = vLast.difference(vFirst) <= const Duration(hours: 36);
-      String stamp(DateTime pAt) => vShort
-          ? vUnits.time(pAt)
-          : '${DateFormat.MMMd(vLocale).format(pAt)} ${vUnits.time(pAt)}';
+      String stamp(DateTime pAt) =>
+          vShort ? vUnits.time(pAt) : '${DateFormat.MMMd(vLocale).format(pAt)} ${vUnits.time(pAt)}';
       vBottom.addAll([stamp(vFirst), stamp(vLast)]);
     }
 
@@ -43,13 +42,7 @@ class ProbeChart extends StatelessWidget {
       height: height,
       left: vAll.length < 2
           ? const []
-          : scaleLabels(
-              pMin: vMin,
-              pMax: vMax,
-              pFormat: vUnits.temp,
-              pBottom: 0,
-              pTop: 1,
-            ),
+          : scaleLabels(pMin: vMin, pMax: vMax, pFormat: vUnits.temp, pBottom: 0, pTop: 1),
       bottom: vBottom,
       child: CustomPaint(
         painter: _ProbePainter(
