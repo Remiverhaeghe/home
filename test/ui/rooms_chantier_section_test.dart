@@ -77,7 +77,9 @@ void main() {
     await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('atelier-budget-import')));
     await pTester.pumpAndSettle();
-    expect(find.textContaining('dépense'), findsNothing);
+    expect(find.textContaining('n\'est pas un échange'), findsNothing);
+    expect(find.textContaining('Aucune nouvelle'), findsNothing);
+    expect(find.textContaining('reprise.'), findsNothing);
   });
 
   testWidgets('l\'export enregistre les dépenses de Home pour Atelier', (pTester) async {

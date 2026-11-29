@@ -28,7 +28,9 @@ class RoomsChantierSection extends StatelessWidget {
     final vSaved = AppLocalizations.of(pContext).atelierSaved;
     final vBytes = Uint8List.fromList(utf8.encode(chantierExportJson(budget.data, clock())));
     if (await saveFile('home-chantier.json', vBytes)) {
-      vMessenger.showSnackBar(SnackBar(content: Text(vSaved)));
+      vMessenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(vSaved)));
     }
   }
 
@@ -40,6 +42,7 @@ class RoomsChantierSection extends StatelessWidget {
       return;
     }
     final vAdded = await budget.importExchange(vText);
+    vMessenger.hideCurrentSnackBar();
     vMessenger.showSnackBar(
       SnackBar(
         content: Text(
