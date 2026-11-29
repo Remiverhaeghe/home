@@ -106,5 +106,6 @@ List<SensorAlert> dueReminderAlerts(
   PelletRuns? pRuns,
 }) => [
   for (final vReminder in pReminders)
-    if (vReminder.isDue(pNow, pRuns: pRuns)) SensorAlert(sensorName: vReminder.name, kind: AlertKind.maintenance),
+    if (vReminder.isDue(pNow, pRuns: pRuns))
+      SensorAlert(sensorName: vReminder.name, kind: AlertKind.maintenance),
 ];

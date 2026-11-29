@@ -131,9 +131,9 @@ void main() {
     pTester,
   ) async {
     await pTester.runAsync(
-      () => File('${vFolder.path}/marche-poele.json').writeAsString(
-        '{"version":1,"jours":{"2026-12-08":600}}',
-      ),
+      () => File(
+        '${vFolder.path}/marche-poele.json',
+      ).writeAsString('{"version":1,"jours":{"2026-12-08":600}}'),
     );
     await open(pTester);
 
@@ -156,9 +156,9 @@ void main() {
 
   testWidgets('un rappel d\'usage dépassé le dit', (pTester) async {
     await pTester.runAsync(
-      () => File('${vFolder.path}/marche-poele.json').writeAsString(
-        '{"version":1,"jours":{"2026-12-08":3300}}',
-      ),
+      () => File(
+        '${vFolder.path}/marche-poele.json',
+      ).writeAsString('{"version":1,"jours":{"2026-12-08":3300}}'),
     );
     await pTester.runAsync(
       () => vFiles.saveReminders([
@@ -170,4 +170,3 @@ void main() {
     expect(find.textContaining('5 h de marche de trop'), findsOneWidget);
   });
 }
-

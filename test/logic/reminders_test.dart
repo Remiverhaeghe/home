@@ -108,8 +108,10 @@ void main() {
       final vNow = DateTime(2026, 12, 6);
 
       expect(dueReminderAlerts([vUsage], vNow), isEmpty);
-      expect(dueReminderAlerts([vUsage], vNow, pRuns: vBusy).single.sensorName, 'Vider le cendrier');
+      expect(
+        dueReminderAlerts([vUsage], vNow, pRuns: vBusy).single.sensorName,
+        'Vider le cendrier',
+      );
     });
   });
 }
-
