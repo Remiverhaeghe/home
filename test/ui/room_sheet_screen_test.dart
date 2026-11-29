@@ -25,7 +25,7 @@ void main() {
             for (var vHour = 5; vHour > 0; vHour--)
               Reading(
                 at: vNow.subtract(Duration(hours: vHour)),
-                temp: 18 + vHour,
+                temp: 18 + vHour.toDouble(),
                 humidity: 50,
               ),
           ],
