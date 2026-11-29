@@ -109,7 +109,7 @@ void main() {
       name: 'S1',
       readings: [Reading(at: vNow, temp: 19, humidity: 50)],
     );
-    final vHouse = House(places: {'S1': const SensorPlace(room: 'Salon', floor: 0)});
+    const vHouse = House(places: {'S1': SensorPlace(room: 'Salon', floor: 0)});
     final vLinks = ValueNotifier<RoomRequest?>(null);
     await pTester.pumpWidget(
       page(DashboardRoomsBlock(sensors: [vSensor], house: vHouse, links: vLinks)),
