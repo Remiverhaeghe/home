@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
+import '../logic/host_mask.dart';
 import '../logic/relay.dart';
+import '../storage/detail_log.dart';
 import 'local_network.dart';
 
 /// Le relais n'a pas pris l'ordre.
@@ -22,7 +24,20 @@ abstract interface class RelayLink {
 
 /// HTTP sur le réseau local : l'adresse est vérifiée avant chaque envoi.
 class HttpRelayLink implements RelayLink {
+  HttpRelayLink({this.detail});
+
+  /// Journal détaillé : chaque impulsion et son résultat.
+  final DetailLog? detail;
+
   static const _timeout = Duration(seconds: 4);
+
+  Future<void> _note(String pMessage) async {
+    try {
+      await detail?.note('relais', pMessage);
+    } on Object {
+      // Le journal ne doit jamais empêcher une commande
+    }
+  }
 
   @override
   Future<void> pulse(RelayButton pButton) async {
@@ -32,7 +47,9 @@ class HttpRelayLink implements RelayLink {
     } on FormatException {
       throw const RelayException('adresse hors du réseau de la maison');
     }
-    await requestLocalNetwork();
+    final vWatch = Stopwatch()..start();
+    final vTag = '« ${pButton.name} » ${maskHost(pButton.host)} sortie ${pButton.channel}';
+    final vAccess = await requestLocalNetwork();
     final vClient = HttpClient()..connectionTimeout = _timeout;
     try {
       final vRequest = await vClient.getUrl(vUri).timeout(_timeout);
@@ -41,10 +58,21 @@ class HttpRelayLink implements RelayLink {
       if (vResponse.statusCode != 200) {
         throw RelayException('code ${vResponse.statusCode}');
       }
+      await _note(
+        'impulsion $vTag : faite en ${vWatch.elapsedMilliseconds} ms (réseau local : $vAccess)',
+      );
     } on SocketException catch (pError) {
-      throw RelayException(socketProblem(pError));
+      final vReason = socketProblem(pError);
+      await _note('impulsion $vTag : $vReason (réseau local : $vAccess)');
+      throw RelayException(vReason);
     } on TimeoutException {
-      throw const RelayException('injoignable');
+      await _note(
+        'impulsion $vTag : pas de réponse en ${_timeout.inSeconds} s (réseau local : $vAccess)',
+      );
+      throw const RelayException('injoignable (délai dépassé)');
+    } on RelayException catch (pError) {
+      await _note('impulsion $vTag : ${pError.message}');
+      rethrow;
     } finally {
       vClient.close(force: true);
     }
