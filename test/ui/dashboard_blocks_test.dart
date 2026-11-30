@@ -92,7 +92,7 @@ void main() {
   });
 
   testWidgets('les flèches changent l\'ordre des blocs', (pTester) async {
-    pTester.view.physicalSize = const Size(1080, 2600);
+    pTester.view.physicalSize = const Size(1080, 3600);
     pTester.view.devicePixelRatio = 3;
     addTearDown(pTester.view.reset);
     final vPrefs = await open(pTester, pLocation: vParis);
