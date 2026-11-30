@@ -1,0 +1,1 @@
+Rappels d'entretien selon l'usage : un rappel peut revenir après un nombre d'heures de marche du poêle (vider le cendrier, nettoyer le brasero) au lieu d'un nombre de jours. L'écran dit les heures restantes ou dépassées, l'alerte part avec les autres et le carnet note chaque « Fait ».

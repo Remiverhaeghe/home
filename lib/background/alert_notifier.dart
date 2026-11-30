@@ -105,6 +105,7 @@ String alertTitle(SensorAlert pAlert) => switch (pAlert.kind) {
   AlertKind.acUnreachable => 'Clim injoignable',
   AlertKind.windowLeftOpen => 'Fenêtre restée ouverte ?',
   AlertKind.stockLow => 'Pellets bientôt épuisés',
+  AlertKind.drift => 'Capteur qui dérive',
 };
 
 /// Canal Android de chaque niveau : le critique passe en tête, l'information reste discrète.

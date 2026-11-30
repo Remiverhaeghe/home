@@ -31,6 +31,7 @@ import 'rooms_heatmap.dart';
 import 'rooms_leak_section.dart';
 import 'rooms_probes.dart';
 import 'rooms_quiet_section.dart';
+import 'rooms_year_pdf_button.dart';
 import 'units_scope.dart';
 
 /// Les pièces : mesure du moment, humidité visée, pièce la plus fraîche et la plus humide, et
@@ -165,6 +166,17 @@ class RoomsScreen extends StatelessWidget {
                     ? null
                     : () => _export(pContext),
               ),
+            ),
+          if (saveFile != null)
+            RoomsYearPdfButton(
+              sensors: sensors,
+              house: house,
+              saveFile: saveFile!,
+              notes: notes,
+              budget: budget,
+              ac: ac,
+              pellet: pellet,
+              clock: clock,
             ),
           if (saveFile != null)
             IconButton(

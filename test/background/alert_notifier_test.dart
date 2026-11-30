@@ -10,6 +10,10 @@ void main() {
       'Humidité haute',
     );
     expect(alertTitle(const SensorAlert(sensorName: 'A', kind: AlertKind.silent)), 'Capteur muet');
+    expect(
+      alertTitle(const SensorAlert(sensorName: 'A', kind: AlertKind.drift)),
+      'Capteur qui dérive',
+    );
   });
 
   test('la même alerte garde le même numéro, deux alertes différentes non', () {

@@ -1,0 +1,1 @@
+Bilan de l'année en PDF depuis l'écran des pièces : par pièce la température moyenne et les extrêmes, l'humidité, le mois le plus chaud et le plus froid, avec les dépenses de chantier, le chauffage des mois chiffrables et les notes de l'année.

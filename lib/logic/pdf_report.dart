@@ -6,11 +6,13 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'annual_report.dart';
 import 'climate_stats.dart';
 import 'house.dart';
 import 'heating_more.dart';
 import 'month_heating.dart';
 import 'monthly_report.dart';
+import 'pellet_runs.dart' show keptRunDays;
 import 'notes.dart';
 import 'room_sheet.dart';
 import 'site_budget.dart';
@@ -376,6 +378,68 @@ Uint8List buildMonthlyReportPdf(
   vFlow
     ..gap(10)
     ..line('Notes du mois', pBold: true, pSize: 13);
+  if (pReport.notes.isEmpty) {
+    vFlow.line('Aucune note.');
+  }
+  for (final HouseNote vNote in pReport.notes) {
+    vFlow.line('${_date(vNote.at)}${vNote.room == null ? '' : ' ${vNote.room}'} : ${vNote.text}');
+  }
+
+  return _assemble(vFlow.pages);
+}
+
+/// PDF du bilan d'une année : chauffage des mois chiffrables, dépenses de chantier par pièce, une
+/// ligne par pièce (moyenne, extrêmes, humidité, mois le plus chaud et le plus froid), puis les notes.
+Uint8List buildAnnualReportPdf(AnnualReport pReport, DateTime pNow) {
+  final vFlow = _TextFlow('Bilan de l\'année ${pReport.year}', 'Établi le ${_date(pNow)}');
+  final vHeating = pReport.heating;
+  if (vHeating != null) {
+    vFlow
+      ..line('Chauffage', pBold: true, pSize: 13)
+      ..line(
+        [
+          'Environ ${_number(vHeating.total)} EUR',
+          if (vHeating.clim != null) 'clims ${_number(vHeating.clim!)} EUR',
+          if (vHeating.stove != null) 'poêle ${_number(vHeating.stove!)} EUR',
+        ].join(', '),
+      )
+      ..line(
+        vHeating.months == 12
+            ? 'Les douze mois sont chiffrés.'
+            : '${vHeating.months} mois sur 12 chiffrés : l\'appli ne garde que '
+                  '$keptRunDays jours de marche.',
+      )
+      ..gap(10);
+  }
+  if (pReport.expenses.isNotEmpty) {
+    vFlow
+      ..line('Dépenses de chantier', pBold: true, pSize: 13)
+      ..line(
+        'Total : ${_money(pReport.expenses.fold<double>(0, (pSum, pItem) => pSum + pItem.amount))}'
+        ' EUR',
+      );
+    final vRooms = totalsByRoom(pReport.expenses);
+    for (final vRoom in (vRooms.keys.toList()..sort())) {
+      vFlow.line('$vRoom : ${_money(vRooms[vRoom]!)} EUR');
+    }
+    vFlow.gap(10);
+  }
+  vFlow.line('Pièces', pBold: true, pSize: 13);
+  if (pReport.rooms.isEmpty) {
+    vFlow.line('Aucun relevé cette année.');
+  }
+  for (final vRoom in pReport.rooms) {
+    vFlow.line(
+      '${vRoom.room} : moyenne ${_number(vRoom.meanTemp)} °C '
+      '(de ${_number(vRoom.minTemp)} à ${_number(vRoom.maxTemp)}), '
+      'humidité ${vRoom.meanHumidity.round()} %, '
+      'le plus chaud en ${_monthNames[vRoom.warmestMonth - 1]}, '
+      'le plus froid en ${_monthNames[vRoom.coldestMonth - 1]}',
+    );
+  }
+  vFlow
+    ..gap(10)
+    ..line('Notes de l\'année', pBold: true, pSize: 13);
   if (pReport.notes.isEmpty) {
     vFlow.line('Aucune note.');
   }

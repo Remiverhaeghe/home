@@ -333,3 +333,21 @@ Contexte : les pièces et le chauffage restaient cachés dans le menu « Plus »
 Décision : deux onglets de plus, présents seulement si l'appli a de quoi les remplir (maison, ou clim ou poêle), construits à la première visite. Le menu « Plus » garde ses entrées, rien n'est déplacé. L'onglet Chauffage est un point d'entrée vers les écrans existants (clims, poêle, pilotage), pas un nouvel écran de réglages. Le choix de démarrage vit dans `accueil.json` avec les blocs, donc repris par la sauvegarde ; un onglet absent ramène à l'accueil. L'ordre des onglets sert aussi d'index (`StartScreen`), ce qui garde `startTab: 1` = capteurs pour les tests existants.
 Écarté : retirer les entrées du menu « Plus » (deux chemins valent mieux qu'un tant que l'usage n'est pas tranché) ; un réglage de démarrage dans l'onglet Réglages (le choix suit le réglage de l'accueil, déjà ouvert par l'icône d'options).
 
+## 2026-11-29 : dérive d'un capteur jugée sur l'écart avec un voisin
+
+Contexte : un capteur qui se décalait lentement (pile, boîtier) ne déclenchait aucune alerte, ni muet ni figé.
+Décision : dans une pièce qui a au moins deux capteurs, l'écart de chacun avec le premier (par nom) est mesuré sur les 3 derniers jours puis sur les 4 jours d'avant ; un changement de 1 °C ou de 8 points d'humidité signale une dérive. Il faut 12 paires de relevés (à moins de 10 minutes l'une de l'autre) dans chaque période, sinon pas de verdict. C'est une alerte comme les autres (clé `capteur|drift`, niveau information, réglable), évaluée par `evaluateAlerts` avec la pièce de chaque capteur.
+Écarté : comparer à la météo ou à une valeur absolue (rien ne dit laquelle des deux mesures est juste) ; juger un capteur seul dans sa pièce (pas de référence). Si c'est le premier capteur qui dérive, les autres sont signalés contre lui : le message nomme le voisin pour que l'on sache lequel vérifier.
+
+## 2026-11-29 : rappel d'entretien selon les heures de marche du poêle
+
+Contexte : un poêle à pellets s'encrasse avec l'usage, pas avec le calendrier : un cendrier se vide après tant d'heures de marche, qu'on chauffe tout l'hiver ou presque pas.
+Décision : un rappel gagne une option `heures` (à la place de `jours`) dans `rappels.json`, comptée sur le journal de marche existant (`marche-poele.json`). L'échéance se calcule depuis le lendemain du jour de l'entretien, car le journal range la marche par jour et non par heure ; on sous-compte donc au plus une journée. Le service d'arrière-plan lit le même journal pour l'alerte, qui reste une alerte d'entretien comme les autres. Sans journal de marche, un rappel d'usage n'est jamais échu.
+Écarté : un type de rappel à part avec son fichier (deux listes, deux écrans pour une même idée) ; compter les pellets consommés (le débit est une saisie de l'utilisateur, les heures sont mesurées). Le journal ne garde que 90 jours : un intervalle de plus de 90 jours de marche ne se mesure pas, ce qui couvre les entretiens d'un poêle (quelques dizaines d'heures).
+
+## 2026-11-29 : bilan annuel, chauffage partiel assumé
+
+Contexte : le rapport PDF s'arrêtait au mois ; Rémi veut une vue de l'année (pièces, chantier, chauffage).
+Décision : un bilan par année civile, calculé comme le rapport mensuel directement sur les relevés (mêmes pièces, mêmes notes) avec le mois le plus chaud et le plus froid de chaque pièce. Le chauffage est la somme des mois que `monthHeating` sait chiffrer ; comme l'appli ne garde que 90 jours de marche, le PDF écrit « N mois sur 12 chiffrés » plutôt qu'un total trop bas présenté comme complet. Le bouton vit dans son propre fichier (`rooms_year_pdf_button.dart`) pour ne pas alourdir l'écran des pièces ; on choisit l'année en cours ou l'une des trois d'avant.
+Écarté : allonger le journal de marche au-delà de 90 jours dans ce lot (changement de format du fichier, à décider à part) ; reprendre les saisons de chauffe gardées (autre découpage, déjà dans son propre PDF).
+
