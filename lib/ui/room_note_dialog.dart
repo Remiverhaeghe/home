@@ -45,6 +45,7 @@ class _RoomNoteDialogState extends State<RoomNoteDialog> {
   /// Efface la photo en cours : une photo prise puis abandonnée ne doit pas rester sur le téléphone.
   Future<void> _dropPhoto() async {
     final vOld = _photo;
+    _photo = null;
     if (vOld != null) {
       await widget.photos!.delete(vOld);
     }
@@ -107,7 +108,7 @@ class _RoomNoteDialogState extends State<RoomNoteDialog> {
                         key: const Key('room-note-photo-remove'),
                         onPressed: () async {
                           await _dropPhoto();
-                          setState(() => _photo = null);
+                          setState(() {});
                         },
                         child: Text(vTexts.roomNotePhotoRemove),
                       ),
