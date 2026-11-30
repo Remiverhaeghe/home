@@ -298,3 +298,31 @@ String daikinRefusalNote(
 /// demande une clé (modèle BRP072C) ou n'a plus l'ancienne API (micrologiciel récent).
 String daikinCodeReason(int pCode) =>
     pCode == 403 ? 'code 403 (le module demande une clé ou a un micrologiciel récent)' : 'code $pCode';
+
+/// Identité d'un module d'après sa réponse à la recherche (même format que `basic_info`), pour le
+/// journal : nom, fin de l'adresse MAC (à comparer avec l'étiquette du module), version du
+/// micrologiciel et type d'adaptateur. Le Wi-Fi de la maison (`ssid`) et les identifiants ne sont
+/// jamais repris. Une réponse illisible donne « réponse illisible ».
+String daikinIdentityNote(String pReply) {
+  final Map<String, String> vValues;
+  try {
+    vValues = parseDaikinReply(pReply);
+  } on DaikinException {
+    return 'réponse illisible';
+  }
+  var vName = vValues['name'] ?? '';
+  try {
+    vName = Uri.decodeComponent(vName);
+  } on ArgumentError {
+    // Encodage coupé : le nom est gardé tel que le module l'a donné
+  }
+  final vMac = (vValues['mac'] ?? '').replaceAll(':', '');
+  final vParts = <String>[
+    if (vName.isNotEmpty) 'nom « $vName »',
+    if (vMac.length >= 4) 'MAC …${vMac.substring(vMac.length - 4)}',
+    for (final vKey in const ['ver', 'adp_kind', 'adp_mode', 'pv', 'type', 'reg'])
+      if (vValues[vKey] != null) '$vKey ${vValues[vKey]}',
+  ];
+
+  return vParts.isEmpty ? 'sans identité' : vParts.join(', ');
+}

@@ -237,6 +237,10 @@ class HttpDaikinLink implements DaikinLink {
           if (vDatagram != null &&
               isPrivateAddress(vDatagram.address.address) &&
               pSeen.add(vDatagram.address.address)) {
+            await _note(
+              'recherche : ${maskHost(vDatagram.address.address)} répond : '
+              '${daikinIdentityNote(utf8.decode(vDatagram.data, allowMalformed: true))}',
+            );
             yield vDatagram.address.address;
           }
         }
