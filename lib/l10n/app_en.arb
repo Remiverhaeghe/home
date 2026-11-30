@@ -1186,7 +1186,7 @@
   "roomsYearPdfSaved": "Year review saved.",
   "roomsYearChoose": "Review for which year?",
   "heatingOpen": "Heating report",
-  "heatingTitle": "Heating report",
+  "heatingReportTitle": "Heating report",
   "heatingEmpty": "Add an air conditioner or the stove to track their running hours.",
   "heatingHours": "{week} h this week, {before} h the week before",
   "heatingKwh": "About {kwh} kWh over 7 days",
