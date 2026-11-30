@@ -27,6 +27,7 @@ import 'state/drying_controller.dart';
 import 'state/site_budget_controller.dart';
 import 'state/notes_controller.dart';
 import 'storage/seen_news_store.dart';
+import 'state/onecta_controller.dart';
 import 'state/pellet_controller.dart';
 import 'state/probe_recorder.dart';
 import 'storage/probe_store.dart';
@@ -66,6 +67,7 @@ class HomeApp extends StatefulWidget {
     this.planController,
     this.relayController,
     this.pelletController,
+    this.onectaController,
     this.errorLog,
     this.detailLog,
     this.settingsJournal,
@@ -112,6 +114,9 @@ class HomeApp extends StatefulWidget {
   /// Garage et Velux à relais Wi-Fi.
   final RelayController? relayController;
   final PelletController? pelletController;
+
+  /// Compte Daikin Onecta : le retour de la connexion arrive par un lien de l'appli.
+  final OnectaController? onectaController;
   final ErrorLogStore? errorLog;
   final DetailLog? detailLog;
   final SettingsJournal? settingsJournal;
@@ -186,7 +191,9 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    final vStartRoom = roomFromLink(WidgetsBinding.instance.platformDispatcher.defaultRouteName);
+    final vStartLink = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
+    unawaited(widget.onectaController?.handleLink(vStartLink));
+    final vStartRoom = roomFromLink(vStartLink);
     if (vStartRoom != null) {
       _roomLinks.value = RoomRequest(vStartRoom);
     }
@@ -311,7 +318,11 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
   /// Un lien de pièce reçu pendant que l'appli est ouverte ; les autres routes suivent leur cours.
   @override
   Future<bool> didPushRouteInformation(RouteInformation pInformation) async {
-    final vRoom = roomFromLink(pInformation.uri.toString());
+    final vLink = pInformation.uri.toString();
+    if (await (widget.onectaController?.handleLink(vLink) ?? Future.value(false))) {
+      return true;
+    }
+    final vRoom = roomFromLink(vLink);
     if (vRoom == null) {
       return super.didPushRouteInformation(pInformation);
     }
@@ -505,13 +516,17 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
                         stoveProbeId: widget.pelletController!.stove!.name,
                     },
                   ),
-            heating: widget.acController == null && widget.pelletController == null
+            heating:
+                widget.acController == null &&
+                    widget.pelletController == null &&
+                    widget.onectaController == null
                 ? null
                 : HeatingScreen(
                     sensors: widget.controller,
                     saveFile: saveFileDialog,
                     ac: widget.acController,
                     pellet: widget.pelletController,
+                    onecta: widget.onectaController,
                     plan: widget.planController,
                     relays: widget.relayController,
                     house: widget.houseController,

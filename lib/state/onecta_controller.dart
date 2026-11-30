@@ -1,0 +1,276 @@
+import 'dart:math';
+
+import 'package:flutter/foundation.dart';
+
+import '../logic/onecta.dart';
+import '../logic/onecta_account.dart';
+import '../net/onecta_link.dart';
+import '../storage/detail_log.dart';
+import '../storage/onecta_store.dart';
+import 'access_controls.dart';
+
+/// Compte Daikin Onecta : connexion, état des climatisations lu dans le cloud et commandes. Daikin
+/// limite à 200 requêtes par jour : l'état n'est relu qu'à la demande, au plus toutes les 15
+/// minutes, et un compteur coupe les lectures avant la limite.
+class OnectaController extends ChangeNotifier {
+  OnectaController(
+    this._store,
+    this._link, {
+    DateTime Function()? clock,
+    Random? random,
+    this.detail,
+    this.readOnly,
+  }) : _clock = clock ?? DateTime.now,
+       _random = random ?? Random.secure();
+
+  /// Délai minimal entre deux lectures non forcées.
+  static const minPollGap = Duration(minutes: 15);
+
+  final OnectaStore _store;
+  final OnectaLink _link;
+  final DateTime Function() _clock;
+  final Random _random;
+  final DetailLog? detail;
+  final ReadOnlyController? readOnly;
+
+  var _data = const OnectaData();
+  var _clims = <OnectaClim>[];
+  DateTime? _lastPoll;
+  String? _error;
+  var _busy = false;
+
+  /// Identifiant et secret de l'application Daikin sont saisis.
+  bool get hasCredentials => _data.credentials != null;
+
+  /// Le compte est connecté : des jetons sont gardés.
+  bool get connected => _data.tokens != null;
+
+  /// Une connexion a été lancée dans le navigateur et n'est pas revenue.
+  bool get waitingForLogin => _data.pendingState != null;
+
+  String? get clientId => _data.credentials?.clientId;
+  List<OnectaClim> get clims => List.unmodifiable(_clims);
+  DateTime? get lastPoll => _lastPoll;
+  String? get error => _error;
+  bool get busy => _busy;
+
+  /// Requêtes faites aujourd'hui, sur [OnectaBudget.limit].
+  int get usedToday => _data.budget.usedOn(_clock());
+
+  Future<void> load() async {
+    _data = await _store.load();
+    notifyListeners();
+  }
+
+  Future<void> _save(OnectaData pData) async {
+    _data = pData;
+    await _store.save(pData);
+    notifyListeners();
+  }
+
+  /// Enregistre l'identifiant et le secret ; une autre application invalide la connexion en cours.
+  Future<void> saveCredentials(String pClientId, String pClientSecret) async {
+    final vId = pClientId.trim();
+    final vSecret = pClientSecret.trim();
+    if (vId.isEmpty || vSecret.isEmpty) {
+      return;
+    }
+    _clims = [];
+    _error = null;
+    await _save(
+      OnectaData(
+        credentials: OnectaCredentials(clientId: vId, clientSecret: vSecret),
+        budget: _data.budget,
+      ),
+    );
+    await detail?.note('onecta', 'identifiants enregistrés');
+  }
+
+  /// Valeur `state` aléatoire gardée sur le disque : le retour du navigateur peut arriver après un
+  /// redémarrage de l'appli.
+  String _newState() {
+    final vBytes = List<int>.generate(16, (_) => _random.nextInt(256));
+
+    return vBytes.map((pByte) => pByte.toRadixString(16).padLeft(2, '0')).join();
+  }
+
+  /// Adresse de la page de connexion à ouvrir dans le navigateur ; null sans identifiants.
+  Future<Uri?> beginLogin() async {
+    final vCredentials = _data.credentials;
+    if (vCredentials == null) {
+      return null;
+    }
+    final vState = _newState();
+    _error = null;
+    await _save(_data.copyWith(pendingState: vState));
+    await detail?.note('onecta', 'connexion lancée dans le navigateur');
+
+    return onectaAuthorizeUri(vCredentials.clientId, vState);
+  }
+
+  /// Traite un lien reçu par l'appli. Vrai quand c'était le retour d'une connexion lancée ici.
+  Future<bool> handleLink(String? pLink) async {
+    final vBack = parseOnectaCallback(pLink);
+    final vPending = _data.pendingState;
+    if (vBack == null || vPending == null || vBack.state != vPending) {
+      return false;
+    }
+    await _save(_data.copyWith(dropPending: true));
+    final vCredentials = _data.credentials;
+    if (vBack.code == null || vCredentials == null) {
+      _error = 'connexion refusée par Daikin';
+      await detail?.note('onecta', 'retour de connexion sans code');
+      notifyListeners();
+
+      return true;
+    }
+    try {
+      final vTokens = await _link.exchangeCode(vCredentials, vBack.code!);
+      await _save(_data.copyWith(tokens: vTokens));
+      await detail?.note('onecta', 'compte connecté');
+      await refreshClims(pForce: true);
+    } on OnectaException catch (pError) {
+      _error = pError.reason;
+      await detail?.note('onecta', 'échange du code : ${pError.reason}');
+      notifyListeners();
+    }
+
+    return true;
+  }
+
+  /// Jeton d'accès valide, renouvelé si besoin. Null quand il faut se reconnecter.
+  Future<String?> _accessToken() async {
+    final vTokens = _data.tokens;
+    final vCredentials = _data.credentials;
+    if (vTokens == null || vCredentials == null) {
+      return null;
+    }
+    if (!vTokens.isExpired(_clock())) {
+      return vTokens.access;
+    }
+    if (!_data.budget.canPoll(_clock())) {
+      throw const OnectaException('limite de requêtes du jour presque atteinte', rateLimited: true);
+    }
+    await _save(_data.copyWith(budget: _data.budget.spend(_clock())));
+    final vFresh = await _link.refresh(vCredentials, vTokens.refresh);
+    await _save(_data.copyWith(tokens: vFresh));
+
+    return vFresh.access;
+  }
+
+  Future<void> _lostAccess(OnectaException pError) async {
+    _error = pError.reason;
+    if (pError.unauthorized) {
+      await _save(_data.copyWith(dropTokens: true));
+      _clims = [];
+      _error = '${pError.reason} : reconnecte le compte';
+    }
+    await detail?.note('onecta', _error!);
+    notifyListeners();
+  }
+
+  /// Relit l'état des climatisations. Sans [pForce], rien n'est demandé avant [minPollGap].
+  Future<void> refreshClims({bool pForce = false}) async {
+    final vLast = _lastPoll;
+    if (_busy ||
+        !connected ||
+        (!pForce && vLast != null && _clock().difference(vLast) < minPollGap)) {
+      return;
+    }
+    if (!_data.budget.canPoll(_clock())) {
+      _error = 'limite de requêtes du jour presque atteinte, lecture reportée à demain';
+      notifyListeners();
+
+      return;
+    }
+    _busy = true;
+    notifyListeners();
+    try {
+      final vToken = await _accessToken();
+      if (vToken == null) {
+        return;
+      }
+      await _save(_data.copyWith(budget: _data.budget.spend(_clock())));
+      _clims = await _link.devices(vToken);
+      _lastPoll = _clock();
+      _error = null;
+      await detail?.note('onecta', '${_clims.length} climatisation(s) lue(s)');
+    } on OnectaException catch (pError) {
+      await _lostAccess(pError);
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+  }
+
+  /// Envoie une commande ; vrai si Daikin l'a acceptée. L'état affiché est changé sur place : Daikin
+  /// met une à deux minutes à le refléter, relire tout de suite donnerait l'ancien.
+  Future<bool> _command(
+    OnectaClim pClim,
+    OnectaCommand? pCommand,
+    OnectaClim Function(OnectaClim) pAfter,
+  ) async {
+    if (pCommand == null || !connected || (readOnly?.on ?? false)) {
+      return false;
+    }
+    if (!_data.budget.canCommand(_clock())) {
+      _error = 'limite de requêtes du jour atteinte, commande reportée à demain';
+      notifyListeners();
+
+      return false;
+    }
+    try {
+      final vToken = await _accessToken();
+      if (vToken == null) {
+        return false;
+      }
+      await _save(_data.copyWith(budget: _data.budget.spend(_clock())));
+      await _link.send(vToken, pClim, pCommand);
+      _clims = [for (final vClim in _clims) vClim.key == pClim.key ? pAfter(vClim) : vClim];
+      _error = null;
+      await detail?.note('onecta', '${pClim.name} : ${pCommand.characteristic} envoyé');
+      notifyListeners();
+
+      return true;
+    } on OnectaException catch (pError) {
+      await _lostAccess(pError);
+
+      return false;
+    }
+  }
+
+  Future<bool> setPower(OnectaClim pClim, {required bool pOn}) =>
+      _command(pClim, onectaPower(pOn: pOn), (pNext) => pNext.copyWith(on: pOn));
+
+  Future<bool> setMode(OnectaClim pClim, OnectaMode pMode) =>
+      _command(pClim, onectaModeCommand(pMode), (pNext) => pNext.copyWith(mode: pMode));
+
+  Future<bool> setSetpoint(OnectaClim pClim, double pValue) {
+    final vMode = pClim.mode;
+    if (vMode == null) {
+      return Future.value(false);
+    }
+
+    return _command(
+      pClim,
+      onectaSetpointCommand(pClim, vMode, pValue),
+      (pNext) => pNext.copyWith(setpoint: snapSetpoint(pClim, pValue)),
+    );
+  }
+
+  /// Oublie les jetons, pas l'identifiant ni le secret.
+  Future<void> logout() async {
+    _clims = [];
+    _lastPoll = null;
+    _error = null;
+    await _save(_data.copyWith(dropTokens: true, dropPending: true));
+  }
+
+  /// Oublie tout le compte, secret compris.
+  Future<void> forget() async {
+    _clims = [];
+    _lastPoll = null;
+    _error = null;
+    await _save(OnectaData(budget: _data.budget));
+  }
+}
