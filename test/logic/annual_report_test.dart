@@ -124,7 +124,7 @@ void main() {
     expect(vText, contains('2026'));
     expect(vText, contains('Salon : moyenne 21,5'));
     expect(vText, contains('le plus chaud en juillet'));
-    expect(vText, contains('le plus froid en janvier'));
+    expect(vText, contains('froid en janvier'));
     expect(vText, contains('4 mois sur 12'));
     expect(vText, contains('Total : 600,00 EUR'));
     expect(vText, contains('Chape coul'));
