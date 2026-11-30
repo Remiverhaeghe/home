@@ -25,7 +25,9 @@ void main() {
   Future<void> show(WidgetTester pTester, SiteBudgetController pController, String pRoom) =>
       pTester.pumpWidget(
         localized(
-          Scaffold(body: RoomCoursesSection(room: pRoom, controller: pController)),
+          Scaffold(
+            body: RoomCoursesSection(room: pRoom, controller: pController),
+          ),
         ),
       );
 

@@ -73,7 +73,11 @@ void main() {
 
   test('la quantité reçue remplace l\'ancienne', () {
     final vKnown = parseExchangeShopping(_file([vPacks]))!;
-    final vNew = parseExchangeShopping(_file([{...vPacks, 'quantity': 9}]))!;
+    final vNew = parseExchangeShopping(
+      _file([
+        {...vPacks, 'quantity': 9},
+      ]),
+    )!;
 
     expect(mergeCourses(vKnown, vNew).single.quantity, 9);
   });
