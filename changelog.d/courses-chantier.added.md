@@ -1,0 +1,1 @@
+Courses du chantier par pièce : la liste calculée par Atelier se reprend avec le fichier d'échange et s'affiche sur la fiche de chaque pièce, où chaque article se coche une fois acheté ; reprendre le fichier une seconde fois ne double rien et garde ce qui est coché

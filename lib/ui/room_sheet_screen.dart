@@ -19,6 +19,7 @@ import '../state/sensors_controller.dart';
 import 'drying_section.dart';
 import 'room_cooling_section.dart';
 import 'season_compare_section.dart';
+import 'room_courses_section.dart';
 import 'site_budget_section.dart';
 import 'house_screen.dart' show floorName;
 import 'room_note_dialog.dart';
@@ -277,6 +278,7 @@ class RoomSheetScreen extends StatelessWidget {
                   now: clock(),
                   saveFile: saveFile,
                 ),
+                RoomCoursesSection(room: vSheet.room, controller: budget!),
               ],
               if (notes != null) ...[
                 const SizedBox(height: 16),

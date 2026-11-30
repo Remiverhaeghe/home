@@ -55,6 +55,7 @@ import 'storage/dashboard_prefs_store.dart';
 import 'storage/window_rules_store.dart';
 import 'storage/list_prefs_store.dart';
 import 'storage/drying_store.dart';
+import 'storage/course_list_store.dart';
 import 'storage/site_budget_store.dart';
 import 'ui/sensors_screen.dart' show saveFileDialog;
 import 'storage/note_photos.dart';
@@ -146,6 +147,7 @@ Future<void> main() async {
   final vBudget = SiteBudgetController(
     FileSiteBudgetStore(File('${vFolder.path}/budget-chantier.json')),
     quotes: FileQuoteFiles(Directory('${vFolder.path}/devis'), pickQuote, saveFileDialog),
+    courseStore: FileCourseListStore(File('${vFolder.path}/courses-chantier.json')),
   );
   await vBudget.load();
   final vList = ListPrefsController(FileListPrefsStore(File('${vFolder.path}/liste.json')));

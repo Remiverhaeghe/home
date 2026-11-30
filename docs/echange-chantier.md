@@ -21,6 +21,25 @@ Home suit les dépenses par pièce, Atelier suit le chantier. Pour ne pas saisir
 - `plannedByRoom` : budget prévu par pièce, écrit par Home seulement. Atelier écrit à la place `planned`, un total, que Home ignore.
 - `expenses` : `id` stable et non vide, `date` au format `AAAA-MM-JJ`, `label` non vide, `amount` numérique supérieur à zéro. `room` et `kind` sont facultatifs (`materials`, `labour`, `other`).
 
+## Courses par pièce (Atelier vers Home)
+
+Le fichier d'Atelier peut porter `shopping`, la liste de courses de chaque pièce :
+
+```json
+"shopping": [
+  {"room": "Salon", "lines": [
+    {"id": "atelier:Salon:parquetPacks", "label": "Paquets de parquet", "quantity": 7, "unitPrice": 30.5}
+  ]}
+]
+```
+
+- `id` : `atelier:<pièce>:<article>`, le même à chaque envoi. Home met la ligne à jour (quantité, prix) au lieu de la doubler et garde son état « acheté ».
+- `unitPrice` n'est présent que si le prix est saisi dans Atelier : Home n'en invente aucun et signale « des prix manquent » dans le reste à acheter.
+- Une ligne qui n'est plus dans le fichier disparaît de Home, sauf si elle est déjà cochée.
+- Sans clé `shopping`, la liste de Home ne change pas. Home n'écrit jamais `shopping`.
+- Une pièce s'affiche sur sa fiche quand son nom dans Atelier est le même que dans Home.
+- La liste est rangée dans `courses-chantier.json`, hors de la sauvegarde JSON.
+
 ## Règles
 
 - Une dépense se reconnaît à son `id` : reprendre deux fois le même fichier n'ajoute rien.
@@ -32,4 +51,4 @@ Home suit les dépenses par pièce, Atelier suit le chantier. Pour ne pas saisir
 
 ## Où dans Home
 
-Écran des pièces, section « Chantier avec Atelier » : Exporter, Importer.
+Écran des pièces, section « Chantier avec Atelier » : Exporter, Importer. Les courses reprises apparaissent sur la fiche de chaque pièce, sous les dépenses.
