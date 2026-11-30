@@ -15,6 +15,7 @@ import 'l10n/gen/app_localizations.dart';
 import 'logic/error_log.dart';
 import 'native/room_pinner.dart';
 import 'net/daikin_link.dart';
+import 'net/onecta_link.dart';
 import 'net/pellet_link.dart';
 import 'net/weather_link.dart';
 import 'net/relay_link.dart';
@@ -31,6 +32,7 @@ import 'state/site_budget_controller.dart';
 import 'native/photo_capture.dart';
 import 'native/quote_picker.dart';
 import 'state/notes_controller.dart';
+import 'state/onecta_controller.dart';
 import 'state/pellet_controller.dart';
 import 'state/weather_controller.dart';
 import 'state/relay_controller.dart';
@@ -63,6 +65,7 @@ import 'storage/quote_files.dart';
 import 'storage/notes_store.dart';
 import 'storage/seen_news_store.dart';
 import 'storage/pellet_runs_store.dart';
+import 'storage/onecta_store.dart';
 import 'storage/pellet_store.dart';
 import 'storage/probe_store.dart';
 import 'storage/response_log.dart';
@@ -128,6 +131,13 @@ Future<void> main() async {
     commands: vCommands,
   );
   await vPellet.load();
+  final vOnecta = OnectaController(
+    FileOnectaStore(File('${vFolder.path}/onecta.json')),
+    HttpOnectaLink(detail: vDetail),
+    detail: vDetail,
+    readOnly: vReadOnly,
+  );
+  await vOnecta.load();
   final vHouse = HouseController(FileHouseStore(File('${vFolder.path}/maison.json')));
   await vHouse.load();
   final vWeather = WeatherController(
@@ -184,6 +194,7 @@ Future<void> main() async {
       planController: vPlan,
       relayController: vRelays,
       pelletController: vPellet,
+      onectaController: vOnecta,
       probeStore: FileProbeStore(File('${vFolder.path}/sondes.json')),
       errorLog: vErrors,
       detailLog: vDetail,

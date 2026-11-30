@@ -136,3 +136,4 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] AS, simulation d'un arrêt du chauffage sur la fiche de pièce : en combien de temps la pièce passerait sous 15, 16, 17 ou 18 °C, d'après sa vitesse de refroidissement mesurée
 - [x] AT, liste de courses du chantier par pièce reprise d'Atelier par l'échange de fichier, cochée sur la fiche de la pièce, sans doublon
 - [x] AU, journal des clims qui refusent : un 403 est expliqué à l'ajout et le journal détaillé note ce que le module répond, ses ports ouverts et `/dsiot/multireq`, pour savoir s'il faut une clé ou l'API récente
+- [x] AV, climatisations par le cloud Daikin Onecta : compte (identifiant et secret de l'application Daikin saisis dans Chauffage), connexion dans le navigateur, état, marche/arrêt, mode et consigne, compteur des 200 requêtes du jour ; le local ne marche pas sur les modules en micrologiciel 4_2_303

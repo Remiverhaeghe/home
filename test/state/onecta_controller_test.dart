@@ -1,0 +1,259 @@
+import 'dart:math';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/onecta.dart';
+import 'package:home/logic/onecta_account.dart';
+import 'package:home/net/onecta_link.dart';
+import 'package:home/state/access_controls.dart';
+import 'package:home/state/onecta_controller.dart';
+import 'package:home/storage/detail_log.dart';
+import 'package:home/storage/lock_store.dart';
+import 'package:home/storage/onecta_store.dart';
+
+class _FakeLink implements OnectaLink {
+  OnectaException? failure;
+  var exchanges = 0;
+  var refreshes = 0;
+  var reads = 0;
+  final sent = <String>[];
+  var expiresIn = const Duration(hours: 1);
+  late DateTime Function() now;
+
+  OnectaTokens _tokens(String pName) =>
+      OnectaTokens(access: pName, refresh: 'r-$pName', expiresAt: now().add(expiresIn));
+
+  @override
+  Future<OnectaTokens> exchangeCode(OnectaCredentials pCredentials, String pCode) async {
+    exchanges++;
+    if (failure != null) {
+      throw failure!;
+    }
+
+    return _tokens('acces-$pCode');
+  }
+
+  @override
+  Future<OnectaTokens> refresh(OnectaCredentials pCredentials, String pRefreshToken) async {
+    refreshes++;
+    if (failure != null) {
+      throw failure!;
+    }
+
+    return _tokens('frais');
+  }
+
+  @override
+  Future<List<OnectaClim>> devices(String pAccessToken) async {
+    reads++;
+    if (failure != null) {
+      throw failure!;
+    }
+
+    return const [
+      OnectaClim(
+        deviceId: 'd',
+        embeddedId: 'climateControl',
+        name: 'Salon',
+        on: false,
+        mode: OnectaMode.heating,
+        setpoint: 20,
+      ),
+    ];
+  }
+
+  @override
+  Future<void> send(String pAccessToken, OnectaClim pClim, OnectaCommand pCommand) async {
+    if (failure != null) {
+      throw failure!;
+    }
+    sent.add('${pCommand.characteristic}:${pCommand.body['value']}');
+  }
+}
+
+void main() {
+  late DateTime vNow;
+  late _FakeLink vLink;
+  late MemoryOnectaStore vStore;
+  late OnectaController vController;
+
+  Future<void> connect() async {
+    await vController.saveCredentials('id-fictif', 'secret-fictif');
+    final vUri = await vController.beginLogin();
+    final vState = vUri!.queryParameters['state'];
+    await vController.handleLink('$onectaRedirect?code=c1&state=$vState');
+  }
+
+  setUp(() {
+    vNow = DateTime.utc(2026, 5, 1, 10);
+    vLink = _FakeLink()..now = () => vNow;
+    vStore = MemoryOnectaStore();
+    vController = OnectaController(
+      vStore,
+      vLink,
+      clock: () => vNow,
+      random: Random(1),
+      detail: MemoryDetailLog(pNow: () => vNow, on: true),
+    );
+  });
+
+  test('sans identifiants, pas de connexion', () async {
+    expect(vController.hasCredentials, isFalse);
+    expect(await vController.beginLogin(), isNull);
+    await vController.saveCredentials('  ', 'x');
+    expect(vController.hasCredentials, isFalse);
+  });
+
+  test('connexion complète : état, climatisations et compteur', () async {
+    await connect();
+    expect(vController.connected, isTrue);
+    expect(vController.waitingForLogin, isFalse);
+    expect(vController.clims.single.name, 'Salon');
+    expect(vController.usedToday, 1);
+    expect(vLink.exchanges, 1);
+  });
+
+  test('un retour avec un autre state est ignoré', () async {
+    await vController.saveCredentials('id', 'secret');
+    await vController.beginLogin();
+    expect(await vController.handleLink('$onectaRedirect?code=c1&state=faux'), isFalse);
+    expect(vController.connected, isFalse);
+    expect(vLink.exchanges, 0);
+  });
+
+  test('un retour sans connexion lancée est ignoré', () async {
+    await vController.saveCredentials('id', 'secret');
+    expect(await vController.handleLink('$onectaRedirect?code=c&state=x'), isFalse);
+  });
+
+  test('refus de Daikin : message, pas de jetons', () async {
+    await vController.saveCredentials('id', 'secret');
+    final vUri = await vController.beginLogin();
+    final vState = vUri!.queryParameters['state'];
+    expect(await vController.handleLink('$onectaRedirect?error=denied&state=$vState'), isTrue);
+    expect(vController.connected, isFalse);
+    expect(vController.error, contains('refusée'));
+    expect(vController.waitingForLogin, isFalse);
+  });
+
+  test('échange du code en échec', () async {
+    await vController.saveCredentials('id', 'secret');
+    final vUri = await vController.beginLogin();
+    vLink.failure = const OnectaException('réponse de connexion illisible');
+    await vController.handleLink(
+      '$onectaRedirect?code=c&state=${vUri!.queryParameters['state']}',
+    );
+    expect(vController.connected, isFalse);
+    expect(vController.error, 'réponse de connexion illisible');
+  });
+
+  test('la connexion en cours survit à un redémarrage', () async {
+    await vController.saveCredentials('id', 'secret');
+    final vUri = await vController.beginLogin();
+    final vSecond = OnectaController(vStore, vLink, clock: () => vNow);
+    await vSecond.load();
+    expect(vSecond.waitingForLogin, isTrue);
+    await vSecond.handleLink('$onectaRedirect?code=c&state=${vUri!.queryParameters['state']}');
+    expect(vSecond.connected, isTrue);
+  });
+
+  group('lecture', () {
+    setUp(connect);
+
+    test('pas de relecture avant 15 minutes, sauf forcée', () async {
+      final vReads = vLink.reads;
+      await vController.refreshClims();
+      expect(vLink.reads, vReads);
+      vNow = vNow.add(const Duration(minutes: 16));
+      await vController.refreshClims();
+      expect(vLink.reads, vReads + 1);
+      await vController.refreshClims(pForce: true);
+      expect(vLink.reads, vReads + 2);
+    });
+
+    test('jeton périmé : renouvelé avant la lecture', () async {
+      vNow = vNow.add(const Duration(hours: 2));
+      await vController.refreshClims(pForce: true);
+      expect(vLink.refreshes, 1);
+      expect(vController.error, isNull);
+    });
+
+    test('jeton refusé : déconnecté, identifiants gardés', () async {
+      vLink.failure = const OnectaException('connexion expirée', unauthorized: true);
+      await vController.refreshClims(pForce: true);
+      expect(vController.connected, isFalse);
+      expect(vController.hasCredentials, isTrue);
+      expect(vController.error, contains('reconnecte'));
+    });
+
+    test('limite du jour : lecture reportée', () async {
+      await vStore.save(
+        vStore.saved.copyWith(
+          budget: OnectaBudget(day: OnectaBudget.dayKey(vNow), used: OnectaBudget.pollStop),
+        ),
+      );
+      await vController.load();
+      final vReads = vLink.reads;
+      await vController.refreshClims(pForce: true);
+      expect(vLink.reads, vReads);
+      expect(vController.error, contains('limite'));
+    });
+  });
+
+  group('commandes', () {
+    setUp(connect);
+
+    test('marche, mode et consigne changent l\'état affiché', () async {
+      final vClim = vController.clims.single;
+      expect(await vController.setPower(vClim, pOn: true), isTrue);
+      expect(vController.clims.single.on, isTrue);
+      expect(await vController.setMode(vClim, OnectaMode.cooling), isTrue);
+      expect(vController.clims.single.mode, OnectaMode.cooling);
+      expect(await vController.setSetpoint(vClim, 22.3), isTrue);
+      expect(vController.clims.single.setpoint, 22.5);
+      expect(vLink.sent.first, 'onOffMode:on');
+    });
+
+    test('lecture seule : refusée', () async {
+      final vReadOnly = ReadOnlyController(MemoryReadOnlyStore());
+      await vReadOnly.set(pOn: true);
+      final vLocked = OnectaController(vStore, vLink, clock: () => vNow, readOnly: vReadOnly);
+      await vLocked.load();
+      expect(await vLocked.setPower(vController.clims.single, pOn: true), isFalse);
+      expect(vLink.sent, isEmpty);
+    });
+
+    test('refus de Daikin : état inchangé', () async {
+      vLink.failure = const OnectaException('Daikin a répondu avec le code 500');
+      expect(await vController.setPower(vController.clims.single, pOn: true), isFalse);
+      expect(vController.clims.single.on, isFalse);
+      expect(vController.error, contains('500'));
+    });
+
+    test('consigne impossible en mode sec', () async {
+      final vDry = vController.clims.single.copyWith(mode: OnectaMode.dry);
+      expect(await vController.setSetpoint(vDry, 20), isFalse);
+      expect(await vController.setSetpoint(vDry.copyWith(), 20), isFalse);
+    });
+
+    test('limite du jour : commande refusée avant d\'être envoyée', () async {
+      await vStore.save(
+        vStore.saved.copyWith(
+          budget: OnectaBudget(day: OnectaBudget.dayKey(vNow), used: OnectaBudget.commandStop),
+        ),
+      );
+      await vController.load();
+      expect(await vController.setPower(vController.clims.single, pOn: true), isFalse);
+      expect(vLink.sent, isEmpty);
+    });
+  });
+
+  test('déconnexion garde les identifiants, « oublier » les retire', () async {
+    await connect();
+    await vController.logout();
+    expect(vController.connected, isFalse);
+    expect(vController.hasCredentials, isTrue);
+    await vController.forget();
+    expect(vController.hasCredentials, isFalse);
+    expect(vStore.saved.credentials, isNull);
+  });
+}

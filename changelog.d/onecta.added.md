@@ -1,0 +1,1 @@
+Climatisations par le cloud Daikin Onecta : écran Chauffage, Compte Daikin Onecta (identifiant et secret de l'application Daikin, connexion dans le navigateur), état, marche/arrêt, mode et consigne, compteur des 200 requêtes du jour

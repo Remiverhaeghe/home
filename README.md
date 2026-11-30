@@ -16,6 +16,7 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Rôle de l'appareil dans « À propos » : normal, ou relais pour un appareil resté à la maison (en suspens, en attente d'un serveur à la maison ; voir `docs/decisions.md`).
 - Fiabilité et dépannage : temps de réponse des clims, du poêle et des relais, carte des trous de relevé sur 30 jours (trous en pointillés sur les courbes), « Tout tester » (service, batterie, réseau local, Bluetooth, clims, poêle), journal filtrable par sujet ou par mot, chronologie des alertes et des commandes.
 - Écran de diagnostic de l'historique du capteur, qui affiche les trames brutes pour vérifier leur décodage (voir [docs/tp357.md](docs/tp357.md)).
+- Climatisations par le cloud Daikin Onecta (Chauffage, Compte Daikin Onecta) : pour les modules qui refusent l'accès local ; voir [docs/onecta.md](docs/onecta.md).
 - Climatisations Daikin à module BRP069 : état, marche/arrêt, mode (auto, froid, chaud), consigne, et lien avec le capteur de la même pièce (voir [docs/daikin.md](docs/daikin.md)).
 - Pilotage : une température souhaitée par pièce et par profil (confort, nuit, éco, absent), un planning de la semaine par pièce, la détection d'une fenêtre ouverte (la clim se met au repos), des règles de seuil sur l'humidité et la température, et la température extérieure lue sur la clim pour ne pas chauffer l'été ni refroidir l'hiver. Le plan s'applique toutes les 5 minutes, appli ouverte ou fermée (le service d'arrière-plan prend le relais).
 - Mode vacances : la maison est tenue hors gel pendant l'absence, puis remonte en température la veille du retour.
@@ -133,6 +134,7 @@ La CI refuse une couverture de `lib/logic` sous 95 %.
 | [docs/echange-chantier.md](docs/echange-chantier.md) | Échange des dépenses de chantier avec Atelier |
 | [docs/tp357.md](docs/tp357.md) | Ce que l'on sait du Bluetooth du TP357 et ce qui reste à vérifier |
 | [docs/daikin.md](docs/daikin.md) | API locale des climatisations Daikin, limites et points à vérifier |
+| [docs/onecta.md](docs/onecta.md) | Compte Daikin Onecta : création de l'application, connexion, limites |
 | [docs/poele-pellets.md](docs/poele-pellets.md) | Poêle à pellets Ecoforest : réseau, identifiants, requêtes |
 | [docs/relais.md](docs/relais.md) | Garage et Velux par relais Wi-Fi : matériel, branchement, sécurité |
 | [docs/securite.md](docs/securite.md) | Permissions Android, ce qui sort du téléphone, secrets |

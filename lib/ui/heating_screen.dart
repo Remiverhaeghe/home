@@ -6,12 +6,14 @@ import '../background/alert_notifier.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../state/ac_controller.dart';
 import '../state/house_controller.dart';
+import '../state/onecta_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/plan_controller.dart';
 import '../state/relay_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
 import 'ac_screen.dart';
+import 'onecta_screen.dart';
 import 'pellet_screen.dart';
 import 'plan_screen.dart';
 
@@ -25,6 +27,7 @@ class HeatingScreen extends StatelessWidget {
     required this.saveFile,
     this.ac,
     this.pellet,
+    this.onecta,
     this.plan,
     this.relays,
     this.house,
@@ -36,6 +39,7 @@ class HeatingScreen extends StatelessWidget {
   final Future<bool> Function(String pFileName, Uint8List pBytes) saveFile;
   final AcController? ac;
   final PelletController? pellet;
+  final OnectaController? onecta;
   final PlanController? plan;
   final RelayController? relays;
   final HouseController? house;
@@ -68,6 +72,14 @@ class HeatingScreen extends StatelessWidget {
               title: Text(vTexts.pelletOpen),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => _open(pContext, (_) => PelletScreen(controller: pellet!)),
+            ),
+          if (onecta != null)
+            ListTile(
+              key: const Key('heating-onecta'),
+              leading: const Icon(Icons.cloud_outlined),
+              title: Text(vTexts.onectaOpen),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _open(pContext, (_) => OnectaScreen(controller: onecta!)),
             ),
           if (ac != null && plan != null)
             ListTile(
