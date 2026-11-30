@@ -72,7 +72,7 @@ void main() {
   });
 
   test('le chauffage ne compte que les mois entiers que les jours gardés couvrent', () {
-    final vPellet = PelletRuns(
+    const vPellet = PelletRuns(
       minutesByDay: {'2026-11-10': 600, '2026-11-11': 600, '2026-12-02': 300},
       kgPerHour: 1.2,
       bagKg: 15,
