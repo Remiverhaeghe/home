@@ -1,0 +1,1 @@
+Fiche de pièce : simulation « si le chauffage s'arrêtait maintenant ». Home dit en combien de temps et vers quelle heure la pièce passerait sous 15, 16, 17 ou 18 °C, d'après la vitesse de refroidissement mesurée sur elle. Sans mesure ni relevé récent, il ne dit rien.
