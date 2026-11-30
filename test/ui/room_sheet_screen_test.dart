@@ -95,6 +95,9 @@ void main() {
   });
 
   testWidgets('une note ajoutée sur la fiche est rangée avec la pièce', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 4000);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
     final (vSensors, vHouse) = await build();
     final vStore = MemoryNotesStore([
       HouseNote(at: DateTime(2026, 10, 1), text: 'Fenêtre changée', room: 'salon'),
@@ -381,6 +384,9 @@ void main() {
   });
 
   testWidgets('l\'export CSV des dépenses part dans un fichier', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 4000);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
     final (vSensors, vHouse) = await build();
     final vBudget = SiteBudgetController(
       MemorySiteBudgetStore(
