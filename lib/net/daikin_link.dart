@@ -113,7 +113,9 @@ class HttpDaikinLink implements DaikinLink {
   Future<int?> _statusOf(String pHost, String pPath) async {
     final vClient = HttpClient()..connectionTimeout = _sweepTimeout;
     try {
-      final vRequest = await vClient.getUrl(Uri.parse('http://$pHost$pPath')).timeout(_sweepTimeout);
+      final vRequest = await vClient
+          .getUrl(Uri.parse('http://$pHost$pPath'))
+          .timeout(_sweepTimeout);
       final vResponse = await vRequest.close().timeout(_sweepTimeout);
       await vResponse.drain<void>().timeout(_sweepTimeout);
 

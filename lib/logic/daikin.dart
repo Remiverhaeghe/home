@@ -296,5 +296,6 @@ String daikinRefusalNote(
 
 /// Motif d'un code HTTP refusé, montré à l'utilisateur : un 403 vient du module lui-même, qui
 /// demande une clé (modèle BRP072C) ou n'a plus l'ancienne API (micrologiciel récent).
-String daikinCodeReason(int pCode) =>
-    pCode == 403 ? 'code 403 (le module demande une clé ou a un micrologiciel récent)' : 'code $pCode';
+String daikinCodeReason(int pCode) => pCode == 403
+    ? 'code 403 (le module demande une clé ou a un micrologiciel récent)'
+    : 'code $pCode';
