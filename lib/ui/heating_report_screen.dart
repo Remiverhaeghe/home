@@ -83,7 +83,7 @@ class HeatingReportScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(vTexts.heatingTitle),
+        title: Text(vTexts.heatingReportTitle),
         actions: const [HelpButton(topic: HelpTopic.heating)],
       ),
       body: ListenableBuilder(

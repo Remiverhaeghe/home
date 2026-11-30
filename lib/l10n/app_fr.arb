@@ -1365,7 +1365,7 @@
   "roomsMonthPdfSaved": "Rapport du mois enregistré.",
   "roomsMonthChoose": "Rapport de quel mois ?",
   "heatingOpen": "Bilan du chauffage",
-  "heatingTitle": "Bilan du chauffage",
+  "heatingReportTitle": "Bilan du chauffage",
   "heatingEmpty": "Ajoute une climatisation ou le poêle pour suivre leurs heures de marche.",
   "heatingHours": "{week} h cette semaine, {before} h la semaine d'avant",
   "@heatingHours": {"placeholders": {"week": {"type": "String"}, "before": {"type": "String"}}},
