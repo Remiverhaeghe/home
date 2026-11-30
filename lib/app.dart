@@ -258,7 +258,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
           if (vEntry.value.outdoor) vEntry.key,
       };
       widget.planController!.limits = sensorLimits(vHouse);
-      widget.planController!.rooms = sensorRooms(vHouse);
+      widget.planController!.sensorRoomOf = sensorRooms(vHouse);
     }
     final vPellet = widget.pelletController;
     if (vPellet != null) {
