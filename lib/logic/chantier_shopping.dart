@@ -45,7 +45,7 @@ class CourseLine {
     'room': room,
     'label': label,
     'quantity': quantity,
-    if (unitPrice != null) 'unitPrice': unitPrice!,
+    'unitPrice': ?unitPrice,
     'done': done,
   };
 }
