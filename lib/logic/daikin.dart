@@ -1,9 +1,9 @@
-import 'dart:convert';
-
 /// Climatiseurs Daikin à module Wi-Fi BRP069 (et BRP072 sans clé), pilotés sur le réseau de la
 /// maison. Le format vient d'outils libres écrits à partir de ces modules, pas d'une notice du
 /// fabricant : voir `docs/daikin.md` pour ce qui reste à vérifier sur les appareils.
 library;
+
+import 'dart:convert';
 
 /// Réponse refusée ou illisible.
 class DaikinException implements Exception {
