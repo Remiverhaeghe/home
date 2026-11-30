@@ -74,7 +74,7 @@ void main() {
     test('il est échu quand les heures sont atteintes, jamais sans journal de marche', () {
       expect(vUsage.isDue(DateTime(2026, 12, 11, 20), pRuns: vRuns), isFalse);
       expect(vUsage.isDue(DateTime(2026, 12, 16), pRuns: vRuns), isFalse);
-      final vBusy = PelletRuns(minutesByDay: {'2026-12-05': 31 * 60});
+      const vBusy = PelletRuns(minutesByDay: {'2026-12-05': 31 * 60});
       expect(vUsage.isDue(DateTime(2026, 12, 6), pRuns: vBusy), isTrue);
       expect(vUsage.hoursLeft(vBusy, DateTime(2026, 12, 6)), closeTo(-1, 0.001));
       expect(vUsage.isDue(DateTime(2027, 6, 1)), isFalse);
@@ -104,7 +104,7 @@ void main() {
     });
 
     test('une alerte d\'entretien n\'est donnée qu\'avec le journal de marche', () {
-      final vBusy = PelletRuns(minutesByDay: {'2026-12-05': 31 * 60});
+      const vBusy = PelletRuns(minutesByDay: {'2026-12-05': 31 * 60});
       final vNow = DateTime(2026, 12, 6);
 
       expect(dueReminderAlerts([vUsage], vNow), isEmpty);
