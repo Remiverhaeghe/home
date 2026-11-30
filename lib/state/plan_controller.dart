@@ -31,7 +31,7 @@ class PlanController extends ChangeNotifier {
   Map<String, SensorLimits> limits = const {};
 
   /// Pièce de chaque capteur de l'intérieur, pour repérer un capteur qui dérive.
-  Map<String, String> rooms = const {};
+  Map<String, String> sensorRoomOf = const {};
 
   /// Le poêle à pellets est allumé : la clim ne chauffe pas en plus, sauf s'il fait très froid.
   bool stoveRunning = false;
@@ -372,7 +372,7 @@ class PlanController extends ChangeNotifier {
       pHumidityLevel: humidityAlertAt,
       pOutdoor: outdoor,
       pLimits: limits,
-      pRooms: rooms,
+      pRooms: sensorRoomOf,
     );
     final rFresh = freshAlerts(vCurrent, _knownAlerts);
     _knownAlerts = {for (final vAlert in vCurrent) vAlert.key};
