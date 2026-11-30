@@ -29,12 +29,19 @@ class SiteBudgetSection extends StatelessWidget {
   final Future<bool> Function(String pFileName, Uint8List pBytes)? saveFile;
 
   Future<void> _add(BuildContext pContext) async {
-    final vEntry = await showDialog<({String label, double amount, ExpenseKind kind})>(
+    final vEntry = await showDialog<BudgetEntry>(
       context: pContext,
-      builder: (_) => const SiteBudgetDialog(),
+      builder: (_) => SiteBudgetDialog(quotes: controller.quotes),
     );
     if (vEntry != null) {
-      await controller.add(now, room, vEntry.label, vEntry.amount, pKind: vEntry.kind);
+      await controller.add(
+        now,
+        room,
+        vEntry.label,
+        vEntry.amount,
+        pKind: vEntry.kind,
+        pQuote: vEntry.quote,
+      );
     }
   }
 
@@ -46,6 +53,17 @@ class SiteBudgetSection extends StatelessWidget {
     if (vAmount != null) {
       await controller.setPlanned(room, vAmount);
     }
+  }
+
+  /// Propose d'enregistrer une copie du devis joint : un PDF s'ouvre avec l'appli du téléphone.
+  Future<void> _saveQuote(BuildContext pContext, String pName) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vDone = await controller.quotes!.export(pName);
+    vMessenger.hideCurrentSnackBar();
+    vMessenger.showSnackBar(
+      SnackBar(content: Text(vDone ? vTexts.siteBudgetQuoteSaved : vTexts.siteBudgetQuoteMissing)),
+    );
   }
 
   Future<void> _export(BuildContext pContext) async {
@@ -87,10 +105,21 @@ class SiteBudgetSection extends StatelessWidget {
                     '${vDate.format(vItem.at)} · ${expenseKindName(vTexts, vItem.kind)} · '
                     '${vTexts.siteBudgetAmountValue(vMoney.format(vItem.amount))}',
                   ),
-                  trailing: IconButton(
-                    tooltip: vTexts.siteBudgetRemove,
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => controller.remove(vItem),
+                  trailing: Wrap(
+                    children: [
+                      if (vItem.quote != null && controller.quotes != null)
+                        IconButton(
+                          key: Key('budget-quote-open-${vItem.id}'),
+                          tooltip: vTexts.siteBudgetQuoteSave,
+                          icon: const Icon(Icons.attach_file),
+                          onPressed: () => _saveQuote(pContext, vItem.quote!),
+                        ),
+                      IconButton(
+                        tooltip: vTexts.siteBudgetRemove,
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () => controller.remove(vItem),
+                      ),
+                    ],
                   ),
                 ),
               Text(

@@ -1,14 +1,32 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 
 import '../logic/chantier_exchange.dart';
+import '../logic/chantier_shopping.dart';
 import '../logic/site_budget.dart';
+import '../storage/course_list_store.dart';
+import '../storage/quote_files.dart';
 import '../storage/site_budget_store.dart';
 
 /// Dépenses de chantier par pièce et budget prévu.
 class SiteBudgetController extends ChangeNotifier {
-  SiteBudgetController(this._store, {DateTime Function() clock = DateTime.now}) : _clock = clock;
+  SiteBudgetController(
+    this._store, {
+    DateTime Function() clock = DateTime.now,
+    this.quotes,
+    CourseListStore? courseStore,
+  }) : _clock = clock,
+       _courseStore = courseStore;
 
   final SiteBudgetStore _store;
+
+  /// Liste de courses reçue d'Atelier ; sans lui, elle n'est pas gardée.
+  final CourseListStore? _courseStore;
+  var _courses = const <CourseLine>[];
+
+  /// Devis et factures joints aux dépenses ; sans lui, pas de pièce jointe.
+  final QuoteFiles? quotes;
   final DateTime Function() _clock;
   var _sequence = 0;
   var _data = const SiteBudgetData();
@@ -16,7 +34,11 @@ class SiteBudgetController extends ChangeNotifier {
   List<BudgetItem> get items => List.unmodifiable(_data.items);
   SiteBudgetData get data => _data;
 
+  /// Courses des pièces, telles qu'Atelier les a calculées.
+  List<CourseLine> get courses => List.unmodifiable(_courses);
+
   Future<void> load() async {
+    _courses = await _courseStore?.load() ?? const [];
     _data = await _store.load();
     notifyListeners();
   }
@@ -35,6 +57,7 @@ class SiteBudgetController extends ChangeNotifier {
     String pLabel,
     double pAmount, {
     ExpenseKind pKind = ExpenseKind.other,
+    String? pQuote,
   }) async {
     if (pLabel.trim().isEmpty || !(pAmount > 0) || !pAmount.isFinite) {
       return false;
@@ -49,6 +72,7 @@ class SiteBudgetController extends ChangeNotifier {
             label: pLabel.trim(),
             amount: pAmount,
             kind: pKind,
+            quote: pQuote,
             id: 'home:${_clock().microsecondsSinceEpoch}-${_sequence++}',
           ),
         ],
@@ -59,15 +83,22 @@ class SiteBudgetController extends ChangeNotifier {
     return true;
   }
 
-  Future<void> remove(BudgetItem pItem) => _set(
-    SiteBudgetData(
-      items: [
-        for (final vItem in _data.items)
-          if (!identical(vItem, pItem)) vItem,
-      ],
-      planned: _data.planned,
-    ),
-  );
+  /// Retire une dépense et le devis qui lui était joint.
+  Future<void> remove(BudgetItem pItem) async {
+    final vQuote = pItem.quote;
+    if (vQuote != null) {
+      await quotes?.delete(vQuote);
+    }
+    await _set(
+      SiteBudgetData(
+        items: [
+          for (final vItem in _data.items)
+            if (!identical(vItem, pItem)) vItem,
+        ],
+        planned: _data.planned,
+      ),
+    );
+  }
 
   /// Reprend les dépenses d'un fichier d'échange (Atelier ou un autre téléphone) : celles dont
   /// l'identifiant est déjà là sont ignorées. Renvoie le nombre de dépenses ajoutées, ou null quand
@@ -81,6 +112,7 @@ class SiteBudgetController extends ChangeNotifier {
     if (vMerged.added > 0 || !identical(vMerged.data, _data)) {
       await _set(vMerged.data);
     }
+    await _importCourses(pText);
 
     return vMerged.added;
   }
@@ -100,5 +132,29 @@ class SiteBudgetController extends ChangeNotifier {
     await _set(SiteBudgetData(items: _data.items, planned: vPlanned));
 
     return true;
+  }
+
+  /// Reprend la liste de courses d'un fichier d'Atelier ; sans clé `shopping`, rien ne change.
+  Future<void> _importCourses(String pText) async {
+    final vStore = _courseStore;
+    final vRoot = jsonDecode(pText);
+    final vIncoming = vRoot is Map<String, dynamic> ? parseExchangeShopping(vRoot) : null;
+    if (vStore == null || vIncoming == null) {
+      return;
+    }
+    _courses = mergeCourses(_courses, vIncoming);
+    await vStore.save(_courses);
+    notifyListeners();
+  }
+
+  /// Coche ou décoche une ligne de courses.
+  Future<void> setCourseDone(String pId, bool pDone) async {
+    final vStore = _courseStore;
+    if (vStore == null) {
+      return;
+    }
+    _courses = [for (final vLine in _courses) vLine.id == pId ? vLine.withDone(pDone) : vLine];
+    await vStore.save(_courses);
+    notifyListeners();
   }
 }

@@ -14,6 +14,7 @@ import 'package:home/state/sensors_controller.dart';
 import 'package:home/storage/house_store.dart';
 import 'package:home/storage/note_photos.dart';
 import 'package:home/storage/notes_store.dart';
+import 'package:home/storage/quote_files.dart';
 import 'package:home/storage/site_budget_store.dart';
 import 'package:home/storage/sensor_store.dart';
 import 'package:home/ui/room_sheet_screen.dart';
@@ -94,6 +95,9 @@ void main() {
   });
 
   testWidgets('une note ajoutée sur la fiche est rangée avec la pièce', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 4000);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
     final (vSensors, vHouse) = await build();
     final vStore = MemoryNotesStore([
       HouseNote(at: DateTime(2026, 10, 1), text: 'Fenêtre changée', room: 'salon'),
@@ -228,6 +232,88 @@ void main() {
     expect(find.byKey(const Key('budget-empty')), findsOneWidget);
   });
 
+  testWidgets('un devis joint à la dépense se garde, se sort, et part avec elle', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    final vStore = MemorySiteBudgetStore();
+    final vQuotes = MemoryQuoteFiles(['devis-3.pdf']);
+    final vBudget = SiteBudgetController(vStore, quotes: vQuotes);
+    await vBudget.load();
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          budget: vBudget,
+          clock: () => vNow,
+        ),
+      ),
+    );
+
+    await pTester.ensureVisible(find.byKey(const Key('budget-add')));
+    await pTester.tap(find.byKey(const Key('budget-add')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('budget-label')), 'Artisan');
+    await pTester.enterText(find.byKey(const Key('budget-amount')), '900');
+    await pTester.tap(find.byKey(const Key('budget-quote')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('budget-quote-attached')), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('budget-save')));
+    await pTester.pumpAndSettle();
+
+    final vItem = vStore.saved.items.single;
+    expect(vItem.quote, 'devis-3.pdf');
+    await pTester.tap(find.byKey(Key('budget-quote-open-${vItem.id}')));
+    await pTester.pumpAndSettle();
+    expect(vQuotes.exported, ['devis-3.pdf']);
+    expect(find.text('Copie du devis enregistrée.'), findsOneWidget);
+
+    await pTester.tap(find.byIcon(Icons.delete_outline));
+    await pTester.pumpAndSettle();
+    expect(vQuotes.deleted, ['devis-3.pdf']);
+    expect(vStore.saved.items, isEmpty);
+  });
+
+  testWidgets('annuler la dépense efface le devis qui vient d\'être joint', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    final vQuotes = MemoryQuoteFiles(['devis-4.pdf', 'devis-5.pdf', 'devis-6.pdf']);
+    final vBudget = SiteBudgetController(MemorySiteBudgetStore(), quotes: vQuotes);
+    await vBudget.load();
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          budget: vBudget,
+          clock: () => vNow,
+        ),
+      ),
+    );
+
+    await pTester.ensureVisible(find.byKey(const Key('budget-add')));
+    await pTester.tap(find.byKey(const Key('budget-add')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('budget-quote')));
+    await pTester.pumpAndSettle();
+    // Un second devis remplace le premier, qui est effacé
+    await pTester.tap(find.byKey(const Key('budget-quote')));
+    await pTester.pumpAndSettle();
+    expect(vQuotes.deleted, ['devis-4.pdf']);
+    await pTester.tap(find.byKey(const Key('budget-quote-remove')));
+    await pTester.pumpAndSettle();
+    expect(vQuotes.deleted, ['devis-4.pdf', 'devis-5.pdf']);
+    expect(find.byKey(const Key('budget-quote-attached')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('budget-quote')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('budget-cancel')));
+    await pTester.pumpAndSettle();
+
+    expect(vQuotes.deleted, ['devis-4.pdf', 'devis-5.pdf', 'devis-6.pdf']);
+    expect(vBudget.items, isEmpty);
+  });
+
   testWidgets('un montant invalide n\'enregistre rien', (pTester) async {
     final (vSensors, vHouse) = await build();
     final vStore = MemorySiteBudgetStore();
@@ -298,6 +384,9 @@ void main() {
   });
 
   testWidgets('l\'export CSV des dépenses part dans un fichier', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 4000);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
     final (vSensors, vHouse) = await build();
     final vBudget = SiteBudgetController(
       MemorySiteBudgetStore(

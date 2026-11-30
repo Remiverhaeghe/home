@@ -351,3 +351,27 @@ Contexte : le rapport PDF s'arrêtait au mois ; Rémi veut une vue de l'année (
 Décision : un bilan par année civile, calculé comme le rapport mensuel directement sur les relevés (mêmes pièces, mêmes notes) avec le mois le plus chaud et le plus froid de chaque pièce. Le chauffage est la somme des mois que `monthHeating` sait chiffrer ; comme l'appli ne garde que 90 jours de marche, le PDF écrit « N mois sur 12 chiffrés » plutôt qu'un total trop bas présenté comme complet. Le bouton vit dans son propre fichier (`rooms_year_pdf_button.dart`) pour ne pas alourdir l'écran des pièces ; on choisit l'année en cours ou l'une des trois d'avant.
 Écarté : allonger le journal de marche au-delà de 90 jours dans ce lot (changement de format du fichier, à décider à part) ; reprendre les saisons de chauffe gardées (autre découpage, déjà dans son propre PDF).
 
+## 2026-11-29 : devis joint à une dépense, sans ouvrir de fichier ni demander de permission
+
+Contexte : le devis d'un artisan (PDF) se perd dans les mails ; Rémi veut le retrouver avec la dépense.
+Décision : le sélecteur de fichiers du système (déjà utilisé pour les imports) donne le fichier, copié sous un nom à nous (`devis-<horodatage>.pdf|jpg|png`) dans `devis/` ; seul ce nom est rangé dans `budget-chantier.json` et il ne peut pas sortir du dossier (`isQuoteName`). Ouvrir un PDF demanderait une visionneuse et un fournisseur de fichiers : on propose plutôt d'enregistrer une copie là où le téléphone sait l'ouvrir. Dix méga-octets au plus, trois types acceptés. Le devis s'efface avec sa dépense ou si la saisie est annulée.
+Écarté : afficher les PDF dans l'appli (dépendance de plus) ; mettre le nom du devis dans l'échange avec Atelier (le fichier n'existe pas de l'autre côté) ; compresser ou numériser (hors sujet).
+
+## 2026-11-29 : simulation d'un arrêt du chauffage, projection linéaire assumée
+
+Contexte : savoir combien de temps tient la chaleur d'une pièce, par exemple avant de couper la nuit ou en partant.
+Décision : projection linéaire avec la vitesse de refroidissement moyenne déjà mesurée par `coolingRate` (relevés des 30 derniers jours, épisodes où la pièce ne fait que descendre), sur le capteur de la pièce qui a le plus de relevés : des capteurs mêlés feraient remonter la courbe et fausseraient la vitesse. Pas de projection sans relevé de moins de 90 minutes ni sans baisse mesurée ; au-delà de 48 h on écrit « plus de deux jours ». La note sous le résultat donne la vitesse utilisée et dit que le froid dehors, le vent ou le soleil la changent.
+Écarté : un modèle exponentiel avec la température extérieure (il faudrait en estimer deux paramètres sur peu de données, pour une précision qu'on ne saurait pas vérifier) ; une simulation du réchauffement (la puissance du chauffage n'est pas connue).
+
+
+## 2026-11-30 : courses par pièce, calculées par Atelier et seulement lues par Home
+
+Contexte : Atelier sait quelles quantités chaque pièce demande ; Home sait ce qui est déjà acheté.
+Décision : Atelier ajoute `shopping` à son fichier d'échange avec des identifiants `atelier:<pièce>:<article>`. Home met à jour par identifiant et garde l'état « acheté ». La liste vit dans son propre fichier, pas dans le budget.
+Écarté : que Home recalcule les quantités (il ne connaît ni les pièces en détail ni les prix) ; mêler les courses aux dépenses (une course n'est pas encore une dépense).
+
+## 2026-11-30 : diagnostiquer un module qui répond 403 avant de coder la clé
+
+Contexte : la recherche trouve les clims mais l'ajout échoue en 403 sur `/common/basic_info`. Les sources publiques décrivent le protocole des modules à clé (HTTPS, jeton) sans que le modèle de Rémi soit connu, et le journal ne disait rien de plus que le code.
+Décision : noter dans le journal ce que le module répond (en-têtes utiles, début de réponse masqué, ports 80 et 443 par simple connexion, code de `/dsiot/multireq`), et nommer le 403 pour l'utilisateur. Rien d'autre n'est envoyé qu'au module.
+Écarté : coder tout de suite l'HTTPS à clé (certificat auto-signé à accepter, clé à saisir, enregistrement non vérifié, et la règle « HTTP sur réseau privé » du projet à changer) sans savoir si le module est de ce type ou a l'API récente.

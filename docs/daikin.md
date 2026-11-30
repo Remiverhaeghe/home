@@ -8,6 +8,10 @@ Les modules qui répondent en HTTP simple sur le port 80, sans clé : BRP069 et 
 
 Les micrologiciels 2.8.0 et plus remplacent cette API par une API JSON (`/dsiot/multireq`) et peuvent retirer l'ancienne. Ne pas mettre à jour le module tant que Home sert de commande.
 
+## Quand l'ajout échoue en 403
+
+Un code 403 sur `/common/basic_info` vient du module lui-même : il répond, mais refuse. C'est le cas d'un module à clé (BRP072C, HTTPS et jeton `X-Daikin-uuid`) ou d'un micrologiciel récent qui a retiré l'ancienne API. Home note alors dans le journal détaillé (écran « À propos ») ce que le module répond : code, en-têtes `server`, `content-type` et `www-authenticate`, début de la réponse (identifiants et adresses MAC masqués), ports 80 et 443 ouverts ou non, et code de `/dsiot/multireq`. À la recherche, chaque module qui répond est aussi noté avec son nom, la fin de son adresse MAC (à comparer avec l'étiquette du module), la version de son micrologiciel et son type d'adaptateur. Le nom du Wi-Fi de la maison et les identifiants ne sont jamais repris, et le nom du point d'accès de réglage (`DaikinAPxxxxx`) n'est pas dans la réponse du module. Pour les micrologiciels 2.8.0 et plus, Home tente aussi une lecture d'essai de l'API récente (`POST /dsiot/multireq`, deux requêtes de lecture) et note seulement les chemins et les codes de réponse, jamais les valeurs. Ces lignes disent de quel cas il s'agit avant d'écrire quoi que ce soit pour ce module.
+
 ## Requêtes
 
 Réponses en paires `clé=valeur` séparées par des virgules, qui commencent par `ret=OK`.

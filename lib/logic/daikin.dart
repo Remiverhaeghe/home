@@ -3,6 +3,8 @@
 /// fabricant : voir `docs/daikin.md` pour ce qui reste à vérifier sur les appareils.
 library;
 
+import 'dart:convert';
+
 /// Réponse refusée ou illisible.
 class DaikinException implements Exception {
   const DaikinException(this.reason);
@@ -264,4 +266,100 @@ String? subnetBroadcast(String pAddress) {
   }
 
   return '${pAddress.trim().split('.').take(3).join('.')}.255';
+}
+
+/// Ce que le module a répondu quand il refuse une requête, pour le journal : le code, quelques
+/// en-têtes, le début de la réponse (les longues suites de chiffres et de lettres, comme un
+/// identifiant ou une adresse MAC, sont masquées), les ports ouverts et le code de
+/// `/dsiot/multireq`. Cela dit si le module veut une clé, parle HTTPS ou a l'API récente.
+String daikinRefusalNote(
+  int pCode,
+  Map<String, String> pHeaders,
+  String pBody, {
+  List<int> pOpenPorts = const [],
+  int? pMultireqCode,
+}) {
+  const vKept = ['server', 'content-type', 'www-authenticate'];
+  final vHeaders = [
+    for (final vName in vKept)
+      if (pHeaders[vName] != null) '$vName=${pHeaders[vName]}',
+  ];
+  final vBody = pBody
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim()
+      .replaceAll(RegExp(r'[0-9A-Fa-f:]{8,}'), '…');
+  final vShort = vBody.length > 80 ? '${vBody.substring(0, 80)}…' : vBody;
+
+  return 'code $pCode ; en-têtes : ${vHeaders.isEmpty ? 'aucun utile' : vHeaders.join(', ')} ; '
+      'réponse : ${vShort.isEmpty ? 'vide' : '« $vShort »'} ; '
+      'ports ouverts : ${pOpenPorts.isEmpty ? 'aucun' : pOpenPorts.join(', ')} ; '
+      '/dsiot/multireq : ${pMultireqCode ?? 'sans réponse'}';
+}
+
+/// Motif d'un code HTTP refusé, montré à l'utilisateur : un 403 vient du module lui-même, qui
+/// demande une clé (modèle BRP072C) ou n'a plus l'ancienne API (micrologiciel récent).
+String daikinCodeReason(int pCode) => pCode == 403
+    ? 'code 403 (le module demande une clé ou a un micrologiciel récent)'
+    : 'code $pCode';
+
+/// Identité d'un module d'après sa réponse à la recherche (même format que `basic_info`), pour le
+/// journal : nom, fin de l'adresse MAC (à comparer avec l'étiquette du module), version du
+/// micrologiciel et type d'adaptateur. Le Wi-Fi de la maison (`ssid`) et les identifiants ne sont
+/// jamais repris. Une réponse illisible donne « réponse illisible ».
+String daikinIdentityNote(String pReply) {
+  final Map<String, String> vValues;
+  try {
+    vValues = parseDaikinReply(pReply);
+  } on DaikinException {
+    return 'réponse illisible';
+  }
+  var vName = vValues['name'] ?? '';
+  try {
+    vName = Uri.decodeComponent(vName);
+  } on ArgumentError {
+    // Encodage coupé : le nom est gardé tel que le module l'a donné
+  }
+  final vMac = (vValues['mac'] ?? '').replaceAll(':', '');
+  final vParts = <String>[
+    if (vName.isNotEmpty) 'nom « $vName »',
+    if (vMac.length >= 4) 'MAC …${vMac.substring(vMac.length - 4)}',
+    for (final vKey in const ['ver', 'adp_kind', 'adp_mode', 'pv', 'type', 'reg'])
+      if (vValues[vKey] != null) '$vKey ${vValues[vKey]}',
+  ];
+
+  return vParts.isEmpty ? 'sans identité' : vParts.join(', ');
+}
+
+/// Corps de la lecture d'essai de l'API récente (`POST /dsiot/multireq`, micrologiciel 2.8.0 et
+/// plus) : l'état de l'unité intérieure et les informations de l'adaptateur, en lecture seule.
+const daikinMultireqProbe =
+    '{"requests":[{"op":2,"to":"/dsiot/edge/adr_0100.dgc_status?filter=pv,md"},'
+    '{"op":2,"to":"/dsiot/edge.adp_i"}]}';
+
+/// Ce que l'API récente a répondu, pour le journal : le code et, pour chaque réponse, le chemin
+/// (`fr`) et le code `rsc`. Aucune valeur n'est reprise (nom du Wi-Fi, MAC et identifiants s'y
+/// trouvent), seulement de quoi savoir si l'API existe et ce qu'elle expose.
+String daikinMultireqNote(int? pCode, String pBody) {
+  if (pCode == null) {
+    return 'API récente : sans réponse';
+  }
+  final Object? vRoot;
+  try {
+    vRoot = jsonDecode(pBody);
+  } on FormatException {
+    return 'API récente : code $pCode, réponse qui n\'est pas du JSON';
+  }
+  final vResponses = vRoot is Map<String, dynamic> ? vRoot['responses'] : null;
+  if (vResponses is! List) {
+    return 'API récente : code $pCode, sans liste de réponses';
+  }
+  final vItems = <String>[];
+  for (final vResponse in vResponses) {
+    if (vResponse is Map<String, dynamic>) {
+      final vPath = '${vResponse['fr']}'.replaceAll(RegExp(r'[0-9A-Fa-f:]{8,}'), '…');
+      vItems.add('$vPath (rsc ${vResponse['rsc']})');
+    }
+  }
+
+  return 'API récente : code $pCode, ${vItems.isEmpty ? 'aucune réponse' : vItems.join(', ')}';
 }

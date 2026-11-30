@@ -1,0 +1,1 @@
+Dépenses de chantier : on peut joindre un devis ou une facture (PDF, JPG ou PNG, 10 Mo au plus). Le fichier reste sur le téléphone, une copie s'enregistre d'un toucher sur la dépense, et il s'efface avec elle ou si la saisie est annulée. Il ne part pas dans l'échange avec Atelier.
