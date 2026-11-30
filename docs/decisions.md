@@ -363,3 +363,9 @@ Contexte : savoir combien de temps tient la chaleur d'une pièce, par exemple av
 Décision : projection linéaire avec la vitesse de refroidissement moyenne déjà mesurée par `coolingRate` (relevés des 30 derniers jours, épisodes où la pièce ne fait que descendre), sur le capteur de la pièce qui a le plus de relevés : des capteurs mêlés feraient remonter la courbe et fausseraient la vitesse. Pas de projection sans relevé de moins de 90 minutes ni sans baisse mesurée ; au-delà de 48 h on écrit « plus de deux jours ». La note sous le résultat donne la vitesse utilisée et dit que le froid dehors, le vent ou le soleil la changent.
 Écarté : un modèle exponentiel avec la température extérieure (il faudrait en estimer deux paramètres sur peu de données, pour une précision qu'on ne saurait pas vérifier) ; une simulation du réchauffement (la puissance du chauffage n'est pas connue).
 
+
+## 2026-11-30 : courses par pièce, calculées par Atelier et seulement lues par Home
+
+Contexte : Atelier sait quelles quantités chaque pièce demande ; Home sait ce qui est déjà acheté.
+Décision : Atelier ajoute `shopping` à son fichier d'échange avec des identifiants `atelier:<pièce>:<article>`. Home met à jour par identifiant et garde l'état « acheté ». La liste vit dans son propre fichier, pas dans le budget.
+Écarté : que Home recalcule les quantités (il ne connaît ni les pièces en détail ni les prix) ; mêler les courses aux dépenses (une course n'est pas encore une dépense).
