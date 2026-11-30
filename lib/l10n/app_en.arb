@@ -1149,7 +1149,7 @@
   "roomsMonthPdfSaved": "Month report saved.",
   "roomsMonthChoose": "Report for which month?",
   "heatingOpen": "Heating report",
-  "heatingTitle": "Heating report",
+  "heatingReportTitle": "Heating report",
   "heatingEmpty": "Add an air conditioner or the stove to track their running hours.",
   "heatingHours": "{week} h this week, {before} h the week before",
   "heatingKwh": "About {kwh} kWh over 7 days",
