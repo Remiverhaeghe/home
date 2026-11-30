@@ -112,11 +112,7 @@ void main() {
     test('aller-retour', () {
       final vData = OnectaData(
         credentials: const OnectaCredentials(clientId: 'id', clientSecret: 'secret-fictif'),
-        tokens: OnectaTokens(
-          access: 'a',
-          refresh: 'r',
-          expiresAt: DateTime.utc(2026, 1, 1),
-        ),
+        tokens: OnectaTokens(access: 'a', refresh: 'r', expiresAt: DateTime.utc(2026, 1, 1)),
         pendingState: 's',
         budget: const OnectaBudget(day: '2026-01-01', used: 4),
       );

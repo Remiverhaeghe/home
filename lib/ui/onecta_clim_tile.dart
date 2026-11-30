@@ -44,9 +44,7 @@ class OnectaClimTile extends StatelessWidget {
               title: Text(clim.name),
               subtitle: Text(clim.online ? vReadings.join(' · ') : vTexts.onectaOffline),
               value: clim.on,
-              onChanged: clim.online
-                  ? (pOn) => controller.setPower(clim, pOn: pOn)
-                  : null,
+              onChanged: clim.online ? (pOn) => controller.setPower(clim, pOn: pOn) : null,
             ),
             Wrap(
               spacing: 8,

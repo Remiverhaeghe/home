@@ -50,8 +50,11 @@ class HttpOnectaLink implements OnectaLink {
       'POST',
       Uri.parse(onectaTokenUrl),
       pBody: pForm.entries
-          .map((pEntry) => '${Uri.encodeQueryComponent(pEntry.key)}='
-              '${Uri.encodeQueryComponent(pEntry.value)}')
+          .map(
+            (pEntry) =>
+                '${Uri.encodeQueryComponent(pEntry.key)}='
+                '${Uri.encodeQueryComponent(pEntry.value)}',
+          )
           .join('&'),
       pContentType: 'application/x-www-form-urlencoded',
       pTopic: 'jeton',
