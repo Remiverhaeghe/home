@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:home/l10n/gen/app_localizations.dart';
 import 'package:home/logic/onecta.dart';
 import 'package:home/logic/onecta_account.dart';
 import 'package:home/net/onecta_link.dart';
 import 'package:home/state/onecta_controller.dart';
 import 'package:home/storage/onecta_store.dart';
 import 'package:home/ui/onecta_screen.dart';
+
+import '../support/localized.dart';
 
 class _Link implements OnectaLink {
   final sent = <String>[];
@@ -51,15 +51,8 @@ void main() {
     vController = OnectaController(MemoryOnectaStore(pData), vLink);
     await vController.load();
     await pTester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('fr'),
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: OnectaScreen(
+      localized(
+        OnectaScreen(
           controller: vController,
           openBrowser: (pUri) async {
             vOpened = pUri;
