@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/maintenance_log.dart';
+import '../logic/pellet_runs.dart';
 import '../logic/reminders.dart';
 import '../storage/background_files.dart';
 import '../storage/maintenance_log_store.dart';
@@ -21,6 +22,7 @@ class RemindersScreen extends StatefulWidget {
 
 class _RemindersScreenState extends State<RemindersScreen> {
   List<Reminder>? _reminders;
+  PelletRuns? _runs;
   var _log = <MaintenanceEntry>[];
   late final MaintenanceLogStore _logStore = MaintenanceLogStore(widget.files.folder);
 
@@ -30,6 +32,11 @@ class _RemindersScreenState extends State<RemindersScreen> {
     _logStore.load().then((pLog) {
       if (mounted) {
         setState(() => _log = pLog);
+      }
+    });
+    widget.files.loadPelletRuns().then((pRuns) {
+      if (mounted) {
+        setState(() => _runs = pRuns);
       }
     });
     widget.files.loadReminders().then((pReminders) {
@@ -65,7 +72,21 @@ class _RemindersScreenState extends State<RemindersScreen> {
     }
   }
 
+  String _every(AppLocalizations pTexts, Reminder pReminder) => pReminder.byUsage
+      ? pTexts.remindersEveryHours(pReminder.everyHours!)
+      : pTexts.remindersEvery(pReminder.everyDays);
+
   String _status(AppLocalizations pTexts, Reminder pReminder) {
+    if (pReminder.byUsage) {
+      final vHours = pReminder.hoursLeft(_runs, widget.clock());
+      if (vHours == null) {
+        return pTexts.remindersHoursUnknown;
+      }
+
+      return vHours <= 0
+          ? pTexts.remindersHoursLate((-vHours).round())
+          : pTexts.remindersHoursIn(vHours.ceil());
+    }
     final vLeft = pReminder.daysLeft(widget.clock());
     if (vLeft < 0) {
       return pTexts.remindersLate(-vLeft);
@@ -96,13 +117,13 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 for (var vIndex = 0; vIndex < vReminders.length; vIndex++)
                   ListTile(
                     leading: Icon(
-                      vReminders[vIndex].isDue(widget.clock())
+                      vReminders[vIndex].isDue(widget.clock(), pRuns: _runs)
                           ? Icons.warning_amber
                           : Icons.check_circle_outline,
                     ),
                     title: Text(vReminders[vIndex].name),
                     subtitle: Text(
-                      '${vTexts.remindersEvery(vReminders[vIndex].everyDays)}\n'
+                      '${_every(vTexts, vReminders[vIndex])}\n'
                       '${_status(vTexts, vReminders[vIndex])}',
                     ),
                     isThreeLine: true,
@@ -175,6 +196,7 @@ class _ReminderDialog extends StatefulWidget {
 class _ReminderDialogState extends State<_ReminderDialog> {
   final _name = TextEditingController();
   final _days = TextEditingController();
+  var _byUsage = false;
 
   @override
   void dispose() {
@@ -185,6 +207,16 @@ class _ReminderDialogState extends State<_ReminderDialog> {
 
   Reminder? _build() {
     final vDays = int.tryParse(_days.text.trim());
+    if (_byUsage) {
+      if (_name.text.trim().isEmpty ||
+          vDays == null ||
+          vDays < reminderHoursMin ||
+          vDays > reminderHoursMax) {
+        return null;
+      }
+
+      return Reminder.usage(name: _name.text.trim(), pHours: vDays, lastDone: widget.now);
+    }
     if (_name.text.trim().isEmpty ||
         vDays == null ||
         vDays < reminderDaysMin ||
@@ -209,11 +241,20 @@ class _ReminderDialogState extends State<_ReminderDialog> {
             controller: _name,
             decoration: InputDecoration(labelText: vTexts.remindersName),
           ),
+          SwitchListTile(
+            key: const Key('reminder-usage'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(vTexts.remindersByUsage),
+            value: _byUsage,
+            onChanged: (pOn) => setState(() => _byUsage = pOn),
+          ),
           TextField(
             key: const Key('reminder-days'),
             controller: _days,
             keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: vTexts.remindersDays),
+            decoration: InputDecoration(
+              labelText: _byUsage ? vTexts.remindersHours : vTexts.remindersDays,
+            ),
           ),
         ],
       ),

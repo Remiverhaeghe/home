@@ -130,3 +130,4 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] AM, photo sur les notes de pièce (appareil photo du système, sans permission, rangée dans le dossier de l'appli)
 - [x] AN, onglets Pièces et Chauffage dans la barre du bas (présents si la maison, la clim ou le poêle existent), écran de démarrage au choix, bloc de miniatures de courbes sur l'accueil
 - [x] AO, alerte de dérive d'un capteur : l'écart avec un voisin de la même pièce qui change entre les 4 jours d'avant et les 3 derniers (1 °C ou 8 points d'humidité) ; niveau information, notifiée comme les autres alertes
+- [x] AP, rappel d'entretien du poêle selon l'usage : rappels d'entretien qui reviennent après un nombre d'heures de marche (journal de marche du poêle), mêmes alertes et même carnet que les rappels au calendrier
