@@ -49,7 +49,8 @@ class HttpDaikinLink implements DaikinLink {
       final vRequest = await vClient.getUrl(Uri.parse('http://$pHost$pPath')).timeout(_timeout);
       final vResponse = await vRequest.close().timeout(_timeout);
       if (vResponse.statusCode != 200) {
-        throw DaikinException('code ${vResponse.statusCode}');
+        await _explainRefusal(pHost, vTag, vResponse);
+        throw DaikinException(daikinCodeReason(vResponse.statusCode));
       }
       final vBody = await vResponse.transform(utf8.decoder).join().timeout(_timeout);
       await _note('$vTag : réponse en ${vWatch.elapsedMilliseconds} ms (réseau local : $vAccess)');
@@ -71,6 +72,54 @@ class HttpDaikinLink implements DaikinLink {
       await _note('$vTag : ${pError.reason} après ${vWatch.elapsedMilliseconds} ms');
       await _seen(maskHost(pHost), null);
       rethrow;
+    } finally {
+      vClient.close(force: true);
+    }
+  }
+
+  /// Note dans le journal ce que le module répond quand il refuse : de quoi savoir s'il veut une
+  /// clé, parle HTTPS ou a l'API récente. Rien n'est envoyé ailleurs que vers le module.
+  Future<void> _explainRefusal(String pHost, String pTag, HttpClientResponse pResponse) async {
+    try {
+      final vHeaders = <String, String>{};
+      pResponse.headers.forEach((pName, pValues) => vHeaders[pName] = pValues.join(' '));
+      final vBody = await pResponse
+          .transform(utf8.decoder)
+          .join()
+          .timeout(_sweepTimeout, onTimeout: () => '');
+      final vPorts = <int>[
+        for (final vPort in const [80, 443])
+          if (await _portOpen(pHost, vPort)) vPort,
+      ];
+      await _note(
+        '$pTag : ${daikinRefusalNote(pResponse.statusCode, vHeaders, vBody, pOpenPorts: vPorts, pMultireqCode: await _statusOf(pHost, '/dsiot/multireq'))}',
+      );
+    } on Object {
+      // Le diagnostic ne doit jamais changer le résultat de la requête
+    }
+  }
+
+  Future<bool> _portOpen(String pHost, int pPort) async {
+    try {
+      final vSocket = await Socket.connect(pHost, pPort, timeout: _sweepTimeout);
+      vSocket.destroy();
+
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
+  Future<int?> _statusOf(String pHost, String pPath) async {
+    final vClient = HttpClient()..connectionTimeout = _sweepTimeout;
+    try {
+      final vRequest = await vClient.getUrl(Uri.parse('http://$pHost$pPath')).timeout(_sweepTimeout);
+      final vResponse = await vRequest.close().timeout(_sweepTimeout);
+      await vResponse.drain<void>().timeout(_sweepTimeout);
+
+      return vResponse.statusCode;
+    } on Object {
+      return null;
     } finally {
       vClient.close(force: true);
     }

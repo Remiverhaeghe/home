@@ -265,3 +265,36 @@ String? subnetBroadcast(String pAddress) {
 
   return '${pAddress.trim().split('.').take(3).join('.')}.255';
 }
+
+/// Ce que le module a répondu quand il refuse une requête, pour le journal : le code, quelques
+/// en-têtes, le début de la réponse (les longues suites de chiffres et de lettres, comme un
+/// identifiant ou une adresse MAC, sont masquées), les ports ouverts et le code de
+/// `/dsiot/multireq`. Cela dit si le module veut une clé, parle HTTPS ou a l'API récente.
+String daikinRefusalNote(
+  int pCode,
+  Map<String, String> pHeaders,
+  String pBody, {
+  List<int> pOpenPorts = const [],
+  int? pMultireqCode,
+}) {
+  const vKept = ['server', 'content-type', 'www-authenticate'];
+  final vHeaders = [
+    for (final vName in vKept)
+      if (pHeaders[vName] != null) '$vName=${pHeaders[vName]}',
+  ];
+  final vBody = pBody
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim()
+      .replaceAll(RegExp(r'[0-9A-Fa-f:]{8,}'), '…');
+  final vShort = vBody.length > 80 ? '${vBody.substring(0, 80)}…' : vBody;
+
+  return 'code $pCode ; en-têtes : ${vHeaders.isEmpty ? 'aucun utile' : vHeaders.join(', ')} ; '
+      'réponse : ${vShort.isEmpty ? 'vide' : '« $vShort »'} ; '
+      'ports ouverts : ${pOpenPorts.isEmpty ? 'aucun' : pOpenPorts.join(', ')} ; '
+      '/dsiot/multireq : ${pMultireqCode ?? 'sans réponse'}';
+}
+
+/// Motif d'un code HTTP refusé, montré à l'utilisateur : un 403 vient du module lui-même, qui
+/// demande une clé (modèle BRP072C) ou n'a plus l'ancienne API (micrologiciel récent).
+String daikinCodeReason(int pCode) =>
+    pCode == 403 ? 'code 403 (le module demande une clé ou a un micrologiciel récent)' : 'code $pCode';

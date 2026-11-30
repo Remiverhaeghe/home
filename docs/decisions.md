@@ -369,3 +369,9 @@ Décision : projection linéaire avec la vitesse de refroidissement moyenne déj
 Contexte : Atelier sait quelles quantités chaque pièce demande ; Home sait ce qui est déjà acheté.
 Décision : Atelier ajoute `shopping` à son fichier d'échange avec des identifiants `atelier:<pièce>:<article>`. Home met à jour par identifiant et garde l'état « acheté ». La liste vit dans son propre fichier, pas dans le budget.
 Écarté : que Home recalcule les quantités (il ne connaît ni les pièces en détail ni les prix) ; mêler les courses aux dépenses (une course n'est pas encore une dépense).
+
+## 2026-11-30 : diagnostiquer un module qui répond 403 avant de coder la clé
+
+Contexte : la recherche trouve les clims mais l'ajout échoue en 403 sur `/common/basic_info`. Les sources publiques décrivent le protocole des modules à clé (HTTPS, jeton) sans que le modèle de Rémi soit connu, et le journal ne disait rien de plus que le code.
+Décision : noter dans le journal ce que le module répond (en-têtes utiles, début de réponse masqué, ports 80 et 443 par simple connexion, code de `/dsiot/multireq`), et nommer le 403 pour l'utilisateur. Rien d'autre n'est envoyé qu'au module.
+Écarté : coder tout de suite l'HTTPS à clé (certificat auto-signé à accepter, clé à saisir, enregistrement non vérifié, et la règle « HTTP sur réseau privé » du projet à changer) sans savoir si le module est de ce type ou a l'API récente.

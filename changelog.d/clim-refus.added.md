@@ -1,0 +1,1 @@
+Climatisations : un refus 403 à l'ajout est expliqué (le module demande une clé ou a un micrologiciel récent), et le journal détaillé note ce que le module répond, ses ports ouverts et le code de `/dsiot/multireq`, pour choisir la suite sans deviner
