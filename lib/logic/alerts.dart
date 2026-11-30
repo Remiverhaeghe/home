@@ -4,6 +4,7 @@ import 'open_window.dart';
 import 'plan.dart' show windowOpened;
 import 'window_rules.dart';
 import 'reading.dart';
+import 'sensor_drift.dart';
 
 /// Ce qui mérite une notification.
 enum AlertKind {
@@ -30,6 +31,9 @@ enum AlertKind {
 
   /// Stock de pellets bientôt vide.
   stockLow,
+
+  /// Capteur dont l'écart avec un voisin de sa pièce change avec le temps.
+  drift,
 }
 
 /// Gravité d'une alerte : elle décide du canal de notification et de ce qui passe la nuit.
@@ -49,6 +53,7 @@ AlertLevel defaultAlertLevel(AlertKind pKind) => switch (pKind) {
   AlertKind.maintenance ||
   AlertKind.airing ||
   AlertKind.window ||
+  AlertKind.drift ||
   AlertKind.stockLow => AlertLevel.info,
   AlertKind.windowLeftOpen => AlertLevel.important,
 };
@@ -182,6 +187,7 @@ List<SensorAlert> evaluateAlerts(
   Set<String> pOutdoor = const {},
   Map<String, SensorLimits> pLimits = const {},
   WindowRules? pWindow,
+  Map<String, String> pRooms = const {},
 }) {
   final rAlerts = <SensorAlert>[];
   for (final vSensor in pSensors) {
@@ -230,6 +236,18 @@ List<SensorAlert> evaluateAlerts(
     }
   }
 
+  // Un capteur muet n'a plus de période récente à comparer : pas de dérive pour lui
+  final vQuiet = {
+    for (final vSensor in pSensors)
+      if (vSensor.last != null && pNow.difference(vSensor.last!.at) <= silentAfter) vSensor.name,
+  };
+  for (final vDrift in sensorDrifts(pSensors, pRooms, pNow)) {
+    if (vQuiet.contains(vDrift.sensorName) &&
+        !rAlerts.any((pAlert) => pAlert.key == '${vDrift.sensorName}|${AlertKind.drift.name}')) {
+      rAlerts.add(SensorAlert(sensorName: vDrift.sensorName, kind: AlertKind.drift));
+    }
+  }
+
   return rAlerts;
 }
 
@@ -255,6 +273,7 @@ String alertSummary(List<SensorAlert> pAlerts) => pAlerts
         AlertKind.acUnreachable => 'Clim injoignable : ${pAlert.sensorName}',
         AlertKind.windowLeftOpen => 'Fenêtre restée ouverte ? : ${pAlert.sensorName}',
         AlertKind.stockLow => 'Pellets bientôt épuisés',
+        AlertKind.drift => 'Dérive : ${pAlert.sensorName}',
       },
     )
     .join(' · ');
