@@ -1,0 +1,1 @@
+Barre du bas : onglets Pièces et Chauffage (montrés seulement si la maison, une climatisation ou le poêle sont réglés). Écran de démarrage au choix dans le réglage de l'accueil. Nouveau bloc d'accueil : miniatures de courbes des capteurs de l'intérieur sur 24 heures.

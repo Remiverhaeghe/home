@@ -1,0 +1,4 @@
+- Fiche d'un capteur, « Air et capteur » : tranche d'humidité, point de rosée, humidité absolue, cycles de chauffe sur 24 h.
+- Même section : emplacement suspect (amplitude médiane de 10 °C par jour ou plus), relevés qui se raréfient (pile, distance ou téléphone resté loin) et jours sans relevé sur 30 jours.
+- Entretien : étalonnage sur un thermomètre de référence, avec le décalage à appliquer au capteur.
+- Décodage de la trame d'un thermo-hygromètre Xiaomi sous micrologiciel libre ATC (température, humidité, pile) : prêt et testé, pas encore relié au Bluetooth.

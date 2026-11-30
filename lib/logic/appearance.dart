@@ -3,9 +3,62 @@ library;
 
 import 'dart:convert';
 
+import 'house.dart';
+import 'sun_times.dart';
 import 'units.dart';
 
-enum ThemeChoice { system, light, dark }
+/// Le thème « horaire » suit l'heure : clair le jour, sombre la nuit.
+enum ThemeChoice { system, light, dark, schedule }
+
+/// Heures où le thème horaire passe au sombre (à 20 h) puis au clair (à 7 h).
+const scheduleDarkFrom = 20;
+const scheduleDarkUntil = 7;
+
+/// Vrai quand le thème horaire est sombre à cet instant : de la tombée de la nuit au lever du soleil
+/// à la maison quand son lieu est connu, sinon de 20 h à 7 h.
+bool isDarkAt(DateTime pNow, {HouseLocation? pWhere}) {
+  final vSun = _sunToday(pNow, pWhere);
+  if (vSun == null) {
+    return pNow.hour >= scheduleDarkFrom || pNow.hour < scheduleDarkUntil;
+  }
+
+  return pNow.isBefore(vSun.sunrise) || !pNow.isBefore(vSun.sunset);
+}
+
+SunTimes? _sunToday(DateTime pNow, HouseLocation? pWhere) => pWhere == null
+    ? null
+    : sunTimes(pWhere.latitude, pWhere.longitude, DateTime(pNow.year, pNow.month, pNow.day));
+
+/// Temps avant le prochain changement du thème horaire.
+Duration untilNextThemeSwitch(DateTime pNow, {HouseLocation? pWhere}) {
+  final vSun = _sunToday(pNow, pWhere);
+  if (vSun != null) {
+    if (pNow.isBefore(vSun.sunrise)) {
+      return vSun.sunrise.difference(pNow);
+    }
+    if (pNow.isBefore(vSun.sunset)) {
+      return vSun.sunset.difference(pNow);
+    }
+    final vTomorrow = sunTimes(
+      pWhere!.latitude,
+      pWhere.longitude,
+      DateTime(pNow.year, pNow.month, pNow.day + 1),
+    );
+    if (vTomorrow != null) {
+      return vTomorrow.sunrise.difference(pNow);
+    }
+  }
+  final vNext = isDarkAt(pNow)
+      ? DateTime(
+          pNow.year,
+          pNow.month,
+          pNow.hour >= scheduleDarkFrom ? pNow.day + 1 : pNow.day,
+          scheduleDarkUntil,
+        )
+      : DateTime(pNow.year, pNow.month, pNow.day, scheduleDarkFrom);
+
+  return vNext.difference(pNow);
+}
 
 /// Langue des textes ; le français reste celle de départ.
 enum AppLanguage { french, english }

@@ -1,0 +1,290 @@
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/climate_stats.dart';
+import '../logic/notes.dart';
+import '../logic/pdf_report.dart';
+import '../logic/room_sheet.dart';
+import '../logic/site_budget.dart';
+import '../state/drying_controller.dart';
+import '../state/site_budget_controller.dart';
+import '../storage/background_files.dart';
+import '../state/house_controller.dart';
+import '../state/notes_controller.dart';
+import '../state/sensors_controller.dart';
+import 'drying_section.dart';
+import 'season_compare_section.dart';
+import 'site_budget_section.dart';
+import 'house_screen.dart' show floorName;
+import 'room_note_dialog.dart';
+import 'units_scope.dart';
+
+/// Fiche d'une pièce : mesure du moment, extrêmes de la semaine, dimensions, capteurs et notes.
+class RoomSheetScreen extends StatelessWidget {
+  const RoomSheetScreen({
+    super.key,
+    required this.room,
+    required this.sensors,
+    required this.house,
+    this.notes,
+    this.drying,
+    this.budget,
+    this.pinRoom,
+    this.files,
+    this.saveFile,
+    this.clock = DateTime.now,
+  });
+
+  final String room;
+  final SensorsController sensors;
+  final HouseController house;
+
+  /// Notes de la maison ; sans elles, la fiche n'en montre pas.
+  final NotesController? notes;
+
+  /// Suivi de séchage ; sans lui, la fiche n'en propose pas.
+  final DryingController? drying;
+
+  /// Budget de chantier ; sans lui, la fiche n'en montre pas.
+  final SiteBudgetController? budget;
+
+  /// Demande l'épinglage d'un raccourci vers la pièce ; sans lui, pas de bouton.
+  final Future<bool> Function(String pRoom)? pinRoom;
+  final BackgroundFiles? files;
+
+  /// Enregistre un fichier ; sans lui, pas d'export PDF de la fiche.
+  final Future<bool> Function(String pFileName, Uint8List pBytes)? saveFile;
+  final DateTime Function() clock;
+
+  Future<void> _addNote(BuildContext pContext, String pRoom) async {
+    final vInput = await showDialog<RoomNoteInput>(
+      context: pContext,
+      builder: (_) => RoomNoteDialog(photos: notes!.photos),
+    );
+    if (vInput != null) {
+      await notes!.add(clock(), vInput.text, pRoom: pRoom, pPhoto: vInput.photo);
+    }
+  }
+
+  /// Miniature de la photo d'une note ; un toucher l'ouvre en grand.
+  Widget? _notePhoto(BuildContext pContext, HouseNote pNote) {
+    final vName = pNote.photo;
+    final vPhotos = notes?.photos;
+    if (vName == null || vPhotos == null) {
+      return null;
+    }
+
+    return InkWell(
+      key: Key('note-photo-$vName'),
+      onTap: () => showDialog<void>(
+        context: pContext,
+        builder: (_) => Dialog(
+          child: InteractiveViewer(child: Image(image: vPhotos.image(vName))),
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(6),
+        child: Image(image: vPhotos.image(vName), width: 48, height: 48, fit: BoxFit.cover),
+      ),
+    );
+  }
+
+  Future<void> _pin(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vAsked = await pinRoom!(room);
+    vMessenger.hideCurrentSnackBar();
+    vMessenger.showSnackBar(
+      SnackBar(content: Text(vAsked ? vTexts.roomSheetPinAsked : vTexts.roomSheetPinFailed)),
+    );
+  }
+
+  /// Fiche de la pièce en PDF, pour un devis ou un artisan.
+  Future<void> _exportPdf(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vNow = clock();
+    final vSheet = roomSheet(room, sensors.sensors, house.house, notes?.notes ?? const [], vNow);
+    if (vSheet == null) {
+      return;
+    }
+    final vFrom = DateTime(vNow.year, vNow.month, vNow.day - (vSheet.days - 1));
+    final vDays = dailyAverages([
+      for (final vSensor in sensors.sensors)
+        if (inRoom(house.house.placeOf(vSensor.name), room))
+          for (final vReading in vSensor.readings)
+            if (!vReading.at.isBefore(vFrom)) vReading,
+    ]);
+    final vName =
+        'home-piece-${room.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-|-$'), '')}.pdf';
+    if (await saveFile!(
+      vName,
+      buildRoomSheetPdf(
+        vSheet,
+        vNow,
+        pDays: vDays,
+        pBudget: itemsOfRoom(budget?.items ?? const [], room),
+        pPlanned: budget?.data.planned[room],
+      ),
+    )) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.roomSheetPdfSaved)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vLocale = Localizations.localeOf(pContext).toString();
+    final vUnits = UnitsScope.of(pContext);
+    final vNumber = NumberFormat('0.0', vLocale);
+    final vDate = DateFormat.yMMMd(vLocale);
+    final vTheme = Theme.of(pContext).textTheme;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(vTexts.roomSheetTitle(room)),
+        actions: [
+          if (pinRoom != null)
+            IconButton(
+              key: const Key('sheet-pin'),
+              tooltip: vTexts.roomSheetPin,
+              icon: const Icon(Icons.push_pin_outlined),
+              onPressed: () => _pin(pContext),
+            ),
+          if (saveFile != null)
+            IconButton(
+              key: const Key('sheet-pdf'),
+              tooltip: vTexts.roomSheetPdf,
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              onPressed: () => _exportPdf(pContext),
+            ),
+        ],
+      ),
+      body: ListenableBuilder(
+        listenable: Listenable.merge([sensors, house, ?notes, ?budget]),
+        builder: (pContext, _) {
+          final vSheet = roomSheet(
+            room,
+            sensors.sensors,
+            house.house,
+            notes?.notes ?? const [],
+            clock(),
+          );
+          if (vSheet == null) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(vTexts.roomsEmpty, textAlign: TextAlign.center),
+              ),
+            );
+          }
+
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (vSheet.floor != null) Text(floorName(vTexts, vSheet.floor!)),
+              const SizedBox(height: 8),
+              Text(vTexts.roomSheetNow, style: vTheme.titleMedium),
+              Text(
+                vSheet.temp == null
+                    ? vTexts.roomSheetNoReading
+                    : vTexts.roomsReading(
+                        vUnits.temp(vSheet.temp!),
+                        vNumber.format(vSheet.humidity!),
+                      ),
+                key: const Key('sheet-now'),
+              ),
+              const SizedBox(height: 16),
+              Text(vTexts.roomSheetWeek(vSheet.days), style: vTheme.titleMedium),
+              Text(
+                vSheet.tempMin == null
+                    ? vTexts.roomSheetNoWeek
+                    : vTexts.roomSheetWeekValues(
+                        vUnits.temp(vSheet.tempMin!),
+                        vUnits.temp(vSheet.tempMax!),
+                        vUnits.temp(vSheet.tempMean!),
+                        vSheet.readingCount,
+                      ),
+                key: const Key('sheet-week'),
+              ),
+              const SizedBox(height: 16),
+              if (vSheet.area == null && vSheet.ceiling == null)
+                Text(vTexts.roomSheetNoSize, key: const Key('sheet-no-size'))
+              else ...[
+                Text(
+                  vSheet.area != null && vSheet.ceiling != null
+                      ? vTexts.roomSheetSize(
+                          vNumber.format(vSheet.area!),
+                          vNumber.format(vSheet.ceiling!),
+                        )
+                      : vSheet.area != null
+                      ? vTexts.roomSheetArea(vNumber.format(vSheet.area!))
+                      : vTexts.roomSheetCeiling(vNumber.format(vSheet.ceiling!)),
+                  key: const Key('sheet-size'),
+                ),
+                if (vSheet.volume != null)
+                  Text(vTexts.roomSheetVolume(vNumber.format(vSheet.volume!))),
+              ],
+              const SizedBox(height: 8),
+              Text(vTexts.roomSheetSensors(vSheet.sensors.join(', '))),
+              SeasonCompareSection(
+                readings: [
+                  for (final vSensor in sensors.sensors)
+                    if (inRoom(house.house.placeOf(vSensor.name), vSheet.room)) ...vSensor.readings,
+                ],
+                now: clock(),
+              ),
+              if (drying != null) ...[
+                const SizedBox(height: 16),
+                DryingSection(
+                  room: vSheet.room,
+                  readings: [
+                    for (final vSensor in sensors.sensors)
+                      if (inRoom(house.house.placeOf(vSensor.name), vSheet.room))
+                        ...vSensor.readings,
+                  ],
+                  controller: drying!,
+                  now: clock(),
+                  files: files,
+                ),
+              ],
+              if (budget != null) ...[
+                const SizedBox(height: 16),
+                SiteBudgetSection(
+                  room: vSheet.room,
+                  controller: budget!,
+                  now: clock(),
+                  saveFile: saveFile,
+                ),
+              ],
+              if (notes != null) ...[
+                const SizedBox(height: 16),
+                Text(vTexts.roomSheetNotes, style: vTheme.titleMedium),
+                if (vSheet.notes.isEmpty)
+                  Text(vTexts.roomSheetNotesEmpty, key: const Key('sheet-notes-empty')),
+                for (final vNote in vSheet.notes)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(vNote.text),
+                    subtitle: Text(vDate.format(vNote.at)),
+                    trailing: _notePhoto(pContext, vNote),
+                  ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton(
+                    key: const Key('sheet-note-add'),
+                    onPressed: () => _addNote(pContext, vSheet.room),
+                    child: Text(vTexts.roomSheetNoteAdd),
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

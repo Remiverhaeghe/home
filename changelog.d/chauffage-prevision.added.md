@@ -1,0 +1,2 @@
+- Bilan du chauffage : dépense estimée à la fin du mois, clim et poêle réunis, au rythme déjà observé (grossière avant cinq jours).
+- Rappel de commander des pellets quand le stock tient moins de trois semaines.

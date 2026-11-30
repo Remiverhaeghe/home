@@ -66,4 +66,28 @@ void main() {
     expect(vTwelve, startsWith('6:30'));
     expect(vTwelve, endsWith('PM'));
   });
+
+  test('le thème horaire est sombre de 20 h à 7 h', () {
+    expect(isDarkAt(DateTime(2026, 11, 29, 19, 59)), isFalse);
+    expect(isDarkAt(DateTime(2026, 11, 29, 20)), isTrue);
+    expect(isDarkAt(DateTime(2026, 11, 29, 3)), isTrue);
+    expect(isDarkAt(DateTime(2026, 11, 29, 6, 59)), isTrue);
+    expect(isDarkAt(DateTime(2026, 11, 29, 7)), isFalse);
+  });
+
+  test('le prochain changement de thème tombe à 7 h ou à 20 h, jusqu\'au lendemain', () {
+    expect(untilNextThemeSwitch(DateTime(2026, 11, 29, 12)), const Duration(hours: 8));
+    expect(untilNextThemeSwitch(DateTime(2026, 11, 29, 22)), const Duration(hours: 9));
+    expect(untilNextThemeSwitch(DateTime(2026, 11, 29, 5)), const Duration(hours: 2));
+    // Dernier jour du mois : le lendemain est le 1er
+    expect(untilNextThemeSwitch(DateTime(2026, 11, 30, 21)), const Duration(hours: 10));
+  });
+
+  test('le thème horaire se garde dans le fichier', () {
+    final vBack = parseAppearance(
+      appearanceJson(const AppearanceSettings(theme: ThemeChoice.schedule)),
+    );
+
+    expect(vBack.theme, ThemeChoice.schedule);
+  });
 }

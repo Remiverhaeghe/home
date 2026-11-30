@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/state/notes_controller.dart';
+import 'package:home/storage/note_photos.dart';
 import 'package:home/storage/notes_store.dart';
 
 void main() {
@@ -41,5 +42,18 @@ void main() {
 
     expect(vController.notes, isEmpty);
     expect(vStore.saved, isEmpty);
+  });
+
+  test('supprimer une note efface sa photo', () async {
+    final vPhotos = MemoryNotePhotos();
+    final vWith = NotesController(MemoryNotesStore(), photos: vPhotos);
+    await vWith.load();
+    await vWith.add(DateTime(2026, 5, 1), 'Mur refait', pPhoto: 'note-1.jpg');
+
+    expect(vWith.notes.single.photo, 'note-1.jpg');
+    await vWith.remove(vWith.notes.single);
+
+    expect(vWith.notes, isEmpty);
+    expect(vPhotos.deleted, ['note-1.jpg']);
   });
 }

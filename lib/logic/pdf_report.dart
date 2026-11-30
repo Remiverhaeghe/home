@@ -8,6 +8,13 @@ import 'dart:typed_data';
 
 import 'climate_stats.dart';
 import 'house.dart';
+import 'heating_more.dart';
+import 'month_heating.dart';
+import 'monthly_report.dart';
+import 'notes.dart';
+import 'room_sheet.dart';
+import 'site_budget.dart';
+import 'site_journal.dart';
 import 'reading.dart';
 import 'rooms.dart';
 
@@ -79,7 +86,12 @@ const _margin = 50.0;
 const _blockHeight = 170.0;
 const _roomsPerPage = 4;
 
+/// Hauteur du cadre d'une courbe.
+const _curveHeight = 90.0;
+
 String _number(double pValue) => pValue.toStringAsFixed(1).replaceAll('.', ',');
+
+String _money(double pValue) => pValue.toStringAsFixed(2).replaceAll('.', ',');
 
 /// Caractères hors du jeu Latin-1 de la police standard, ramenés à un équivalent simple.
 String _latin1Safe(String pText) {
@@ -127,7 +139,6 @@ class _PageContent {
 String _f(double pValue) => pValue.toStringAsFixed(2);
 
 void _drawRoom(_PageContent pPage, RoomReport pRoom, double pTop) {
-  final vWidth = _pageWidth - 2 * _margin;
   pPage.text(pRoom.room, _margin, pTop - 14, pSize: 13, pBold: true);
   pPage.text(
     'Maintenant : ${_number(pRoom.temp)} °C, humidité ${pRoom.humidity.round()} %',
@@ -147,13 +158,21 @@ void _drawRoom(_PageContent pPage, RoomReport pRoom, double pTop) {
     _margin,
     pTop - 46,
   );
-  final vBoxTop = pTop - 56;
-  const vBoxHeight = 90.0;
-  final vBoxBottom = vBoxTop - vBoxHeight;
-  pPage.rect(_margin, vBoxBottom, vWidth, vBoxHeight);
   final vDays = pRoom.days.length > reportDays
       ? pRoom.days.sublist(pRoom.days.length - reportDays)
       : pRoom.days;
+  _drawCurve(pPage, vDays, pTop - 56);
+}
+
+/// Courbe de la température moyenne par jour dans un cadre de 90 points de haut dont le haut est à
+/// [pBoxTop] ; [pDays] n'est pas vide.
+void _drawCurve(_PageContent pPage, List<DayAverage> pDays, double pBoxTop) {
+  final vWidth = _pageWidth - 2 * _margin;
+  final vBoxTop = pBoxTop;
+  const vBoxHeight = _curveHeight;
+  final vBoxBottom = vBoxTop - vBoxHeight;
+  pPage.rect(_margin, vBoxBottom, vWidth, vBoxHeight);
+  final vDays = pDays;
   final vLow = vDays.map((pD) => pD.temp).reduce((pA, pB) => pA < pB ? pA : pB);
   final vHigh = vDays.map((pD) => pD.temp).reduce((pA, pB) => pA > pB ? pA : pB);
   final vSpan = vHigh - vLow < 1 ? 1.0 : vHigh - vLow;
@@ -191,14 +210,19 @@ Uint8List buildReportPdf(List<RoomReport> pRooms, DateTime pNow) {
     vPages.add(vPage);
   }
 
+  return _assemble(vPages);
+}
+
+/// Assemble les pages en un fichier PDF : catalogue, pages, deux polices et un contenu par page.
+Uint8List _assemble(List<_PageContent> pPages) {
   // Objets : 1 catalogue, 2 pages, 3 et 4 polices, puis (page, contenu) pour chaque page
   final vObjects = <String>[
     '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [${[for (var vI = 0; vI < vPages.length; vI++) '${5 + vI * 2} 0 R'].join(' ')}] /Count ${vPages.length} >>',
+    '<< /Type /Pages /Kids [${[for (var vI = 0; vI < pPages.length; vI++) '${5 + vI * 2} 0 R'].join(' ')}] /Count ${pPages.length} >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
   ];
-  for (final (vIndex, vPage) in vPages.indexed) {
+  for (final (vIndex, vPage) in pPages.indexed) {
     final vContentNumber = 6 + vIndex * 2;
     final vLength = latin1.encode(vPage.operators).length;
     vObjects
@@ -226,3 +250,257 @@ Uint8List buildReportPdf(List<RoomReport> pRooms, DateTime pNow) {
 
   return vOut.toBytes();
 }
+
+const _monthNames = [
+  'janvier',
+  'février',
+  'mars',
+  'avril',
+  'mai',
+  'juin',
+  'juillet',
+  'août',
+  'septembre',
+  'octobre',
+  'novembre',
+  'décembre',
+];
+
+/// Texte qui coule de haut en bas sur des pages A4 : retour à la ligne vers 95 caractères et saut
+/// de page en bas.
+class _TextFlow {
+  _TextFlow(String pTitle, String pSubtitle) {
+    pages.add(_current);
+    _current.text(pTitle, _margin, _y - 18, pSize: 20, pBold: true);
+    _current.text(pSubtitle, _margin, _y - 36);
+    _y -= 66;
+  }
+
+  final pages = <_PageContent>[];
+  var _current = _PageContent();
+  var _y = _pageHeight - _margin;
+
+  void gap(double pHeight) => _y -= pHeight;
+
+  /// Courbe de la température moyenne par jour, sur une page à elle si elle ne tient pas.
+  void curve(List<DayAverage> pDays) {
+    if (pDays.isEmpty) {
+      return;
+    }
+    if (_y < _margin + _curveHeight + 30) {
+      _current = _PageContent();
+      pages.add(_current);
+      _y = _pageHeight - _margin;
+    }
+    _drawCurve(_current, pDays, _y);
+    _y -= _curveHeight + 24;
+  }
+
+  void line(String pText, {bool pBold = false, double pSize = 10}) {
+    for (final vPart in _wrap(pText, pBold || pSize > 10 ? 70 : 95)) {
+      if (_y < _margin + 20) {
+        _current = _PageContent();
+        pages.add(_current);
+        _y = _pageHeight - _margin;
+      }
+      _current.text(vPart, _margin, _y, pBold: pBold, pSize: pSize);
+      _y -= pSize + 6;
+    }
+  }
+}
+
+/// Coupe [pText] aux espaces en lignes de [pWidth] caractères au plus ; un mot plus long reste entier.
+List<String> _wrap(String pText, int pWidth) {
+  final rLines = <String>[];
+  var vLine = '';
+  for (final vWord in pText.split(' ')) {
+    if (vLine.isNotEmpty && vLine.length + 1 + vWord.length > pWidth) {
+      rLines.add(vLine);
+      vLine = vWord;
+    } else {
+      vLine = vLine.isEmpty ? vWord : '$vLine $vWord';
+    }
+  }
+  rLines.add(vLine);
+
+  return rLines;
+}
+
+/// PDF du rapport d'un mois : une ligne par pièce (température moyenne et extrêmes, humidité
+/// moyenne), puis les notes du mois.
+Uint8List buildMonthlyReportPdf(
+  MonthlyReport pReport,
+  DateTime pNow, {
+  MonthHeating? pHeating,
+  List<BudgetItem> pExpenses = const [],
+}) {
+  final vFlow = _TextFlow(
+    'Rapport de ${_monthNames[pReport.month.month - 1]} ${pReport.month.year}',
+    'Établi le ${_date(pNow)}',
+  );
+  if (pHeating != null) {
+    vFlow
+      ..line('Chauffage', pBold: true, pSize: 13)
+      ..line(
+        [
+          'Environ ${_number(pHeating.total)} EUR',
+          if (pHeating.clim != null) 'clims ${_number(pHeating.clim!)} EUR',
+          if (pHeating.stove != null) 'poêle ${_number(pHeating.stove!)} EUR',
+        ].join(', '),
+      )
+      ..gap(10);
+  }
+  if (pExpenses.isNotEmpty) {
+    vFlow
+      ..line('Dépenses de chantier', pBold: true, pSize: 13)
+      ..line(
+        'Total : ${_money(pExpenses.fold<double>(0, (pSum, pItem) => pSum + pItem.amount))} EUR',
+      );
+    final vRooms = totalsByRoom(pExpenses);
+    for (final vRoom in (vRooms.keys.toList()..sort())) {
+      vFlow.line('$vRoom : ${_money(vRooms[vRoom]!)} EUR');
+    }
+    vFlow.gap(10);
+  }
+  vFlow.line('Pièces', pBold: true, pSize: 13);
+  if (pReport.rooms.isEmpty) {
+    vFlow.line('Aucun relevé ce mois-ci.');
+  }
+  for (final vRoom in pReport.rooms) {
+    vFlow.line(
+      '${vRoom.room} : moyenne ${_number(vRoom.meanTemp)} °C '
+      '(de ${_number(vRoom.minTemp)} à ${_number(vRoom.maxTemp)}), '
+      'humidité ${vRoom.meanHumidity.round()} %',
+    );
+  }
+  vFlow
+    ..gap(10)
+    ..line('Notes du mois', pBold: true, pSize: 13);
+  if (pReport.notes.isEmpty) {
+    vFlow.line('Aucune note.');
+  }
+  for (final HouseNote vNote in pReport.notes) {
+    vFlow.line('${_date(vNote.at)}${vNote.room == null ? '' : ' ${vNote.room}'} : ${vNote.text}');
+  }
+
+  return _assemble(vFlow.pages);
+}
+
+/// PDF du bilan des saisons de chauffe gardées : jours relevés, heures de clim et de poêle et coût
+/// de chacune, de la plus ancienne à la plus récente, avec l'objectif de dépense s'il existe.
+Uint8List buildSeasonReportPdf(SeasonData pData, DateTime pNow) {
+  final vFlow = _TextFlow('Saisons de chauffe', 'Établi le ${_date(pNow)}');
+  if (pData.seasons.isEmpty) {
+    vFlow.line('Aucune saison gardée pour l\'instant.');
+  }
+  final vKeys = pData.seasons.keys.toList()..sort();
+  for (final vKey in vKeys) {
+    final vSeason = pData.seasons[vKey]!;
+    vFlow
+      ..line('$vKey-${int.parse(vKey) + 1}', pBold: true, pSize: 13)
+      ..line(
+        '${vSeason.days} jours relevés : ${_number(vSeason.climHours)} h de clim, '
+        '${_number(vSeason.stoveHours)} h de poêle'
+        '${vSeason.cost == null ? '' : ', environ ${_number(vSeason.cost!)} EUR'}',
+      )
+      ..gap(6);
+  }
+  if (pData.goal != null) {
+    vFlow.line('Objectif de dépense de la saison : ${_number(pData.goal!)} EUR');
+  }
+
+  return _assemble(vFlow.pages);
+}
+
+/// PDF du journal de chantier : une ligne par entrée, du plus ancien au plus récent. [pDryingLabel]
+/// est le texte d'un début de suivi du séchage.
+Uint8List buildSiteJournalPdf(
+  List<SiteEntry> pEntries,
+  DateTime pNow, {
+  required String pDryingLabel,
+}) {
+  final vFlow = _TextFlow('Journal de chantier', 'Établi le ${_date(pNow)}');
+  if (pEntries.isEmpty) {
+    vFlow.line('Aucune entrée.');
+  }
+  for (final vEntry in pEntries) {
+    vFlow.line(
+      '${_date(vEntry.at)} ${vEntry.room ?? ''} : '
+      '${vEntry.kind == SiteKind.drying ? pDryingLabel : vEntry.text}',
+    );
+  }
+
+  return _assemble(vFlow.pages);
+}
+
+/// PDF d'une fiche de pièce, à imprimer ou à donner pour un devis : niveau, surface, hauteur et
+/// volume, capteurs, mesures de la semaine, courbe de la température moyenne par jour ([pDays]) et
+/// notes. Les nombres sont donnés au dixième, en °C.
+Uint8List buildRoomSheetPdf(
+  RoomSheet pSheet,
+  DateTime pNow, {
+  List<DayAverage> pDays = const [],
+  List<BudgetItem> pBudget = const [],
+  double? pPlanned,
+}) {
+  final vFlow = _TextFlow('Pièce : ${pSheet.room}', 'Établie le ${_date(pNow)}');
+  if (pSheet.floor != null) {
+    vFlow.line('Niveau : ${pSheet.floor}');
+  }
+  final vArea = pSheet.area;
+  final vCeiling = pSheet.ceiling;
+  vFlow.line(
+    vArea == null && vCeiling == null
+        ? 'Surface et hauteur non renseignées.'
+        : [
+            if (vArea != null) 'Surface ${_number(vArea)} m²',
+            if (vCeiling != null) 'hauteur sous plafond ${_number(vCeiling)} m',
+            if (pSheet.volume != null) 'volume ${_number(pSheet.volume!)} m³',
+          ].join(', '),
+  );
+  vFlow.line('Capteurs : ${pSheet.sensors.join(', ')}');
+  vFlow.gap(8);
+  vFlow.line('Mesures', pBold: true, pSize: 13);
+  vFlow.line(
+    pSheet.temp == null
+        ? 'Pas de relevé récent.'
+        : 'Maintenant : ${_number(pSheet.temp!)} °C, humidité ${pSheet.humidity!.round()} %',
+  );
+  if (pSheet.tempMin != null) {
+    vFlow.line(
+      '${pSheet.days} derniers jours : de ${_number(pSheet.tempMin!)} à ${_number(pSheet.tempMax!)} °C, '
+      'moyenne ${_number(pSheet.tempMean!)} °C (${pSheet.readingCount} relevés)',
+    );
+  }
+  vFlow.gap(6);
+  vFlow.curve(pDays);
+  vFlow.gap(8);
+  vFlow.line('Notes', pBold: true, pSize: 13);
+  if (pSheet.notes.isEmpty) {
+    vFlow.line('Aucune note.');
+  }
+  for (final vNote in pSheet.notes.reversed) {
+    vFlow.line('${_date(vNote.at)} : ${vNote.text}');
+  }
+  if (pBudget.isNotEmpty || pPlanned != null) {
+    vFlow.gap(8);
+    vFlow.line('Budget du chantier', pBold: true, pSize: 13);
+    for (final vItem in pBudget) {
+      vFlow.line('${_date(vItem.at)} : ${vItem.label}, ${_money(vItem.amount)} EUR');
+    }
+    final vSpent = pBudget.fold<double>(0, (pSum, pItem) => pSum + pItem.amount);
+    vFlow.line('Total : ${_money(vSpent)} EUR');
+    if (pPlanned != null) {
+      vFlow.line(
+        vSpent <= pPlanned
+            ? 'Budget prévu : ${_money(pPlanned)} EUR, reste ${_money(pPlanned - vSpent)} EUR'
+            : 'Budget prévu : ${_money(pPlanned)} EUR, dépassé de ${_money(vSpent - pPlanned)} EUR',
+      );
+    }
+  }
+
+  return _assemble(vFlow.pages);
+}
+
+String _date(DateTime pAt) =>
+    '${pAt.day.toString().padLeft(2, '0')}/${pAt.month.toString().padLeft(2, '0')}/${pAt.year}';

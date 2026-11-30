@@ -1,13 +1,16 @@
 import 'package:flutter/foundation.dart';
 
 import '../ble/tp357_link.dart';
+import '../ble/xiaomi_link.dart';
 import '../logic/climate_exchange.dart';
+import '../logic/old_readings.dart';
 import '../logic/pending_readings.dart';
 import '../logic/periods.dart';
 import '../logic/reading.dart';
 import '../logic/reading_check.dart';
 import '../logic/sensor_log.dart';
 import '../logic/sensor_merge.dart';
+import '../logic/xiaomi_atc.dart';
 import '../storage/detail_log.dart';
 import '../storage/label_store.dart';
 import '../storage/sensor_store.dart';
@@ -164,6 +167,20 @@ class SensorsController extends ChangeNotifier {
     return true;
   }
 
+  /// Retire les relevés plus vieux que [oldReadingAfter] (après leur archivage). Renvoie le nombre
+  /// de relevés retirés.
+  Future<int> removeOldReadings(DateTime pNow) async {
+    final vCount = oldReadingCount(_sensors, pNow);
+    if (vCount == 0) {
+      return 0;
+    }
+    _sensors = withoutOldReadings(_sensors, pNow);
+    await _store.save(_sensors);
+    notifyListeners();
+
+    return vCount;
+  }
+
   DateTime? _lastRefresh;
 
   /// Dernière actualisation par Bluetooth, null avant la première.
@@ -214,10 +231,12 @@ class SensorsController extends ChangeNotifier {
           '${(vWatch.elapsedMilliseconds / 1000).toStringAsFixed(1)} s'
           '${pExpected == null ? '' : ' (attendus : $pExpected)'}',
     );
-    final vResults = await Future.wait([
-      for (var vRank = 0; vRank < vDevices.length; vRank++)
-        _readOnce(pLink, vDevices[vRank], pWait, vRank + 1, pDetail),
-    ]);
+    // Un capteur après l'autre : Android ne tient pas bien plusieurs connexions Bluetooth à la fois,
+    // lues ensemble un seul répondait (en 19 s) et les autres expiraient
+    final vResults = <bool>[];
+    for (var vRank = 0; vRank < vDevices.length; vRank++) {
+      vResults.add(await _readOnce(pLink, vDevices[vRank], pWait, vRank + 1, pDetail));
+    }
     await pDetail?.note(
       'actualisation',
       '${vDevices.length} capteur(s) à portée, ${vResults.where((pRead) => pRead).length} mesure(s) '
@@ -257,6 +276,31 @@ class SensorsController extends ChangeNotifier {
 
       return false;
     }
+  }
+
+  /// Écoute les annonces des capteurs Xiaomi pendant [pListen] et range la dernière mesure de
+  /// chacun. Renvoie le nombre de capteurs entendus.
+  Future<int> refreshFromXiaomi(
+    XiaomiLink pLink, {
+    Duration pListen = const Duration(seconds: 6),
+    DateTime Function() pClock = DateTime.now,
+  }) async {
+    final vLatest = <String, AtcReading>{};
+    try {
+      await for (final vReading in pLink.listen(pListen)) {
+        vLatest[vReading.mac] = vReading;
+      }
+    } on Object {
+      // Bluetooth coupé ou refusé : les autres capteurs restent lus
+    }
+    for (final vReading in vLatest.values) {
+      await addLiveReading(
+        xiaomiSensorName(vReading.mac),
+        Reading(at: pClock(), temp: vReading.temp, humidity: vReading.humidity),
+      );
+    }
+
+    return vLatest.length;
   }
 
   /// Range les relevés pris en arrière-plan. [pTake] les rend et les retire de leur fichier.

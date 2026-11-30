@@ -1,0 +1,6 @@
+- Bilan chauffage, « Saisons et détails » : ce que coûterait un degré de plus par pièce (repère de 7 % par degré, comme le reste du bilan).
+- Deux saisons côte à côte : la saison en cours est gardée dans `saisons.json` et comparée à la précédente.
+- Montée en température qui ralentit (30 derniers jours contre les 30 d'avant), température moyenne des nuits, ouvertures de fenêtre repérées.
+- Chaleur tirée du poêle en 30 jours et rendement à partir duquel la clim chauffe moins cher que lui.
+- Objectif de dépense de la saison, avec projection de fin de saison au rythme actuel.
+- Export CSV des heures de marche par jour et par appareil.

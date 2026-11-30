@@ -1,0 +1,159 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/house.dart';
+import 'package:home/logic/pellet.dart';
+import 'package:home/logic/reading.dart';
+import 'package:home/logic/room_link.dart';
+import 'package:home/logic/site_budget.dart';
+import 'package:home/ui/dashboard_extra_blocks.dart';
+
+import '../support/localized.dart';
+
+void main() {
+  final vNow = DateTime(2026, 11, 29, 21);
+
+  Widget page(Widget pChild) => localized(Scaffold(body: SingleChildScrollView(child: pChild)));
+
+  testWidgets('alertes : une alerte de gel est nommée, sans alerte on le dit', (pTester) async {
+    final vCold = Sensor(
+      name: 'Garage',
+      readings: [Reading(at: vNow, temp: -2, humidity: 50)],
+    );
+    await pTester.pumpWidget(
+      page(DashboardAlertsBlock(sensors: [vCold], house: const House(), now: vNow)),
+    );
+    expect(find.textContaining('Gel : Garage'), findsOneWidget);
+
+    final vFine = Sensor(
+      name: 'Salon',
+      readings: [Reading(at: vNow, temp: 20, humidity: 50)],
+    );
+    await pTester.pumpWidget(
+      page(DashboardAlertsBlock(sensors: [vFine], house: const House(), now: vNow)),
+    );
+    expect(find.byKey(const Key('dash-alerts-none')), findsOneWidget);
+  });
+
+  testWidgets('poêle : allumé avec sa consigne, éteint, ou sans réponse', (pTester) async {
+    await pTester.pumpWidget(
+      page(
+        const DashboardHeatingBlock(
+          state: PelletState(
+            isOn: true,
+            phase: PelletPhase.running,
+            code: 7,
+            roomC: 19.5,
+            targetC: 21,
+            powerLevel: 3,
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('dash-stove-on')), findsOneWidget);
+    expect(find.textContaining('consigne'), findsOneWidget);
+
+    await pTester.pumpWidget(
+      page(
+        const DashboardHeatingBlock(
+          state: PelletState(
+            isOn: false,
+            phase: PelletPhase.off,
+            code: 0,
+            roomC: 18,
+            targetC: 21,
+            powerLevel: 0,
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('dash-stove-off')), findsOneWidget);
+
+    await pTester.pumpWidget(page(const DashboardHeatingBlock(state: null)));
+    expect(find.textContaining('Pas de poêle relié'), findsOneWidget);
+  });
+
+  testWidgets('budget : rien, dépensé seul, reste et dépassement', (pTester) async {
+    final vItem = BudgetItem(
+      at: DateTime(2026, 11, 20),
+      room: 'Salon',
+      label: 'Parquet',
+      amount: 600,
+    );
+    await pTester.pumpWidget(page(const DashboardBudgetBlock(data: SiteBudgetData())));
+    expect(find.text('Aucune dépense saisie pour l\'instant.'), findsOneWidget);
+
+    await pTester.pumpWidget(page(DashboardBudgetBlock(data: SiteBudgetData(items: [vItem]))));
+    expect(find.text('Dépensé : 600,00 €'), findsOneWidget);
+
+    await pTester.pumpWidget(
+      page(
+        DashboardBudgetBlock(
+          data: SiteBudgetData(items: [vItem], planned: const {'Salon': 700}),
+        ),
+      ),
+    );
+    expect(find.text('Dépensé : 600,00 € sur 700,00 €, reste 100,00 €'), findsOneWidget);
+
+    await pTester.pumpWidget(
+      page(
+        DashboardBudgetBlock(
+          data: SiteBudgetData(items: [vItem], planned: const {'Salon': 500}),
+        ),
+      ),
+    );
+    expect(find.text('Dépensé : 600,00 € sur 500,00 €, dépassé de 100,00 €'), findsOneWidget);
+  });
+
+  testWidgets('pièces : une pastille par pièce, toucher la demande', (pTester) async {
+    final vSensor = Sensor(
+      name: 'S1',
+      readings: [Reading(at: vNow, temp: 19, humidity: 50)],
+    );
+    const vHouse = House(places: {'S1': SensorPlace(room: 'Salon', floor: 0)});
+    final vLinks = ValueNotifier<RoomRequest?>(null);
+    await pTester.pumpWidget(
+      page(DashboardRoomsBlock(sensors: [vSensor], house: vHouse, links: vLinks)),
+    );
+
+    await pTester.tap(find.byKey(const Key('dash-room-Salon')));
+    await pTester.pump();
+
+    expect(vLinks.value?.room, 'Salon');
+
+    await pTester.pumpWidget(
+      page(const DashboardRoomsBlock(sensors: [], house: House(), links: null)),
+    );
+    expect(find.textContaining('Aucune pièce'), findsOneWidget);
+  });
+
+  testWidgets('courbes : une ligne par capteur de l\'intérieur, pas ceux de dehors', (
+    pTester,
+  ) async {
+    final vIn = Sensor(
+      name: 'S1',
+      readings: [
+        Reading(at: vNow.subtract(const Duration(hours: 2)), temp: 19, humidity: 50),
+        Reading(at: vNow, temp: 21, humidity: 50),
+      ],
+    );
+    final vOut = Sensor(
+      name: 'S2',
+      readings: [Reading(at: vNow, temp: 3, humidity: 80)],
+    );
+    const vHouse = House(
+      places: {
+        'S1': SensorPlace(room: 'Salon'),
+        'S2': SensorPlace(outdoor: true),
+      },
+    );
+
+    await pTester.pumpWidget(page(DashboardCurvesBlock(sensors: [vIn, vOut], house: vHouse)));
+
+    expect(find.byKey(const Key('dash-curve-S1')), findsOneWidget);
+    expect(find.byKey(const Key('dash-curve-S2')), findsNothing);
+    expect(find.textContaining('21'), findsOneWidget);
+
+    await pTester.pumpWidget(page(const DashboardCurvesBlock(sensors: [], house: House())));
+    expect(find.byKey(const Key('dash-curves-none')), findsOneWidget);
+  });
+}

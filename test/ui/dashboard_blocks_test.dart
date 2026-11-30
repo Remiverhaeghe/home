@@ -1,0 +1,125 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:home/app.dart';
+import 'package:home/logic/dashboard_prefs.dart';
+import 'package:home/logic/house.dart';
+import 'package:home/state/dashboard_prefs_controller.dart';
+import 'package:home/state/house_controller.dart';
+import 'package:home/state/sensors_controller.dart';
+import 'package:home/storage/dashboard_prefs_store.dart';
+import 'package:home/storage/house_store.dart';
+import 'package:home/storage/sensor_store.dart';
+
+void main() {
+  Future<DashboardPrefsController> open(
+    WidgetTester pTester, {
+    HouseLocation? pLocation,
+    DateTime? pNow,
+  }) async {
+    final vSensors = SensorsController(MemorySensorStore());
+    await vSensors.load();
+    final vHouse = HouseController(MemoryHouseStore(House(location: pLocation)));
+    await vHouse.load();
+    final vPrefs = DashboardPrefsController(MemoryDashboardPrefsStore());
+    await vPrefs.load();
+    await pTester.pumpWidget(
+      HomeApp(
+        controller: vSensors,
+        houseController: vHouse,
+        dashboardPrefs: vPrefs,
+        clock: () => pNow ?? DateTime(2026, 11, 29, 12),
+      ),
+    );
+    await pTester.pumpAndSettle();
+
+    return vPrefs;
+  }
+
+  const vParis = HouseLocation(label: 'Paris', latitude: 48.85, longitude: 2.35);
+
+  testWidgets('le soleil et le saint du jour sont montrés', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 2600);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
+    await open(pTester, pLocation: vParis);
+
+    expect(find.byKey(const Key('dash-sun-arc')), findsOneWidget);
+    expect(find.byKey(const Key('dash-rise')), findsOneWidget);
+    expect(find.byKey(const Key('dash-set')), findsOneWidget);
+    expect(find.text('Saturnin'), findsOneWidget);
+  });
+
+  testWidgets('sans position de la maison, le soleil le dit', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 2600);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
+    await open(pTester);
+
+    expect(find.byKey(const Key('dash-sun-nolocation')), findsOneWidget);
+    expect(find.byKey(const Key('dash-sun-arc')), findsNothing);
+  });
+
+  testWidgets('un jour de fête, la fête s\'ajoute au saint', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 2600);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
+    await open(pTester, pNow: DateTime(2026, 4, 5, 12));
+
+    expect(find.byKey(const Key('dash-feast-Pâques')), findsOneWidget);
+  });
+
+  testWidgets('cacher un bloc le retire, tout cacher le dit', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 2600);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
+    final vPrefs = await open(pTester, pLocation: vParis);
+
+    await pTester.tap(find.byKey(const Key('dash-options')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('dash-option-saint')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('dash-saint')), findsNothing);
+    expect(find.byKey(const Key('dash-sun')), findsOneWidget);
+
+    for (final vKey in ['weather', 'sun', 'house']) {
+      await pTester.tap(find.byKey(Key('dash-option-$vKey')));
+      await pTester.pumpAndSettle();
+    }
+    expect(vPrefs.prefs.shown, isEmpty);
+    await pTester.tapAt(const Offset(5, 5));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('dash-nothing')), findsOneWidget);
+  });
+
+  testWidgets('les flèches changent l\'ordre des blocs', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 3600);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
+    final vPrefs = await open(pTester, pLocation: vParis);
+
+    await pTester.tap(find.byKey(const Key('dash-options')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('dash-down-weather')));
+    await pTester.pumpAndSettle();
+
+    expect(vPrefs.prefs.shown.first.name, 'sun');
+    await pTester.tap(find.byKey(const Key('dash-reset')));
+    await pTester.pumpAndSettle();
+    expect(vPrefs.prefs.shown.first.name, 'weather');
+  });
+
+  testWidgets('l\'écran de démarrage se choisit dans le réglage de l\'accueil', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 3200);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
+    final vPrefs = await open(pTester, pLocation: vParis);
+
+    await pTester.tap(find.byKey(const Key('dash-options')));
+    await pTester.pumpAndSettle();
+    await pTester.ensureVisible(find.byKey(const Key('dash-start-sensors')));
+    await pTester.tap(find.byKey(const Key('dash-start-sensors')));
+    await pTester.pumpAndSettle();
+
+    expect(vPrefs.prefs.start, StartScreen.sensors);
+  });
+}

@@ -1,0 +1,1 @@
+Notes de pièce : on peut joindre une photo prise avec l'appareil photo du système. Miniature sur la fiche de la pièce, affichage en grand d'un toucher, photo effacée avec la note ou si la saisie est annulée. Aucune permission ajoutée.

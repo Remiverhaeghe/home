@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'open_window.dart';
 import 'plan.dart' show windowOpened;
+import 'window_rules.dart';
 import 'reading.dart';
 
 /// Ce qui mérite une notification.
@@ -15,6 +17,9 @@ enum AlertKind {
 
   /// Chute brutale de température : fenêtre ouverte.
   window,
+
+  /// Température restée basse plus de 30 minutes après une chute rapide : fenêtre restée ouverte.
+  windowLeftOpen,
 
   /// Poêle ou clim en marche sans que la pièce se réchauffe.
   stoveNoEffect,
@@ -45,6 +50,7 @@ AlertLevel defaultAlertLevel(AlertKind pKind) => switch (pKind) {
   AlertKind.airing ||
   AlertKind.window ||
   AlertKind.stockLow => AlertLevel.info,
+  AlertKind.windowLeftOpen => AlertLevel.important,
 };
 
 /// Niveau d'une alerte : celui choisi dans [pChosen], sinon celui de départ.
@@ -175,6 +181,7 @@ List<SensorAlert> evaluateAlerts(
   double pHumidityLevel = humidityAlertLevel,
   Set<String> pOutdoor = const {},
   Map<String, SensorLimits> pLimits = const {},
+  WindowRules? pWindow,
 }) {
   final rAlerts = <SensorAlert>[];
   for (final vSensor in pSensors) {
@@ -200,6 +207,17 @@ List<SensorAlert> evaluateAlerts(
     }
     if (!pOutdoor.contains(vSensor.name) && windowOpened(vSensor, pNow)) {
       rAlerts.add(SensorAlert(sensorName: vSensor.name, kind: AlertKind.window, value: vLast.temp));
+    }
+    if (!pOutdoor.contains(vSensor.name) &&
+        openWindows(
+          vSensor.readings,
+          pNow,
+          pHours: 3,
+          pRules: pWindow,
+        ).any((pWindow) => pWindow.ongoing)) {
+      rAlerts.add(
+        SensorAlert(sensorName: vSensor.name, kind: AlertKind.windowLeftOpen, value: vLast.temp),
+      );
     }
     final vLimits = pLimits[vSensor.name];
     if (vLast.temp < (vLimits?.frost ?? frostAlertTemp)) {
@@ -235,6 +253,7 @@ String alertSummary(List<SensorAlert> pAlerts) => pAlerts
         AlertKind.stoveNoEffect => 'Poêle sans effet : ${pAlert.sensorName}',
         AlertKind.acNoEffect => 'Clim sans effet : ${pAlert.sensorName}',
         AlertKind.acUnreachable => 'Clim injoignable : ${pAlert.sensorName}',
+        AlertKind.windowLeftOpen => 'Fenêtre restée ouverte ? : ${pAlert.sensorName}',
         AlertKind.stockLow => 'Pellets bientôt épuisés',
       },
     )

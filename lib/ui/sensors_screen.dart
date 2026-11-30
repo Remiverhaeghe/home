@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../background/alert_notifier.dart';
 import '../background/background_control.dart';
 import '../ble/tp357_link.dart';
+import '../ble/xiaomi_link.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../storage/probe_store.dart';
 import '../logic/probes.dart';
@@ -21,11 +22,20 @@ import '../state/access_controls.dart';
 import '../storage/error_log_store.dart';
 import '../state/ac_controller.dart';
 import '../state/plan_controller.dart';
+import '../logic/home_indicators.dart';
 import '../logic/house.dart';
 import '../logic/thermopro_csv.dart';
 import '../state/appearance_controller.dart';
 import '../state/house_controller.dart';
+import '../logic/sensor_list.dart';
+import '../state/command_log.dart';
+import '../state/list_prefs_controller.dart';
+import '../logic/room_link.dart';
+import '../logic/room_sheet.dart';
+import '../state/drying_controller.dart';
+import '../state/site_budget_controller.dart';
 import '../state/notes_controller.dart';
+import '../storage/seen_news_store.dart';
 import '../storage/backup_files.dart';
 import '../state/pellet_controller.dart';
 import '../state/weather_controller.dart';
@@ -41,7 +51,10 @@ import 'appearance_screen.dart';
 import 'backup_screen.dart';
 import 'compare_screen.dart';
 import 'adaptive_cards.dart';
+import 'forecast_screen.dart';
+import 'site_journal_screen.dart';
 import 'help_button.dart';
+import 'home_indicators_strip.dart';
 import 'search_screen.dart';
 import 'sensor_care_screen.dart';
 import 'tour_screen.dart';
@@ -53,7 +66,13 @@ import 'reminders_screen.dart';
 import 'house_timeline_screen.dart';
 import 'self_test_checks.dart';
 import 'self_test_screen.dart';
+import 'command_history_screen.dart';
+import 'fresh_sensors_card.dart';
+import 'list_options_sheet.dart';
 import 'sensor_card.dart';
+import 'whats_new_card.dart';
+import 'room_link_listener.dart';
+import 'room_sheet_screen.dart';
 import 'rooms_screen.dart';
 import 'sensor_detail_screen.dart';
 import 'wall_display.dart';
@@ -101,6 +120,7 @@ class SensorsScreen extends StatelessWidget {
     this.pickCsv = pickNamedTextFiles,
     this.saveFile = saveFileDialog,
     this.link,
+    this.xiaomiLink,
     this.acController,
     this.planController,
     this.background,
@@ -115,6 +135,13 @@ class SensorsScreen extends StatelessWidget {
     this.backupFiles,
     this.appearance,
     this.notes,
+    this.drying,
+    this.budget,
+    this.pinRoom,
+    this.roomLinks,
+    this.listPrefs,
+    this.commandLog,
+    this.seenNews,
     this.onRestored,
     this.errorLog,
     this.detailLog,
@@ -129,6 +156,9 @@ class SensorsScreen extends StatelessWidget {
 
   /// Liaison Bluetooth ; créée à l'ouverture de l'écran des capteurs à portée si absente.
   final Tp357Link? link;
+
+  /// Écoute des capteurs Xiaomi ; sans elle, « Actualiser » ne lit que les ThermoPro.
+  final XiaomiLink? xiaomiLink;
 
   /// Climatisations ; le bouton qui les ouvre n'apparaît que si elles sont fournies.
   final AcController? acController;
@@ -159,6 +189,23 @@ class SensorsScreen extends StatelessWidget {
   final BackupFiles? backupFiles;
   final AppearanceController? appearance;
   final NotesController? notes;
+  final DryingController? drying;
+  final SiteBudgetController? budget;
+
+  /// Épingle un raccourci de pièce sur l'écran d'accueil d'Android.
+  final Future<bool> Function(String pRoom)? pinRoom;
+
+  /// Pièces demandées par un lien (raccourci d'écran d'accueil).
+  final ValueNotifier<RoomRequest?>? roomLinks;
+
+  /// Tri, filtre, regroupement et favoris de la liste ; sans lui, la liste reste groupée par étage.
+  final ListPrefsController? listPrefs;
+
+  /// Historique des commandes ; son écran n'apparaît que s'il est fourni.
+  final CommandLog? commandLog;
+
+  /// Nouveautés déjà montrées ; sans lui, la carte des nouveautés n'apparaît pas.
+  final SeenNewsStore? seenNews;
   final Future<void> Function()? onRestored;
 
   /// Journal d'erreurs ; son bouton « À propos » n'apparaît que s'il est fourni.
@@ -197,11 +244,16 @@ class SensorsScreen extends StatelessWidget {
   Future<void> _refresh(BuildContext pContext) async {
     final vTexts = AppLocalizations.of(pContext);
     final vMessenger = ScaffoldMessenger.of(pContext);
-    final vCount = await controller.refreshFromBluetooth(
-      link ?? BleTp357Link(),
-      pDetail: detailLog,
-      pExpected: controller.sensors.length,
-    );
+    final vXiaomi = xiaomiLink;
+    final vResults = await Future.wait([
+      controller.refreshFromBluetooth(
+        link ?? BleTp357Link(),
+        pDetail: detailLog,
+        pExpected: controller.sensors.length,
+      ),
+      if (vXiaomi != null) controller.refreshFromXiaomi(vXiaomi),
+    ]);
+    final vCount = vResults.fold<int>(0, (pSum, pCount) => pSum + pCount);
     vMessenger.hideCurrentSnackBar();
     vMessenger.showSnackBar(SnackBar(content: Text(vTexts.refreshDone(vCount))));
   }
@@ -368,6 +420,14 @@ class SensorsScreen extends StatelessWidget {
                 weather: weatherController,
                 saveFile: saveFile,
                 probeStore: probeStore,
+                notes: notes,
+                drying: drying,
+                budget: budget,
+                pinRoom: pinRoom,
+                pickFile: pickFile,
+                files: files,
+                ac: acController,
+                pellet: pelletController,
                 probeNames: {
                   for (final vUnit in acController?.units ?? const <AcUnit>[])
                     acProbeId(vUnit.host): vUnit.name,
@@ -396,6 +456,29 @@ class SensorsScreen extends StatelessWidget {
             () => _open(
               pContext,
               (_) => HouseScreen(controller: houseController!, weather: weatherController),
+            ),
+          ),
+        if (notes != null)
+          _MenuEntry(
+            Icons.construction_outlined,
+            pTexts.siteJournalOpen,
+            () => _open(
+              pContext,
+              (_) => SiteJournalScreen(notes: notes!, drying: drying, saveFile: saveFile),
+            ),
+          ),
+        if (weatherController != null)
+          _MenuEntry(
+            Icons.wb_twilight_outlined,
+            pTexts.forecastOpen,
+            () => _open(
+              pContext,
+              (_) => ForecastScreen(
+                weather: weatherController!,
+                sensors: controller.sensors,
+                ac: acController,
+                pellet: pelletController,
+              ),
             ),
           ),
         if (planController != null)
@@ -522,6 +605,23 @@ class SensorsScreen extends StatelessWidget {
               ),
             ),
           ),
+        if (commandLog != null)
+          _MenuEntry(
+            Icons.history,
+            pTexts.commandsOpen,
+            () => _open(
+              pContext,
+              (_) => CommandHistoryScreen(
+                log: commandLog!,
+                names: {
+                  for (final vUnit in acController?.units ?? const <AcUnit>[])
+                    maskHost(vUnit.host): vUnit.name,
+                  if (pelletController?.stove case final PelletStove vStove)
+                    maskHost(vStove.host): vStove.name,
+                },
+              ),
+            ),
+          ),
         if (files != null)
           _MenuEntry(
             Icons.timeline,
@@ -531,6 +631,8 @@ class SensorsScreen extends StatelessWidget {
               (_) => HouseTimelineScreen(
                 files: files!,
                 detail: detailLog,
+                notes: notes,
+                drying: drying,
                 names: {
                   for (final vUnit in acController?.units ?? const <AcUnit>[])
                     maskHost(vUnit.host): vUnit.name,
@@ -634,8 +736,35 @@ class SensorsScreen extends StatelessWidget {
     );
   }
 
+  /// Ouvre la fiche d'une pièce demandée par un lien ; une pièce inconnue ou une maison sans plan
+  /// n'ouvre rien.
+  void _openRoomLink(BuildContext pContext, String pRoom) {
+    final vHouse = houseController;
+    if (vHouse == null ||
+        roomSheet(pRoom, controller.sensors, vHouse.house, const [], DateTime.now()) == null) {
+      return;
+    }
+    _open(
+      pContext,
+      (_) => RoomSheetScreen(
+        room: pRoom,
+        sensors: controller,
+        house: vHouse,
+        notes: notes,
+        drying: drying,
+        budget: budget,
+        pinRoom: pinRoom,
+        files: files,
+        saveFile: saveFile,
+      ),
+    );
+  }
+
   @override
-  Widget build(BuildContext pContext) {
+  Widget build(BuildContext pContext) =>
+      RoomLinkListener(links: roomLinks, onOpen: _openRoomLink, child: _scaffold(pContext));
+
+  Widget _scaffold(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
 
     return Scaffold(
@@ -648,6 +777,16 @@ class SensorsScreen extends StatelessWidget {
             icon: const Icon(Icons.search),
             onPressed: () => _search(pContext),
           ),
+          if (listPrefs != null)
+            IconButton(
+              key: const Key('list-options'),
+              tooltip: vTexts.listOptionsOpen,
+              icon: const Icon(Icons.tune),
+              onPressed: () => showModalBottomSheet<void>(
+                context: pContext,
+                builder: (_) => ListOptionsSheet(controller: listPrefs!),
+              ),
+            ),
           IconButton(
             tooltip: vTexts.refreshOpen,
             icon: const Icon(Icons.refresh),
@@ -679,7 +818,7 @@ class SensorsScreen extends StatelessWidget {
         label: Text(vTexts.importFile),
       ),
       body: ListenableBuilder(
-        listenable: Listenable.merge([controller, ?houseController]),
+        listenable: Listenable.merge([controller, ?houseController, ?listPrefs]),
         builder: (pContext, _) {
           final vSensors = controller.sensors;
           if (vSensors.isEmpty) {
@@ -691,24 +830,55 @@ class SensorsScreen extends StatelessWidget {
             );
           }
           final vHouse = houseController?.house ?? const House();
-          final vGroups = groupSensors(vSensors, vHouse);
+          final vPrefs = listPrefs?.prefs ?? const ListPrefs();
+          final vNow = DateTime.now();
+          final vSections = listSections(vSensors, vHouse, vPrefs, vNow);
+          final vFresh = vSensors.where((pS) => isFreshSensor(pS, vHouse, vNow)).length;
           final vTitled = vHouse.places.isNotEmpty;
           final vItems = <Widget>[
-            for (final vGroup in vGroups) ...[
-              if (vTitled)
+            if (vPrefs.indicators.isNotEmpty)
+              HomeIndicatorsStrip(
+                values: indicatorValues(
+                  vPrefs.indicators,
+                  vSensors,
+                  vHouse,
+                  vNow,
+                  pForecast: weatherController?.forecast ?? const [],
+                ),
+              ),
+            if (listPrefs != null && vFresh > 0 && vPrefs.filter != ListFilter.fresh)
+              FreshSensorsCard(count: vFresh, onShow: () => listPrefs!.setFilter(ListFilter.fresh)),
+            if (vSections.isEmpty)
+              Column(
+                key: const Key('list-empty-filter'),
+                children: [
+                  Text(vTexts.listFilterEmpty, textAlign: TextAlign.center),
+                  TextButton(
+                    key: const Key('list-clear-filter'),
+                    onPressed: () => listPrefs?.setFilter(ListFilter.all),
+                    child: Text(vTexts.listFilterClear),
+                  ),
+                ],
+              ),
+            for (final vSection in vSections) ...[
+              if (!vSection.flat && (vTitled || vSection.favorites))
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
-                    _groupTitle(vTexts, vGroup),
+                    _sectionTitle(vTexts, vSection),
                     style: Theme.of(pContext).textTheme.titleSmall,
                   ),
                 ),
               AdaptiveCards(
                 children: [
-                  for (final vSensor in vGroup.sensors)
+                  for (final vSensor in vSection.sensors)
                     SensorCard(
                       sensor: vSensor,
                       place: _placeSummary(vTexts, vHouse.placeOf(vSensor.name)),
+                      favorite: vPrefs.favorites.contains(vSensor.name),
+                      onFavorite: listPrefs == null
+                          ? null
+                          : () => listPrefs!.toggleFavorite(vSensor.name),
                       onTap: () => _openSensor(pContext, vSensor, vSensors, vHouse),
                     ),
                 ],
@@ -716,7 +886,7 @@ class SensorsScreen extends StatelessWidget {
             ],
           ];
 
-          return RefreshIndicator(
+          final vList = RefreshIndicator(
             onRefresh: () => _refresh(pContext),
             child: ListView.separated(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -726,18 +896,31 @@ class SensorsScreen extends StatelessWidget {
               itemBuilder: (_, pIndex) => vItems[pIndex],
             ),
           );
+          if (seenNews == null) {
+            return vList;
+          }
+
+          return Column(
+            children: [
+              WhatsNewCard(store: seenNews!),
+              Expanded(child: vList),
+            ],
+          );
         },
       ),
     );
   }
 }
 
-String _groupTitle(AppLocalizations pTexts, SensorGroup pGroup) {
-  if (pGroup.outdoor) {
+String _sectionTitle(AppLocalizations pTexts, ListSection pSection) {
+  if (pSection.favorites) {
+    return pTexts.groupFavorites;
+  }
+  if (pSection.outdoor) {
     return pTexts.groupOutdoor;
   }
 
-  return pGroup.floor == null ? pTexts.groupUnplaced : floorName(pTexts, pGroup.floor!);
+  return pSection.floor == null ? pTexts.groupUnplaced : floorName(pTexts, pSection.floor!);
 }
 
 /// « Chambre · Premier étage », ou rien quand l'emplacement est vide.

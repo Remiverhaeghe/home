@@ -1,0 +1,2 @@
+- Prévisions : conseil d'ouvrir la nuit pour rafraîchir une pièce chaude, à l'heure la plus fraîche prévue.
+- Fiche de pièce : comparaison de la saison de chauffe en cours à la précédente, à durée égale.

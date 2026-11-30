@@ -92,4 +92,38 @@ void main() {
     expect(await vController.refresh(_lyon), WeatherResult.failed);
     expect(vController.readings, hasLength(1));
   });
+
+  test('les prévisions sont demandées avec les relevés et gardées en mémoire', () async {
+    vLink.forecastReadings = [_at(DateTime(2026, 11, 28, 3))];
+    await vController.load();
+    await vController.setEnabled(pEnabled: true);
+
+    expect(await vController.refresh(_lyon), WeatherResult.done);
+    expect(vLink.forecastCalls, 1);
+    expect(vController.forecast, hasLength(1));
+    expect(vStore.readings, isNot(contains(vController.forecast.first)));
+    expect(vStore.forecast, hasLength(1));
+    expect(vStore.forecastAt, vNow);
+  });
+
+  test('prévisions en panne : le dernier jeu et l\'archive restent', () async {
+    vLink.forecastReadings = [_at(DateTime(2026, 11, 28, 3))];
+    await vController.load();
+    await vController.setEnabled(pEnabled: true);
+    await vController.refresh(_lyon);
+    vLink.fail = true;
+    vNow = vNow.add(const Duration(hours: 2));
+
+    expect(await vController.refresh(_lyon), WeatherResult.failed);
+    expect(vController.forecast, hasLength(1));
+    expect(vController.readings, hasLength(1));
+  });
+
+  test('accès refusé : aucune demande de prévision', () async {
+    await vController.load();
+    await vController.refresh(_lyon);
+
+    expect(vLink.forecastCalls, 0);
+    expect(vController.forecast, isEmpty);
+  });
 }

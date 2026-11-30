@@ -7,11 +7,13 @@ import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
+import 'ble/xiaomi_link.dart';
 import 'background/alert_notifier.dart';
 import 'background/background_control.dart';
 import 'background/service_watch.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'logic/error_log.dart';
+import 'native/room_pinner.dart';
 import 'net/daikin_link.dart';
 import 'net/pellet_link.dart';
 import 'net/weather_link.dart';
@@ -20,6 +22,13 @@ import 'state/ac_controller.dart';
 import 'state/plan_controller.dart';
 import 'state/house_controller.dart';
 import 'state/appearance_controller.dart';
+import 'state/command_log.dart';
+import 'state/dashboard_prefs_controller.dart';
+import 'state/window_rules_controller.dart';
+import 'state/list_prefs_controller.dart';
+import 'state/drying_controller.dart';
+import 'state/site_budget_controller.dart';
+import 'native/photo_capture.dart';
 import 'state/notes_controller.dart';
 import 'state/pellet_controller.dart';
 import 'state/weather_controller.dart';
@@ -40,7 +49,15 @@ import 'storage/file_sensor_store.dart';
 import 'storage/house_store.dart';
 import 'storage/label_store.dart';
 import 'storage/plan_store.dart';
+import 'storage/command_store.dart';
+import 'storage/dashboard_prefs_store.dart';
+import 'storage/window_rules_store.dart';
+import 'storage/list_prefs_store.dart';
+import 'storage/drying_store.dart';
+import 'storage/site_budget_store.dart';
+import 'storage/note_photos.dart';
 import 'storage/notes_store.dart';
+import 'storage/seen_news_store.dart';
 import 'storage/pellet_runs_store.dart';
 import 'storage/pellet_store.dart';
 import 'storage/probe_store.dart';
@@ -74,12 +91,15 @@ Future<void> main() async {
   final vResponses = FileResponseLog(vFolder);
   final vReadOnly = ReadOnlyController(FileReadOnlyStore(vFolder));
   await vReadOnly.load();
+  final vCommands = CommandLog(FileCommandStore(File('${vFolder.path}/commandes.json')));
+  await vCommands.load();
   final vAc = AcController(
     FileAcStore(File('${vFolder.path}/climatisations.json')),
     HttpDaikinLink(detail: vDetail, responses: vResponses),
     runsStore: FileAcRunsStore(File('${vFolder.path}/marche-clims.json')),
     detail: vDetail,
     readOnly: vReadOnly,
+    commands: vCommands,
   );
   await vAc.load();
   final vSettingsJournal = FileSettingsJournal(vFolder);
@@ -92,6 +112,7 @@ Future<void> main() async {
     HttpRelayLink(detail: vDetail, responses: vResponses),
     detail: vDetail,
     readOnly: vReadOnly,
+    commands: vCommands,
   );
   await vRelays.load();
   final vPellet = PelletController(
@@ -100,6 +121,7 @@ Future<void> main() async {
     runsStore: FilePelletRunsStore(File('${vFolder.path}/marche-poele.json')),
     detail: vDetail,
     readOnly: vReadOnly,
+    commands: vCommands,
   );
   await vPellet.load();
   final vHouse = HouseController(FileHouseStore(File('${vFolder.path}/maison.json')));
@@ -111,8 +133,27 @@ Future<void> main() async {
   await vWeather.load();
   final vLook = AppearanceController(FileAppearanceStore(File('${vFolder.path}/apparence.json')));
   await vLook.load();
-  final vNotes = NotesController(FileNotesStore(File('${vFolder.path}/notes.json')));
+  final vNotes = NotesController(
+    FileNotesStore(File('${vFolder.path}/notes.json')),
+    photos: FileNotePhotos(Directory('${vFolder.path}/photos'), capturePhoto),
+  );
   await vNotes.load();
+  final vDrying = DryingController(FileDryingStore(File('${vFolder.path}/sechage.json')));
+  await vDrying.load();
+  final vBudget = SiteBudgetController(
+    FileSiteBudgetStore(File('${vFolder.path}/budget-chantier.json')),
+  );
+  await vBudget.load();
+  final vList = ListPrefsController(FileListPrefsStore(File('${vFolder.path}/liste.json')));
+  await vList.load();
+  final vDashboard = DashboardPrefsController(
+    FileDashboardPrefsStore(File('${vFolder.path}/accueil.json')),
+  );
+  await vDashboard.load();
+  final vWindowRules = WindowRulesController(
+    FileWindowRulesStore(File('${vFolder.path}/fenetres.json')),
+  );
+  await vWindowRules.load();
   // Sans autorisation ou sans lieu, rien ne part ; au plus une récupération par heure
   unawaited(vWeather.refresh(vHouse.house.location));
   final vFiles = BackgroundFiles(vFolder);
@@ -132,6 +173,7 @@ Future<void> main() async {
   runApp(
     HomeApp(
       controller: vController,
+      xiaomiLink: BleXiaomiLink(),
       acController: vAc,
       planController: vPlan,
       relayController: vRelays,
@@ -146,6 +188,14 @@ Future<void> main() async {
       backupFiles: BackupFiles(vFolder),
       appearance: vLook,
       notes: vNotes,
+      drying: vDrying,
+      budget: vBudget,
+      pinRoom: pinRoomShortcut,
+      listPrefs: vList,
+      dashboardPrefs: vDashboard,
+      windowRules: vWindowRules,
+      commandLog: vCommands,
+      seenNews: FileSeenNewsStore(File('${vFolder.path}/nouveautes-vues.json')),
       onRestored: () async {
         await vController.load();
         await vAc.load();
@@ -156,6 +206,10 @@ Future<void> main() async {
         await vWeather.load();
         await vLook.load();
         await vNotes.load();
+        await vDrying.load();
+        await vBudget.load();
+        await vList.load();
+        await vCommands.load();
       },
       notifier: vNotifier,
       background: vBackground,

@@ -11,6 +11,7 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Relevé en arrière-plan : un service Android relève les capteurs suivis toutes les 5 minutes, appli fermée, avec une notification discrète.
 - Courbes par jour et extrêmes sur les quatorze derniers jours, en touchant la carte d'un capteur.
 - Courbes lisibles : graduations avec leur unité (°C, %), dates ou heures en dessous, valeur du point au toucher, et choix de la période (24 h, 7 jours, 30 jours, tout) sur la fiche d'une sonde.
+- Navigation : barre du bas à trois onglets. Accueil, aux blocs choisis et ordonnés par l'utilisateur (réglage en haut de la page, rangé dans `accueil.json`, repris par la sauvegarde) : météo dehors, soleil (lever, coucher, durée du jour et un schéma où le soleil avance au fil de l'heure, calculé sur la position de la maison sans réseau), saint du jour avec les fêtes mobiles et civiles, chiffres de la maison (température moyenne, plus froide, plus chaude, humidité) ; en option, alertes en cours, état du poêle, budget du chantier et raccourcis des pièces (touche une pastille pour ouvrir la fiche), Capteurs (la liste et le menu « Plus »), Réglages (service de relevé, seuils de détection d'une fenêtre ouverte, échange, accès, journaux). « À propos » s'ouvre depuis Réglages et ne garde que la version, les nouveautés, le journal des erreurs et le rapport de problème.
 - Journal détaillé : relevés, service d'arrière-plan et climatisations (permission du réseau local, chaque requête, recherche) sont notés, avec la version de l'APK en tête des exports (voir « À propos »).
 - Rôle de l'appareil dans « À propos » : normal, ou relais pour un appareil resté à la maison (en suspens, en attente d'un serveur à la maison ; voir `docs/decisions.md`).
 - Fiabilité et dépannage : temps de réponse des clims, du poêle et des relais, carte des trous de relevé sur 30 jours (trous en pointillés sur les courbes), « Tout tester » (service, batterie, réseau local, Bluetooth, clims, poêle), journal filtrable par sujet ou par mot, chronologie des alertes et des commandes.
@@ -23,6 +24,21 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Recherche, aide contextuelle et visite guidée : une loupe trouve un capteur, une pièce ou un écran ; un bouton « ? » explique chaque écran principal ; les cartes passent sur deux colonnes sur tablette ; l'appli est entièrement traduite en anglais.
 - Android natif : boutons « Absent » et « Retour » dans la notification du service, sur le widget, dans la tuile des réglages rapides et dans les raccourcis d'appli ; widget d'une pièce avec mini-courbe de 24 h. Les demandes passent par `commandes_natives.jsonl`, prises par le service (au tour suivant) ou par l'appli (à l'ouverture).
 - Affichage mural : une tablette accrochée montre chaque pièce en grand (température, humidité, consigne) en paysage et plein écran, l'écran restant allumé ; gros boutons pour allumer, éteindre et régler la consigne par 0,5 °C.
+- Air et capteur : point de rosée, humidité absolue, cycles, emplacement suspect, jours sans relevé, étalonnage sur un thermomètre de référence.
+- Chauffage, saisons et détails : coût d'un degré, deux saisons côte à côte, montée en température qui ralentit, nuits, fenêtres, objectif de saison, export CSV.
+- Bilan du chauffage : dépense estimée à la fin du mois (clim et poêle) et rappel de commande de pellets sous trois semaines d'autonomie.
+- Séchage d'une chape ou d'un enduit : suivi de l'humidité de l'air de la pièce depuis sa fiche (indicatif, voir `docs/decisions.md`), rangé dans `sechage.json`.
+- Budget de chantier : dépenses saisies à la main sur la fiche d'une pièce (objet, montant), total par pièce, repris dans la fiche PDF ; budget prévu par pièce avec le reste, nature de la dépense, export CSV, dépenses du mois dans le rapport PDF ; rangé dans `budget-chantier.json` et dans la sauvegarde. L'écran des pièces montre le budget de toute la maison.
+- Raccourci d'une pièce : le bouton « Épingler » de la fiche ajoute un raccourci sur l'écran d'accueil d'Android, après ta confirmation ; il ouvre directement la fiche.
+- Sauvegarde : date de la dernière sauvegarde (`derniere-sauvegarde.txt`, hors sauvegarde), avertissement après 30 jours, fichiers illisibles signalés, restauration au choix fichier par fichier. Le bilan du dimanche soir rappelle la sauvegarde quand elle manque ou date de plus de 30 jours.
+- Conseils de confort : ouvrir la nuit pour rafraîchir une pièce à 24 °C ou plus quand l'air extérieur prévu est d'au moins 3 °C plus frais ; la fiche d'une pièce compare la saison de chauffe en cours à la précédente (température moyenne, jours sous 18 °C) à durée égale.
+- Capteurs Xiaomi (micrologiciel libre ATC) : annonces Bluetooth écoutées pendant « Actualiser », sans connexion ; pas encore essayé sur un capteur.
+- Entretien des capteurs : capteurs peut-être déplacés (profil très changé depuis deux jours), archivage en CSV compressé des relevés de plus de deux ans.
+- Liste des capteurs : tri (emplacement, nom, plus chaud, plus frais, plus humide, dernier relevé), filtres (tous, favoris, récents, sans emplacement), étoile de favori, carte des nouveaux capteurs à placer, réglages rangés dans `liste.json`.
+- Historique des commandes (clims, poêle, relais), manuelles ou du plan, filtrable par appareil, rangé dans `commandes.json` (200 entrées au plus).
+- Comparaison de deux périodes d'un capteur (deux dernières semaines, deux derniers mois ou dates au choix), à partir de 12 relevés par période.
+- Nouveautés : après une mise à jour, les lignes nouvelles du `CHANGELOG.md` s'affichent une fois sur la liste des capteurs.
+- Thème « Horaire » : clair le jour, sombre la nuit, au lever et au coucher du soleil à la maison quand son lieu est saisi, sinon de 20 h à 7 h. Accueil : quatre indicateurs au plus, au choix, en tête de la liste. Mode invité : la lecture seule ne se quitte qu'avec le code quand il est défini.
 - Sécurité des données : code d'accès, lecture seule, journal des réglages, contrôle des relevés, archive relue après écriture et fichier abîmé mis de côté.
 - Sauvegarde : un seul fichier pour tout enregistrer et tout restaurer, pour changer de téléphone.
 - Poêle à pellets Ecoforest : température de la pièce, marche et arrêt, consigne par pas de 0,5 °C, sur le réseau de la maison (voir `docs/poele-pellets.md`).
@@ -32,7 +48,13 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Une carte par capteur : température, humidité, température de condensation (en dessous, l'eau se dépose sur les parois), niveau de l'air (sec sous 40 %, humide au-delà de 60 %) et date du dernier relevé.
 - Ré-importer un fichier ajoute les nouveaux relevés sans doubler les anciens.
 - Import d'un export CSV de l'appli ThermoPro ou d'un export fait par Home, pour récupérer l'historique des capteurs.
+- Fiche de pièce en PDF, rappel de séchage au carnet d'entretien, notes et séchage sur la chronologie de la maison.
+- Alerte de fenêtre restée ouverte (plus de 30 minutes au frais) et indicateur « Mini des 24 h » sur l'accueil.
+- Rapport du mois dernier en PDF depuis l'écran des pièces ; journal de chantier chronologique (notes de pièce et séchage) ; soupçon de fenêtre restée ouverte dans les soins des capteurs.
+- Prévisions et conseils (météo en ligne autorisée) : chauffer plus tôt quand la nuit sera plus froide que d'habitude, gel ou chaleur annoncés, meilleur moment pour aérer, poêle ou clim le moins cher demain, fin de mois corrigée du froid annoncé. Estimations aux rendements supposés.
 - Écran des pièces : température et humidité du moment par pièce, pièce la plus fraîche et la plus humide, humidité visée et conseils d'aération (avec la météo extérieure si elle est autorisée).
+- Fiche d'une pièce (toucher une pièce de la liste) : mesure du moment, extrêmes et moyenne de la semaine, surface, hauteur et volume d'air, capteurs, notes et chantiers de la pièce. Plan schématique des étages : une case par pièce, de taille proportionnelle à la surface saisie et colorée par sa température (pas un plan à l'échelle). Pièces calmes : courbe presque plate depuis plusieurs jours, peut-être inoccupée. Dimensions des pièces rangées dans `home-pieces.json` pour Atelier (voir `docs/echange-pieces.md`). Dépenses de chantier échangées avec Atelier par un fichier commun (voir `docs/echange-chantier.md`). La barre du bas montre Accueil, Capteurs, Pièces et Chauffage (ces deux-là seulement si la maison, une clim ou le poêle sont réglés) et Réglages ; l'onglet ouvert au lancement se choisit dans le réglage de l'accueil, qui offre aussi un bloc de miniatures de courbes. Une note de pièce peut recevoir une photo (appareil photo du système, aucune permission demandée) : elle reste dans le dossier `photos` de l'appli, s'ouvre en grand d'un toucher et s'efface avec la note ; la sauvegarde JSON ne la reprend pas.
+- Carnet d'entretien : chaque entretien marqué « Fait » s'écrit avec sa date dans `carnet-entretien.json`, avec le rythme réel mesuré à côté du rythme prévu.
 - Sondes et mesures : fiche d'un capteur (courbe, extrêmes), sondes du poêle et des clims avec humidité, décalage d'étalonnage et seuils par capteur, positions dans la pièce (stratification, capteur mal placé), export CSV.
 - Chauffage et énergie : lectures par pièce et par saison, durée de préchauffage observée, repères de coût.
 - Alertes et fiabilité : fenêtre ouverte, poêle ou clim sans effet, stock de pellets, historique hebdomadaire exportable, notification de test.
@@ -108,11 +130,13 @@ La CI refuse une couverture de `lib/logic` sous 95 %.
 | Fichier | Contenu |
 |---|---|
 | [docs/echange-climat.md](docs/echange-climat.md) | Format du fichier d'échange avec Atelier |
+| [docs/echange-chantier.md](docs/echange-chantier.md) | Échange des dépenses de chantier avec Atelier |
 | [docs/tp357.md](docs/tp357.md) | Ce que l'on sait du Bluetooth du TP357 et ce qui reste à vérifier |
 | [docs/daikin.md](docs/daikin.md) | API locale des climatisations Daikin, limites et points à vérifier |
 | [docs/poele-pellets.md](docs/poele-pellets.md) | Poêle à pellets Ecoforest : réseau, identifiants, requêtes |
 | [docs/relais.md](docs/relais.md) | Garage et Velux par relais Wi-Fi : matériel, branchement, sécurité |
 | [docs/securite.md](docs/securite.md) | Permissions Android, ce qui sort du téléphone, secrets |
+| [docs/verification-android.md](docs/verification-android.md) | Ce qui se vérifie sur le téléphone après un changement du natif |
 | [docs/architecture.md](docs/architecture.md) | Couches du code, données, tests, comment ajouter un appareil |
 | [docs/decisions.md](docs/decisions.md) | Choix qui ne se devinent pas à la lecture du code |
 | [CHANGELOG.md](CHANGELOG.md) | Historique des versions |

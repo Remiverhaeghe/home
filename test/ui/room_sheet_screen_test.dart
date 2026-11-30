@@ -1,0 +1,444 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/house.dart';
+import 'package:home/logic/site_budget.dart';
+import 'package:home/logic/notes.dart';
+import 'package:home/logic/reading.dart';
+import 'package:home/state/house_controller.dart';
+import 'package:home/state/notes_controller.dart';
+import 'package:home/state/site_budget_controller.dart';
+import 'package:home/state/sensors_controller.dart';
+import 'package:home/storage/house_store.dart';
+import 'package:home/storage/note_photos.dart';
+import 'package:home/storage/notes_store.dart';
+import 'package:home/storage/site_budget_store.dart';
+import 'package:home/storage/sensor_store.dart';
+import 'package:home/ui/room_sheet_screen.dart';
+
+import '../support/localized.dart';
+
+void main() {
+  final vNow = DateTime(2026, 11, 29, 12);
+
+  Future<(SensorsController, HouseController)> build({bool pSized = true}) async {
+    final vSensors = SensorsController(
+      MemorySensorStore([
+        Sensor(
+          name: 'a',
+          readings: [
+            for (var vHour = 5; vHour > 0; vHour--)
+              Reading(
+                at: vNow.subtract(Duration(hours: vHour)),
+                temp: 18 + vHour.toDouble(),
+                humidity: 50,
+              ),
+          ],
+        ),
+      ]),
+    );
+    await vSensors.load();
+    final vHouse = HouseController(
+      MemoryHouseStore(
+        House(
+          places: {
+            'a': SensorPlace(
+              room: 'Salon',
+              floor: 0,
+              area: pSized ? 25 : null,
+              ceiling: pSized ? 2.5 : null,
+            ),
+          },
+        ),
+      ),
+    );
+    await vHouse.load();
+
+    return (vSensors, vHouse);
+  }
+
+  testWidgets('la fiche montre le moment, la semaine et les dimensions', (pTester) async {
+    final (vSensors, vHouse) = await build();
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(room: 'Salon', sensors: vSensors, house: vHouse, clock: () => vNow),
+      ),
+    );
+
+    expect(find.text('Fiche : Salon'), findsOneWidget);
+    expect(find.text('Rez-de-chaussée'), findsOneWidget);
+    expect(find.byKey(const Key('sheet-now')).evaluate(), isNotEmpty);
+    expect(find.textContaining('19,0 °C'), findsWidgets);
+    expect(find.textContaining('de 19,0 °C à 23,0 °C'), findsOneWidget);
+    expect(find.textContaining('5 relevés'), findsOneWidget);
+    expect(find.text('25,0 m² sous 2,5 m de plafond'), findsOneWidget);
+    expect(find.textContaining('62,5 m³'), findsOneWidget);
+    expect(find.text('Capteurs : a'), findsOneWidget);
+    // Sans contrôleur de notes, pas de section de notes
+    expect(find.text('Notes et chantiers'), findsNothing);
+  });
+
+  testWidgets('sans dimensions, la fiche dit où les saisir', (pTester) async {
+    final (vSensors, vHouse) = await build(pSized: false);
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(room: 'Salon', sensors: vSensors, house: vHouse, clock: () => vNow),
+      ),
+    );
+
+    expect(find.byKey(const Key('sheet-no-size')), findsOneWidget);
+  });
+
+  testWidgets('une note ajoutée sur la fiche est rangée avec la pièce', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    final vStore = MemoryNotesStore([
+      HouseNote(at: DateTime(2026, 10, 1), text: 'Fenêtre changée', room: 'salon'),
+    ]);
+    final vNotes = NotesController(vStore);
+    await vNotes.load();
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          notes: vNotes,
+          clock: () => vNow,
+        ),
+      ),
+    );
+    expect(find.text('Fenêtre changée'), findsOneWidget);
+
+    await pTester.ensureVisible(find.byKey(const Key('sheet-note-add')));
+    await pTester.tap(find.byKey(const Key('sheet-note-add')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('room-note-text')), 'Peinture refaite');
+    await pTester.tap(find.byKey(const Key('room-note-save')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Peinture refaite'), findsOneWidget);
+    expect(vStore.saved.first.room, 'Salon');
+    expect(vStore.saved.first.at, DateTime(2026, 11, 29));
+  });
+
+  testWidgets('une photo jointe à une note s\'affiche en miniature sur la fiche', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    final vStore = MemoryNotesStore();
+    final vPhotos = MemoryNotePhotos(['note-7.jpg']);
+    final vNotes = NotesController(vStore, photos: vPhotos);
+    await vNotes.load();
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          notes: vNotes,
+          clock: () => vNow,
+        ),
+      ),
+    );
+    await pTester.ensureVisible(find.byKey(const Key('sheet-note-add')));
+    await pTester.tap(find.byKey(const Key('sheet-note-add')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('room-note-text')), 'Mur refait');
+    await pTester.tap(find.byKey(const Key('room-note-photo')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('room-note-preview')), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('room-note-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vStore.saved.first.photo, 'note-7.jpg');
+    expect(find.byKey(const Key('note-photo-note-7.jpg')), findsOneWidget);
+  });
+
+  testWidgets('annuler la note efface la photo qui vient d\'être prise', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    final vPhotos = MemoryNotePhotos(['note-8.jpg']);
+    final vNotes = NotesController(MemoryNotesStore(), photos: vPhotos);
+    await vNotes.load();
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          notes: vNotes,
+          clock: () => vNow,
+        ),
+      ),
+    );
+    await pTester.ensureVisible(find.byKey(const Key('sheet-note-add')));
+    await pTester.tap(find.byKey(const Key('sheet-note-add')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('room-note-photo')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('room-note-cancel')));
+    await pTester.pumpAndSettle();
+
+    expect(vPhotos.deleted, ['note-8.jpg']);
+    expect(vNotes.notes, isEmpty);
+  });
+
+  testWidgets('une dépense saisie sur la fiche est rangée avec la pièce et totalisée', (
+    pTester,
+  ) async {
+    final (vSensors, vHouse) = await build();
+    final vStore = MemorySiteBudgetStore();
+    final vBudget = SiteBudgetController(vStore);
+    await vBudget.load();
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          budget: vBudget,
+          clock: () => vNow,
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('budget-empty')), findsOneWidget);
+
+    await pTester.ensureVisible(find.byKey(const Key('budget-add')));
+    await pTester.tap(find.byKey(const Key('budget-add')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('budget-label')), 'Parquet');
+    await pTester.enterText(find.byKey(const Key('budget-amount')), '600,5');
+    await pTester.tap(find.byKey(const Key('budget-save')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Parquet'), findsOneWidget);
+    expect(find.textContaining('600'), findsWidgets);
+    expect(vStore.saved.items.single.room, 'Salon');
+    expect(vStore.saved.items.single.amount, 600.5);
+
+    await pTester.tap(find.byIcon(Icons.delete_outline));
+    await pTester.pumpAndSettle();
+    expect(vStore.saved.items, isEmpty);
+    expect(find.byKey(const Key('budget-empty')), findsOneWidget);
+  });
+
+  testWidgets('un montant invalide n\'enregistre rien', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    final vStore = MemorySiteBudgetStore();
+    final vBudget = SiteBudgetController(vStore);
+    await vBudget.load();
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          budget: vBudget,
+          clock: () => vNow,
+        ),
+      ),
+    );
+    await pTester.ensureVisible(find.byKey(const Key('budget-add')));
+    await pTester.tap(find.byKey(const Key('budget-add')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('budget-label')), 'Colle');
+    await pTester.enterText(find.byKey(const Key('budget-amount')), 'abc');
+    await pTester.tap(find.byKey(const Key('budget-save')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('budget-save')), findsOneWidget);
+    expect(vStore.saved.items, isEmpty);
+  });
+
+  testWidgets('le budget prévu, la nature et le reste se saisissent sur la fiche', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    final vStore = MemorySiteBudgetStore();
+    final vBudget = SiteBudgetController(vStore);
+    await vBudget.load();
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          budget: vBudget,
+          clock: () => vNow,
+        ),
+      ),
+    );
+
+    await pTester.ensureVisible(find.byKey(const Key('budget-plan')));
+    await pTester.tap(find.byKey(const Key('budget-plan')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('budget-planned-amount')), '500');
+    await pTester.tap(find.byKey(const Key('budget-planned-save')));
+    await pTester.pumpAndSettle();
+    expect(vStore.saved.planned, {'Salon': 500});
+
+    await pTester.ensureVisible(find.byKey(const Key('budget-add')));
+    await pTester.tap(find.byKey(const Key('budget-add')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('budget-label')), 'Parquet');
+    await pTester.enterText(find.byKey(const Key('budget-amount')), '600');
+    await pTester.tap(find.byKey(const Key('budget-kind')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.text('Matériaux').last);
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('budget-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vStore.saved.items.single.kind, ExpenseKind.materials);
+    expect(find.textContaining('Dépassé de 100,00'), findsOneWidget);
+  });
+
+  testWidgets('l\'export CSV des dépenses part dans un fichier', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    final vBudget = SiteBudgetController(
+      MemorySiteBudgetStore(
+        SiteBudgetData(
+          items: [
+            BudgetItem(at: DateTime(2026, 11, 20), room: 'Salon', label: 'Colle', amount: 12),
+          ],
+        ),
+      ),
+    );
+    await vBudget.load();
+    String? vName;
+    String? vContent;
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          budget: vBudget,
+          saveFile: (pName, pBytes) async {
+            vName = pName;
+            vContent = utf8.decode(pBytes);
+
+            return true;
+          },
+          clock: () => vNow,
+        ),
+      ),
+    );
+    await pTester.ensureVisible(find.byKey(const Key('budget-csv')));
+    await pTester.tap(find.byKey(const Key('budget-csv')));
+    await pTester.pumpAndSettle();
+
+    expect(vName, 'home-budget-chantier.csv');
+    expect(vContent, contains('2026-11-20;Salon;other;Colle;12,00'));
+    expect(find.text('Dépenses exportées.'), findsOneWidget);
+  });
+
+  testWidgets('le bouton d\'épinglage demande le raccourci de la pièce', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    final vAsked = <String>[];
+    var vOk = true;
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          pinRoom: (pRoom) async {
+            vAsked.add(pRoom);
+
+            return vOk;
+          },
+          clock: () => vNow,
+        ),
+      ),
+    );
+
+    await pTester.tap(find.byKey(const Key('sheet-pin')));
+    await pTester.pumpAndSettle();
+    expect(vAsked, ['Salon']);
+    expect(find.text('Android demande de confirmer l\'ajout du raccourci.'), findsOneWidget);
+
+    vOk = false;
+    await pTester.tap(find.byKey(const Key('sheet-pin')));
+    await pTester.pumpAndSettle();
+    expect(find.text('Le raccourci n\'a pas pu être demandé.'), findsOneWidget);
+  });
+
+  testWidgets('sans fonction d\'épinglage, le bouton n\'existe pas', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(room: 'Salon', sensors: vSensors, house: vHouse, clock: () => vNow),
+      ),
+    );
+
+    expect(find.byKey(const Key('sheet-pin')), findsNothing);
+  });
+
+  testWidgets('une pièce sans capteur n\'a pas de fiche', (pTester) async {
+    final (vSensors, vHouse) = await build();
+
+    await pTester.pumpWidget(
+      localized(RoomSheetScreen(room: 'Cave', sensors: vSensors, house: vHouse, clock: () => vNow)),
+    );
+
+    expect(find.textContaining('Range les capteurs dans des pièces'), findsOneWidget);
+  });
+
+  testWidgets('la fiche s\'exporte en PDF avec ses dimensions et ses notes', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    final vNotes = NotesController(
+      MemoryNotesStore([
+        HouseNote(at: DateTime(2026, 11, 20), text: 'Plinthes posées', room: 'Salon'),
+      ]),
+    );
+    await vNotes.load();
+    String? vName;
+    Uint8List? vBytes;
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          notes: vNotes,
+          clock: () => vNow,
+          saveFile: (pName, pBytes) async {
+            vName = pName;
+            vBytes = pBytes;
+
+            return true;
+          },
+        ),
+      ),
+    );
+    await pTester.tap(find.byKey(const Key('sheet-pdf')));
+    await pTester.pump();
+
+    final vText = latin1.decode(vBytes!);
+    expect(vName, 'home-piece-salon.pdf');
+    expect(vText, contains('(Pi\xE8ce : Salon)'));
+    expect(vText, contains('Surface 25,0 m'));
+    expect(vText, contains('volume 62,5'));
+    expect(vText, contains('Temp\xE9rature moyenne par jour'));
+    expect(vText, contains('20/11/2026 : Plinthes pos'));
+    expect(find.text('Fiche enregistrée.'), findsOneWidget);
+  });
+
+  testWidgets('sans moyen d\'enregistrer, pas de bouton PDF', (pTester) async {
+    final (vSensors, vHouse) = await build();
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(room: 'Salon', sensors: vSensors, house: vHouse, clock: () => vNow),
+      ),
+    );
+
+    expect(find.byKey(const Key('sheet-pdf')), findsNothing);
+  });
+}

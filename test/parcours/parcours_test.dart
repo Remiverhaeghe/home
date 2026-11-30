@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/app.dart';
 import 'package:home/state/house_controller.dart';
+import 'package:home/state/site_budget_controller.dart';
 import 'package:home/state/sensors_controller.dart';
 import 'package:home/storage/house_store.dart';
+import 'package:home/storage/site_budget_store.dart';
 import 'package:home/storage/sensor_store.dart';
 
 import '../captures/demo.dart';
@@ -20,7 +22,7 @@ void main() {
     await vSensors.load();
     final vHouse = HouseController(MemoryHouseStore(demoHouse()));
     await vHouse.load();
-    await pTester.pumpWidget(HomeApp(controller: vSensors, houseController: vHouse));
+    await pTester.pumpWidget(HomeApp(startTab: 1, controller: vSensors, houseController: vHouse));
     await pTester.pumpAndSettle();
   }
 
@@ -76,5 +78,72 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('help-body')), findsOneWidget);
+  });
+
+  testWidgets('une dépense de chantier se saisit depuis la fiche d\'une pièce', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 2340);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
+    final vSensors = SensorsController(MemorySensorStore(demoSensors()));
+    await vSensors.load();
+    final vHouse = HouseController(MemoryHouseStore(demoHouse()));
+    await vHouse.load();
+    final vStore = MemorySiteBudgetStore();
+    final vBudget = SiteBudgetController(vStore);
+    await vBudget.load();
+    await pTester.pumpWidget(
+      HomeApp(startTab: 1, controller: vSensors, houseController: vHouse, budget: vBudget),
+    );
+    await pTester.pumpAndSettle();
+
+    await openMenuEntry(pTester, 'Les pièces');
+    await pTester.scrollUntilVisible(
+      find.byKey(const Key('room-Salon')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pTester.tap(find.byKey(const Key('room-Salon')));
+    await pTester.pumpAndSettle();
+    await pTester.ensureVisible(find.byKey(const Key('budget-add')));
+    await pTester.tap(find.byKey(const Key('budget-add')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('budget-label')), 'Plinthes');
+    await pTester.enterText(find.byKey(const Key('budget-amount')), '85');
+    await pTester.tap(find.byKey(const Key('budget-save')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('budget-total')), findsOneWidget);
+    expect(find.textContaining('85,00'), findsWidgets);
+    expect(vStore.saved.items.single.room, 'Salon');
+
+    await goBack(pTester);
+    await goBack(pTester);
+
+    expect(find.byTooltip('Rechercher'), findsOneWidget);
+  });
+
+  /// Lien reçu pendant que l'appli est ouverte : on appelle l'observateur de l'appli, ce que fait
+  /// Flutter à la réception du message de navigation d'Android.
+  Future<void> pushLink(WidgetTester pTester, String pUri) async {
+    final vObserver = pTester.state(find.byType(HomeApp)) as WidgetsBindingObserver;
+    await vObserver.didPushRouteInformation(RouteInformation(uri: Uri.parse(pUri)));
+  }
+
+  testWidgets('un lien de pièce ouvre sa fiche, une pièce inconnue ne fait rien', (pTester) async {
+    await openApp(pTester);
+
+    await pushLink(pTester, 'home:///piece/Pi%C3%A8ce%20inconnue');
+    await pTester.pumpAndSettle();
+    expect(find.byTooltip('Rechercher'), findsOneWidget);
+
+    await pushLink(pTester, 'home:///piece/Salle%20de%20bain');
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('Salle de bain'), findsWidgets);
+    expect(find.byKey(const Key('sheet-now')), findsOneWidget);
+
+    await goBack(pTester);
+
+    expect(find.byTooltip('Rechercher'), findsOneWidget);
   });
 }

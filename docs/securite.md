@@ -17,12 +17,13 @@ Relevé de ce que l'appli demande et de ce qu'elle envoie, d'après le manifeste
 ## Ce qui sort du téléphone
 
 - Climatisations, poêle, relais : uniquement vers une adresse privée. `isPrivateAddress` refuse toute autre adresse à l'enregistrement et avant chaque requête (`lib/net/daikin_link.dart`). La recherche des clims par diffusion UDP ignore les réponses hors réseau privé.
-- Météo extérieure : désactivée au départ. Activée, elle appelle le seul serveur Open-Meteo et ne lui envoie que les coordonnées de la maison (`lib/net/weather_link.dart`).
+- Météo extérieure : désactivée au départ. Activée, elle appelle le seul serveur Open-Meteo et ne lui envoie que les coordonnées de la maison (`lib/net/weather_link.dart`), pour deux demandes : les relevés des derniers jours et les prévisions des trois prochains jours. Les dernières prévisions sont rangées dans `previsions.json` pour le bilan du soir (elles ne sont pas dans la sauvegarde et un fichier de plus de 12 heures est ignoré) ; le service d'arrière-plan ne contacte pas Open-Meteo lui-même.
 - Aucun compte, aucun serveur à soi, aucun traceur, aucun envoi automatique du journal d'erreurs.
 
 ## Secrets
 
 - Le mot de passe du poêle et les identifiants des relais sont saisis dans l'appli et rangés dans les fichiers de données du téléphone. Ils ne sont jamais dans le dépôt.
+- Raccourci d'une pièce : `PinRoomActivity` est exportée pour recevoir `home-pin:///<nom>` de l'appli. Une autre appli peut donc lui envoyer ce lien ; Android demande alors à l'utilisateur de confirmer l'ajout, et le raccourci ne fait qu'ouvrir une fiche de pièce de Home. Elle n'envoie rien sur Internet (`url_launcher` ne fait ici que lancer l'activité locale).
 - La sauvegarde exportée contient ces identifiants en clair. L'écran Sauvegarde le dit, le fichier est à garder en lieu sûr et à ne pas partager.
 - Le journal d'erreurs ne reprend ni adresses, ni identifiants, ni relevés.
 

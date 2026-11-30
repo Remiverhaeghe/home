@@ -9,6 +9,8 @@ import '../logic/vacation.dart';
 import '../net/pellet_link.dart';
 import 'access_controls.dart';
 import '../storage/detail_log.dart';
+import '../logic/command_history.dart';
+import 'command_log.dart';
 import '../storage/pellet_runs_store.dart';
 import '../storage/pellet_store.dart';
 
@@ -27,6 +29,7 @@ class PelletController extends ChangeNotifier {
     DateTime Function() clock = DateTime.now,
     this.detail,
     this.readOnly,
+    this.commands,
   }) : _runsStore = runsStore ?? MemoryPelletRunsStore(),
        _clock = clock;
 
@@ -40,6 +43,9 @@ class PelletController extends ChangeNotifier {
 
   /// Lecture seule : ni allumage ni consigne tant qu'elle est active ; l'arrêt reste permis.
   final ReadOnlyController? readOnly;
+
+  /// Historique des commandes, toujours tenu.
+  final CommandLog? commands;
   var _runs = const PelletRuns();
   PelletStove? _stove;
   PelletState? _state;
@@ -184,6 +190,7 @@ class PelletController extends ChangeNotifier {
     } on Object {
       // Le journal ne doit jamais bloquer le poêle
     }
+    await commands?.add(CommandKind.stove, 'poêle ${maskHost(vStove.host)} : $pWhat');
     await refresh();
 
     return PelletResult.done;

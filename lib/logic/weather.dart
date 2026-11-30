@@ -29,6 +29,22 @@ Uri weatherUri(HouseLocation pLocation, {int pPastDays = 7}) => Uri(
   },
 );
 
+/// Demande des prévisions horaires (température et humidité à 2 m) pour les [pDays] prochains
+/// jours, à l'heure locale du lieu. Même serveur, mêmes coordonnées seules.
+Uri forecastUri(HouseLocation pLocation, {int pDays = 3}) => Uri(
+  scheme: 'https',
+  host: weatherHost,
+  path: '/v1/forecast',
+  queryParameters: {
+    'latitude': pLocation.latitude.toStringAsFixed(4),
+    'longitude': pLocation.longitude.toStringAsFixed(4),
+    'hourly': 'temperature_2m,relative_humidity_2m',
+    'past_days': '0',
+    'forecast_days': '$pDays',
+    'timezone': 'auto',
+  },
+);
+
 /// Lit la réponse. Les heures à venir et les valeurs manquantes sont ignorées ; une réponse
 /// inattendue donne une liste vide.
 List<Reading> parseWeather(String pJson, {required DateTime pNow}) {
@@ -61,6 +77,54 @@ List<Reading> parseWeather(String pJson, {required DateTime pNow}) {
   }
 
   return rReadings;
+}
+
+/// Lit une réponse de prévisions : seules les heures à partir de [pNow] (arrondi à l'heure) sont
+/// gardées, les valeurs manquantes sont ignorées.
+List<Reading> parseForecast(String pJson, {required DateTime pNow}) {
+  final vAll = parseWeather(pJson, pNow: DateTime(9999));
+  final vFrom = DateTime(pNow.year, pNow.month, pNow.day, pNow.hour);
+
+  return [
+    for (final vReading in vAll)
+      if (!vReading.at.isBefore(vFrom)) vReading,
+  ];
+}
+
+/// Fichier `previsions.json` : les dernières prévisions reçues, rangées pour que le service
+/// d'arrière-plan les lise. Elles se périment vite : un fichier plus vieux que [forecastMaxAge]
+/// est ignoré à la lecture.
+String forecastFileJson(List<Reading> pForecast, DateTime pFetchedAt) => jsonEncode({
+  'version': 1,
+  'recu': pFetchedAt.toIso8601String(),
+  'readings': [
+    for (final vReading in pForecast)
+      {'at': vReading.at.toIso8601String(), 'temp': vReading.temp, 'humidity': vReading.humidity},
+  ],
+});
+
+/// Âge au-delà duquel des prévisions rangées ne servent plus.
+const forecastMaxAge = Duration(hours: 12);
+
+/// Relit le fichier de prévisions ; vide s'il est abîmé, d'une autre version ou trop vieux à [pNow].
+List<Reading> parseForecastFile(String pText, DateTime pNow) {
+  final Object? vRoot;
+  try {
+    vRoot = jsonDecode(pText);
+  } on FormatException {
+    return [];
+  }
+  if (vRoot is! Map<String, dynamic> || vRoot['version'] != 1) {
+    return [];
+  }
+  final vFetched = vRoot['recu'] is String ? DateTime.tryParse(vRoot['recu'] as String) : null;
+  if (vFetched == null || pNow.difference(vFetched) > forecastMaxAge) {
+    return [];
+  }
+
+  return parseWeatherFile(
+    jsonEncode({'version': 1, 'enabled': false, 'readings': vRoot['readings']}),
+  ).readings;
 }
 
 /// Ajoute des relevés à l'archive : une même heure est remplacée, jamais doublée, et ce qui a plus

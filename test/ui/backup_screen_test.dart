@@ -54,7 +54,11 @@ void main() {
 
     await pTester.runAsync(() async {
       await pTester.tap(find.text('Enregistrer une sauvegarde'));
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+      // La lecture des fichiers est réelle : on attend la sauvegarde plutôt qu'un délai fixe
+      final vMark = File('${vFolder.path}/derniere-sauvegarde.txt');
+      for (var vTry = 0; vTry < 100 && !(vSavedName != null && vMark.existsSync()); vTry++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
     });
     await pTester.pumpAndSettle();
 
@@ -124,6 +128,10 @@ void main() {
     File('${vFolder.path}/notes.json').writeAsStringSync('{}');
     await open(pTester);
     await settle(pTester);
+    for (var vTry = 0; vTry < 100 && find.text('Total : 2,0 Ko').evaluate().isEmpty; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await pTester.pump();
+    }
 
     expect(find.text('Total : 2,0 Ko'), findsOneWidget);
     expect(find.byKey(const Key('data-size-maison.json')), findsOneWidget);
@@ -145,6 +153,55 @@ void main() {
     await settle(pTester);
 
     expect(find.byKey(const Key('data-size-alert')), findsNothing);
+  });
+
+  testWidgets('on peut ne restaurer qu\'une partie des fichiers', (pTester) async {
+    vPicked = backupJson({
+      'maison.json': '{"neuf":true}',
+      'notes.json': '{"version":1,"notes":[]}',
+    }, DateTime(2026, 11, 1));
+    await open(pTester);
+
+    await pTester.tap(find.text('Restaurer une sauvegarde'));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('restore-file-notes.json')));
+    await pTester.pump();
+    await pTester.tap(find.widgetWithText(FilledButton, 'Restaurer'));
+    await pTester.pump();
+    final vTarget = File('${vFolder.path}/maison.json');
+    for (var vTry = 0; vTry < 100 && !vTarget.existsSync(); vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await pTester.pump();
+    }
+    await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await pTester.pumpAndSettle();
+
+    expect(vTarget.existsSync(), isTrue);
+    expect(File('${vFolder.path}/notes.json').existsSync(), isFalse);
+    expect(find.text('1 fichiers restaurés.'), findsOneWidget);
+  });
+
+  testWidgets('enregistrer une sauvegarde note sa date', (pTester) async {
+    await open(pTester);
+
+    await pTester.runAsync(() async {
+      await pTester.tap(find.text('Enregistrer une sauvegarde'));
+      for (var vTry = 0; vTry < 100 && vSavedName == null; vTry++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+      for (var vTry = 0; vTry < 100 && (await vFiles.lastBackup()) == null; vTry++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    });
+    await pTester.pumpAndSettle();
+
+    expect(await pTester.runAsync(vFiles.lastBackup), DateTime(2026, 11, 27, 21));
+  });
+
+  testWidgets('un fichier de date abîmé ne donne pas de dernière sauvegarde', (pTester) async {
+    File('${vFolder.path}/derniere-sauvegarde.txt').writeAsStringSync('n importe quoi');
+
+    expect(await pTester.runAsync(vFiles.lastBackup), isNull);
   });
 
   testWidgets('sans archive, pas de bouton de restauration rapide', (pTester) async {

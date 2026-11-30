@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -8,8 +10,11 @@ import '../state/house_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/plan_controller.dart';
 import '../state/sensors_controller.dart';
+import '../storage/season_store.dart';
 import 'heating_cost_bars.dart';
 import 'heating_insights_section.dart';
+import 'heating_more_section.dart';
+import 'forecast_section.dart';
 import 'help_button.dart';
 import 'heating_plus_section.dart';
 import 'hour_choice.dart';
@@ -24,6 +29,8 @@ class HeatingReportScreen extends StatelessWidget {
     this.sensors,
     this.house,
     this.plan,
+    this.seasons,
+    this.saveFile,
     this.clock = DateTime.now,
   });
 
@@ -36,6 +43,12 @@ class HeatingReportScreen extends StatelessWidget {
 
   /// Planning des pièces : sans lui, la suite du bilan (heure de départ, week-end, confort) manque.
   final PlanController? plan;
+
+  /// Saisons gardées et objectif de dépense ; sans lui, ces lignes n'apparaissent pas.
+  final SeasonStore? seasons;
+
+  /// Enregistre un fichier ; sans lui, pas d'export CSV.
+  final Future<bool> Function(String pFileName, Uint8List pBytes)? saveFile;
   final DateTime Function() clock;
 
   /// Coût du poêle sur [pDays] jours, null sans poêle, sans débit ou sans prix du sac.
@@ -70,7 +83,7 @@ class HeatingReportScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(vTexts.heatingTitle),
+        title: Text(vTexts.heatingReportTitle),
         actions: const [HelpButton(topic: HelpTopic.heating)],
       ),
       body: ListenableBuilder(
@@ -126,6 +139,8 @@ class HeatingReportScreen extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: 12),
+                ForecastSection(ac: ac, pellet: pellet, now: vNow),
+                const SizedBox(height: 12),
                 Text(vTexts.heatingMonthTitle, style: Theme.of(pContext).textTheme.titleMedium),
                 const SizedBox(height: 4),
                 if (vTotal == null)
@@ -165,6 +180,16 @@ class HeatingReportScreen extends StatelessWidget {
                   sensors: sensors,
                   house: house,
                   now: vNow,
+                ),
+              if (ac.units.isNotEmpty || vStoveConfigured)
+                HeatingMoreSection(
+                  ac: ac,
+                  pellet: pellet,
+                  sensors: sensors,
+                  house: house,
+                  now: vNow,
+                  store: seasons,
+                  saveFile: saveFile,
                 ),
               if (plan != null && sensors != null && ac.units.isNotEmpty)
                 HeatingPlusSection(ac: ac, plan: plan!, sensors: sensors!, now: vNow),

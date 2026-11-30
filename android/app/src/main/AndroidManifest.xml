@@ -52,6 +52,10 @@
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
+            <!-- Le raccourci d'une pièce ouvre home:///piece/<nom>, lu par l'appli au démarrage. -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="true" />
         </activity>
         <!-- Cible des raccourcis : note la demande et se ferme, sans interface. -->
         <activity
@@ -60,6 +64,21 @@
             android:exported="false"
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
+        <!-- Demande d'épinglage d'un raccourci de pièce : reçue de l'appli, sans interface. Android
+             demande confirmation avant d'ajouter quoi que ce soit à l'écran d'accueil. -->
+        <activity
+            android:name=".PinRoomActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="home-pin" />
+            </intent-filter>
+        </activity>
         <!-- Tuile des réglages rapides : bascule l'absence de la maison. -->
         <service
             android:name=".AwayTileService"

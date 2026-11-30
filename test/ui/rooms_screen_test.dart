@@ -47,9 +47,13 @@ void main() {
     );
     await vHouse.load();
 
+    pTester.view.physicalSize = const Size(800, 2400);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
     await pTester.pumpWidget(localized(RoomsScreen(sensors: vSensors, house: vHouse)));
 
-    expect(find.text('Chambre'), findsNWidgets(2));
+    // Une tuile de la carte thermique, une case du plan et la ligne de la liste
+    expect(find.text('Chambre'), findsNWidgets(3));
     expect(find.textContaining('La plus fraîche'), findsOneWidget);
     expect(find.textContaining('La plus humide'), findsOneWidget);
     expect(find.text('16,0 °C · 72,0 %'), findsOneWidget);
@@ -103,6 +107,68 @@ void main() {
       expect(vName, 'home-bilan.pdf');
       expect(latin1.decode(vBytes!), startsWith('%PDF-1.4'));
       expect(find.text('Bilan enregistré.'), findsOneWidget);
+    });
+
+    testWidgets('le rapport du mois dernier s\'enregistre sous le nom du mois', (pTester) async {
+      final (vSensors, vHouse) = await controllers();
+      String? vName;
+      Uint8List? vBytes;
+
+      await pTester.pumpWidget(
+        localized(
+          RoomsScreen(
+            sensors: vSensors,
+            house: vHouse,
+            clock: () => DateTime(2026, 12, 3, 12),
+            saveFile: (pName, pBytes) async {
+              vName = pName;
+              vBytes = pBytes;
+
+              return true;
+            },
+          ),
+        ),
+      );
+      await pTester.tap(find.byKey(const Key('rooms-month-pdf')));
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('month-choice-1')));
+      await pTester.pumpAndSettle();
+
+      expect(vName, 'home-rapport-2026-11.pdf');
+      expect(latin1.decode(vBytes!), contains('Rapport de novembre 2026'));
+      expect(find.text('Rapport du mois enregistré.'), findsOneWidget);
+    });
+
+    testWidgets('un autre mois se choisit, et fermer le choix n\'enregistre rien', (pTester) async {
+      final (vSensors, vHouse) = await controllers();
+      final vNames = <String>[];
+
+      await pTester.pumpWidget(
+        localized(
+          RoomsScreen(
+            sensors: vSensors,
+            house: vHouse,
+            clock: () => DateTime(2026, 12, 3, 12),
+            saveFile: (pName, _) async {
+              vNames.add(pName);
+
+              return true;
+            },
+          ),
+        ),
+      );
+      await pTester.tap(find.byKey(const Key('rooms-month-pdf')));
+      await pTester.pumpAndSettle();
+      await pTester.tapAt(const Offset(5, 5));
+      await pTester.pumpAndSettle();
+      expect(vNames, isEmpty);
+
+      await pTester.tap(find.byKey(const Key('rooms-month-pdf')));
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('month-choice-3')));
+      await pTester.pumpAndSettle();
+
+      expect(vNames, ['home-rapport-2026-09.pdf']);
     });
 
     testWidgets('renoncer à l\'enregistrement n\'affiche rien', (pTester) async {

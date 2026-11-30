@@ -1,11 +1,15 @@
 import 'dart:io';
 
+import '../logic/backup_health.dart';
 import '../logic/day_summary.dart';
 import '../logic/pending_readings.dart';
 import '../logic/reports.dart';
+import '../logic/tomorrow_advice.dart';
+import '../logic/weather.dart';
 import '../storage/background_files.dart';
 import '../storage/file_sensor_store.dart';
 import '../storage/house_store.dart';
+import '../storage/weather_store.dart';
 import 'alert_notifier.dart';
 
 /// Envoie le bilan du soir et celui du lundi quand ils sont voulus et que leur heure est passée.
@@ -39,7 +43,16 @@ Future<int> sendReportsIfDue({
   if (vEvening) {
     final vSummary = buildEveningSummary(vSensors, vHouse, pNow);
     if (vSummary != null) {
-      await pNotifier.showSummary(vSummary.title, vSummary.body, pId: eveningNotificationId);
+      final vAdvice = await _tomorrowAdvice(pFolder, pNow);
+      final vReminder = backupReminder(await _lastBackup(pFolder), pNow);
+      final vBody = vAdvice.isEmpty
+          ? vSummary.body
+          : '${vSummary.body} Demain : ${vAdvice.join(' ; ')}.';
+      await pNotifier.showSummary(
+        vSummary.title,
+        vReminder == null ? vBody : '$vBody $vReminder',
+        pId: eveningNotificationId,
+      );
       await vFiles.markEveningSent(pNow);
       vSent++;
     }
@@ -54,4 +67,26 @@ Future<int> sendReportsIfDue({
   }
 
   return vSent;
+}
+
+/// Date de la dernière sauvegarde notée par l'appli, null sans fichier lisible.
+Future<DateTime?> _lastBackup(Directory pFolder) async {
+  final vFile = File('${pFolder.path}/derniere-sauvegarde.txt');
+
+  return await vFile.exists() ? DateTime.tryParse((await vFile.readAsString()).trim()) : null;
+}
+
+/// Conseils de demain d'après les prévisions rangées par l'appli ; vide sans fichier récent.
+Future<List<String>> _tomorrowAdvice(Directory pFolder, DateTime pNow) async {
+  final vForecastFile = File('${pFolder.path}/previsions.json');
+  if (!await vForecastFile.exists()) {
+    return const [];
+  }
+  final vArchive = await FileWeatherStore(File('${pFolder.path}/meteo.json')).load();
+
+  return tomorrowAdvice(
+    pForecast: parseForecastFile(await vForecastFile.readAsString(), pNow),
+    pArchive: vArchive.readings,
+    pNow: pNow,
+  );
 }

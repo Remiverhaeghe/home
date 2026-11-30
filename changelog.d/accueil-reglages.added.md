@@ -1,0 +1,2 @@
+- Barre du bas à trois onglets : Accueil, Capteurs, Réglages. L'appli s'ouvre sur l'accueil (météo dehors, chiffres de la maison, bouton vers les capteurs).
+- Onglet Réglages : service de relevé, échange, accès et journaux. « À propos » ne garde que la version, les nouveautés, le journal des erreurs et le rapport de problème.

@@ -83,6 +83,14 @@ class AppLockController extends ChangeNotifier {
     return vResult;
   }
 
+  /// Vérifie le code sans rien déverrouiller ; sans code défini, tout passe.
+  Future<UnlockResult> verify(String pPin) async {
+    final vResult = await _check(pPin);
+    notifyListeners();
+
+    return vResult;
+  }
+
   Future<UnlockResult> _check(String pPin) async {
     final vData = _data;
     if (vData == null) {

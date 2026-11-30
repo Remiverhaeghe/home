@@ -27,6 +27,26 @@ void main() {
     expect(vStore.saved.textScale, 1.3);
   });
 
+  testWidgets('le thème horaire se choisit et explique ses heures', (pTester) async {
+    final vStore = MemoryAppearanceStore();
+    final vController = AppearanceController(vStore);
+    await pTester.pumpWidget(localized(AppearanceScreen(controller: vController)));
+
+    expect(find.byKey(const Key('theme-schedule-hint')), findsNothing);
+
+    await pTester.tap(find.text('Horaire'));
+    await pTester.pumpAndSettle();
+
+    expect(vStore.saved.theme, ThemeChoice.schedule);
+    expect(find.byKey(const Key('theme-schedule-hint')), findsOneWidget);
+    expect(
+      find.text(
+        'Clair le jour, sombre la nuit : du lever au coucher du soleil à la maison quand son lieu est saisi, sinon de 7 h à 20 h.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('le choix de l\'unité est rangé et change l\'exemple', (pTester) async {
     final vStore = MemoryAppearanceStore();
     final vController = AppearanceController(vStore);
@@ -45,7 +65,7 @@ void main() {
     final vController = AppearanceController(MemoryAppearanceStore());
     await vController.load();
     final vSensors = SensorsController(MemorySensorStore());
-    await pTester.pumpWidget(HomeApp(controller: vSensors, appearance: vController));
+    await pTester.pumpWidget(HomeApp(startTab: 1, controller: vSensors, appearance: vController));
     await pTester.pumpAndSettle();
 
     expect(find.text('Capteurs de la maison'), findsOneWidget);
@@ -71,7 +91,7 @@ void main() {
     await vController.load();
     final vSensors = SensorsController(MemorySensorStore());
 
-    await pTester.pumpWidget(HomeApp(controller: vSensors, appearance: vController));
+    await pTester.pumpWidget(HomeApp(startTab: 1, controller: vSensors, appearance: vController));
     await pTester.pumpAndSettle();
 
     final vContext = pTester.element(find.byType(Scaffold).first);

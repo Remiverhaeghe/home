@@ -4,9 +4,13 @@ import 'package:home/net/weather_link.dart';
 
 /// Service météo de test : des relevés à volonté, le nombre d'appels et une panne à volonté.
 class FakeWeatherLink implements WeatherLink {
-  FakeWeatherLink([List<Reading>? readings]) : readings = readings ?? [];
+  FakeWeatherLink([List<Reading>? readings, List<Reading>? forecast])
+    : readings = readings ?? [],
+      forecastReadings = forecast ?? [];
 
   List<Reading> readings;
+  List<Reading> forecastReadings;
+  var forecastCalls = 0;
   var fail = false;
   var calls = 0;
   int? lastPastDays;
@@ -20,5 +24,15 @@ class FakeWeatherLink implements WeatherLink {
     }
 
     return readings;
+  }
+
+  @override
+  Future<List<Reading>> forecast(HouseLocation pLocation, {int pDays = 3}) async {
+    forecastCalls++;
+    if (fail) {
+      throw const WeatherException('injoignable');
+    }
+
+    return forecastReadings;
   }
 }

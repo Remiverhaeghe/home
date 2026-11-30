@@ -7,6 +7,7 @@ import 'package:home/logic/reading.dart';
 import 'package:home/storage/background_files.dart';
 import 'package:home/storage/file_sensor_store.dart';
 import 'package:home/storage/house_store.dart';
+import 'package:home/storage/weather_store.dart';
 
 import '../support/fake_background.dart';
 
@@ -55,6 +56,78 @@ void main() {
     expect(await run(), 1);
     expect(vNotifier.summaries.single, contains('Bilan de la journée'));
     expect(await run(vNow.add(const Duration(minutes: 5))), 0);
+  });
+
+  test(
+    'le bilan du soir ajoute les conseils de demain quand des prévisions récentes existent',
+    () async {
+      await vFiles.setEveningEnabled(pOn: true);
+      await FileWeatherStore(File('${vFolder.path}/meteo.json')).saveForecast([
+        for (var vHour = 0; vHour < 24; vHour++)
+          Reading(at: DateTime(2026, 12, 8, vHour), temp: -3, humidity: 80),
+      ], vNow.subtract(const Duration(hours: 1)));
+
+      expect(await run(), 1);
+      expect(vNotifier.summaries.single, contains('Demain : gel annoncé'));
+    },
+  );
+
+  group('rappel de sauvegarde', () {
+    // Dimanche 6 décembre 2026, 20 h 30
+    final vSunday = DateTime(2026, 12, 6, 20, 30);
+
+    Future<void> prepare() async {
+      await vFiles.setEveningEnabled(pOn: true);
+      await FileSensorStore(File('${vFolder.path}/capteurs.json')).save([
+        Sensor(
+          name: 'Salon',
+          readings: [
+            Reading(at: vSunday.subtract(const Duration(hours: 1)), temp: 20, humidity: 50),
+          ],
+        ),
+      ]);
+    }
+
+    test('le dimanche, sans sauvegarde, le bilan du soir le rappelle', () async {
+      await prepare();
+
+      expect(await run(vSunday), 1);
+      expect(vNotifier.summaries.single, contains('Aucune sauvegarde faite'));
+    });
+
+    test('une sauvegarde ancienne est rappelée avec son âge', () async {
+      await prepare();
+      File('${vFolder.path}/derniere-sauvegarde.txt').writeAsStringSync('2026-10-01T10:00:00');
+
+      expect(await run(vSunday), 1);
+      expect(vNotifier.summaries.single, contains('Dernière sauvegarde il y a 66 jours'));
+    });
+
+    test('une sauvegarde récente ne déclenche aucun rappel', () async {
+      await prepare();
+      File('${vFolder.path}/derniere-sauvegarde.txt').writeAsStringSync('2026-12-01T10:00:00');
+
+      expect(await run(vSunday), 1);
+      expect(vNotifier.summaries.single, isNot(contains('sauvegarde')));
+    });
+
+    test('un autre jour que le dimanche, pas de rappel', () async {
+      await vFiles.setEveningEnabled(pOn: true);
+
+      expect(await run(), 1);
+      expect(vNotifier.summaries.single, isNot(contains('sauvegarde')));
+    });
+  });
+
+  test('des prévisions trop vieilles ne changent pas le bilan du soir', () async {
+    await vFiles.setEveningEnabled(pOn: true);
+    await FileWeatherStore(File('${vFolder.path}/meteo.json')).saveForecast([
+      for (var vHour = 0; vHour < 24; vHour++)
+        Reading(at: DateTime(2026, 12, 8, vHour), temp: -3, humidity: 80),
+    ], vNow.subtract(const Duration(days: 2)));
+
+    expect(await run(), 1);
+    expect(vNotifier.summaries.single, isNot(contains('Demain')));
   });
 
   test('l\'heure choisie du soir est respectée, une valeur illisible ramène à 20 h', () async {

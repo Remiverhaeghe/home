@@ -5,17 +5,32 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/advice.dart';
+import '../logic/month_heating.dart';
+import '../logic/monthly_report.dart';
 import '../logic/pdf_report.dart';
 import '../logic/rooms.dart';
 import '../state/house_controller.dart';
+import '../state/ac_controller.dart';
+import '../logic/site_budget.dart';
+import '../state/drying_controller.dart';
+import '../state/site_budget_controller.dart';
+import 'house_budget_card.dart';
+import '../state/pellet_controller.dart';
+import '../storage/background_files.dart';
+import '../state/notes_controller.dart';
 import '../state/sensors_controller.dart';
 import '../state/weather_controller.dart';
 import '../storage/probe_store.dart';
+import 'floor_plan_section.dart';
 import 'house_screen.dart';
+import 'room_sheet_screen.dart';
+import 'rooms_atelier_section.dart';
+import 'rooms_chantier_section.dart';
 import 'rooms_analysis_section.dart';
 import 'rooms_heatmap.dart';
 import 'rooms_leak_section.dart';
 import 'rooms_probes.dart';
+import 'rooms_quiet_section.dart';
 import 'units_scope.dart';
 
 /// Les pièces : mesure du moment, humidité visée, pièce la plus fraîche et la plus humide, et
@@ -29,6 +44,14 @@ class RoomsScreen extends StatelessWidget {
     this.saveFile,
     this.probeStore,
     this.probeNames = const {},
+    this.notes,
+    this.drying,
+    this.budget,
+    this.pinRoom,
+    this.pickFile,
+    this.files,
+    this.ac,
+    this.pellet,
     this.clock = DateTime.now,
   });
 
@@ -44,6 +67,22 @@ class RoomsScreen extends StatelessWidget {
   final ProbeStore? probeStore;
   final Map<String, String> probeNames;
 
+  /// Notes de la maison, pour celles de chaque pièce ; sans elles, la fiche n'en montre pas.
+  final NotesController? notes;
+  final DryingController? drying;
+  final SiteBudgetController? budget;
+  final Future<bool> Function(String pRoom)? pinRoom;
+
+  /// Choisit un fichier texte ; sans lui, pas d'import des dépenses d'Atelier.
+  final Future<String?> Function()? pickFile;
+
+  /// Carnet d'entretien : sert aux rappels de séchage.
+  final BackgroundFiles? files;
+
+  /// Clims et poêle : donnent la dépense de chauffage du rapport du mois quand les jours gardés le couvrent.
+  final AcController? ac;
+  final PelletController? pellet;
+
   Future<void> _export(BuildContext pContext) async {
     final vTexts = AppLocalizations.of(pContext);
     final vMessenger = ScaffoldMessenger.of(pContext);
@@ -51,6 +90,58 @@ class RoomsScreen extends StatelessWidget {
     final vPdf = buildReportPdf(buildRoomReports(sensors.sensors, house.house, vNow), vNow);
     if (await saveFile!('home-bilan.pdf', vPdf)) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.roomsPdfSaved)));
+    }
+  }
+
+  /// Rapport PDF d'un des douze derniers mois entiers : températures par pièce et notes de la maison.
+  Future<void> _exportMonth(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vNow = clock();
+    final vFormat = DateFormat.yMMMM(Localizations.localeOf(pContext).toString());
+    final vMonth = await showDialog<DateTime>(
+      context: pContext,
+      builder: (pDialog) => SimpleDialog(
+        title: Text(vTexts.roomsMonthChoose),
+        children: [
+          for (var vBack = 1; vBack <= 12; vBack++)
+            SimpleDialogOption(
+              key: Key('month-choice-$vBack'),
+              onPressed: () => Navigator.pop(pDialog, DateTime(vNow.year, vNow.month - vBack)),
+              child: Text(vFormat.format(DateTime(vNow.year, vNow.month - vBack))),
+            ),
+        ],
+      ),
+    );
+    if (vMonth == null) {
+      return;
+    }
+    final vReport = buildMonthlyReport(
+      sensors.sensors,
+      house.house,
+      vMonth,
+      notes?.notes ?? const [],
+    );
+    final vName = 'home-rapport-${vMonth.year}-${vMonth.month.toString().padLeft(2, '0')}.pdf';
+    final vHeating = ac == null
+        ? null
+        : monthHeating(
+            pAc: ac!.runs,
+            pHosts: [for (final vUnit in ac!.units) vUnit.host],
+            pPellet: pellet?.stove == null ? null : pellet!.runs,
+            pMonth: vMonth,
+            pNow: vNow,
+          );
+    if (await saveFile!(
+      vName,
+      buildMonthlyReportPdf(
+        vReport,
+        vNow,
+        pHeating: vHeating,
+        pExpenses: itemsOfMonth(budget?.items ?? const [], vMonth),
+      ),
+    )) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.roomsMonthPdfSaved)));
     }
   }
 
@@ -74,6 +165,13 @@ class RoomsScreen extends StatelessWidget {
                     ? null
                     : () => _export(pContext),
               ),
+            ),
+          if (saveFile != null)
+            IconButton(
+              key: const Key('rooms-month-pdf'),
+              tooltip: vTexts.roomsMonthPdfOpen,
+              icon: const Icon(Icons.event_note_outlined),
+              onPressed: () => _exportMonth(pContext),
             ),
         ],
       ),
@@ -118,6 +216,7 @@ class RoomsScreen extends StatelessWidget {
                 const SizedBox(height: 16),
               ],
               RoomsHeatMap(rooms: vRooms),
+              FloorPlanSection(sensors: sensors.sensors, house: house.house),
               if (probeStore != null)
                 RoomsProbes(
                   store: probeStore!,
@@ -127,10 +226,28 @@ class RoomsScreen extends StatelessWidget {
                   clock: clock,
                   saveFile: saveFile,
                 ),
+              if (budget != null) HouseBudgetCard(controller: budget!),
               RoomsLeakSection(sensors: sensors.sensors, house: house.house),
               for (final (vIndex, vRoom) in vRooms.indexed)
                 Card(
                   child: ListTile(
+                    key: Key('room-${vRoom.room}'),
+                    onTap: () => Navigator.of(pContext).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => RoomSheetScreen(
+                          room: vRoom.room,
+                          sensors: sensors,
+                          house: house,
+                          notes: notes,
+                          drying: drying,
+                          budget: budget,
+                          pinRoom: pinRoom,
+                          files: files,
+                          saveFile: saveFile,
+                          clock: clock,
+                        ),
+                      ),
+                    ),
                     title: Text(vRoom.room),
                     subtitle: Text(
                       [
@@ -149,6 +266,15 @@ class RoomsScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                ),
+              RoomsQuietSection(sensors: sensors.sensors, house: house.house, now: clock()),
+              if (saveFile != null) RoomsAtelierSection(house: house.house, saveFile: saveFile!),
+              if (saveFile != null && budget != null && pickFile != null)
+                RoomsChantierSection(
+                  budget: budget!,
+                  saveFile: saveFile!,
+                  pickFile: pickFile!,
+                  clock: clock,
                 ),
               RoomsAnalysisSection(
                 sensors: sensors.sensors,

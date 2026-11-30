@@ -1,0 +1,1 @@
+- Écran des pièces : échange des dépenses de chantier avec Atelier (export et import d'un fichier commun, sans doublon). Chaque dépense porte un identifiant stable.

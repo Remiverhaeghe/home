@@ -132,3 +132,204 @@ Contexte : la maison se commande depuis l'appli (clims, portes, poêle) et un t�
 Décision : un code de 4 à 8 chiffres, gardé sous forme d'empreinte SHA-256 salée (5 000 passages), avec une attente qui double après trois essais ratés (30 s, plafond 15 min) ; l'appli se reverrouille après 30 s hors de l'écran, pas avant, pour ne pas l'imposer au retour d'un sélecteur de fichier. La lecture seule refuse les commandes manuelles (clim, relais, allumage et consigne du poêle) mais laisse le plan appliquer ses réglages et laisse éteindre le poêle. Un fichier de relevés illisible est renommé en `.abime`. Le journal des réglages note quoi et quand, jamais les valeurs. Le poids des données se juge sur le total (20 Mo), faute d'API de place libre en Dart pur.
 Écarté : `local_auth` (il demande une activité Flutter dans un `MainActivity.kt` qui n'est pas versionné) ; un code obligatoire pour la lecture seule ; mettre de côté tous les fichiers abîmés (seul celui des relevés a une valeur qui ne se reconstruit pas).
 Limite : le code protège l'appli, pas le widget de l'écran d'accueil, la tuile ni les raccourcis, qui agissent sans l'ouvrir ; l'empreinte garde un code court contre l'essai à la main, pas contre quelqu'un qui aurait copié le fichier du téléphone. Les autres fichiers abîmés (maison, plan) repartent toujours de zéro sans copie.
+
+## 2026-11-29 : saisons gardées en plus des 90 jours de marche
+
+Contexte : l'appli ne garde que 90 jours d'heures de marche, ce qui ne permet pas de comparer deux hivers.
+Décision : à chaque ouverture du bilan, la saison en cours (1er octobre au 30 avril) est résumée dans `saisons.json` (jours couverts, heures de clim et de poêle, coût) ; elle n'est remplacée que si le nouveau résumé couvre au moins autant de jours. La comparaison montre les deux saisons avec leurs jours relevés. Le coût d'un degré reprend les 7 % par degré du bilan, la dérive de montée compare les 30 derniers jours aux 30 d'avant (au moins trois montées de chaque côté, alerte à 25 % de lenteur), et le rendement d'équilibre est le prix du kWh électrique divisé par celui du kWh de pellets, sans coefficient de rendement supposé.
+Écarté : garder tous les jours de marche (le fichier grossit pour une comparaison par saison) ; annoncer une économie en euros pour la montée lente (la cause n'est pas connue : le texte conseille de vérifier le filtre et les ouvertures).
+Limite : une saison de plus de 90 jours est résumée sur ses 90 derniers jours seulement, ce que l'écran dit ; la première saison n'a rien à comparer ; les ouvertures de fenêtre sont repérées par la chute de température du plan, un courant d'air passager compte.
+
+## 2026-11-29 : air, pile et capteurs Xiaomi sans mesure inventée
+
+Contexte : les capteurs ThermoPro n'envoient pas leur niveau de pile dans la trame lue par l'appli ; l'air se juge par la température et l'humidité seulement.
+Décision : la pile faible n'est pas mesurée, elle est soupçonnée quand le rythme des relevés des deux derniers jours tombe sous la moitié de celui des sept jours d'avant (au moins 24 relevés par jour avant), et le texte cite aussi la distance et le téléphone resté loin. Point de rosée et humidité absolue suivent la formule de Magnus ; les tranches d'humidité (30, 60, 70 %) sont des repères, le haut étant le seuil d'alerte par défaut. Un emplacement est dit suspect à 10 °C d'amplitude médiane par jour (au moins trois jours de 12 relevés). L'étalonnage de référence prend la saisie dans l'unité affichée et pose le décalage brut, au dixième, jusqu'à 10 °C. La trame Xiaomi (micrologiciel libre ATC1441, 13 octets) est décodée dans `lib/logic/xiaomi_atc.dart`.
+Écarté : un « indice de qualité d'air » unique (rien ne mesure les polluants, seulement l'humidité) ; brancher les Xiaomi au Bluetooth sans capteur pour vérifier le format.
+Limite : le décodeur Xiaomi est testé sur des trames construites à la main d'après la documentation du projet libre, jamais sur un capteur ; la détection de pile faible confond une pile qui faiblit avec un téléphone resté loin, ce que le texte dit.
+
+## 2026-11-29 : fiche pièce, plan schématique et pièces calmes
+
+Contexte : Home ne connaît ni la forme ni la place des pièces, seulement leur nom, leur étage, une surface et une hauteur saisies, et la température de leurs capteurs ; aucun capteur de présence.
+Décision : le plan des étages est schématique, une case par pièce dont le côté est la racine de la surface (12 m² quand elle manque, dit à l'écran), sans place relative. Une pièce est « calme » quand, sur au moins quatre journées de six relevés ou plus dans les sept derniers jours, l'amplitude moyenne par jour reste sous 1 °C et 6 points d'humidité ; le texte dit « peut-être inoccupée ». Les notes de chantier sont les notes de la maison avec un champ `room` facultatif, pas un second fichier. Le carnet d'entretien est un fichier à part (`carnet-entretien.json`, 300 entrées au plus) : le rappel garde sa date, le carnet garde l'histoire. Le fichier pour Atelier est du JSON versionné en millimètres, rangé sur demande.
+Écarté : saisir des positions de pièces à la main (un éditeur de plan pour une information que rien ne contrôle) ; déduire l'occupation d'une pièce de l'humidité ou du CO2 (non mesuré) ; envoyer les dimensions à Atelier directement (aucune permission réseau, et Atelier n'a pas de lecteur).
+Limite : une pièce bien régulée et vide donne la même courbe plate qu'une pièce chauffée en continu et occupée, d'où l'indice et non la détection ; Atelier ne lit pas encore `home-pieces.json`.
+
+
+## 2026-11-29 : liste personnalisable, historique des commandes, nouveautés et mode invité
+
+Contexte : la liste des capteurs était figée, rien ne gardait la trace des commandes envoyées, la lecture seule se quittait d'un geste, et le thème système et les tailles de texte existaient déjà.
+Décision : tri, filtre et favoris se rangent dans `liste.json`. L'historique des commandes est un fichier partagé par l'appli et le service d'arrière-plan : on relit le fichier avant chaque ajout, 200 entrées au plus, les erreurs d'écriture sont avalées pour ne jamais bloquer une commande. Le `CHANGELOG.md` n'a pas de numéros de version : les nouveautés se repèrent par l'empreinte de chaque ligne, et au premier lancement tout est marqué vu. Le mode invité est la lecture seule, avec le code demandé pour en sortir ; le menu n'est pas réduit. Le thème horaire est clair de 7 h à 20 h.
+Écarté : un mode invité avec menu réduit (deux niveaux d'accès à maintenir pour un gain faible) ; des tailles de texte en plus (déjà présentes, évolution 499 abandonnée) ; une version dans le changelog pour les nouveautés.
+Limite : l'historique n'est qu'un journal local, rien ne l'empêche d'être effacé avec les données ; les horaires du thème ne suivent pas le lever du soleil.
+
+## 2026-11-29 : tests de dépôt contre trois erreurs déjà vues
+
+Contexte : en une après-midi de CI, deux clés de texte `quiet*` en double ont fait afficher « Pièces calmes » sur l'écran des heures silencieuses, et deux `setState` recevant un Future ont planté. Aucun outil ne les voit : `jsonDecode` garde la dernière clé, l'analyseur accepte `setState(() => _x = charge())`.
+Décision : `test/hygiene/` lit les fichiers `.arb` ligne à ligne (doublons, parité fr et en) et cherche dans `lib/` les `setState` asynchrones ou qui affectent le résultat d'un appel nommé `load`, `read`, `fetch`, `refresh`, `entries`, `find` ou `get`.
+Écarté : une règle d'analyse personnalisée (dépendance à ajouter pour deux motifs) ; une interdiction de tous les `setState` à corps expression (trop de cas sûrs).
+Limite : le test de `setState` repose sur le nom de l'appel, il ne voit pas un Future renvoyé par une méthode nommée autrement.
+
+## 2026-11-29 : capteurs Xiaomi, capteur déplacé et vieux relevés
+
+Contexte : le décodeur de trames Xiaomi n'était relié à rien ; un capteur déplacé de pièce fausse les courbes sans que rien ne le dise ; les relevés s'accumulent sans limite.
+Décision : les Xiaomi se lisent par leurs annonces (service 0x181A), sans connexion, pendant « Actualiser » et en parallèle des ThermoPro ; le capteur est rangé sous `Xiaomi` et les trois derniers octets de son adresse. Un capteur est « peut-être déplacé » quand chacun de ses deux derniers jours s'écarte d'au moins 3 °C et 12 points d'humidité de la moyenne des quatorze jours d'avant, dans le même sens, avec au moins sept jours de référence de six relevés. Les relevés de plus de deux ans s'archivent en CSV compressé avant tout retrait. Combler un trou passe par l'import CSV existant, qui remplace les relevés de même date.
+Écarté : connecter les Xiaomi (le micrologiciel libre annonce déjà tout) ; un retrait automatique des vieux relevés (on archive d'abord, sur demande) ; un second écran pour réparer les trous.
+Limite : la lecture des annonces suit la documentation du projet libre ATC1441, sans capteur pour la vérifier ; le « déplacé » confond un déplacement avec une absence prolongée ou un chauffage coupé, et le texte le dit.
+
+## 2026-11-29 : fin de mois estimée et commande de pellets
+
+Contexte : l'écran du chauffage ne projetait la fin du mois que pour la clim et seulement avec un budget ; le stock de pellets n'alertait qu'à trois jours.
+Décision : la dépense du mois est la somme de la clim et du poêle depuis le 1er, étendue linéairement au dernier jour (au moins un jour compté) ; une valeur manquante sort de la somme, deux manquantes suppriment la ligne ; sous cinq jours écoulés, le texte dit que l'estimation est très grossière. Le rappel de commande part sous 21 jours d'autonomie, au rythme des sept derniers jours, le temps d'une livraison.
+Écarté : « chauffer plus tôt demain » (demande des prévisions météo, donc un nouvel accès réseau que Rémi n'a pas validé) ; un comparatif hiver contre hiver (les deux hivers existent déjà dans le bilan de saison) ; une projection corrigée des degrés-jours (trop peu d'historique pour la caler).
+Limite : le froid de la fin du mois change tout et n'est pas prévu ; le stock de pellets compté depuis la dernière saisie se trompe si des sacs ont été ajoutés sans la ressaisir.
+
+## 2026-11-29 : soleil pour le thème, indicateurs de l'accueil
+
+Contexte : le thème horaire changeait à heure fixe, même en été quand la nuit tombe à 22 h ; l'accueil ne montrait que la liste.
+Décision : le thème « Horaire » suit le lever et le coucher du soleil à la maison quand son lieu est saisi (formule simplifiée de la NOAA, calculée sur le téléphone, aucun accès réseau), sinon 20 h et 7 h ; les jours sans lever ni coucher retombent sur les heures fixes. Les indicateurs de l'accueil sont au plus quatre, rangés dans `liste.json` avec le reste de l'affichage de la liste, calculés sur les relevés de moins de six heures, dehors exclu des pièces. Effacer l'historique des commandes demande confirmation et écrit le fichier avant de vider l'écran.
+Écarté : un thème « Soleil » à part (cinq choix ne tiennent pas sur la ligne) ; un raccourci d'écran d'accueil vers une pièce (natif Android, impossible à vérifier ici) ; des indicateurs de coût ou de pellets (ils ont leur écran).
+Limite : la formule du soleil est juste à quelques minutes près ; un changement de lieu ne replanifie le minuteur du thème qu'au prochain changement.
+
+## 2026-11-29 : séchage d'une chape et limites du chantier
+
+Contexte : Rémi fait des travaux ; une chape ou un enduit se couvre quand il est sec, et Home ne mesure que l'air.
+Décision : sur la fiche d'une pièce, « Suivre le séchage » range la pièce et la date dans `sechage.json`. La tendance se lit sur les trois derniers jours complets du suivi (au moins six relevés par jour, quatre jours en tout) : une variation de 1 point par jour ou plus, vers le bas, le haut ou rien. Le texte dit toujours que l'air n'est pas le matériau. Le carnet d'entretien, oublié de la sauvegarde au lot J, y entre avec `sechage.json`.
+Écarté : dire « sec » ou « prêt à carreler » (seul un hygromètre de matériau le sait) ; des photos sur les notes de pièce (il faut ajouter une dépendance de sélecteur d'images et une permission, à décider) ; faire lire `home-pieces.json` par Atelier depuis ce dépôt (c'est un autre dépôt, avec son propre lot).
+Limite : une pièce aérée ou chauffée fait baisser l'humidité de l'air sans que la chape sèche davantage.
+
+## 2026-11-29 : prévisions météo et conseils
+
+Contexte : Rémi a accepté l'accès à la météo pour « chauffer plus tôt demain ».
+Décision : une seconde demande au même serveur Open-Meteo, mêmes coordonnées seules, trois jours d'heures à venir, faite avec la récupération des relevés et seulement si la météo est autorisée. Les prévisions restent en mémoire. Chaque conseil est un calcul de `lib/logic/forecast_advice.dart` aux hypothèses écrites : 10 minutes d'avance par degré d'écart avec le froid habituel de la nuit (entre 15 et 60 minutes, à partir de 3 °C d'écart), gel au minimum de 0 °C ou moins, chaleur à 30 °C ou plus, aération entre 8 h et 21 h si l'air dehors est au moins 1 g/m³ plus sec, poêle à 0,9 de rendement contre une clim au rendement supposé selon la température, fin de mois corrigée par le rapport des degrés-jours (base 18 °C) prévus et déjà vus, borné entre 0,3 et 3.
+Écarté : commander un appareil à partir d'une prévision (Home conseille seulement) ; ranger les prévisions sur le téléphone (elles se périment en quelques heures).
+Limite : les rendements sont des ordres de grandeur, pas ceux de la clim de la maison ; une prévision à trois jours se trompe.
+
+## 2026-11-29 : rapport mensuel, fenêtre ouverte, journal de chantier
+
+Contexte : dernier groupe de la série ; le bilan PDF existait déjà pour les quatorze derniers jours.
+Décision : le rapport du mois reprend l'écrivain de PDF sans dépendance et couvre le dernier mois entier (une ligne par pièce, notes du mois). Une fenêtre est soupçonnée quand une pièce perd 1,5 °C ou plus en 20 minutes et reste sous le niveau d'avant la chute plus de 30 minutes ; la remontée à 0,5 °C du niveau d'avant termine l'épisode. Le journal de chantier réunit les notes rattachées à une pièce et les débuts de séchage, du plus ancien au plus récent.
+Écarté : une seconde comparaison de deux pièces sur une courbe (la comparaison de deux capteurs, jour par jour, existe déjà) ; la dépense de chauffage dans le rapport du mois (l'écran des pièces ne connaît ni les clims ni le poêle) ; un test de couverture du natif Android (Kotlin et manifeste ne se vérifient pas sans l'appareil).
+Limite : une porte ouverte sur le froid ou une clim qui s'arrête donnent la même courbe qu'une fenêtre, et le texte le dit.
+
+## 2026-11-29 : fenêtre restée ouverte notifiée, mini des 24 h
+
+Contexte : l'alerte « fenêtre ouverte ? » existait pour la chute brusque, sans tenir compte de la durée.
+Décision : une seconde alerte, `windowLeftOpen`, part quand un épisode de `openWindows` est en cours sur les trois dernières heures (chute rapide puis plus de 30 minutes sous le niveau d'avant). Niveau « important » par défaut, réglable avec les autres. L'indicateur d'accueil « Mini des 24 h » prend le plus bas des prévisions des 24 prochaines heures.
+Écarté : le résumé du soir avec les conseils de demain (les prévisions restent en mémoire, le service d'arrière-plan ne les voit pas ; les ranger demanderait un fichier de plus et un accès réseau du service) ; un réglage automatique de l'heure de départ du chauffage (Home conseille, il ne commande pas sur une prévision).
+
+## 2026-11-29 : rapports PDF au choix et journal en PDF
+
+Contexte : le rapport du mois était fixé sur le mois dernier ; le journal de chantier ne sortait qu'en texte.
+Décision : le rapport propose les douze derniers mois entiers, le journal a son PDF, les deux sur le même flux de texte (retour à la ligne vers 95 caractères, saut de page en bas).
+Écarté : la dépense de chauffage dans le rapport et un rapport de saison. Les heures de marche des clims et du poêle se comptent sur les N derniers jours jusqu'à maintenant : un mois passé demande de les calculer sur une plage, ce qui change `AcRuns` et `PelletRuns`. À faire à part, avec ses tests.
+
+## 2026-11-29 : chronologie du chantier, rappel de séchage, fiche de pièce en PDF
+
+Contexte : notes et séchage vivaient sur la fiche de pièce, loin de la chronologie ; le séchage ne rappelait rien.
+Décision : la chronologie reprend `buildSiteJournal` (une sorte « Chantier »). Le rappel de séchage est une entrée du carnet d'entretien existant (nom `Séchage <pièce> : aller voir si c'est prêt`, 7, 14 ou 30 jours au choix, remplacée si elle existe déjà), donc il passe par les mêmes alertes et heures silencieuses. La fiche de pièce a son PDF sur le même flux de texte que le rapport.
+Écarté : une durée de séchage proposée par Home (elle dépend de l'épaisseur et du matériau, que Home ne connaît pas) ; la photo sur les notes (dépendance et permission à valider).
+
+## 2026-11-29 : structure des PDF et vérifications natives
+
+Contexte : trois exports PDF de plus partagent l'assemblage du bilan ; le natif Android ne se teste pas ici.
+Décision : un test unique parcourt chaque générateur avec beaucoup de texte et vérifie références, longueurs et nombre de pages. `docs/verification-android.md` liste ce qui se coche sur l'appareil (notification, widgets, tuile, raccourcis, permissions, Bluetooth).
+Écarté : des seuils de conseil réglables de plus (rien n'indique qu'ils gênent) ; un test qui ouvre chaque entrée du menu (il demande tous les contrôleurs de l'appli, et les tests de parcours couvrent déjà les écrans principaux).
+
+## 2026-11-29 : chauffage sur une plage de dates
+
+Contexte : les heures de marche se comptaient seulement sur les N derniers jours jusqu'à maintenant.
+Décision : `RunLog`, `PelletRuns` et `AcRuns` savent compter du jour A (compris) au jour B (exclu), avec les mêmes règles d'heures creuses. La dépense d'un mois n'est donnée que si le mois est fini et tient dans les 90 jours gardés : sinon la ligne manque du rapport, plutôt qu'un chiffre trop bas. Le bilan des saisons en PDF reprend `saisons.json` tel quel, sans recalcul.
+Écarté : garder plus de 90 jours de marche (le fichier grossit, et les saisons gardées couvrent déjà la comparaison) ; un rapport de saison recalculé mois par mois (les mois de plus de 90 jours n'existent plus).
+
+## 2026-11-29 : prévisions rangées pour le bilan du soir
+
+Contexte : les prévisions restaient en mémoire, donc le service d'arrière-plan ne pouvait pas en parler dans ses notifications.
+Décision : l'appli range les dernières prévisions dans `previsions.json` à chaque récupération (écriture sans fichier à moitié écrit, échec d'écriture sans conséquence). Le bilan du soir les lit : au-delà de 12 heures elles sont ignorées. Il ajoute « Demain : » avec le gel annoncé (c'est aussi l'alerte de la veille), la journée chaude et la nuit plus froide que d'habitude. Le service ne contacte toujours pas Open-Meteo : sans l'appli ouverte depuis plus de 12 heures, pas de conseil.
+Écarté : une notification de gel à part (le bilan du soir la porte déjà, à l'heure réglée par Rémi) ; ajouter `previsions.json` à la sauvegarde (une prévision restaurée serait fausse) ; des seuils de fenêtre ouverte réglables (aucun signe que l'alerte gêne).
+Limite : sans bilan du soir activé, aucun conseil n'est envoyé en notification.
+
+## 2026-11-29 : budget de chantier par pièce
+
+Contexte : les notes et le séchage disent ce qui a été fait dans une pièce, pas ce que ça a coûté.
+Décision : des dépenses saisies à la main (objet, montant en euros, jour), rangées dans `budget-chantier.json` et dans la sauvegarde, avec un total par pièce sur la fiche et dans son PDF. Home ne connaît aucun prix : rien n'est estimé. Un montant nul, négatif ou illisible est refusé, une ligne abîmée du fichier est ignorée.
+Écarté : un budget global de la maison (les totaux par pièce suffisent pour un devis) ; des catégories (plus de saisie pour peu de gain).
+
+## 2026-11-29 : état des sauvegardes et restauration partielle
+
+Contexte : rien ne disait depuis quand aucune sauvegarde n'avait été faite, et la restauration remplaçait tout.
+Décision : la date de la dernière sauvegarde est rangée dans `derniere-sauvegarde.txt`, volontairement hors de la sauvegarde (elle décrirait l'appareil, pas les données). L'écran avertit après 30 jours ou sans sauvegarde, et liste les fichiers dont le contenu n'est pas du JSON. La restauration affiche les fichiers de la sauvegarde, tous cochés, et ne remplace que ceux qui restent cochés ; chaque fichier remplacé garde sa copie `.avant`.
+Écarté : une notification de rappel (l'avertissement se voit dans l'écran où l'on agit, sans permission de plus) ; réparer un fichier illisible tout seul (on ne devine pas ce qu'il contenait).
+
+## 2026-11-29 : budget prévu, nature et export du budget de chantier
+
+Contexte : le budget de chantier ne montrait que ce qui était dépensé.
+Décision : le même fichier `budget-chantier.json` (version 1) porte maintenant un budget prévu par pièce et la nature de chaque dépense (matériaux, main d'œuvre, autre) ; un fichier de l'ancien format se relit, ses dépenses sont « autre ». Les totaux par nature ne s'affichent que si plusieurs natures sont utilisées. L'export CSV (point-virgule, virgule décimale) couvre toutes les pièces. Le rapport PDF du mois reprend les dépenses datées du mois, par pièce.
+Écarté : un budget prévu global (le reste se lit pièce par pièce) ; une nature obligatoire (la saisie reste rapide, « autre » par défaut).
+
+## 2026-11-29 : rafraîchir la nuit et comparer les saisons
+
+Contexte : les conseils de ventilation ne parlaient que d'humidité ; la comparaison de saisons existante ne porte que sur la dépense de chauffage.
+Décision : le conseil de rafraîchissement vise une pièce à 24 °C ou plus et une heure entre 21 h et 7 h où l'air extérieur prévu est d'au moins 3 °C plus frais ; il ignore l'humidité et le vent. La comparaison de saisons d'une pièce se calcule sur les relevés gardés (jours d'au moins 12 relevés), du 1er octobre à hier contre la même durée un an avant, avec au moins 7 jours de chaque côté ; sans relevés de l'an dernier (archivés), rien ne s'affiche.
+Écarté : lire `saisons.json` pour la comparaison (il garde la dépense et les heures, pas les températures par pièce) ; des seuils de fenêtre ouverte réglables (le réglage doit atteindre le service d'arrière-plan et les cinq appelants de `evaluateAlerts`, pour une alerte qui n'a pas gêné jusqu'ici).
+
+## 2026-11-29 : parcours de la dépense de chantier, raccourci de pièce reporté
+
+Contexte : les parcours de bout en bout couvraient la recherche, la visite guidée et le menu des pièces, pas la saisie sur une fiche.
+Décision : un parcours ouvre l'appli entière, passe par le menu des pièces, la fiche du salon, saisit une dépense et revient à la liste. Le raccourci vers une pièce épinglée reste reporté : il demande un canal Flutter vers `ShortcutManager` et une ouverture directe de la fiche, que la CI ne vérifie pas (elle compile l'APK sans l'exécuter).
+Écarté : écrire le code natif sans pouvoir l'essayer (une erreur casserait l'APK de toute la chaîne de branches).
+
+## 2026-11-29 : budget de la maison et rappel de sauvegarde du dimanche
+
+Contexte : le budget se lisait pièce par pièce, et l'avertissement de sauvegarde n'existait que dans l'écran dédié.
+Décision : l'écran des pièces porte un total de la maison, somme des dépenses et des budgets prévus des pièces ; sans budget prévu, il ne donne que le dépensé. Le bilan du soir du dimanche reprend l'avertissement de sauvegarde, lu dans `derniere-sauvegarde.txt` par le service d'arrière-plan ; les autres soirs, rien, pour ne pas répéter.
+Écarté : un budget global saisi à part (il se contredirait avec la somme des pièces) ; un rappel chaque soir (il serait vite ignoré).
+
+## 2026-11-29 : raccourci d'une pièce épinglée
+
+Contexte : le natif ne versionne pas `MainActivity` (recréée par `flutter create`), donc pas de canal Flutter vers Android pour demander l'épinglage.
+Décision : l'appli envoie `home-pin:///<nom>` avec `url_launcher` ; l'activité native `PinRoomActivity` demande l'épinglage à Android, qui fait confirmer l'utilisateur. Le raccourci ouvre `home:///piece/<nom>` ; Flutter donne ce lien comme route de démarrage, lue à part (`initialRoute` reste « / ») et via `didPushRouteInformation` quand l'appli est ouverte. Une pièce inconnue n'ouvre rien.
+Écarté : un canal natif écrit dans `MainActivity` (fichier recréé à chaque `flutter create`) ; un raccourci statique par pièce (la liste des pièces change).
+Limite : `PinRoomActivity` est exportée pour recevoir le lien : une autre appli peut déclencher la même demande, que seule la confirmation de l'utilisateur fait aboutir. La CI compile l'APK mais n'exécute pas ce chemin : voir `docs/verification-android.md`.
+
+## 2026-11-29 : dépenses de chantier échangées avec Atelier
+
+Contexte : Atelier gère déjà le chantier (dépenses, tickets) ; refaire la même chose dans Home aurait créé deux sources.
+Décision : un fichier JSON commun `chantier-depenses` v1, identifiants stables, préfixe `home:` / `atelier:` selon l'origine, et chaque côté n'exporte que ce qu'il a saisi. Reprendre un fichier deux fois n'ajoute rien. Les dépenses sans pièce arrivent sous « Atelier ». Le budget prévu par pièce reste à Home.
+Écarté : une synchronisation réseau (données sur le téléphone seulement) ; une base partagée (les deux applis sont indépendantes) ; renvoyer tout ce qu'on connaît (boucle d'écho).
+
+## 2026-11-29 : accueil, capteurs et réglages en onglets
+
+Contexte : l'appli s'ouvrait sur la liste des capteurs, la météo était introuvable, et « À propos » mélangeait la description (version, rapport) et des réglages.
+Décision : barre du bas à trois onglets, démarrage sur l'accueil. Les réglages (service, échange, accès, journaux) vont dans l'onglet Réglages, construit à la première visite ; « À propos » s'y ouvre et ne garde que la description. Les capteurs gardent leur écran et leur menu « Plus » tels quels : les déplacer vers l'accueil et d'autres onglets se fait par lots.
+Écarté : un écran de démarrage au choix dans cette étape (l'accueil suffit, à reprendre si besoin) ; tout refaire d'un coup (trop de tests de parcours à rejouer en une fois).
+
+## 2026-11-29 : accueil réglable, saint du jour et soleil sans réseau
+
+Contexte : l'accueil montrait deux blocs fixes ; Rémi veut choisir son contenu et y voir le soleil et le saint du jour.
+Décision : l'accueil est une liste de blocs (météo, soleil, saint, maison) que l'utilisateur montre, cache et réordonne ; le choix est dans `accueil.json`, repris par la sauvegarde. Le soleil se calcule avec `sun_times.dart` (déjà utilisé par le thème horaire) sur la position de la maison, sans réseau ; le schéma se redessine chaque minute. Le saint du jour vient d'un tableau fixe du calendrier catholique en France (`saints_data.dart`) ; Pâques est calculé par l'algorithme de Meeus, les fêtes mobiles s'en déduisent.
+Écarté : un service en ligne pour le saint ou le soleil (données sur le téléphone seulement) ; glisser-déposer pour l'ordre (des flèches se testent mieux et se manient d'une main).
+
+## 2026-11-29 : seuils de fenêtre dans un fichier à part
+
+Contexte : la détection d'une fenêtre ouverte avait trois seuils fixes ; Rémi veut les régler.
+Décision : `fenetres.json` et un contrôleur à part, pas dans les réglages du plan (cinq copies de ces réglages à garder d'accord). Les écrans lisent les seuils en vigueur (`activeWindowRules`), le service d'arrière-plan relit le fichier à chaque tour. Valeurs hors bornes : retour à la valeur de départ.
+Écarté : un réglage par pièce (aucun besoin exprimé) ; entrer dans `PlanSettings` (touche cinq appelants pour un réglage sans lien avec le plan).
+
+## 2026-11-29 : blocs supplémentaires de l'accueil, à la demande
+
+Contexte : l'accueil réglable pouvait montrer plus que météo, soleil, saint et chiffres de la maison.
+Décision : quatre blocs de plus (alertes, poêle, budget du chantier, pièces) branchés sur les contrôleurs existants, sans nouvelle donnée ni nouveau calcul. Ils ne sont pas montrés au départ : l'accueil reste léger et chacun ajoute ce qu'il veut. Une pastille de pièce passe par la même demande que le raccourci épinglé (`RoomRequest`), donc la fiche s'ouvre par-dessus l'accueil.
+Écarté : tout montrer d'office (accueil long à parcourir) ; la climatisation dans le bloc poêle (état multiple par appareil, à traiter à part).
+
+## 2026-11-29 : photo sur les notes, appareil photo du système
+
+Contexte : Rémi veut garder une photo avec une note de chantier (mur ouvert, tableau électrique).
+Décision : `image_picker` en mode appareil photo, qui passe par l'application photo du système : aucune permission à déclarer, donc rien de plus dans le manifeste. La photo est copiée sous un nom à nous (`note-<horodatage>.jpg`) dans `photos/`, l'original temporaire est retiré. Le nom seul est rangé dans `notes.json` et ne peut pas sortir du dossier (`isPhotoName`). Une photo abandonnée ou une note supprimée efface le fichier.
+Écarté : la galerie (il faudrait lire les photos de l'utilisateur) ; mettre les images dans la sauvegarde JSON (fichier trop lourd, à reprendre en archive si besoin).
+
+## 2026-11-29 : onglets Pièces et Chauffage, démarrage au choix
+
+Contexte : les pièces et le chauffage restaient cachés dans le menu « Plus » des capteurs ; Rémi veut les atteindre d'un toucher et choisir l'écran d'ouverture.
+Décision : deux onglets de plus, présents seulement si l'appli a de quoi les remplir (maison, ou clim ou poêle), construits à la première visite. Le menu « Plus » garde ses entrées, rien n'est déplacé. L'onglet Chauffage est un point d'entrée vers les écrans existants (clims, poêle, pilotage), pas un nouvel écran de réglages. Le choix de démarrage vit dans `accueil.json` avec les blocs, donc repris par la sauvegarde ; un onglet absent ramène à l'accueil. L'ordre des onglets sert aussi d'index (`StartScreen`), ce qui garde `startTab: 1` = capteurs pour les tests existants.
+Écarté : retirer les entrées du menu « Plus » (deux chemins valent mieux qu'un tant que l'usage n'est pas tranché) ; un réglage de démarrage dans l'onglet Réglages (le choix suit le réglage de l'accueil, déjà ouvert par l'icône d'options).
+

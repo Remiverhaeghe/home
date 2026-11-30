@@ -1,0 +1,2 @@
+- Fiche d'une pièce : budget de chantier (objet, montant, total de la pièce), rangé dans `budget-chantier.json` et dans la sauvegarde, et repris dans la fiche en PDF.
+- La fiche de pièce en PDF montre la courbe des jours.

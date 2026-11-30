@@ -18,6 +18,7 @@ import '../state/plan_controller.dart';
 import '../state/relay_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
+import '../storage/season_store.dart';
 import 'absence_confirm_dialog.dart';
 import 'alert_levels_section.dart';
 import 'heating_diagnostic_screen.dart';
@@ -162,6 +163,7 @@ class PlanScreen extends StatelessWidget {
       AlertKind.stoveNoEffect => pTexts.planAlertStoveNoEffect(pAlert.sensorName),
       AlertKind.acNoEffect => pTexts.planAlertAcNoEffect(pAlert.sensorName),
       AlertKind.acUnreachable => pTexts.planAlertAcUnreachable(pAlert.sensorName),
+      AlertKind.windowLeftOpen => pTexts.planAlertWindowLeftOpen(pAlert.sensorName),
       AlertKind.stockLow => pTexts.planAlertStockLow,
     };
   }
@@ -283,6 +285,8 @@ class PlanScreen extends StatelessWidget {
                       sensors: sensors,
                       house: house,
                       plan: plan,
+                      seasons: files == null ? null : FileSeasonStore(files!.folder),
+                      saveFile: saveFile,
                       clock: clock,
                     ),
                   ),

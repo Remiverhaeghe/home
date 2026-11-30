@@ -1,0 +1,6 @@
+- Fiche d'une pièce, ouverte depuis la liste des pièces : mesure du moment, extrêmes et moyenne de la semaine, surface, hauteur et volume d'air, capteurs.
+- Notes sur une pièce (chantier, travaux) : ajoutées depuis la fiche, rangées dans `notes.json` avec le nom de la pièce ; les anciens fichiers se relisent tels quels.
+- Plan schématique des étages : une case par pièce, de taille proportionnelle à la surface saisie, colorée selon la température.
+- Pièces calmes : courbe presque plate sur au moins quatre journées, signalée comme peut-être inoccupée.
+- Dimensions des pièces rangées dans `home-pieces.json` (millimètres entiers) pour Atelier, à lire de son côté.
+- Carnet d'entretien : chaque « Fait » des rappels s'écrit avec sa date, et le rythme réel s'affiche à côté.
