@@ -29,11 +29,7 @@ void main() {
   });
 
   test('un identifiant ou une adresse MAC est masqué et une longue réponse raccourcie', () {
-    final vNote = daikinRefusalNote(
-      200,
-      {},
-      'id=0123456789ABCDEF mac=A0B1C2D3E4F5 ${'x' * 200}',
-    );
+    final vNote = daikinRefusalNote(200, {}, 'id=0123456789ABCDEF mac=A0B1C2D3E4F5 ${'x' * 200}');
 
     expect(vNote, isNot(contains('0123456789ABCDEF')));
     expect(vNote, isNot(contains('A0B1C2D3E4F5')));
