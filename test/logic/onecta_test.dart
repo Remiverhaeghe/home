@@ -19,12 +19,7 @@ Map<String, dynamic> _point({
       'operationModes': {
         mode: {
           'setpoints': {
-            'roomTemperature': {
-              'value': 21.5,
-              'minValue': 18,
-              'maxValue': 30,
-              'stepValue': 0.5,
-            },
+            'roomTemperature': {'value': 21.5, 'minValue': 18, 'maxValue': 30, 'stepValue': 0.5},
           },
         },
       },

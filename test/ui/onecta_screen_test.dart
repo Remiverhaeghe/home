@@ -14,7 +14,11 @@ class _Link implements OnectaLink {
 
   @override
   Future<OnectaTokens> exchangeCode(OnectaCredentials pCredentials, String pCode) async =>
-      OnectaTokens(access: 'a', refresh: 'r', expiresAt: DateTime.now().add(const Duration(hours: 1)));
+      OnectaTokens(
+        access: 'a',
+        refresh: 'r',
+        expiresAt: DateTime.now().add(const Duration(hours: 1)),
+      );
 
   @override
   Future<OnectaTokens> refresh(OnectaCredentials pCredentials, String pRefreshToken) =>

@@ -42,8 +42,9 @@ class _OnectaScreenState extends State<OnectaScreen> {
     if (vUri == null) {
       return;
     }
-    final vOpened = await (widget.openBrowser ??
-        (pUri) => launchUrl(pUri, mode: LaunchMode.externalApplication))(vUri);
+    final vOpened =
+        await (widget.openBrowser ??
+            (pUri) => launchUrl(pUri, mode: LaunchMode.externalApplication))(vUri);
     if (!vOpened) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.onectaOpenFailed)));
     }

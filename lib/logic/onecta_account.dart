@@ -20,16 +20,15 @@ const onectaHosts = {'idp.onecta.daikineurope.com', 'api.onecta.daikineurope.com
 bool isOnectaUri(Uri pUri) => pUri.scheme == 'https' && onectaHosts.contains(pUri.host);
 
 /// Adresse de la page de connexion de Daikin.
-Uri onectaAuthorizeUri(String pClientId, String pState) =>
-    Uri.parse(onectaAuthorizeUrl).replace(
-      queryParameters: {
-        'response_type': 'code',
-        'client_id': pClientId,
-        'redirect_uri': onectaRedirect,
-        'scope': onectaScope,
-        'state': pState,
-      },
-    );
+Uri onectaAuthorizeUri(String pClientId, String pState) => Uri.parse(onectaAuthorizeUrl).replace(
+  queryParameters: {
+    'response_type': 'code',
+    'client_id': pClientId,
+    'redirect_uri': onectaRedirect,
+    'scope': onectaScope,
+    'state': pState,
+  },
+);
 
 /// Retour de la page de connexion : le code à échanger, ou la raison du refus.
 class OnectaCallback {

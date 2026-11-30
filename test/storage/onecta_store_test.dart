@@ -11,7 +11,9 @@ void main() {
     final vStore = FileOnectaStore(File('${vDir.path}/onecta.json'));
     expect((await vStore.load()).credentials, isNull);
     await vStore.save(
-      const OnectaData(credentials: OnectaCredentials(clientId: 'i', clientSecret: 's')),
+      const OnectaData(
+        credentials: OnectaCredentials(clientId: 'i', clientSecret: 's'),
+      ),
     );
     expect((await vStore.load()).credentials?.clientId, 'i');
     expect(File('${vDir.path}/onecta.json.tmp').existsSync(), isFalse);

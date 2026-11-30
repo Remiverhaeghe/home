@@ -139,9 +139,7 @@ void main() {
     await vController.saveCredentials('id', 'secret');
     final vUri = await vController.beginLogin();
     vLink.failure = const OnectaException('réponse de connexion illisible');
-    await vController.handleLink(
-      '$onectaRedirect?code=c&state=${vUri!.queryParameters['state']}',
-    );
+    await vController.handleLink('$onectaRedirect?code=c&state=${vUri!.queryParameters['state']}');
     expect(vController.connected, isFalse);
     expect(vController.error, 'réponse de connexion illisible');
   });
