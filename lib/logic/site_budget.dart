@@ -43,7 +43,7 @@ class BudgetItem {
     'label': label,
     'amount': amount,
     'kind': kind.name,
-    if (quote != null) 'quote': quote!,
+    'quote': ?quote,
   };
 }
 
