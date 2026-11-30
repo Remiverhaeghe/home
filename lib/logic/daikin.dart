@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 /// Climatiseurs Daikin à module Wi-Fi BRP069 (et BRP072 sans clé), pilotés sur le réseau de la
 /// maison. Le format vient d'outils libres écrits à partir de ces modules, pas d'une notice du
 /// fabricant : voir `docs/daikin.md` pour ce qui reste à vérifier sur les appareils.
@@ -326,4 +328,38 @@ String daikinIdentityNote(String pReply) {
   ];
 
   return vParts.isEmpty ? 'sans identité' : vParts.join(', ');
+}
+
+/// Corps de la lecture d'essai de l'API récente (`POST /dsiot/multireq`, micrologiciel 2.8.0 et
+/// plus) : l'état de l'unité intérieure et les informations de l'adaptateur, en lecture seule.
+const daikinMultireqProbe =
+    '{"requests":[{"op":2,"to":"/dsiot/edge/adr_0100.dgc_status?filter=pv,md"},'
+    '{"op":2,"to":"/dsiot/edge.adp_i"}]}';
+
+/// Ce que l'API récente a répondu, pour le journal : le code et, pour chaque réponse, le chemin
+/// (`fr`) et le code `rsc`. Aucune valeur n'est reprise (nom du Wi-Fi, MAC et identifiants s'y
+/// trouvent), seulement de quoi savoir si l'API existe et ce qu'elle expose.
+String daikinMultireqNote(int? pCode, String pBody) {
+  if (pCode == null) {
+    return 'API récente : sans réponse';
+  }
+  final Object? vRoot;
+  try {
+    vRoot = jsonDecode(pBody);
+  } on FormatException {
+    return 'API récente : code $pCode, réponse qui n\'est pas du JSON';
+  }
+  final vResponses = vRoot is Map<String, dynamic> ? vRoot['responses'] : null;
+  if (vResponses is! List) {
+    return 'API récente : code $pCode, sans liste de réponses';
+  }
+  final vItems = <String>[];
+  for (final vResponse in vResponses) {
+    if (vResponse is Map<String, dynamic>) {
+      final vPath = '${vResponse['fr']}'.replaceAll(RegExp(r'[0-9A-Fa-f:]{8,}'), '…');
+      vItems.add('$vPath (rsc ${vResponse['rsc']})');
+    }
+  }
+
+  return 'API récente : code $pCode, ${vItems.isEmpty ? 'aucune réponse' : vItems.join(', ')}';
 }

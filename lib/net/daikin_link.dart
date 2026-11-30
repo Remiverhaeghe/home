@@ -91,11 +91,32 @@ class HttpDaikinLink implements DaikinLink {
         for (final vPort in const [80, 443])
           if (await _portOpen(pHost, vPort)) vPort,
       ];
+      await _note('$pTag : ${await _probeMultireq(pHost)}');
       await _note(
         '$pTag : ${daikinRefusalNote(pResponse.statusCode, vHeaders, vBody, pOpenPorts: vPorts, pMultireqCode: await _statusOf(pHost, '/dsiot/multireq'))}',
       );
     } on Object {
       // Le diagnostic ne doit jamais changer le résultat de la requête
+    }
+  }
+
+  /// Lecture d'essai de l'API récente, en lecture seule, vers le module seulement.
+  Future<String> _probeMultireq(String pHost) async {
+    final vClient = HttpClient()..connectionTimeout = _sweepTimeout;
+    try {
+      final vRequest = await vClient
+          .postUrl(Uri.parse('http://$pHost/dsiot/multireq'))
+          .timeout(_timeout);
+      vRequest.headers.contentType = ContentType.json;
+      vRequest.write(daikinMultireqProbe);
+      final vResponse = await vRequest.close().timeout(_timeout);
+      final vBody = await vResponse.transform(utf8.decoder).join().timeout(_timeout);
+
+      return daikinMultireqNote(vResponse.statusCode, vBody);
+    } on Object {
+      return daikinMultireqNote(null, '');
+    } finally {
+      vClient.close(force: true);
     }
   }
 
