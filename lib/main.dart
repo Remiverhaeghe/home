@@ -28,6 +28,7 @@ import 'state/window_rules_controller.dart';
 import 'state/list_prefs_controller.dart';
 import 'state/drying_controller.dart';
 import 'state/site_budget_controller.dart';
+import 'native/photo_capture.dart';
 import 'state/notes_controller.dart';
 import 'state/pellet_controller.dart';
 import 'state/weather_controller.dart';
@@ -54,6 +55,7 @@ import 'storage/window_rules_store.dart';
 import 'storage/list_prefs_store.dart';
 import 'storage/drying_store.dart';
 import 'storage/site_budget_store.dart';
+import 'storage/note_photos.dart';
 import 'storage/notes_store.dart';
 import 'storage/seen_news_store.dart';
 import 'storage/pellet_runs_store.dart';
@@ -131,7 +133,10 @@ Future<void> main() async {
   await vWeather.load();
   final vLook = AppearanceController(FileAppearanceStore(File('${vFolder.path}/apparence.json')));
   await vLook.load();
-  final vNotes = NotesController(FileNotesStore(File('${vFolder.path}/notes.json')));
+  final vNotes = NotesController(
+    FileNotesStore(File('${vFolder.path}/notes.json')),
+    photos: FileNotePhotos(Directory('${vFolder.path}/photos'), capturePhoto),
+  );
   await vNotes.load();
   final vDrying = DryingController(FileDryingStore(File('${vFolder.path}/sechage.json')));
   await vDrying.load();

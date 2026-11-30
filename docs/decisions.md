@@ -320,3 +320,9 @@ Décision : `fenetres.json` et un contrôleur à part, pas dans les réglages du
 Contexte : l'accueil réglable pouvait montrer plus que météo, soleil, saint et chiffres de la maison.
 Décision : quatre blocs de plus (alertes, poêle, budget du chantier, pièces) branchés sur les contrôleurs existants, sans nouvelle donnée ni nouveau calcul. Ils ne sont pas montrés au départ : l'accueil reste léger et chacun ajoute ce qu'il veut. Une pastille de pièce passe par la même demande que le raccourci épinglé (`RoomRequest`), donc la fiche s'ouvre par-dessus l'accueil.
 Écarté : tout montrer d'office (accueil long à parcourir) ; la climatisation dans le bloc poêle (état multiple par appareil, à traiter à part).
+
+## 2026-11-29 : photo sur les notes, appareil photo du système
+
+Contexte : Rémi veut garder une photo avec une note de chantier (mur ouvert, tableau électrique).
+Décision : `image_picker` en mode appareil photo, qui passe par l'application photo du système : aucune permission à déclarer, donc rien de plus dans le manifeste. La photo est copiée sous un nom à nous (`note-<horodatage>.jpg`) dans `photos/`, l'original temporaire est retiré. Le nom seul est rangé dans `notes.json` et ne peut pas sortir du dossier (`isPhotoName`). Une photo abandonnée ou une note supprimée efface le fichier.
+Écarté : la galerie (il faudrait lire les photos de l'utilisateur) ; mettre les images dans la sauvegarde JSON (fichier trop lourd, à reprendre en archive si besoin).

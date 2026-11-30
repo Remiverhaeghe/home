@@ -6,7 +6,7 @@ import 'dart:convert';
 import 'reading.dart';
 
 class HouseNote {
-  const HouseNote({required this.at, required this.text, this.sensor, this.room});
+  const HouseNote({required this.at, required this.text, this.sensor, this.room, this.photo});
 
   /// Jour de la note, à minuit.
   final DateTime at;
@@ -17,6 +17,9 @@ class HouseNote {
 
   /// Pièce concernée (travaux, chantier) ; null quand la note ne vise pas une pièce.
   final String? room;
+
+  /// Nom du fichier de la photo jointe, rangée dans le dossier des photos ; null sans photo.
+  final String? photo;
 }
 
 /// Fichier `notes.json`, version 1.
@@ -29,6 +32,7 @@ String notesJson(List<HouseNote> pNotes) => jsonEncode({
         'text': vNote.text,
         'sensor': vNote.sensor,
         if (vNote.room != null) 'room': vNote.room,
+        if (vNote.photo != null) 'photo': vNote.photo,
       },
   ],
 });
@@ -55,6 +59,7 @@ List<HouseNote> parseNotes(String pText) {
     final vTextValue = vEntry['text'];
     final vSensor = vEntry['sensor'];
     final vRoom = vEntry['room'];
+    final vPhoto = vEntry['photo'];
     if (vAt == null || vTextValue is! String || vTextValue.trim().isEmpty) {
       continue;
     }
@@ -64,6 +69,7 @@ List<HouseNote> parseNotes(String pText) {
         text: vTextValue.trim(),
         sensor: vSensor is String ? vSensor : null,
         room: vRoom is String && vRoom.trim().isNotEmpty ? vRoom.trim() : null,
+        photo: vPhoto is String && isPhotoName(vPhoto) ? vPhoto : null,
       ),
     );
   }
@@ -125,3 +131,7 @@ BeforeAfter? beforeAfter(
     days: pDays,
   );
 }
+
+/// Nom de fichier de photo accepté : lettres, chiffres, tiret, souligné et point, sans dossier ;
+/// un nom venu d'un fichier abîmé ou d'une sauvegarde ne doit jamais sortir du dossier des photos.
+bool isPhotoName(String pName) => RegExp(r'^[A-Za-z0-9_-]+\.jpg$').hasMatch(pName);

@@ -12,6 +12,7 @@ import 'package:home/state/notes_controller.dart';
 import 'package:home/state/site_budget_controller.dart';
 import 'package:home/state/sensors_controller.dart';
 import 'package:home/storage/house_store.dart';
+import 'package:home/storage/note_photos.dart';
 import 'package:home/storage/notes_store.dart';
 import 'package:home/storage/site_budget_store.dart';
 import 'package:home/storage/sensor_store.dart';
@@ -123,6 +124,68 @@ void main() {
     expect(find.text('Peinture refaite'), findsOneWidget);
     expect(vStore.saved.first.room, 'Salon');
     expect(vStore.saved.first.at, DateTime(2026, 11, 29));
+  });
+
+  testWidgets('une photo jointe à une note s\'affiche en miniature sur la fiche', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    final vStore = MemoryNotesStore();
+    final vPhotos = MemoryNotePhotos(['note-7.jpg']);
+    final vNotes = NotesController(vStore, photos: vPhotos);
+    await vNotes.load();
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          notes: vNotes,
+          clock: () => vNow,
+        ),
+      ),
+    );
+    await pTester.ensureVisible(find.byKey(const Key('sheet-note-add')));
+    await pTester.tap(find.byKey(const Key('sheet-note-add')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('room-note-text')), 'Mur refait');
+    await pTester.tap(find.byKey(const Key('room-note-photo')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('room-note-preview')), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('room-note-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vStore.saved.first.photo, 'note-7.jpg');
+    expect(find.byKey(const Key('note-photo-note-7.jpg')), findsOneWidget);
+  });
+
+  testWidgets('annuler la note efface la photo qui vient d\'être prise', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    final vPhotos = MemoryNotePhotos(['note-8.jpg']);
+    final vNotes = NotesController(MemoryNotesStore(), photos: vPhotos);
+    await vNotes.load();
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          notes: vNotes,
+          clock: () => vNow,
+        ),
+      ),
+    );
+    await pTester.ensureVisible(find.byKey(const Key('sheet-note-add')));
+    await pTester.tap(find.byKey(const Key('sheet-note-add')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('room-note-photo')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('room-note-cancel')));
+    await pTester.pumpAndSettle();
+
+    expect(vPhotos.deleted, ['note-8.jpg']);
+    expect(vNotes.notes, isEmpty);
   });
 
   testWidgets('une dépense saisie sur la fiche est rangée avec la pièce et totalisée', (

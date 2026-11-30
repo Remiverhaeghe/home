@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/climate_stats.dart';
+import '../logic/notes.dart';
 import '../logic/pdf_report.dart';
 import '../logic/room_sheet.dart';
 import '../logic/site_budget.dart';
@@ -59,13 +60,36 @@ class RoomSheetScreen extends StatelessWidget {
   final DateTime Function() clock;
 
   Future<void> _addNote(BuildContext pContext, String pRoom) async {
-    final vText = await showDialog<String>(
+    final vInput = await showDialog<RoomNoteInput>(
       context: pContext,
-      builder: (_) => const RoomNoteDialog(),
+      builder: (_) => RoomNoteDialog(photos: notes!.photos),
     );
-    if (vText != null) {
-      await notes!.add(clock(), vText, pRoom: pRoom);
+    if (vInput != null) {
+      await notes!.add(clock(), vInput.text, pRoom: pRoom, pPhoto: vInput.photo);
     }
+  }
+
+  /// Miniature de la photo d'une note ; un toucher l'ouvre en grand.
+  Widget? _notePhoto(BuildContext pContext, HouseNote pNote) {
+    final vName = pNote.photo;
+    final vPhotos = notes?.photos;
+    if (vName == null || vPhotos == null) {
+      return null;
+    }
+
+    return InkWell(
+      key: Key('note-photo-$vName'),
+      onTap: () => showDialog<void>(
+        context: pContext,
+        builder: (_) => Dialog(
+          child: InteractiveViewer(child: Image(image: vPhotos.image(vName))),
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(6),
+        child: Image(image: vPhotos.image(vName), width: 48, height: 48, fit: BoxFit.cover),
+      ),
+    );
   }
 
   Future<void> _pin(BuildContext pContext) async {
@@ -246,6 +270,7 @@ class RoomSheetScreen extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     title: Text(vNote.text),
                     subtitle: Text(vDate.format(vNote.at)),
+                    trailing: _notePhoto(pContext, vNote),
                   ),
                 Align(
                   alignment: Alignment.centerLeft,

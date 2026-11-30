@@ -30,6 +30,8 @@ dependencies:
   crypto: ^3.0.6
   # Demande d'épinglage d'un raccourci de pièce à l'activité native, sans accès réseau
   url_launcher: ^6.3.1
+  # Photo jointe à une note : l'appareil photo du système, sans permission pour l'appli
+  image_picker: ^1.1.2
 
 dev_dependencies:
   flutter_test:
