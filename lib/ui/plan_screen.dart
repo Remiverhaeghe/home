@@ -212,7 +212,7 @@ class PlanScreen extends StatelessWidget {
             pHumidityLevel: plan.humidityAlertAt,
             pOutdoor: plan.outdoor,
             pLimits: plan.limits,
-            pRooms: plan.rooms,
+            pRooms: plan.sensorRoomOf,
           );
           final vDate = DateFormat.yMMMd(vLocale);
 

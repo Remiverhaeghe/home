@@ -6,6 +6,7 @@ import '../logic/house.dart';
 import '../logic/pending_readings.dart';
 import '../logic/room_curve.dart';
 import '../logic/rooms.dart';
+import '../logic/sensor_drift.dart';
 import '../storage/background_files.dart';
 import '../storage/file_sensor_store.dart';
 import '../storage/house_store.dart';
