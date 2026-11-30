@@ -16,6 +16,7 @@ class BudgetItem {
     required this.amount,
     this.kind = ExpenseKind.other,
     String? id,
+    this.quote,
   }) : id = id ?? legacyBudgetId(at, room, label, amount, kind);
 
   /// Identifiant stable, pour l'échange avec Atelier : `home:` pour une dépense saisie ici,
@@ -31,6 +32,10 @@ class BudgetItem {
   final double amount;
   final ExpenseKind kind;
 
+  /// Nom du fichier du devis ou de la facture joint, rangé dans le dossier des devis du téléphone ;
+  /// null sans pièce jointe. Il ne part pas dans l'échange avec Atelier.
+  final String? quote;
+
   Map<String, Object> toJson() => {
     'id': id,
     'at': at.toIso8601String(),
@@ -38,8 +43,13 @@ class BudgetItem {
     'label': label,
     'amount': amount,
     'kind': kind.name,
+    'quote': ?quote,
   };
 }
+
+/// Nom de fichier de devis accepté : lettres, chiffres, tiret et souligné, une extension de document
+/// ou d'image, sans dossier ; un nom venu d'un fichier abîmé ne doit jamais sortir du dossier.
+bool isQuoteName(String pName) => RegExp(r'^[A-Za-z0-9_-]+\.(pdf|jpg|png)$').hasMatch(pName);
 
 /// Identifiant d'une dépense d'un fichier qui n'en avait pas : le même contenu donne toujours le
 /// même identifiant, pour que l'échange avec Atelier ne la double pas.
@@ -117,6 +127,9 @@ SiteBudgetData parseSiteBudget(String pText) {
           ),
           id: vEntry['id'] is String && (vEntry['id'] as String).isNotEmpty
               ? vEntry['id'] as String
+              : null,
+          quote: vEntry['quote'] is String && isQuoteName(vEntry['quote'] as String)
+              ? vEntry['quote'] as String
               : null,
         ),
       );

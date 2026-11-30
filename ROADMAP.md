@@ -132,3 +132,4 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] AO, alerte de dérive d'un capteur : l'écart avec un voisin de la même pièce qui change entre les 4 jours d'avant et les 3 derniers (1 °C ou 8 points d'humidité) ; niveau information, notifiée comme les autres alertes
 - [x] AP, rappel d'entretien du poêle selon l'usage : rappels d'entretien qui reviennent après un nombre d'heures de marche (journal de marche du poêle), mêmes alertes et même carnet que les rappels au calendrier
 - [x] AQ, bilan annuel en PDF depuis l'écran des pièces : par pièce moyenne, extrêmes, humidité, mois le plus chaud et le plus froid ; dépenses de chantier ; chauffage des mois chiffrables ; notes de l'année
+- [x] AR, devis ou facture joint à une dépense de chantier (PDF, JPG, PNG choisi dans le sélecteur du système, rangé dans le dossier de l'appli, copie enregistrable à la demande)
