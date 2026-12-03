@@ -16,7 +16,7 @@ Pour les modules qui refusent l'accès local (403, micrologiciel récent), Home 
 
 ## Limites
 
-- 200 requêtes par jour et par application. Chaque lecture, commande ou renouvellement de jeton en compte une. Les lectures s'arrêtent à 170, les commandes à 195. La lecture n'a lieu qu'à l'ouverture de l'écran ou sur demande, avec au moins 15 minutes d'écart.
+- 200 requêtes par jour et par application. Chaque lecture, commande ou renouvellement de jeton en compte une. Les lectures s'arrêtent à 170, les commandes à 195. Le dernier état lu est gardé dans `onecta.json` et affiché sans appel. Une lecture n'a lieu qu'à l'ouverture de l'écran quand l'état a plus de l'écart réglé (15, 30, 60 ou 120 minutes, 60 par défaut), ou sur le bouton « Relire l'état ». Une commande change l'affichage sur place, sans relecture.
 - Daikin espace les marche/arrêt d'au moins dix minutes : un ordre trop proche peut être ignoré.
 - Les unités sont lues dans `climateControl` : marche, mode (auto, sec, froid, chaud, ventilation), consigne du mode en cours, températures de la pièce et dehors.
 - La mise à jour du micrologiciel n'est pas faite par Home : Daikin la pousse par son cloud, sans retour arrière.

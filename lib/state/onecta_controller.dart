@@ -23,9 +23,6 @@ class OnectaController extends ChangeNotifier {
   }) : _clock = clock ?? DateTime.now,
        _random = random ?? Random.secure();
 
-  /// Délai minimal entre deux lectures non forcées.
-  static const minPollGap = Duration(minutes: 15);
-
   final OnectaStore _store;
   final OnectaLink _link;
   final DateTime Function() _clock;
@@ -57,8 +54,19 @@ class OnectaController extends ChangeNotifier {
   /// Requêtes faites aujourd'hui, sur [OnectaBudget.limit].
   int get usedToday => _data.budget.usedOn(_clock());
 
+  /// Écart minimal entre deux lectures automatiques, en minutes.
+  int get pollMinutes => _data.pollMinutes;
+
+  Future<void> setPollMinutes(int pMinutes) async {
+    if (OnectaData.pollChoices.contains(pMinutes)) {
+      await _save(_data.copyWith(pollMinutes: pMinutes));
+    }
+  }
+
   Future<void> load() async {
     _data = await _store.load();
+    _clims = List.of(_data.clims);
+    _lastPoll = _data.lastPoll;
     notifyListeners();
   }
 
@@ -161,7 +169,7 @@ class OnectaController extends ChangeNotifier {
   Future<void> _lostAccess(OnectaException pError) async {
     _error = pError.reason;
     if (pError.unauthorized) {
-      await _save(_data.copyWith(dropTokens: true));
+      await _save(_data.copyWith(dropTokens: true, dropClims: true));
       _clims = [];
       _error = '${pError.reason} : reconnecte le compte';
     }
@@ -169,12 +177,14 @@ class OnectaController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Relit l'état des climatisations. Sans [pForce], rien n'est demandé avant [minPollGap].
+  /// Relit l'état des climatisations. Sans [pForce], rien n'est demandé avant l'écart réglé ([pollMinutes]).
   Future<void> refreshClims({bool pForce = false}) async {
     final vLast = _lastPoll;
     if (_busy ||
         !connected ||
-        (!pForce && vLast != null && _clock().difference(vLast) < minPollGap)) {
+        (!pForce &&
+            vLast != null &&
+            _clock().difference(vLast) < Duration(minutes: _data.pollMinutes))) {
       return;
     }
     if (!_data.budget.canPoll(_clock())) {
@@ -194,6 +204,7 @@ class OnectaController extends ChangeNotifier {
       _clims = await _link.devices(vToken);
       _lastPoll = _clock();
       _error = null;
+      await _save(_data.copyWith(clims: _clims, lastPoll: _lastPoll));
       await detail?.note('onecta', '${_clims.length} climatisation(s) lue(s)');
     } on OnectaException catch (pError) {
       await _lostAccess(pError);
@@ -228,8 +239,8 @@ class OnectaController extends ChangeNotifier {
       await _link.send(vToken, pClim, pCommand);
       _clims = [for (final vClim in _clims) vClim.key == pClim.key ? pAfter(vClim) : vClim];
       _error = null;
+      await _save(_data.copyWith(clims: _clims));
       await detail?.note('onecta', '${pClim.name} : ${pCommand.characteristic} envoyé');
-      notifyListeners();
 
       return true;
     } on OnectaException catch (pError) {
@@ -263,7 +274,7 @@ class OnectaController extends ChangeNotifier {
     _clims = [];
     _lastPoll = null;
     _error = null;
-    await _save(_data.copyWith(dropTokens: true, dropPending: true));
+    await _save(_data.copyWith(dropTokens: true, dropPending: true, dropClims: true));
   }
 
   /// Oublie tout le compte, secret compris.
@@ -271,6 +282,6 @@ class OnectaController extends ChangeNotifier {
     _clims = [];
     _lastPoll = null;
     _error = null;
-    await _save(OnectaData(budget: _data.budget));
+    await _save(OnectaData(budget: _data.budget, pollMinutes: _data.pollMinutes));
   }
 }

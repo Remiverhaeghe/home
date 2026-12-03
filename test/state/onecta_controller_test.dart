@@ -157,15 +157,37 @@ void main() {
   group('lecture', () {
     setUp(connect);
 
-    test('pas de relecture avant 15 minutes, sauf forcée', () async {
+    test('pas de relecture avant l\'écart réglé (60 min), sauf forcée', () async {
       final vReads = vLink.reads;
       await vController.refreshClims();
       expect(vLink.reads, vReads);
       vNow = vNow.add(const Duration(minutes: 16));
       await vController.refreshClims();
+      expect(vLink.reads, vReads);
+      vNow = vNow.add(const Duration(minutes: 50));
+      await vController.refreshClims();
       expect(vLink.reads, vReads + 1);
       await vController.refreshClims(pForce: true);
       expect(vLink.reads, vReads + 2);
+    });
+
+    test('écart réglé à 15 minutes, valeur inconnue refusée', () async {
+      await vController.setPollMinutes(15);
+      await vController.setPollMinutes(7);
+      expect(vController.pollMinutes, 15);
+      final vReads = vLink.reads;
+      vNow = vNow.add(const Duration(minutes: 16));
+      await vController.refreshClims();
+      expect(vLink.reads, vReads + 1);
+    });
+
+    test('l\'état lu est gardé : après un redémarrage, rien à rappeler', () async {
+      final vSecond = OnectaController(vStore, vLink, clock: () => vNow);
+      await vSecond.load();
+      expect(vSecond.clims.single.name, 'Salon');
+      final vReads = vLink.reads;
+      await vSecond.refreshClims();
+      expect(vLink.reads, vReads);
     });
 
     test('jeton périmé : renouvelé avant la lecture', () async {
