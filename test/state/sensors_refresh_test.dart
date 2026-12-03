@@ -149,8 +149,10 @@ void main() {
     expect(await vDone, 0);
     expect(vWatch.elapsedMilliseconds, greaterThanOrEqualTo(380));
     final vText = vDetail.text;
-    expect(vText.indexOf('capteur 1 TP357 (A1B2) : échec'),
-      lessThan(vText.indexOf('capteur 2 TP357 (C3D4) : échec')),);
+    expect(
+      vText.indexOf('capteur 1 TP357 (A1B2) : échec'),
+      lessThan(vText.indexOf('capteur 2 TP357 (C3D4) : échec')),
+    );
     expect(vText, contains('tour en'));
   });
 }
