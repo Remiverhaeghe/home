@@ -62,35 +62,35 @@ class _MenuHubScreenState extends State<MenuHubScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-          TextField(
-            key: const Key('menu-search'),
-            decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.search),
-              hintText: vTexts.menuSearchHint,
-              border: const OutlineInputBorder(),
+            TextField(
+              key: const Key('menu-search'),
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: vTexts.menuSearchHint,
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (pValue) => setState(() => _query = pValue),
             ),
-            onChanged: (pValue) => setState(() => _query = pValue),
-          ),
-          if (vShown.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 16),
-              child: Text(vTexts.menuNone, key: const Key('menu-none')),
-            ),
-          for (final vGroup in vShown) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 20, bottom: 8),
-              child: Text(vGroup.title, style: Theme.of(pContext).textTheme.titleSmall),
-            ),
-            GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 3,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              childAspectRatio: 1.05,
-              children: [for (final vEntry in vGroup.entries) _tile(pContext, vEntry)],
-            ),
-          ],
+            if (vShown.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: Text(vTexts.menuNone, key: const Key('menu-none')),
+              ),
+            for (final vGroup in vShown) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 20, bottom: 8),
+                child: Text(vGroup.title, style: Theme.of(pContext).textTheme.titleSmall),
+              ),
+              GridView.count(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisCount: 3,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                childAspectRatio: 1.05,
+                children: [for (final vEntry in vGroup.entries) _tile(pContext, vEntry)],
+              ),
+            ],
           ],
         ),
       ),
