@@ -403,3 +403,9 @@ Décision : une requête `current` + `daily` vers le même serveur Open-Meteo, a
 Contexte : le journal du 3 décembre montrait des tours ratés d'affilée sur trois capteurs (131 à 135) pendant que l'actualisation à l'ouverture de l'appli les lisait, et la même ligne de connexion répétée 25 fois. `live(id).first.timeout(d)` ne ferme pas l'écoute quand le délai passe : la connexion reste ouverte, et un TP357 n'en accepte qu'une.
 Décision : `firstWithin` écoute, attend la première valeur et ferme l'écoute dans tous les cas (valeur, erreur, fin, délai) ; la recherche passe par `collectWithin`, bornée en durée totale (`Stream.timeout` ne mesure que le silence entre deux valeurs). Le journal regroupe les lignes identiques consécutives. C'est une cause probable, pas démontrée : le journal des prochains jours dira si les tours manqués d'affilée disparaissent.
 Écarté : espacer les essais ou allonger les délais sans toucher à la fuite (cela masquerait le défaut).
+
+## 2026-12-03 : un onglet Menu à tuiles à la place du menu « Plus » et de l'onglet Réglages
+
+Contexte : 26 écrans vivaient dans une liste déroulante au bout de la barre des capteurs, difficile à parcourir, en plus d'une barre du bas à cinq onglets dont Réglages.
+Décision : le cinquième onglet devient « Menu » : une page de tuiles par famille avec une recherche accent-insensible (celle de `searchMatches`). Les Réglages sont la première tuile. Les entrées gardent leur construction dans `SensorsScreen` (elles dépendent de ses contrôleurs), qui expose `menuHub`. Le raccourci de la barre des capteurs ouvre le même menu, sans la tuile Réglages. `StartScreen.settings` garde sa position (4) et désigne désormais le Menu, pour ne pas casser le réglage de démarrage déjà rangé.
+Écarté : un tiroir latéral (un geste de plus sur la plupart des écrans, et la même liste longue) ; déplacer les entrées hors de `SensorsScreen` (refonte plus large, sans gain pour l'utilisateur).
