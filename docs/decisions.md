@@ -404,6 +404,11 @@ Contexte : le journal du 3 décembre montrait des tours ratés d'affilée sur tr
 Décision : `firstWithin` écoute, attend la première valeur et ferme l'écoute dans tous les cas (valeur, erreur, fin, délai) ; la recherche passe par `collectWithin`, bornée en durée totale (`Stream.timeout` ne mesure que le silence entre deux valeurs). Le journal regroupe les lignes identiques consécutives. C'est une cause probable, pas démontrée : le journal des prochains jours dira si les tours manqués d'affilée disparaissent.
 Écarté : espacer les essais ou allonger les délais sans toucher à la fuite (cela masquerait le défaut).
 
+## 2026-12-03 : effort de lecture réduit pour un capteur muet
+
+Contexte : le journal montrait 240 s de connexion sur 300 s, tous les 5 minutes, pour des capteurs muets depuis des heures. Cela use la batterie du téléphone et multiplie les occasions de collision avec la lecture de l'appli.
+Décision : à partir de 3 tours manqués d'affilée, un capteur n'a plus qu'un essai de 20 s et pas de reprise rapide ; le premier tour réussi rend la patience complète. L'état du Bluetooth est noté au début de chaque tour.
+Écarté : lire l'historique mémorisé dans le capteur pour combler les trous (le protocole du TP357S n'est pas décodé : seule la mesure en direct est lue) ; suspendre le service quand l'appli est ouverte (la collision n'a été vue qu'une fois dans ce journal, et le fichier de verrou à deux sens demanderait plus de code que le risque ne vaut).
 ## 2026-12-03 : un onglet Menu à tuiles à la place du menu « Plus » et de l'onglet Réglages
 
 Contexte : 26 écrans vivaient dans une liste déroulante au bout de la barre des capteurs, difficile à parcourir, en plus d'une barre du bas à cinq onglets dont Réglages.
