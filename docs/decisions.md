@@ -423,3 +423,7 @@ Décision : à partir de 3 tours manqués d'affilée, un capteur n'a plus qu'un 
 Contexte : 26 écrans vivaient dans une liste déroulante au bout de la barre des capteurs, difficile à parcourir, en plus d'une barre du bas à cinq onglets dont Réglages.
 Décision : le cinquième onglet devient « Menu » : une page de tuiles par famille avec une recherche accent-insensible (celle de `searchMatches`). Les Réglages sont la première tuile. Les entrées gardent leur construction dans `SensorsScreen` (elles dépendent de ses contrôleurs), qui expose `menuHub`. Le raccourci de la barre des capteurs ouvre le même menu, sans la tuile Réglages. `StartScreen.settings` garde sa position (4) et désigne désormais le Menu, pour ne pas casser le réglage de démarrage déjà rangé.
 Écarté : un tiroir latéral (un geste de plus sur la plupart des écrans, et la même liste longue) ; déplacer les entrées hors de `SensorsScreen` (refonte plus large, sans gain pour l'utilisateur).
+
+## 2026-12-03 : heures creuses, avance bornée à une heure (lot BE)
+
+Le plan connaît maintenant la plage d'heures creuses du contrat (réglage facultatif, `reglages-plan.json`). Quand elle se termine au plus une heure avant l'heure de chauffe calculée, la clim chauffe pendant les minutes qui précèdent cette fin : la pièce est chaude à la fin de la plage, au tarif réduit. Au-delà d'une heure, rien ne change : la pièce perdrait en attendant plus que le tarif ne fait gagner. Écarté : un prix par plage, qui demande un tarif que Home ne connaît pas.

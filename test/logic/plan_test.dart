@@ -3,6 +3,7 @@ import 'package:home/logic/ac_units.dart';
 import 'package:home/logic/automations.dart';
 import 'package:home/logic/comfort.dart';
 import 'package:home/logic/daikin.dart';
+import 'package:home/logic/off_peak.dart';
 import 'package:home/logic/plan.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/logic/vacation.dart';
@@ -51,6 +52,7 @@ PlanResult _plan({
   Map<String, double> pOutdoors = const {},
   Map<String, DateTime> pLastRuns = const {},
   Map<String, DateTime> pWindowSince = const {},
+  OffPeak? pOffPeak,
 }) => evaluatePlan(
   pRooms: pRooms,
   pRules: pRules,
@@ -62,6 +64,7 @@ PlanResult _plan({
   pOutdoors: pOutdoors,
   pLastRuns: pLastRuns,
   pWindowSince: pWindowSince,
+  pOffPeak: pOffPeak,
 );
 
 void main() {
@@ -351,6 +354,22 @@ void main() {
 
     test('sans montée mesurée, le planning est suivi tel quel', () {
       final vResult = _plan(pSensor: _sensor(18.5), pRooms: [room(15 * 60)]);
+
+      expect(vResult.commands.where((pCommand) => pCommand.control.power), isEmpty);
+    });
+
+    test('avec des heures creuses qui finissent juste avant, la clim chauffe pendant la plage', () {
+      // Montée de 3 °C en une heure : le chauffage serait lancé à 15 h pour une plage à 16 h.
+      // Les heures creuses finissent à 14 h 30 : on chauffe dès 13 h 30, donc à 14 h déjà.
+      const vOffPeak = OffPeak(startMinute: 20 * 60, endMinute: 14 * 60 + 30);
+      final vSoon = _plan(pSensor: vSensor, pRooms: [room(16 * 60)], pOffPeak: vOffPeak);
+
+      expect(vSoon.commands.single.control.power, isTrue);
+    });
+
+    test('heures creuses trop éloignées : l\'heure de chauffe ne bouge pas', () {
+      const vOffPeak = OffPeak(startMinute: 20 * 60, endMinute: 6 * 60);
+      final vResult = _plan(pSensor: vSensor, pRooms: [room(16 * 60)], pOffPeak: vOffPeak);
 
       expect(vResult.commands.where((pCommand) => pCommand.control.power), isEmpty);
     });
