@@ -24,3 +24,5 @@ Pour les modules qui refusent l'accès local (403, micrologiciel récent), Home 
 ## À vérifier sur le téléphone
 
 Le format des réponses est lu avec prudence (un champ absent donne une valeur inconnue), mais n'a pas été essayé sur un compte réel : le journal détaillé note le code de chaque requête sous le sujet `onecta`.
+
+Appli fermée, le service d'arrière-plan relit le compte toutes les deux heures au plus, et seulement si une clim était allumée au dernier état connu (douze requêtes par jour au plus).

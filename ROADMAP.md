@@ -143,3 +143,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] AX, accueil : bloc Dehors enrichi (ciel, ressenti, vent, pluie, min et max, écart avec dedans), icônes de jour et de nuit, icônes d'en-tête
 - [x] AY, fiabilité du relevé Bluetooth : écoute fermée après un délai, recherche bornée, journal détaillé regroupé et capteurs nommés
 - [x] BD, boutons dans les notifications d'alerte : éteindre les clims (locales et Onecta), rappel d'aération
+
+- [x] BK, lecture Onecta en arrière-plan : toutes les deux heures au plus, seulement si une clim était allumée
+
+- [x] BJ, écart clim / capteurs de la pièce, bouton « Allumer à 21 °C » et compteur de requêtes Onecta dans le journal détaillé

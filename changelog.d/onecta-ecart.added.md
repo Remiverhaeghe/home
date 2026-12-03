@@ -1,0 +1,3 @@
+- Écart d'une clim avec les capteurs de sa pièce : l'écran des pièces dit quand la sonde d'une clim lit au moins 0,5 °C de plus ou de moins que les capteurs de la même pièce sur 7 jours (hors capteurs près d'une source de chaleur), car le thermostat de la clim réagit à cette mesure.
+- Bouton « Allumer à 21 °C » sur chaque clim Onecta éteinte : marche, mode et consigne partent ensemble, seulement ce qui diffère de l'état connu. La consigne du bouton se règle (21 °C au départ) dans l'écran du compte Onecta.
+- Le journal détaillé note le compteur de requêtes Onecta du jour à chaque lecture et chaque commande ; il part avec le rapport de problème.

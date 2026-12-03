@@ -46,6 +46,25 @@ class OnectaClimTile extends StatelessWidget {
               value: clim.on,
               onChanged: clim.online ? (pOn) => controller.setPower(clim, pOn: pOn) : null,
             ),
+            if (!clim.on && clim.online)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FilledButton.tonalIcon(
+                  key: Key('onecta-quick-${clim.key}'),
+                  icon: const Icon(Icons.bolt),
+                  label: Text(vTexts.onectaQuickOn(_degrees(controller.quickSetpoint))),
+                  onPressed: () => controller.apply(
+                    clim,
+                    pOn: true,
+                    pMode: switch (clim.mode) {
+                      OnectaMode.cooling => OnectaMode.cooling,
+                      OnectaMode.auto => OnectaMode.auto,
+                      _ => OnectaMode.heating,
+                    },
+                    pSetpoint: controller.quickSetpoint,
+                  ),
+                ),
+              ),
             Wrap(
               spacing: 8,
               children: [
