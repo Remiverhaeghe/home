@@ -182,7 +182,9 @@ class OnectaController extends ChangeNotifier {
     final vLast = _lastPoll;
     if (_busy ||
         !connected ||
-        (!pForce && vLast != null && _clock().difference(vLast) < Duration(minutes: _data.pollMinutes))) {
+        (!pForce &&
+            vLast != null &&
+            _clock().difference(vLast) < Duration(minutes: _data.pollMinutes))) {
       return;
     }
     if (!_data.budget.canPoll(_clock())) {

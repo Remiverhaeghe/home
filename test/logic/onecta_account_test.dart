@@ -150,9 +150,7 @@ void main() {
     });
 
     test('écart inconnu et unité abîmée : valeurs par défaut', () {
-      final vBack = parseOnectaData(
-        '{"version":1,"pollMinutes":7,"clims":[{"deviceId":1},"x"]}',
-      );
+      final vBack = parseOnectaData('{"version":1,"pollMinutes":7,"clims":[{"deviceId":1},"x"]}');
       expect(vBack.pollMinutes, OnectaData.defaultPollMinutes);
       expect(vBack.clims, isEmpty);
     });
