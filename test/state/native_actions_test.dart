@@ -73,11 +73,18 @@ void main() {
       ..states[vHost] = FakeDaikinLink.coolingAt22();
     final vAc = AcController(MemoryAcStore([const AcUnit(name: 'Salon', host: vHost)]), vLink);
     await vAc.load();
-    final vPlanWithAc = PlanController(MemoryPlanStore(), vAc, SensorsController(MemorySensorStore()));
+    final vPlanWithAc = PlanController(
+      MemoryPlanStore(),
+      vAc,
+      SensorsController(MemorySensorStore()),
+    );
     await vPlanWithAc.load();
     await vInbox.post(NativeAction.acOff, vNow);
 
-    expect(await applyNativeActions(pInbox: vInbox, pPlan: vPlanWithAc, pNow: vNow), NativeAction.acOff);
+    expect(
+      await applyNativeActions(pInbox: vInbox, pPlan: vPlanWithAc, pNow: vNow),
+      NativeAction.acOff,
+    );
 
     expect(vLink.written.single.$2.power, isFalse);
     expect(vPlanWithAc.vacation, isNull);
