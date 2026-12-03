@@ -5,6 +5,8 @@ library;
 
 import 'dart:convert';
 
+import 'onecta.dart';
+
 const onectaAuthorizeUrl = 'https://idp.onecta.daikineurope.com/v1/oidc/authorize';
 const onectaTokenUrl = 'https://idp.onecta.daikineurope.com/v1/oidc/token';
 const onectaApiBase = 'https://api.onecta.daikineurope.com/v1';
@@ -162,7 +164,14 @@ class OnectaData {
     this.tokens,
     this.pendingState,
     this.budget = const OnectaBudget(),
+    this.clims = const [],
+    this.lastPoll,
+    this.pollMinutes = defaultPollMinutes,
   });
+
+  /// Écarts de lecture proposés, en minutes.
+  static const pollChoices = [15, 30, 60, 120];
+  static const defaultPollMinutes = 60;
 
   final OnectaCredentials? credentials;
   final OnectaTokens? tokens;
@@ -172,6 +181,13 @@ class OnectaData {
   final String? pendingState;
   final OnectaBudget budget;
 
+  /// Dernier état lu, gardé pour l'afficher sans appeler Daikin.
+  final List<OnectaClim> clims;
+  final DateTime? lastPoll;
+
+  /// Écart minimal entre deux lectures automatiques.
+  final int pollMinutes;
+
   OnectaData copyWith({
     OnectaCredentials? credentials,
     OnectaTokens? tokens,
@@ -180,11 +196,18 @@ class OnectaData {
     bool dropTokens = false,
     bool dropPending = false,
     bool dropCredentials = false,
+    List<OnectaClim>? clims,
+    DateTime? lastPoll,
+    int? pollMinutes,
+    bool dropClims = false,
   }) => OnectaData(
     credentials: dropCredentials ? null : credentials ?? this.credentials,
     tokens: dropTokens ? null : tokens ?? this.tokens,
     pendingState: dropPending ? null : pendingState ?? this.pendingState,
     budget: budget ?? this.budget,
+    clims: dropClims ? const [] : clims ?? this.clims,
+    lastPoll: dropClims ? null : lastPoll ?? this.lastPoll,
+    pollMinutes: pollMinutes ?? this.pollMinutes,
   );
 }
 
@@ -198,6 +221,9 @@ String onectaDataJson(OnectaData pData) => jsonEncode({
   if (pData.tokens != null) 'tokens': pData.tokens!.toJson(),
   'pendingState': ?pData.pendingState,
   'budget': pData.budget.toJson(),
+  'clims': [for (final vClim in pData.clims) vClim.toJson()],
+  'lastPoll': ?pData.lastPoll?.toIso8601String(),
+  'pollMinutes': pData.pollMinutes,
 });
 
 /// Relit le fichier ; abîmé ou d'une autre version, il est vide.
@@ -243,5 +269,15 @@ OnectaData parseOnectaData(String pText) {
     budget: vBudget is Map<String, dynamic> && vBudget['day'] is String && vBudget['used'] is int
         ? OnectaBudget(day: vBudget['day'] as String, used: vBudget['used'] as int)
         : const OnectaBudget(),
+    clims: vRoot['clims'] is List
+        ? [
+            for (final vNode in vRoot['clims'] as List)
+              if (OnectaClim.fromJson(vNode) case final OnectaClim vClim) vClim,
+          ]
+        : const [],
+    lastPoll: vRoot['lastPoll'] is String ? DateTime.tryParse(vRoot['lastPoll'] as String) : null,
+    pollMinutes: OnectaData.pollChoices.contains(vRoot['pollMinutes'])
+        ? vRoot['pollMinutes'] as int
+        : OnectaData.defaultPollMinutes,
   );
 }
