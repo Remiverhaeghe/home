@@ -1,0 +1,1 @@
+Accueil : le bloc Dehors montre le ciel (icône de jour ou de nuit), le ressenti, le vent, la pluie prévue, le minimum et le maximum du jour, et l'écart avec la moyenne des pièces avec l'effet d'une aération ; les blocs Soleil, Maison et Saint ont une icône d'en-tête, et le soleil devient une lune la nuit

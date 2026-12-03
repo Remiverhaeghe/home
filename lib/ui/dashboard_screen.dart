@@ -15,10 +15,11 @@ import '../state/sensors_controller.dart';
 import '../state/weather_controller.dart';
 import 'dashboard_extra_blocks.dart';
 import 'dashboard_options_sheet.dart';
+import 'dashboard_outside_card.dart';
 import 'dashboard_saint_card.dart';
 import 'dashboard_sun_card.dart';
 import 'home_indicators_strip.dart';
-import 'units_scope.dart';
+import 'dashboard_title.dart';
 
 /// Indicateurs montrés à l'accueil : le moyen, les extrêmes et l'humidité.
 const dashboardIndicators = [
@@ -62,7 +63,12 @@ class DashboardScreen extends StatelessWidget {
     final vHouse = houseController?.house ?? const House();
 
     return switch (pBlock) {
-      DashBlock.weather => _OutsideCard(weather: weatherController),
+      DashBlock.weather => DashboardOutsideCard(
+        weather: weatherController,
+        sensors: controller.sensors,
+        house: vHouse,
+        now: clock(),
+      ),
       DashBlock.sun => DashboardSunCard(location: vHouse.location, clock: clock),
       DashBlock.saint => DashboardSaintCard(day: clock()),
       DashBlock.house => _HouseBlock(
@@ -169,7 +175,7 @@ class _HouseBlock extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(vTexts.dashInsideTitle, style: Theme.of(pContext).textTheme.titleMedium),
+        DashboardTitle(icon: Icons.home_outlined, text: vTexts.dashInsideTitle),
         if (sensors.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
@@ -180,46 +186,6 @@ class _HouseBlock extends StatelessWidget {
             values: indicatorValues(dashboardIndicators, sensors, house, now, pForecast: forecast),
           ),
       ],
-    );
-  }
-}
-
-/// Température et humidité dehors, d'après la dernière mesure de la météo.
-class _OutsideCard extends StatelessWidget {
-  const _OutsideCard({required this.weather});
-
-  final WeatherController? weather;
-
-  @override
-  Widget build(BuildContext pContext) {
-    final vTexts = AppLocalizations.of(pContext);
-    final vTheme = Theme.of(pContext).textTheme;
-    final vUnits = UnitsScope.of(pContext);
-    final vWeather = weather;
-    final vLast = vWeather == null || vWeather.readings.isEmpty ? null : vWeather.readings.last;
-
-    return Card(
-      key: const Key('dash-outside'),
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(vTexts.dashOutsideTitle, style: vTheme.titleMedium),
-            const SizedBox(height: 8),
-            if (vWeather == null || !vWeather.enabled)
-              Text(vTexts.dashWeatherOff)
-            else if (vLast == null)
-              Text(vTexts.weatherNone)
-            else
-              Text(
-                '${vUnits.temp(vLast.temp)} · ${vLast.humidity.round()} %',
-                style: vTheme.headlineMedium,
-              ),
-          ],
-        ),
-      ),
     );
   }
 }

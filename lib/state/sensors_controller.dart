@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../ble/tp357_link.dart';
 import '../ble/xiaomi_link.dart';
 import '../logic/climate_exchange.dart';
+import '../logic/first_within.dart';
 import '../logic/old_readings.dart';
 import '../logic/pending_readings.dart';
 import '../logic/periods.dart';
@@ -216,15 +217,9 @@ class SensorsController extends ChangeNotifier {
     int? pExpected,
   }) async {
     final vWatch = Stopwatch()..start();
-    final vDevices = <Tp357Device>[];
-    // La recherche s'arrête dès que tous les capteurs attendus sont vus : inutile d'attendre la fin
-    // du délai quand tout le monde a répondu
-    await for (final vDevice in pLink.scan().timeout(pScan, onTimeout: (pSink) => pSink.close())) {
-      vDevices.add(vDevice);
-      if (pExpected != null && vDevices.length >= pExpected) {
-        break;
-      }
-    }
+    // La recherche s'arrête dès que tous les capteurs attendus sont vus, ou au bout de [pScan] en
+    // tout : une recherche qui ne démarre pas ne bloque plus la lecture pendant un quart d'heure
+    final vDevices = await collectWithin(pLink.scan(), pScan, pMax: pExpected);
     await pDetail?.note(
       'actualisation',
       'recherche : ${vDevices.length} capteur(s) vu(s) en '
@@ -255,14 +250,14 @@ class SensorsController extends ChangeNotifier {
   ) async {
     final vWatch = Stopwatch()..start();
     try {
-      final vValue = await pLink.live(pDevice.id).first.timeout(pWait);
+      final vValue = await firstWithin(pLink.live(pDevice.id), pWait);
       await addLiveReading(
         pDevice.name,
         Reading(at: DateTime.now(), temp: vValue.temp, humidity: vValue.humidity),
       );
       await pDetail?.note(
         'actualisation',
-        'capteur $pRank : mesure en ${(vWatch.elapsedMilliseconds / 1000).toStringAsFixed(1)} s',
+        'capteur $pRank ${pDevice.name} : mesure en ${(vWatch.elapsedMilliseconds / 1000).toStringAsFixed(1)} s',
       );
 
       return true;
@@ -270,7 +265,7 @@ class SensorsController extends ChangeNotifier {
       // Capteur sorti de portée ou occupé par l'appli du fabricant : on passe au suivant
       await pDetail?.note(
         'actualisation',
-        'capteur $pRank : échec après ${(vWatch.elapsedMilliseconds / 1000).toStringAsFixed(1)} s '
+        'capteur $pRank ${pDevice.name} : échec après ${(vWatch.elapsedMilliseconds / 1000).toStringAsFixed(1)} s '
             '(${pCaught.runtimeType})',
       );
 

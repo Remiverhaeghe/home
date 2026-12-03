@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
+import 'package:home/logic/outdoor_now.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/state/weather_controller.dart';
 import 'package:home/storage/weather_store.dart';
@@ -125,5 +126,34 @@ void main() {
 
     expect(vLink.forecastCalls, 0);
     expect(vController.forecast, isEmpty);
+  });
+
+  test('les conditions du moment sont demandées avec les relevés et gardées', () async {
+    vLink.conditionsNow = const OutdoorNow(sky: SkyKind.rain, isDay: false, temp: 4, humidity: 90);
+    await vController.setEnabled(pEnabled: true);
+    await vController.refresh(_lyon);
+
+    expect(vLink.conditionsCalls, 1);
+    expect(vController.conditions?.sky, SkyKind.rain);
+  });
+
+  test('conditions en panne : les dernières restent, l\'archive aussi', () async {
+    vLink.conditionsNow = const OutdoorNow(sky: SkyKind.clear, isDay: true, temp: 12, humidity: 40);
+    await vController.setEnabled(pEnabled: true);
+    await vController.refresh(_lyon);
+    vLink.conditionsNow = null;
+    vNow = vNow.add(const Duration(hours: 2));
+    expect(await vController.refresh(_lyon), WeatherResult.done);
+
+    expect(vController.conditions?.temp, 12);
+    expect(vController.readings, hasLength(1));
+  });
+
+  test('accès refusé : aucune demande de conditions', () async {
+    await vController.load();
+    await vController.refresh(_lyon);
+
+    expect(vLink.conditionsCalls, 0);
+    expect(vController.conditions, isNull);
   });
 }
