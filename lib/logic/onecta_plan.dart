@@ -130,7 +130,9 @@ List<OnectaPlanAction> evaluateOnectaPlan({
         OnectaPlanAction(
           clim: vClim,
           power: vCommand.control.power,
-          mode: vCommand.control.power ? _onectaMode(daikinModeOf(vCommand.control.modeCode)) : null,
+          mode: vCommand.control.power
+              ? _onectaMode(daikinModeOf(vCommand.control.modeCode))
+              : null,
           setpoint: vCommand.control.power ? vCommand.control.setpointDegrees : null,
           reason: vCommand.reason,
           lastRunKey: vCommand.lastRunKey,

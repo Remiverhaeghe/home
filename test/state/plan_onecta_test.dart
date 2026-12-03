@@ -90,17 +90,19 @@ void main() {
     expect(vLink.sent, isEmpty);
   });
 
-  test('avec une pièce, la clim est allumée, puis le plan attend l\'écart avant de recommencer',
-      () async {
-    await vPlan.setRoom(Room(acHost: onectaProbeId(_clim.key)));
+  test(
+    'avec une pièce, la clim est allumée, puis le plan attend l\'écart avant de recommencer',
+    () async {
+      await vPlan.setRoom(Room(acHost: onectaProbeId(_clim.key)));
 
-    expect(await vPlan.tickOnecta(_now, vOnecta, vProbes), greaterThan(0));
-    expect(vLink.sent, contains(startsWith('onOffMode:')));
+      expect(await vPlan.tickOnecta(_now, vOnecta, vProbes), greaterThan(0));
+      expect(vLink.sent, contains(startsWith('onOffMode:')));
 
-    final vBefore = vLink.sent.length;
-    await vPlan.tickOnecta(_now.add(const Duration(minutes: 1)), vOnecta, vProbes);
-    expect(vLink.sent.length, vBefore);
-  });
+      final vBefore = vLink.sent.length;
+      await vPlan.tickOnecta(_now.add(const Duration(minutes: 1)), vOnecta, vProbes);
+      expect(vLink.sent.length, vBefore);
+    },
+  );
 
   test('compte non connecté : rien', () async {
     final vOff = OnectaController(MemoryOnectaStore(), vLink, clock: () => _now);
