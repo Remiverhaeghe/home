@@ -65,6 +65,16 @@ class OnectaController extends ChangeNotifier {
   /// Écart minimal entre deux lectures automatiques, en minutes.
   int get pollMinutes => _data.pollMinutes;
 
+  /// Consigne du bouton « Allumer à … », réglable (21 °C au départ).
+  double get quickSetpoint => _data.quickSetpoint;
+
+  /// Règle la consigne du bouton, ramenée à un demi-degré entre [quickSetpointMin] et
+  /// [quickSetpointMax].
+  Future<void> setQuickSetpoint(double pValue) async {
+    final vSnapped = ((pValue.clamp(quickSetpointMin, quickSetpointMax)) * 2).round() / 2;
+    await _save(_data.copyWith(quickSetpoint: vSnapped));
+  }
+
   Future<void> setPollMinutes(int pMinutes) async {
     if (OnectaData.pollChoices.contains(pMinutes)) {
       await _save(_data.copyWith(pollMinutes: pMinutes));
@@ -185,6 +195,23 @@ class OnectaController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Lecture du service d'arrière-plan : seulement si une clim en ligne est allumée d'après le
+  /// dernier état connu, et au plus toutes les [onectaBackgroundGap]. Elle sert à suivre les heures
+  /// de marche appli fermée, pour une douzaine de requêtes par jour au plus. Renvoie vrai si une
+  /// lecture a été demandée.
+  Future<bool> refreshIfActive() async {
+    final vLast = _lastPoll;
+    if (!connected || !_clims.any((pClim) => pClim.on && pClim.online)) {
+      return false;
+    }
+    if (vLast != null && _clock().difference(vLast) < onectaBackgroundGap) {
+      return false;
+    }
+    await refreshClims(pForce: true);
+
+    return true;
+  }
+
   /// Relit l'état des climatisations. Sans [pForce], rien n'est demandé avant l'écart réglé ([pollMinutes]).
   Future<void> refreshClims({bool pForce = false}) async {
     final vLast = _lastPoll;
@@ -213,7 +240,10 @@ class OnectaController extends ChangeNotifier {
       _lastPoll = _clock();
       _error = null;
       await _save(_data.copyWith(clims: _clims, lastPoll: _lastPoll));
-      await detail?.note('onecta', '${_clims.length} climatisation(s) lue(s)');
+      await detail?.note(
+        'onecta',
+        '${_clims.length} climatisation(s) lue(s), requêtes du jour : $usedToday sur ${OnectaBudget.limit}',
+      );
       await onRead?.call(_clims, _lastPoll!);
       await onState?.call(_clims, _lastPoll!);
     } on OnectaException catch (pError) {
@@ -250,7 +280,10 @@ class OnectaController extends ChangeNotifier {
       _clims = [for (final vClim in _clims) vClim.key == pClim.key ? pAfter(vClim) : vClim];
       _error = null;
       await _save(_data.copyWith(clims: _clims));
-      await detail?.note('onecta', '${pClim.name} : ${pCommand.characteristic} envoyé');
+      await detail?.note(
+        'onecta',
+        '${pClim.name} : ${pCommand.characteristic} envoyé, requêtes du jour : $usedToday sur ${OnectaBudget.limit}',
+      );
       await onState?.call(_clims, _clock());
 
       return true;
@@ -308,6 +341,19 @@ class OnectaController extends ChangeNotifier {
     return vSent;
   }
 
+  /// Éteint les clims en ligne allumées d'après le dernier état connu. Renvoie le nombre de
+  /// commandes envoyées.
+  Future<int> switchOffAll() async {
+    var vSent = 0;
+    for (final vClim in List.of(_clims)) {
+      if (vClim.on && vClim.online && await setPower(vClim, pOn: false)) {
+        vSent++;
+      }
+    }
+
+    return vSent;
+  }
+
   /// Oublie les jetons, pas l'identifiant ni le secret.
   Future<void> logout() async {
     _clims = [];
@@ -321,6 +367,12 @@ class OnectaController extends ChangeNotifier {
     _clims = [];
     _lastPoll = null;
     _error = null;
-    await _save(OnectaData(budget: _data.budget, pollMinutes: _data.pollMinutes));
+    await _save(
+      OnectaData(
+        budget: _data.budget,
+        pollMinutes: _data.pollMinutes,
+        quickSetpoint: _data.quickSetpoint,
+      ),
+    );
   }
 }

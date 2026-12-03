@@ -48,7 +48,7 @@ void main() {
   Uri? vOpened;
 
   Future<void> show(WidgetTester pTester, {OnectaData pData = const OnectaData()}) async {
-    pTester.view.physicalSize = const Size(1080, 3000);
+    pTester.view.physicalSize = const Size(1080, 6000);
     pTester.view.devicePixelRatio = 3;
     addTearDown(pTester.view.reset);
     vLink = _Link();
@@ -111,5 +111,53 @@ void main() {
     await pTester.tap(find.byKey(const Key('onecta-logout')));
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('onecta-connect')), findsOneWidget);
+  });
+
+  testWidgets('« Allumer à 21 °C » envoie la marche et la consigne, pas le mode déjà bon', (
+    pTester,
+  ) async {
+    await show(
+      pTester,
+      pData: OnectaData(
+        credentials: const OnectaCredentials(clientId: 'i', clientSecret: 's'),
+        tokens: OnectaTokens(
+          access: 'a',
+          refresh: 'r',
+          expiresAt: DateTime.now().add(const Duration(hours: 1)),
+        ),
+      ),
+    );
+
+    await pTester.tap(find.byKey(const Key('onecta-quick-d/c')));
+    await pTester.pumpAndSettle();
+
+    expect(vLink.sent, ['onOffMode', 'temperatureControl']);
+    expect(find.byKey(const Key('onecta-quick-d/c')), findsNothing);
+    expect(find.text('Consigne 21 °C'), findsNWidgets(2));
+  });
+
+  testWidgets('la consigne du bouton se règle et change la consigne envoyée', (pTester) async {
+    await show(
+      pTester,
+      pData: OnectaData(
+        credentials: const OnectaCredentials(clientId: 'i', clientSecret: 's'),
+        tokens: OnectaTokens(
+          access: 'a',
+          refresh: 'r',
+          expiresAt: DateTime.now().add(const Duration(hours: 1)),
+        ),
+      ),
+    );
+
+    await pTester.ensureVisible(find.byKey(const Key('onecta-quick-more')));
+    await pTester.tap(find.byKey(const Key('onecta-quick-more')));
+    await pTester.tap(find.byKey(const Key('onecta-quick-more')));
+    await pTester.pumpAndSettle();
+    expect(vController.quickSetpoint, 22);
+    expect(find.textContaining('Allumer à 22'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('onecta-quick-d/c')));
+    await pTester.pumpAndSettle();
+    expect(find.text('Consigne 22 °C'), findsNWidgets(2));
   });
 }

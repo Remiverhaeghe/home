@@ -84,6 +84,16 @@ class PlanController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Éteint toutes les clims locales allumées au dernier état lu (bouton d'une notification).
+  Future<void> switchOffAc() async {
+    await _ac.refresh();
+    for (final vUnit in _ac.units) {
+      if (_ac.statusOf(vUnit.host)?.state?.control.power ?? false) {
+        await _ac.setPower(vUnit.host, pOn: false);
+      }
+    }
+  }
+
   /// Enregistre la pièce, qui remplace celle de la même climatisation.
   Future<void> setRoom(Room pRoom) => _save(
     PlanSettings(

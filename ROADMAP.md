@@ -144,6 +144,11 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] AY, fiabilité du relevé Bluetooth : écoute fermée après un délai, recherche bornée, journal détaillé regroupé et capteurs nommés
 - [x] BE, préchauffage mesuré : le plan lance la clim avant la plage de confort d'après le temps de chauffe de la pièce (reste : scénarios, plan appliqué aux clims Onecta, heures creuses)
 
+- [x] BD, boutons dans les notifications d'alerte : éteindre les clims (locales et Onecta), rappel d'aération
+
+- [x] BK, lecture Onecta en arrière-plan : toutes les deux heures au plus, seulement si une clim était allumée
+
+- [x] BJ, écart clim / capteurs de la pièce, bouton « Allumer à 21 °C » et compteur de requêtes Onecta dans le journal détaillé
 - [x] BC, clims Onecta dans les heures de marche, la consommation et le coût (estimation, trois heures de tolérance entre relevés)
 - [x] BA, relevés fiables : effort réduit pour un capteur muet depuis 3 tours, état du Bluetooth au début de chaque tour (l'historique du capteur est écarté : le protocole du TP357S n'est pas décodé)
 - [x] BI, menus : onglet Menu à tuiles par famille avec recherche à la place du menu « Plus » et de l'onglet Réglages (Réglages devient la première tuile)

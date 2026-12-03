@@ -135,6 +135,33 @@ class _OnectaScreenState extends State<OnectaScreen> {
                   ),
                 ],
               ),
+              Row(
+                children: [
+                  Expanded(child: Text(vTexts.onectaQuickSetting)),
+                  IconButton(
+                    key: const Key('onecta-quick-less'),
+                    icon: const Icon(Icons.remove_circle_outline),
+                    onPressed: vController.quickSetpoint - 0.5 >= quickSetpointMin
+                        ? () => vController.setQuickSetpoint(vController.quickSetpoint - 0.5)
+                        : null,
+                  ),
+                  Text(
+                    vTexts.onectaSetpoint(
+                      vController.quickSetpoint == vController.quickSetpoint.roundToDouble()
+                          ? vController.quickSetpoint.toStringAsFixed(0)
+                          : vController.quickSetpoint.toStringAsFixed(1),
+                    ),
+                    key: const Key('onecta-quick-value'),
+                  ),
+                  IconButton(
+                    key: const Key('onecta-quick-more'),
+                    icon: const Icon(Icons.add_circle_outline),
+                    onPressed: vController.quickSetpoint + 0.5 <= quickSetpointMax
+                        ? () => vController.setQuickSetpoint(vController.quickSetpoint + 0.5)
+                        : null,
+                  ),
+                ],
+              ),
               Wrap(
                 spacing: 8,
                 children: [
