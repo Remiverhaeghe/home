@@ -91,7 +91,7 @@ class HeatingReportScreen extends StatelessWidget {
         builder: (pContext, _) {
           final vNow = clock();
           final vRuns = ac.runs;
-          final vHosts = [for (final vUnit in ac.units) vUnit.host];
+          final vHosts = [for (final vUnit in ac.reportUnits) vUnit.host];
           final vClimMonth = vHosts.isEmpty ? 0.0 : vRuns.totalCost(vHosts, 30, vNow);
           final vStoveConfigured = pellet?.stove != null;
           final vStoveMonth = vStoveConfigured ? _stoveCost(30, vNow) : 0.0;
@@ -103,10 +103,10 @@ class HeatingReportScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              if (ac.units.isEmpty && !vStoveConfigured)
+              if (ac.reportUnits.isEmpty && !vStoveConfigured)
                 Text(vTexts.heatingEmpty)
               else ...[
-                for (final vUnit in ac.units) ...[
+                for (final vUnit in ac.reportUnits) ...[
                   Builder(
                     builder: (pContext) {
                       final vLog = vRuns.logOf(vUnit.host);
@@ -149,7 +149,7 @@ class HeatingReportScreen extends StatelessWidget {
                   Text(vTexts.heatingMonthTotal(vMoney.format(vTotal))),
                   HeatingCostBars(
                     costs: [
-                      for (final vUnit in ac.units)
+                      for (final vUnit in ac.reportUnits)
                         (name: vUnit.name, cost: vRuns.costOver(vUnit.host, 30, vNow) ?? 0),
                       if (vStoveConfigured)
                         (name: pellet!.stove!.name, cost: _stoveCost(30, vNow) ?? 0),
@@ -173,7 +173,7 @@ class HeatingReportScreen extends StatelessWidget {
                     Text(vTexts.heatingShare((vShare * 100).round(), 100 - (vShare * 100).round())),
                 ],
               ],
-              if (ac.units.isNotEmpty || vStoveConfigured)
+              if (ac.reportUnits.isNotEmpty || vStoveConfigured)
                 HeatingInsightsSection(
                   ac: ac,
                   pellet: pellet,
@@ -181,7 +181,7 @@ class HeatingReportScreen extends StatelessWidget {
                   house: house,
                   now: vNow,
                 ),
-              if (ac.units.isNotEmpty || vStoveConfigured)
+              if (ac.reportUnits.isNotEmpty || vStoveConfigured)
                 HeatingMoreSection(
                   ac: ac,
                   pellet: pellet,
@@ -248,7 +248,7 @@ class _HeatingDialogState extends State<_HeatingDialog> {
   late int? _offFrom = widget.ac.runs.offPeak?.startHour;
   late int? _offTo = widget.ac.runs.offPeak?.endHour;
   late final _kw = {
-    for (final vUnit in widget.ac.units)
+    for (final vUnit in widget.ac.reportUnits)
       vUnit.host: TextEditingController(text: _text(widget.ac.runs.kwByHost[vUnit.host])),
   };
 
@@ -314,7 +314,7 @@ class _HeatingDialogState extends State<_HeatingDialog> {
               keyboardType: vKeyboard,
               decoration: InputDecoration(labelText: vTexts.heatingBudget),
             ),
-            for (final vUnit in widget.ac.units)
+            for (final vUnit in widget.ac.reportUnits)
               TextField(
                 controller: _kw[vUnit.host],
                 keyboardType: vKeyboard,

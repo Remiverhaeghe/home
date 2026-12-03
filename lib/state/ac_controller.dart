@@ -5,6 +5,7 @@ import '../logic/daikin.dart';
 import '../logic/heating_costs.dart';
 import '../logic/host_mask.dart';
 import '../logic/house_timeline.dart';
+import '../logic/onecta_account.dart' show onectaRunGap;
 import '../net/daikin_link.dart';
 import '../storage/ac_runs_store.dart';
 import 'access_controls.dart';
@@ -54,6 +55,7 @@ class AcController extends ChangeNotifier {
   /// Historique des commandes, toujours tenu.
   final CommandLog? commands;
   var _runs = const AcRuns();
+  var _cloudUnits = <AcUnit>[];
   List<AcUnit> _units = [];
   final _status = <String, AcStatus>{};
 
@@ -61,6 +63,10 @@ class AcController extends ChangeNotifier {
 
   /// Heures de marche relevées de chaque clim et réglages de coût.
   AcRuns get runs => _runs;
+
+  /// Les clims locales et celles du cloud Onecta, pour les heures de marche et les coûts. Les
+  /// commandes et les lectures ne passent que par [units].
+  List<AcUnit> get reportUnits => [..._units, ..._cloudUnits];
 
   AcStatus? statusOf(String pHost) => _status[pHost];
 
@@ -126,6 +132,22 @@ class AcController extends ChangeNotifier {
       _runs = vNext;
       await _runsStore.save(_runs);
     }
+  }
+
+  /// Note l'état de marche des clims du cloud Onecta ([pStates] : unité et marche). Le cloud n'est lu
+  /// qu'à l'ouverture de l'écran ou après une commande : l'écart toléré entre deux relevés est donc
+  /// [onectaRunGap], et les heures qui en sortent sont une estimation.
+  Future<void> recordCloud(List<(AcUnit, bool)> pStates, DateTime pAt) async {
+    _cloudUnits = [for (final vState in pStates) vState.$1];
+    var vNext = _runs;
+    for (final vState in pStates) {
+      vNext = vNext.record(vState.$1.host, pAt, pOn: vState.$2, pMaxGap: onectaRunGap);
+    }
+    if (!identical(vNext, _runs)) {
+      _runs = vNext;
+      await _runsStore.save(_runs);
+    }
+    notifyListeners();
   }
 
   /// Range la puissance de chaque clim (kW), le prix du kWh et le budget mensuel, tous facultatifs.

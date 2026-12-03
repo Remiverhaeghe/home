@@ -9,6 +9,7 @@ import '../logic/alerts.dart';
 import '../logic/error_log.dart';
 import '../logic/first_within.dart';
 import '../logic/pending_readings.dart';
+import '../logic/read_effort.dart';
 import '../logic/read_health.dart';
 import '../logic/reading.dart';
 import '../net/daikin_link.dart';
@@ -312,19 +313,36 @@ class ReadingsTaskHandler extends TaskHandler {
       _lastRound = vStart;
       final vDetail = FileDetailLog(vFolder);
       final vDevices = await vFiles.loadFollowed();
-      await vDetail.note('tour', 'début, ${vDevices.length} capteur(s) suivi(s)');
+      final vRadio = _link.status;
+      await vDetail.note(
+        'tour',
+        'début, ${vDevices.length} capteur(s) suivi(s), Bluetooth : $vRadio',
+      );
       final vMissed = <int>[];
       for (var vRank = 0; vRank < vDevices.length; vRank++) {
-        if (!await _tryRead(vFiles, vDevices[vRank], vRank + 1, vDetail)) {
+        // Un capteur muet depuis plusieurs tours n'a droit qu'à un essai court
+        final vEffort = readEffort(_misses[vDevices[vRank].id] ?? 0);
+        if (!await _tryRead(
+          vFiles,
+          vDevices[vRank],
+          vRank + 1,
+          vDetail,
+          pTries: vEffort.tries,
+          pWait: vEffort.wait,
+        )) {
           vMissed.add(vRank);
         }
       }
       // Reprise rapide des capteurs manqués, sans attendre le tour suivant, tant que le tour n'a
       // pas déjà trop duré
-      if (vMissed.isNotEmpty && DateTime.now().difference(vStart) < _quickRetryBudget) {
-        await vDetail.note('tour', 'reprise rapide de ${vMissed.length} capteur(s)');
+      final vRetry = [
+        for (final vRank in vMissed)
+          if (readEffort(_misses[vDevices[vRank].id] ?? 0).quickRetry) vRank,
+      ];
+      if (vRetry.isNotEmpty && DateTime.now().difference(vStart) < _quickRetryBudget) {
+        await vDetail.note('tour', 'reprise rapide de ${vRetry.length} capteur(s)');
         await Future<void>.delayed(_quickRetryPause);
-        for (final vRank in [...vMissed]) {
+        for (final vRank in vRetry) {
           if (await _tryRead(
             vFiles,
             vDevices[vRank],

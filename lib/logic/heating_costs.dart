@@ -53,11 +53,16 @@ class RunLog {
 
   /// Ajoute une lecture à l'instant [pAt]. La marche entre la lecture précédente et celle-ci compte
   /// si l'appareil marchait à la précédente et si l'écart reste sous [maxRunGap].
-  RunLog record(DateTime pAt, {required bool pOn, OffPeak? pOffPeak}) {
+  RunLog record(
+    DateTime pAt, {
+    required bool pOn,
+    OffPeak? pOffPeak,
+    Duration pMaxGap = maxRunGap,
+  }) {
     final vLast = lastAt;
     final vMinutes = {...minutesByDay};
     final vOffPeak = {...offPeakByDay};
-    if (vLast != null && lastOn && pAt.isAfter(vLast) && pAt.difference(vLast) <= maxRunGap) {
+    if (vLast != null && lastOn && pAt.isAfter(vLast) && pAt.difference(vLast) <= pMaxGap) {
       final vKey = _dayKey(vLast);
       final vSpan = pAt.difference(vLast).inMinutes;
       vMinutes[vKey] = (vMinutes[vKey] ?? 0) + vSpan;
@@ -179,18 +184,19 @@ class AcRuns {
   RunLog logOf(String pHost) => logs[pHost] ?? const RunLog();
 
   /// Range une lecture de l'état de la clim [pHost].
-  AcRuns record(String pHost, DateTime pAt, {required bool pOn}) => AcRuns(
-    logs: {
-      ...logs,
-      pHost: logOf(pHost).record(pAt, pOn: pOn, pOffPeak: offPeak),
-    },
-    kwByHost: kwByHost,
-    pricePerKwh: pricePerKwh,
-    monthlyBudget: monthlyBudget,
-    offPeak: offPeak,
-    offPeakPrice: offPeakPrice,
-    bills: bills,
-  );
+  AcRuns record(String pHost, DateTime pAt, {required bool pOn, Duration pMaxGap = maxRunGap}) =>
+      AcRuns(
+        logs: {
+          ...logs,
+          pHost: logOf(pHost).record(pAt, pOn: pOn, pOffPeak: offPeak, pMaxGap: pMaxGap),
+        },
+        kwByHost: kwByHost,
+        pricePerKwh: pricePerKwh,
+        monthlyBudget: monthlyBudget,
+        offPeak: offPeak,
+        offPeakPrice: offPeakPrice,
+        bills: bills,
+      );
 
   /// Range la facture réelle d'un mois ; un montant nul ou négatif la retire.
   AcRuns withBill(String pMonth, double? pAmount) {
