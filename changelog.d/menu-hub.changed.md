@@ -1,0 +1,1 @@
+- Le menu « ⋮ » des capteurs, une longue liste déroulante, devient un onglet « Menu » : tous les écrans en tuiles rangées par famille (maison et analyses, chauffage et commandes, données et sauvegardes, outils et journaux), avec une recherche. Les Réglages s'y ouvrent par leur tuile, et l'onglet Capteurs garde un raccourci vers le même menu.

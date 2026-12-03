@@ -57,6 +57,8 @@ import 'forecast_screen.dart';
 import 'site_journal_screen.dart';
 import 'help_button.dart';
 import 'home_indicators_strip.dart';
+import 'menu_entry.dart';
+import 'menu_hub_screen.dart';
 import 'search_screen.dart';
 import 'sensor_care_screen.dart';
 import 'tour_screen.dart';
@@ -382,7 +384,7 @@ class SensorsScreen extends StatelessWidget {
     final vNavigator = Navigator.of(pContext);
     final vScreens = [
       for (final vGroup in _menuGroups(pContext, vTexts))
-        for (final vEntry in vGroup)
+        for (final vEntry in vGroup.entries)
           if (vEntry.enabled)
             SearchItem(
               title: vEntry.label,
@@ -409,11 +411,11 @@ class SensorsScreen extends StatelessWidget {
   }
 
   /// Les écrans du menu « Plus », par familles ; la recherche les reprend.
-  List<List<_MenuEntry>> _menuGroups(BuildContext pContext, AppLocalizations pTexts) {
-    final vGroups = <List<_MenuEntry>>[
-      [
+  List<MenuGroup> _menuGroups(BuildContext pContext, AppLocalizations pTexts) {
+    final vGroups = <MenuGroup>[
+      MenuGroup(pTexts.menuGroupHouse, [
         if (houseController != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.meeting_room_outlined,
             pTexts.roomsOpen,
             () => _open(
@@ -443,7 +445,7 @@ class SensorsScreen extends StatelessWidget {
             ),
           ),
         if (houseController != null && files != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.widgets_outlined,
             pTexts.widgetRoomsOpen,
             () => _open(
@@ -456,7 +458,7 @@ class SensorsScreen extends StatelessWidget {
             ),
           ),
         if (houseController != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.home_work_outlined,
             pTexts.houseOpen,
             () => _open(
@@ -465,7 +467,7 @@ class SensorsScreen extends StatelessWidget {
             ),
           ),
         if (notes != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.construction_outlined,
             pTexts.siteJournalOpen,
             () => _open(
@@ -474,7 +476,7 @@ class SensorsScreen extends StatelessWidget {
             ),
           ),
         if (weatherController != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.wb_twilight_outlined,
             pTexts.forecastOpen,
             () => _open(
@@ -488,19 +490,19 @@ class SensorsScreen extends StatelessWidget {
             ),
           ),
         if (planController != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.calendar_month_outlined,
             pTexts.calendarOpen,
             () => _open(pContext, (_) => CalendarScreen(plan: planController!)),
           ),
         if (controller.sensors.length > 1)
-          _MenuEntry(
+          MenuEntry(
             Icons.compare_arrows,
             pTexts.compareOpen,
             () => _open(pContext, (_) => CompareScreen(controller: controller)),
           ),
         if (controller.sensors.isNotEmpty)
-          _MenuEntry(
+          MenuEntry(
             Icons.build_outlined,
             pTexts.careOpen,
             () => _open(
@@ -512,34 +514,34 @@ class SensorsScreen extends StatelessWidget {
               ),
             ),
           ),
-      ],
-      [
+      ]),
+      MenuGroup(pTexts.menuGroupHeating, [
         if (acController != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.ac_unit,
             pTexts.acOpen,
             () => _open(pContext, (_) => AcScreen(controller: acController!, sensors: controller)),
           ),
         if (pelletController != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.local_fire_department_outlined,
             pTexts.pelletOpen,
             () => _open(pContext, (_) => PelletScreen(controller: pelletController!)),
           ),
         if (relayController != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.garage_outlined,
             pTexts.garageOpen,
             () => _open(pContext, (_) => RelayScreen.garage(controller: relayController!)),
           ),
         if (relayController != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.roofing,
             pTexts.veluxOpen,
             () => _open(pContext, (_) => RelayScreen.velux(controller: relayController!)),
           ),
         if (acController != null && planController != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.tune,
             pTexts.planOpen,
             () => _open(
@@ -558,7 +560,7 @@ class SensorsScreen extends StatelessWidget {
             ),
           ),
         if (acController != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.tablet_android,
             pTexts.wallOpen,
             () => _open(
@@ -570,17 +572,17 @@ class SensorsScreen extends StatelessWidget {
               ),
             ),
           ),
-      ],
-      [
-        _MenuEntry(
+      ]),
+      MenuGroup(pTexts.menuGroupData, [
+        MenuEntry(
           Icons.ios_share,
           pTexts.exportFile,
           () => _export(pContext),
           enabled: controller.sensors.isNotEmpty,
         ),
-        _MenuEntry(Icons.history, pTexts.csvOpen, () => _importCsv(pContext)),
+        MenuEntry(Icons.history, pTexts.csvOpen, () => _importCsv(pContext)),
         if (backupFiles != null && onRestored != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.backup_outlined,
             pTexts.backupOpen,
             () => _open(
@@ -594,10 +596,10 @@ class SensorsScreen extends StatelessWidget {
               ),
             ),
           ),
-      ],
-      [
+      ]),
+      MenuGroup(pTexts.menuGroupTools, [
         if (files != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.monitor_heart_outlined,
             pTexts.readingHealthOpen,
             () => _open(
@@ -612,7 +614,7 @@ class SensorsScreen extends StatelessWidget {
             ),
           ),
         if (commandLog != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.history,
             pTexts.commandsOpen,
             () => _open(
@@ -629,7 +631,7 @@ class SensorsScreen extends StatelessWidget {
             ),
           ),
         if (files != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.timeline,
             pTexts.timelineOpen,
             () => _open(
@@ -649,7 +651,7 @@ class SensorsScreen extends StatelessWidget {
             ),
           ),
         if (files != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.fact_check_outlined,
             pTexts.selfTestOpen,
             () => _open(
@@ -669,24 +671,24 @@ class SensorsScreen extends StatelessWidget {
             ),
           ),
         if (files != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.checklist,
             pTexts.remindersOpen,
             () => _open(pContext, (_) => RemindersScreen(files: files!)),
           ),
         if (appearance != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.palette_outlined,
             pTexts.appearanceOpen,
             () => _open(pContext, (_) => AppearanceScreen(controller: appearance!)),
           ),
-        _MenuEntry(
+        MenuEntry(
           Icons.tour_outlined,
           pTexts.tourOpen,
           () => _open(pContext, (_) => const TourScreen()),
         ),
         if (errorLog != null)
-          _MenuEntry(
+          MenuEntry(
             Icons.info_outline,
             pTexts.aboutOpen,
             () => _open(
@@ -702,43 +704,36 @@ class SensorsScreen extends StatelessWidget {
               ),
             ),
           ),
-      ],
-    ].where((pGroup) => pGroup.isNotEmpty).toList();
+      ]),
+    ].where((pGroup) => pGroup.entries.isNotEmpty).toList();
 
     return vGroups;
   }
 
-  /// Menu « Plus » : les écrans et actions rangés par famille, pour garder la barre lisible.
-  Widget _moreMenu(BuildContext pContext, AppLocalizations pTexts) {
-    final vGroups = _menuGroups(pContext, pTexts);
-    final vActions = <_MenuEntry>[];
-    final vItems = <PopupMenuEntry<int>>[];
-    for (var vGroup = 0; vGroup < vGroups.length; vGroup++) {
-      if (vGroup > 0) {
-        vItems.add(const PopupMenuDivider());
-      }
-      for (final vEntry in vGroups[vGroup]) {
-        vItems.add(
-          PopupMenuItem<int>(
-            value: vActions.length,
-            enabled: vEntry.enabled,
-            child: Row(
-              children: [
-                Icon(vEntry.icon),
-                const SizedBox(width: 12),
-                Flexible(child: Text(vEntry.label)),
-              ],
-            ),
-          ),
-        );
-        vActions.add(vEntry);
-      }
-    }
+  /// Page du menu : les écrans et actions rangés par famille, avec la recherche et l'accès aux
+  /// réglages. [settings] est l'écran des réglages, ouvert par sa tuile ; sans lui, pas de tuile.
+  /// Avec [popOnTap], le menu se ferme au choix d'une tuile, comme le faisait l'ancien menu
+  /// déroulant.
+  Widget menuHub(BuildContext pContext, {Widget? settings, bool popOnTap = false}) {
+    final vTexts = AppLocalizations.of(pContext);
+    MenuGroup close(MenuGroup pGroup) => !popOnTap
+        ? pGroup
+        : MenuGroup(pGroup.title, [
+            for (final vEntry in pGroup.entries)
+              MenuEntry(vEntry.icon, vEntry.label, () {
+                Navigator.of(pContext).pop();
+                vEntry.onTap();
+              }, enabled: vEntry.enabled),
+          ]);
 
-    return PopupMenuButton<int>(
-      tooltip: pTexts.moreOpen,
-      onSelected: (pIndex) => vActions[pIndex].onTap(),
-      itemBuilder: (_) => vItems,
+    return MenuHubScreen(
+      groups: [
+        if (settings != null)
+          MenuGroup(vTexts.menuGroupSettings, [
+            MenuEntry(Icons.settings, vTexts.navSettings, () => _open(pContext, (_) => settings)),
+          ]),
+        for (final vGroup in _menuGroups(pContext, vTexts)) close(vGroup),
+      ],
     );
   }
 
@@ -779,6 +774,12 @@ class SensorsScreen extends StatelessWidget {
         actions: [
           const HelpButton(topic: HelpTopic.sensors),
           IconButton(
+            key: const Key('sensors-menu'),
+            tooltip: vTexts.navMenu,
+            icon: const Icon(Icons.apps),
+            onPressed: () => _open(pContext, (_) => menuHub(pContext, popOnTap: true)),
+          ),
+          IconButton(
             tooltip: vTexts.searchOpen,
             icon: const Icon(Icons.search),
             onPressed: () => _search(pContext),
@@ -811,10 +812,6 @@ class SensorsScreen extends StatelessWidget {
                 detail: detailLog,
               ),
             ),
-          ),
-          ListenableBuilder(
-            listenable: controller,
-            builder: (pContext, _) => _moreMenu(pContext, vTexts),
           ),
         ],
       ),
@@ -945,14 +942,4 @@ String? _placeSummary(AppLocalizations pTexts, SensorPlace pPlace) {
   }
 
   return pTexts.placeSummary(vRoom, vFloor);
-}
-
-/// Une ligne du menu « Plus ».
-class _MenuEntry {
-  const _MenuEntry(this.icon, this.label, this.onTap, {this.enabled = true});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool enabled;
 }
