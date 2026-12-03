@@ -184,23 +184,19 @@ class AcRuns {
   RunLog logOf(String pHost) => logs[pHost] ?? const RunLog();
 
   /// Range une lecture de l'état de la clim [pHost].
-  AcRuns record(
-    String pHost,
-    DateTime pAt, {
-    required bool pOn,
-    Duration pMaxGap = maxRunGap,
-  }) => AcRuns(
-    logs: {
-      ...logs,
-      pHost: logOf(pHost).record(pAt, pOn: pOn, pOffPeak: offPeak, pMaxGap: pMaxGap),
-    },
-    kwByHost: kwByHost,
-    pricePerKwh: pricePerKwh,
-    monthlyBudget: monthlyBudget,
-    offPeak: offPeak,
-    offPeakPrice: offPeakPrice,
-    bills: bills,
-  );
+  AcRuns record(String pHost, DateTime pAt, {required bool pOn, Duration pMaxGap = maxRunGap}) =>
+      AcRuns(
+        logs: {
+          ...logs,
+          pHost: logOf(pHost).record(pAt, pOn: pOn, pOffPeak: offPeak, pMaxGap: pMaxGap),
+        },
+        kwByHost: kwByHost,
+        pricePerKwh: pricePerKwh,
+        monthlyBudget: monthlyBudget,
+        offPeak: offPeak,
+        offPeakPrice: offPeakPrice,
+        bills: bills,
+      );
 
   /// Range la facture réelle d'un mois ; un montant nul ou négatif la retire.
   AcRuns withBill(String pMonth, double? pAmount) {

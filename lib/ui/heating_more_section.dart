@@ -245,7 +245,8 @@ class _HeatingMoreSectionState extends State<HeatingMoreSection> {
             label: Text(vTexts.moreSeasonPdf),
           ),
         ),
-      if (widget.saveFile != null && (widget.ac.reportUnits.isNotEmpty || widget.pellet?.stove != null))
+      if (widget.saveFile != null &&
+          (widget.ac.reportUnits.isNotEmpty || widget.pellet?.stove != null))
         Align(
           alignment: Alignment.centerLeft,
           child: OutlinedButton.icon(
