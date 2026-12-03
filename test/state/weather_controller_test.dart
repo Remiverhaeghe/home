@@ -129,12 +129,7 @@ void main() {
   });
 
   test('les conditions du moment sont demandées avec les relevés et gardées', () async {
-    vLink.conditionsNow = const OutdoorNow(
-      sky: SkyKind.rain,
-      isDay: false,
-      temp: 4,
-      humidity: 90,
-    );
+    vLink.conditionsNow = const OutdoorNow(sky: SkyKind.rain, isDay: false, temp: 4, humidity: 90);
     await vController.setEnabled(pEnabled: true);
     await vController.refresh(_lyon);
 
@@ -143,12 +138,7 @@ void main() {
   });
 
   test('conditions en panne : les dernières restent, l\'archive aussi', () async {
-    vLink.conditionsNow = const OutdoorNow(
-      sky: SkyKind.clear,
-      isDay: true,
-      temp: 12,
-      humidity: 40,
-    );
+    vLink.conditionsNow = const OutdoorNow(sky: SkyKind.clear, isDay: true, temp: 12, humidity: 40);
     await vController.setEnabled(pEnabled: true);
     await vController.refresh(_lyon);
     vLink.conditionsNow = null;

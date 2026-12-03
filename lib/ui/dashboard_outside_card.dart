@@ -173,17 +173,11 @@ class DashboardOutsideCard extends StatelessWidget {
 
   List<Widget> _gap(AppLocalizations pTexts, Units pUnits, OutdoorGap pGap) => [
     const Divider(height: 24),
-    Text(
-      pTexts.dashGapTemp(pUnits.delta(pGap.tempDelta)),
-      key: const Key('dash-outside-gap'),
-    ),
-    Text(
-      switch (pGap.effect) {
-        AirEffect.drier => pTexts.dashAirDrier,
-        AirEffect.similar => pTexts.dashAirSimilar,
-        AirEffect.wetter => pTexts.dashAirWetter,
-      },
-      key: const Key('dash-outside-air'),
-    ),
+    Text(pTexts.dashGapTemp(pUnits.delta(pGap.tempDelta)), key: const Key('dash-outside-gap')),
+    Text(switch (pGap.effect) {
+      AirEffect.drier => pTexts.dashAirDrier,
+      AirEffect.similar => pTexts.dashAirSimilar,
+      AirEffect.wetter => pTexts.dashAirWetter,
+    }, key: const Key('dash-outside-air')),
   ];
 }

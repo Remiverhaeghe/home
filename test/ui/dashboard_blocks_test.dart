@@ -54,10 +54,7 @@ void main() {
     pTester.view.devicePixelRatio = 3;
     addTearDown(pTester.view.reset);
     await open(pTester, pLocation: vParis);
-    expect(
-      pTester.widget<Icon>(find.byKey(const Key('dash-sun-icon'))).icon,
-      Icons.wb_sunny,
-    );
+    expect(pTester.widget<Icon>(find.byKey(const Key('dash-sun-icon'))).icon, Icons.wb_sunny);
 
     await open(pTester, pLocation: vParis, pNow: DateTime(2026, 11, 29, 23));
     expect(

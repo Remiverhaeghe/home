@@ -5,7 +5,8 @@ import 'package:home/logic/house.dart';
 import 'package:home/logic/outdoor_now.dart';
 
 String _body({Map<String, Object?>? current, Map<String, Object?>? daily}) => jsonEncode({
-  'current': current ??
+  'current':
+      current ??
       {
         'temperature_2m': 4.5,
         'relative_humidity_2m': 80,
@@ -16,7 +17,8 @@ String _body({Map<String, Object?>? current, Map<String, Object?>? daily}) => js
         'wind_direction_10m': 225,
         'precipitation': 0.3,
       },
-  'daily': daily ??
+  'daily':
+      daily ??
       {
         'temperature_2m_max': [8.1],
         'temperature_2m_min': [2.0],
@@ -42,7 +44,9 @@ void main() {
   });
 
   test('demande : seulement les coordonnées de la maison', () {
-    final vUri = conditionsUri(const HouseLocation(label: 'Maison', latitude: 48.8, longitude: 2.3));
+    final vUri = conditionsUri(
+      const HouseLocation(label: 'Maison', latitude: 48.8, longitude: 2.3),
+    );
     expect(vUri.host, 'api.open-meteo.com');
     expect(vUri.queryParameters.keys, containsAll(['latitude', 'longitude', 'current', 'daily']));
     expect(vUri.queryParameters.length, 6);
@@ -81,7 +85,15 @@ void main() {
     expect(parseConditions('[]'), isNull);
     expect(parseConditions('{}'), isNull);
     expect(parseConditions(_body(current: {'temperature_2m': 10})), isNull);
-    expect(parseConditions(jsonEncode({'current': {'temperature_2m': 1, 'relative_humidity_2m': 5}, 'daily': 3})), isNotNull);
+    expect(
+      parseConditions(
+        jsonEncode({
+          'current': {'temperature_2m': 1, 'relative_humidity_2m': 5},
+          'daily': 3,
+        }),
+      ),
+      isNotNull,
+    );
   });
 
   test('points cardinaux', () {
