@@ -32,9 +32,7 @@ Future<List<SensorAlert>> deliverAlerts({
   final vLabels = await FileLabelStore(File('${pFiles.folder.path}/noms-capteurs.json')).load();
   await pNotifier.show([
     for (final vAlert in rAudible)
-      vLabels[vAlert.sensorName] == null
-          ? vAlert
-          : vAlert.withLabel(vLabels[vAlert.sensorName]),
+      vLabels[vAlert.sensorName] == null ? vAlert : vAlert.withLabel(vLabels[vAlert.sensorName]),
   ], vLevels);
 
   return rAudible;
