@@ -300,6 +300,26 @@ void main() {
     expect(vSeen, ['1@10']);
   });
 
+  test('l\'état est signalé après une lecture et après chaque commande acceptée', () async {
+    final vSeen = <bool>[];
+    vController = OnectaController(
+      vStore,
+      vLink,
+      clock: () => vNow,
+      random: Random(1),
+      onState: (pClims, pAt) async => vSeen.add(pClims.single.on),
+    );
+    await connect();
+    expect(vSeen, [false]);
+
+    await vController.setPower(vController.clims.single, pOn: true);
+    expect(vSeen, [false, true]);
+
+    vLink.failure = const OnectaException('Daikin a répondu avec le code 500');
+    await vController.setPower(vController.clims.single, pOn: false);
+    expect(vSeen, [false, true]);
+  });
+
   test('déconnexion garde les identifiants, « oublier » les retire', () async {
     await connect();
     await vController.logout();

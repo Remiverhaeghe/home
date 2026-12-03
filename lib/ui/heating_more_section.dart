@@ -58,7 +58,7 @@ class _HeatingMoreSectionState extends State<HeatingMoreSection> {
   }
 
   SeasonReport _report() => seasonReport(
-    pUnits: widget.ac.units,
+    pUnits: widget.ac.reportUnits,
     pRuns: widget.ac.runs,
     pPellet: widget.pellet?.stove == null ? null : widget.pellet!.runs,
     pNow: widget.now,
@@ -101,7 +101,7 @@ class _HeatingMoreSectionState extends State<HeatingMoreSection> {
       return;
     }
     final vCsv = heatingCsv({
-      for (final vUnit in widget.ac.units)
+      for (final vUnit in widget.ac.reportUnits)
         vUnit.name: widget.ac.runs.logOf(vUnit.host).minutesByDay,
       if (widget.pellet?.stove != null)
         widget.pellet!.stove!.name: widget.pellet!.runs.minutesByDay,
@@ -245,7 +245,7 @@ class _HeatingMoreSectionState extends State<HeatingMoreSection> {
             label: Text(vTexts.moreSeasonPdf),
           ),
         ),
-      if (widget.saveFile != null && (widget.ac.units.isNotEmpty || widget.pellet?.stove != null))
+      if (widget.saveFile != null && (widget.ac.reportUnits.isNotEmpty || widget.pellet?.stove != null))
         Align(
           alignment: Alignment.centerLeft,
           child: OutlinedButton.icon(
