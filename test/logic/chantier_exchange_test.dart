@@ -189,11 +189,10 @@ void main() {
     test('rien sans heures, sans puissance ou sans prix : aucun coût inventé', () {
       expect(lastHeatingMonth(vRuns, [vSalon], DateTime(2026, 9, 5)), isNull);
       expect(
-        lastHeatingMonth(
-          AcRuns(logs: vRuns.logs, kwByHost: const {'h1': 1.0}, pricePerKwh: 0.2),
-          [vSalon, vChambre],
-          vNow,
-        ),
+        lastHeatingMonth(AcRuns(logs: vRuns.logs, kwByHost: const {'h1': 1.0}, pricePerKwh: 0.2), [
+          vSalon,
+          vChambre,
+        ], vNow),
         isNull,
       );
       expect(
