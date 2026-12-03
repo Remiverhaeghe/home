@@ -69,7 +69,12 @@ void main() {
       roomTemp: 19,
       online: false,
     );
-    const vBlank = OnectaClim(deviceId: 'd3', embeddedId: 'climateControl', name: 'Bain', on: false);
+    const vBlank = OnectaClim(
+      deviceId: 'd3',
+      embeddedId: 'climateControl',
+      name: 'Bain',
+      on: false,
+    );
     final vStore = MemoryProbeStore();
 
     final vAdded = await recordOnectaProbes(

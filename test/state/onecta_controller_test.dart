@@ -251,7 +251,10 @@ void main() {
 
     test('apply n\'envoie que ce qui change', () async {
       final vClim = vController.clims.single;
-      expect(await vController.apply(vClim, pOn: true, pMode: OnectaMode.heating, pSetpoint: 20), 1);
+      expect(
+        await vController.apply(vClim, pOn: true, pMode: OnectaMode.heating, pSetpoint: 20),
+        1,
+      );
       expect(vLink.sent, ['onOffMode:on']);
       expect(await vController.apply(vController.clims.single, pOn: true, pSetpoint: 21.2), 1);
       expect(vLink.sent.length, 2);
