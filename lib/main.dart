@@ -33,6 +33,7 @@ import 'native/photo_capture.dart';
 import 'native/quote_picker.dart';
 import 'state/notes_controller.dart';
 import 'state/onecta_controller.dart';
+import 'state/probe_recorder.dart';
 import 'state/pellet_controller.dart';
 import 'state/weather_controller.dart';
 import 'state/relay_controller.dart';
@@ -136,6 +137,13 @@ Future<void> main() async {
     HttpOnectaLink(detail: vDetail),
     detail: vDetail,
     readOnly: vReadOnly,
+    onRead: (pClims, pAt) async {
+      await recordOnectaProbes(
+        pStore: FileProbeStore(File('${vFolder.path}/sondes.json')),
+        pClims: pClims,
+        pNow: pAt,
+      );
+    },
   );
   await vOnecta.load();
   final vHouse = HouseController(FileHouseStore(File('${vFolder.path}/maison.json')));

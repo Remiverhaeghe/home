@@ -138,6 +138,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] AU, journal des clims qui refusent : un 403 est expliqué à l'ajout et le journal détaillé note ce que le module répond, ses ports ouverts et `/dsiot/multireq`, pour savoir s'il faut une clé ou l'API récente
 - [x] AV, climatisations par le cloud Daikin Onecta : compte (identifiant et secret de l'application Daikin saisis dans Chauffage), connexion dans le navigateur, état, marche/arrêt, mode et consigne, compteur des 200 requêtes du jour ; le local ne marche pas sur les modules en micrologiciel 4_2_303
 - [x] AW, économie du quota Onecta : état gardé sur le disque, écart de lecture réglable (60 min par défaut)
+- [x] BB, sondes Onecta : la température de pièce de chaque clim du cloud entre dans le journal des sondes à chaque lecture, et les commandes ne renvoient que ce qui change
 - [x] AZ, notifications d'alerte avec le nom donné au capteur, identifiant court dans le journal d'erreurs
 - [x] AX, accueil : bloc Dehors enrichi (ciel, ressenti, vent, pluie, min et max, écart avec dedans), icônes de jour et de nuit, icônes d'en-tête
 - [x] AY, fiabilité du relevé Bluetooth : écoute fermée après un délai, recherche bornée, journal détaillé regroupé et capteurs nommés

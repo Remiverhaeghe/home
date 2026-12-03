@@ -16,6 +16,7 @@ import 'logic/ac_units.dart';
 import 'logic/appearance.dart';
 import 'logic/dashboard_prefs.dart';
 import 'logic/house.dart';
+import 'logic/onecta.dart';
 import 'logic/probes.dart';
 import 'logic/room_link.dart';
 import 'logic/sensor_drift.dart';
@@ -512,6 +513,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
                     probeNames: {
                       for (final vUnit in widget.acController?.units ?? const <AcUnit>[])
                         acProbeId(vUnit.host): vUnit.name,
+                      for (final vClim in widget.onectaController?.clims ?? const <OnectaClim>[])
+                        onectaProbeId(vClim.key): vClim.name,
                       if (widget.pelletController?.stove != null)
                         stoveProbeId: widget.pelletController!.stove!.name,
                     },
@@ -561,6 +564,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               planController: widget.planController,
               relayController: widget.relayController,
               pelletController: widget.pelletController,
+              onectaController: widget.onectaController,
               probeStore: widget.probeStore,
               notifier: widget.notifier,
               errorLog: widget.errorLog,

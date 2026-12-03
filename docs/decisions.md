@@ -387,6 +387,12 @@ Décision : un second chemin, l'API cloud Onecta de Daikin, en OAuth2 (code d'au
 Contexte : le quota de 200 requêtes par jour inquiète Rémi à terme, avec des lectures et des commandes tous les jours ; 15 minutes d'écart permettaient jusqu'à une lecture par ouverture de l'écran.
 Décision : le dernier état lu est rangé dans `onecta.json` et montré tout de suite ; l'écart avant une lecture automatique se règle (15, 30, 60, 120 minutes), 60 par défaut ; le bouton « Relire l'état » force. Le compteur continue de couper les lectures à 170 et les commandes à 195.
 Écarté : une lecture périodique en arrière-plan (elle viderait le quota seule) ; ne plus compter le renouvellement du jeton (son décompte chez Daikin n'est pas établi, on reste prudent).
+
+## 2026-12-03 : sondes Onecta rangées à chaque lecture, commandes sans redite
+
+Contexte : chaque lecture Onecta coûte une requête du quota ; la température de pièce qu'elle ramène était jetée. Allumer une clim à 21 °C en mode chauffage coûtait trois commandes même quand le mode ou la consigne étaient déjà bons.
+Décision : une lecture réussie rappelle `onRead`, qui range la température de pièce de chaque unité en ligne dans `sondes.json` (identifiant `onecta:<appareil>/<unité>`), sans requête de plus. `OnectaController.apply` compare à l'état connu et n'envoie que la marche, le mode ou la consigne qui diffèrent, et s'arrête à la première commande refusée.
+Écarté : une lecture dédiée aux sondes (elle consommerait le quota pour rien) ; regrouper plusieurs caractéristiques dans une requête (l'API Onecta n'en offre pas).
 ## 2026-12-03 : conditions dehors lues dans une seconde requête, gardées en mémoire
 
 Contexte : le bloc Dehors ne montrait que température et humidité, tirées de l'archive horaire.

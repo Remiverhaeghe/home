@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/ac_units.dart';
+import 'package:home/logic/onecta.dart';
 import 'package:home/logic/pellet.dart';
 import 'package:home/logic/probes.dart';
 import 'package:home/state/ac_controller.dart';
@@ -50,5 +51,41 @@ void main() {
 
     expect(await recordProbes(pStore: vStore, pAc: vAc, pNow: vNow), 0);
     expect(vStore.saved.series, isEmpty);
+  });
+
+  test('les clims du cloud entrent dans le journal, hors ligne et sans mesure exclues', () async {
+    const vOk = OnectaClim(
+      deviceId: 'd1',
+      embeddedId: 'climateControl',
+      name: 'Salon',
+      on: true,
+      roomTemp: 21.5,
+    );
+    const vOffline = OnectaClim(
+      deviceId: 'd2',
+      embeddedId: 'climateControl',
+      name: 'Chambre',
+      on: false,
+      roomTemp: 19,
+      online: false,
+    );
+    const vBlank = OnectaClim(
+      deviceId: 'd3',
+      embeddedId: 'climateControl',
+      name: 'Bain',
+      on: false,
+    );
+    final vStore = MemoryProbeStore();
+
+    final vAdded = await recordOnectaProbes(
+      pStore: vStore,
+      pClims: const [vOk, vOffline, vBlank],
+      pNow: vNow,
+    );
+
+    expect(vAdded, 1);
+    expect(vStore.saved.lastOf(onectaProbeId(vOk.key))!.temp, 21.5);
+    expect(vStore.saved.series, hasLength(1));
+    expect(await recordOnectaProbes(pStore: vStore, pClims: const [vOk], pNow: vNow), 0);
   });
 }
