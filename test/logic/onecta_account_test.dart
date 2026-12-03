@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/onecta.dart';
 import 'package:home/logic/onecta_account.dart';
 
 void main() {
@@ -122,6 +123,36 @@ void main() {
       expect(vBack.tokens?.refresh, 'r');
       expect(vBack.pendingState, 's');
       expect(vBack.budget.used, 4);
+    });
+
+    test('état gardé et écart de lecture', () {
+      final vData = OnectaData(
+        clims: const [
+          OnectaClim(
+            deviceId: 'd',
+            embeddedId: 'e',
+            name: 'Salon',
+            on: true,
+            mode: OnectaMode.cooling,
+            setpoint: 24,
+            roomTemp: 25,
+          ),
+        ],
+        lastPoll: DateTime.utc(2026, 1, 1, 8),
+        pollMinutes: 30,
+      );
+      final vBack = parseOnectaData(onectaDataJson(vData));
+      expect(vBack.clims.single.mode, OnectaMode.cooling);
+      expect(vBack.clims.single.setpoint, 24);
+      expect(vBack.clims.single.roomTemp, 25);
+      expect(vBack.lastPoll, DateTime.utc(2026, 1, 1, 8));
+      expect(vBack.pollMinutes, 30);
+    });
+
+    test('écart inconnu et unité abîmée : valeurs par défaut', () {
+      final vBack = parseOnectaData('{"version":1,"pollMinutes":7,"clims":[{"deviceId":1},"x"]}');
+      expect(vBack.pollMinutes, OnectaData.defaultPollMinutes);
+      expect(vBack.clims, isEmpty);
     });
 
     test('fichier abîmé ou d\'une autre version : vide', () {

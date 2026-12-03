@@ -382,6 +382,11 @@ Contexte : les modules BRP069B4x de Rémi, en micrologiciel 4_2_303, répondent 
 Décision : un second chemin, l'API cloud Onecta de Daikin, en OAuth2 (code d'autorisation) avec l'application que l'utilisateur crée lui-même sur le portail développeur. L'identifiant et le secret se saisissent dans l'appli et restent dans `onecta.json`, privé, hors sauvegarde et hors échange. Retour de connexion par `fr.remiverhaeghe.home://oauth`, accepté seulement s'il porte le `state` gardé sur le disque. Seuls les deux serveurs Daikin Europe sont appelés. Le quota de 200 requêtes par jour est compté : lecture à la demande, 15 minutes d'écart, arrêt des lectures à 170 et des commandes à 195.
 Écarté : sonder le local en boucle (impasse constatée) ; un identifiant et un secret intégrés à l'appli (ils seraient publics et partagés) ; une lecture périodique en arrière-plan (elle viderait le quota) ; la mise à jour du micrologiciel depuis Home (Daikin la pousse par son cloud, sans retour arrière).
 
+## 2026-12-03 : état Onecta gardé sur le disque, écart de lecture à 60 minutes
+
+Contexte : le quota de 200 requêtes par jour inquiète Rémi à terme, avec des lectures et des commandes tous les jours ; 15 minutes d'écart permettaient jusqu'à une lecture par ouverture de l'écran.
+Décision : le dernier état lu est rangé dans `onecta.json` et montré tout de suite ; l'écart avant une lecture automatique se règle (15, 30, 60, 120 minutes), 60 par défaut ; le bouton « Relire l'état » force. Le compteur continue de couper les lectures à 170 et les commandes à 195.
+Écarté : une lecture périodique en arrière-plan (elle viderait le quota seule) ; ne plus compter le renouvellement du jeton (son décompte chez Daikin n'est pas établi, on reste prudent).
 ## 2026-12-03 : conditions dehors lues dans une seconde requête, gardées en mémoire
 
 Contexte : le bloc Dehors ne montrait que température et humidité, tirées de l'archive horaire.

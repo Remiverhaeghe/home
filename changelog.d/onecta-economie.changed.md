@@ -1,0 +1,1 @@
+Onecta : l'état des climatisations est gardé sur le téléphone et affiché sans appel ; l'écart avant une lecture automatique se règle (15 à 120 minutes, 60 par défaut) pour ménager les 200 requêtes par jour

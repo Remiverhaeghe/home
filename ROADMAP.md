@@ -137,4 +137,5 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] AT, liste de courses du chantier par pièce reprise d'Atelier par l'échange de fichier, cochée sur la fiche de la pièce, sans doublon
 - [x] AU, journal des clims qui refusent : un 403 est expliqué à l'ajout et le journal détaillé note ce que le module répond, ses ports ouverts et `/dsiot/multireq`, pour savoir s'il faut une clé ou l'API récente
 - [x] AV, climatisations par le cloud Daikin Onecta : compte (identifiant et secret de l'application Daikin saisis dans Chauffage), connexion dans le navigateur, état, marche/arrêt, mode et consigne, compteur des 200 requêtes du jour ; le local ne marche pas sur les modules en micrologiciel 4_2_303
+- [x] AW, économie du quota Onecta : état gardé sur le disque, écart de lecture réglable (60 min par défaut)
 - [x] AX, accueil : bloc Dehors enrichi (ciel, ressenti, vent, pluie, min et max, écart avec dedans), icônes de jour et de nuit, icônes d'en-tête
