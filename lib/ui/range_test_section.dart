@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../ble/tp357_link.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../logic/first_within.dart';
 import '../storage/background_files.dart';
 
 /// Délai laissé à chaque capteur pour donner une mesure pendant le test de portée.
@@ -42,7 +43,7 @@ class _RangeTestSectionState extends State<RangeTestSection> {
       final vStart = DateTime.now();
       Duration? vTook;
       try {
-        await widget.link.live(vDevice.id).first.timeout(widget.wait);
+        await firstWithin(widget.link.live(vDevice.id), widget.wait);
         vTook = DateTime.now().difference(vStart);
       } on Object {
         // Hors de portée, Bluetooth coupé ou capteur occupé : le test le dit, sans détail

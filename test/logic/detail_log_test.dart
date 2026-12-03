@@ -81,4 +81,45 @@ void main() {
     expect(vLines.first, endsWith('connexion lancée'));
     expect(vLines.last, endsWith('trame de 11 octets'));
   });
+
+  group('lignes répétées', () {
+    const first = '2026-12-03 18:30:44 [capteur 3] connexion : connected';
+
+    test('une ligne identique à la dernière la fait compter', () {
+      var vText = first;
+      vText = appendDetail(vText, '2026-12-03 18:30:45 [capteur 3] connexion : connected');
+      expect(vText, '$first (×2)');
+      vText = appendDetail(vText, '2026-12-03 18:30:46 [capteur 3] connexion : connected');
+      expect(vText, '$first (×3)');
+    });
+
+    test('une autre ligne s\'ajoute, et la répétition recommence après elle', () {
+      const other = '2026-12-03 18:30:50 [capteur 3] trame de 7 octets';
+      var vText = appendDetail(
+        'début\n$first',
+        '2026-12-03 18:30:45 [capteur 3] connexion : connected',
+      );
+      vText = appendDetail(vText, other);
+      expect(vText, 'début\n$first (×2)\n$other');
+      vText = appendDetail(vText, '2026-12-03 18:30:51 [capteur 3] connexion : connected');
+      expect(vText.split('\n'), hasLength(4));
+    });
+
+    test('un autre sujet n\'est pas une répétition', () {
+      final vText = appendDetail(first, '2026-12-03 18:30:45 [capteur 4] connexion : connected');
+      expect(vText.split('\n'), hasLength(2));
+    });
+
+    test('journal vide : la ligne seule', () {
+      expect(appendDetail('', first), first);
+    });
+
+    test('le journal en mémoire les regroupe', () async {
+      final vLog = MemoryDetailLog(pNow: () => DateTime(2026, 12, 3, 18, 30, 44), on: true);
+      for (var vN = 0; vN < 25; vN++) {
+        await vLog.note('capteur 3', 'connexion : connected');
+      }
+      expect(await vLog.read(), '$first (×25)');
+    });
+  });
 }

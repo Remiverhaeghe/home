@@ -41,7 +41,7 @@ class MemoryDetailLog implements DetailLog {
       return;
     }
     final vLine = detailEntry(_now(), pTopic, pMessage);
-    text = trimLog(text.isEmpty ? vLine : '$text\n$vLine', pMax: maxDetailLines);
+    text = trimLog(appendDetail(text, vLine), pMax: maxDetailLines);
   }
 
   var enabledOnce = 0;
@@ -116,7 +116,7 @@ class FileDetailLog implements DetailLog {
       final vOld = await read();
       final vLine = detailEntry(_now(), pTopic, pMessage);
       await _file.writeAsString(
-        trimLog(vOld.isEmpty ? vLine : '$vOld\n$vLine', pMax: maxDetailLines),
+        trimLog(appendDetail(vOld, vLine), pMax: maxDetailLines),
         flush: true,
       );
     } on Object {
