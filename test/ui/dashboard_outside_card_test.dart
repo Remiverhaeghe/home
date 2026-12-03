@@ -75,7 +75,7 @@ void main() {
     await _show(pTester, await _weather(pNow: rainy));
     expect(_icon(pTester).icon, Icons.water_drop);
     expect(find.text('Pluie · ressenti 1,5 °C'), findsOneWidget);
-    expect(find.text('Min 2 °C, max 8 °C'), findsOneWidget);
+    expect(find.text('Min 2,0 °C, max 8,0 °C'), findsOneWidget);
     expect(find.text('Vent 20 km/h du SO'), findsOneWidget);
     expect(find.text('Pluie : 70 % de chances, 4.2 mm'), findsOneWidget);
   });
@@ -100,7 +100,7 @@ void main() {
 
   testWidgets('sans conditions : température et humidité de l\'archive', (pTester) async {
     await _show(pTester, await _weather());
-    expect(find.text('5 °C · 85 %'), findsOneWidget);
+    expect(find.text('5,0 °C · 85 %'), findsOneWidget);
     expect(find.byKey(const Key('dash-outside-sky')), findsNothing);
   });
 
@@ -125,7 +125,7 @@ void main() {
     final vSensors = [Sensor(name: 'S1', readings: [Reading(at: _now, temp: 20, humidity: 50)])];
     await _show(pTester, await _weather(pNow: rainy), pSensors: vSensors);
     expect(find.byKey(const Key('dash-outside-gap')), findsOneWidget);
-    expect(find.textContaining('−16'), findsOneWidget);
+    expect(find.textContaining('16,0'), findsOneWidget);
     expect(find.byKey(const Key('dash-outside-air')), findsOneWidget);
   });
 

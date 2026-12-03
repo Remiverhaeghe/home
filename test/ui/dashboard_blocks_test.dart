@@ -49,17 +49,21 @@ void main() {
     expect(find.text('Saturnin'), findsOneWidget);
   });
 
-  testWidgets('le bloc soleil montre un soleil le jour et une lune la nuit', (pTester) async {
+  testWidgets('le bloc soleil montre un soleil le jour', (pTester) async {
     pTester.view.physicalSize = const Size(1080, 2600);
     pTester.view.devicePixelRatio = 3;
     addTearDown(pTester.view.reset);
     await open(pTester, pLocation: vParis);
-    expect(
-      pTester.widget<Icon>(find.byKey(const Key('dash-sun-icon'))).icon,
-      Icons.wb_sunny,
-    );
 
+    expect(pTester.widget<Icon>(find.byKey(const Key('dash-sun-icon'))).icon, Icons.wb_sunny);
+  });
+
+  testWidgets('le bloc soleil montre une lune la nuit', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 2600);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
     await open(pTester, pLocation: vParis, pNow: DateTime(2026, 11, 29, 23));
+
     expect(
       pTester.widget<Icon>(find.byKey(const Key('dash-sun-icon'))).icon,
       Icons.nightlight_round,
