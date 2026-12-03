@@ -139,3 +139,4 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] AV, climatisations par le cloud Daikin Onecta : compte (identifiant et secret de l'application Daikin saisis dans Chauffage), connexion dans le navigateur, état, marche/arrêt, mode et consigne, compteur des 200 requêtes du jour ; le local ne marche pas sur les modules en micrologiciel 4_2_303
 - [x] AW, économie du quota Onecta : état gardé sur le disque, écart de lecture réglable (60 min par défaut)
 - [x] AY, fiabilité du relevé Bluetooth : écoute fermée après un délai, recherche bornée, journal détaillé regroupé et capteurs nommés
+- [x] BA, relevés fiables : effort réduit pour un capteur muet depuis 3 tours, état du Bluetooth au début de chaque tour (l'historique du capteur est écarté : le protocole du TP357S n'est pas décodé)
