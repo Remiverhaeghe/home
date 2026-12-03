@@ -21,7 +21,7 @@ String startScreenLabel(AppLocalizations pTexts, StartScreen pScreen) => switch 
   StartScreen.sensors => pTexts.navSensors,
   StartScreen.rooms => pTexts.navRooms,
   StartScreen.heating => pTexts.navHeating,
-  StartScreen.settings => pTexts.navSettings,
+  StartScreen.settings => pTexts.navMenu,
 };
 
 /// Choix des blocs de l'accueil : interrupteur pour chacun, flèches pour l'ordre des blocs montrés.

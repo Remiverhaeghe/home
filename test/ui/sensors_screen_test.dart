@@ -151,13 +151,16 @@ void main() {
       final vController = SensorsController(MemorySensorStore());
 
       await pTester.pumpWidget(localized(SensorsScreen(controller: vController)));
-      await pTester.tap(find.byTooltip('Plus d\'options'));
+      await pTester.tap(find.byKey(const Key('sensors-menu')));
       await pTester.pumpAndSettle();
 
-      final vItem = pTester.widget<PopupMenuItem<int>>(
-        find.widgetWithText(PopupMenuItem<int>, 'Exporter pour Atelier'),
+      final vItem = pTester.widget<InkWell>(
+        find.descendant(
+          of: find.byKey(const Key('menu-Exporter pour Atelier')),
+          matching: find.byType(InkWell),
+        ),
       );
-      expect(vItem.enabled, isFalse);
+      expect(vItem.onTap, isNull);
     });
 
     testWidgets('le fichier d\'échange de tous les capteurs est proposé à l\'enregistrement', (
