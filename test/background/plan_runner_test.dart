@@ -201,9 +201,7 @@ void main() {
               refresh: 'r',
               expiresAt: DateTime.now().add(const Duration(hours: 1)),
             ),
-            clims: [
-              OnectaClim(deviceId: 'd', embeddedId: 'c', name: 'Chambre', on: pOn),
-            ],
+            clims: [OnectaClim(deviceId: 'd', embeddedId: 'c', name: 'Chambre', on: pOn)],
             lastPoll: DateTime.now().subtract(pAge),
           ),
         );

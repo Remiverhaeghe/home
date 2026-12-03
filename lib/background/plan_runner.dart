@@ -45,9 +45,9 @@ class PlanRunner {
     PelletLink? pPelletLink,
     OnectaLink? pOnectaLink,
   }) : _folder = pFolder,
-      _files = BackgroundFiles(pFolder),
-      _sensorFile = FileSensorStore(File('${pFolder.path}/capteurs.json')),
-      _sensorStore = MemorySensorStore() {
+       _files = BackgroundFiles(pFolder),
+       _sensorFile = FileSensorStore(File('${pFolder.path}/capteurs.json')),
+       _sensorStore = MemorySensorStore() {
     _sensors = SensorsController(_sensorStore);
     final vCommands = CommandLog(FileCommandStore(File('${pFolder.path}/commandes.json')));
     _ac = AcController(
@@ -72,8 +72,7 @@ class PlanRunner {
         },
         onState: (pClims, pAt) => _ac.recordCloud([
           for (final vClim in pClims)
-            if (vClim.online)
-              (AcUnit(name: vClim.name, host: onectaProbeId(vClim.key)), vClim.on),
+            if (vClim.online) (AcUnit(name: vClim.name, host: onectaProbeId(vClim.key)), vClim.on),
         ], pAt),
       );
     }
