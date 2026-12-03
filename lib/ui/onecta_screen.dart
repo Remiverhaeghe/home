@@ -108,6 +108,33 @@ class _OnectaScreenState extends State<OnectaScreen> {
               for (final vClim in vController.clims)
                 OnectaClimTile(clim: vClim, controller: vController),
               Text(vTexts.onectaUsed(vController.usedToday, OnectaBudget.limit)),
+              if (vController.lastPoll != null)
+                Text(
+                  vTexts.onectaLastPoll(
+                    MaterialLocalizations.of(pContext).formatTimeOfDay(
+                      TimeOfDay.fromDateTime(vController.lastPoll!.toLocal()),
+                      alwaysUse24HourFormat: true,
+                    ),
+                  ),
+                ),
+              Row(
+                children: [
+                  Expanded(child: Text(vTexts.onectaPollGap)),
+                  DropdownButton<int>(
+                    key: const Key('onecta-poll-gap'),
+                    value: vController.pollMinutes,
+                    items: [
+                      for (final vMinutes in OnectaData.pollChoices)
+                        DropdownMenuItem(
+                          value: vMinutes,
+                          child: Text(vTexts.onectaPollMinutes(vMinutes)),
+                        ),
+                    ],
+                    onChanged: (pMinutes) =>
+                        pMinutes == null ? null : vController.setPollMinutes(pMinutes),
+                  ),
+                ],
+              ),
               Wrap(
                 spacing: 8,
                 children: [

@@ -84,6 +84,52 @@ class OnectaClim {
 
   /// Clé stable d'une unité.
   String get key => '$deviceId/$embeddedId';
+
+  Map<String, Object> toJson() => {
+    'deviceId': deviceId,
+    'embeddedId': embeddedId,
+    'name': name,
+    'on': on,
+    'mode': ?mode?.api,
+    'setpoint': ?setpoint,
+    'min': minSetpoint,
+    'max': maxSetpoint,
+    'step': step,
+    'room': ?roomTemp,
+    'outdoor': ?outdoorTemp,
+    'online': online,
+  };
+
+  /// Unité relue dans le fichier ; null si elle est abîmée.
+  static OnectaClim? fromJson(Object? pNode) {
+    if (pNode is! Map<String, dynamic> ||
+        pNode['deviceId'] is! String ||
+        pNode['embeddedId'] is! String ||
+        pNode['name'] is! String ||
+        pNode['on'] is! bool) {
+      return null;
+    }
+    double? number(String pKey) {
+      final vValue = pNode[pKey];
+
+      return vValue is num && vValue.isFinite ? vValue.toDouble() : null;
+    }
+
+    return OnectaClim(
+      deviceId: pNode['deviceId'] as String,
+      embeddedId: pNode['embeddedId'] as String,
+      name: pNode['name'] as String,
+      on: pNode['on'] as bool,
+      mode: onectaModeOf(pNode['mode']),
+      setpoint: number('setpoint'),
+      minSetpoint: number('min') ?? 10,
+      maxSetpoint: number('max') ?? 32,
+      step: (number('step') ?? 0.5) > 0 ? number('step') ?? 0.5 : 0.5,
+      roomTemp: number('room'),
+      outdoorTemp: number('outdoor'),
+      online: pNode['online'] != false,
+    );
+  }
 }
 
 Object? _value(Object? pNode) => pNode is Map<String, dynamic> ? pNode['value'] : null;
