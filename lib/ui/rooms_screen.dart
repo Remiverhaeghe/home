@@ -287,6 +287,7 @@ class RoomsScreen extends StatelessWidget {
                   saveFile: saveFile!,
                   pickFile: pickFile!,
                   clock: clock,
+                  ac: ac,
                 ),
               RoomsAnalysisSection(
                 sensors: sensors.sensors,

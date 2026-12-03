@@ -6,6 +6,8 @@ library;
 
 import 'dart:convert';
 
+import 'ac_units.dart';
+import 'heating_costs.dart';
 import 'site_budget.dart';
 
 const chantierFormat = 'chantier-depenses';
@@ -17,9 +19,54 @@ String _two(int pValue) => pValue.toString().padLeft(2, '0');
 
 String _day(DateTime pAt) => '${pAt.year}-${_two(pAt.month)}-${_two(pAt.day)}';
 
+/// Chauffage du dernier mois entier : heures de marche des clims et coût estimé.
+class HeatingMonth {
+  const HeatingMonth({required this.month, required this.hours, required this.cost});
+
+  /// Premier jour du mois.
+  final DateTime month;
+  final double hours;
+
+  /// Coût estimé en euros.
+  final double cost;
+
+  /// Identifiant de la dépense dans le fichier : un par mois, pour ne pas la doubler.
+  String get id => 'home:chauffage:${month.year}-${_two(month.month)}';
+}
+
+/// Chauffage du mois entier qui précède [pNow]. Null sans heure de marche, ou quand il manque la
+/// puissance d'une clim ou le prix du kWh : aucun coût n'est inventé.
+HeatingMonth? lastHeatingMonth(AcRuns pRuns, Iterable<AcUnit> pUnits, DateTime pNow) {
+  final vFrom = DateTime(pNow.year, pNow.month - 1);
+  final vTo = DateTime(pNow.year, pNow.month);
+  var vHours = 0.0;
+  var vCost = 0.0;
+  for (final vUnit in pUnits) {
+    final vUnitHours = pRuns.logOf(vUnit.host).hoursBetween(vFrom, vTo);
+    if (vUnitHours <= 0) {
+      continue;
+    }
+    final vUnitCost = pRuns.costBetween(vUnit.host, vFrom, vTo);
+    if (vUnitCost == null) {
+      return null;
+    }
+    vHours += vUnitHours;
+    vCost += vUnitCost;
+  }
+
+  return vHours <= 0 || vCost <= 0 ? null : HeatingMonth(month: vFrom, hours: vHours, cost: vCost);
+}
+
 /// Fichier à donner à Atelier : les dépenses saisies dans Home (pas celles venues d'Atelier) et le
-/// budget prévu de chaque pièce.
-String chantierExportJson(SiteBudgetData pData, DateTime pNow) => jsonEncode({
+/// budget prévu de chaque pièce. Le chauffage du dernier mois, quand [pHeating] est donné, y entre
+/// comme une dépense « autre » sous le libellé [pHeatingLabel] et la pièce [pHeatingRoom].
+String chantierExportJson(
+  SiteBudgetData pData,
+  DateTime pNow, {
+  HeatingMonth? pHeating,
+  String pHeatingLabel = 'Chauffage',
+  String pHeatingRoom = 'Chauffage',
+}) => jsonEncode({
   'format': chantierFormat,
   'version': 1,
   'source': 'home',
@@ -36,6 +83,15 @@ String chantierExportJson(SiteBudgetData pData, DateTime pNow) => jsonEncode({
           'amount': vItem.amount,
           'kind': vItem.kind.name,
         },
+    if (pHeating != null)
+      {
+        'id': pHeating.id,
+        'date': _day(DateTime(pHeating.month.year, pHeating.month.month + 1, 0)),
+        'room': pHeatingRoom,
+        'label': pHeatingLabel,
+        'amount': double.parse(pHeating.cost.toStringAsFixed(2)),
+        'kind': 'other',
+      },
   ],
 });
 

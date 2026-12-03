@@ -1,7 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/ac_units.dart';
 import 'package:home/logic/chantier_exchange.dart';
+import 'package:home/logic/heating_costs.dart';
 import 'package:home/logic/site_budget.dart';
 
 String _atelier(List<Map<String, Object?>> pExpenses) => jsonEncode({
@@ -160,5 +162,72 @@ void main() {
       BudgetItem(at: DateTime(2026, 11, 20), room: 'Salon', label: 'Autre', amount: 12).id,
       isNot(vA),
     );
+  });
+
+  group('chauffage du dernier mois', () {
+    const vSalon = AcUnit(name: 'Salon', host: 'h1');
+    const vChambre = AcUnit(name: 'Chambre', host: 'h2');
+    final vRuns = AcRuns(
+      logs: {
+        'h1': const RunLog(minutesByDay: {'2026-10-03': 120, '2026-10-20': 180, '2026-11-01': 600}),
+        'h2': const RunLog(minutesByDay: {'2026-10-10': 60}),
+      },
+      kwByHost: const {'h1': 1.0, 'h2': 0.5},
+      pricePerKwh: 0.2,
+    );
+
+    test('somme les heures et le coût du mois entier qui précède', () {
+      final vMonth = lastHeatingMonth(vRuns, [vSalon, vChambre], vNow);
+
+      expect(vMonth?.month, DateTime(2026, 10));
+      expect(vMonth?.hours, 6);
+      // 5 h à 1 kW et 1 h à 0,5 kW, à 0,20 € le kWh
+      expect(vMonth?.cost, closeTo(1.1, 1e-9));
+      expect(vMonth?.id, 'home:chauffage:2026-10');
+    });
+
+    test('rien sans heures, sans puissance ou sans prix : aucun coût inventé', () {
+      expect(lastHeatingMonth(vRuns, [vSalon], DateTime(2026, 9, 5)), isNull);
+      expect(
+        lastHeatingMonth(
+          AcRuns(logs: vRuns.logs, kwByHost: const {'h1': 1.0}, pricePerKwh: 0.2),
+          [vSalon, vChambre],
+          vNow,
+        ),
+        isNull,
+      );
+      expect(
+        lastHeatingMonth(AcRuns(logs: vRuns.logs, kwByHost: vRuns.kwByHost), [vSalon], vNow),
+        isNull,
+      );
+    });
+
+    test('l\'export le range comme une dépense « autre » du dernier jour du mois', () {
+      final vMonth = lastHeatingMonth(vRuns, [vSalon, vChambre], vNow);
+      final vJson =
+          jsonDecode(
+                chantierExportJson(
+                  vData,
+                  vNow,
+                  pHeating: vMonth,
+                  pHeatingLabel: 'Chauffage octobre 2026 (estimation, 6 h de marche)',
+                ),
+              )
+              as Map<String, dynamic>;
+
+      final vHeating = (vJson['expenses'] as List).last as Map<String, dynamic>;
+      expect(vHeating['id'], 'home:chauffage:2026-10');
+      expect(vHeating['date'], '2026-10-31');
+      expect(vHeating['amount'], 1.1);
+      expect(vHeating['kind'], 'other');
+      expect(vHeating['room'], 'Chauffage');
+      expect(parseChantierExchange(jsonEncode(vJson))?.items, hasLength(2));
+    });
+
+    test('sans chauffage, l\'export ne change pas', () {
+      final vJson = jsonDecode(chantierExportJson(vData, vNow)) as Map<String, dynamic>;
+
+      expect(vJson['expenses'], hasLength(1));
+    });
   });
 }
