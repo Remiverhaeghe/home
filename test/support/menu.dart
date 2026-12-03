@@ -1,24 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Ouvre le menu « Plus » de l'écran des capteurs et choisit une ligne.
+/// Ouvre le menu depuis l'écran des capteurs et touche une tuile.
 Future<void> openMenuEntry(WidgetTester pTester, String pLabel) async {
-  await pTester.tap(find.byTooltip('Plus d\'options'));
+  await pTester.tap(find.byKey(const Key('sensors-menu')));
   await pTester.pumpAndSettle();
-  final vEntry = find.widgetWithText(PopupMenuItem<int>, pLabel);
+  final vEntry = find.byKey(Key('menu-$pLabel'));
   await pTester.ensureVisible(vEntry);
   await pTester.pumpAndSettle();
   await pTester.tap(vEntry);
   await pTester.pumpAndSettle();
 }
 
-/// Ouvre le menu « Plus » et dit si une ligne y figure ; le menu est refermé ensuite.
+/// Ouvre le menu et dit si une tuile y figure ; le menu est refermé ensuite.
 Future<bool> menuHas(WidgetTester pTester, String pLabel) async {
-  await pTester.tap(find.byTooltip('Plus d\'options'));
+  await pTester.tap(find.byKey(const Key('sensors-menu')));
   await pTester.pumpAndSettle();
-  final vFound = find.widgetWithText(PopupMenuItem<int>, pLabel).evaluate().isNotEmpty;
-  await pTester.tapAt(const Offset(1, 1));
-  await pTester.pumpAndSettle();
+  final vFound = find.byKey(Key('menu-$pLabel')).evaluate().isNotEmpty;
+  await goBack(pTester);
 
   return vFound;
 }

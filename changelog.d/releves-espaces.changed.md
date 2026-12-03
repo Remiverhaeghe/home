@@ -1,0 +1,1 @@
+Relevé en arrière-plan : un capteur muet depuis 3 tours n'a plus qu'un essai de 20 s et pas de reprise rapide (au lieu de 2 × 30 s plus une reprise), il est repris à pleine patience dès qu'il répond ; le journal note l'état du Bluetooth au début de chaque tour

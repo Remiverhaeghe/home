@@ -62,4 +62,19 @@ void main() {
     expect(vOther.runs.pricePerKwh, 0.22);
     expect(vOther.runs.monthlyBudget, 90);
   });
+
+  test('les clims du cloud comptent leurs heures, avec un écart toléré de trois heures', () async {
+    final vController = controller();
+    await vController.load();
+    const vCloud = AcUnit(name: 'Chambre', host: 'onecta:d/c');
+
+    await vController.recordCloud([(vCloud, true)], vNow);
+    vNow = vNow.add(const Duration(hours: 2));
+    await vController.recordCloud([(vCloud, true)], vNow);
+
+    expect(vController.reportUnits.map((pUnit) => pUnit.name), ['Salon', 'Chambre']);
+    expect(vController.units.map((pUnit) => pUnit.name), ['Salon']);
+    expect(vController.runs.logOf('onecta:d/c').minutesByDay['2026-12-07'], 120);
+    expect(vRunsStore.saved.logOf('onecta:d/c').minutesByDay['2026-12-07'], 120);
+  });
 }
