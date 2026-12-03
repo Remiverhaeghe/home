@@ -5,7 +5,6 @@ import '../logic/alerts.dart';
 import '../logic/automations.dart';
 import '../logic/boost.dart';
 import '../logic/house_calendar.dart';
-import '../logic/off_peak.dart';
 import '../logic/plan.dart';
 import '../logic/rooms_file.dart';
 import '../logic/vacation.dart';
@@ -20,7 +19,6 @@ class PlanSettings {
     this.boosts = const [],
     this.humidityAlertAt = humidityAlertLevel,
     this.calendar = const HouseCalendar(),
-    this.offPeak,
   });
 
   final List<Room> rooms;
@@ -38,9 +36,6 @@ class PlanSettings {
 
   /// Jours de repos, fériés et télétravail.
   final HouseCalendar calendar;
-
-  /// Heures creuses du contrat ; null quand elles ne sont pas réglées.
-  final OffPeak? offPeak;
 }
 
 /// Où vivent ces réglages : trois fichiers sur le téléphone, ou la mémoire dans les tests.
@@ -99,7 +94,6 @@ class FilePlanStore implements PlanStore {
       boosts: vOptions == null ? [] : parseBoostsFile(vOptions),
       humidityAlertAt: vOptions == null ? humidityAlertLevel : parseHumidityAlertAt(vOptions),
       calendar: vCalendar == null ? const HouseCalendar() : parseCalendar(vCalendar),
-      offPeak: vOptions == null ? null : parseOffPeak(vOptions),
     );
   }
 
@@ -109,12 +103,7 @@ class FilePlanStore implements PlanStore {
     await _write('automatismes.json', autoRulesJson(pSettings.rules));
     await _write(
       'reglages-plan.json',
-      planOptionsJson(
-        pSettings.stoveColdBelow,
-        pSettings.boosts,
-        pSettings.humidityAlertAt,
-        pSettings.offPeak,
-      ),
+      planOptionsJson(pSettings.stoveColdBelow, pSettings.boosts, pSettings.humidityAlertAt),
     );
     if (pSettings.calendar.isDefault) {
       final vFile = _file('calendrier.json');
@@ -145,12 +134,10 @@ String planOptionsJson(
   double pStoveColdBelow,
   List<Boost> pBoosts, [
   double pHumidityAlertAt = humidityAlertLevel,
-  OffPeak? pOffPeak,
 ]) => jsonEncode({
   'poeleFroidSous': pStoveColdBelow,
   'alerteHumidite': pHumidityAlertAt,
   'coupsDeChaud': jsonDecode(boostsToJson(pBoosts)),
-  if (pOffPeak != null) 'heuresCreuses': pOffPeak.toJson(),
 });
 
 /// Coups de chaud lus dans `reglages-plan.json` ; fichier abîmé, aucun.
@@ -193,15 +180,4 @@ double parseHumidityAlertAt(String pJson) {
   }
 
   return humidityAlertLevel;
-}
-
-/// Heures creuses lues dans `reglages-plan.json` ; absentes ou illisibles, null.
-OffPeak? parseOffPeak(String pJson) {
-  try {
-    final vRoot = jsonDecode(pJson);
-
-    return vRoot is Map<String, dynamic> ? OffPeak.fromJson(vRoot['heuresCreuses']) : null;
-  } on FormatException {
-    return null;
-  }
 }

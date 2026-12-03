@@ -25,7 +25,6 @@ import 'heating_diagnostic_screen.dart';
 import 'boost_dialog.dart';
 import 'help_button.dart';
 import 'heating_report_screen.dart';
-import 'off_peak_section.dart';
 import 'plan_humidity_section.dart';
 import 'plan_room_card.dart';
 import 'plan_scenarios_section.dart';
@@ -299,8 +298,6 @@ class PlanScreen extends StatelessWidget {
               StoveColdSection(plan: plan),
               const SizedBox(height: 16),
               HumiditySection(plan: plan),
-              const SizedBox(height: 16),
-              OffPeakSection(plan: plan),
               const SizedBox(height: 24),
               Text(vTexts.planVacationTitle, style: Theme.of(pContext).textTheme.titleMedium),
               const SizedBox(height: 8),

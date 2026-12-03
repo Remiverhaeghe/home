@@ -5,7 +5,6 @@ import '../logic/automations.dart';
 import '../logic/boost.dart';
 import '../logic/scenarios.dart';
 import '../logic/house_calendar.dart';
-import '../logic/off_peak.dart';
 import '../logic/comfort.dart';
 import '../logic/daikin.dart';
 import '../logic/plan.dart';
@@ -58,9 +57,6 @@ class PlanController extends ChangeNotifier {
   /// Au-dessus de ce taux d'humidité, une alerte est donnée.
   double get humidityAlertAt => _settings.humidityAlertAt;
 
-  /// Heures creuses du contrat, si elles sont réglées.
-  OffPeak? get offPeak => _settings.offPeak;
-
   /// Coups de chaud enregistrés, en cours ou passés.
   List<Boost> get boosts => _settings.boosts;
   VacationMode? get vacation => _settings.vacation;
@@ -101,7 +97,6 @@ class PlanController extends ChangeNotifier {
       calendar: calendar,
       stoveColdBelow: stoveColdBelow,
       humidityAlertAt: humidityAlertAt,
-      offPeak: offPeak,
       boosts: boosts,
     ),
   );
@@ -123,7 +118,6 @@ class PlanController extends ChangeNotifier {
       calendar: calendar,
       stoveColdBelow: stoveColdBelow,
       humidityAlertAt: humidityAlertAt,
-      offPeak: offPeak,
       boosts: boosts,
     ),
   );
@@ -137,7 +131,6 @@ class PlanController extends ChangeNotifier {
       calendar: calendar,
       stoveColdBelow: stoveColdBelow,
       humidityAlertAt: humidityAlertAt,
-      offPeak: offPeak,
       boosts: boosts,
     ),
   );
@@ -151,7 +144,6 @@ class PlanController extends ChangeNotifier {
       calendar: pCalendar,
       stoveColdBelow: stoveColdBelow,
       humidityAlertAt: humidityAlertAt,
-      offPeak: offPeak,
       boosts: boosts,
     ),
   );
@@ -169,7 +161,6 @@ class PlanController extends ChangeNotifier {
         calendar: calendar,
         stoveColdBelow: vValue,
         humidityAlertAt: humidityAlertAt,
-        offPeak: offPeak,
         boosts: boosts,
       ),
     );
@@ -188,24 +179,9 @@ class PlanController extends ChangeNotifier {
         stoveColdBelow: stoveColdBelow,
         boosts: boosts,
         humidityAlertAt: vValue,
-        offPeak: offPeak,
       ),
     );
   }
-
-  /// Règle les heures creuses ; null les efface.
-  Future<void> setOffPeak(OffPeak? pOffPeak) => _save(
-    PlanSettings(
-      rooms: rooms,
-      rules: rules,
-      vacation: vacation,
-      calendar: calendar,
-      stoveColdBelow: stoveColdBelow,
-      boosts: boosts,
-      humidityAlertAt: humidityAlertAt,
-      offPeak: pOffPeak,
-    ),
-  );
 
   /// Lance un coup de chaud dans la pièce de la clim [pHost] : [pTemp] °C pendant [pMinutes]
   /// minutes. Un coup de chaud déjà en cours sur cette clim est remplacé, les finis sont retirés.
@@ -228,7 +204,6 @@ class PlanController extends ChangeNotifier {
         calendar: calendar,
         stoveColdBelow: stoveColdBelow,
         humidityAlertAt: humidityAlertAt,
-        offPeak: offPeak,
         boosts: [
           ...vKept,
           Boost(
@@ -251,7 +226,6 @@ class PlanController extends ChangeNotifier {
       calendar: calendar,
       stoveColdBelow: stoveColdBelow,
       humidityAlertAt: humidityAlertAt,
-      offPeak: offPeak,
       boosts: [
         for (final vBoost in boosts)
           if (vBoost.host != pHost) vBoost,
@@ -273,7 +247,6 @@ class PlanController extends ChangeNotifier {
         calendar: calendar,
         stoveColdBelow: stoveColdBelow,
         humidityAlertAt: humidityAlertAt,
-        offPeak: offPeak,
         boosts: [...vKept, ...vNight],
       ),
     );
@@ -288,7 +261,6 @@ class PlanController extends ChangeNotifier {
       calendar: calendar,
       stoveColdBelow: stoveColdBelow,
       humidityAlertAt: humidityAlertAt,
-      offPeak: offPeak,
       boosts: [
         for (final vBoost in liveBoosts(boosts, pNow))
           if (vBoost.kind != BoostKind.night) vBoost,
@@ -306,7 +278,6 @@ class PlanController extends ChangeNotifier {
       calendar: calendar,
       stoveColdBelow: stoveColdBelow,
       humidityAlertAt: humidityAlertAt,
-      offPeak: offPeak,
       boosts: [
         for (final vBoost in liveBoosts(boosts, pNow))
           if (vBoost.host != pHost) vBoost,
@@ -325,7 +296,6 @@ class PlanController extends ChangeNotifier {
       calendar: calendar,
       stoveColdBelow: stoveColdBelow,
       humidityAlertAt: humidityAlertAt,
-      offPeak: offPeak,
       boosts: [
         for (final vBoost in liveBoosts(boosts, pNow))
           if (!pWakes.any((pWake) => pWake.host == vBoost.host)) vBoost,
@@ -343,7 +313,6 @@ class PlanController extends ChangeNotifier {
       calendar: calendar,
       stoveColdBelow: stoveColdBelow,
       humidityAlertAt: humidityAlertAt,
-      offPeak: offPeak,
       boosts: [
         for (final vBoost in liveBoosts(boosts, pNow))
           if (vBoost.kind != BoostKind.wake) vBoost,
@@ -385,7 +354,7 @@ class PlanController extends ChangeNotifier {
       pStoveRunning: stoveRunning,
       pStoveColdBelow: stoveColdBelow,
       pBoosts: activeBoosts(boosts, pNow),
-      pOffPeak: offPeak,
+      pOffPeak: _ac.runs.offPeak,
     );
     for (final vHost in vResult.windowHosts) {
       _windowSince[vHost] = pNow;

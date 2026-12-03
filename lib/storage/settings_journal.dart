@@ -19,7 +19,6 @@ List<SettingKind> settingChanges(PlanSettings pBefore, PlanSettings pAfter) => [
   if (calendarJson(pBefore.calendar) != calendarJson(pAfter.calendar)) SettingKind.calendar,
   if (pBefore.stoveColdBelow != pAfter.stoveColdBelow) SettingKind.stoveColdBelow,
   if (pBefore.humidityAlertAt != pAfter.humidityAlertAt) SettingKind.humidityAlertAt,
-  if (pBefore.offPeak != pAfter.offPeak) SettingKind.offPeak,
 ];
 
 String? _vacation(PlanSettings pSettings) {

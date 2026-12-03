@@ -1,5 +1,5 @@
 /// Ce qui peut changer dans les réglages de la maison, pour le journal des réglages.
-enum SettingKind { rooms, rules, vacation, calendar, stoveColdBelow, humidityAlertAt, offPeak }
+enum SettingKind { rooms, rules, vacation, calendar, stoveColdBelow, humidityAlertAt }
 
 /// Sujet des lignes du journal des réglages.
 const settingsTopic = 'reglage';

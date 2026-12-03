@@ -1,1 +1,1 @@
-- Heures creuses (BE) : plage réglable dans Plan ; le plan chauffe avant la fin de la plage quand la plage de confort la suit de près.
+- Heures creuses (BE) : le plan chauffe avant la fin de la plage réglée avec le coût du chauffage quand la plage de confort la suit de près.
