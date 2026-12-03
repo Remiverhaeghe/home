@@ -5,7 +5,10 @@ import 'boost.dart';
 import 'automations.dart';
 import 'comfort.dart';
 import 'daikin.dart';
+import 'energy_insights.dart';
+import 'heating_start.dart';
 import 'house_calendar.dart';
+import 'insights.dart';
 import 'reading.dart';
 import 'vacation.dart';
 
@@ -74,6 +77,30 @@ bool windowOpened(Sensor pSensor, DateTime pNow) {
   final vHighest = vRecent.map((pReading) => pReading.temp).reduce(max);
 
   return vHighest - vLast.temp >= windowDrop;
+}
+
+/// Profil de la pièce à l'instant [pNow], avancé au confort quand l'heure de chauffe mesurée pour
+/// la prochaine plage de confort est passée : la pièce est alors chaude au début de la plage.
+ProfileKind _profileWithLead(
+  Room pRoom,
+  Sensor pSensor,
+  double pTemp,
+  DateTime pNow,
+  HouseCalendar? pCalendar,
+) {
+  final vProfile = profileAt(pRoom.schedule, pNow, pCalendar: pCalendar);
+  if (vProfile == ProfileKind.comfort) {
+    return vProfile;
+  }
+  final vStart = heatingStart(
+    pRoom: pRoom,
+    pTime: heatingTime(pSensor.readings),
+    pNow: pNow,
+    pCalendar: pCalendar,
+    pCurrentTemp: pTemp,
+  );
+
+  return vStart != null && !pNow.isBefore(vStart.startAt) ? ProfileKind.comfort : vProfile;
 }
 
 bool _gapPassed(Map<String, DateTime> pLastRuns, String pKey, Duration pGap, DateTime pNow) {
@@ -153,7 +180,7 @@ PlanResult evaluatePlan({
         // Un coup de chaud en cours (douche, bain, lessive) remplace la température du planning
         final vProfile = vPreheating || vRoom == null
             ? ProfileKind.comfort
-            : profileAt(vRoom.schedule, pNow, pCalendar: pCalendar);
+            : _profileWithLead(vRoom, vSensor, vReading.temp, pNow, pCalendar);
         final vWanted = vBoost != null && vBoost.isActiveAt(pNow)
             ? vBoost.temp
             : (vRoom?.targets ?? const RoomTargets()).of(vProfile);

@@ -313,4 +313,46 @@ void main() {
       expect(vCommand.lastRunKey, '$_host|comfort');
     });
   });
+
+  group('préchauffage mesuré', () {
+    // Montée de 3 °C en une heure mesurée la veille, puis 18,5 °C à l'instant
+    final vSensor = Sensor(
+      name: 'TP357 (1A2B)',
+      readings: [
+        Reading(at: _now.subtract(const Duration(hours: 28)), temp: 18, humidity: 50),
+        Reading(at: _now.subtract(const Duration(hours: 27)), temp: 21, humidity: 50),
+        Reading(at: _now, temp: 18.5, humidity: 50),
+      ],
+    );
+    Room room(int pComfortMinute) => Room(
+      acHost: _host,
+      schedule: [
+        const ScheduleSlot(weekdays: {1, 2, 3, 4, 5, 6, 7}, minute: 0, profile: ProfileKind.eco),
+        ScheduleSlot(
+          weekdays: const {1, 2, 3, 4, 5, 6, 7},
+          minute: pComfortMinute,
+          profile: ProfileKind.comfort,
+        ),
+      ],
+    );
+
+    test('la clim chauffe avant la plage quand l\'heure de chauffe est passée', () {
+      final vResult = _plan(pSensor: vSensor, pRooms: [room(15 * 60)]);
+
+      expect(vResult.commands, hasLength(1));
+      expect(vResult.commands.single.control.power, isTrue);
+    });
+
+    test('rien avant l\'heure de chauffe', () {
+      final vResult = _plan(pSensor: vSensor, pRooms: [room(16 * 60)]);
+
+      expect(vResult.commands.where((pCommand) => pCommand.control.power), isEmpty);
+    });
+
+    test('sans montée mesurée, le planning est suivi tel quel', () {
+      final vResult = _plan(pSensor: _sensor(18.5), pRooms: [room(15 * 60)]);
+
+      expect(vResult.commands.where((pCommand) => pCommand.control.power), isEmpty);
+    });
+  });
 }
