@@ -195,7 +195,13 @@ class ReadingsTaskHandler extends TaskHandler {
     if (shouldLogMiss(vMisses)) {
       try {
         await FileErrorLogStore(File('${pFolder.path}/journal-erreurs.txt')).append(
-          backgroundMissEntry(DateTime.now(), pRank, vMisses, _lastError[pDevice.id] ?? 'inconnue'),
+          backgroundMissEntry(
+            DateTime.now(),
+            pRank,
+            vMisses,
+            _lastError[pDevice.id] ?? 'inconnue',
+            pDeviceName: pDevice.name,
+          ),
         );
       } on Object {
         // Le journal ne doit jamais arrêter les relevés

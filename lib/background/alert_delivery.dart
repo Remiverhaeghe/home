@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import '../logic/alert_history.dart';
 import '../logic/alerts.dart';
 import '../logic/reminders.dart';
 import '../logic/scenarios.dart';
+import '../storage/label_store.dart';
 import '../storage/background_files.dart';
 import 'alert_notifier.dart';
 
@@ -25,7 +28,14 @@ Future<List<SensorAlert>> deliverAlerts({
   await pFiles.saveAlertHistory(appendAlerts(await pFiles.loadAlertHistory(), vAlerts, pNow));
   final vLevels = await pFiles.alertLevels();
   final rAudible = audibleAlerts(vAlerts, pNow, await pFiles.quietHours(), vLevels);
-  await pNotifier.show(rAudible, vLevels);
+  // Les notifications disent « Salon » plutôt que l'identifiant du capteur
+  final vLabels = await FileLabelStore(File('${pFiles.folder.path}/noms-capteurs.json')).load();
+  await pNotifier.show([
+    for (final vAlert in rAudible)
+      vLabels[vAlert.sensorName] == null
+          ? vAlert
+          : vAlert.withLabel(vLabels[vAlert.sensorName]),
+  ], vLevels);
 
   return rAudible;
 }
