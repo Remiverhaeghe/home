@@ -1,0 +1,1 @@
+- Plan appliqué aux clims du cloud Daikin (BE) : leurs pièces se règlent dans Plan comme celles du réseau de la maison ; le plan les commande avec le quota Onecta (au premier plan ; le service d'arrière-plan suit avec la lecture en fond).
