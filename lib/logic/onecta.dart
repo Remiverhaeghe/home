@@ -31,6 +31,10 @@ OnectaMode? onectaModeOf(Object? pName) {
   return null;
 }
 
+/// Consigne du bouton « Allumer à … » : marche, mode et consigne partent ensemble, et seulement ce
+/// qui diffère de l'état connu.
+const onectaQuickSetpoint = 21.0;
+
 /// Une unité de climatisation du compte.
 class OnectaClim {
   const OnectaClim({

@@ -404,6 +404,11 @@ Contexte : le journal du 3 décembre montrait des tours ratés d'affilée sur tr
 Décision : `firstWithin` écoute, attend la première valeur et ferme l'écoute dans tous les cas (valeur, erreur, fin, délai) ; la recherche passe par `collectWithin`, bornée en durée totale (`Stream.timeout` ne mesure que le silence entre deux valeurs). Le journal regroupe les lignes identiques consécutives. C'est une cause probable, pas démontrée : le journal des prochains jours dira si les tours manqués d'affilée disparaissent.
 Écarté : espacer les essais ou allonger les délais sans toucher à la fuite (cela masquerait le défaut).
 
+## 2026-12-03 : écart clim / capteurs de la pièce calculé sur sept jours
+
+Contexte : le thermostat d'une clim réagit à sa propre sonde, placée près de la bouche de soufflage ; Rémi voulait savoir de combien elle s'écarte de l'air de la pièce.
+Décision : `climOffsets` compare chaque sonde de clim rangée dans une pièce aux capteurs de cette pièce (hors capteurs près d'une source de chaleur) avec `meanGap`, la fonction de la dérive des capteurs, sur 7 jours et au moins 12 paires de relevés proches ; le décalage saisi pour chaque position est pris en compte. Rien n'est affiché sous 0,5 °C. Le compteur de requêtes Onecta passe dans le journal détaillé plutôt que dans un nouveau paramètre du rapport de problème, qui reprend déjà ce journal.
+Écarté : une alerte automatique (le biais d'une clim est normal et varie avec le mode) ; un paramètre de plus à travers trois écrans pour le rapport.
 ## 2026-12-03 : heures de marche des clims Onecta, estimées avec trois heures de tolérance
 
 Contexte : Rémi veut connaître le temps de marche des clims pour chiffrer leur coût. Le suivi existant compte la marche entre deux lectures de 15 minutes au plus ; le cloud Onecta n'est lu qu'à l'ouverture de l'écran (quota de 200 requêtes par jour), jamais en boucle.
