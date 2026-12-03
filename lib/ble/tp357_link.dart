@@ -27,6 +27,10 @@ class BleTp357Link implements Tp357Link {
   /// détaillé : sans elle, un délai dépassé ne dit pas où la connexion s'est arrêtée.
   void Function(String pStep)? onTrace;
 
+  /// État du Bluetooth du téléphone (ready, poweredOff, unauthorized…), pour le journal : un
+  /// capteur « muet » n'est pas pareil qu'un Bluetooth coupé.
+  String get status => _aBle.status.name;
+
   Future<bool> _allowed() async {
     final vStatus = await [
       Permission.bluetoothScan,
