@@ -219,7 +219,10 @@ class OnectaController extends ChangeNotifier {
       _lastPoll = _clock();
       _error = null;
       await _save(_data.copyWith(clims: _clims, lastPoll: _lastPoll));
-      await detail?.note('onecta', '${_clims.length} climatisation(s) lue(s), requêtes du jour : $usedToday sur ${OnectaBudget.limit}');
+      await detail?.note(
+        'onecta',
+        '${_clims.length} climatisation(s) lue(s), requêtes du jour : $usedToday sur ${OnectaBudget.limit}',
+      );
       await onRead?.call(_clims, _lastPoll!);
     } on OnectaException catch (pError) {
       await _lostAccess(pError);
@@ -255,7 +258,10 @@ class OnectaController extends ChangeNotifier {
       _clims = [for (final vClim in _clims) vClim.key == pClim.key ? pAfter(vClim) : vClim];
       _error = null;
       await _save(_data.copyWith(clims: _clims));
-      await detail?.note('onecta', '${pClim.name} : ${pCommand.characteristic} envoyé, requêtes du jour : $usedToday sur ${OnectaBudget.limit}');
+      await detail?.note(
+        'onecta',
+        '${pClim.name} : ${pCommand.characteristic} envoyé, requêtes du jour : $usedToday sur ${OnectaBudget.limit}',
+      );
 
       return true;
     } on OnectaException catch (pError) {
@@ -325,10 +331,12 @@ class OnectaController extends ChangeNotifier {
     _clims = [];
     _lastPoll = null;
     _error = null;
-    await _save(OnectaData(
+    await _save(
+      OnectaData(
         budget: _data.budget,
         pollMinutes: _data.pollMinutes,
         quickSetpoint: _data.quickSetpoint,
-      ));
+      ),
+    );
   }
 }

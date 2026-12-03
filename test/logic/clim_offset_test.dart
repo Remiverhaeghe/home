@@ -9,7 +9,11 @@ final _now = DateTime(2026, 12, 3, 12);
 /// Relevés toutes les 10 minutes sur [pHours] heures, à la température [pTemp].
 List<Reading> _readings(double pTemp, {int pHours = 6}) => [
   for (var vStep = 0; vStep < pHours * 6; vStep++)
-    Reading(at: _now.subtract(Duration(minutes: vStep * 10)), temp: pTemp, humidity: 50),
+    Reading(
+      at: _now.subtract(Duration(minutes: vStep * 10)),
+      temp: pTemp,
+      humidity: 50,
+    ),
 ].reversed.toList();
 
 ProbeLog _probeAt(String pId, double pTemp, {int pHours = 6}) {
@@ -23,10 +27,9 @@ ProbeLog _probeAt(String pId, double pTemp, {int pHours = 6}) {
 
 void main() {
   const vId = 'onecta:d/c';
-  final vHouse = const House().withPlace(vId, const SensorPlace(room: 'Salon')).withPlace(
-    'S1',
-    const SensorPlace(room: 'Salon'),
-  );
+  final vHouse = const House()
+      .withPlace(vId, const SensorPlace(room: 'Salon'))
+      .withPlace('S1', const SensorPlace(room: 'Salon'));
 
   test('une clim qui lit plus chaud que le capteur de la pièce est repérée', () {
     final vOffsets = climOffsets(

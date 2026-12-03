@@ -10,7 +10,12 @@ import 'sensor_drift.dart' show driftMinPairs, meanGap;
 
 /// Écart moyen de la sonde d'une clim moins les capteurs de sa pièce.
 class ClimOffset {
-  const ClimOffset({required this.probeId, required this.name, required this.room, required this.gap});
+  const ClimOffset({
+    required this.probeId,
+    required this.name,
+    required this.room,
+    required this.gap,
+  });
 
   final String probeId;
   final String name;
@@ -53,9 +58,13 @@ List<ClimOffset> climOffsets({
       if (vOther.room.trim() != vRoom || vOther.outdoor || vOther.spot == SensorSpot.heat) {
         continue;
       }
-      final vGap = meanGap(vProbe, [
-        for (final vReading in vSensor.readings) vReading,
-      ], vFrom, vTo, pHumidity: false);
+      final vGap = meanGap(
+        vProbe,
+        [for (final vReading in vSensor.readings) vReading],
+        vFrom,
+        vTo,
+        pHumidity: false,
+      );
       if (vGap != null) {
         vGaps.add(vGap - (vOther.offset ?? 0));
       }
