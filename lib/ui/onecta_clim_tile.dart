@@ -52,7 +52,7 @@ class OnectaClimTile extends StatelessWidget {
                 child: FilledButton.tonalIcon(
                   key: Key('onecta-quick-${clim.key}'),
                   icon: const Icon(Icons.bolt),
-                  label: Text(vTexts.onectaQuickOn(_degrees(onectaQuickSetpoint))),
+                  label: Text(vTexts.onectaQuickOn(_degrees(controller.quickSetpoint))),
                   onPressed: () => controller.apply(
                     clim,
                     pOn: true,
@@ -61,7 +61,7 @@ class OnectaClimTile extends StatelessWidget {
                       OnectaMode.auto => OnectaMode.auto,
                       _ => OnectaMode.heating,
                     },
-                    pSetpoint: onectaQuickSetpoint,
+                    pSetpoint: controller.quickSetpoint,
                   ),
                 ),
               ),

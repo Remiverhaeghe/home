@@ -228,6 +228,7 @@
   "onectaNoClims": "Aucune climatisation trouvée sur ce compte.",
   "onectaOffline": "Module hors ligne",
   "onectaPower": "Marche",
+  "onectaQuickSetting": "Consigne du bouton « Allumer à »",
   "onectaQuickOn": "Allumer à {value} °C",
   "@onectaQuickOn": {"placeholders": {"value": {"type": "String"}}},
   "onectaSetpoint": "Consigne {value} °C",

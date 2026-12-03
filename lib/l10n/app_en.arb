@@ -208,6 +208,7 @@
   "onectaNoClims": "No air conditioner found on this account.",
   "onectaOffline": "Module offline",
   "onectaPower": "On",
+  "onectaQuickSetting": "Setpoint of the \"Turn on at\" button",
   "onectaQuickOn": "Turn on at {value} °C",
   "@onectaQuickOn": {"placeholders": {"value": {"type": "String"}}},
   "onectaSetpoint": "Target {value} °C",

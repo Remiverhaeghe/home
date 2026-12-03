@@ -167,6 +167,7 @@ class OnectaData {
     this.clims = const [],
     this.lastPoll,
     this.pollMinutes = defaultPollMinutes,
+    this.quickSetpoint = onectaQuickSetpoint,
   });
 
   /// Écarts de lecture proposés, en minutes.
@@ -188,6 +189,9 @@ class OnectaData {
   /// Écart minimal entre deux lectures automatiques.
   final int pollMinutes;
 
+  /// Consigne du bouton « Allumer à … ».
+  final double quickSetpoint;
+
   OnectaData copyWith({
     OnectaCredentials? credentials,
     OnectaTokens? tokens,
@@ -199,6 +203,7 @@ class OnectaData {
     List<OnectaClim>? clims,
     DateTime? lastPoll,
     int? pollMinutes,
+    double? quickSetpoint,
     bool dropClims = false,
   }) => OnectaData(
     credentials: dropCredentials ? null : credentials ?? this.credentials,
@@ -208,6 +213,7 @@ class OnectaData {
     clims: dropClims ? const [] : clims ?? this.clims,
     lastPoll: dropClims ? null : lastPoll ?? this.lastPoll,
     pollMinutes: pollMinutes ?? this.pollMinutes,
+    quickSetpoint: quickSetpoint ?? this.quickSetpoint,
   );
 }
 
@@ -224,6 +230,7 @@ String onectaDataJson(OnectaData pData) => jsonEncode({
   'clims': [for (final vClim in pData.clims) vClim.toJson()],
   'lastPoll': ?pData.lastPoll?.toIso8601String(),
   'pollMinutes': pData.pollMinutes,
+  'quickSetpoint': pData.quickSetpoint,
 });
 
 /// Relit le fichier ; abîmé ou d'une autre version, il est vide.
@@ -279,5 +286,15 @@ OnectaData parseOnectaData(String pText) {
     pollMinutes: OnectaData.pollChoices.contains(vRoot['pollMinutes'])
         ? vRoot['pollMinutes'] as int
         : OnectaData.defaultPollMinutes,
+    quickSetpoint:
+        vRoot['quickSetpoint'] is num &&
+            (vRoot['quickSetpoint'] as num) >= quickSetpointMin &&
+            (vRoot['quickSetpoint'] as num) <= quickSetpointMax
+        ? (vRoot['quickSetpoint'] as num).toDouble()
+        : onectaQuickSetpoint,
   );
 }
+
+/// Bornes de la consigne du bouton « Allumer à … », en °C.
+const quickSetpointMin = 16.0;
+const quickSetpointMax = 30.0;
