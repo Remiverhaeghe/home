@@ -7,10 +7,7 @@ void main() {
   const vLead = Duration(minutes: 45);
 
   test('chauffer avant la fin de la plage quand le départ la suit de moins d\'une heure', () {
-    expect(
-      vNight.preheatStart(DateTime(2026, 12, 7, 6, 40), vLead),
-      DateTime(2026, 12, 7, 5, 15),
-    );
+    expect(vNight.preheatStart(DateTime(2026, 12, 7, 6, 40), vLead), DateTime(2026, 12, 7, 5, 15));
     expect(vNight.preheatStart(DateTime(2026, 12, 7, 7), vLead), DateTime(2026, 12, 7, 5, 15));
   });
 

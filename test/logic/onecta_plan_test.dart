@@ -22,10 +22,9 @@ OnectaClim _clim({bool pOn = false, bool pOnline = true, OnectaMode? pMode = One
 
 final _host = onectaHostOf(_clim());
 
-ProbeLog _probes(double pTemp, {Duration pAge = const Duration(minutes: 10)}) =>
-    ProbeLog({
-      _host: [ProbeReading(at: _now.subtract(pAge), temp: pTemp)],
-    });
+ProbeLog _probes(double pTemp, {Duration pAge = const Duration(minutes: 10)}) => ProbeLog({
+  _host: [ProbeReading(at: _now.subtract(pAge), temp: pTemp)],
+});
 
 List<OnectaPlanAction> _plan({
   OnectaClim? pClim,
