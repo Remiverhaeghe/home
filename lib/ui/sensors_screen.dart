@@ -12,6 +12,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../storage/probe_store.dart';
 import '../logic/probes.dart';
 import '../logic/ac_units.dart';
+import '../logic/onecta.dart';
 import '../logic/host_mask.dart';
 import '../logic/pellet.dart';
 import '../logic/reading.dart';
@@ -37,6 +38,7 @@ import '../state/site_budget_controller.dart';
 import '../state/notes_controller.dart';
 import '../storage/seen_news_store.dart';
 import '../storage/backup_files.dart';
+import '../state/onecta_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/weather_controller.dart';
 import '../state/relay_controller.dart';
@@ -128,6 +130,7 @@ class SensorsScreen extends StatelessWidget {
     this.wallDisplay,
     this.relayController,
     this.pelletController,
+    this.onectaController,
     this.probeStore,
     this.notifier,
     this.houseController,
@@ -176,6 +179,7 @@ class SensorsScreen extends StatelessWidget {
   /// Garage et Velux ; le bouton qui les ouvre n'apparaît que s'ils sont fournis.
   final RelayController? relayController;
   final PelletController? pelletController;
+  final OnectaController? onectaController;
 
   /// Journal des sondes du poêle et des clims.
   final ProbeStore? probeStore;
@@ -431,6 +435,8 @@ class SensorsScreen extends StatelessWidget {
                 probeNames: {
                   for (final vUnit in acController?.units ?? const <AcUnit>[])
                     acProbeId(vUnit.host): vUnit.name,
+                  for (final vClim in onectaController?.clims ?? const <OnectaClim>[])
+                    onectaProbeId(vClim.key): vClim.name,
                   if (pelletController?.stove != null) stoveProbeId: pelletController!.stove!.name,
                 },
               ),

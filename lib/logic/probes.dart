@@ -15,6 +15,9 @@ const probeMinGap = Duration(minutes: 5);
 String acProbeId(String pHost) => 'clim:$pHost';
 const stoveProbeId = 'poele';
 
+/// Identifiant de la sonde d'une clim du cloud Daikin, par la clé de l'unité (`appareil/unité`).
+String onectaProbeId(String pKey) => 'onecta:$pKey';
+
 class ProbeReading {
   const ProbeReading({required this.at, required this.temp, this.humidity});
 

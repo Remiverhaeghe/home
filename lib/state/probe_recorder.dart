@@ -1,3 +1,4 @@
+import '../logic/onecta.dart';
 import '../logic/probes.dart';
 import '../storage/probe_store.dart';
 import 'ac_controller.dart';
@@ -29,6 +30,33 @@ Future<int> recordProbes({
     add(acProbeId(vUnit.host), vSensors?.indoorTemp, vSensors?.indoorHumidity);
   }
   add(stoveProbeId, pPellet?.state?.roomC);
+  if (vAdded > 0) {
+    await pStore.save(vLog);
+  }
+
+  return vAdded;
+}
+
+/// Range dans le journal la température de pièce lue par chaque clim du cloud Daikin. Renvoie le
+/// nombre de relevés ajoutés ; les unités hors ligne ou sans mesure sont ignorées.
+Future<int> recordOnectaProbes({
+  required ProbeStore pStore,
+  required List<OnectaClim> pClims,
+  required DateTime pNow,
+}) async {
+  var vLog = await pStore.load();
+  var vAdded = 0;
+  for (final vClim in pClims) {
+    final vTemp = vClim.online ? vClim.roomTemp : null;
+    if (vTemp == null) {
+      continue;
+    }
+    final vNext = vLog.record(onectaProbeId(vClim.key), pNow, vTemp);
+    if (!identical(vNext, vLog)) {
+      vLog = vNext;
+      vAdded++;
+    }
+  }
   if (vAdded > 0) {
     await pStore.save(vLog);
   }

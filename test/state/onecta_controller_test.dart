@@ -249,6 +249,23 @@ void main() {
       expect(vController.error, contains('500'));
     });
 
+    test('apply n\'envoie que ce qui change', () async {
+      final vClim = vController.clims.single;
+      expect(await vController.apply(vClim, pOn: true, pMode: OnectaMode.heating, pSetpoint: 20), 1);
+      expect(vLink.sent, ['onOffMode:on']);
+      expect(await vController.apply(vController.clims.single, pOn: true, pSetpoint: 21.2), 1);
+      expect(vLink.sent.length, 2);
+      expect(vController.clims.single.setpoint, 21);
+      expect(await vController.apply(vController.clims.single, pOn: true, pSetpoint: 21), 0);
+      expect(vLink.sent.length, 2);
+    });
+
+    test('apply s\'arrête à la première commande refusée', () async {
+      vLink.failure = const OnectaException('Daikin a répondu avec le code 500');
+      expect(await vController.apply(vController.clims.single, pOn: true, pSetpoint: 22), isNull);
+      expect(vLink.sent, isEmpty);
+    });
+
     test('consigne impossible en mode sec', () async {
       final vDry = vController.clims.single.copyWith(mode: OnectaMode.dry);
       expect(await vController.setSetpoint(vDry, 20), isFalse);
@@ -265,6 +282,19 @@ void main() {
       expect(await vController.setPower(vController.clims.single, pOn: true), isFalse);
       expect(vLink.sent, isEmpty);
     });
+  });
+
+  test('chaque lecture réussie est signalée avec les unités lues', () async {
+    final vSeen = <String>[];
+    vController = OnectaController(
+      vStore,
+      vLink,
+      clock: () => vNow,
+      random: Random(1),
+      onRead: (pClims, pAt) async => vSeen.add('${pClims.length}@${pAt.hour}'),
+    );
+    await connect();
+    expect(vSeen, ['1@10']);
   });
 
   test('déconnexion garde les identifiants, « oublier » les retire', () async {

@@ -1,0 +1,2 @@
+- Les clims du compte Daikin Onecta alimentent le journal des sondes : la température de pièce lue à chaque lecture est rangée, nommée d'après la clim, et peut être associée à une pièce comme les autres sondes.
+- Commandes Onecta économes : `apply` n'envoie que ce qui change (marche, mode, consigne), pour ne pas gaspiller le quota de 200 requêtes par jour.

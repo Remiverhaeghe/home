@@ -20,6 +20,7 @@ class OnectaController extends ChangeNotifier {
     Random? random,
     this.detail,
     this.readOnly,
+    this.onRead,
   }) : _clock = clock ?? DateTime.now,
        _random = random ?? Random.secure();
 
@@ -29,6 +30,9 @@ class OnectaController extends ChangeNotifier {
   final Random _random;
   final DetailLog? detail;
   final ReadOnlyController? readOnly;
+
+  /// Appelé après chaque lecture réussie, avec les unités lues (pour ranger leurs sondes).
+  final Future<void> Function(List<OnectaClim> pClims, DateTime pAt)? onRead;
 
   var _data = const OnectaData();
   var _clims = <OnectaClim>[];
@@ -206,6 +210,7 @@ class OnectaController extends ChangeNotifier {
       _error = null;
       await _save(_data.copyWith(clims: _clims, lastPoll: _lastPoll));
       await detail?.note('onecta', '${_clims.length} climatisation(s) lue(s)');
+      await onRead?.call(_clims, _lastPoll!);
     } on OnectaException catch (pError) {
       await _lostAccess(pError);
     } finally {
@@ -267,6 +272,34 @@ class OnectaController extends ChangeNotifier {
       onectaSetpointCommand(pClim, vMode, pValue),
       (pNext) => pNext.copyWith(setpoint: snapSetpoint(pClim, pValue)),
     );
+  }
+
+  /// Met la clim dans l'état voulu en n'envoyant que ce qui change : marche, mode puis consigne,
+  /// chacune seulement si elle diffère déjà de l'état connu. Renvoie le nombre de commandes
+  /// envoyées, ou null si l'une a été refusée (les suivantes ne partent pas).
+  Future<int?> apply(OnectaClim pClim, {bool? pOn, OnectaMode? pMode, double? pSetpoint}) async {
+    var vSent = 0;
+    OnectaClim now() => _clims.firstWhere((pItem) => pItem.key == pClim.key, orElse: () => pClim);
+    if (pOn != null && now().on != pOn) {
+      if (!await setPower(now(), pOn: pOn)) {
+        return null;
+      }
+      vSent++;
+    }
+    if (pMode != null && now().mode != pMode) {
+      if (!await setMode(now(), pMode)) {
+        return null;
+      }
+      vSent++;
+    }
+    if (pSetpoint != null && now().setpoint != snapSetpoint(now(), pSetpoint)) {
+      if (!await setSetpoint(now(), pSetpoint)) {
+        return null;
+      }
+      vSent++;
+    }
+
+    return vSent;
   }
 
   /// Oublie les jetons, pas l'identifiant ni le secret.
