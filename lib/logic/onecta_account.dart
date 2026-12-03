@@ -281,3 +281,6 @@ OnectaData parseOnectaData(String pText) {
         : OnectaData.defaultPollMinutes,
   );
 }
+
+/// Écart minimal entre deux lectures du service d'arrière-plan.
+const onectaBackgroundGap = Duration(hours: 2);

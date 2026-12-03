@@ -403,3 +403,9 @@ Décision : une requête `current` + `daily` vers le même serveur Open-Meteo, a
 Contexte : le journal du 3 décembre montrait des tours ratés d'affilée sur trois capteurs (131 à 135) pendant que l'actualisation à l'ouverture de l'appli les lisait, et la même ligne de connexion répétée 25 fois. `live(id).first.timeout(d)` ne ferme pas l'écoute quand le délai passe : la connexion reste ouverte, et un TP357 n'en accepte qu'une.
 Décision : `firstWithin` écoute, attend la première valeur et ferme l'écoute dans tous les cas (valeur, erreur, fin, délai) ; la recherche passe par `collectWithin`, bornée en durée totale (`Stream.timeout` ne mesure que le silence entre deux valeurs). Le journal regroupe les lignes identiques consécutives. C'est une cause probable, pas démontrée : le journal des prochains jours dira si les tours manqués d'affilée disparaissent.
 Écarté : espacer les essais ou allonger les délais sans toucher à la fuite (cela masquerait le défaut).
+
+## 2026-12-03 : lecture Onecta en arrière-plan, bornée à deux heures et aux clims allumées
+
+Contexte : le cloud Onecta n'était lu qu'à l'ouverture de l'écran ; appli fermée, les heures de marche des clims restaient inconnues (estimation à trois heures de tolérance).
+Décision : le service d'arrière-plan appelle `OnectaController.refreshIfActive` à chaque tour du plan. Elle ne lit que si le dernier état connu montre une clim en ligne allumée, et au plus toutes les deux heures : douze requêtes par jour au plus, loin des 170 qui arrêtent les lectures. Une clim allumée par un autre moyen (appli Daikin, télécommande) n'est donc vue qu'à la prochaine ouverture de l'écran.
+Écarté : une lecture à chaque tour (96 requêtes par jour par tranche de 15 minutes) ; une lecture même sans clim allumée (elle ne sert à rien tant que rien ne marche).

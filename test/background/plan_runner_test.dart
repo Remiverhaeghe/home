@@ -5,6 +5,9 @@ import 'package:home/background/plan_runner.dart';
 import 'package:home/logic/ac_units.dart';
 import 'package:home/logic/comfort.dart';
 import 'package:home/logic/native_action.dart';
+import 'package:home/logic/onecta.dart';
+import 'package:home/logic/onecta_account.dart';
+import 'package:home/net/onecta_link.dart';
 import 'package:home/logic/pending_readings.dart';
 import 'package:home/logic/plan.dart';
 import 'package:home/logic/pellet.dart';
@@ -14,11 +17,36 @@ import 'package:home/storage/ac_store.dart';
 import 'package:home/storage/background_files.dart';
 import 'package:home/storage/file_sensor_store.dart';
 import 'package:home/storage/native_inbox.dart';
+import 'package:home/storage/onecta_store.dart';
 import 'package:home/storage/pellet_store.dart';
 import 'package:home/storage/plan_store.dart';
 
 import '../support/fake_daikin.dart';
 import '../support/fake_pellet.dart';
+
+class _CountingOnecta implements OnectaLink {
+  var reads = 0;
+
+  @override
+  Future<OnectaTokens> exchangeCode(OnectaCredentials pCredentials, String pCode) =>
+      throw UnimplementedError();
+
+  @override
+  Future<OnectaTokens> refresh(OnectaCredentials pCredentials, String pRefreshToken) =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<OnectaClim>> devices(String pAccessToken) async {
+    reads++;
+
+    return const [
+      OnectaClim(deviceId: 'd', embeddedId: 'c', name: 'Chambre', on: true, roomTemp: 19),
+    ];
+  }
+
+  @override
+  Future<void> send(String pAccessToken, OnectaClim pClim, OnectaCommand pCommand) async {}
+}
 
 void main() {
   const vHost = '192.168.1.20';
@@ -160,6 +188,53 @@ void main() {
       await PlanRunner(pFolder: vFolder, pLink: vLink, pPelletLink: vPellet).run(vNow);
 
       expect(vPellet.powers, isEmpty);
+    });
+  });
+
+  group('clims Onecta en arrière-plan', () {
+    Future<void> saveOnecta({required bool pOn, required Duration pAge}) =>
+        FileOnectaStore(File('${vFolder.path}/onecta.json')).save(
+          OnectaData(
+            credentials: const OnectaCredentials(clientId: 'i', clientSecret: 's'),
+            tokens: OnectaTokens(
+              access: 'a',
+              refresh: 'r',
+              expiresAt: DateTime.now().add(const Duration(hours: 1)),
+            ),
+            clims: [
+              OnectaClim(deviceId: 'd', embeddedId: 'c', name: 'Chambre', on: pOn),
+            ],
+            lastPoll: DateTime.now().subtract(pAge),
+          ),
+        );
+
+    test('une clim allumée est relue après deux heures, pas avant', () async {
+      final vOnecta = _CountingOnecta();
+      await saveOnecta(pOn: true, pAge: const Duration(hours: 3));
+      final vRunner = PlanRunner(pFolder: vFolder, pLink: vLink, pOnectaLink: vOnecta);
+
+      await vRunner.run(vNow);
+      await vRunner.run(vNow);
+
+      expect(vOnecta.reads, 1);
+    });
+
+    test('aucune clim allumée : aucune requête', () async {
+      final vOnecta = _CountingOnecta();
+      await saveOnecta(pOn: false, pAge: const Duration(hours: 5));
+
+      await PlanRunner(pFolder: vFolder, pLink: vLink, pOnectaLink: vOnecta).run(vNow);
+
+      expect(vOnecta.reads, 0);
+    });
+
+    test('lecture récente : aucune requête', () async {
+      final vOnecta = _CountingOnecta();
+      await saveOnecta(pOn: true, pAge: const Duration(minutes: 30));
+
+      await PlanRunner(pFolder: vFolder, pLink: vLink, pOnectaLink: vOnecta).run(vNow);
+
+      expect(vOnecta.reads, 0);
     });
   });
 }

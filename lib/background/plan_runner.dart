@@ -1,12 +1,16 @@
 import 'dart:io';
 
+import '../logic/ac_units.dart';
 import '../logic/alerts.dart';
 import '../logic/house.dart';
 import '../logic/pending_readings.dart';
+import '../logic/probes.dart';
 import '../net/daikin_link.dart';
+import '../net/onecta_link.dart';
 import '../net/pellet_link.dart';
 import '../state/ac_controller.dart';
 import '../state/command_log.dart';
+import '../state/onecta_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/native_actions.dart';
 import '../state/plan_controller.dart';
@@ -20,6 +24,7 @@ import '../storage/detail_log.dart';
 import '../storage/file_sensor_store.dart';
 import '../storage/house_store.dart';
 import '../storage/native_inbox.dart';
+import '../storage/onecta_store.dart';
 import '../storage/pellet_runs_store.dart';
 import '../storage/pellet_store.dart';
 import '../storage/plan_store.dart';
@@ -34,8 +39,12 @@ const appOpenWindow = Duration(minutes: 7);
 /// Garde ses contrôleurs d'un tour à l'autre : les délais entre commandes et les alertes déjà
 /// signalées se retiennent.
 class PlanRunner {
-  PlanRunner({required Directory pFolder, required DaikinLink pLink, PelletLink? pPelletLink})
-    : _folder = pFolder,
+  PlanRunner({
+    required Directory pFolder,
+    required DaikinLink pLink,
+    PelletLink? pPelletLink,
+    OnectaLink? pOnectaLink,
+  }) : _folder = pFolder,
       _files = BackgroundFiles(pFolder),
       _sensorFile = FileSensorStore(File('${pFolder.path}/capteurs.json')),
       _sensorStore = MemorySensorStore() {
@@ -49,6 +58,25 @@ class PlanRunner {
       commands: vCommands,
     );
     _plan = PlanController(FilePlanStore(pFolder), _ac, _sensors);
+    if (pOnectaLink != null) {
+      _onecta = OnectaController(
+        FileOnectaStore(File('${pFolder.path}/onecta.json')),
+        pOnectaLink,
+        detail: FileDetailLog(pFolder),
+        onRead: (pClims, pAt) async {
+          await recordOnectaProbes(
+            pStore: FileProbeStore(File('${pFolder.path}/sondes.json')),
+            pClims: pClims,
+            pNow: pAt,
+          );
+        },
+        onState: (pClims, pAt) => _ac.recordCloud([
+          for (final vClim in pClims)
+            if (vClim.online)
+              (AcUnit(name: vClim.name, host: onectaProbeId(vClim.key)), vClim.on),
+        ], pAt),
+      );
+    }
     if (pPelletLink != null) {
       _pellet = PelletController(
         FilePelletStore(File('${pFolder.path}/poele.json')),
@@ -68,6 +96,7 @@ class PlanRunner {
   late final AcController _ac;
   late final PlanController _plan;
   PelletController? _pellet;
+  OnectaController? _onecta;
 
   /// Un tour : renvoie les alertes apparues, ou une liste vide quand l'appli est ouverte (c'est
   /// elle qui applique alors le plan).
@@ -95,6 +124,13 @@ class PlanRunner {
       _plan.stoveRunning = await vPellet.refreshAndStopIfAway(_plan.vacation, pNow);
     }
     await _ac.refresh();
+    final vOnecta = _onecta;
+    if (vOnecta != null) {
+      await vOnecta.load();
+      if (await vOnecta.refreshIfActive()) {
+        await pDetail?.note('plan', 'clims Onecta relues en arrière-plan');
+      }
+    }
     await recordProbes(
       pStore: FileProbeStore(File('${_folder.path}/sondes.json')),
       pAc: _ac,

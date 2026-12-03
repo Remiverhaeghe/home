@@ -181,6 +181,23 @@ class OnectaController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Lecture du service d'arrière-plan : seulement si une clim en ligne est allumée d'après le
+  /// dernier état connu, et au plus toutes les [onectaBackgroundGap]. Elle sert à suivre les heures
+  /// de marche appli fermée, pour une douzaine de requêtes par jour au plus. Renvoie vrai si une
+  /// lecture a été demandée.
+  Future<bool> refreshIfActive() async {
+    final vLast = _lastPoll;
+    if (!connected || !_clims.any((pClim) => pClim.on && pClim.online)) {
+      return false;
+    }
+    if (vLast != null && _clock().difference(vLast) < onectaBackgroundGap) {
+      return false;
+    }
+    await refreshClims(pForce: true);
+
+    return true;
+  }
+
   /// Relit l'état des climatisations. Sans [pForce], rien n'est demandé avant l'écart réglé ([pollMinutes]).
   Future<void> refreshClims({bool pForce = false}) async {
     final vLast = _lastPoll;
