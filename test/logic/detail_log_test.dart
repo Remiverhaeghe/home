@@ -95,7 +95,10 @@ void main() {
 
     test('une autre ligne s\'ajoute, et la répétition recommence après elle', () {
       const other = '2026-12-03 18:30:50 [capteur 3] trame de 7 octets';
-      var vText = appendDetail('début\n$first', '2026-12-03 18:30:45 [capteur 3] connexion : connected');
+      var vText = appendDetail(
+        'début\n$first',
+        '2026-12-03 18:30:45 [capteur 3] connexion : connected',
+      );
       vText = appendDetail(vText, other);
       expect(vText, 'début\n$first (×2)\n$other');
       vText = appendDetail(vText, '2026-12-03 18:30:51 [capteur 3] connexion : connected');
