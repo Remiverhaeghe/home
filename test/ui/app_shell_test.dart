@@ -83,7 +83,9 @@ void main() {
     await pTester.pumpAndSettle();
     expect(find.byTooltip('Rechercher'), findsOneWidget);
 
-    await pTester.tap(find.byKey(const Key('tab-settings')));
+    await pTester.tap(find.byKey(const Key('tab-menu')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('menu-Réglages')));
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('settings-about')), findsOneWidget);
 
@@ -96,6 +98,8 @@ void main() {
 
   testWidgets('À propos s\'ouvre depuis les réglages', (pTester) async {
     await open(pTester, pStart: 4, pWithLog: true);
+    await pTester.tap(find.byKey(const Key('menu-Réglages')));
+    await pTester.pumpAndSettle();
 
     await pTester.tap(find.byKey(const Key('settings-about')));
     await pTester.pumpAndSettle();
@@ -105,6 +109,8 @@ void main() {
 
   testWidgets('sans rien à régler, les réglages le disent', (pTester) async {
     await open(pTester, pStart: 4);
+    await pTester.tap(find.byKey(const Key('menu-Réglages')));
+    await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('settings-empty')), findsOneWidget);
   });
@@ -158,5 +164,21 @@ void main() {
 
     expect(find.byTooltip('Rechercher'), findsOneWidget);
     expect(find.byKey(const Key('dash-outside')), findsNothing);
+  });
+
+  testWidgets('le menu range les écrans par famille et la recherche les filtre', (pTester) async {
+    await open(pTester, pStart: 4);
+
+    expect(find.text('Maison et analyses'), findsNothing);
+    expect(find.byKey(const Key('menu-Réglages')), findsOneWidget);
+    expect(find.byKey(const Key('menu-search')), findsOneWidget);
+
+    await pTester.enterText(find.byKey(const Key('menu-search')), 'zzzz');
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('menu-none')), findsOneWidget);
+
+    await pTester.enterText(find.byKey(const Key('menu-search')), 'reglages');
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('menu-Réglages')), findsOneWidget);
   });
 }

@@ -3,16 +3,16 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/dashboard_prefs.dart';
 
-/// Barre du bas de l'appli : Accueil, Capteurs, Pièces, Chauffage, Réglages. Pièces et Chauffage
+/// Barre du bas de l'appli : Accueil, Capteurs, Pièces, Chauffage, Menu. Pièces et Chauffage
 /// n'apparaissent que si l'appli a de quoi les remplir. Les pages restent construites pour ne rien
-/// perdre en changeant d'onglet (défilement, liens de pièce reçus) ; Pièces, Chauffage et Réglages
+/// perdre en changeant d'onglet (défilement, liens de pièce reçus) ; Pièces, Chauffage et Menu
 /// ne sont construites qu'à la première visite, car leurs sections lisent des fichiers.
 class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
     required this.home,
     required this.sensors,
-    required this.settings,
+    required this.menu,
     this.rooms,
     this.heating,
     this.startTab = 0,
@@ -21,7 +21,9 @@ class AppShell extends StatefulWidget {
   /// Page d'accueil ; reçoit de quoi passer à l'onglet des capteurs.
   final Widget Function(VoidCallback pShowSensors) home;
   final Widget sensors;
-  final Widget settings;
+
+  /// Onglet du menu : tous les écrans par famille, dont les réglages.
+  final Widget menu;
 
   /// Onglet des pièces ; absent sans maison.
   final Widget? rooms;
@@ -30,7 +32,7 @@ class AppShell extends StatefulWidget {
   final Widget? heating;
 
   /// Onglet ouvert au démarrage : position dans [StartScreen], 0 accueil, 1 capteurs, 2 pièces,
-  /// 3 chauffage, 4 réglages. Un onglet absent ramène à l'accueil.
+  /// 3 chauffage, 4 menu. Un onglet absent ramène à l'accueil.
   final int startTab;
 
   @override
@@ -64,7 +66,7 @@ class _AppShellState extends State<AppShell> {
     StartScreen.sensors => widget.sensors,
     StartScreen.rooms => widget.rooms ?? const SizedBox.shrink(),
     StartScreen.heating => widget.heating ?? const SizedBox.shrink(),
-    StartScreen.settings => widget.settings,
+    StartScreen.settings => widget.menu,
   };
 
   NavigationDestination _destination(AppLocalizations pTexts, StartScreen pScreen) =>
@@ -94,10 +96,10 @@ class _AppShellState extends State<AppShell> {
           label: pTexts.navHeating,
         ),
         StartScreen.settings => NavigationDestination(
-          key: const Key('tab-settings'),
-          icon: const Icon(Icons.settings_outlined),
-          selectedIcon: const Icon(Icons.settings),
-          label: pTexts.navSettings,
+          key: const Key('tab-menu'),
+          icon: const Icon(Icons.apps_outlined),
+          selectedIcon: const Icon(Icons.apps),
+          label: pTexts.navMenu,
         ),
       };
 

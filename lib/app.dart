@@ -287,6 +287,37 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     }
   }
 
+  SensorsScreen _sensorsScreen() => SensorsScreen(
+              controller: widget.controller,
+              xiaomiLink: widget.xiaomiLink,
+              acController: widget.acController,
+              planController: widget.planController,
+              relayController: widget.relayController,
+              pelletController: widget.pelletController,
+              onectaController: widget.onectaController,
+              probeStore: widget.probeStore,
+              notifier: widget.notifier,
+              errorLog: widget.errorLog,
+              detailLog: widget.detailLog,
+              settingsJournal: widget.settingsJournal,
+              access: widget.access,
+              houseController: widget.houseController,
+              weatherController: widget.weatherController,
+              backupFiles: widget.backupFiles,
+              appearance: widget.appearance,
+              notes: widget.notes,
+              drying: widget.drying,
+              budget: widget.budget,
+              pinRoom: widget.pinRoom,
+              roomLinks: _roomLinks,
+              listPrefs: widget.listPrefs,
+              commandLog: widget.commandLog,
+              seenNews: widget.seenNews,
+              onRestored: widget.onRestored,
+              background: widget.background,
+              files: widget.files,
+            );
+
   @override
   void dispose() {
     _planTimer?.cancel();
@@ -547,7 +578,10 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               onShowSensors: pShowSensors,
               clock: widget.clock,
             ),
-            settings: SettingsScreen(
+            menu: Builder(
+              builder: (pContext) => _sensorsScreen().menuHub(
+                pContext,
+                settings: SettingsScreen(
               saveFile: saveFileDialog,
               errorLog: widget.errorLog,
               detail: widget.detailLog,
@@ -557,36 +591,9 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               access: widget.access,
               windowRules: widget.windowRules,
             ),
-            sensors: SensorsScreen(
-              controller: widget.controller,
-              xiaomiLink: widget.xiaomiLink,
-              acController: widget.acController,
-              planController: widget.planController,
-              relayController: widget.relayController,
-              pelletController: widget.pelletController,
-              onectaController: widget.onectaController,
-              probeStore: widget.probeStore,
-              notifier: widget.notifier,
-              errorLog: widget.errorLog,
-              detailLog: widget.detailLog,
-              settingsJournal: widget.settingsJournal,
-              access: widget.access,
-              houseController: widget.houseController,
-              weatherController: widget.weatherController,
-              backupFiles: widget.backupFiles,
-              appearance: widget.appearance,
-              notes: widget.notes,
-              drying: widget.drying,
-              budget: widget.budget,
-              pinRoom: widget.pinRoom,
-              roomLinks: _roomLinks,
-              listPrefs: widget.listPrefs,
-              commandLog: widget.commandLog,
-              seenNews: widget.seenNews,
-              onRestored: widget.onRestored,
-              background: widget.background,
-              files: widget.files,
+              ),
             ),
+            sensors: _sensorsScreen(),
           ),
   );
 }
