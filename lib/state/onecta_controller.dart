@@ -302,6 +302,19 @@ class OnectaController extends ChangeNotifier {
     return vSent;
   }
 
+  /// Éteint les clims en ligne allumées d'après le dernier état connu. Renvoie le nombre de
+  /// commandes envoyées.
+  Future<int> switchOffAll() async {
+    var vSent = 0;
+    for (final vClim in List.of(_clims)) {
+      if (vClim.on && vClim.online && await setPower(vClim, pOn: false)) {
+        vSent++;
+      }
+    }
+
+    return vSent;
+  }
+
   /// Oublie les jetons, pas l'identifiant ni le secret.
   Future<void> logout() async {
     _clims = [];

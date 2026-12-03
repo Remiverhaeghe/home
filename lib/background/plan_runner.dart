@@ -81,7 +81,14 @@ class PlanRunner {
     await _sensors.load();
     await _ac.load();
     await _plan.load();
-    await applyNativeActions(pInbox: NativeInbox(_folder), pPlan: _plan, pNow: pNow);
+    await _onecta?.load();
+    await applyNativeActions(
+      pInbox: NativeInbox(_folder),
+      pPlan: _plan,
+      pNow: pNow,
+      pOnecta: _onecta,
+      pFiles: _files,
+    );
     _plan.watched = {for (final vDevice in await _files.loadFollowed()) vDevice.name};
     final vHouse = await FileHouseStore(File('${_folder.path}/maison.json')).load();
     _plan.outdoor = {
