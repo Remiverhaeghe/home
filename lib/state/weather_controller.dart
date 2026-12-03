@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../logic/house.dart';
+import '../logic/outdoor_now.dart';
 import '../logic/reading.dart';
 import '../logic/weather.dart';
 import '../net/weather_link.dart';
@@ -24,6 +25,7 @@ class WeatherController extends ChangeNotifier {
   var _enabled = false;
   var _readings = <Reading>[];
   var _forecast = <Reading>[];
+  OutdoorNow? _conditions;
   DateTime? _lastFetch;
 
   /// Home n'interroge le service météo que si l'utilisateur l'a autorisé.
@@ -33,6 +35,9 @@ class WeatherController extends ChangeNotifier {
   /// Prévisions horaires des prochains jours, gardées en mémoire seulement : elles se périment vite.
   List<Reading> get forecast => List.unmodifiable(_forecast);
   DateTime? get lastFetch => _lastFetch;
+
+  /// Conditions du moment (ciel, ressenti, vent, pluie), gardées en mémoire seulement.
+  OutdoorNow? get conditions => _conditions;
 
   Future<void> load() async {
     final vSaved = await _store.load();
@@ -70,6 +75,7 @@ class WeatherController extends ChangeNotifier {
       _lastFetch = _clock();
       await _store.save(pEnabled: _enabled, pReadings: _readings);
       await _refreshForecast(pLocation);
+      await _refreshConditions(pLocation);
     } on WeatherException {
       return WeatherResult.failed;
     } finally {
@@ -91,6 +97,15 @@ class WeatherController extends ChangeNotifier {
       await _store.saveForecast(_forecast, _clock());
     } on Object {
       // Le fichier ne sert qu'au service d'arrière-plan : les conseils de l'appli restent
+    }
+  }
+
+  /// Un plus, comme les prévisions : en cas d'échec, les dernières conditions restent.
+  Future<void> _refreshConditions(HouseLocation pLocation) async {
+    try {
+      _conditions = await _link.conditions(pLocation);
+    } on WeatherException {
+      return;
     }
   }
 
