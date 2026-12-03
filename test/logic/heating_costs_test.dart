@@ -24,6 +24,14 @@ void main() {
       expect(vLog.minutesByDay, isEmpty);
     });
 
+    test('un écart toléré plus large compte la marche entre deux relevés espacés', () {
+      final vLog = const RunLog()
+          .record(_t0, pOn: true, pMaxGap: const Duration(hours: 3))
+          .record(_t0.add(const Duration(hours: 2)), pOn: true, pMaxGap: const Duration(hours: 3));
+
+      expect(vLog.minutesByDay['2026-12-07'], 120);
+    });
+
     test('les heures de la semaine et de la semaine d\'avant', () {
       const vLog = RunLog(
         minutesByDay: {

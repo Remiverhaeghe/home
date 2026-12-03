@@ -15,6 +15,8 @@ import 'l10n/gen/app_localizations.dart';
 import 'logic/error_log.dart';
 import 'native/room_pinner.dart';
 import 'net/daikin_link.dart';
+import 'logic/ac_units.dart';
+import 'logic/probes.dart';
 import 'net/onecta_link.dart';
 import 'net/pellet_link.dart';
 import 'net/weather_link.dart';
@@ -144,6 +146,10 @@ Future<void> main() async {
         pNow: pAt,
       );
     },
+    onState: (pClims, pAt) => vAc.recordCloud([
+      for (final vClim in pClims)
+        if (vClim.online) (AcUnit(name: vClim.name, host: onectaProbeId(vClim.key)), vClim.on),
+    ], pAt),
   );
   await vOnecta.load();
   final vHouse = HouseController(FileHouseStore(File('${vFolder.path}/maison.json')));

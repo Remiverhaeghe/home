@@ -21,6 +21,7 @@ class OnectaController extends ChangeNotifier {
     this.detail,
     this.readOnly,
     this.onRead,
+    this.onState,
   }) : _clock = clock ?? DateTime.now,
        _random = random ?? Random.secure();
 
@@ -33,6 +34,9 @@ class OnectaController extends ChangeNotifier {
 
   /// Appelé après chaque lecture réussie, avec les unités lues (pour ranger leurs sondes).
   final Future<void> Function(List<OnectaClim> pClims, DateTime pAt)? onRead;
+
+  /// Appelé après chaque lecture réussie et chaque commande acceptée : l'état connu a changé.
+  final Future<void> Function(List<OnectaClim> pClims, DateTime pAt)? onState;
 
   var _data = const OnectaData();
   var _clims = <OnectaClim>[];
@@ -211,6 +215,7 @@ class OnectaController extends ChangeNotifier {
       await _save(_data.copyWith(clims: _clims, lastPoll: _lastPoll));
       await detail?.note('onecta', '${_clims.length} climatisation(s) lue(s)');
       await onRead?.call(_clims, _lastPoll!);
+      await onState?.call(_clims, _lastPoll!);
     } on OnectaException catch (pError) {
       await _lostAccess(pError);
     } finally {
@@ -246,6 +251,7 @@ class OnectaController extends ChangeNotifier {
       _error = null;
       await _save(_data.copyWith(clims: _clims));
       await detail?.note('onecta', '${pClim.name} : ${pCommand.characteristic} envoyé');
+      await onState?.call(_clims, _clock());
 
       return true;
     } on OnectaException catch (pError) {

@@ -404,6 +404,11 @@ Contexte : le journal du 3 décembre montrait des tours ratés d'affilée sur tr
 Décision : `firstWithin` écoute, attend la première valeur et ferme l'écoute dans tous les cas (valeur, erreur, fin, délai) ; la recherche passe par `collectWithin`, bornée en durée totale (`Stream.timeout` ne mesure que le silence entre deux valeurs). Le journal regroupe les lignes identiques consécutives. C'est une cause probable, pas démontrée : le journal des prochains jours dira si les tours manqués d'affilée disparaissent.
 Écarté : espacer les essais ou allonger les délais sans toucher à la fuite (cela masquerait le défaut).
 
+## 2026-12-03 : heures de marche des clims Onecta, estimées avec trois heures de tolérance
+
+Contexte : Rémi veut connaître le temps de marche des clims pour chiffrer leur coût. Le suivi existant compte la marche entre deux lectures de 15 minutes au plus ; le cloud Onecta n'est lu qu'à l'ouverture de l'écran (quota de 200 requêtes par jour), jamais en boucle.
+Décision : les clims Onecta rejoignent `AcRuns` sous l'identifiant `onecta:<appareil>/<unité>`, via `AcController.recordCloud`, à chaque lecture et après chaque commande acceptée. L'écart toléré passe à trois heures pour elles (`onectaRunGap`). `reportUnits` ajoute ces unités aux clims locales pour les rapports et les coûts ; les commandes et lectures restent sur `units`. Les heures sont une estimation : une clim allumée à deux relevés consécutifs est supposée avoir marché entre les deux.
+Écarté : une lecture périodique pour mesurer plus finement (elle viderait le quota) ; chercher la consommation réelle chez Daikin (non établi pour ce compte : à vérifier sur les données réelles du compte avant de l'utiliser).
 ## 2026-12-03 : effort de lecture réduit pour un capteur muet
 
 Contexte : le journal montrait 240 s de connexion sur 300 s, tous les 5 minutes, pour des capteurs muets depuis des heures. Cela use la batterie du téléphone et multiplie les occasions de collision avec la lecture de l'appli.
