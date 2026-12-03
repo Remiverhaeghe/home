@@ -122,7 +122,12 @@ void main() {
   });
 
   testWidgets('écart avec dedans : température et effet d\'une aération', (pTester) async {
-    final vSensors = [Sensor(name: 'S1', readings: [Reading(at: _now, temp: 20, humidity: 50)])];
+    final vSensors = [
+      Sensor(
+        name: 'S1',
+        readings: [Reading(at: _now, temp: 20, humidity: 50)],
+      ),
+    ];
     await _show(pTester, await _weather(pNow: rainy), pSensors: vSensors);
     expect(find.byKey(const Key('dash-outside-gap')), findsOneWidget);
     expect(find.textContaining('16,0'), findsOneWidget);
@@ -136,8 +141,14 @@ void main() {
 
   test('moyenne des pièces : les relevés trop vieux et le dehors sont écartés', () {
     final vSensors = [
-      Sensor(name: 'A', readings: [Reading(at: _now, temp: 20, humidity: 40)]),
-      Sensor(name: 'B', readings: [Reading(at: _now, temp: 22, humidity: 60)]),
+      Sensor(
+        name: 'A',
+        readings: [Reading(at: _now, temp: 20, humidity: 40)],
+      ),
+      Sensor(
+        name: 'B',
+        readings: [Reading(at: _now, temp: 22, humidity: 60)],
+      ),
       Sensor(
         name: 'Vieux',
         readings: [Reading(at: _now.subtract(const Duration(days: 2)), temp: 5, humidity: 90)],

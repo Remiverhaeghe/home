@@ -89,9 +89,11 @@ Uri conditionsUri(HouseLocation pLocation) => Uri(
   queryParameters: {
     'latitude': pLocation.latitude.toStringAsFixed(4),
     'longitude': pLocation.longitude.toStringAsFixed(4),
-    'current': 'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,'
+    'current':
+        'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,'
         'wind_speed_10m,wind_direction_10m,precipitation',
-    'daily': 'temperature_2m_max,temperature_2m_min,precipitation_sum,'
+    'daily':
+        'temperature_2m_max,temperature_2m_min,precipitation_sum,'
         'precipitation_probability_max',
     'forecast_days': '1',
     'timezone': 'auto',
