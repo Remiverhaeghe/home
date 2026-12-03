@@ -142,6 +142,8 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] AZ, notifications d'alerte avec le nom donné au capteur, identifiant court dans le journal d'erreurs
 - [x] AX, accueil : bloc Dehors enrichi (ciel, ressenti, vent, pluie, min et max, écart avec dedans), icônes de jour et de nuit, icônes d'en-tête
 - [x] AY, fiabilité du relevé Bluetooth : écoute fermée après un délai, recherche bornée, journal détaillé regroupé et capteurs nommés
+- [x] BE, préchauffage mesuré : le plan lance la clim avant la plage de confort d'après le temps de chauffe de la pièce (reste : scénarios, plan appliqué aux clims Onecta, heures creuses)
+
 - [x] BD, boutons dans les notifications d'alerte : éteindre les clims (locales et Onecta), rappel d'aération
 
 - [x] BK, lecture Onecta en arrière-plan : toutes les deux heures au plus, seulement si une clim était allumée

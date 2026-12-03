@@ -404,6 +404,10 @@ Contexte : le journal du 3 décembre montrait des tours ratés d'affilée sur tr
 Décision : `firstWithin` écoute, attend la première valeur et ferme l'écoute dans tous les cas (valeur, erreur, fin, délai) ; la recherche passe par `collectWithin`, bornée en durée totale (`Stream.timeout` ne mesure que le silence entre deux valeurs). Le journal regroupe les lignes identiques consécutives. C'est une cause probable, pas démontrée : le journal des prochains jours dira si les tours manqués d'affilée disparaissent.
 Écarté : espacer les essais ou allonger les délais sans toucher à la fuite (cela masquerait le défaut).
 
+## 2026-12-03 : préchauffage mesuré dans le plan (lot BE)
+
+Le plan chauffait à la plage de confort, la pièce n'était donc chaude qu'après. `evaluatePlan` passe maintenant au confort dès que l'heure de chauffe de `heatingStart` est atteinte (temps de montée médian mesuré dans la pièce, au plus 3 h). Sans montée mesurée, le planning est suivi tel quel : aucune avance inventée. Pas de réglage : l'avance se déduit des relevés. Écarté : un interrupteur de plus, et une avance fixe par pièce.
+
 ## 2026-12-03 : boutons de notification par la boîte aux lettres native
 
 Contexte : Rémi oublie d'éteindre les clims quand une fenêtre reste ouverte ; la notification de l'alerte ne propose rien.

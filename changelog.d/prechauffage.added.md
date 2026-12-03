@@ -1,0 +1,1 @@
+- Préchauffage mesuré (BE) : le plan démarre la clim avant la plage de confort d'après le temps de chauffe de la pièce.
