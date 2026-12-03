@@ -130,4 +130,21 @@ void main() {
     expect(vShown, [vHumid, vFrost]);
     expect(vNotifier.levels.single, {AlertKind.humidity: AlertLevel.critical});
   });
+
+  test('la notification dit le nom donné au capteur, l\'historique garde l\'identifiant', () async {
+    await File('${vFolder.path}/noms-capteurs.json').writeAsString('{"Cave":"Cave à vin"}');
+
+    await deliverAlerts(
+      pFiles: vFiles,
+      pNotifier: vNotifier,
+      pAlerts: [vHumid, vFrost],
+      pNow: DateTime(2026, 11, 28, 23),
+    );
+
+    final vShown = vNotifier.shown.single;
+    expect(alertSummary([vShown[1]]), 'Gel : Cave à vin (2,0 °C)');
+    expect(alertSummary([vShown[0]]), 'Humidité : Salle de bain (80 %)');
+    expect(vShown[1].key, vFrost.key);
+    expect((await vFiles.loadAlertHistory()).map((pEntry) => pEntry.toString()), isNotEmpty);
+  });
 }

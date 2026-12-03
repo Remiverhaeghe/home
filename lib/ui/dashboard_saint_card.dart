@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/saints.dart';
+import 'dashboard_title.dart';
 
 /// Saint du jour et fêtes du jour (Pâques, Ascension, fêtes civiles…), avec la date.
 class DashboardSaintCard extends StatelessWidget {
@@ -27,7 +28,7 @@ class DashboardSaintCard extends StatelessWidget {
           children: [
             Text(vDate, style: vTheme.bodySmall),
             const SizedBox(height: 4),
-            Text(vTexts.dashSaintTitle, style: vTheme.titleMedium),
+            DashboardTitle(icon: Icons.cake_outlined, text: vTexts.dashSaintTitle),
             Text(saintOfDay(day), key: const Key('dash-saint-name'), style: vTheme.headlineSmall),
             for (final vFeast in vFeasts)
               Text(vFeast, key: Key('dash-feast-$vFeast'), style: vTheme.bodyLarge),

@@ -393,3 +393,13 @@ Décision : le dernier état lu est rangé dans `onecta.json` et montré tout de
 Contexte : chaque lecture Onecta coûte une requête du quota ; la température de pièce qu'elle ramène était jetée. Allumer une clim à 21 °C en mode chauffage coûtait trois commandes même quand le mode ou la consigne étaient déjà bons.
 Décision : une lecture réussie rappelle `onRead`, qui range la température de pièce de chaque unité en ligne dans `sondes.json` (identifiant `onecta:<appareil>/<unité>`), sans requête de plus. `OnectaController.apply` compare à l'état connu et n'envoie que la marche, le mode ou la consigne qui diffèrent, et s'arrête à la première commande refusée.
 Écarté : une lecture dédiée aux sondes (elle consommerait le quota pour rien) ; regrouper plusieurs caractéristiques dans une requête (l'API Onecta n'en offre pas).
+## 2026-12-03 : conditions dehors lues dans une seconde requête, gardées en mémoire
+
+Contexte : le bloc Dehors ne montrait que température et humidité, tirées de l'archive horaire.
+Décision : une requête `current` + `daily` vers le même serveur Open-Meteo, avec les seules coordonnées de la maison, faite avec la récupération horaire. Les conditions restent en mémoire (elles se périment vite) ; en cas d'échec, les dernières restent et l'archive n'est pas touchée. L'écart avec dedans compare les humidités absolues, seules comparables entre deux températures, avec un seuil d'1 g/m³ sous lequel l'aération ne change rien.
+Écarté : agrandir l'archive horaire avec ces champs (elle sert aux courbes et au CSV, qui n'en ont pas besoin) ; un conseil d'aération chiffré (le projet en a déjà un, plus complet, dans les alertes).
+## 2026-12-03 : fermer l'écoute du capteur dans tous les cas
+
+Contexte : le journal du 3 décembre montrait des tours ratés d'affilée sur trois capteurs (131 à 135) pendant que l'actualisation à l'ouverture de l'appli les lisait, et la même ligne de connexion répétée 25 fois. `live(id).first.timeout(d)` ne ferme pas l'écoute quand le délai passe : la connexion reste ouverte, et un TP357 n'en accepte qu'une.
+Décision : `firstWithin` écoute, attend la première valeur et ferme l'écoute dans tous les cas (valeur, erreur, fin, délai) ; la recherche passe par `collectWithin`, bornée en durée totale (`Stream.timeout` ne mesure que le silence entre deux valeurs). Le journal regroupe les lignes identiques consécutives. C'est une cause probable, pas démontrée : le journal des prochains jours dira si les tours manqués d'affilée disparaissent.
+Écarté : espacer les essais ou allonger les délais sans toucher à la fuite (cela masquerait le défaut).

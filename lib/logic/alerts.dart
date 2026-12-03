@@ -163,9 +163,19 @@ bool isStuck(List<Reading> pReadings) {
 
 /// Une alerte sur un capteur. [value] est la mesure en cause, absente pour un capteur muet.
 class SensorAlert {
-  const SensorAlert({required this.sensorName, required this.kind, this.value});
+  const SensorAlert({required this.sensorName, required this.kind, this.value, this.label});
 
   final String sensorName;
+
+  /// Nom donné au capteur (« Chambre des enfants »), pour les messages ; sans lui, c'est son
+  /// identifiant. Il ne change pas la clé de l'alerte.
+  final String? label;
+
+  /// Ce que les messages disent du capteur.
+  String get display => label ?? sensorName;
+
+  SensorAlert withLabel(String? pLabel) =>
+      SensorAlert(sensorName: sensorName, kind: kind, value: value, label: pLabel);
   final AlertKind kind;
   final double? value;
 
@@ -260,20 +270,20 @@ List<SensorAlert> freshAlerts(List<SensorAlert> pCurrent, Set<String> pKnown) =>
 String alertSummary(List<SensorAlert> pAlerts) => pAlerts
     .map(
       (pAlert) => switch (pAlert.kind) {
-        AlertKind.frost => 'Gel : ${pAlert.sensorName} (${_decimal(pAlert.value ?? 0)} °C)',
-        AlertKind.humidity => 'Humidité : ${pAlert.sensorName} (${(pAlert.value ?? 0).round()} %)',
-        AlertKind.silent => 'Capteur muet : ${pAlert.sensorName}',
-        AlertKind.stuck => 'Capteur figé : ${pAlert.sensorName}',
-        AlertKind.ventilate => 'Aérer : ${pAlert.sensorName}',
-        AlertKind.maintenance => 'Entretien : ${pAlert.sensorName}',
+        AlertKind.frost => 'Gel : ${pAlert.display} (${_decimal(pAlert.value ?? 0)} °C)',
+        AlertKind.humidity => 'Humidité : ${pAlert.display} (${(pAlert.value ?? 0).round()} %)',
+        AlertKind.silent => 'Capteur muet : ${pAlert.display}',
+        AlertKind.stuck => 'Capteur figé : ${pAlert.display}',
+        AlertKind.ventilate => 'Aérer : ${pAlert.display}',
+        AlertKind.maintenance => 'Entretien : ${pAlert.display}',
         AlertKind.airing => 'Aération terminée',
-        AlertKind.window => 'Fenêtre ouverte ? : ${pAlert.sensorName}',
-        AlertKind.stoveNoEffect => 'Poêle sans effet : ${pAlert.sensorName}',
-        AlertKind.acNoEffect => 'Clim sans effet : ${pAlert.sensorName}',
-        AlertKind.acUnreachable => 'Clim injoignable : ${pAlert.sensorName}',
-        AlertKind.windowLeftOpen => 'Fenêtre restée ouverte ? : ${pAlert.sensorName}',
+        AlertKind.window => 'Fenêtre ouverte ? : ${pAlert.display}',
+        AlertKind.stoveNoEffect => 'Poêle sans effet : ${pAlert.display}',
+        AlertKind.acNoEffect => 'Clim sans effet : ${pAlert.display}',
+        AlertKind.acUnreachable => 'Clim injoignable : ${pAlert.display}',
+        AlertKind.windowLeftOpen => 'Fenêtre restée ouverte ? : ${pAlert.display}',
         AlertKind.stockLow => 'Pellets bientôt épuisés',
-        AlertKind.drift => 'Dérive : ${pAlert.sensorName}',
+        AlertKind.drift => 'Dérive : ${pAlert.display}',
       },
     )
     .join(' · ');

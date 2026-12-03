@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import '../ble/tp357_link.dart';
 import '../logic/alerts.dart';
 import '../logic/error_log.dart';
+import '../logic/first_within.dart';
 import '../logic/pending_readings.dart';
 import '../logic/read_health.dart';
 import '../logic/reading.dart';
@@ -151,8 +152,8 @@ class ReadingsTaskHandler extends TaskHandler {
     for (var vTry = 0; vTry < pTries; vTry++) {
       try {
         final vStart = DateTime.now();
-        _link.onTrace = (pStep) => unawaited(pDetail.note('capteur $pRank', pStep));
-        final vValue = await _link.live(pDevice.id).first.timeout(pWait);
+        _link.onTrace = (pStep) => unawaited(pDetail.note('capteur $pRank ${pDevice.name}', pStep));
+        final vValue = await firstWithin(_link.live(pDevice.id), pWait);
         await pFiles.appendPending(
           pendingLine(
             pDevice.name,
@@ -163,7 +164,7 @@ class ReadingsTaskHandler extends TaskHandler {
         final vAfter = _misses.remove(pDevice.id);
         _lastError.remove(pDevice.id);
         await pDetail.note(
-          'capteur $pRank',
+          'capteur $pRank ${pDevice.name}',
           'mesure reçue en ${DateTime.now().difference(vStart).inSeconds} s '
               '(essai ${vTry + 1}${vAfter == null ? '' : ', après $vAfter tours manqués'})',
         );
@@ -173,7 +174,7 @@ class ReadingsTaskHandler extends TaskHandler {
         // Capteur hors de portée ou Bluetooth coupé : nouvelle tentative, puis reprise rapide
         _lastError[pDevice.id] = pCaught;
         await pDetail.note(
-          'capteur $pRank',
+          'capteur $pRank ${pDevice.name}',
           'essai ${vTry + 1} sans mesure : ${pCaught.runtimeType}',
         );
       }
@@ -195,7 +196,13 @@ class ReadingsTaskHandler extends TaskHandler {
     if (shouldLogMiss(vMisses)) {
       try {
         await FileErrorLogStore(File('${pFolder.path}/journal-erreurs.txt')).append(
-          backgroundMissEntry(DateTime.now(), pRank, vMisses, _lastError[pDevice.id] ?? 'inconnue'),
+          backgroundMissEntry(
+            DateTime.now(),
+            pRank,
+            vMisses,
+            _lastError[pDevice.id] ?? 'inconnue',
+            pDeviceName: pDevice.name,
+          ),
         );
       } on Object {
         // Le journal ne doit jamais arrêter les relevés

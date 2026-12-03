@@ -1,0 +1,1 @@
+Relevé Bluetooth : après un délai dépassé, l'écoute du capteur est maintenant fermée (elle restait ouverte et gardait la connexion, que le capteur n'accepte qu'une fois, d'où les tours manqués d'affilée) ; la recherche a une durée totale bornée
