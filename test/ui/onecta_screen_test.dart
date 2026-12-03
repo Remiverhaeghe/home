@@ -48,7 +48,7 @@ void main() {
   Uri? vOpened;
 
   Future<void> show(WidgetTester pTester, {OnectaData pData = const OnectaData()}) async {
-    pTester.view.physicalSize = const Size(1080, 3000);
+    pTester.view.physicalSize = const Size(1080, 6000);
     pTester.view.devicePixelRatio = 3;
     addTearDown(pTester.view.reset);
     vLink = _Link();
