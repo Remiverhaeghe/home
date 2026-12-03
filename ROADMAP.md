@@ -140,3 +140,4 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] AW, économie du quota Onecta : état gardé sur le disque, écart de lecture réglable (60 min par défaut)
 - [x] AX, accueil : bloc Dehors enrichi (ciel, ressenti, vent, pluie, min et max, écart avec dedans), icônes de jour et de nuit, icônes d'en-tête
 - [x] AY, fiabilité du relevé Bluetooth : écoute fermée après un délai, recherche bornée, journal détaillé regroupé et capteurs nommés
+- [x] BA, relevés fiables : effort réduit pour un capteur muet depuis 3 tours, état du Bluetooth au début de chaque tour (l'historique du capteur est écarté : le protocole du TP357S n'est pas décodé)
