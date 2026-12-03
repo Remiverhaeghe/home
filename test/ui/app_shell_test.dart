@@ -89,6 +89,8 @@ void main() {
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('settings-about')), findsOneWidget);
 
+    pTester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('tab-home')));
     await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('dash-sensors')));

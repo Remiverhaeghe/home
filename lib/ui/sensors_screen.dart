@@ -712,8 +712,19 @@ class SensorsScreen extends StatelessWidget {
 
   /// Page du menu : les écrans et actions rangés par famille, avec la recherche et l'accès aux
   /// réglages. [settings] est l'écran des réglages, ouvert par sa tuile ; sans lui, pas de tuile.
-  Widget menuHub(BuildContext pContext, {Widget? settings}) {
+  /// Avec [popOnTap], le menu se ferme au choix d'une tuile, comme le faisait l'ancien menu
+  /// déroulant.
+  Widget menuHub(BuildContext pContext, {Widget? settings, bool popOnTap = false}) {
     final vTexts = AppLocalizations.of(pContext);
+    MenuGroup close(MenuGroup pGroup) => !popOnTap
+        ? pGroup
+        : MenuGroup(pGroup.title, [
+            for (final vEntry in pGroup.entries)
+              MenuEntry(vEntry.icon, vEntry.label, () {
+                Navigator.of(pContext).pop();
+                vEntry.onTap();
+              }, enabled: vEntry.enabled),
+          ]);
 
     return MenuHubScreen(
       groups: [
@@ -721,7 +732,7 @@ class SensorsScreen extends StatelessWidget {
           MenuGroup(vTexts.menuGroupSettings, [
             MenuEntry(Icons.settings, vTexts.navSettings, () => _open(pContext, (_) => settings)),
           ]),
-        ..._menuGroups(pContext, vTexts),
+        for (final vGroup in _menuGroups(pContext, vTexts)) close(vGroup),
       ],
     );
   }
@@ -766,7 +777,7 @@ class SensorsScreen extends StatelessWidget {
             key: const Key('sensors-menu'),
             tooltip: vTexts.navMenu,
             icon: const Icon(Icons.apps),
-            onPressed: () => _open(pContext, (_) => menuHub(pContext)),
+            onPressed: () => _open(pContext, (_) => menuHub(pContext, popOnTap: true)),
           ),
           IconButton(
             tooltip: vTexts.searchOpen,
