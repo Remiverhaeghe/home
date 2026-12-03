@@ -3,9 +3,7 @@
 /// celles du réseau de la maison, puis la décision est ramenée en commandes Onecta.
 library;
 
-import 'automations.dart';
 import 'boost.dart';
-import 'comfort.dart';
 import 'daikin.dart';
 import 'ac_units.dart';
 import 'heating_costs.dart';

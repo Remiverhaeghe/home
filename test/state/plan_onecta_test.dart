@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/onecta.dart';
 import 'package:home/logic/onecta_account.dart';
-import 'package:home/logic/onecta_plan.dart';
 import 'package:home/logic/plan.dart';
 import 'package:home/logic/probes.dart';
 import 'package:home/net/onecta_link.dart';
