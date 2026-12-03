@@ -1,0 +1,1 @@
+- Appli fermée, le service d'arrière-plan relit les clims Onecta toutes les deux heures au plus, et seulement si l'une d'elles était allumée au dernier état connu : les heures de marche et la température de pièce continuent d'être suivies pour une douzaine de requêtes par jour au plus (sur 200).

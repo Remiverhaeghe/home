@@ -295,6 +295,9 @@ OnectaData parseOnectaData(String pText) {
   );
 }
 
+/// Écart minimal entre deux lectures du service d'arrière-plan.
+const onectaBackgroundGap = Duration(hours: 2);
+
 /// Bornes de la consigne du bouton « Allumer à … », en °C.
 const quickSetpointMin = 16.0;
 const quickSetpointMax = 30.0;

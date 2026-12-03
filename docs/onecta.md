@@ -25,6 +25,8 @@ Pour les modules qui refusent l'accès local (403, micrologiciel récent), Home 
 
 Le format des réponses est lu avec prudence (un champ absent donne une valeur inconnue), mais n'a pas été essayé sur un compte réel : le journal détaillé note le code de chaque requête sous le sujet `onecta`.
 
+Appli fermée, le service d'arrière-plan relit le compte toutes les deux heures au plus, et seulement si une clim était allumée au dernier état connu (douze requêtes par jour au plus).
+
 ## Heures de marche et coût
 
 Les clims Onecta sont comptées dans le rapport de chauffage comme les clims locales : puissance moyenne et prix du kWh se saisissent dans les réglages du rapport. Home ne lit le cloud qu'à l'ouverture de l'écran et après une commande ; la marche entre deux relevés « allumée » est comptée jusqu'à trois heures d'écart. C'est une estimation, plus fiable quand les commandes passent par Home.
