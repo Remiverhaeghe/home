@@ -54,13 +54,20 @@ String errorEntry(DateTime pAt, Object pError, StackTrace? pStack) {
 }
 
 /// Entrée du journal pour un capteur suivi qui ne donne plus de mesure en arrière-plan. Le capteur
-/// n'est désigné que par son rang : son nom reste dans la maison, pas dans un fichier partageable.
-String backgroundMissEntry(DateTime pAt, int pRank, int pMisses, Object pError) {
+/// est désigné par son rang et son identifiant court (« TP357S (5D8A) », celui du rapport) : le nom
+/// donné à la pièce reste dans la maison, pas dans un fichier partageable.
+String backgroundMissEntry(
+  DateTime pAt,
+  int pRank,
+  int pMisses,
+  Object pError, {
+  String? pDeviceName,
+}) {
   final vDate =
       '${pAt.year}-${pAt.month.toString().padLeft(2, '0')}-${pAt.day.toString().padLeft(2, '0')} '
       '${pAt.hour.toString().padLeft(2, '0')}:${pAt.minute.toString().padLeft(2, '0')}';
 
-  return '$vDate Relevé en arrière-plan : capteur $pRank sans mesure depuis $pMisses tours '
+  return '$vDate Relevé en arrière-plan : capteur $pRank${pDeviceName == null ? '' : ' ($pDeviceName)'} sans mesure depuis $pMisses tours '
       '(${pError.runtimeType})';
 }
 

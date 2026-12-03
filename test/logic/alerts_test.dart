@@ -274,4 +274,13 @@ void main() {
       );
     });
   });
+
+  test('un capteur nommé est cité par son nom, sans changer la clé de l\'alerte', () {
+    const vAlert = SensorAlert(sensorName: 'TP357S (5D8A)', kind: AlertKind.silent);
+    final vNamed = vAlert.withLabel('Chambre des enfants');
+
+    expect(alertSummary([vNamed]), 'Capteur muet : Chambre des enfants');
+    expect(alertSummary([vAlert]), 'Capteur muet : TP357S (5D8A)');
+    expect(vNamed.key, vAlert.key);
+  });
 }
