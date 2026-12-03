@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../logic/house.dart';
+import '../logic/outdoor_now.dart';
 import '../logic/reading.dart';
 import '../logic/weather.dart';
 
@@ -21,6 +22,9 @@ abstract interface class WeatherLink {
 
   /// Prévisions horaires des [pDays] prochains jours.
   Future<List<Reading>> forecast(HouseLocation pLocation, {int pDays = 3});
+
+  /// Conditions du moment : ciel, ressenti, vent, pluie.
+  Future<OutdoorNow> conditions(HouseLocation pLocation);
 }
 
 /// HTTPS vers le seul serveur météo : l'adresse est construite par [weatherUri], qui n'accepte
@@ -69,5 +73,15 @@ class HttpWeatherLink implements WeatherLink {
     }
 
     return vReadings;
+  }
+
+  @override
+  Future<OutdoorNow> conditions(HouseLocation pLocation) async {
+    final vNow = parseConditions(await _get(conditionsUri(pLocation)));
+    if (vNow == null) {
+      throw const WeatherException('réponse inattendue');
+    }
+
+    return vNow;
   }
 }

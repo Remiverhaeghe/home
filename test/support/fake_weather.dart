@@ -1,4 +1,5 @@
 import 'package:home/logic/house.dart';
+import 'package:home/logic/outdoor_now.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/net/weather_link.dart';
 
@@ -10,6 +11,8 @@ class FakeWeatherLink implements WeatherLink {
 
   List<Reading> readings;
   List<Reading> forecastReadings;
+  OutdoorNow? conditionsNow;
+  var conditionsCalls = 0;
   var forecastCalls = 0;
   var fail = false;
   var calls = 0;
@@ -34,5 +37,16 @@ class FakeWeatherLink implements WeatherLink {
     }
 
     return forecastReadings;
+  }
+
+  @override
+  Future<OutdoorNow> conditions(HouseLocation pLocation) async {
+    conditionsCalls++;
+    final vNow = conditionsNow;
+    if (fail || vNow == null) {
+      throw const WeatherException('injoignable');
+    }
+
+    return vNow;
   }
 }

@@ -8,6 +8,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/house.dart';
 import '../logic/sun_arc.dart';
 import '../logic/sun_times.dart';
+import 'dashboard_title.dart';
 
 /// Lever et coucher du soleil du jour, avec un schéma où le soleil avance au fil de l'heure. Les
 /// heures viennent des seules coordonnées de la maison, sans réseau.
@@ -59,7 +60,13 @@ class _DashboardSunCardState extends State<DashboardSunCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(vTexts.dashSunTitle, style: vTheme.textTheme.titleMedium),
+            DashboardTitle(
+              icon: vTimes == null || (_now.isAfter(vTimes.sunrise) && _now.isBefore(vTimes.sunset))
+                  ? Icons.wb_sunny
+                  : Icons.nightlight_round,
+              iconKey: const Key('dash-sun-icon'),
+              text: vTexts.dashSunTitle,
+            ),
             const SizedBox(height: 8),
             if (vLocation == null)
               Text(vTexts.dashSunNoLocation, key: const Key('dash-sun-nolocation'))

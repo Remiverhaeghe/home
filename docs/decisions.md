@@ -387,6 +387,11 @@ Décision : un second chemin, l'API cloud Onecta de Daikin, en OAuth2 (code d'au
 Contexte : le quota de 200 requêtes par jour inquiète Rémi à terme, avec des lectures et des commandes tous les jours ; 15 minutes d'écart permettaient jusqu'à une lecture par ouverture de l'écran.
 Décision : le dernier état lu est rangé dans `onecta.json` et montré tout de suite ; l'écart avant une lecture automatique se règle (15, 30, 60, 120 minutes), 60 par défaut ; le bouton « Relire l'état » force. Le compteur continue de couper les lectures à 170 et les commandes à 195.
 Écarté : une lecture périodique en arrière-plan (elle viderait le quota seule) ; ne plus compter le renouvellement du jeton (son décompte chez Daikin n'est pas établi, on reste prudent).
+## 2026-12-03 : conditions dehors lues dans une seconde requête, gardées en mémoire
+
+Contexte : le bloc Dehors ne montrait que température et humidité, tirées de l'archive horaire.
+Décision : une requête `current` + `daily` vers le même serveur Open-Meteo, avec les seules coordonnées de la maison, faite avec la récupération horaire. Les conditions restent en mémoire (elles se périment vite) ; en cas d'échec, les dernières restent et l'archive n'est pas touchée. L'écart avec dedans compare les humidités absolues, seules comparables entre deux températures, avec un seuil d'1 g/m³ sous lequel l'aération ne change rien.
+Écarté : agrandir l'archive horaire avec ces champs (elle sert aux courbes et au CSV, qui n'en ont pas besoin) ; un conseil d'aération chiffré (le projet en a déjà un, plus complet, dans les alertes).
 ## 2026-12-03 : fermer l'écoute du capteur dans tous les cas
 
 Contexte : le journal du 3 décembre montrait des tours ratés d'affilée sur trois capteurs (131 à 135) pendant que l'actualisation à l'ouverture de l'appli les lisait, et la même ligne de connexion répétée 25 fois. `live(id).first.timeout(d)` ne ferme pas l'écoute quand le délai passe : la connexion reste ouverte, et un TP357 n'en accepte qu'une.

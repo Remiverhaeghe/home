@@ -1,0 +1,189 @@
+/// Conditions dehors à l'instant : ciel, ressenti, vent, pluie et extrêmes du jour, lus dans la
+/// réponse du service météo, plus l'écart avec l'air de la maison. Un champ absent reste inconnu.
+library;
+
+import 'dart:convert';
+
+import 'air_metrics.dart';
+import 'house.dart';
+import 'weather.dart';
+
+/// Ciel regroupé en quelques familles, d'après les codes météo de l'OMM.
+enum SkyKind { clear, partly, cloudy, fog, drizzle, rain, snow, thunder }
+
+SkyKind skyOf(int pCode) {
+  if (pCode == 0 || pCode == 1) {
+    return SkyKind.clear;
+  }
+  if (pCode == 2) {
+    return SkyKind.partly;
+  }
+  if (pCode == 3) {
+    return SkyKind.cloudy;
+  }
+  if (pCode == 45 || pCode == 48) {
+    return SkyKind.fog;
+  }
+  if (pCode >= 51 && pCode <= 57) {
+    return SkyKind.drizzle;
+  }
+  if ((pCode >= 61 && pCode <= 67) || (pCode >= 80 && pCode <= 82)) {
+    return SkyKind.rain;
+  }
+  if ((pCode >= 71 && pCode <= 77) || pCode == 85 || pCode == 86) {
+    return SkyKind.snow;
+  }
+  if (pCode >= 95 && pCode <= 99) {
+    return SkyKind.thunder;
+  }
+
+  return SkyKind.cloudy;
+}
+
+/// Conditions du moment.
+class OutdoorNow {
+  const OutdoorNow({
+    required this.sky,
+    required this.isDay,
+    required this.temp,
+    required this.humidity,
+    this.apparent,
+    this.windKmh,
+    this.windDegrees,
+    this.rainMm,
+    this.tempMin,
+    this.tempMax,
+    this.rainChance,
+    this.rainSumMm,
+  });
+
+  final SkyKind sky;
+  final bool isDay;
+  final double temp;
+  final double humidity;
+
+  /// Température ressentie.
+  final double? apparent;
+  final double? windKmh;
+
+  /// D'où vient le vent, en degrés (0 = nord).
+  final double? windDegrees;
+
+  /// Pluie tombée dans l'heure.
+  final double? rainMm;
+  final double? tempMin;
+  final double? tempMax;
+
+  /// Probabilité de pluie du jour, en pourcents.
+  final double? rainChance;
+
+  /// Cumul de pluie prévu pour la journée.
+  final double? rainSumMm;
+}
+
+/// Demande des conditions du moment : même serveur, mêmes coordonnées seules.
+Uri conditionsUri(HouseLocation pLocation) => Uri(
+  scheme: 'https',
+  host: weatherHost,
+  path: '/v1/forecast',
+  queryParameters: {
+    'latitude': pLocation.latitude.toStringAsFixed(4),
+    'longitude': pLocation.longitude.toStringAsFixed(4),
+    'current':
+        'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,'
+        'wind_speed_10m,wind_direction_10m,precipitation',
+    'daily':
+        'temperature_2m_max,temperature_2m_min,precipitation_sum,'
+        'precipitation_probability_max',
+    'forecast_days': '1',
+    'timezone': 'auto',
+  },
+);
+
+double? _number(Object? pValue) => pValue is num && pValue.isFinite ? pValue.toDouble() : null;
+
+double? _first(Object? pList) => pList is List && pList.isNotEmpty ? _number(pList.first) : null;
+
+/// Conditions d'après la réponse ; null sans température ni humidité du moment.
+OutdoorNow? parseConditions(String pBody) {
+  final Object? vRoot;
+  try {
+    vRoot = jsonDecode(pBody);
+  } on FormatException {
+    return null;
+  }
+  if (vRoot is! Map<String, dynamic>) {
+    return null;
+  }
+  final vCurrent = vRoot['current'];
+  if (vCurrent is! Map<String, dynamic>) {
+    return null;
+  }
+  final vTemp = _number(vCurrent['temperature_2m']);
+  final vHumidity = _number(vCurrent['relative_humidity_2m']);
+  if (vTemp == null || vHumidity == null) {
+    return null;
+  }
+  final vDaily = vRoot['daily'];
+  final vDay = vDaily is Map<String, dynamic> ? vDaily : const <String, dynamic>{};
+  final vCode = _number(vCurrent['weather_code']);
+
+  return OutdoorNow(
+    sky: vCode == null ? SkyKind.cloudy : skyOf(vCode.round()),
+    isDay: vCurrent['is_day'] != 0,
+    temp: vTemp,
+    humidity: vHumidity,
+    apparent: _number(vCurrent['apparent_temperature']),
+    windKmh: _number(vCurrent['wind_speed_10m']),
+    windDegrees: _number(vCurrent['wind_direction_10m']),
+    rainMm: _number(vCurrent['precipitation']),
+    tempMin: _first(vDay['temperature_2m_min']),
+    tempMax: _first(vDay['temperature_2m_max']),
+    rainChance: _first(vDay['precipitation_probability_max']),
+    rainSumMm: _first(vDay['precipitation_sum']),
+  );
+}
+
+/// Point cardinal d'où vient le vent (huit secteurs, en lettres françaises).
+String compassPoint(double pDegrees) {
+  const vPoints = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+  final vIndex = ((pDegrees % 360 + 360) % 360 / 45).round() % 8;
+
+  return vPoints[vIndex];
+}
+
+/// Ce que l'air de dehors ferait à l'humidité de la maison si on aérait.
+enum AirEffect { drier, similar, wetter }
+
+/// Écart entre dehors et la moyenne des pièces.
+class OutdoorGap {
+  const OutdoorGap({required this.tempDelta, required this.effect});
+
+  /// Dehors moins dedans, en °C.
+  final double tempDelta;
+  final AirEffect effect;
+}
+
+/// Un écart d'humidité absolue en dessous de ce seuil (g/m³) ne change rien à l'aération.
+const airGapThreshold = 1.0;
+
+/// Écart avec dedans ; l'effet se juge sur l'humidité absolue, seule comparable entre deux
+/// températures.
+OutdoorGap outdoorGap({
+  required double pOutTemp,
+  required double pOutHumidity,
+  required double pInTemp,
+  required double pInHumidity,
+}) {
+  final vDifference =
+      absoluteHumidity(pOutTemp, pOutHumidity) - absoluteHumidity(pInTemp, pInHumidity);
+
+  return OutdoorGap(
+    tempDelta: pOutTemp - pInTemp,
+    effect: vDifference <= -airGapThreshold
+        ? AirEffect.drier
+        : vDifference >= airGapThreshold
+        ? AirEffect.wetter
+        : AirEffect.similar,
+  );
+}
