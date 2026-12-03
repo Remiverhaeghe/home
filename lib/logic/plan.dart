@@ -5,7 +5,6 @@ import 'boost.dart';
 import 'automations.dart';
 import 'comfort.dart';
 import 'daikin.dart';
-import 'energy_insights.dart';
 import 'heating_start.dart';
 import 'house_calendar.dart';
 import 'insights.dart';
