@@ -70,8 +70,8 @@ void main() {
 
     expect(vWith.channelId, vBase.channelId);
     expect(vWith.importance, vBase.importance);
-    expect(vWith.actions.single.id, 'clim_off');
-    expect(vWith.actions.single.title, 'Éteindre les clims');
+    expect(vWith.actions!.single.id, 'clim_off');
+    expect(vWith.actions!.single.title, 'Éteindre les clims');
     expect(identical(withAlertButtons(vBase, AlertKind.frost), vBase), isTrue);
   });
 }
