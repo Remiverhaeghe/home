@@ -112,4 +112,27 @@ void main() {
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('onecta-connect')), findsOneWidget);
   });
+
+  testWidgets('« Allumer à 21 °C » envoie la marche et la consigne, pas le mode déjà bon', (
+    pTester,
+  ) async {
+    await show(
+      pTester,
+      pData: OnectaData(
+        credentials: const OnectaCredentials(clientId: 'i', clientSecret: 's'),
+        tokens: OnectaTokens(
+          access: 'a',
+          refresh: 'r',
+          expiresAt: DateTime.now().add(const Duration(hours: 1)),
+        ),
+      ),
+    );
+
+    await pTester.tap(find.byKey(const Key('onecta-quick-d/c')));
+    await pTester.pumpAndSettle();
+
+    expect(vLink.sent, ['onOffMode', 'temperatureControl']);
+    expect(find.byKey(const Key('onecta-quick-d/c')), findsNothing);
+    expect(find.text('Consigne 21 °C'), findsOneWidget);
+  });
 }

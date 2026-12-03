@@ -300,6 +300,22 @@ void main() {
     expect(vSeen, ['1@10']);
   });
 
+  test('le journal détaillé note le compteur de requêtes à chaque appel', () async {
+    final vDetail = MemoryDetailLog(pNow: () => vNow, on: true);
+    vController = OnectaController(
+      vStore,
+      vLink,
+      clock: () => vNow,
+      random: Random(1),
+      detail: vDetail,
+    );
+    await connect();
+    expect(vDetail.text, contains('requêtes du jour : 1 sur 200'));
+
+    await vController.setPower(vController.clims.single, pOn: true);
+    expect(vDetail.text, contains('onOffMode envoyé, requêtes du jour : 2 sur 200'));
+  });
+
   test('déconnexion garde les identifiants, « oublier » les retire', () async {
     await connect();
     await vController.logout();
