@@ -409,3 +409,9 @@ Décision : `firstWithin` écoute, attend la première valeur et ferme l'écoute
 Contexte : le cloud Onecta n'était lu qu'à l'ouverture de l'écran ; appli fermée, les heures de marche des clims restaient inconnues (estimation à trois heures de tolérance).
 Décision : le service d'arrière-plan appelle `OnectaController.refreshIfActive` à chaque tour du plan. Elle ne lit que si le dernier état connu montre une clim en ligne allumée, et au plus toutes les deux heures : douze requêtes par jour au plus, loin des 170 qui arrêtent les lectures. Une clim allumée par un autre moyen (appli Daikin, télécommande) n'est donc vue qu'à la prochaine ouverture de l'écran.
 Écarté : une lecture à chaque tour (96 requêtes par jour par tranche de 15 minutes) ; une lecture même sans clim allumée (elle ne sert à rien tant que rien ne marche).
+
+## 2026-12-03 : écart clim / capteurs de la pièce calculé sur sept jours
+
+Contexte : le thermostat d'une clim réagit à sa propre sonde, placée près de la bouche de soufflage ; Rémi voulait savoir de combien elle s'écarte de l'air de la pièce.
+Décision : `climOffsets` compare chaque sonde de clim rangée dans une pièce aux capteurs de cette pièce (hors capteurs près d'une source de chaleur) avec `meanGap`, la fonction de la dérive des capteurs, sur 7 jours et au moins 12 paires de relevés proches ; le décalage saisi pour chaque position est pris en compte. Rien n'est affiché sous 0,5 °C. Le compteur de requêtes Onecta passe dans le journal détaillé plutôt que dans un nouveau paramètre du rapport de problème, qui reprend déjà ce journal.
+Écarté : une alerte automatique (le biais d'une clim est normal et varie avec le mode) ; un paramètre de plus à travers trois écrans pour le rapport.

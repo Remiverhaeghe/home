@@ -61,6 +61,16 @@ class OnectaController extends ChangeNotifier {
   /// Écart minimal entre deux lectures automatiques, en minutes.
   int get pollMinutes => _data.pollMinutes;
 
+  /// Consigne du bouton « Allumer à … », réglable (21 °C au départ).
+  double get quickSetpoint => _data.quickSetpoint;
+
+  /// Règle la consigne du bouton, ramenée à un demi-degré entre [quickSetpointMin] et
+  /// [quickSetpointMax].
+  Future<void> setQuickSetpoint(double pValue) async {
+    final vSnapped = ((pValue.clamp(quickSetpointMin, quickSetpointMax)) * 2).round() / 2;
+    await _save(_data.copyWith(quickSetpoint: vSnapped));
+  }
+
   Future<void> setPollMinutes(int pMinutes) async {
     if (OnectaData.pollChoices.contains(pMinutes)) {
       await _save(_data.copyWith(pollMinutes: pMinutes));
@@ -226,7 +236,10 @@ class OnectaController extends ChangeNotifier {
       _lastPoll = _clock();
       _error = null;
       await _save(_data.copyWith(clims: _clims, lastPoll: _lastPoll));
-      await detail?.note('onecta', '${_clims.length} climatisation(s) lue(s)');
+      await detail?.note(
+        'onecta',
+        '${_clims.length} climatisation(s) lue(s), requêtes du jour : $usedToday sur ${OnectaBudget.limit}',
+      );
       await onRead?.call(_clims, _lastPoll!);
     } on OnectaException catch (pError) {
       await _lostAccess(pError);
@@ -262,7 +275,10 @@ class OnectaController extends ChangeNotifier {
       _clims = [for (final vClim in _clims) vClim.key == pClim.key ? pAfter(vClim) : vClim];
       _error = null;
       await _save(_data.copyWith(clims: _clims));
-      await detail?.note('onecta', '${pClim.name} : ${pCommand.characteristic} envoyé');
+      await detail?.note(
+        'onecta',
+        '${pClim.name} : ${pCommand.characteristic} envoyé, requêtes du jour : $usedToday sur ${OnectaBudget.limit}',
+      );
 
       return true;
     } on OnectaException catch (pError) {
@@ -332,6 +348,12 @@ class OnectaController extends ChangeNotifier {
     _clims = [];
     _lastPoll = null;
     _error = null;
-    await _save(OnectaData(budget: _data.budget, pollMinutes: _data.pollMinutes));
+    await _save(
+      OnectaData(
+        budget: _data.budget,
+        pollMinutes: _data.pollMinutes,
+        quickSetpoint: _data.quickSetpoint,
+      ),
+    );
   }
 }
