@@ -301,3 +301,7 @@ const onectaBackgroundGap = Duration(hours: 2);
 /// Bornes de la consigne du bouton « Allumer à … », en °C.
 const quickSetpointMin = 16.0;
 const quickSetpointMax = 30.0;
+
+/// Écart toléré entre deux relevés d'une clim du cloud : au-delà, on ne sait pas ce qu'elle a fait.
+/// Le cloud n'est lu qu'à l'ouverture de l'écran ou après une commande, d'où trois heures.
+const onectaRunGap = Duration(hours: 3);

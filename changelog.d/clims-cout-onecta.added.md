@@ -1,0 +1,1 @@
+- Les clims du compte Daikin Onecta entrent dans le suivi des heures de marche, de la consommation et du coût (Chauffage, rapport) : la marche est estimée d'après l'état lu à l'ouverture de l'écran et après chaque commande, avec trois heures d'écart tolérées entre deux relevés. Puissance et prix du kWh se règlent comme pour les clims locales.
