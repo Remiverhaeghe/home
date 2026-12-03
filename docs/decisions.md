@@ -404,6 +404,12 @@ Contexte : le journal du 3 décembre montrait des tours ratés d'affilée sur tr
 Décision : `firstWithin` écoute, attend la première valeur et ferme l'écoute dans tous les cas (valeur, erreur, fin, délai) ; la recherche passe par `collectWithin`, bornée en durée totale (`Stream.timeout` ne mesure que le silence entre deux valeurs). Le journal regroupe les lignes identiques consécutives. C'est une cause probable, pas démontrée : le journal des prochains jours dira si les tours manqués d'affilée disparaissent.
 Écarté : espacer les essais ou allonger les délais sans toucher à la fuite (cela masquerait le défaut).
 
+## 2026-12-03 : boutons de notification par la boîte aux lettres native
+
+Contexte : Rémi oublie d'éteindre les clims quand une fenêtre reste ouverte ; la notification de l'alerte ne propose rien.
+Décision : les notifications d'alerte reçoivent un bouton selon leur type (`alertButtons`). Le geste passe par le même chemin que le bouton « Absent » du service : une ligne dans `commandes_natives.jsonl`, lue au tour suivant du plan (au plus quelques minutes) ou à l'ouverture de l'appli. « Éteindre les clims » relit d'abord les clims locales puis éteint celles qui marchent, et coupe celles du compte Onecta allumées d'après le dernier état connu. « Me rappeler d'aérer » règle seulement le rappel de fin d'aération, sans ouvrir les Velux (ce serait une requête réseau de plus dans un isolat sans appli).
+Écarté : exécuter la commande dans la réponse du bouton (un isolat sans contrôleurs, sans verrou de lecture seule ni journal des commandes) ; un bouton pour chaque alerte (le gel ou un capteur muet n'ont pas de geste utile).
+
 ## 2026-12-03 : lecture Onecta en arrière-plan, bornée à deux heures et aux clims allumées
 
 Contexte : le cloud Onecta n'était lu qu'à l'ouverture de l'écran ; appli fermée, les heures de marche des clims restaient inconnues (estimation à trois heures de tolérance).

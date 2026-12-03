@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/ac_units.dart';
 import 'package:home/logic/native_action.dart';
 import 'package:home/logic/vacation.dart';
 import 'package:home/state/ac_controller.dart';
@@ -8,6 +9,7 @@ import 'package:home/state/native_actions.dart';
 import 'package:home/state/plan_controller.dart';
 import 'package:home/state/sensors_controller.dart';
 import 'package:home/storage/ac_store.dart';
+import 'package:home/storage/background_files.dart';
 import 'package:home/storage/native_inbox.dart';
 import 'package:home/storage/plan_store.dart';
 import 'package:home/storage/sensor_store.dart';
@@ -62,5 +64,48 @@ void main() {
     await apply();
 
     expect(vPlan.vacation, isNull);
+  });
+
+  test('« éteindre les clims » éteint celles qui marchent', () async {
+    const vHost = '192.168.1.20';
+    final vLink = FakeDaikinLink()
+      ..names[vHost] = 'Salon'
+      ..states[vHost] = FakeDaikinLink.coolingAt22();
+    final vAc = AcController(MemoryAcStore([const AcUnit(name: 'Salon', host: vHost)]), vLink);
+    await vAc.load();
+    final vPlanWithAc = PlanController(
+      MemoryPlanStore(),
+      vAc,
+      SensorsController(MemorySensorStore()),
+    );
+    await vPlanWithAc.load();
+    await vInbox.post(NativeAction.acOff, vNow);
+
+    expect(
+      await applyNativeActions(pInbox: vInbox, pPlan: vPlanWithAc, pNow: vNow),
+      NativeAction.acOff,
+    );
+
+    expect(vLink.written.single.$2.power, isFalse);
+    expect(vPlanWithAc.vacation, isNull);
+  });
+
+  test('« aération » lance le rappel pour la durée réglée', () async {
+    final vFiles = BackgroundFiles(vFolder);
+    await vInbox.post(NativeAction.airing, vNow);
+
+    await applyNativeActions(pInbox: vInbox, pPlan: vPlan, pNow: vNow, pFiles: vFiles);
+
+    expect(await vFiles.airingUntil(), isNotNull);
+    expect((await vFiles.airingUntil())!.isAfter(vNow), isTrue);
+  });
+
+  test('« éteindre » avec « absent » : l\'absence est aussi appliquée', () async {
+    await vInbox.post(NativeAction.away, vNow);
+    await vInbox.post(NativeAction.acOff, vNow);
+
+    await apply();
+
+    expect(vPlan.vacation?.isActiveAt(vNow), isTrue);
   });
 }

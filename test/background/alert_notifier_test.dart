@@ -63,4 +63,15 @@ void main() {
     expect(parseAlertLevels('{"inconnue":"critical","stuck":"extreme"}'), isEmpty);
     expect(parseAlertLevels('pas du json'), isEmpty);
   });
+
+  test('une alerte avec boutons garde son canal et ajoute ses actions', () {
+    final vBase = alertChannel(AlertLevel.important);
+    final vWith = withAlertButtons(vBase, AlertKind.acNoEffect);
+
+    expect(vWith.channelId, vBase.channelId);
+    expect(vWith.importance, vBase.importance);
+    expect(vWith.actions!.single.id, 'clim_off');
+    expect(vWith.actions!.single.title, 'Éteindre les clims');
+    expect(identical(withAlertButtons(vBase, AlertKind.frost), vBase), isTrue);
+  });
 }

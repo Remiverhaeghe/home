@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/background/notification_actions.dart';
+import 'package:home/logic/alerts.dart';
 import 'package:home/logic/native_action.dart';
 import 'package:home/storage/native_inbox.dart';
 
@@ -33,5 +34,24 @@ void main() {
     expect(await postButtonAction(vFolder, 'autre', vNow), isFalse);
 
     expect(await NativeInbox(vFolder).take(), isEmpty);
+  });
+
+  test('les boutons de la notification d\'une alerte dépendent de son type', () {
+    expect(alertButtons(AlertKind.acNoEffect).single.id, acOffButtonId);
+    expect(alertButtons(AlertKind.windowLeftOpen).single.id, acOffButtonId);
+    expect(alertButtons(AlertKind.humidity).single.id, airingButtonId);
+    expect(alertButtons(AlertKind.ventilate).single.id, airingButtonId);
+    expect(alertButtons(AlertKind.frost), isEmpty);
+    expect(alertButtons(AlertKind.silent), isEmpty);
+  });
+
+  test('les nouveaux boutons correspondent à leurs actions et déposent leur demande', () async {
+    expect(actionOfButton(acOffButtonId), NativeAction.acOff);
+    expect(actionOfButton(airingButtonId), NativeAction.airing);
+
+    await postButtonAction(vFolder, acOffButtonId, vNow);
+    await postButtonAction(vFolder, airingButtonId, vNow);
+
+    expect(await NativeInbox(vFolder).take(), [NativeAction.acOff, NativeAction.airing]);
   });
 }
