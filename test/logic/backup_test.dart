@@ -15,20 +15,23 @@ void main() {
     expect(vParsed.backup?.hasSecrets, isFalse);
   });
 
-  test('les réglages du service (suivi, niveaux d\'alerte, rappels, aération) sont sauvegardés', () {
-    const vFiles = {
-      'suivi.json': '[]',
-      'niveaux_alertes.json': '{}',
-      'rappels.json': '{}',
-      'aeration_reglages.json': '{}',
-      'saisons.json': '{}',
-      'courses-chantier.json': '{}',
-    };
+  test(
+    'les réglages du service (suivi, niveaux d\'alerte, rappels, aération) sont sauvegardés',
+    () {
+      const vFiles = {
+        'suivi.json': '[]',
+        'niveaux_alertes.json': '{}',
+        'rappels.json': '{}',
+        'aeration_reglages.json': '{}',
+        'saisons.json': '{}',
+        'courses-chantier.json': '{}',
+      };
 
-    final vParsed = parseBackup(backupJson(vFiles, DateTime(2026, 12, 3)));
+      final vParsed = parseBackup(backupJson(vFiles, DateTime(2026, 12, 3)));
 
-    expect(vParsed.backup?.files, vFiles);
-  });
+      expect(vParsed.backup?.files, vFiles);
+    },
+  );
 
   test('le compte Onecta et le verrou ne sont jamais sauvegardés', () {
     expect(backupFileNames, isNot(contains('onecta.json')));
