@@ -191,4 +191,18 @@ void main() {
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('menu-Réglages')), findsOneWidget);
   });
+
+  testWidgets('les analyses quittent le menu pour l\'onglet Appareils', (pTester) async {
+    final vWeather = WeatherController(MemoryWeatherStore(enabled: true), FakeWeatherLink());
+    await vWeather.load();
+    await open(pTester, pWeather: vWeather, pStart: 3);
+
+    expect(find.byKey(const Key('menu-Prévisions et conseils')), findsNothing);
+    expect(find.byKey(const Key('menu-Réglages')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('tab-sensors')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('menu-tile-Prévisions et conseils')), findsOneWidget);
+  });
 }

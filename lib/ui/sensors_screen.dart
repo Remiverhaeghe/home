@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../background/alert_notifier.dart';
@@ -13,8 +12,6 @@ import '../storage/probe_store.dart';
 import '../logic/probes.dart';
 import '../logic/ac_units.dart';
 import '../logic/onecta.dart';
-import '../logic/host_mask.dart';
-import '../logic/pellet.dart';
 import '../logic/reading.dart';
 import '../logic/climate_exchange.dart';
 import '../storage/detail_log.dart';
@@ -48,6 +45,9 @@ import '../state/relay_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
 import 'about_screen.dart';
+export 'file_pickers.dart';
+import 'file_pickers.dart';
+import 'menu_screens.dart';
 import 'calendar_screen.dart';
 import 'ac_screen.dart';
 import 'live_screen.dart';
@@ -63,7 +63,6 @@ import 'home_indicators_strip.dart';
 import 'menu_entry.dart';
 import 'menu_hub_screen.dart';
 import 'search_screen.dart';
-import 'sensor_care_screen.dart';
 import 'tabbed_screen.dart';
 import 'tour_screen.dart';
 import 'house_plan_screen.dart';
@@ -71,12 +70,9 @@ import 'place_list_screen.dart';
 import 'house_screen.dart';
 import 'pellet_screen.dart';
 import 'relay_screen.dart';
-import 'reading_health_screen.dart';
 import 'reminders_screen.dart';
-import 'house_timeline_screen.dart';
 import 'self_test_checks.dart';
 import 'self_test_screen.dart';
-import 'command_history_screen.dart';
 import 'fresh_sensors_card.dart';
 import 'list_options_sheet.dart';
 import 'sensor_card.dart';
@@ -87,38 +83,6 @@ import 'rooms_screen.dart';
 import 'sensor_detail_screen.dart';
 import 'wall_display.dart';
 import 'wall_screen.dart';
-
-/// Choix d'un fichier d'échange ; renvoie son texte, ou null si l'utilisateur renonce.
-typedef TextFilePicker = Future<String?> Function();
-
-Future<String?> pickTextFile() async {
-  final vFile = await FilePicker.pickFile();
-  final rText = vFile == null ? null : utf8.decode(await vFile.readAsBytes(), allowMalformed: true);
-
-  return rText;
-}
-
-/// Fichiers choisis avec leur nom : celui d'un export ThermoPro donne le nom du capteur. La liste
-/// est vide quand l'utilisateur renonce.
-typedef NamedFilesPicker = Future<List<({String name, String text})>> Function();
-
-Future<List<({String name, String text})>> pickNamedTextFiles() async {
-  final vFiles = await FilePicker.pickFiles();
-
-  return [
-    for (final vFile in vFiles)
-      (name: vFile.name, text: utf8.decode(await vFile.readAsBytes(), allowMalformed: true)),
-  ];
-}
-
-/// Enregistrement d'un fichier choisi par l'utilisateur ; renvoie false s'il renonce.
-typedef FileSaver = Future<bool> Function(String pFileName, Uint8List pBytes);
-
-Future<bool> saveFileDialog(String pFileName, Uint8List pBytes) async {
-  final vSaved = await FilePicker.saveFile(fileName: pFileName, bytes: pBytes);
-
-  return vSaved != null;
-}
 
 /// Écran unique du premier lot : un capteur par carte, avec le dernier relevé.
 class SensorsScreen extends StatelessWidget {
@@ -506,35 +470,19 @@ class SensorsScreen extends StatelessWidget {
           MenuEntry(
             Icons.build_outlined,
             pTexts.careOpen,
-            () => _open(pContext, (_) {
-              final vCare = SensorCareScreen(
-                controller: controller,
+            () => _open(
+              pContext,
+              (_) => careMenuScreen(
+                texts: pTexts,
+                sensors: controller,
                 saveFile: saveFile,
                 house: houseController,
-                embedded: files != null,
-              );
-              if (files == null) {
-                return vCare;
-              }
-
-              return TabbedScreen(
-                title: pTexts.careOpen,
-                tabs: [
-                  (pTexts.tabCare, vCare),
-                  (
-                    pTexts.readingHealthOpen,
-                    ReadingHealthScreen(
-                      files: files!,
-                      background: background,
-                      link: link ?? BleTp357Link(),
-                      sensors: controller.sensors,
-                      detail: detailLog,
-                      embedded: true,
-                    ),
-                  ),
-                ],
-              );
-            }),
+                files: files,
+                background: background,
+                link: link,
+                detail: detailLog,
+              ),
+            ),
           ),
       ]),
       MenuGroup(pTexts.menuGroupHeating, [
@@ -623,39 +571,19 @@ class SensorsScreen extends StatelessWidget {
           MenuEntry(
             Icons.timeline,
             pTexts.timelineOpen,
-            () => _open(pContext, (_) {
-              final vNames = {
-                for (final vUnit in acController?.units ?? const <AcUnit>[])
-                  maskHost(vUnit.host): vUnit.name,
-                if (pelletController?.stove case final PelletStove vStove)
-                  maskHost(vStove.host): vStove.name,
-              };
-              final vTimeline = files == null
-                  ? null
-                  : HouseTimelineScreen(
-                      files: files!,
-                      detail: detailLog,
-                      notes: notes,
-                      drying: drying,
-                      names: vNames,
-                      embedded: commandLog != null,
-                    );
-              final vCommands = commandLog == null
-                  ? null
-                  : CommandHistoryScreen(
-                      log: commandLog!,
-                      names: vNames,
-                      embedded: vTimeline != null,
-                    );
-              if (vTimeline == null || vCommands == null) {
-                return vTimeline ?? vCommands!;
-              }
-
-              return TabbedScreen(
-                title: pTexts.timelineOpen,
-                tabs: [(pTexts.tabTimeline, vTimeline), (pTexts.tabCommands, vCommands)],
-              );
-            }),
+            () => _open(
+              pContext,
+              (_) => timelineMenuScreen(
+                texts: pTexts,
+                files: files,
+                commandLog: commandLog,
+                detail: detailLog,
+                notes: notes,
+                drying: drying,
+                ac: acController,
+                pellet: pelletController,
+              ),
+            ),
           ),
       ]),
       MenuGroup(pTexts.menuGroupData, [
@@ -756,10 +684,8 @@ class SensorsScreen extends StatelessWidget {
     return vGroups;
   }
 
-  /// Page du menu : les écrans et actions rangés par famille, avec la recherche et l'accès aux
-  /// réglages. [settings] est l'écran des réglages, ouvert par sa tuile ; sans lui, pas de tuile.
-  /// Avec [popOnTap], le menu se ferme au choix d'une tuile, comme le faisait l'ancien menu
-  /// déroulant.
+  /// Page du menu : écrans et actions par famille, recherche, accès aux [settings] (sans eux, pas
+  /// de tuile). Avec [popOnTap], le menu se ferme au choix d'une tuile.
   Widget menuHub(BuildContext pContext, {Widget? settings, bool popOnTap = false}) {
     final vTexts = AppLocalizations.of(pContext);
     MenuGroup close(MenuGroup pGroup) => !popOnTap
@@ -778,7 +704,43 @@ class SensorsScreen extends StatelessWidget {
           MenuGroup(vTexts.menuGroupSettings, [
             MenuEntry(Icons.settings, vTexts.navSettings, () => _open(pContext, (_) => settings)),
           ]),
-        for (final vGroup in _menuGroups(pContext, vTexts)) close(vGroup),
+        for (final vGroup in _menuGroups(pContext, vTexts))
+          if (_inMenu(vTexts, vGroup)) close(vGroup),
+      ],
+    );
+  }
+
+  /// Avec les onglets, le menu garde données et appli ; le reste vit dans son onglet ([menuTiles]).
+  bool _inMenu(AppLocalizations pTexts, MenuGroup pGroup) =>
+      devicesTop == null ||
+      pGroup.title == pTexts.menuGroupData ||
+      pGroup.title == pTexts.menuGroupTools;
+
+  /// Entrées en tête d'un onglet : écrans de la maison pour [house], sinon entretien et analyses.
+  Widget menuTiles(BuildContext pContext, {required bool house}) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vGroups = _menuGroups(pContext, vTexts);
+    final vEntries = [
+      for (final vGroup in vGroups)
+        if (house && vGroup.title == vTexts.menuGroupHouse)
+          ...vGroup.entries.where((pEntry) => pEntry.label != vTexts.roomsOpen)
+        else if (!house && vGroup.title == vTexts.menuGroupAnalysis)
+          ...vGroup.entries
+        else if (!house && vGroup.title == vTexts.menuGroupHouse)
+          ...vGroup.entries.where((pEntry) => pEntry.label == vTexts.careOpen),
+    ];
+
+    return Column(
+      children: [
+        for (final vEntry in vEntries)
+          ListTile(
+            key: Key('menu-tile-${vEntry.label}'),
+            leading: Icon(vEntry.icon),
+            title: Text(vEntry.label),
+            trailing: const Icon(Icons.chevron_right),
+            enabled: vEntry.enabled,
+            onTap: vEntry.onTap,
+          ),
       ],
     );
   }

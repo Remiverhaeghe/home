@@ -595,6 +595,9 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
             rooms: widget.houseController == null
                 ? null
                 : RoomsScreen(
+                    top: Builder(
+                      builder: (pContext) => _sensorsScreen().menuTiles(pContext, house: true),
+                    ),
                     sensors: widget.controller,
                     house: widget.houseController!,
                     weather: widget.weatherController,
@@ -653,23 +656,28 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               ),
             ),
             sensors: _sensorsScreen(
-              devicesTop:
-                  widget.acController == null &&
-                      widget.pelletController == null &&
-                      widget.onectaController == null
-                  ? null
-                  : HeatingEntries(
-                      sensors: widget.controller,
-                      saveFile: saveFileDialog,
-                      ac: widget.acController,
-                      pellet: widget.pelletController,
-                      onecta: widget.onectaController,
-                      plan: widget.planController,
-                      relays: widget.relayController,
-                      house: widget.houseController,
-                      notifier: widget.notifier,
-                      files: widget.files,
-                    ),
+              devicesTop: Builder(
+                builder: (pContext) => Column(
+                  children: [
+                    if (widget.acController != null ||
+                        widget.pelletController != null ||
+                        widget.onectaController != null)
+                      HeatingEntries(
+                        sensors: widget.controller,
+                        saveFile: saveFileDialog,
+                        ac: widget.acController,
+                        pellet: widget.pelletController,
+                        onecta: widget.onectaController,
+                        plan: widget.planController,
+                        relays: widget.relayController,
+                        house: widget.houseController,
+                        notifier: widget.notifier,
+                        files: widget.files,
+                      ),
+                    _sensorsScreen().menuTiles(pContext, house: false),
+                  ],
+                ),
+              ),
             ),
           ),
   );
