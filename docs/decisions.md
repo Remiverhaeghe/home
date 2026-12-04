@@ -488,6 +488,11 @@ Contexte : l'accueil montrait le poêle mais pas les clims, alors qu'elles chauf
 Décision : un bloc `DashBlock.ac`, éteint au départ comme les autres blocs optionnels, qui lit les derniers réglages déjà tenus par `AcController` (aucune requête de plus, le quota Onecta n'est pas touché). Il liste les clims locales ; les unités du cloud n'y figurent pas encore.
 Écarté : une lecture à l'ouverture de l'accueil (elle ralentirait l'écran et user le Wi-Fi des modules).
 
+## 2026-12-04 : consigne Onecta envoyée une fois après les appuis
+
+Contexte : chaque appui de 0,5 °C envoyait une requête, et le compte Onecta est limité à 200 requêtes par jour.
+Décision : `OnectaSetpointRow` garde la valeur visée en local et l'envoie deux secondes après le dernier appui, ou à la fermeture de l'écran. L'état connu n'est mis à jour qu'à l'envoi.
+Écarté : un bouton « Appliquer » (un geste de plus à chaque réglage) ; un saut de 1 °C (perd la finesse du demi-degré).
 ## 2026-12-04 : moins de texte sur les cartes et le plan
 
 Contexte : Rémi trouve l'appli chargée en texte.

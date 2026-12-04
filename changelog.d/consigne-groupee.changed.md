@@ -1,0 +1,1 @@
+- Clims Onecta : les appuis sur − et + de la consigne s'additionnent à l'écran et ne partent qu'en un seul appel, deux secondes après le dernier appui (ou en quittant l'écran). Passer de 17 à 21 °C coûte une requête au lieu de huit.
