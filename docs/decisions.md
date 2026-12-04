@@ -576,3 +576,9 @@ Décision : `PlanCommands` n'appelle que `AcController`, `OnectaController`, `Pe
 Contexte : un grand salon porte quatre clims, un poêle et deux Velux ; commander la pièce d'un coup ne doit rien déclencher de surprenant.
 Décision : « Tout allumer » et la consigne commune ne visent que les clims à l'état connu ; « Tout éteindre » arrête aussi le poêle en marche ; les boutons Velux et garage ne sont jamais actionnés en groupe (pas de retour d'état, confirmation un par un). Un groupe s'envoie appareil après appareil, et le nombre de refus est affiché.
 Écarté : allumer le poêle avec la pièce (un allumage ne se fait pas par surprise) ; envoyer en parallèle (le budget Onecta et les pauses de chaque contrôleur se contournent).
+
+## 2026-12-04 : isométrie dessinée à la main, étages empilés
+
+Contexte : Rémi voulait une vision « 3D » de la maison, le choix du plan 2D par étage laissait l'isométrique en option.
+Décision : projection isométrique calculée dans `lib/logic/plan_iso.dart` (testée) et dessinée par un `CustomPainter` ; les étages sont empilés verticalement sans se recouvrir, murs bas pour voir l'intérieur, toucher d'une pièce retrouvé par inversion de la projection.
+Écarté : un moteur 3D (dépendance lourde, aucun gain pour poser et régler des appareils) ; superposer les étages avec une vraie hauteur (l'étage haut cache le bas).

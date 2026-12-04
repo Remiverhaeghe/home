@@ -179,5 +179,5 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] P3, réglages propres à chaque appareil depuis le plan (marche et consigne des clims et du poêle, appui des boutons Velux et garage avec confirmation ; capteurs : état seulement)
 - [x] P4, commande d'une pièce d'un coup (clims, Velux, consigne) (tout allumer, tout éteindre et consigne commune aux clims ; le poêle n'est allumé que depuis sa feuille ; Velux et garage jamais en groupe)
 - [x] P5, zones dans une même pièce
-- [ ] P6, vue isométrique
+- [x] P6, vue isométrique (étages empilés, pièces à murs bas, pastilles d'appareils ; un toucher ouvre la pièce)
 - [ ] P7, export du plan, captures, widget et recherche

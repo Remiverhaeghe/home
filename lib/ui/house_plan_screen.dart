@@ -9,6 +9,7 @@ import '../state/house_plan_controller.dart';
 import 'house_screen.dart';
 import 'plan_device_marker.dart';
 import 'plan_device_sheet.dart';
+import 'plan_iso_view.dart';
 import 'plan_room_dialogs.dart';
 import 'plan_room_sheet.dart';
 
@@ -31,6 +32,7 @@ class HousePlanScreen extends StatefulWidget {
 
 class _HousePlanScreenState extends State<HousePlanScreen> {
   int? _floor;
+  var _iso = false;
 
   /// Déplacement en cours d'une pièce, en pixels.
   String? _dragging;
@@ -131,6 +133,13 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
           appBar: AppBar(
             title: Text(vTexts.housePlanOpen),
             actions: [
+              if (!vPlan.isEmpty)
+                IconButton(
+                  key: const Key('plan-iso-toggle'),
+                  tooltip: _iso ? vTexts.housePlanFlat : vTexts.housePlanIso,
+                  icon: Icon(_iso ? Icons.grid_on : Icons.view_in_ar_outlined),
+                  onPressed: () => setState(() => _iso = !_iso),
+                ),
               IconButton(
                 key: const Key('plan-reset'),
                 tooltip: vTexts.housePlanFromRooms,
@@ -147,6 +156,25 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
           ),
           body: vPlan.isEmpty
               ? _Empty(onAdd: () => _add(vFloor), onReset: _reset)
+              : _iso
+              ? ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                  children: [
+                    PlanIsoView(
+                      plan: vPlan,
+                      infos: _infos,
+                      floorName: (pFloor) => floorName(vTexts, pFloor),
+                      onRoom: (pRoom) => showRoomSheet(
+                        pContext,
+                        widget.controller,
+                        pRoom,
+                        link: widget.link,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(vTexts.housePlanIsoHint, style: Theme.of(pContext).textTheme.bodySmall),
+                  ],
+                )
               : ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                   children: [

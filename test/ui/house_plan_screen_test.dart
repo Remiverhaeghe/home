@@ -230,6 +230,30 @@ void main() {
     expect(find.text('Pose l\'appareil dans une pièce.'), findsOneWidget);
   });
 
+  testWidgets('la vue isométrique montre tous les étages et ouvre une pièce touchée', (
+    pTester,
+  ) async {
+    await open(pTester);
+
+    await pTester.tap(find.byKey(const Key('plan-iso-toggle')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('plan-iso')), findsOneWidget);
+    expect(find.byKey(const Key('plan-canvas')), findsNothing);
+    expect(find.text('Touche une pièce pour la régler.'), findsOneWidget);
+
+    // Le rez-de-chaussée est le dernier étage dessiné, donc en bas de la vue
+    final vBox = pTester.getRect(find.byKey(const Key('plan-iso')));
+    await pTester.tapAt(Offset(vBox.center.dx, vBox.bottom - 60));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('plan-rename')), findsOneWidget);
+
+    Navigator.of(pTester.element(find.byKey(const Key('plan-rename')))).pop();
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('plan-iso-toggle')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('plan-canvas')), findsOneWidget);
+  });
+
   group('réglages depuis le plan', () {
     late FakeDaikinLink vDaikin;
     late FakeRelayLink vRelayLink;
