@@ -1,0 +1,2 @@
+- Pilotage de la maison : « Douche, bain, lessive » ne se propose plus que pour la salle de bain ou la salle d'eau ; les autres pièces proposent « Invité, enfant malade ».
+- Choix d'une heure (planning, arrêt du poêle) : deux roues d'heures et de minutes à la place du cadran d'horloge.

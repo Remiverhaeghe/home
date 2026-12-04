@@ -176,17 +176,18 @@ void main() {
   testWidgets('un coup de chaud se lance depuis la pièce, puis s\'arrête', (pTester) async {
     await open(pTester);
 
-    await pTester.tap(find.text('Douche, bain, lessive'));
+    await pTester.tap(find.text('Invité, enfant malade'));
     await pTester.pumpAndSettle();
     expect(find.text('Coup de chaud : Salon'), findsOneWidget);
-    await pTester.tap(find.text('Bain'));
+    expect(find.text('Douche'), findsNothing);
+    await pTester.tap(find.text('Invité'));
     await pTester.pumpAndSettle();
-    expect(find.text('25,0 °C'), findsOneWidget);
-    expect(find.text('90 min'), findsOneWidget);
+    expect(find.text('21,0 °C'), findsOneWidget);
+    expect(find.text('480 min'), findsOneWidget);
     await pTester.tap(find.widgetWithText(FilledButton, 'Démarrer'));
     await pTester.pumpAndSettle();
 
-    expect(vPlan.boostOf(vHost, vNow)!.temp, 25);
+    expect(vPlan.boostOf(vHost, vNow)!.temp, 21);
     expect(find.textContaining('Coup de chaud jusqu\''), findsOneWidget);
 
     await pTester.tap(find.textContaining('Coup de chaud jusqu\''));
@@ -197,10 +198,31 @@ void main() {
     expect(vPlan.boostOf(vHost, vNow), isNull);
   });
 
+  testWidgets('douche, bain et lessive ne figurent que sur la salle de bain', (pTester) async {
+    await open(
+      pTester,
+      pUnits: [
+        const AcUnit(name: 'Salon', host: vHost),
+        const AcUnit(name: 'Salle de bain', host: '192.168.1.21'),
+      ],
+    );
+
+    expect(find.text('Douche, bain, lessive'), findsOneWidget);
+    expect(find.text('Invité, enfant malade'), findsOneWidget);
+
+    await pTester.tap(find.text('Douche, bain, lessive'));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Coup de chaud : Salle de bain'), findsOneWidget);
+    expect(find.text('Douche'), findsOneWidget);
+    expect(find.text('Lessive'), findsOneWidget);
+    expect(find.text('Invité'), findsNothing);
+  });
+
   testWidgets('annuler le coup de chaud ne change rien', (pTester) async {
     await open(pTester);
 
-    await pTester.tap(find.text('Douche, bain, lessive'));
+    await pTester.tap(find.text('Invité, enfant malade'));
     await pTester.pumpAndSettle();
     await pTester.tap(find.text('Annuler'));
     await pTester.pumpAndSettle();

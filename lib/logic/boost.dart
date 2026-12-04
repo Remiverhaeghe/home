@@ -6,6 +6,28 @@ import 'dart:convert';
 
 enum BoostKind { shower, bath, laundry, guest, sick, night, wake }
 
+/// Vrai pour une salle de bain ou une salle d'eau, d'après son nom (accents et casse ignorés) :
+/// c'est là seulement que douche, bain et lessive ont un sens.
+bool isBathroom(String pRoom) {
+  final vName = pRoom
+      .toLowerCase()
+      .replaceAll(RegExp('[éèêë]'), 'e')
+      .replaceAll(RegExp('[àâä]'), 'a')
+      .replaceAll(RegExp('[ôö]'), 'o');
+
+  return vName.contains('bain') ||
+      vName.contains('douche') ||
+      vName.contains("salle d'eau") ||
+      vName.contains('salle d eau') ||
+      RegExp(r'\b(sdb|sde)\b').hasMatch(vName);
+}
+
+/// Usages proposés pour une pièce : douche, bain et lessive dans la salle de bain, invité et
+/// enfant malade partout ailleurs.
+List<BoostKind> boostKindsFor(String pRoom) => isBathroom(pRoom)
+    ? const [BoostKind.shower, BoostKind.bath, BoostKind.laundry]
+    : const [BoostKind.guest, BoostKind.sick];
+
 /// Réglage de départ de chaque usage : température en °C et durée en minutes.
 ({double temp, int minutes}) defaultBoost(BoostKind pKind) => switch (pKind) {
   BoostKind.shower => (temp: 24.0, minutes: 45),

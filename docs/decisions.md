@@ -547,6 +547,11 @@ Contexte : `tickOnecta` ne tournait que quand l'appli était ouverte ; les PR du
 Décision : `PlanRunner` appelle `tickOnecta` après le plan des clims locales, avec le journal des sondes qu'il vient de remplir. Les requêtes passent par `OnectaController.apply`, donc par le budget du jour et les pauses après commande.
 Écarté : un second planificateur séparé pour Onecta (deux horloges à garder cohérentes).
 
+## 2026-12-04 : usages du coup de chaud selon la pièce, heure par roues
+
+Contexte : le bouton « Douche, bain, lessive » s'affichait sur toutes les pièces, et le cadran d'horloge de Material est peu pratique pour régler une plage.
+Décision : `isBathroom` reconnaît une salle de bain ou d'eau d'après son nom ; douche, bain et lessive n'y sont proposés que là, invité et enfant malade ailleurs. Le choix d'heure passe par deux roues (`chooseTimeWheel`, pas de cinq minutes).
+Écarté : une case « salle d'eau » à cocher par pièce (le nom suffit pour l'instant, à revoir quand le plan de la maison portera le type des pièces).
 ## 2026-12-04 : plan de la maison en 2D par étage, vue isométrique ensuite
 
 Contexte : Rémi veut une vue globale de la maison où poser capteurs, clims, poêle et Velux, et gérer chaque pièce, y compris un grand salon qui en contient plusieurs de chaque.
