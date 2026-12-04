@@ -167,12 +167,12 @@ void main() {
   group('chauffage du dernier mois', () {
     const vSalon = AcUnit(name: 'Salon', host: 'h1');
     const vChambre = AcUnit(name: 'Chambre', host: 'h2');
-    final vRuns = AcRuns(
+    const vRuns = AcRuns(
       logs: {
-        'h1': const RunLog(minutesByDay: {'2026-10-03': 120, '2026-10-20': 180, '2026-11-01': 600}),
-        'h2': const RunLog(minutesByDay: {'2026-10-10': 60}),
+        'h1': RunLog(minutesByDay: {'2026-10-03': 120, '2026-10-20': 180, '2026-11-01': 600}),
+        'h2': RunLog(minutesByDay: {'2026-10-10': 60}),
       },
-      kwByHost: const {'h1': 1.0, 'h2': 0.5},
+      kwByHost: {'h1': 1.0, 'h2': 0.5},
       pricePerKwh: 0.2,
     );
 
