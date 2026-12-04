@@ -755,3 +755,9 @@ Décision : cache des dépendances Gradle (clé sur `pubspec.lock` et `build.gra
 Contexte : le service de relevé n'a pas de contexte d'écran, donc pas d'`AppLocalizations` ; les notifications restaient en français même avec l'appli en anglais.
 Décision : `notice_texts.dart` porte les phrases en deux classes (`FrenchNoticeTexts`, `EnglishNoticeTexts`) choisies par `NoticeTexts.of(langue)`, la langue venant des `Units` que le service construit déjà d'après `apparence.json`. Les fonctions de bilan gardent leur signature, le français reste la langue de départ.
 Écarté : charger les fichiers ARB dans le service (il faudrait initialiser Flutter hors de l'écran) ; passer des données structurées jusqu'à l'affichage (plus de code pour le même résultat).
+
+## 2026-12-04 : lecteur d'écran sur l'arc du soleil et la vue isométrique
+
+Contexte : l'arc du soleil et la vue du plan en perspective sont des dessins : un lecteur d'écran n'y trouve ni texte ni pièce à toucher.
+Décision : l'arc est exclu de l'arbre d'accessibilité (le lever, le coucher et la durée du jour sont déjà écrits dessous). La vue isométrique devient un seul élément, avec son nom, son aide et une action par pièce dans le menu des actions de l'élément.
+Écarté : décrire l'arc en phrases (redondant avec les textes voisins) ; une zone tactile invisible par pièce (le dessin se redimensionne, les zones se décaleraient).

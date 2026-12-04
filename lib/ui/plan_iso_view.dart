@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 
+import '../l10n/gen/app_localizations.dart';
 import '../logic/house_plan.dart';
 import '../logic/plan_devices.dart';
 import '../logic/plan_iso.dart';
@@ -44,7 +46,8 @@ class PlanIsoView extends StatelessWidget {
         const vPad = 24.0;
         final vScale = (pBox.maxWidth - 2 * vPad) / vLayout.width;
 
-        return GestureDetector(
+        final vTexts = AppLocalizations.of(pContext);
+        final vCanvas = GestureDetector(
           key: const Key('plan-iso'),
           onTapUp: (pDetails) {
             final vRoom = isoRoomAt(
@@ -75,6 +78,19 @@ class PlanIsoView extends StatelessWidget {
               tint: tint,
             ),
           ),
+        );
+
+        // Le dessin n'a pas de pièces à toucher pour un lecteur d'écran : chaque pièce devient une
+        // action du menu de l'élément.
+        return Semantics(
+          container: true,
+          label: vTexts.housePlanIso,
+          hint: vTexts.housePlanIsoHint,
+          customSemanticsActions: {
+            for (final vRoom in plan.rooms)
+              CustomSemanticsAction(label: vRoom.name): () => onRoom(vRoom.name),
+          },
+          child: ExcludeSemantics(child: vCanvas),
         );
       },
     );
