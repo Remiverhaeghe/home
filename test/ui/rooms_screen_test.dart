@@ -19,6 +19,14 @@ Sensor _sensor(String pName, double pTemp, double pHumidity) => Sensor(
 );
 
 void main() {
+  /// Ouvre le menu des exports PDF et touche l'entrée de clé [pKey].
+  Future<void> tapExport(WidgetTester pTester, String pKey) async {
+    await pTester.tap(find.byKey(const Key('rooms-exports')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(Key(pKey)));
+    await pTester.pumpAndSettle();
+  }
+
   testWidgets('sans pièce nommée, l\'écran dit quoi faire', (pTester) async {
     final vSensors = SensorsController(MemorySensorStore([_sensor('a', 20, 50)]));
     await vSensors.load();
@@ -78,7 +86,7 @@ void main() {
 
       await pTester.pumpWidget(localized(RoomsScreen(sensors: vSensors, house: vHouse)));
 
-      expect(find.byTooltip('Exporter le bilan en PDF'), findsNothing);
+      expect(find.byKey(const Key('rooms-exports')), findsNothing);
     });
 
     testWidgets('le bouton enregistre un PDF nommé home-bilan.pdf', (pTester) async {
@@ -101,7 +109,7 @@ void main() {
           ),
         ),
       );
-      await pTester.tap(find.byTooltip('Exporter le bilan en PDF'));
+      await tapExport(pTester, 'rooms-pdf');
       await pTester.pump();
 
       expect(vName, 'home-bilan.pdf');
@@ -129,7 +137,7 @@ void main() {
           ),
         ),
       );
-      await pTester.tap(find.byKey(const Key('rooms-month-pdf')));
+      await tapExport(pTester, 'rooms-month-pdf');
       await pTester.pumpAndSettle();
       await pTester.tap(find.byKey(const Key('month-choice-1')));
       await pTester.pumpAndSettle();
@@ -157,7 +165,7 @@ void main() {
           ),
         ),
       );
-      await pTester.tap(find.byKey(const Key('rooms-week-pdf')));
+      await tapExport(pTester, 'rooms-week-pdf');
       await pTester.pumpAndSettle();
 
       expect(vName, 'home-rapport-semaine-2026-11-23.pdf');
@@ -182,13 +190,13 @@ void main() {
           ),
         ),
       );
-      await pTester.tap(find.byKey(const Key('rooms-month-pdf')));
+      await tapExport(pTester, 'rooms-month-pdf');
       await pTester.pumpAndSettle();
       await pTester.tapAt(const Offset(5, 5));
       await pTester.pumpAndSettle();
       expect(vNames, isEmpty);
 
-      await pTester.tap(find.byKey(const Key('rooms-month-pdf')));
+      await tapExport(pTester, 'rooms-month-pdf');
       await pTester.pumpAndSettle();
       await pTester.tap(find.byKey(const Key('month-choice-3')));
       await pTester.pumpAndSettle();
@@ -202,13 +210,13 @@ void main() {
       await pTester.pumpWidget(
         localized(RoomsScreen(sensors: vSensors, house: vHouse, saveFile: (_, _) async => false)),
       );
-      await pTester.tap(find.byTooltip('Exporter le bilan en PDF'));
+      await tapExport(pTester, 'rooms-pdf');
       await pTester.pump();
 
       expect(find.byType(SnackBar), findsNothing);
     });
 
-    testWidgets('sans pièce rangée, le bouton est inactif', (pTester) async {
+    testWidgets('sans pièce rangée, l\'entrée du bilan est inactive', (pTester) async {
       final vSensors = SensorsController(MemorySensorStore([_sensor('a', 21, 45)]));
       await vSensors.load();
       final vHouse = HouseController(MemoryHouseStore(const House()));
@@ -218,11 +226,12 @@ void main() {
         localized(RoomsScreen(sensors: vSensors, house: vHouse, saveFile: (_, _) async => true)),
       );
 
+      await pTester.tap(find.byKey(const Key('rooms-exports')));
+      await pTester.pumpAndSettle();
+
       expect(
-        pTester
-            .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.picture_as_pdf_outlined))
-            .onPressed,
-        isNull,
+        pTester.widget<PopupMenuItem<dynamic>>(find.byKey(const Key('rooms-pdf'))).enabled,
+        isFalse,
       );
     });
   });

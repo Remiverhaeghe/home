@@ -31,13 +31,16 @@ import 'rooms_heatmap.dart';
 import 'rooms_leak_section.dart';
 import 'rooms_probes.dart';
 import 'rooms_quiet_section.dart';
-import 'rooms_week_pdf_button.dart';
-import 'rooms_year_pdf_button.dart';
+import 'rooms_week_pdf.dart';
+import 'rooms_year_pdf.dart';
 import 'units_scope.dart';
 import 'widget_rooms_screen.dart';
 
 /// Les pièces : mesure du moment, humidité visée, pièce la plus fraîche et la plus humide, et
 /// conseils d'aération.
+/// Les exports PDF proposés par le menu de la barre.
+enum _Export { bilan, week, month, year }
+
 class RoomsScreen extends StatelessWidget {
   const RoomsScreen({
     super.key,
@@ -161,32 +164,57 @@ class RoomsScreen extends StatelessWidget {
           if (saveFile != null)
             ListenableBuilder(
               listenable: Listenable.merge([sensors, house]),
-              builder: (pContext, _) => IconButton(
-                tooltip: vTexts.roomsPdfOpen,
+              builder: (pContext, _) => PopupMenuButton<_Export>(
+                key: const Key('rooms-exports'),
+                tooltip: vTexts.roomsExportsOpen,
                 icon: const Icon(Icons.picture_as_pdf_outlined),
-                onPressed: roomStatuses(sensors.sensors, house.house).isEmpty
-                    ? null
-                    : () => _export(pContext),
+                onSelected: (pExport) => switch (pExport) {
+                  _Export.bilan => _export(pContext),
+                  _Export.week => exportWeekPdf(
+                    pContext,
+                    pSensors: sensors,
+                    pHouse: house,
+                    pSaveFile: saveFile!,
+                    pNotes: notes,
+                    pClock: clock,
+                  ),
+                  _Export.month => _exportMonth(pContext),
+                  _Export.year => exportYearPdf(
+                    pContext,
+                    pSensors: sensors,
+                    pHouse: house,
+                    pSaveFile: saveFile!,
+                    pNotes: notes,
+                    pBudget: budget,
+                    pAc: ac,
+                    pPellet: pellet,
+                    pClock: clock,
+                  ),
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    key: const Key('rooms-pdf'),
+                    value: _Export.bilan,
+                    enabled: roomStatuses(sensors.sensors, house.house).isNotEmpty,
+                    child: Text(vTexts.roomsPdfOpen),
+                  ),
+                  PopupMenuItem(
+                    key: const Key('rooms-week-pdf'),
+                    value: _Export.week,
+                    child: Text(vTexts.roomsWeekPdfOpen),
+                  ),
+                  PopupMenuItem(
+                    key: const Key('rooms-month-pdf'),
+                    value: _Export.month,
+                    child: Text(vTexts.roomsMonthPdfOpen),
+                  ),
+                  PopupMenuItem(
+                    key: const Key('rooms-year-pdf'),
+                    value: _Export.year,
+                    child: Text(vTexts.roomsYearPdfOpen),
+                  ),
+                ],
               ),
-            ),
-          if (saveFile != null)
-            RoomsYearPdfButton(
-              sensors: sensors,
-              house: house,
-              saveFile: saveFile!,
-              notes: notes,
-              budget: budget,
-              ac: ac,
-              pellet: pellet,
-              clock: clock,
-            ),
-          if (saveFile != null)
-            RoomsWeekPdfButton(
-              sensors: sensors,
-              house: house,
-              saveFile: saveFile!,
-              notes: notes,
-              clock: clock,
             ),
           if (files != null)
             IconButton(
@@ -199,13 +227,6 @@ class RoomsScreen extends StatelessWidget {
                       WidgetRoomsScreen(files: files!, sensors: sensors, house: house.house),
                 ),
               ),
-            ),
-          if (saveFile != null)
-            IconButton(
-              key: const Key('rooms-month-pdf'),
-              tooltip: vTexts.roomsMonthPdfOpen,
-              icon: const Icon(Icons.event_note_outlined),
-              onPressed: () => _exportMonth(pContext),
             ),
         ],
       ),
