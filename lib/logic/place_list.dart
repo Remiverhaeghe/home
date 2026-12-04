@@ -99,8 +99,7 @@ class PlaceList {
 
   /// Noms de pièces utilisés mais absents de la liste (variantes ou oublis), sans doublon à la
   /// casse près, dans l'ordre où on les rencontre.
-  List<String> unlisted(Iterable<String> pUsed) =>
-      choices(pUsed).skip(names.length).toList();
+  List<String> unlisted(Iterable<String> pUsed) => choices(pUsed).skip(names.length).toList();
 
   /// Propositions pour une saisie : les lieux de la liste, puis ceux déjà utilisés ailleurs mais
   /// absents de la liste, pour qu'aucun nom existant ne disparaisse des choix.
