@@ -725,3 +725,9 @@ Décision : un bandeau en bas liste les appareils allumés (clims locales, Onect
 Contexte : le résumé du matin et les bilans écrivaient toujours « °C » et l'heure sur 24 h, même quand l'utilisateur avait choisi °F ou 12 h. Le service de relevé n'a pas de contexte d'écran, donc pas d'`UnitsScope`.
 Décision : les fonctions de texte (`buildDaySummary`, `buildEveningSummary`, `buildWeeklySummary`, `tomorrowAdvice`) prennent des `Units` facultatives (°C et 24 h par défaut, comme avant) ; les exécutants du service les construisent avec `backgroundUnits`, qui relit `apparence.json`. Le texte des notifications reste en français : seuls les chiffres suivent les unités et la langue des nombres.
 Écarté : dupliquer la conversion dans chaque fonction (c'est `Units` qui en est responsable) ; traduire les phrases ici (une phrase écrite en logique ne se traduit pas sans refaire ces fonctions, voir le lot « anglais complet »).
+
+## 2026-12-04 : on retire les lots que l'utilisateur n'utilise pas
+
+Contexte : la feuille de route gardait le lot des modules Daikin BRP072C à clé, les prises connectées et des lignes sur la latence Onecta, pour du matériel que le propriétaire n'a pas.
+Décision : ces lignes sont retirées. Le diagnostic des modules à clé (code 403 et réponse du module) reste, il ne coûte rien.
+Écarté : garder les lots « au cas où » (une feuille de route chargée de choses sans utilité cache les vraies priorités).
