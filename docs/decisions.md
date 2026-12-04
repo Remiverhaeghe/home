@@ -546,3 +546,9 @@ Décision : écart doublé entre 23 h et 6 h (heure locale), sans toucher à l'i
 Contexte : `tickOnecta` ne tournait que quand l'appli était ouverte ; les PR du plan Onecta, des heures creuses et des scénarios, empilées, avaient été fusionnées dans des branches intermédiaires et n'avaient pas rejoint `main`.
 Décision : `PlanRunner` appelle `tickOnecta` après le plan des clims locales, avec le journal des sondes qu'il vient de remplir. Les requêtes passent par `OnectaController.apply`, donc par le budget du jour et les pauses après commande.
 Écarté : un second planificateur séparé pour Onecta (deux horloges à garder cohérentes).
+
+## 2026-12-04 : plan de la maison en 2D par étage, vue isométrique ensuite
+
+Contexte : Rémi veut une vue globale de la maison où poser capteurs, clims, poêle et Velux, et gérer chaque pièce, y compris un grand salon qui en contient plusieurs de chaque.
+Décision : plan 2D par étage (pièces en rectangles, dimensions en millimètres), appareils existants posés par lien et position, vue isométrique en option plus tard. Spécification et lots P0 à P7 dans `docs/plan-maison.md`.
+Écarté : une vraie 3D (lourde, longue à tester, peu utile pour poser des appareils) ; des murs tracés point par point (saisie trop longue) ; un plan importé en fond (pas de dimensions exploitables).
