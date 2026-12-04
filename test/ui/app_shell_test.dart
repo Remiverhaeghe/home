@@ -104,7 +104,7 @@ void main() {
   });
 
   testWidgets('À propos s\'ouvre depuis les réglages', (pTester) async {
-    await open(pTester, pStart: 4, pWithLog: true);
+    await open(pTester, pStart: 3, pWithLog: true);
     await pTester.tap(find.byKey(const Key('menu-Réglages')));
     await pTester.pumpAndSettle();
 
@@ -115,27 +115,28 @@ void main() {
   });
 
   testWidgets('sans rien à régler, les réglages le disent', (pTester) async {
-    await open(pTester, pStart: 4);
+    await open(pTester, pStart: 3);
     await pTester.tap(find.byKey(const Key('menu-Réglages')));
     await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('settings-empty')), findsOneWidget);
   });
 
-  testWidgets('sans maison ni chauffage, la barre n\'a que trois onglets', (pTester) async {
+  testWidgets('sans maison, la barre n\'a que trois onglets', (pTester) async {
     await open(pTester);
 
     expect(find.byKey(const Key('tab-rooms')), findsNothing);
     expect(find.byKey(const Key('tab-heating')), findsNothing);
+    expect(find.byKey(const Key('tab-sensors')), findsOneWidget);
   });
 
   testWidgets('un onglet absent au démarrage ramène à l\'accueil', (pTester) async {
-    await open(pTester, pStart: 3);
+    await open(pTester, pStart: 2);
 
     expect(find.byKey(const Key('dash-outside')), findsOneWidget);
   });
 
-  testWidgets('avec une maison et un poêle, les onglets Pièces et Chauffage apparaissent', (
+  testWidgets('avec une maison et un poêle, Maison apparaît et Appareils porte le poêle', (
     pTester,
   ) async {
     pTester.view.physicalSize = const Size(1080, 3200);
@@ -151,8 +152,10 @@ void main() {
     );
     await pTester.pumpAndSettle();
 
-    await pTester.tap(find.byKey(const Key('tab-heating')));
+    expect(find.byKey(const Key('tab-heating')), findsNothing);
+    await pTester.tap(find.byKey(const Key('tab-sensors')));
     await pTester.pumpAndSettle();
+    expect(find.text('Appareils'), findsWidgets);
     expect(find.byKey(const Key('heating-pellet')), findsOneWidget);
     expect(find.byKey(const Key('heating-ac')), findsNothing);
 
@@ -174,7 +177,7 @@ void main() {
   });
 
   testWidgets('le menu range les écrans par famille et la recherche les filtre', (pTester) async {
-    await open(pTester, pStart: 4);
+    await open(pTester, pStart: 3);
 
     expect(find.text('Analyses et conseils'), findsNothing);
     expect(find.byKey(const Key('menu-Réglages')), findsOneWidget);
