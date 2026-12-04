@@ -642,3 +642,9 @@ Décision : la miniature lit la température de chaque pièce dans les capteurs 
 Contexte : la barre du bas séparait Capteurs et Chauffage, et le menu gardait le reste ; trouver où régler une pièce demandait de savoir dans quel onglet chercher.
 Décision : l'onglet Capteurs devient Appareils : les entrées vers les clims, le poêle et le pilotage se posent en tête de la liste des capteurs (`HeatingEntries`), sans second écran ni barre d'onglets imbriquée. L'onglet Chauffage disparaît ; Pièces devient Maison. Un réglage de démarrage « chauffage » déjà enregistré ouvre les appareils. Le menu sera réduit dans un lot suivant, avec les analyses déplacées là où elles servent.
 Écarté : un onglet à deux pages (deux barres d'outils superposées, actions de recherche et de filtre à répartir) ; garder Chauffage et dupliquer les capteurs dedans.
+
+## 2026-12-04 : le ciel du schéma du soleil a ses propres couleurs
+
+Contexte : le schéma du lever et du coucher reprenait les couleurs du thème (trait gris, disque de la teinte d'accent), peu parlant.
+Décision : le schéma dessine un ciel aux couleurs fixes, identiques en thème clair et sombre (bleu le jour, orangé près du lever et du coucher, bleu nuit avec étoiles et lune), un soleil avec halo et rayons et un sol. Les heures et la durée du jour restent en texte sous le dessin, lisible par un lecteur d'écran.
+Écarté : des couleurs du thème (le ciel ne se lit plus comme un ciel) ; une image fixe (ne suit pas l'heure).
