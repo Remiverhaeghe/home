@@ -558,3 +558,9 @@ Décision : plan 2D par étage (pièces en rectangles, dimensions en millimètre
 Contexte : les pièces existent déjà dans `maison.json` (`House.places`), le plan doit les reprendre sans les casser.
 Décision : `plan-maison.json` est un fichier séparé ; tant qu'il n'existe pas, le plan se déduit des pièces saisies (`planFromHouse`) et ne s'écrit qu'à la première modification. La pièce est le nom partagé avec les capteurs ; la zone et la pièce d'un appareil se déduisent de sa position.
 Écarté : fusionner le plan dans `maison.json` (migration risquée, fichier déjà lu par d'autres écrans) ; stocker la pièce dans chaque appareil (position et pièce pourraient diverger).
+
+## 2026-12-04 : appareils du plan retrouvés par référence, jamais copiés
+
+Contexte : le plan pose des appareils qui vivent déjà dans d'autres contrôleurs (capteurs, clims, poêle, relais).
+Décision : le plan ne garde que type, référence et position (`PlacedDevice`) ; nom et état se relisent à chaque dessin dans les contrôleurs (`planDeviceInfos`). Un appareil dont la source a disparu reste visible, grisé, jusqu'à ce qu'on le retire. Les relais à impulsion (Velux, garage) n'ont pas d'état à montrer.
+Écarté : copier nom et état dans `plan-maison.json` (périmé dès la première mesure) ; supprimer en silence l'appareil dont la source a disparu (perte de la position sans prévenir).
