@@ -56,26 +56,35 @@ class PlanMarker extends StatelessWidget {
   @override
   Widget build(BuildContext pContext) {
     final vScheme = Theme.of(pContext).colorScheme;
+    final vTexts = AppLocalizations.of(pContext);
     final vOn = info?.on ?? false;
     final vMissing = info == null;
+    final vLabel = vMissing
+        ? '${device.ref}, ${vTexts.housePlanUnknown}'
+        : '${info!.name}, ${planKindName(vTexts, info!)}, ${planDeviceLine(pContext, info!)}';
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: vMissing
-            ? vScheme.surfaceContainerHighest
-            : (vOn ? vScheme.primary : vScheme.secondaryContainer),
-        border: Border.all(
-          color: moving ? vScheme.tertiary : vScheme.outline,
-          width: moving ? 3 : 1,
+    return Semantics(
+      label: vLabel,
+      child: ExcludeSemantics(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: vMissing
+                ? vScheme.surfaceContainerHighest
+                : (vOn ? vScheme.primary : vScheme.secondaryContainer),
+            border: Border.all(
+              color: moving ? vScheme.tertiary : vScheme.outline,
+              width: moving ? 3 : 1,
+            ),
+          ),
+          child: Icon(
+            planDeviceIcon(info, device.kind),
+            size: 20,
+            color: vMissing
+                ? vScheme.outline
+                : (vOn ? vScheme.onPrimary : vScheme.onSecondaryContainer),
+          ),
         ),
-      ),
-      child: Icon(
-        planDeviceIcon(info, device.kind),
-        size: 20,
-        color: vMissing
-            ? vScheme.outline
-            : (vOn ? vScheme.onPrimary : vScheme.onSecondaryContainer),
       ),
     );
   }
