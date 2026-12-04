@@ -5,6 +5,7 @@ import '../logic/dashboard_prefs.dart';
 import '../logic/site_budget.dart';
 import '../logic/home_indicators.dart';
 import '../logic/house.dart';
+import '../logic/house_trend.dart';
 import '../logic/reading.dart';
 import '../logic/room_link.dart';
 import '../state/dashboard_prefs_controller.dart';
@@ -19,6 +20,7 @@ import 'dashboard_outside_card.dart';
 import 'dashboard_saint_card.dart';
 import 'dashboard_sun_card.dart';
 import 'home_indicators_strip.dart';
+import 'units_scope.dart';
 import 'dashboard_title.dart';
 
 /// Indicateurs montrés à l'accueil : le moyen, les extrêmes et l'humidité.
@@ -171,6 +173,8 @@ class _HouseBlock extends StatelessWidget {
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
+    final vUnits = UnitsScope.of(pContext);
+    final vTrend = houseWeekTrend(sensors, house, now);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,6 +188,16 @@ class _HouseBlock extends StatelessWidget {
         else
           HomeIndicatorsStrip(
             values: indicatorValues(dashboardIndicators, sensors, house, now, pForecast: forecast),
+          ),
+        if (vTrend != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              vTrend.delta == null
+                  ? vTexts.dashTrend(vUnits.temp(vTrend.temp!))
+                  : vTexts.dashTrendDelta(vUnits.temp(vTrend.temp!), vUnits.delta(vTrend.delta!)),
+              key: const Key('dash-trend'),
+            ),
           ),
       ],
     );

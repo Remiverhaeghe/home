@@ -60,6 +60,8 @@
   "dashAirWetter": "More humid than inside: airing raises the humidity",
   "dashInsideTitle": "Inside the house",
   "dashEmpty": "No sensors yet. Add some in the Sensors tab.",
+  "dashTrend": "This week: {temp} on average in the house",
+  "dashTrendDelta": "This week: {temp} on average in the house, {delta} compared with last week",
   "dashSeeSensors": "See sensors",
   "dashNothing": "No block is shown. Tap the setting at the top to choose some.",
   "dashSunTitle": "Sun",
