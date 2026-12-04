@@ -180,4 +180,13 @@ void main() {
       expect(vCut.pendingState, isNull);
     });
   });
+
+  test('l\'écart du service d\'arrière-plan double entre 23 h et 6 h', () {
+    expect(onectaBackgroundGapAt(DateTime(2026, 12, 1, 12)), onectaBackgroundGap);
+    expect(onectaBackgroundGapAt(DateTime(2026, 12, 1, 6)), onectaBackgroundGap);
+    expect(onectaBackgroundGapAt(DateTime(2026, 12, 1, 22, 59)), onectaBackgroundGap);
+    expect(onectaBackgroundGapAt(DateTime(2026, 12, 1, 23)), onectaBackgroundGap * 2);
+    expect(onectaBackgroundGapAt(DateTime(2026, 12, 1, 3)), onectaBackgroundGap * 2);
+    expect(onectaBackgroundGapAt(DateTime(2026, 12, 1, 5, 59)), onectaBackgroundGap * 2);
+  });
 }

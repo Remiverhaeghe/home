@@ -227,14 +227,14 @@ class PlanScreen extends StatelessWidget {
                 pickDay: pickDay,
                 relays: relays,
                 files: files,
-                rooms: {for (final vUnit in ac.units) vUnit.host: vUnit.name},
+                rooms: {for (final vUnit in ac.reportUnits) vUnit.host: vUnit.name},
                 sensors: sensors.sensors,
               ),
               const SizedBox(height: 24),
-              if (ac.units.isEmpty)
+              if (ac.reportUnits.isEmpty)
                 Text(vTexts.planNoUnits)
               else ...[
-                for (final vUnit in ac.units)
+                for (final vUnit in ac.reportUnits)
                   RoomCard(
                     unit: vUnit,
                     targets: plan.roomOf(vUnit.host)?.targets ?? const RoomTargets(),
@@ -251,7 +251,7 @@ class PlanScreen extends StatelessWidget {
                           plan: plan,
                           unit: vUnit,
                           others: [
-                            for (final vOther in ac.units)
+                            for (final vOther in ac.reportUnits)
                               if (vOther.host != vUnit.host) vOther,
                           ],
                           clock: clock,

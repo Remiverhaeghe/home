@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/onecta.dart';
 import '../state/onecta_controller.dart';
+import 'onecta_setpoint_row.dart';
 
 String _degrees(double pValue) =>
     pValue == pValue.roundToDouble() ? pValue.toStringAsFixed(0) : pValue.toStringAsFixed(1);
@@ -25,7 +26,6 @@ class OnectaClimTile extends StatelessWidget {
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
-    final vSetpoint = clim.setpoint;
     final vReadings = [
       if (clim.roomTemp != null) vTexts.onectaRoomTemp(_degrees(clim.roomTemp!)),
       if (clim.outdoorTemp != null) vTexts.onectaOutdoorTemp(_degrees(clim.outdoorTemp!)),
@@ -79,31 +79,7 @@ class OnectaClimTile extends StatelessWidget {
                   ),
               ],
             ),
-            if (vSetpoint != null)
-              Row(
-                children: [
-                  IconButton(
-                    key: Key('onecta-less-${clim.key}'),
-                    icon: const Icon(Icons.remove_circle_outline),
-                    onPressed: clim.online && vSetpoint - clim.step >= clim.minSetpoint
-                        ? () => controller.setSetpoint(clim, vSetpoint - clim.step)
-                        : null,
-                  ),
-                  Expanded(
-                    child: Text(
-                      vTexts.onectaSetpoint(_degrees(vSetpoint)),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  IconButton(
-                    key: Key('onecta-more-${clim.key}'),
-                    icon: const Icon(Icons.add_circle_outline),
-                    onPressed: clim.online && vSetpoint + clim.step <= clim.maxSetpoint
-                        ? () => controller.setSetpoint(clim, vSetpoint + clim.step)
-                        : null,
-                  ),
-                ],
-              ),
+            OnectaSetpointRow(clim: clim, controller: controller),
           ],
         ),
       ),

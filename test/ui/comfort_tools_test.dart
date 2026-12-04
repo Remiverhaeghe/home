@@ -91,6 +91,76 @@ void main() {
     expect(vChambre.from, nightEnd(vNow).subtract(wakeLead));
   });
 
+  testWidgets('invités : les pièces cochées restent au confort jusqu\'à 23 h 30, puis on annule', (
+    pTester,
+  ) async {
+    await prepare(pTester);
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: ListenableBuilder(
+            listenable: vPlan,
+            builder: (_, _) => ScenariosSection(
+              plan: vPlan,
+              clock: () => vNow,
+              rooms: {_salon.host: 'Salon', _chambre.host: 'Chambre'},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await pTester.tap(find.byKey(const Key('scenario-guests')));
+    await pTester.pumpAndSettle();
+    expect(find.text('Quelles pièces chauffer pour les invités ?'), findsOneWidget);
+    await pTester.tap(find.byKey(Key('wake-${_salon.host}')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('wake-confirm')));
+    await pTester.pumpAndSettle();
+
+    final vBoost = vPlan.boosts.single;
+    expect(vBoost.kind, BoostKind.guest);
+    expect(vBoost.host, _salon.host);
+    expect(vBoost.temp, 21);
+    expect(vBoost.until, vNow.add(Duration(minutes: guestsMinutes(vNow))));
+    expect(pTester.widget<FilterChip>(find.byKey(const Key('scenario-guests'))).selected, isTrue);
+
+    await pTester.tap(find.byKey(const Key('scenario-guests')));
+    await pTester.pumpAndSettle();
+    expect(vPlan.boosts.where((pBoost) => pBoost.isLiveAt(vNow)), isEmpty);
+  });
+
+  testWidgets('le télétravail de demain se coche et se décoche', (pTester) async {
+    await prepare(pTester);
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: ListenableBuilder(
+            listenable: vPlan,
+            builder: (_, _) => ScenariosSection(plan: vPlan, clock: () => vNow),
+          ),
+        ),
+      ),
+    );
+    final vChip = find.byKey(const Key('scenario-remote-tomorrow'));
+    expect(pTester.widget<FilterChip>(vChip).selected, isFalse);
+
+    await pTester.tap(vChip);
+    await pTester.pumpAndSettle();
+    expect(isRemoteOn(vPlan.calendar, DateTime(2026, 12, 8)), isTrue);
+    expect(isRemoteOn(vPlan.calendar, vNow), isFalse);
+
+    await pTester.tap(vChip);
+    await pTester.pumpAndSettle();
+    expect(isRemoteOn(vPlan.calendar, DateTime(2026, 12, 8)), isFalse);
+  });
+
+  test('la soirée avec des invités dure jusqu\'à 23 h 30, deux heures au moins', () {
+    expect(guestsMinutes(DateTime(2026, 12, 7, 18, 30)), 300);
+    expect(guestsMinutes(DateTime(2026, 12, 7, 22)), guestsMinMinutes);
+    expect(tomorrowOf(DateTime(2026, 12, 31, 20)), DateTime(2027, 1, 1));
+  });
+
   testWidgets('la simulation montre le jour choisi et suit le calendrier', (pTester) async {
     await prepare(pTester);
     await vPlan.setCalendar(HouseCalendar(overrides: {DateTime(2026, 12, 8): DayOverride.rest}));
