@@ -63,6 +63,8 @@ void main() {
 
     expect(vPositions, ['1 sur 5', '2 sur 5', '3 sur 5', '4 sur 5', '5 sur 5']);
     expect(find.byKey(const Key('tour-position')), findsNothing);
+    await pTester.tap(find.byKey(const Key('tab-sensors')));
+    await pTester.pumpAndSettle();
     expect(find.byTooltip('Rechercher'), findsOneWidget);
   });
 
