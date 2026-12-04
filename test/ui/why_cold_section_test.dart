@@ -11,7 +11,11 @@ Sensor _room(String pName, double pTemp) => Sensor(
   name: pName,
   readings: [
     for (var vMinutes = 120; vMinutes >= 0; vMinutes -= 10)
-      Reading(at: _now.subtract(Duration(minutes: vMinutes)), temp: pTemp, humidity: 50),
+      Reading(
+        at: _now.subtract(Duration(minutes: vMinutes)),
+        temp: pTemp,
+        humidity: 50,
+      ),
   ],
 );
 
