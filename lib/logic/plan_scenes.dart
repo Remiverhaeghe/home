@@ -10,7 +10,7 @@ const sceneSetpointMin = 10.0;
 const sceneSetpointMax = 32.0;
 
 class PlanScene {
-  const PlanScene({required this.name, required this.on, this.setpoint});
+  const PlanScene({required this.name, required this.on, this.setpoint, this.at});
 
   final String name;
 
@@ -19,6 +19,14 @@ class PlanScene {
 
   /// Consigne des clims ; sans objet quand la scène éteint.
   final double? setpoint;
+
+  /// Heure fixe de la scène, en minutes depuis minuit ; null pour une scène qu'on lance à la main.
+  final int? at;
+
+  /// Heure fixe écrite « 06:30 » ; null sans heure.
+  String? get atLabel => at == null
+      ? null
+      : '${(at! ~/ 60).toString().padLeft(2, '0')}:${(at! % 60).toString().padLeft(2, '0')}';
 
   /// La scène telle qu'on la range : nom sans espaces autour, consigne ramenée au demi-degré dans
   /// les bornes, aucune consigne pour une scène qui éteint. Null quand le nom est vide.
@@ -31,7 +39,12 @@ class PlanScene {
         ? ((setpoint!.clamp(sceneSetpointMin, sceneSetpointMax)) * 2).round() / 2
         : null;
 
-    return PlanScene(name: vName, on: on, setpoint: vTarget);
+    return PlanScene(
+      name: vName,
+      on: on,
+      setpoint: vTarget,
+      at: at?.clamp(0, 24 * 60 - 1),
+    );
   }
 }
 
@@ -41,6 +54,7 @@ List<Map<String, Object?>> scenesJson(List<PlanScene> pScenes) => [
       'name': vScene.name,
       'on': vScene.on,
       if (vScene.setpoint != null) 'setpoint': vScene.setpoint,
+      if (vScene.at != null) 'at': vScene.at,
     },
 ];
 
@@ -59,6 +73,7 @@ List<PlanScene> parseScenes(Object? pRaw) {
       name: vRaw['name'] as String,
       on: vRaw['on'] as bool,
       setpoint: vRaw['setpoint'] is num ? (vRaw['setpoint'] as num).toDouble() : null,
+      at: vRaw['at'] is int ? vRaw['at'] as int : null,
     ).normalized();
     if (vScene == null ||
         rScenes.length >= maxScenesPerRoom ||

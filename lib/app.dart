@@ -10,7 +10,10 @@ import 'l10n/gen/app_localizations.dart';
 import 'state/ac_controller.dart';
 import 'state/plan_controller.dart';
 import 'state/house_controller.dart';
+import 'logic/house_plan.dart';
 import 'state/house_plan_controller.dart';
+import 'state/scene_scheduler.dart';
+import 'storage/scene_runs_store.dart';
 import 'state/plan_devices.dart';
 import 'logic/plan_devices.dart';
 import 'logic/plan_scenes.dart';
@@ -98,6 +101,7 @@ class HomeApp extends StatefulWidget {
     this.background,
     this.files,
     this.nativeInbox,
+    this.sceneRuns,
     this.link,
     this.xiaomiLink,
     this.probeStore,
@@ -167,6 +171,9 @@ class HomeApp extends StatefulWidget {
 
   /// Demandes du widget, de la tuile et des raccourcis Android, lues au retour dans l'appli.
   final NativeInbox? nativeInbox;
+
+  /// Dernières exécutions des scènes à heure fixe ; sans lui, l'appli ne les joue pas.
+  final SceneRunsStore? sceneRuns;
 
   /// Liaison Bluetooth ; remplacée par une fausse dans les tests.
   final Tp357Link? link;
@@ -294,11 +301,26 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     if (vOnecta != null && vProbes != null) {
       await widget.planController!.tickOnecta(vNow, vOnecta, vProbes);
     }
+    await _runDueScenes(vNow);
     final vNotifier = widget.notifier;
     if (vFiles != null && vNotifier != null) {
       await deliverAlerts(pFiles: vFiles, pNotifier: vNotifier, pAlerts: vFresh, pNow: vNow);
     } else {
       await vNotifier?.show(vFresh);
+    }
+  }
+
+  /// Joue les scènes à heure fixe arrivées à échéance ; une scène perdue ne doit pas gêner le plan.
+  Future<void> _runDueScenes(DateTime pNow) async {
+    final vStore = widget.sceneRuns;
+    final vPlan = widget.housePlan?.plan;
+    if (vStore == null || vPlan == null) {
+      return;
+    }
+    try {
+      await runDueScenes(pPlan: vPlan, pStore: vStore, pNow: pNow, pRun: _runRoomScene);
+    } on Object {
+      // Rejouée au tour suivant si elle n'a pas été notée
     }
   }
 
@@ -330,15 +352,9 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
 
   /// Actions rapides : joue la scène d'une pièce sur les appareils posés dans cette pièce.
   Future<int> _runRoomScene(String pRoom, PlanScene pScene) {
-    final vPlan = widget.housePlan?.plan;
-    final vInfos = _deviceInfos();
-    final vInRoom = [
-      if (vPlan != null)
-        for (final vDevice in vPlan.devicesIn(pRoom))
-          if (infoOf(vInfos, vDevice) != null) infoOf(vInfos, vDevice)!,
-    ];
+    final vPlan = widget.housePlan?.plan ?? const HousePlan();
 
-    return runScene(_commands(), vInRoom, pScene);
+    return runRoomScene(_commands(), vPlan, _deviceInfos(), pRoom, pScene);
   }
 
   SensorsScreen _sensorsScreen({Widget? devicesTop}) => SensorsScreen(

@@ -197,6 +197,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Accueil : écart entre la sonde d'une clim et le capteur de sa pièce, sous le bloc « En marche » (lot B)
 - [x] Accueil : bloc « Conseils du jour » (lot C, accueil et plan ; reste : scène à heure fixe, scène par étage, tablette murale)
 - [x] Accueil : scènes d'étage, une scène du même nom dans plusieurs pièces d'un étage se joue d'un geste (lot C ; reste : scène à heure fixe, tablette murale)
+- [x] Scènes à heure fixe : une heure sur la scène de pièce, jouée une fois par jour par l'appli ou le service, rattrapée jusqu'à 2 h (lot C ; reste : tablette murale)
 - [ ] Accueil, piles faibles dans « À surveiller » : attend la lecture de la batterie des capteurs
 - [x] Plan, scènes par pièce : nom, marche avec consigne ou arrêt, jouées d'un toucher, rangées dans `plan-maison.json`
 - [x] Plan, couleur d'humidité : le bouton de couleur fait aussi voir l'humidité moyenne de chaque pièce

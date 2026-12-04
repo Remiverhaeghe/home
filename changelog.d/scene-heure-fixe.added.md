@@ -1,0 +1,1 @@
+- Scènes à heure fixe : une scène de pièce peut recevoir une heure (« Matin », 06:30). Elle se joue une fois par jour à cette heure, par l'appli quand elle est ouverte et par le service de relevé quand elle est fermée, et se rattrape jusqu'à deux heures plus tard si le téléphone était éteint. Les exécutions du jour sont notées dans `scenes-heure.json`.

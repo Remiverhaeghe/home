@@ -14,6 +14,8 @@ import '../state/onecta_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/native_actions.dart';
 import '../state/plan_controller.dart';
+import '../state/plan_devices.dart';
+import '../state/scene_scheduler.dart';
 import '../state/probe_recorder.dart';
 import '../state/sensors_controller.dart';
 import '../storage/ac_runs_store.dart';
@@ -22,6 +24,7 @@ import '../storage/background_files.dart';
 import '../storage/command_store.dart';
 import '../storage/detail_log.dart';
 import '../storage/file_sensor_store.dart';
+import '../storage/house_plan_store.dart';
 import '../storage/house_store.dart';
 import '../storage/native_inbox.dart';
 import '../storage/onecta_store.dart';
@@ -29,6 +32,7 @@ import '../storage/pellet_runs_store.dart';
 import '../storage/pellet_store.dart';
 import '../storage/plan_store.dart';
 import '../storage/probe_store.dart';
+import '../storage/scene_runs_store.dart';
 import '../storage/sensor_store.dart';
 
 /// Au-delà de ce délai sans signe de l'appli, le service applique le plan à sa place.
@@ -147,8 +151,41 @@ class PlanRunner {
         await pDetail?.note('plan', '$vSent commande(s) Onecta envoyée(s) par le plan');
       }
     }
+    await _dueScenes(pNow, vHouse, pDetail);
     await pDetail?.note('plan', 'plan appliqué, ${vAlerts.length} alerte(s)');
 
     return vAlerts;
+  }
+
+  /// Joue les scènes à heure fixe arrivées à échéance. Un échec ici ne doit jamais arrêter le plan.
+  Future<void> _dueScenes(DateTime pNow, House pHouse, DetailLog? pDetail) async {
+    try {
+      final vPlan = await FileHousePlanStore(File('${_folder.path}/plan-maison.json')).load();
+      if (vPlan == null) {
+        return;
+      }
+      final vInfos = planDeviceInfos(
+        sensors: _sensors.sensors,
+        ac: _ac,
+        onecta: _onecta,
+        pellet: _pellet,
+        house: pHouse,
+      );
+      final vCommands = PlanCommands(ac: _ac, onecta: _onecta, pellet: _pellet);
+      final vResult = await runDueScenes(
+        pPlan: vPlan,
+        pStore: FileSceneRunsStore(File('${_folder.path}/scenes-heure.json')),
+        pNow: pNow,
+        pRun: (pRoom, pScene) => runRoomScene(vCommands, vPlan, vInfos, pRoom, pScene),
+      );
+      if (vResult.played > 0) {
+        await pDetail?.note(
+          'plan',
+          '${vResult.played} scène(s) à heure fixe jouée(s), ${vResult.failed} commande(s) échouée(s)',
+        );
+      }
+    } on Object catch (pCaught) {
+      await pDetail?.note('plan', 'scènes à heure fixe en échec : ${pCaught.runtimeType}');
+    }
   }
 }

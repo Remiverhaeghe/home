@@ -707,3 +707,9 @@ Décision : l'accueil a son propre calcul, `dayAdvice`, qui renvoie des conseils
 Contexte : les scènes se rangent par pièce ; éteindre ou régler tout un étage demande de les lancer une à une.
 Décision : quand au moins deux pièces d'un même étage ont une scène du même nom (sans tenir compte de la casse), l'accueil propose « Étage N · nom », qui joue la scène de chacune de ces pièces avec ses propres réglages (consigne comprise). Pas de nouveau réglage, pas de nouveau fichier : le plan existant suffit.
 Écarté : des scènes d'étage stockées à part (une seconde liste à tenir à jour avec celle des pièces) ; imposer les mêmes réglages à toutes les pièces (une chambre et une cuisine n'ont pas la même consigne).
+
+## 2026-12-04 : une scène à heure fixe se rattrape deux heures, pas plus
+
+Contexte : le plan n'avait que des scènes lancées à la main ; allumer une clim avant le lever demandait de s'en souvenir. Le service de relevé passe toutes les 5 minutes (parfois moins souvent selon l'économie de batterie) et le téléphone peut être éteint.
+Décision : la scène reçoit une heure facultative (minutes depuis minuit) et se joue une fois par jour dès cette heure, par l'appli ouverte ou, appli fermée, par le service. Le jour de la dernière exécution de chaque scène est noté dans `scenes-heure.json` avant qu'elle soit jouée : une commande qui échoue n'est pas rejouée en boucle. Elle se rattrape jusqu'à 2 h après l'heure ; au-delà elle est sautée pour la journée.
+Écarté : des jours de semaine par scène (le calendrier du plan couvre déjà les jours de repos, à relier plus tard) ; rejouer jusqu'à réussite (allumer une clim à 14 h pour une scène de 6 h 30 surprend).
