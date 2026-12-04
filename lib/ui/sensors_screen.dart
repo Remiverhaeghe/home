@@ -82,7 +82,6 @@ import 'rooms_screen.dart';
 import 'sensor_detail_screen.dart';
 import 'wall_display.dart';
 import 'wall_screen.dart';
-import 'widget_rooms_screen.dart';
 
 /// Choix d'un fichier d'échange ; renvoie son texte, ou null si l'utilisateur renonce.
 typedef TextFilePicker = Future<String?> Function();
