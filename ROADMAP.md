@@ -13,7 +13,6 @@ Tout doit marcher avec le téléphone seul : pas de NAS, pas de serveur, pas de 
 - [x] Lot 5 ter : plan appliqué en arrière-plan appli fermée, alertes dans la notification du service
 - [x] Lot 5 quater : notifications d'alerte avec son et bannière
 - [ ] Lot iOS : clés `Info.plist` (Bluetooth, réseau local, HTTP vers les clims), CI macOS sans signature, relevé limité à l'appli ouverte, installation sans compte payant
-- [ ] Lot 4 bis : modules BRP072C à clé (HTTPS), si c'est ton module
 
 ## Appareils à ajouter
 
@@ -23,7 +22,6 @@ Tout doit marcher avec le téléphone seul : pas de NAS, pas de serveur, pas de 
 - [x] Porte de garage : relais Wi-Fi sur le contact sec du moteur, confirmation obligatoire à chaque commande (docs/relais.md)
 - [x] Poêle à pellets Ecoforest : état, marche et arrêt, consigne de température par le réseau de la maison (docs/poele-pellets.md)
 - [ ] Poêle à pellets : réglage de la puissance et libellés des étapes d'allumage et d'alarme, à relever sur le vrai poêle
-- [ ] Prises de courant connectées : marche/arrêt et consommation, marque à choisir
 - [x] Export du fichier d'échange pour Atelier, enregistré depuis le téléphone
 
 ## Écran mural
