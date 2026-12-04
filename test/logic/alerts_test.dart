@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/units.dart';
 import 'package:home/logic/alerts.dart';
 import 'package:home/logic/reading.dart';
 
@@ -148,6 +149,13 @@ void main() {
   group('phrase de notification', () {
     test('aucune alerte, aucune phrase', () {
       expect(alertSummary(const []), '');
+      expect(
+        alertSummary(
+          const [SensorAlert(sensorName: 'Cave', kind: AlertKind.frost, value: 2)],
+          pUnits: Units(temperature: TemperatureUnit.fahrenheit),
+        ),
+        'Gel : Cave (35,6 °F)',
+      );
     });
 
     test('gel, humidité et capteur muet, séparés par des points médians', () {
