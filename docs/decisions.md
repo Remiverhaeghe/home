@@ -604,3 +604,9 @@ Décision : l'export est une image PNG de ce qui est affiché (étage à plat ou
 Contexte : le nom de pièce est un texte libre (capteurs, plan) ; « Salon » et « salon » ou « Séjour » séparent des appareils de la même pièce.
 Décision : une liste de lieux paramétrable (`lieux.json`, départ de douze pièces courantes) alimente les suggestions des deux saisies de pièce. Un nom absent reste permis et rejoint la liste ; le nom pris est celui de la liste, à la casse près. Renommer un lieu dans la liste le change sur les capteurs et sur le plan. Retirer un lieu ne touche ni capteurs ni pièces.
 Écarté : n'accepter que les valeurs de la liste (bloque la saisie d'une pièce qui manque) ; stocker la liste dans `maison.json` (fichier lu par d'autres écrans, migration inutile).
+
+## 2026-12-04 : la température d'une pièce du plan est la moyenne de ses capteurs
+
+Contexte : le plan montre où sont les appareils, pas comment la maison se comporte ; la température se lit capteur par capteur.
+Décision : un bouton colore chaque pièce d'après la moyenne des capteurs et des relevés Onecta posés dedans (`roomTemperatures`), sur une échelle fixe de 14 à 28 °C, du bleu à l'ambre. La valeur s'affiche sous le nom. Une pièce sans mesure garde sa couleur normale. Les clims locales ne comptent pas : leur relevé est celui de l'unité intérieure.
+Écarté : une échelle calée sur les valeurs du moment (deux pièces proches paraîtraient opposées) ; une couleur par capteur (illisible dès qu'une pièce en compte plusieurs).

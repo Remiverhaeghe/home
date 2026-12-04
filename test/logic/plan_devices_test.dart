@@ -3,6 +3,28 @@ import 'package:home/logic/house_plan.dart';
 import 'package:home/logic/plan_devices.dart';
 
 void main() {
+  test('la température d\'une pièce est la moyenne de ses capteurs, une pièce sans mesure est absente', () {
+    var vPlan = const HousePlan(
+      rooms: [
+        PlanRoom(name: 'Salon', floor: 0, zones: [PlanZone(x: 0, y: 0, width: 4000, depth: 4000)]),
+        PlanRoom(name: 'Cave', floor: 0, zones: [PlanZone(x: 5000, y: 0, width: 3000, depth: 3000)]),
+      ],
+    );
+    for (final vPoint in [('a', 1000), ('b', 2000), ('c', 3000)]) {
+      vPlan = placeDeviceOn(vPlan, PlanDeviceKind.sensor, vPoint.$1, floor: 0, x: vPoint.$2, y: 1000).$1;
+    }
+    vPlan = placeDeviceOn(vPlan, PlanDeviceKind.clim, 'd', floor: 0, x: 1000, y: 2000).$1;
+    vPlan = placeDeviceOn(vPlan, PlanDeviceKind.sensor, 'e', floor: 0, x: 6000, y: 1000).$1;
+    const vInfos = [
+      PlanDeviceInfo(kind: PlanDeviceKind.sensor, ref: 'a', name: 'A', temp: 20),
+      PlanDeviceInfo(kind: PlanDeviceKind.sensor, ref: 'b', name: 'B', temp: 22),
+      PlanDeviceInfo(kind: PlanDeviceKind.sensor, ref: 'c', name: 'C'),
+      PlanDeviceInfo(kind: PlanDeviceKind.clim, ref: 'd', name: 'D', temp: 30),
+    ];
+
+    expect(roomTemperatures(vPlan, vInfos), {'Salon': 21});
+  });
+
   groupTests();
 
   const vSalon = PlanRoom(

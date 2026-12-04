@@ -85,3 +85,24 @@ double? averageTarget(List<PlanDeviceInfo> pInfos) {
 
   return (vTargets.reduce((pA, pB) => pA + pB) / vTargets.length * 2).round() / 2;
 }
+
+/// Température de chaque pièce du plan : moyenne des capteurs (et des relevés de clim Onecta)
+/// posés dedans. Une pièce sans mesure n'y figure pas.
+Map<String, double> roomTemperatures(HousePlan pPlan, List<PlanDeviceInfo> pInfos) {
+  final vSums = <String, List<double>>{};
+  for (final vDevice in pPlan.devices) {
+    final vRoom = pPlan.roomOf(vDevice);
+    final vInfo = infoOf(pInfos, vDevice);
+    if (vRoom == null ||
+        vInfo?.temp == null ||
+        (vDevice.kind != PlanDeviceKind.sensor && vDevice.kind != PlanDeviceKind.onecta)) {
+      continue;
+    }
+    vSums.putIfAbsent(vRoom.name, () => []).add(vInfo!.temp!);
+  }
+
+  return {
+    for (final vEntry in vSums.entries)
+      vEntry.key: vEntry.value.reduce((pA, pB) => pA + pB) / vEntry.value.length,
+  };
+}

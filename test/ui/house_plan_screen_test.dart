@@ -295,6 +295,20 @@ void main() {
     expect(find.byKey(const Key('plan-export')), findsNothing);
   });
 
+  testWidgets('la couleur de température affiche la température de la pièce', (pTester) async {
+    await open(pTester);
+    expect(find.text('Salon\n20,5 °C'), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('plan-heat-toggle')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Salon\n20,5 °C'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('plan-iso-toggle')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('plan-iso')), findsOneWidget);
+  });
+
   group('réglages depuis le plan', () {
     late FakeDaikinLink vDaikin;
     late FakeRelayLink vRelayLink;

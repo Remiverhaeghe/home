@@ -1,0 +1,1 @@
+- Plan de la maison : un bouton colore chaque pièce du bleu à l'ambre selon la température de ses capteurs et l'affiche sous son nom, à plat comme en isométrique.
