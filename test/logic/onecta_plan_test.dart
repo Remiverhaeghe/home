@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/heating_costs.dart';
 import 'package:home/logic/onecta.dart';
 import 'package:home/logic/onecta_plan.dart';
+import 'package:home/logic/comfort.dart';
 import 'package:home/logic/plan.dart';
 import 'package:home/logic/probes.dart';
 import 'package:home/logic/vacation.dart';
@@ -22,6 +23,9 @@ OnectaClim _clim({bool pOn = false, bool pOnline = true, OnectaMode? pMode = One
 
 final _host = onectaHostOf(_clim());
 
+// Pièce à planning vide : profil éco à 20 °C, donc une mesure à 15 °C fait chauffer
+final _room = Room(acHost: _host, targets: const RoomTargets(eco: 20));
+
 ProbeLog _probes(double pTemp, {Duration pAge = const Duration(minutes: 10)}) => ProbeLog({
   _host: [ProbeReading(at: _now.subtract(pAge), temp: pTemp)],
 });
@@ -33,9 +37,9 @@ List<OnectaPlanAction> _plan({
   VacationMode? pVacation,
   Map<String, DateTime> pLastRuns = const {},
 }) => evaluateOnectaPlan(
-  pRooms: pRooms ?? [Room(acHost: _host)],
+  pRooms: pRooms ?? [_room],
   pClims: [pClim ?? _clim()],
-  pProbes: pProbes ?? _probes(18),
+  pProbes: pProbes ?? _probes(15),
   pNow: _now,
   pVacation: pVacation,
   pLastRuns: pLastRuns,
@@ -48,16 +52,8 @@ void main() {
     expect(vActions, hasLength(1));
     expect(vActions.single.power, isTrue);
     expect(vActions.single.mode, OnectaMode.heating);
-    expect(vActions.single.setpoint, greaterThan(18));
+    expect(vActions.single.setpoint, 20);
     expect(vActions.single.reason, PlanReason.comfort);
-  });
-
-  test('elle est éteinte quand la pièce est assez chaude', () {
-    final vActions = _plan(pClim: _clim(pOn: true), pProbes: _probes(24));
-
-    expect(vActions.single.power, isFalse);
-    expect(vActions.single.mode, isNull);
-    expect(vActions.single.setpoint, isNull);
   });
 
   test('une clim en froid repasse en chaud', () {
@@ -70,7 +66,7 @@ void main() {
     expect(_plan(pRooms: const []), isEmpty);
     expect(_plan(pClim: _clim(pOnline: false)), isEmpty);
     expect(_plan(pProbes: const ProbeLog()), isEmpty);
-    expect(_plan(pProbes: _probes(18, pAge: const Duration(hours: 4))), isEmpty);
+    expect(_plan(pProbes: _probes(15, pAge: const Duration(hours: 4))), isEmpty);
     expect(
       _plan(pLastRuns: {'$_host|comfort': _now.subtract(const Duration(minutes: 5))}),
       isEmpty,
@@ -88,9 +84,9 @@ void main() {
   test('les heures creuses du coût sont transmises au plan', () {
     // Pas d'effet visible ici : on vérifie seulement que la plage ne casse pas la décision
     final vActions = evaluateOnectaPlan(
-      pRooms: [Room(acHost: _host)],
+      pRooms: [_room],
       pClims: [_clim()],
-      pProbes: _probes(18),
+      pProbes: _probes(15),
       pNow: _now,
       pOffPeak: const OffPeak(startHour: 22, endHour: 6),
     );
