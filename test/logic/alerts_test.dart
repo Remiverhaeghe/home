@@ -150,10 +150,9 @@ void main() {
     test('aucune alerte, aucune phrase', () {
       expect(alertSummary(const []), '');
       expect(
-        alertSummary(
-          const [SensorAlert(sensorName: 'Cave', kind: AlertKind.frost, value: 2)],
-          pUnits: Units(temperature: TemperatureUnit.fahrenheit),
-        ),
+        alertSummary(const [
+          SensorAlert(sensorName: 'Cave', kind: AlertKind.frost, value: 2),
+        ], pUnits: Units(temperature: TemperatureUnit.fahrenheit)),
         'Gel : Cave (35,6 °F)',
       );
     });

@@ -330,7 +330,8 @@ List<SensorAlert> withoutRepeatedSilent(
 String alertSummary(List<SensorAlert> pAlerts, {Units? pUnits}) => pAlerts
     .map(
       (pAlert) => switch (pAlert.kind) {
-        AlertKind.frost => 'Gel : ${pAlert.display} (${(pUnits ?? Units()).temp(pAlert.value ?? 0)})',
+        AlertKind.frost =>
+          'Gel : ${pAlert.display} (${(pUnits ?? Units()).temp(pAlert.value ?? 0)})',
         AlertKind.humidity => 'Humidité : ${pAlert.display} (${(pAlert.value ?? 0).round()} %)',
         AlertKind.silent => 'Capteur muet : ${pAlert.display}',
         AlertKind.stuck => 'Capteur figé : ${pAlert.display}',
