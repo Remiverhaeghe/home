@@ -55,7 +55,13 @@ void main() {
     vController = HousePlanController(vStore);
     await vController.load(seed: pSeed);
     await pTester.pumpWidget(
-      localized(HousePlanScreen(controller: vController, house: pSeed, link: PlanDevicesLink(infos: () => vInfos))),
+      localized(
+        HousePlanScreen(
+          controller: vController,
+          house: pSeed,
+          link: PlanDevicesLink(infos: () => vInfos),
+        ),
+      ),
     );
   }
 
@@ -255,7 +261,13 @@ void main() {
       vController = HousePlanController(vStore);
       await vController.load(seed: vHouse);
       await vController.placeDevice(PlanDeviceKind.clim, '10.0.0.5', floor: 0, x: 1000, y: 1000);
-      await vController.placeDevice(PlanDeviceKind.relay, 'Velux salon', floor: 0, x: 3000, y: 3000);
+      await vController.placeDevice(
+        PlanDeviceKind.relay,
+        'Velux salon',
+        floor: 0,
+        x: 3000,
+        y: 3000,
+      );
       await pTester.pumpWidget(
         localized(
           HousePlanScreen(

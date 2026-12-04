@@ -14,12 +14,7 @@ import 'plan_room_sheet.dart';
 
 /// Plan de la maison, étage par étage : on glisse les pièces, on touche une pièce pour la régler.
 class HousePlanScreen extends StatefulWidget {
-  const HousePlanScreen({
-    super.key,
-    required this.controller,
-    required this.house,
-    this.link,
-  });
+  const HousePlanScreen({super.key, required this.controller, required this.house, this.link});
 
   final HousePlanController controller;
 

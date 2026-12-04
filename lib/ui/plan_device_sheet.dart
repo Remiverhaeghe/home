@@ -54,15 +54,12 @@ class _DeviceSheet extends StatelessWidget {
     }
     final vResult = await link!.commands.press(pInfo);
     if (pContext.mounted) {
-      _say(
-        pContext,
-        switch (vResult) {
-          PressResult.sent => vTexts.relaySent,
-          PressResult.tooSoon => vTexts.relayTooSoon,
-          PressResult.failed => vTexts.relayFailed,
-          PressResult.readOnly => vTexts.readOnlyRefused,
-        },
-      );
+      _say(pContext, switch (vResult) {
+        PressResult.sent => vTexts.relaySent,
+        PressResult.tooSoon => vTexts.relayTooSoon,
+        PressResult.failed => vTexts.relayFailed,
+        PressResult.readOnly => vTexts.readOnlyRefused,
+      });
     }
   }
 
@@ -103,14 +100,11 @@ class _DeviceSheet extends StatelessWidget {
                       delay: vInfo.kind == PlanDeviceKind.onecta
                           ? onectaSetpointDelay
                           : setpointDelay,
-                      onSend: (pValue) =>
-                          _send(pContext, () => vCommands.setpoint(vInfo, pValue)),
+                      onSend: (pValue) => _send(pContext, () => vCommands.setpoint(vInfo, pValue)),
                       builder: (pRow, pShown, pLower, pRaise) => Row(
                         children: [
                           Expanded(
-                            child: Text(
-                              vTexts.housePlanTarget(UnitsScope.of(pRow).temp(pShown)),
-                            ),
+                            child: Text(vTexts.housePlanTarget(UnitsScope.of(pRow).temp(pShown))),
                           ),
                           IconButton(
                             key: const Key('plan-device-lower'),

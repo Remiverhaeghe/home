@@ -96,7 +96,8 @@ class PlanCommands {
 
   bool canSetpoint(PlanDeviceInfo pInfo) => pInfo.target != null && _known(pInfo);
 
-  bool canPress(PlanDeviceInfo pInfo) => pInfo.kind == PlanDeviceKind.relay && _button(pInfo) != null;
+  bool canPress(PlanDeviceInfo pInfo) =>
+      pInfo.kind == PlanDeviceKind.relay && _button(pInfo) != null;
 
   /// Pas d'un appui sur « + » ou « − ».
   double stepOf(PlanDeviceInfo pInfo) => _clim(pInfo)?.step ?? 0.5;
