@@ -29,7 +29,10 @@ void main() {
   });
 
   test('le résumé du matin s\'écrit en anglais', () {
-    final vSummary = buildDaySummary([room('Salon', 21, 45), room('Cellier', 14, 72)], pUnits: vEnglish)!;
+    final vSummary = buildDaySummary([
+      room('Salon', 21, 45),
+      room('Cellier', 14, 72),
+    ], pUnits: vEnglish)!;
 
     expect(vSummary.title, 'Home summary');
     expect(vSummary.body, contains('Coolest room: Cellier (14.0 °C).'));
@@ -75,17 +78,22 @@ void main() {
         Reading(at: DateTime(2026, 12, 8, vHour), temp: -3.5, humidity: 70),
     ];
 
-    expect(
-      tomorrowAdvice(pForecast: vForecast, pArchive: const [], pNow: vNow, pUnits: vEnglish),
-      ['frost expected (-3.5 °C at the lowest)'],
-    );
+    expect(tomorrowAdvice(pForecast: vForecast, pArchive: const [], pNow: vNow, pUnits: vEnglish), [
+      'frost expected (-3.5 °C at the lowest)',
+    ]);
 
     final vText = NoticeTexts.of('en');
     expect(vText.tomorrow('a ; b'), 'Tomorrow: a ; b.');
     expect(vText.tomorrowHot('30.0 °C'), 'hot day expected (30.0 °C)');
     expect(vText.tomorrowPreheat(20), 'colder night than usual, start heating 20 min earlier');
     final vSunday = DateTime(2026, 12, 6);
-    expect(backupReminder(null, vSunday, pTexts: vText), 'No backup has been made from this device.');
-    expect(backupReminder(DateTime(2026, 10, 1), vSunday, pTexts: vText), 'Last backup 66 days ago.');
+    expect(
+      backupReminder(null, vSunday, pTexts: vText),
+      'No backup has been made from this device.',
+    );
+    expect(
+      backupReminder(DateTime(2026, 10, 1), vSunday, pTexts: vText),
+      'Last backup 66 days ago.',
+    );
   });
 }

@@ -66,8 +66,7 @@ class FrenchNoticeTexts extends NoticeTexts {
   @override
   String get weeklyTitle => 'Bilan de la semaine';
   @override
-  String weeklyMean(String pTemp, String pCompare) =>
-      'Température moyenne : $pTemp$pCompare.';
+  String weeklyMean(String pTemp, String pCompare) => 'Température moyenne : $pTemp$pCompare.';
   @override
   String weeklyCompare(String pDelta) => " ($pDelta par rapport à la semaine d'avant)";
   @override
@@ -98,8 +97,7 @@ class EnglishNoticeTexts extends NoticeTexts {
   @override
   String coldestRoom(String pRoom, String pTemp) => 'Coolest room: $pRoom ($pTemp).';
   @override
-  String wettestRoom(String pRoom, String pHumidity) =>
-      'Most humid room: $pRoom ($pHumidity).';
+  String wettestRoom(String pRoom, String pHumidity) => 'Most humid room: $pRoom ($pHumidity).';
   @override
   String get humidityFine => 'Humidity is fine everywhere.';
   @override
@@ -125,8 +123,7 @@ class EnglishNoticeTexts extends NoticeTexts {
   @override
   String weeklyCompare(String pDelta) => ' ($pDelta compared with the week before)';
   @override
-  String weeklyColdest(String pRoom, String pTemp) =>
-      'Coolest room: $pRoom ($pTemp on average).';
+  String weeklyColdest(String pRoom, String pTemp) => 'Coolest room: $pRoom ($pTemp on average).';
 
   @override
   String tomorrowFrost(String pTemp) => 'frost expected ($pTemp at the lowest)';
