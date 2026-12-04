@@ -487,6 +487,11 @@ Décision : `buildWeeklyReport` couvre la dernière semaine terminée (le lundi,
 Contexte : l'accueil montrait le poêle mais pas les clims, alors qu'elles chauffent aussi.
 Décision : un bloc `DashBlock.ac`, éteint au départ comme les autres blocs optionnels, qui lit les derniers réglages déjà tenus par `AcController` (aucune requête de plus, le quota Onecta n'est pas touché). Il liste les clims locales ; les unités du cloud n'y figurent pas encore.
 Écarté : une lecture à l'ouverture de l'accueil (elle ralentirait l'écran et user le Wi-Fi des modules).
+## 2026-12-04 : écrans proches réunis par onglets, sans réécrire leurs corps
+
+Contexte : le menu comptait vingt entrées dont plusieurs parlaient du même sujet (commandes et chronologie, santé du relevé et entretien, garage et Velux).
+Décision : `TabbedScreen` réunit des écrans existants sous une seule entrée. Chaque écran reçoit `embedded` et passe par `screenFrame` : sans barre à lui, ses actions (export, effacement) s'affichent en rangée au-dessus de son contenu. Les pièces du widget deviennent un bouton de l'écran Pièces, le seul à les concerner. Le bouton « apps » de l'écran Capteurs disparaît dans l'appli (`menuButton: false`), l'onglet Menu étant à un toucher ; l'écran seul le garde pour les tests.
+Écarté : fusionner les corps des écrans (réécriture sans gain visible) ; retirer le bouton aussi de l'écran seul (il casserait les tests qui entrent par lui).
 ## 2026-12-04 : l'accueil par défaut donne l'état avant le décor
 
 Contexte : l'accueil montrait la météo, le soleil et le saint, mais pas les alertes ni les clims, alors que c'est ce qu'on ouvre l'appli pour savoir.
