@@ -444,3 +444,10 @@ Décision : le cinquième onglet devient « Menu » : une page de tuiles par fam
 ## 2026-12-04 : chercher la pile du TP357 avant de l'afficher
 
 Les outils libres sur lesquels repose le décodage du TP357 ne documentent pas de niveau de pile, et rien dans Home ne dit où il se trouve. Plutôt que d'afficher un chiffre deviné, le journal détaillé note maintenant les services du capteur (dont le « Battery Service » standard) et les octets de chaque trame. Dès que le journal montre où est la pile, on la décode et on l'affiche sur la carte. Écarté : lire un octet au hasard, qui afficherait un faux niveau.
+## 2026-12-03 : le chauffage du mois part vers Atelier comme une dépense (lot BE)
+
+Atelier doit pouvoir compter le chauffage dans le coût d'un chantier. Plutôt que d'ajouter un bloc au format et du code des deux côtés, Home écrit le chauffage du dernier mois entier comme une dépense `home:chauffage:AAAA-MM` (autre, pièce « Chauffage », libellé « estimation » avec les heures de marche). Elle se reprend comme toute dépense, une seule fois par mois. Pas de coût sans puissance et prix saisis. Écarté : un bloc `heating` dédié, qu'Atelier aurait dû apprendre à lire et afficher ; on y reviendra si le détail par clim est voulu.
+
+## 2026-12-03 : la sauvegarde couvre les réglages du service (lot BE)
+
+L'archive automatique de la semaine existait déjà (quatre gardées, relue après écriture) et couvrait la maison, les sondes et les réglages du plan. Elle oubliait les fichiers du service d'arrière-plan et quelques réglages : capteurs suivis, niveaux d'alerte, rappels, réglages d'aération, saisons, courses du chantier. Ils entrent dans `backupFileNames`, donc dans l'archive et la restauration. `onecta.json` (identifiant, secret, jetons) et `verrou.json` restent dehors, un test le garantit.

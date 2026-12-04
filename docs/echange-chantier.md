@@ -40,6 +40,19 @@ Le fichier d'Atelier peut porter `shopping`, la liste de courses de chaque pièc
 - Une pièce s'affiche sur sa fiche quand son nom dans Atelier est le même que dans Home.
 - La liste est rangée dans `courses-chantier.json`, hors de la sauvegarde JSON.
 
+## Chauffage du mois (Home vers Atelier)
+
+Quand l'heure de marche des clims et leur coût sont réglés dans Home (puissance de chaque clim et prix du kWh), l'export ajoute le chauffage du dernier mois entier comme une dépense ordinaire :
+
+```json
+{"id": "home:chauffage:2026-10", "date": "2026-10-31", "room": "Chauffage", "label": "Chauffage octobre 2026 (estimation, 6 h de marche)", "amount": 1.1, "kind": "other"}
+```
+
+- C'est une estimation (heures de marche relevées × puissance × prix), pas une facture : le libellé le dit.
+- L'identifiant est celui du mois : réexporter ne double pas, et Atelier ne reprend pas deux fois le même mois.
+- Sans heures de marche, sans puissance d'une clim qui a tourné ou sans prix du kWh, la dépense n'est pas écrite : aucun coût n'est inventé.
+- Atelier n'a rien à changer : il la reprend comme les autres dépenses (« Chauffage : Chauffage octobre 2026… »).
+
 ## Règles
 
 - Une dépense se reconnaît à son `id` : reprendre deux fois le même fichier n'ajoute rien.
