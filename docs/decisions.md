@@ -648,3 +648,8 @@ Décision : l'onglet Capteurs devient Appareils : les entrées vers les clims, l
 Contexte : Départ, Retour et Tout éteindre existaient sur l'écran Pilotage et sur le plan, pas à l'accueil.
 Décision : un bloc d'accueil les reprend. Départ et Retour passent par des fonctions partagées (`leaveHome`, `backHome`, aussi appelées par l'écran Pilotage) ; Tout éteindre et les scènes passent par `PlanCommands`, donc budget Onecta, lecture seule et verrou d'appui restent respectés. Chaque bouton n'apparaît que si de quoi l'exécuter est branché.
 Écarté : copier la section des scénarios du Pilotage (deux écrans à garder identiques) ; Velux et garage dans les actions rapides (un appui sans état ne se rejoue pas à l'aveugle).
+## 2026-12-04 : le ciel du schéma du soleil a ses propres couleurs
+
+Contexte : le schéma du lever et du coucher reprenait les couleurs du thème (trait gris, disque de la teinte d'accent), peu parlant.
+Décision : le schéma dessine un ciel aux couleurs fixes, identiques en thème clair et sombre (bleu le jour, orangé près du lever et du coucher, bleu nuit avec étoiles et lune), un soleil avec halo et rayons et un sol. Les heures et la durée du jour restent en texte sous le dessin, lisible par un lecteur d'écran.
+Écarté : des couleurs du thème (le ciel ne se lit plus comme un ciel) ; une image fixe (ne suit pas l'heure).
