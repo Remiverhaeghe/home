@@ -248,7 +248,8 @@ void main() {
     final vNode = pTester.getSemantics(
       find.byWidgetPredicate(
         (pWidget) =>
-            pWidget is Semantics && (pWidget.properties.customSemanticsActions?.isNotEmpty ?? false),
+            pWidget is Semantics &&
+            (pWidget.properties.customSemanticsActions?.isNotEmpty ?? false),
       ),
     );
     expect(vNode.label, 'Vue isométrique');

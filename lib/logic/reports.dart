@@ -78,11 +78,7 @@ DaySummary? buildEveningSummary(
     body: [
       vTexts.coldestOfDay(vLow.$1, vUnits.temp(vLow.$2.temp), _clock(vUnits, vLow.$2.at)),
       vTexts.hottestOfDay(vHigh.$1, vUnits.temp(vHigh.$2.temp), _clock(vUnits, vHigh.$2.at)),
-      vTexts.wettestOfDay(
-        vWet.$1,
-        '${vWet.$2.humidity.round()} %',
-        _clock(vUnits, vWet.$2.at),
-      ),
+      vTexts.wettestOfDay(vWet.$1, '${vWet.$2.humidity.round()} %', _clock(vUnits, vWet.$2.at)),
     ].join(' '),
   );
 }
