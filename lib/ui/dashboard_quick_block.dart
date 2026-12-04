@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/floor_scenes.dart';
 import '../logic/plan_scenes.dart';
 import '../state/house_plan_controller.dart';
 import '../state/pellet_controller.dart';
@@ -63,6 +64,20 @@ class DashboardQuickBlock extends StatelessWidget {
         for (final vScene in vRoom.scenes) (vRoom.name, vScene),
   ];
 
+  /// Scènes jouées dans toutes les pièces d'un étage qui les ont en commun.
+  List<FloorScene> _floorScenes() => onScene != null && housePlan != null
+      ? floorScenes(housePlan!.plan)
+      : const [];
+
+  Future<int> _playFloor(FloorScene pScene) async {
+    var rFailed = 0;
+    for (final (vRoom, vScene) in pScene.rooms) {
+      rFailed += await onScene!(vRoom, vScene);
+    }
+
+    return rFailed;
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -71,6 +86,7 @@ class DashboardQuickBlock extends StatelessWidget {
       listenable: Listenable.merge([?plan, ?housePlan]),
       builder: (pContext, _) {
         final vScenes = _scenes();
+        final vFloors = _floorScenes();
         if (plan == null && onAllOff == null && vScenes.isEmpty) {
           return const SizedBox.shrink();
         }
@@ -105,6 +121,13 @@ class DashboardQuickBlock extends StatelessWidget {
                     icon: const Icon(Icons.power_off_outlined),
                     label: Text(vTexts.housePlanAllOff),
                     onPressed: () => _report(pContext, onAllOff!),
+                  ),
+                for (final vFloor in vFloors)
+                  ActionChip(
+                    key: Key('dash-quick-floor-${vFloor.floor}-${vFloor.name}'),
+                    avatar: const Icon(Icons.layers_outlined),
+                    label: Text(vTexts.dashQuickFloorScene(vFloor.floor, vFloor.name)),
+                    onPressed: () => _report(pContext, () => _playFloor(vFloor)),
                   ),
                 for (final (vRoom, vScene) in vScenes)
                   ActionChip(

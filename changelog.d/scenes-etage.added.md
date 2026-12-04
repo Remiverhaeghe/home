@@ -1,0 +1,1 @@
+- Accueil, actions rapides : une scène portant le même nom dans au moins deux pièces d'un étage (« Nuit ») donne un bouton « Étage 0 · Nuit » qui joue la scène de chacune de ces pièces, avec ses propres réglages. Rien à régler de plus.

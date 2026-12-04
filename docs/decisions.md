@@ -701,3 +701,9 @@ Décision : le bloc « En marche » écrit l'écart sous une clim allumée quand
 Contexte : le bilan du soir écrit déjà des phrases de conseil en français dans la logique (`tomorrowAdvice`), pratique pour une notification mais pas traduisible pour l'écran.
 Décision : l'accueil a son propre calcul, `dayAdvice`, qui renvoie des conseils structurés (genre, jour, valeur) que l'écran met en phrases traduites et dans l'unité choisie. Il reprend les fonctions de l'écran des prévisions (`frostAhead`, `hotDaysAhead`, `preheatAdvice`), donc les mêmes seuils. Le bloc disparaît sans conseil. Il n'est pas ajouté aux accueils déjà personnalisés : les blocs sont rangés par nom, l'utilisateur l'active dans le réglage.
 Écarté : réutiliser `tomorrowAdvice` (phrases en français figées, demain seulement) ; l'imposer en tête à tout le monde (un accueil réglé à la main ne bouge pas).
+
+## 2026-12-04 : une scène d'étage, c'est le nom commun des scènes de pièce
+
+Contexte : les scènes se rangent par pièce ; éteindre ou régler tout un étage demande de les lancer une à une.
+Décision : quand au moins deux pièces d'un même étage ont une scène du même nom (sans tenir compte de la casse), l'accueil propose « Étage N · nom », qui joue la scène de chacune de ces pièces avec ses propres réglages (consigne comprise). Pas de nouveau réglage, pas de nouveau fichier : le plan existant suffit.
+Écarté : des scènes d'étage stockées à part (une seconde liste à tenir à jour avec celle des pièces) ; imposer les mêmes réglages à toutes les pièces (une chambre et une cuisine n'ont pas la même consigne).

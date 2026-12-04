@@ -101,6 +101,8 @@
   "dashQuickTitle": "Quick actions",
   "dashQuickLeave": "Leaving",
   "dashQuickBack": "Back home",
+  "dashQuickFloorScene": "Floor {floor} · {name}",
+  "@dashQuickFloorScene": {"placeholders": {"floor": {"type": "int"}, "name": {"type": "String"}}},
   "dashBlockPlan": "House plan",
   "dashPlanTitle": "Plan",
   "dashStatusQuiet": "Nothing to report: no alert, no heating running.",
