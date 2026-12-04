@@ -737,3 +737,9 @@ Décision : ces lignes sont retirées. Le diagnostic des modules à clé (code 4
 Contexte : le TP357S n'expose pas le service de pile standard ; les outils libres (ESPHome, Theengs) lisent un palier dans les données du fabricant de l'annonce, pour le TP357 d'origine.
 Décision : `parseAdvertisementBattery` lit les deux bits de poids faible de l'octet 4 (faible, moyen, plein) et la ligne d'annonce du journal détaillé l'écrit à côté des octets bruts. Rien n'est affiché ni notifié tant que le décodage n'est pas confirmé sur un TP357S réel. Le diagnostic des trames brutes est ouvert au TP357S, pour décoder son historique d'après des trames réelles.
 Écarté : afficher un niveau de pile non vérifié (une fausse alerte « pile faible » est pire que pas d'alerte) ; écrire un décodage d'historique TP357S sans trame.
+
+## 2026-12-04 : Velux io-homecontrol par une carte Arduino, pas par la passerelle KLF 200
+
+Contexte : les Velux ne se pilotent que par leurs télécommandes. La passerelle KLF 200 est arrêtée, son protocole binaire n'a pas pu être vérifié et rien ne permet de le tester ici.
+Décision : une carte Wi-Fi à optocoupleurs appuie sur les touches de la télécommande. Le croquis imite l'interface HTTP d'un Shelly 1 d'ancienne génération, que Home sait déjà piloter : aucun code d'appli à écrire, aucune confirmation de position.
+Écarté : un lien KLF 200 écrit sans la spécification ni la passerelle ; le cloud Velux Active (rien sur Internet) ; un relais mécanique sur la télécommande (alimentée en 3 V, l'optocoupleur isole mieux).
