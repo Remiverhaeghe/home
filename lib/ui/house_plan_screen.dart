@@ -164,12 +164,8 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                       plan: vPlan,
                       infos: _infos,
                       floorName: (pFloor) => floorName(vTexts, pFloor),
-                      onRoom: (pRoom) => showRoomSheet(
-                        pContext,
-                        widget.controller,
-                        pRoom,
-                        link: widget.link,
-                      ),
+                      onRoom: (pRoom) =>
+                          showRoomSheet(pContext, widget.controller, pRoom, link: widget.link),
                     ),
                     const SizedBox(height: 8),
                     Text(vTexts.housePlanIsoHint, style: Theme.of(pContext).textTheme.bodySmall),

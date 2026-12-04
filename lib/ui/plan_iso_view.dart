@@ -103,7 +103,10 @@ class _IsoPainter extends CustomPainter {
 
   void _label(Canvas pCanvas, String pText, Offset pAt, {TextStyle? style}) {
     final vPainter = TextPainter(
-      text: TextSpan(text: pText, style: style ?? this.style.copyWith(color: scheme.onSurface)),
+      text: TextSpan(
+        text: pText,
+        style: style ?? this.style.copyWith(color: scheme.onSurface),
+      ),
       textDirection: TextDirection.ltr,
       maxLines: 1,
       ellipsis: '…',
@@ -138,7 +141,10 @@ class _IsoPainter extends CustomPainter {
         pCanvas
           ..drawPath(_polygon(vRight), Paint()..color = scheme.outlineVariant)
           ..drawPath(_polygon(vFront), Paint()..color = scheme.outline)
-          ..drawPath(_polygon(layout.top(vFloor, vZone)), Paint()..color = scheme.surfaceContainerHighest)
+          ..drawPath(
+            _polygon(layout.top(vFloor, vZone)),
+            Paint()..color = scheme.surfaceContainerHighest,
+          )
           ..drawPath(_polygon(layout.top(vFloor, vZone)), vEdge);
         if (vRoom.zones.first == vZone) {
           final vCenter = layout.point(
