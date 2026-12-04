@@ -49,7 +49,14 @@ void main() {
   });
 
   test('douche, bain et lessive ne sont proposés que dans la salle de bain ou d\'eau', () {
-    for (final vRoom in ['Salle de bain', 'salle d\'eau', 'Salle d\'eau', 'SDB', 'Bain', 'Douche']) {
+    for (final vRoom in [
+      'Salle de bain',
+      'salle d\'eau',
+      'Salle d\'eau',
+      'SDB',
+      'Bain',
+      'Douche',
+    ]) {
       expect(isBathroom(vRoom), isTrue, reason: vRoom);
       expect(boostKindsFor(vRoom), [BoostKind.shower, BoostKind.bath, BoostKind.laundry]);
     }
