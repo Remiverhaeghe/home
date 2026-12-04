@@ -672,3 +672,8 @@ Décision : avec les onglets, le menu ne garde que les réglages, les données e
 Contexte : le journal des erreurs et le rapport vivaient dans À propos, les journaux de réglages et détaillé dans Réglages, les commandes dans la chronologie, les alertes sous les heures calmes ; le rapport de problème reprend déjà les erreurs et le détail, d'où des fichiers qui se recoupent.
 Décision : un écran Journaux à onglets (erreurs avec le rapport, réglages, détail, commandes, alertes), ouvert depuis le menu, Réglages et À propos. Chaque onglet réutilise la vue existante, un onglet sans source n'apparaît pas. La chronologie de la maison garde son écran, sans l'onglet des commandes.
 Écarté : fusionner les fichiers exportés (le rapport en est déjà la somme) ; retirer l'accès par les heures calmes (l'historique des alertes y garde son lien).
+## 2026-12-04 : le ciel du schéma du soleil a ses propres couleurs
+
+Contexte : le schéma du lever et du coucher reprenait les couleurs du thème (trait gris, disque de la teinte d'accent), peu parlant.
+Décision : le schéma dessine un ciel aux couleurs fixes, identiques en thème clair et sombre (bleu le jour, orangé près du lever et du coucher, bleu nuit avec étoiles et lune), un soleil avec halo et rayons et un sol. Les heures et la durée du jour restent en texte sous le dessin, lisible par un lecteur d'écran.
+Écarté : des couleurs du thème (le ciel ne se lit plus comme un ciel) ; une image fixe (ne suit pas l'heure).
