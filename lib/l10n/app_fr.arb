@@ -137,6 +137,8 @@
   "@dashRunningTurnOn": {"placeholders": {"temp": {"type": "String"}}},
   "dashRunningTurnOnFailed": "{name} ne s'est pas allumée.",
   "@dashRunningTurnOnFailed": {"placeholders": {"name": {"type": "String"}}},
+  "dashRunningGap": "Sa sonde lit {probe}, le capteur de la pièce {sensor}.",
+  "@dashRunningGap": {"placeholders": {"probe": {"type": "String"}, "sensor": {"type": "String"}}},
   "dashAlertsTitle": "Alertes",
   "dashAlertsNone": "Aucune alerte pour l'instant.",
   "dashAttentionTitle": "À surveiller",

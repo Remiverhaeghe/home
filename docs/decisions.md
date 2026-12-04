@@ -689,3 +689,9 @@ Décision : si tous les capteurs suivis sont muets au même tour, le service com
 Contexte : le bloc « En marche » règle la consigne des appareils allumés, mais allumer une clim demandait d'ouvrir son écran, puis régler la consigne.
 Décision : sous le bloc, une ligne par clim éteinte (locale ou Onecta) avec « Allumer à 21 °C » : mise en marche puis consigne par les mêmes commandes que le plan, donc budget Onecta et pauses inclus. La consigne de 21 °C est celle des scènes « chaud » du plan, pas un réglage de plus. Le poêle n'y figure pas : son allumage est lent et passe par son écran.
 Écarté : un sélecteur de température dans le bloc (plus de gestes que d'écran de clim) ; reprendre la dernière consigne de la clim (souvent froide, hors saison).
+
+## 2026-12-04 : l'écart de sonde est une information, pas une alerte
+
+Contexte : la sonde d'une clim est près du plafond ; elle lit souvent plus chaud que la pièce et la clim coupe avant que la pièce ne soit à la consigne.
+Décision : le bloc « En marche » écrit l'écart sous une clim allumée quand il atteint 3 °C (valeur de départ, `probeGapThreshold`), en comparant la sonde à la moyenne des capteurs de la même pièce (celle de la clim, par son capteur lié). Pas de notification : l'écart est constant et ne se corrige pas d'un geste.
+Écarté : une alerte (bruit permanent pour une clim mal placée) ; corriger la consigne automatiquement (le réglage d'un décalage revient à l'utilisateur).

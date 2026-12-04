@@ -163,4 +163,30 @@ void main() {
 
     expect(find.text('Chambre ne s\'est pas allumée.'), findsOneWidget);
   });
+
+  testWidgets('l\'écart entre la sonde de la clim et le capteur de la pièce se lit', (
+    pTester,
+  ) async {
+    const vHot = PlanDeviceInfo(
+      kind: PlanDeviceKind.clim,
+      ref: 'h',
+      name: 'Salon',
+      on: true,
+      temp: 25,
+      target: 21,
+      room: 'Salon',
+    );
+    const vRoomSensor = PlanDeviceInfo(
+      kind: PlanDeviceKind.sensor,
+      ref: 's',
+      name: 'Salon',
+      temp: 20,
+      room: 'Salon',
+    );
+    await pTester.pumpWidget(
+      localized(const Scaffold(body: DashboardRunningBlock(infos: [vHot, vRoomSensor]))),
+    );
+
+    expect(find.text('Sa sonde lit 25,0 °C, le capteur de la pièce 20,0 °C.'), findsOneWidget);
+  });
 }

@@ -49,6 +49,7 @@ List<PlanDeviceInfo> planDeviceInfos({
         ref: vUnit.host,
         name: vUnit.name,
         on: vControls[vUnit.host]?.power,
+        temp: ac?.statusOf(vUnit.host)?.state?.sensors.indoorTemp,
         target: vControls[vUnit.host]?.setpointDegrees,
         room: vUnit.sensorName == null ? null : _roomOf(house, vUnit.sensorName!),
       ),

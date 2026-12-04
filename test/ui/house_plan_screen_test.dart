@@ -425,7 +425,7 @@ void main() {
 
       await pTester.tap(find.byKey(const Key('plan-device-clim-10.0.0.5')));
       await pTester.pumpAndSettle();
-      expect(find.text('En marche · 23,5 °C · consigne 22,0 °C'), findsNothing);
+      expect(find.text('En marche · 23,5 °C · consigne 22,0 °C'), findsOneWidget);
       await pTester.tap(find.byKey(const Key('plan-device-raise')));
       await pTester.pump();
       expect(find.text('consigne 22,5 °C'), findsOneWidget);
