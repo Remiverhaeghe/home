@@ -598,6 +598,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               pelletController: widget.pelletController,
               acController: widget.acController,
               budget: widget.budget,
+              housePlan: widget.housePlan,
+              onOpenPlan: (pContext) => _sensorsScreen().openHousePlan(pContext),
               roomLinks: _roomLinks,
               prefs: widget.dashboardPrefs,
               onShowSensors: pShowSensors,

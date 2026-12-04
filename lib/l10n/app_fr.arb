@@ -96,6 +96,8 @@
   "dashBlockAc": "Climatisations",
   "dashBlockStatus": "Bandeau d'état",
   "dashBlockCold": "Pièces froides",
+  "dashBlockPlan": "Plan de la maison",
+  "dashPlanTitle": "Plan",
   "dashStatusQuiet": "Rien à signaler : aucune alerte, pas de chauffage en marche.",
   "dashStatusAlerts": "{count, plural, one{1 alerte} other{{count} alertes}}",
   "@dashStatusAlerts": {"placeholders": {"count": {"type": "int"}}},

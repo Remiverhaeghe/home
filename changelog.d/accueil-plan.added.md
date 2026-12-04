@@ -1,0 +1,1 @@
+- Accueil : un bloc « Plan de la maison » montre le plan en petit, chaque pièce colorée par sa température, avec une puce par étage ; un toucher ouvre le plan complet. Il se retire dans le réglage de l'accueil.

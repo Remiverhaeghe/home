@@ -485,37 +485,7 @@ class SensorsScreen extends StatelessWidget {
           MenuEntry(
             Icons.map_outlined,
             pTexts.housePlanOpen,
-            () => _open(
-              pContext,
-              (_) => HousePlanScreen(
-                controller: housePlan!,
-                house: houseController?.house ?? const House(),
-                saveFile: saveFile,
-                link: PlanDevicesLink(
-                  live: Listenable.merge([
-                    controller,
-                    ?acController,
-                    ?onectaController,
-                    ?pelletController,
-                    ?relayController,
-                  ]),
-                  infos: () => planDeviceInfos(
-                    sensors: controller.sensors,
-                    ac: acController,
-                    onecta: onectaController,
-                    pellet: pelletController,
-                    relays: relayController,
-                    house: houseController?.house ?? const House(),
-                  ),
-                  commands: PlanCommands(
-                    ac: acController,
-                    onecta: onectaController,
-                    pellet: pelletController,
-                    relays: relayController,
-                  ),
-                ),
-              ),
-            ),
+            () => openHousePlan(pContext),
           ),
         if (planController != null)
           MenuEntry(
@@ -810,6 +780,41 @@ class SensorsScreen extends StatelessWidget {
           ]),
         for (final vGroup in _menuGroups(pContext, vTexts)) close(vGroup),
       ],
+    );
+  }
+
+  /// Ouvre le plan complet de la maison, avec l'état et les commandes des appareils posés.
+  void openHousePlan(BuildContext pContext) {
+    _open(
+      pContext,
+      (_) => HousePlanScreen(
+                controller: housePlan!,
+                house: houseController?.house ?? const House(),
+                saveFile: saveFile,
+                link: PlanDevicesLink(
+                  live: Listenable.merge([
+                    controller,
+                    ?acController,
+                    ?onectaController,
+                    ?pelletController,
+                    ?relayController,
+                  ]),
+                  infos: () => planDeviceInfos(
+                    sensors: controller.sensors,
+                    ac: acController,
+                    onecta: onectaController,
+                    pellet: pelletController,
+                    relays: relayController,
+                    house: houseController?.house ?? const House(),
+                  ),
+                  commands: PlanCommands(
+                    ac: acController,
+                    onecta: onectaController,
+                    pellet: pelletController,
+                    relays: relayController,
+                  ),
+                ),
+              ),
     );
   }
 
