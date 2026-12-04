@@ -180,4 +180,5 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] P4, commande d'une pièce d'un coup (clims, Velux, consigne) (tout allumer, tout éteindre et consigne commune aux clims ; le poêle n'est allumé que depuis sa feuille ; Velux et garage jamais en groupe)
 - [x] P5, zones dans une même pièce
 - [x] P6, vue isométrique (étages empilés, pièces à murs bas, pastilles d'appareils ; un toucher ouvre la pièce)
-- [ ] P7, export du plan, captures, widget et recherche
+- [x] P7, export du plan en image PNG, captures du plan à plat et en isométrique, recherche (l'écran est dans le menu Maison, donc trouvé par la loupe)
+- [ ] P8, widget d'écran d'accueil montrant une pièce du plan (non fait : demande du code natif Android à vérifier sur téléphone)

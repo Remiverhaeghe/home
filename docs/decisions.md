@@ -582,3 +582,9 @@ Décision : « Tout allumer » et la consigne commune ne visent que les clims à
 Contexte : Rémi voulait une vision « 3D » de la maison, le choix du plan 2D par étage laissait l'isométrique en option.
 Décision : projection isométrique calculée dans `lib/logic/plan_iso.dart` (testée) et dessinée par un `CustomPainter` ; les étages sont empilés verticalement sans se recouvrir, murs bas pour voir l'intérieur, toucher d'une pièce retrouvé par inversion de la projection.
 Écarté : un moteur 3D (dépendance lourde, aucun gain pour poser et régler des appareils) ; superposer les étages avec une vraie hauteur (l'étage haut cache le bas).
+
+## 2026-12-04 : export du plan en image, pas en PDF
+
+Contexte : lot P7 du plan, export et partage.
+Décision : l'export est une image PNG de ce qui est affiché (étage à plat ou vue isométrique), prise sur le fond de l'écran par un `RepaintBoundary` et enregistrée par le même sélecteur de fichier que les autres exports. Le plan lui-même est déjà dans la sauvegarde (`plan-maison.json`).
+Écarté : un PDF (il faudrait redessiner le plan avec une seconde chaîne de dessin à garder identique) ; un widget d'écran d'accueil sur le plan, reporté (P8) car il demande du code natif qui ne se vérifie que sur téléphone.

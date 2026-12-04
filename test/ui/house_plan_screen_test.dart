@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
@@ -252,6 +254,45 @@ void main() {
     await pTester.tap(find.byKey(const Key('plan-iso-toggle')));
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('plan-canvas')), findsOneWidget);
+  });
+
+  testWidgets('exporter le plan enregistre une image PNG', (pTester) async {
+    pTester.view.physicalSize = const Size(800, 1800);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    vStore = MemoryHousePlanStore();
+    vController = HousePlanController(vStore);
+    await vController.load(seed: vHouse);
+    final vSaved = <(String, Uint8List)>[];
+    await pTester.pumpWidget(
+      localized(
+        HousePlanScreen(
+          controller: vController,
+          house: vHouse,
+          saveFile: (pName, pBytes) async {
+            vSaved.add((pName, pBytes));
+
+            return true;
+          },
+        ),
+      ),
+    );
+
+    await pTester.runAsync(() async {
+      await pTester.tap(find.byKey(const Key('plan-export')));
+      for (var vWait = 0; vWait < 50 && vSaved.isEmpty; vWait++) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+    });
+
+    expect(vSaved.single.$1, 'home-plan.png');
+    expect(vSaved.single.$2.sublist(1, 4), [0x50, 0x4E, 0x47]);
+  });
+
+  testWidgets('sans moyen d\'enregistrer, l\'export n\'est pas proposé', (pTester) async {
+    await open(pTester);
+
+    expect(find.byKey(const Key('plan-export')), findsNothing);
   });
 
   group('réglages depuis le plan', () {

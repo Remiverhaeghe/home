@@ -628,6 +628,7 @@
   "housePlanIso": "Vue isométrique",
   "housePlanFlat": "Vue à plat",
   "housePlanIsoHint": "Touche une pièce pour la régler.",
+  "housePlanExport": "Exporter le plan en image",
   "housePlanProblemEmptyName": "Donne un nom à la pièce.",
   "housePlanProblemDuplicateName": "Ce nom est déjà pris.",
   "housePlanProblemBadSize": "Les côtés vont de 0,5 à 30 m.",

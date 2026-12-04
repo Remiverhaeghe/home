@@ -476,6 +476,7 @@ class SensorsScreen extends StatelessWidget {
               (_) => HousePlanScreen(
                 controller: housePlan!,
                 house: houseController?.house ?? const House(),
+                saveFile: saveFile,
                 link: PlanDevicesLink(
                   live: Listenable.merge([
                     controller,

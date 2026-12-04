@@ -1,4 +1,8 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/house.dart';
@@ -15,12 +19,21 @@ import 'plan_room_sheet.dart';
 
 /// Plan de la maison, étage par étage : on glisse les pièces, on touche une pièce pour la régler.
 class HousePlanScreen extends StatefulWidget {
-  const HousePlanScreen({super.key, required this.controller, required this.house, this.link});
+  const HousePlanScreen({
+    super.key,
+    required this.controller,
+    required this.house,
+    this.link,
+    this.saveFile,
+  });
 
   final HousePlanController controller;
 
   /// Pièces déjà saisies, pour « Repartir de mes pièces ».
   final House house;
+
+  /// Enregistre l'image du plan ; sans lui, le bouton d'export n'apparaît pas.
+  final Future<bool> Function(String pFileName, Uint8List pBytes)? saveFile;
 
   /// Appareils connus, leur état en direct et leurs commandes ; sans lui, le plan se dessine sans
   /// appareils.
@@ -32,6 +45,7 @@ class HousePlanScreen extends StatefulWidget {
 
 class _HousePlanScreenState extends State<HousePlanScreen> {
   int? _floor;
+  final _exportKey = GlobalKey();
   var _iso = false;
 
   /// Déplacement en cours d'une pièce, en pixels.
@@ -76,6 +90,25 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
   void _say(String pMessage) => ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(pMessage)));
+
+  /// Image PNG de ce qui est affiché (étage à plat ou vue isométrique), sur le fond de l'écran.
+  Future<void> _export() async {
+    final vBoundary = _exportKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+    if (vBoundary == null) {
+      return;
+    }
+    final vImage = await vBoundary.toImage(pixelRatio: 3);
+    final vData = await vImage.toByteData(format: ui.ImageByteFormat.png);
+    if (vData == null) {
+      return;
+    }
+    await widget.saveFile!('home-plan.png', vData.buffer.asUint8List());
+  }
+
+  Widget _exportable(BuildContext pContext, Widget pChild) => RepaintBoundary(
+    key: _exportKey,
+    child: ColoredBox(color: Theme.of(pContext).colorScheme.surface, child: pChild),
+  );
 
   Future<void> _reset() async {
     final vTexts = AppLocalizations.of(context);
@@ -140,6 +173,13 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                   icon: Icon(_iso ? Icons.grid_on : Icons.view_in_ar_outlined),
                   onPressed: () => setState(() => _iso = !_iso),
                 ),
+              if (!vPlan.isEmpty && widget.saveFile != null)
+                IconButton(
+                  key: const Key('plan-export'),
+                  tooltip: vTexts.housePlanExport,
+                  icon: const Icon(Icons.ios_share),
+                  onPressed: _export,
+                ),
               IconButton(
                 key: const Key('plan-reset'),
                 tooltip: vTexts.housePlanFromRooms,
@@ -160,12 +200,15 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
               ? ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                   children: [
-                    PlanIsoView(
-                      plan: vPlan,
-                      infos: _infos,
-                      floorName: (pFloor) => floorName(vTexts, pFloor),
-                      onRoom: (pRoom) =>
-                          showRoomSheet(pContext, widget.controller, pRoom, link: widget.link),
+                    _exportable(
+                      pContext,
+                      PlanIsoView(
+                        plan: vPlan,
+                        infos: _infos,
+                        floorName: (pFloor) => floorName(vTexts, pFloor),
+                        onRoom: (pRoom) =>
+                            showRoomSheet(pContext, widget.controller, pRoom, link: widget.link),
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(vTexts.housePlanIsoHint, style: Theme.of(pContext).textTheme.bodySmall),
@@ -187,7 +230,7 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    _canvas(pContext, vPlan, vFloor),
+                    _exportable(pContext, _canvas(pContext, vPlan, vFloor)),
                     const SizedBox(height: 8),
                     Text(vTexts.housePlanHint, style: Theme.of(pContext).textTheme.bodySmall),
                   ],
