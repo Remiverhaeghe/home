@@ -10,6 +10,7 @@ import 'l10n/gen/app_localizations.dart';
 import 'state/ac_controller.dart';
 import 'state/plan_controller.dart';
 import 'state/house_controller.dart';
+import 'state/house_plan_controller.dart';
 import 'ble/tp357_link.dart';
 import 'ble/xiaomi_link.dart';
 import 'logic/ac_units.dart';
@@ -74,6 +75,7 @@ class HomeApp extends StatefulWidget {
     this.settingsJournal,
     this.access,
     this.houseController,
+    this.housePlan,
     this.weatherController,
     this.backupFiles,
     this.appearance,
@@ -125,6 +127,7 @@ class HomeApp extends StatefulWidget {
   /// Code d'accès et lecture seule.
   final AccessControls? access;
   final HouseController? houseController;
+  final HousePlanController? housePlan;
   final WeatherController? weatherController;
   final BackupFiles? backupFiles;
 
@@ -306,6 +309,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     settingsJournal: widget.settingsJournal,
     access: widget.access,
     houseController: widget.houseController,
+    housePlan: widget.housePlan,
     weatherController: widget.weatherController,
     backupFiles: widget.backupFiles,
     appearance: widget.appearance,

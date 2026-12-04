@@ -552,3 +552,9 @@ Décision : `PlanRunner` appelle `tickOnecta` après le plan des clims locales, 
 Contexte : Rémi veut une vue globale de la maison où poser capteurs, clims, poêle et Velux, et gérer chaque pièce, y compris un grand salon qui en contient plusieurs de chaque.
 Décision : plan 2D par étage (pièces en rectangles, dimensions en millimètres), appareils existants posés par lien et position, vue isométrique en option plus tard. Spécification et lots P0 à P7 dans `docs/plan-maison.md`.
 Écarté : une vraie 3D (lourde, longue à tester, peu utile pour poser des appareils) ; des murs tracés point par point (saisie trop longue) ; un plan importé en fond (pas de dimensions exploitables).
+
+## 2026-12-04 : plan enregistré à part, tiré des pièces saisies
+
+Contexte : les pièces existent déjà dans `maison.json` (`House.places`), le plan doit les reprendre sans les casser.
+Décision : `plan-maison.json` est un fichier séparé ; tant qu'il n'existe pas, le plan se déduit des pièces saisies (`planFromHouse`) et ne s'écrit qu'à la première modification. La pièce est le nom partagé avec les capteurs ; la zone et la pièce d'un appareil se déduisent de sa position.
+Écarté : fusionner le plan dans `maison.json` (migration risquée, fichier déjà lu par d'autres écrans) ; stocker la pièce dans chaque appareil (position et pièce pourraient diverger).
