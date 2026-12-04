@@ -35,7 +35,9 @@ List<DayAdvice> dayAdvice({
   final vToday = DateTime(pNow.year, pNow.month, pNow.day);
   final rAdvice = <DayAdvice>[];
   for (final vFrost in frostAhead(pForecast, pNow, pDays: 2)) {
-    rAdvice.add(DayAdvice(kind: AdviceKind.frost, today: vFrost.day == vToday, value: vFrost.value));
+    rAdvice.add(
+      DayAdvice(kind: AdviceKind.frost, today: vFrost.day == vToday, value: vFrost.value),
+    );
   }
   for (final vHot in hotDaysAhead(pForecast, pNow, pDays: 2)) {
     rAdvice.add(DayAdvice(kind: AdviceKind.hot, today: vHot.day == vToday, value: vHot.value));
