@@ -495,10 +495,7 @@ void main() {
       await pTester.ensureVisible(find.byKey(const Key('plan-scene-add')));
       await pTester.tap(find.byKey(const Key('plan-scene-add')));
       await pTester.pumpAndSettle();
-      expect(
-        pTester.widget<FilledButton>(find.byKey(const Key('scene-save'))).onPressed,
-        isNull,
-      );
+      expect(pTester.widget<FilledButton>(find.byKey(const Key('scene-save'))).onPressed, isNull);
 
       await pTester.enterText(find.byKey(const Key('scene-name')), 'Confort');
       await pTester.tap(find.byKey(const Key('scene-raise')));

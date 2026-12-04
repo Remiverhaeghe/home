@@ -111,11 +111,10 @@ void main() {
     await vAc.refresh();
     final vCommands = PlanCommands(ac: vAc);
 
-    final vFailed = await runScene(
-      vCommands,
-      const [vClim, vButton],
-      const PlanScene(name: 'Confort', on: true, setpoint: 23),
-    );
+    final vFailed = await runScene(vCommands, const [
+      vClim,
+      vButton,
+    ], const PlanScene(name: 'Confort', on: true, setpoint: 23));
 
     expect(vFailed, 0);
     expect(vDaikin.written.last.$2.power, isTrue);
@@ -134,11 +133,10 @@ void main() {
     await vAc.refresh();
     final vCommands = PlanCommands(ac: vAc);
 
-    final vFailed = await runScene(
-      vCommands,
-      const [vClim, vButton],
-      const PlanScene(name: 'Nuit', on: false),
-    );
+    final vFailed = await runScene(vCommands, const [
+      vClim,
+      vButton,
+    ], const PlanScene(name: 'Nuit', on: false));
 
     expect(vFailed, 0);
     expect(vDaikin.written, hasLength(1));

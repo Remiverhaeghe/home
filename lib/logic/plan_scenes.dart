@@ -37,7 +37,11 @@ class PlanScene {
 
 List<Map<String, Object?>> scenesJson(List<PlanScene> pScenes) => [
   for (final vScene in pScenes)
-    {'name': vScene.name, 'on': vScene.on, if (vScene.setpoint != null) 'setpoint': vScene.setpoint},
+    {
+      'name': vScene.name,
+      'on': vScene.on,
+      if (vScene.setpoint != null) 'setpoint': vScene.setpoint,
+    },
 ];
 
 /// Relit les scènes d'une pièce : une entrée abîmée, sans nom ou en double est ignorée, et le
