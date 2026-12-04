@@ -68,7 +68,7 @@ void main() {
     await pTester.pumpWidget(HomeApp(startTab: 1, controller: vSensors, appearance: vController));
     await pTester.pumpAndSettle();
 
-    expect(find.text('Capteurs de la maison'), findsOneWidget);
+    expect(find.text('Appareils'), findsOneWidget);
 
     await vController.setLanguage(AppLanguage.english);
     await pTester.pumpAndSettle();

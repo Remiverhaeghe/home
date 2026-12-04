@@ -71,11 +71,13 @@ void main() {
   testWidgets('une pièce se trouve par le menu, l\'aide d\'un écran s\'ouvre', (pTester) async {
     await openApp(pTester);
 
-    await openMenuEntry(pTester, 'Les pièces');
+    await pTester.tap(find.byKey(const Key('tab-rooms')));
+    await pTester.pumpAndSettle();
 
     expect(find.text('Les pièces'), findsWidgets);
 
-    await goBackToSensors(pTester);
+    await pTester.tap(find.byKey(const Key('tab-sensors')));
+    await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('help-sensors')));
     await pTester.pumpAndSettle();
 
@@ -98,12 +100,15 @@ void main() {
     );
     await pTester.pumpAndSettle();
 
-    await openMenuEntry(pTester, 'Les pièces');
+    await pTester.tap(find.byKey(const Key('tab-rooms')));
+    await pTester.pumpAndSettle();
     await pTester.scrollUntilVisible(
       find.byKey(const Key('room-Salon')),
       300,
       scrollable: find.byType(Scrollable).first,
     );
+    await pTester.ensureVisible(find.byKey(const Key('room-Salon')));
+    await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('room-Salon')));
     await pTester.pumpAndSettle();
     await pTester.ensureVisible(find.byKey(const Key('budget-add')));
@@ -119,7 +124,8 @@ void main() {
     expect(vStore.saved.items.single.room, 'Salon');
 
     await goBack(pTester);
-    await goBackToSensors(pTester);
+    await pTester.tap(find.byKey(const Key('tab-sensors')));
+    await pTester.pumpAndSettle();
 
     expect(find.byTooltip('Rechercher'), findsOneWidget);
   });
