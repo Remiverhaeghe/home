@@ -31,9 +31,7 @@ class WhyColdSection extends StatelessWidget {
         vRates.add(vRate);
       }
     }
-    final vHouseRate = vRates.isEmpty
-        ? null
-        : vRates.reduce((pA, pB) => pA + pB) / vRates.length;
+    final vHouseRate = vRates.isEmpty ? null : vRates.reduce((pA, pB) => pA + pB) / vRates.length;
     final vReadings = sensor.readings;
     if (vReadings.isEmpty ||
         vReadings.last.temp >= coldBelow ||

@@ -34,11 +34,7 @@ void main() {
     });
 
     test('un dehors proche de la pièce explique le froid', () {
-      final vFound = whyCold(
-        pReadings: _steady(17),
-        pNow: _now,
-        pOutdoor: [_at(Duration.zero, 6)],
-      );
+      final vFound = whyCold(pReadings: _steady(17), pNow: _now, pOutdoor: [_at(Duration.zero, 6)]);
       expect(vFound.single.cause, ColdCause.outdoorCold);
       expect(vFound.single.value, 6);
     });
@@ -66,7 +62,15 @@ void main() {
     });
 
     test('un seuil de froid réglé plus haut change le verdict', () {
-      expect(whyCold(pReadings: _steady(20), pNow: _now, pColdBelow: 21, pOutdoor: [_at(Duration.zero, 15)]), isNotEmpty);
+      expect(
+        whyCold(
+          pReadings: _steady(20),
+          pNow: _now,
+          pColdBelow: 21,
+          pOutdoor: [_at(Duration.zero, 15)],
+        ),
+        isNotEmpty,
+      );
     });
   });
 }
