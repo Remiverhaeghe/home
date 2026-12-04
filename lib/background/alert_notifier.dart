@@ -132,6 +132,9 @@ const summaryNotificationId = 1;
 const eveningNotificationId = 2;
 const weeklyNotificationId = 3;
 
+/// Relevé interrompu depuis longtemps.
+const outageNotificationId = 4;
+
 /// Numéro stable d'une alerte : la même alerte remplace sa notification.
 int notificationId(SensorAlert pAlert) => pAlert.key.hashCode & 0x7fffffff;
 

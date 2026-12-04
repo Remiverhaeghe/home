@@ -677,3 +677,9 @@ Décision : un écran Journaux à onglets (erreurs avec le rapport, réglages, d
 Contexte : le schéma du lever et du coucher reprenait les couleurs du thème (trait gris, disque de la teinte d'accent), peu parlant.
 Décision : le schéma dessine un ciel aux couleurs fixes, identiques en thème clair et sombre (bleu le jour, orangé près du lever et du coucher, bleu nuit avec étoiles et lune), un soleil avec halo et rayons et un sol. Les heures et la durée du jour restent en texte sous le dessin, lisible par un lecteur d'écran.
 Écarté : des couleurs du thème (le ciel ne se lit plus comme un ciel) ; une image fixe (ne suit pas l'heure).
+
+## 2026-12-04 : un relevé interrompu est un épisode, pas N capteurs en erreur
+
+Contexte : quand le Bluetooth ou le service s'arrête, chaque capteur suivi écrivait sa propre ligne au troisième tour manqué puis toutes les heures ; le journal se remplissait de lignes identiques sans dire pourquoi, et rien ne prévenait.
+Décision : si tous les capteurs suivis sont muets au même tour, le service compte un épisode (début au dernier relevé réussi), écrit une ligne au troisième tour puis toutes les heures avec la durée et la cause probable déduite de l'état du Bluetooth et de l'exemption d'économie de batterie, une ligne à la reprise, et notifie après 2 h puis toutes les 6 h. Si seuls certains capteurs sont muets, une seule ligne les liste. La cause est une probabilité, pas un diagnostic : le texte dit « probable ».
+Écarté : une notification dès le premier tour manqué (bruit pour un capteur hors de portée une minute) ; garder une ligne par capteur (illisible).

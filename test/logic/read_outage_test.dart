@@ -1,0 +1,110 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/read_health.dart';
+import 'package:home/logic/read_outage.dart';
+
+void main() {
+  group('cause probable', () {
+    test('le Bluetooth, l\'accès et la localisation passent avant le reste', () {
+      expect(readCause(pRadio: 'poweredOff', pExempt: true), ReadCause.bluetoothOff);
+      expect(readCause(pRadio: 'unauthorized', pExempt: true), ReadCause.noPermission);
+      expect(readCause(pRadio: 'locationServicesDisabled', pExempt: false), ReadCause.locationOff);
+    });
+
+    test('radio prête : l\'économie de batterie, sinon les capteurs eux-mêmes', () {
+      expect(readCause(pRadio: 'ready', pExempt: false), ReadCause.batterySaver);
+      expect(readCause(pRadio: 'ready', pExempt: true), ReadCause.silent);
+      expect(readCause(pRadio: 'unknown', pExempt: true), ReadCause.silent);
+    });
+
+    test('chaque cause a son texte', () {
+      for (final vCause in ReadCause.values) {
+        expect(readCauseText(vCause), isNotEmpty);
+      }
+    });
+  });
+
+  test('le dernier relevé réussi est le plus récent de tous les capteurs', () {
+    final vHealth = const ReadHealth()
+        .record('A', DateTime(2026, 12, 4, 9), pOk: true)
+        .record('B', DateTime(2026, 12, 4, 11), pOk: true)
+        .record('B', DateTime(2026, 12, 4, 12), pOk: false)
+        .record('C', DateTime(2026, 12, 4, 13), pOk: false);
+
+    expect(lastReadOk(vHealth), DateTime(2026, 12, 4, 11));
+    expect(lastReadOk(const ReadHealth()), isNull);
+  });
+
+  test('la durée se lit en minutes, heures ou jours', () {
+    expect(outageDuration(const Duration(minutes: 40)), '40 min');
+    expect(outageDuration(const Duration(hours: 3)), '3 h');
+    expect(outageDuration(const Duration(hours: 3, minutes: 5)), '3 h 05');
+    expect(outageDuration(const Duration(days: 2)), '2 j');
+    expect(outageDuration(const Duration(days: 2, hours: 4)), '2 j 4 h');
+  });
+
+  test('l\'épisode s\'écrit au troisième tour, puis une fois par heure', () {
+    expect(
+      [
+        for (var vRounds = 1; vRounds <= 40; vRounds++)
+          if (shouldLogOutage(vRounds)) vRounds,
+      ],
+      [3, 12, 24, 36],
+    );
+  });
+
+  test('la ligne d\'épisode donne la durée, le nombre de capteurs et la cause', () {
+    expect(
+      outageEntry(
+        DateTime(2026, 12, 7, 9, 5),
+        pFollowed: 4,
+        pFor: const Duration(hours: 3, minutes: 10),
+        pCause: ReadCause.bluetoothOff,
+      ),
+      '2026-12-07 09:05 Relevé en arrière-plan interrompu depuis 3 h 10 : 4 capteur(s) sur 4 '
+      'sans mesure. Cause probable : Bluetooth coupé',
+    );
+  });
+
+  test('la reprise dit combien de temps le relevé a été interrompu', () {
+    expect(
+      resumeEntry(DateTime(2026, 12, 7, 9, 5), const Duration(minutes: 55)),
+      '2026-12-07 09:05 Relevé en arrière-plan repris après 55 min d\'interruption',
+    );
+  });
+
+  test('les capteurs isolés tiennent sur une seule ligne, avec leur nom court', () {
+    expect(
+      silentSensorsEntry(DateTime(2026, 12, 7, 9, 5), [
+        (rank: 2, name: 'TP357S (5D8A)', misses: 3),
+        (rank: 4, name: 'TP357S (1C20)', misses: 12),
+      ], TimeoutException('pas de mesure')),
+      '2026-12-07 09:05 Relevé en arrière-plan : capteur 2 (TP357S (5D8A), 3 tours), '
+      '4 (TP357S (1C20), 12 tours) sans mesure (TimeoutException)',
+    );
+  });
+
+  group('notification', () {
+    final vNow = DateTime(2026, 12, 7, 12);
+
+    test('pas avant deux heures d\'interruption', () {
+      expect(outageNotifyDue(const Duration(minutes: 119), null, vNow), isFalse);
+      expect(outageNotifyDue(const Duration(hours: 2), null, vNow), isTrue);
+    });
+
+    test('puis toutes les six heures seulement', () {
+      const vLong = Duration(hours: 5);
+
+      expect(outageNotifyDue(vLong, vNow.subtract(const Duration(hours: 5)), vNow), isFalse);
+      expect(outageNotifyDue(vLong, vNow.subtract(const Duration(hours: 6)), vNow), isTrue);
+    });
+
+    test('le texte annonce la durée et la cause', () {
+      final vNotice = outageNotice(const Duration(hours: 3), ReadCause.batterySaver);
+
+      expect(vNotice.title, 'Relevé interrompu depuis 3 h');
+      expect(vNotice.body, contains('économie de batterie'));
+    });
+  });
+}
