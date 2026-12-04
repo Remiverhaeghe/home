@@ -9,9 +9,6 @@ import '../ble/tp357_link.dart';
 import '../ble/xiaomi_link.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../storage/probe_store.dart';
-import '../logic/probes.dart';
-import '../logic/ac_units.dart';
-import '../logic/onecta.dart';
 import '../logic/reading.dart';
 import '../logic/climate_exchange.dart';
 import '../storage/detail_log.dart';
@@ -79,7 +76,6 @@ import 'sensor_card.dart';
 import 'whats_new_card.dart';
 import 'room_link_listener.dart';
 import 'room_sheet_screen.dart';
-import 'rooms_screen.dart';
 import 'sensor_detail_screen.dart';
 import 'wall_display.dart';
 import 'wall_screen.dart';
@@ -406,28 +402,7 @@ class SensorsScreen extends StatelessWidget {
             pTexts.roomsOpen,
             () => _open(
               pContext,
-              (_) => RoomsScreen(
-                sensors: controller,
-                house: houseController!,
-                weather: weatherController,
-                saveFile: saveFile,
-                probeStore: probeStore,
-                notes: notes,
-                drying: drying,
-                budget: budget,
-                pinRoom: pinRoom,
-                pickFile: pickFile,
-                files: files,
-                ac: acController,
-                pellet: pelletController,
-                probeNames: {
-                  for (final vUnit in acController?.units ?? const <AcUnit>[])
-                    acProbeId(vUnit.host): vUnit.name,
-                  for (final vClim in onectaController?.clims ?? const <OnectaClim>[])
-                    onectaProbeId(vClim.key): vClim.name,
-                  if (pelletController?.stove != null) stoveProbeId: pelletController!.stove!.name,
-                },
-              ),
+              (_) => roomsMenuScreen(this),
             ),
           ),
         if (houseController != null)
@@ -567,16 +542,14 @@ class SensorsScreen extends StatelessWidget {
             pTexts.compareOpen,
             () => _open(pContext, (_) => CompareScreen(controller: controller)),
           ),
-        if (files != null || commandLog != null)
+        if (files != null)
           MenuEntry(
             Icons.timeline,
             pTexts.timelineOpen,
             () => _open(
               pContext,
               (_) => timelineMenuScreen(
-                texts: pTexts,
-                files: files,
-                commandLog: commandLog,
+                files: files!,
                 detail: detailLog,
                 notes: notes,
                 drying: drying,
@@ -663,6 +636,12 @@ class SensorsScreen extends StatelessWidget {
           ),
         if (errorLog != null)
           MenuEntry(
+            Icons.receipt_long_outlined,
+            pTexts.logsOpen,
+            () => _open(pContext, (_) => logsMenuScreen(this)),
+          ),
+        if (errorLog != null)
+          MenuEntry(
             Icons.info_outline,
             pTexts.aboutOpen,
             () => _open(
@@ -675,6 +654,7 @@ class SensorsScreen extends StatelessWidget {
                 probes: probeStore,
                 settingsJournal: settingsJournal,
                 access: access,
+                logs: (_) => logsMenuScreen(this),
               ),
             ),
           ),

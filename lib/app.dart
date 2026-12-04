@@ -61,6 +61,7 @@ import 'ui/app_shell.dart';
 import 'ui/dashboard_screen.dart';
 import 'ui/heating_entries.dart';
 import 'ui/rooms_screen.dart';
+import 'ui/menu_screens.dart';
 import 'ui/sensors_screen.dart';
 import 'ui/settings_screen.dart';
 import 'ui/theme.dart';
@@ -652,6 +653,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
                   settingsJournal: widget.settingsJournal,
                   access: widget.access,
                   windowRules: widget.windowRules,
+                  logs: widget.errorLog == null ? null : (_) => logsMenuScreen(_sensorsScreen()),
                 ),
               ),
             ),
