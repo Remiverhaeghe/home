@@ -24,6 +24,7 @@ import 'file_pickers.dart';
 import 'house_timeline_screen.dart';
 import 'reading_health_screen.dart';
 import 'sensor_care_screen.dart';
+import 'sensors_screen.dart';
 import 'tabbed_screen.dart';
 
 /// Entretien des capteurs ; avec le journal de fichiers, l'état des relevés vient en second onglet.
