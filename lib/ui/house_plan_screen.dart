@@ -163,9 +163,8 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
   }
 
   /// Met la valeur d'une pièce en texte pour le mode de couleur choisi.
-  String Function(double) _tintFormat(BuildContext pContext) => _tint == PlanTint.humidity
-      ? (pValue) => '${pValue.round()} %'
-      : UnitsScope.of(pContext).temp;
+  String Function(double) _tintFormat(BuildContext pContext) =>
+      _tint == PlanTint.humidity ? (pValue) => '${pValue.round()} %' : UnitsScope.of(pContext).temp;
 
   @override
   Widget build(BuildContext pContext) {
