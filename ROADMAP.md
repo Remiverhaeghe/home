@@ -163,3 +163,4 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] BH, accueil : tendance de la semaine dans le bloc maison ; batterie des capteurs et captures du README restent à faire
 - [x] BG, rapport hebdomadaire : PDF de la semaine dernière, écart avec la semaine d'avant ; avant/après travaux restent à faire
 - [x] BH, accueil : bloc Climatisations ; tendances, batterie des capteurs et captures du README restent à faire
+- Allègement : moins de texte sur les cartes capteur et le plan d'étage (fait) ; reste les barres d'actions de Capteurs et Pièces à regrouper.

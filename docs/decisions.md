@@ -487,3 +487,9 @@ Décision : `buildWeeklyReport` couvre la dernière semaine terminée (le lundi,
 Contexte : l'accueil montrait le poêle mais pas les clims, alors qu'elles chauffent aussi.
 Décision : un bloc `DashBlock.ac`, éteint au départ comme les autres blocs optionnels, qui lit les derniers réglages déjà tenus par `AcController` (aucune requête de plus, le quota Onecta n'est pas touché). Il liste les clims locales ; les unités du cloud n'y figurent pas encore.
 Écarté : une lecture à l'ouverture de l'accueil (elle ralentirait l'écran et user le Wi-Fi des modules).
+
+## 2026-12-04 : moins de texte sur les cartes et le plan
+
+Contexte : Rémi trouve l'appli chargée en texte.
+Décision : on retire ce qui est déjà dit ailleurs (étage répété dans chaque carte alors que la section le porte) et on raccourcit les libellés, sans toucher aux fonctions.
+Écarté : supprimer le conseil de buée, utile pour agir.
