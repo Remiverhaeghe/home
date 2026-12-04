@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../logic/house.dart';
 import '../logic/house_plan.dart';
+import '../logic/plan_scenes.dart';
 import '../storage/house_plan_store.dart';
 
 /// Plan de la maison : pièces, zones et appareils posés. Tant que rien n'est enregistré, le plan
@@ -83,6 +84,18 @@ class HousePlanController extends ChangeNotifier {
 
   Future<void> removeDevice(PlanDeviceKind pKind, String pRef) async {
     _plan = removeDeviceFrom(_plan, pKind, pRef);
+    await _store.save(_plan);
+    notifyListeners();
+  }
+
+  Future<void> saveScene(String pRoom, PlanScene pScene) async {
+    _plan = saveSceneIn(_plan, pRoom, pScene);
+    await _store.save(_plan);
+    notifyListeners();
+  }
+
+  Future<void> removeScene(String pRoom, String pName) async {
+    _plan = removeSceneFrom(_plan, pRoom, pName);
     await _store.save(_plan);
     notifyListeners();
   }
