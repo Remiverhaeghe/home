@@ -1,0 +1,1 @@
+- Accueil : un bloc « En marche » liste les clims et le poêle allumés, avec la température de la pièce et la consigne, réglable en − / + sans quitter l'accueil. Il remplace Climatisations dans l'accueil de départ ; Climatisations reste au choix.

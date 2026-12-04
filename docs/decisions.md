@@ -648,6 +648,12 @@ Décision : l'onglet Capteurs devient Appareils : les entrées vers les clims, l
 Contexte : Départ, Retour et Tout éteindre existaient sur l'écran Pilotage et sur le plan, pas à l'accueil.
 Décision : un bloc d'accueil les reprend. Départ et Retour passent par des fonctions partagées (`leaveHome`, `backHome`, aussi appelées par l'écran Pilotage) ; Tout éteindre et les scènes passent par `PlanCommands`, donc budget Onecta, lecture seule et verrou d'appui restent respectés. Chaque bouton n'apparaît que si de quoi l'exécuter est branché.
 Écarté : copier la section des scénarios du Pilotage (deux écrans à garder identiques) ; Velux et garage dans les actions rapides (un appui sans état ne se rejoue pas à l'aveugle).
+
+## 2026-12-04 : « En marche » remplace le bloc Climatisations dans l'accueil de départ
+
+Contexte : le bloc Climatisations listait toutes les clims, allumées ou non, sans rien permettre de régler, et ne disait rien du poêle.
+Décision : un bloc `running` ne montre que ce qui chauffe (clims LAN, Onecta, poêle) avec la pièce et la consigne, réglable en − / + par `PlanCommands.setpoint` (pas de l'appareil, bornes des scènes, budget Onecta et lecture seule respectés). Le bloc Climatisations reste au choix dans le réglage.
+Écarté : régler aussi l'allumage depuis ce bloc (Tout éteindre existe déjà dans les actions rapides) ; un second jeu de commandes propre à l'accueil.
 ## 2026-12-04 : le ciel du schéma du soleil a ses propres couleurs
 
 Contexte : le schéma du lever et du coucher reprenait les couleurs du thème (trait gris, disque de la teinte d'accent), peu parlant.
