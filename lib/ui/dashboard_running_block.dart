@@ -117,7 +117,10 @@ class DashboardRunningBlock extends StatelessWidget {
                           ),
                         if (vGaps[vInfo.ref] case final vGap?)
                           Text(
-                            vTexts.dashRunningGap(vUnits.temp(vGap.probe), vUnits.temp(vGap.sensor)),
+                            vTexts.dashRunningGap(
+                              vUnits.temp(vGap.probe),
+                              vUnits.temp(vGap.sensor),
+                            ),
                             key: Key('dash-running-${vInfo.ref}-gap'),
                             style: Theme.of(pContext).textTheme.bodySmall,
                           ),

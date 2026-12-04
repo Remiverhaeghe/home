@@ -164,7 +164,9 @@ void main() {
     expect(find.text('Chambre ne s\'est pas allumée.'), findsOneWidget);
   });
 
-  testWidgets('l\'écart entre la sonde de la clim et le capteur de la pièce se lit', (pTester) async {
+  testWidgets('l\'écart entre la sonde de la clim et le capteur de la pièce se lit', (
+    pTester,
+  ) async {
     const vHot = PlanDeviceInfo(
       kind: PlanDeviceKind.clim,
       ref: 'h',
