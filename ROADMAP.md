@@ -152,7 +152,13 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] BC, clims Onecta dans les heures de marche, la consommation et le coût (estimation, trois heures de tolérance entre relevés)
 - [x] BA, relevés fiables : effort réduit pour un capteur muet depuis 3 tours, état du Bluetooth au début de chaque tour (l'historique du capteur est écarté : le protocole du TP357S n'est pas décodé)
 - [x] BI, menus : onglet Menu à tuiles par famille avec recherche à la place du menu « Plus » et de l'onglet Réglages (Réglages devient la première tuile)
+
+- [x] BG, « Pourquoi il fait froid ici ? » : causes lues dans les relevés (facture contre estimation et rapport mensuel existaient déjà) ; avant/après travaux et rapport hebdomadaire restent à faire
+- [x] BF, alerte moisissure : pièce restée 24 h dans l'air humide sur 7 jours et encore humide (fenêtre ouverte en chauffage et clim sans effet existaient déjà)
 - [x] BM, chauffage du mois repris par Atelier : dépense « estimation » dans l'export du chantier (fichier d'échange inchangé)
 - [x] BL, sauvegarde automatique hebdomadaire : déjà en place, étendue aux réglages du service (suivi, niveaux d'alerte, rappels, aération, saisons, courses)
 
 - [x] BH, captures : accueil ajouté au README (la capture de la fiche « Pourquoi il fait froid ici ? » attend que la fiche reçoive l'horloge de l'appli)
+- [x] BH, accueil : tendance de la semaine dans le bloc maison ; batterie des capteurs et captures du README restent à faire
+- [x] BG, rapport hebdomadaire : PDF de la semaine dernière, écart avec la semaine d'avant ; avant/après travaux restent à faire
+- [x] BH, accueil : bloc Climatisations ; tendances, batterie des capteurs et captures du README restent à faire

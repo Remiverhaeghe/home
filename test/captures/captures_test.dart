@@ -145,4 +145,16 @@ void main() {
     await _capture('08-accueil');
     _done();
   });
+
+  testWidgets('pourquoi il fait froid dans une pièce', (pTester) async {
+    await _openApp(pTester, pNow: DateTime(2026, 11, 28, 22, 30));
+
+    await pTester.tap(find.text('Cellier'));
+    await pTester.pumpAndSettle();
+    await pTester.ensureVisible(find.text('Pourquoi il fait froid ici ?'));
+    await pTester.pumpAndSettle();
+
+    await _capture('09-pourquoi-froid');
+    _done();
+  });
 }

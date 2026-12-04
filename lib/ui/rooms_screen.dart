@@ -31,6 +31,7 @@ import 'rooms_heatmap.dart';
 import 'rooms_leak_section.dart';
 import 'rooms_probes.dart';
 import 'rooms_quiet_section.dart';
+import 'rooms_week_pdf_button.dart';
 import 'rooms_year_pdf_button.dart';
 import 'units_scope.dart';
 
@@ -176,6 +177,14 @@ class RoomsScreen extends StatelessWidget {
               budget: budget,
               ac: ac,
               pellet: pellet,
+              clock: clock,
+            ),
+          if (saveFile != null)
+            RoomsWeekPdfButton(
+              sensors: sensors,
+              house: house,
+              saveFile: saveFile!,
+              notes: notes,
               clock: clock,
             ),
           if (saveFile != null)
