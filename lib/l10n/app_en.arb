@@ -1262,6 +1262,8 @@
   "roomsPdfSaved": "Report saved.",
   "roomsMonthPdfOpen": "Export last month's report as PDF",
   "roomsMonthPdfSaved": "Month report saved.",
+  "roomsWeekPdfOpen": "Export last week's report as PDF",
+  "roomsWeekPdfSaved": "Weekly report saved.",
   "roomsMonthChoose": "Report for which month?",
   "roomsYearPdfOpen": "Export the year review as PDF",
   "roomsYearPdfSaved": "Year review saved.",

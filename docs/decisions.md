@@ -448,3 +448,8 @@ Atelier doit pouvoir compter le chauffage dans le coût d'un chantier. Plutôt q
 ## 2026-12-03 : la sauvegarde couvre les réglages du service (lot BE)
 
 L'archive automatique de la semaine existait déjà (quatre gardées, relue après écriture) et couvrait la maison, les sondes et les réglages du plan. Elle oubliait les fichiers du service d'arrière-plan et quelques réglages : capteurs suivis, niveaux d'alerte, rappels, réglages d'aération, saisons, courses du chantier. Ils entrent dans `backupFileNames`, donc dans l'archive et la restauration. `onecta.json` (identifiant, secret, jetons) et `verrou.json` restent dehors, un test le garantit.
+## 2026-12-04 : rapport hebdomadaire en PDF, du lundi au dimanche, sans choix de semaine
+
+Contexte : le rapport mensuel existait, rien pour le rythme d'une semaine.
+Décision : `buildWeeklyReport` couvre la dernière semaine terminée (le lundi, celle qui vient de finir) et ajoute l'écart de température moyenne avec la semaine d'avant, ce que le rapport mensuel ne donne pas. Un seul bouton, pas de boîte de choix : on veut presque toujours la dernière. Le chauffage et les dépenses restent dans le rapport mensuel, les clims ne gardant que quelques semaines de marche.
+Écarté : généraliser `MonthlyReport` à une période quelconque (le rapport mensuel a ses tests et ses champs propres, la fusion aurait déplacé du code sans rien apporter).
