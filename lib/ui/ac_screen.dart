@@ -463,10 +463,10 @@ class AcCard extends StatelessWidget {
                     isExpanded: true,
                     value: vLinked?.name,
                     items: [
-                    DropdownMenuItem<String?>(value: null, child: Text(vTexts.acSensorNone)),
-                    for (final vSensor in vSensorList)
-                      DropdownMenuItem<String?>(value: vSensor.name, child: Text(vSensor.title)),
-                  ],
+                      DropdownMenuItem<String?>(value: null, child: Text(vTexts.acSensorNone)),
+                      for (final vSensor in vSensorList)
+                        DropdownMenuItem<String?>(value: vSensor.name, child: Text(vSensor.title)),
+                    ],
                     onChanged: (pName) => unawaited(controller.linkSensor(unit.host, pName)),
                   ),
                 ),
