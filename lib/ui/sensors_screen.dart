@@ -477,11 +477,8 @@ class SensorsScreen extends StatelessWidget {
             pTexts.placeListOpen,
             () => _open(
               pContext,
-              (_) => PlaceListScreen(
-                controller: placeList!,
-                house: houseController,
-                plan: housePlan,
-              ),
+              (_) =>
+                  PlaceListScreen(controller: placeList!, house: houseController, plan: housePlan),
             ),
           ),
         if (housePlan != null)

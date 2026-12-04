@@ -103,7 +103,8 @@ class PlaceList {
     final rChoices = [...names];
     for (final vUsed in pUsed) {
       final vName = vUsed.trim();
-      if (vName.isNotEmpty && !rChoices.any((pItem) => pItem.toLowerCase() == vName.toLowerCase())) {
+      if (vName.isNotEmpty &&
+          !rChoices.any((pItem) => pItem.toLowerCase() == vName.toLowerCase())) {
         rChoices.add(vName);
       }
     }

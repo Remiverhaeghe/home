@@ -28,7 +28,9 @@ class PlaceListScreen extends StatelessWidget {
     if (pProblem != null) {
       ScaffoldMessenger.of(pContext)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(_problemText(AppLocalizations.of(pContext), pProblem))));
+        ..showSnackBar(
+          SnackBar(content: Text(_problemText(AppLocalizations.of(pContext), pProblem))),
+        );
     }
   }
 
@@ -70,7 +72,11 @@ class PlaceListScreen extends StatelessWidget {
 
   Future<void> _defaults(BuildContext pContext) async {
     final vTexts = AppLocalizations.of(pContext);
-    if (await confirmDialog(pContext, vTexts.placeListDefaultsConfirm, vTexts.placeListDefaultsGo)) {
+    if (await confirmDialog(
+      pContext,
+      vTexts.placeListDefaultsConfirm,
+      vTexts.placeListDefaultsGo,
+    )) {
       for (final vName in [...controller.list.names]) {
         await controller.remove(vName);
       }
