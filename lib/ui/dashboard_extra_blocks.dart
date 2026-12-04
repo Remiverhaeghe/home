@@ -31,6 +31,24 @@ Card _card(Key pKey, String pTitle, BuildContext pContext, List<Widget> pChildre
   ),
 );
 
+/// Alertes du moment, les plus graves d'abord.
+List<SensorAlert> dashboardAlerts(List<Sensor> pSensors, House pHouse, DateTime pNow) {
+  final rAlerts = evaluateAlerts(
+    pSensors,
+    pNow,
+    pOutdoor: {
+      for (final vSensor in pSensors)
+        if (pHouse.placeOf(vSensor.name).outdoor) vSensor.name,
+    },
+    pRooms: sensorRooms(pHouse),
+  );
+  rAlerts.sort(
+    (pA, pB) => alertLevel(pB.kind).index.compareTo(alertLevel(pA.kind).index),
+  );
+
+  return rAlerts;
+}
+
 /// Alertes du moment, calculées sur les derniers relevés (gel, humidité, capteur muet, aération…).
 class DashboardAlertsBlock extends StatelessWidget {
   const DashboardAlertsBlock({
@@ -38,35 +56,66 @@ class DashboardAlertsBlock extends StatelessWidget {
     required this.sensors,
     required this.house,
     required this.now,
+    this.attention = false,
   });
 
   final List<Sensor> sensors;
   final House house;
   final DateTime now;
 
+  /// Version « À surveiller » : graves d'abord, repérées par une pastille, et rien du tout quand
+  /// tout va bien.
+  final bool attention;
+
+  Color _color(BuildContext pContext, SensorAlert pAlert) {
+    final vScheme = Theme.of(pContext).colorScheme;
+
+    return switch (alertLevel(pAlert.kind)) {
+      AlertLevel.critical => vScheme.error,
+      AlertLevel.important => vScheme.tertiary,
+      AlertLevel.info => vScheme.outline,
+    };
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
-    final vAlerts = evaluateAlerts(
-      sensors,
-      now,
-      pOutdoor: {
-        for (final vSensor in sensors)
-          if (house.placeOf(vSensor.name).outdoor) vSensor.name,
-      },
-      pRooms: sensorRooms(house),
-    );
+    final vAlerts = dashboardAlerts(sensors, house, now);
+    if (attention && vAlerts.isEmpty) {
+      return const SizedBox.shrink(key: Key('dash-attention-none'));
+    }
 
-    return _card(const Key('dash-alerts'), vTexts.dashAlertsTitle, pContext, [
-      if (vAlerts.isEmpty)
-        Text(vTexts.dashAlertsNone, key: const Key('dash-alerts-none'))
-      else
-        for (final vAlert in vAlerts)
-          Text(
-            alertSummary([vAlert], pUnits: UnitsScope.of(pContext)),
-            key: Key('dash-alert-${vAlert.key}'),
-          ),
-    ]);
+    return _card(
+      Key(attention ? 'dash-attention' : 'dash-alerts'),
+      attention ? vTexts.dashAttentionTitle : vTexts.dashAlertsTitle,
+      pContext,
+      [
+        if (vAlerts.isEmpty)
+          Text(vTexts.dashAlertsNone, key: const Key('dash-alerts-none'))
+        else
+          for (final vAlert in vAlerts)
+            attention
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Row(
+                      children: [
+                        Icon(Icons.circle, size: 10, color: _color(pContext, vAlert)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            alertSummary([vAlert], pUnits: UnitsScope.of(pContext)),
+                            key: Key('dash-alert-${vAlert.key}'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : Text(
+                    alertSummary([vAlert], pUnits: UnitsScope.of(pContext)),
+                    key: Key('dash-alert-${vAlert.key}'),
+                  ),
+      ],
+    );
   }
 }
 

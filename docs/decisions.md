@@ -654,3 +654,9 @@ Décision : un bloc d'accueil les reprend. Départ et Retour passent par des fon
 Contexte : le bloc Climatisations listait toutes les clims, allumées ou non, sans rien permettre de régler, et ne disait rien du poêle.
 Décision : un bloc `running` ne montre que ce qui chauffe (clims LAN, Onecta, poêle) avec la pièce et la consigne, réglable en − / + par `PlanCommands.setpoint` (pas de l'appareil, bornes des scènes, budget Onecta et lecture seule respectés). Le bloc Climatisations reste au choix dans le réglage.
 Écarté : régler aussi l'allumage depuis ce bloc (Tout éteindre existe déjà dans les actions rapides) ; un second jeu de commandes propre à l'accueil.
+
+## 2026-12-04 : « À surveiller » prend la place des alertes dans l'accueil de départ
+
+Contexte : le bloc Alertes occupait une carte entière pour écrire « aucune alerte » la plupart du temps.
+Décision : un bloc `attention` reprend les mêmes alertes, les plus graves d'abord (gel, puis humidité et capteur muet, puis conseils), repérées par une pastille, et disparaît quand il n'y en a pas. Le bloc Alertes reste au choix. Les piles faibles n'y sont pas : l'appli ne lit pas encore la batterie des capteurs.
+Écarté : afficher les piles d'après une valeur supposée ; faire disparaître aussi le bloc Alertes (qui garde son message d'absence pour qui le veut).

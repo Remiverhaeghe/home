@@ -189,6 +189,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Accueil, plan en miniature : un bloc montre le plan coloré par température et ouvre le plan complet
 - [x] Accueil, actions rapides : Départ ou Retour, Tout éteindre et scènes des pièces d'un toucher
 - [x] Accueil, « En marche » : clims et poêle allumés, avec leur consigne réglable en − / +
-- [ ] Accueil, ce qui demande ton attention : alertes, capteurs muets et conseils du jour regroupés en tête (les piles attendent un relevé de batterie)
+- [x] Accueil, « À surveiller » : alertes et capteurs muets, les plus graves d'abord, le bloc disparaît quand tout va bien
+- [ ] Accueil, piles faibles dans « À surveiller » : attend la lecture de la batterie des capteurs
 - [x] Plan, scènes par pièce : nom, marche avec consigne ou arrêt, jouées d'un toucher, rangées dans `plan-maison.json`
 - [x] Plan, couleur d'humidité : le bouton de couleur fait aussi voir l'humidité moyenne de chaque pièce

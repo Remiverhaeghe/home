@@ -1,0 +1,1 @@
+- Accueil : un bloc « À surveiller » regroupe les alertes en cours, les plus graves d'abord, et disparaît quand tout va bien. Il remplace Alertes dans l'accueil de départ ; Alertes reste au choix.

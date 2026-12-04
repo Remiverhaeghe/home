@@ -100,6 +100,11 @@ class DashboardScreen extends StatelessWidget {
   final VoidCallback onShowSensors;
   final DateTime Function() clock;
 
+  /// « À surveiller » disparaît quand aucune alerte n'est en cours.
+  bool _hidden(DashBlock pBlock) =>
+      pBlock == DashBlock.attention &&
+      dashboardAlerts(controller.sensors, houseController?.house ?? const House(), clock()).isEmpty;
+
   Widget _block(DashBlock pBlock, BuildContext pContext, AppLocalizations pTexts) {
     final vHouse = houseController?.house ?? const House();
 
@@ -119,6 +124,12 @@ class DashboardScreen extends StatelessWidget {
         now: clock(),
       ),
       DashBlock.alerts => DashboardAlertsBlock(
+        sensors: controller.sensors,
+        house: vHouse,
+        now: clock(),
+      ),
+      DashBlock.attention => DashboardAlertsBlock(
+        attention: true,
         sensors: controller.sensors,
         house: vHouse,
         now: clock(),
@@ -221,10 +232,11 @@ class DashboardScreen extends StatelessWidget {
               if (vShown.isEmpty)
                 Text(vTexts.dashNothing, key: const Key('dash-nothing'))
               else
-                for (final vBlock in vShown) ...[
-                  _block(vBlock, pContext, vTexts),
-                  const SizedBox(height: 16),
-                ],
+                for (final vBlock in vShown)
+                  if (!_hidden(vBlock)) ...[
+                    _block(vBlock, pContext, vTexts),
+                    const SizedBox(height: 16),
+                  ],
               Align(
                 alignment: Alignment.centerLeft,
                 child: FilledButton.icon(
