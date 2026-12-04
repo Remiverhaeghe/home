@@ -552,3 +552,8 @@ Décision : `PlanRunner` appelle `tickOnecta` après le plan des clims locales, 
 Contexte : le journal des capteurs montre l'absence du service de pile standard et un dernier octet de trame constant (`2c`) sur les quatre capteurs, donc pas un niveau de pile. Les décodeurs libres des ThermoPro (ESPHome `thermopro_ble`) lisent la pile dans les deux bits bas de l'octet qui suit l'humidité de l'annonce, par paliers 0, 50 et 100 %.
 Décision : ne rien afficher tant que l'annonce d'un TP357S n'a pas été vue. Le journal détaillé écrit maintenant les octets annoncés ; le décodage et l'affichage viendront avec ces octets réels.
 Écarté : décoder l'octet final de la trame de mesure (constant, rien ne dit que c'est la pile).
+## 2026-12-04 : plan de la maison en 2D par étage, vue isométrique ensuite
+
+Contexte : Rémi veut une vue globale de la maison où poser capteurs, clims, poêle et Velux, et gérer chaque pièce, y compris un grand salon qui en contient plusieurs de chaque.
+Décision : plan 2D par étage (pièces en rectangles, dimensions en millimètres), appareils existants posés par lien et position, vue isométrique en option plus tard. Spécification et lots P0 à P7 dans `docs/plan-maison.md`.
+Écarté : une vraie 3D (lourde, longue à tester, peu utile pour poser des appareils) ; des murs tracés point par point (saisie trop longue) ; un plan importé en fond (pas de dimensions exploitables).
