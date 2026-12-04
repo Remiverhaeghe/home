@@ -552,3 +552,8 @@ Décision : `PlanRunner` appelle `tickOnecta` après le plan des clims locales, 
 Contexte : le bouton « Douche, bain, lessive » s'affichait sur toutes les pièces, et le cadran d'horloge de Material est peu pratique pour régler une plage.
 Décision : `isBathroom` reconnaît une salle de bain ou d'eau d'après son nom ; douche, bain et lessive n'y sont proposés que là, invité et enfant malade ailleurs. Le choix d'heure passe par deux roues (`chooseTimeWheel`, pas de cinq minutes).
 Écarté : une case « salle d'eau » à cocher par pièce (le nom suffit pour l'instant, à revoir quand le plan de la maison portera le type des pièces).
+## 2026-12-04 : plan de la maison en 2D par étage, vue isométrique ensuite
+
+Contexte : Rémi veut une vue globale de la maison où poser capteurs, clims, poêle et Velux, et gérer chaque pièce, y compris un grand salon qui en contient plusieurs de chaque.
+Décision : plan 2D par étage (pièces en rectangles, dimensions en millimètres), appareils existants posés par lien et position, vue isométrique en option plus tard. Spécification et lots P0 à P7 dans `docs/plan-maison.md`.
+Écarté : une vraie 3D (lourde, longue à tester, peu utile pour poser des appareils) ; des murs tracés point par point (saisie trop longue) ; un plan importé en fond (pas de dimensions exploitables).
