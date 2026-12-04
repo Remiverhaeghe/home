@@ -56,7 +56,7 @@ import 'state/dashboard_prefs_controller.dart';
 import 'state/window_rules_controller.dart';
 import 'ui/app_shell.dart';
 import 'ui/dashboard_screen.dart';
-import 'ui/heating_screen.dart';
+import 'ui/heating_entries.dart';
 import 'ui/rooms_screen.dart';
 import 'ui/sensors_screen.dart';
 import 'ui/settings_screen.dart';
@@ -298,7 +298,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     }
   }
 
-  SensorsScreen _sensorsScreen() => SensorsScreen(
+  SensorsScreen _sensorsScreen({Widget? devicesTop}) => SensorsScreen(
+    devicesTop: devicesTop,
     controller: widget.controller,
     xiaomiLink: widget.xiaomiLink,
     acController: widget.acController,
@@ -574,23 +575,6 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
                         stoveProbeId: widget.pelletController!.stove!.name,
                     },
                   ),
-            heating:
-                widget.acController == null &&
-                    widget.pelletController == null &&
-                    widget.onectaController == null
-                ? null
-                : HeatingScreen(
-                    sensors: widget.controller,
-                    saveFile: saveFileDialog,
-                    ac: widget.acController,
-                    pellet: widget.pelletController,
-                    onecta: widget.onectaController,
-                    plan: widget.planController,
-                    relays: widget.relayController,
-                    house: widget.houseController,
-                    notifier: widget.notifier,
-                    files: widget.files,
-                  ),
             home: (pShowSensors) => DashboardScreen(
               controller: widget.controller,
               houseController: widget.houseController,
@@ -618,7 +602,25 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
                 ),
               ),
             ),
-            sensors: _sensorsScreen(),
+            sensors: _sensorsScreen(
+              devicesTop:
+                  widget.acController == null &&
+                      widget.pelletController == null &&
+                      widget.onectaController == null
+                  ? null
+                  : HeatingEntries(
+                      sensors: widget.controller,
+                      saveFile: saveFileDialog,
+                      ac: widget.acController,
+                      pellet: widget.pelletController,
+                      onecta: widget.onectaController,
+                      plan: widget.planController,
+                      relays: widget.relayController,
+                      house: widget.houseController,
+                      notifier: widget.notifier,
+                      files: widget.files,
+                    ),
+            ),
           ),
   );
 }

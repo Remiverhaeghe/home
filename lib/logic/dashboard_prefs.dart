@@ -20,7 +20,7 @@ enum DashBlock {
 
 /// Onglet ouvert au lancement de l'appli. L'ordre est celui de la barre du bas ; un onglet absent
 /// (pas de maison, pas de chauffage) ramène à l'accueil.
-enum StartScreen { home, sensors, rooms, heating, settings }
+enum StartScreen { home, sensors, rooms, settings }
 
 /// Blocs montrés au départ ; les autres s'ajoutent dans le réglage de l'accueil.
 const defaultDashBlocks = [
@@ -68,8 +68,10 @@ DashboardPrefs parseDashboardPrefs(String pText) {
       }
     }
 
+    // L'ancien onglet Chauffage a rejoint les appareils.
+    final vSaved = vDecoded['start'] == 'heating' ? 'sensors' : vDecoded['start'];
     final vStart = StartScreen.values.firstWhere(
-      (pScreen) => pScreen.name == vDecoded['start'],
+      (pScreen) => pScreen.name == vSaved,
       orElse: () => StartScreen.home,
     );
 

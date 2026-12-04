@@ -25,11 +25,12 @@ void main() {
   });
 
   test('l\'écran de démarrage se relit, un nom inconnu ramène à l\'accueil', () {
-    const vPrefs = DashboardPrefs(start: StartScreen.heating);
+    const vPrefs = DashboardPrefs(start: StartScreen.settings);
 
-    expect(parseDashboardPrefs(dashboardPrefsJson(vPrefs)).start, StartScreen.heating);
+    expect(parseDashboardPrefs(dashboardPrefsJson(vPrefs)).start, StartScreen.settings);
     expect(parseDashboardPrefs('{"shown":[],"start":"inconnu"}').start, StartScreen.home);
     expect(parseDashboardPrefs('{"shown":[]}').start, StartScreen.home);
+    expect(parseDashboardPrefs('{"shown":[],"start":"heating"}').start, StartScreen.sensors);
     expect(const DashboardPrefs().start, StartScreen.home);
   });
 

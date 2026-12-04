@@ -631,3 +631,9 @@ Décision : le bouton de couleur fait défiler température, humidité, aucune c
 Contexte : le réglage °C ou °F existe, mais des textes traduits portaient « °C » dans le gabarit, donc ne pouvaient pas suivre.
 Décision : le gabarit reçoit la valeur avec son unité (`Units.temp` ou `Units.tempCompact`, sans décimale inutile). Un écart (baisse, décalage) passe par `deltaFromCelsius`, sans le décalage de 32. On convertit par lots, les textes les plus visibles d'abord.
 Écarté : un second gabarit par unité (deux fois plus de clés à tenir en français et en anglais).
+
+## 2026-12-04 : capteurs, clims et poêle dans un seul onglet Appareils
+
+Contexte : la barre du bas séparait Capteurs et Chauffage, et le menu gardait le reste ; trouver où régler une pièce demandait de savoir dans quel onglet chercher.
+Décision : l'onglet Capteurs devient Appareils : les entrées vers les clims, le poêle et le pilotage se posent en tête de la liste des capteurs (`HeatingEntries`), sans second écran ni barre d'onglets imbriquée. L'onglet Chauffage disparaît ; Pièces devient Maison. Un réglage de démarrage « chauffage » déjà enregistré ouvre les appareils. Le menu sera réduit dans un lot suivant, avec les analyses déplacées là où elles servent.
+Écarté : un onglet à deux pages (deux barres d'outils superposées, actions de recherche et de filtre à répartir) ; garder Chauffage et dupliquer les capteurs dedans.
