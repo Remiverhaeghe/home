@@ -7,11 +7,14 @@ import '../logic/scenarios.dart';
 import '../logic/house_calendar.dart';
 import '../logic/comfort.dart';
 import '../logic/daikin.dart';
+import '../logic/onecta_plan.dart';
 import '../logic/plan.dart';
 import '../logic/vacation.dart';
 import '../storage/plan_store.dart';
+import '../storage/probe_store.dart';
 import '../storage/settings_journal.dart';
 import 'ac_controller.dart';
+import 'onecta_controller.dart';
 import 'sensors_controller.dart';
 
 /// Pilotage de la maison : réglages des pièces, des règles et des vacances, et application du plan
@@ -380,5 +383,42 @@ class PlanController extends ChangeNotifier {
     notifyListeners();
 
     return rFresh;
+  }
+
+  /// Applique le plan aux clims du cloud Daikin qui ont une pièce : la température de pièce vient du
+  /// journal des sondes, les commandes partent par [pOnecta] et ne renvoient que ce qui change.
+  /// Renvoie le nombre de commandes envoyées.
+  Future<int> tickOnecta(DateTime pNow, OnectaController pOnecta, ProbeStore pProbes) async {
+    if (!pOnecta.connected || pOnecta.clims.isEmpty) {
+      return 0;
+    }
+    final vActions = evaluateOnectaPlan(
+      pRooms: rooms,
+      pClims: pOnecta.clims,
+      pProbes: await pProbes.load(),
+      pNow: pNow,
+      pVacation: vacation,
+      pCalendar: calendar,
+      pLastRuns: _lastRuns,
+      pBoosts: activeBoosts(boosts, pNow),
+      pOffPeak: _ac.runs.offPeak,
+      pStoveRunning: stoveRunning,
+      pStoveColdBelow: stoveColdBelow,
+    );
+    var rSent = 0;
+    for (final vAction in vActions) {
+      final vCount = await pOnecta.apply(
+        vAction.clim,
+        pOn: vAction.power,
+        pMode: vAction.mode,
+        pSetpoint: vAction.setpoint,
+      );
+      if (vCount != null) {
+        rSent += vCount;
+        _lastRuns[vAction.lastRunKey] = pNow;
+      }
+    }
+
+    return rSent;
   }
 }

@@ -136,6 +136,7 @@ PlanResult evaluatePlan({
   double pStoveColdBelow = defaultStoveColdBelow,
   Map<String, Boost> pBoosts = const {},
   OffPeak? pOffPeak,
+  Duration pMaxReadingAge = maxReadingAge,
 }) {
   final vCommands = <PlanCommand>[];
   final vWindowHosts = <String>{};
@@ -152,7 +153,7 @@ PlanResult evaluatePlan({
       continue;
     }
     final vAge = pNow.difference(vReading.at);
-    if (vAge > maxReadingAge || vAge.isNegative) {
+    if (vAge > pMaxReadingAge || vAge.isNegative) {
       continue;
     }
     final vSince = pWindowSince[vHost];
