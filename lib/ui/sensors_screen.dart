@@ -891,7 +891,7 @@ class SensorsScreen extends StatelessWidget {
                   for (final vSensor in vSection.sensors)
                     SensorCard(
                       sensor: vSensor,
-                      place: _roomOnly(vHouse.placeOf(vSensor.name)),
+                      place: _roomOnly(vHouse.placeOf(vSensor.name), vSensor.name),
                       favorite: vPrefs.favorites.contains(vSensor.name),
                       onFavorite: listPrefs == null
                           ? null
@@ -941,10 +941,10 @@ String _sectionTitle(AppLocalizations pTexts, ListSection pSection) {
 }
 
 /// Pièce seule : l'étage figure déjà dans l'en-tête de la section.
-String? _roomOnly(SensorPlace pPlace) {
+String? _roomOnly(SensorPlace pPlace, String pTitle) {
   final vRoom = pPlace.room.trim();
 
-  return vRoom.isEmpty ? null : vRoom;
+  return vRoom.isEmpty || vRoom == pTitle ? null : vRoom;
 }
 
 /// « Chambre · Premier étage », ou rien quand l'emplacement est vide.
