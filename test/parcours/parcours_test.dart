@@ -63,6 +63,8 @@ void main() {
 
     expect(vPositions, ['1 sur 5', '2 sur 5', '3 sur 5', '4 sur 5', '5 sur 5']);
     expect(find.byKey(const Key('tour-position')), findsNothing);
+    await pTester.tap(find.byKey(const Key('tab-sensors')));
+    await pTester.pumpAndSettle();
     expect(find.byTooltip('Rechercher'), findsOneWidget);
   });
 
@@ -73,7 +75,7 @@ void main() {
 
     expect(find.text('Les pièces'), findsWidgets);
 
-    await goBack(pTester);
+    await goBackToSensors(pTester);
     await pTester.tap(find.byKey(const Key('help-sensors')));
     await pTester.pumpAndSettle();
 
@@ -117,7 +119,7 @@ void main() {
     expect(vStore.saved.items.single.room, 'Salon');
 
     await goBack(pTester);
-    await goBack(pTester);
+    await goBackToSensors(pTester);
 
     expect(find.byTooltip('Rechercher'), findsOneWidget);
   });

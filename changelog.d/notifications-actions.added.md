@@ -1,0 +1,1 @@
+- Les notifications d'alerte portent un bouton : « Éteindre les clims » (fenêtre, clim sans effet, fenêtre restée ouverte) et « Me rappeler d'aérer » (humidité haute, aération conseillée). La demande est notée dans la boîte aux lettres de l'appli et appliquée au tour suivant du service, ou à l'ouverture ; elle éteint les clims locales et celles du compte Onecta.

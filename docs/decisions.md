@@ -408,6 +408,23 @@ Décision : `firstWithin` écoute, attend la première valeur et ferme l'écoute
 
 Le plan chauffait à la plage de confort, la pièce n'était donc chaude qu'après. `evaluatePlan` passe maintenant au confort dès que l'heure de chauffe de `heatingStart` est atteinte (temps de montée médian mesuré dans la pièce, au plus 3 h). Sans montée mesurée, le planning est suivi tel quel : aucune avance inventée. Pas de réglage : l'avance se déduit des relevés. Écarté : un interrupteur de plus, et une avance fixe par pièce.
 
+## 2026-12-03 : boutons de notification par la boîte aux lettres native
+
+Contexte : Rémi oublie d'éteindre les clims quand une fenêtre reste ouverte ; la notification de l'alerte ne propose rien.
+Décision : les notifications d'alerte reçoivent un bouton selon leur type (`alertButtons`). Le geste passe par le même chemin que le bouton « Absent » du service : une ligne dans `commandes_natives.jsonl`, lue au tour suivant du plan (au plus quelques minutes) ou à l'ouverture de l'appli. « Éteindre les clims » relit d'abord les clims locales puis éteint celles qui marchent, et coupe celles du compte Onecta allumées d'après le dernier état connu. « Me rappeler d'aérer » règle seulement le rappel de fin d'aération, sans ouvrir les Velux (ce serait une requête réseau de plus dans un isolat sans appli).
+Écarté : exécuter la commande dans la réponse du bouton (un isolat sans contrôleurs, sans verrou de lecture seule ni journal des commandes) ; un bouton pour chaque alerte (le gel ou un capteur muet n'ont pas de geste utile).
+
+## 2026-12-03 : lecture Onecta en arrière-plan, bornée à deux heures et aux clims allumées
+
+Contexte : le cloud Onecta n'était lu qu'à l'ouverture de l'écran ; appli fermée, les heures de marche des clims restaient inconnues (estimation à trois heures de tolérance).
+Décision : le service d'arrière-plan appelle `OnectaController.refreshIfActive` à chaque tour du plan. Elle ne lit que si le dernier état connu montre une clim en ligne allumée, et au plus toutes les deux heures : douze requêtes par jour au plus, loin des 170 qui arrêtent les lectures. Une clim allumée par un autre moyen (appli Daikin, télécommande) n'est donc vue qu'à la prochaine ouverture de l'écran.
+Écarté : une lecture à chaque tour (96 requêtes par jour par tranche de 15 minutes) ; une lecture même sans clim allumée (elle ne sert à rien tant que rien ne marche).
+
+## 2026-12-03 : écart clim / capteurs de la pièce calculé sur sept jours
+
+Contexte : le thermostat d'une clim réagit à sa propre sonde, placée près de la bouche de soufflage ; Rémi voulait savoir de combien elle s'écarte de l'air de la pièce.
+Décision : `climOffsets` compare chaque sonde de clim rangée dans une pièce aux capteurs de cette pièce (hors capteurs près d'une source de chaleur) avec `meanGap`, la fonction de la dérive des capteurs, sur 7 jours et au moins 12 paires de relevés proches ; le décalage saisi pour chaque position est pris en compte. Rien n'est affiché sous 0,5 °C. Le compteur de requêtes Onecta passe dans le journal détaillé plutôt que dans un nouveau paramètre du rapport de problème, qui reprend déjà ce journal.
+Écarté : une alerte automatique (le biais d'une clim est normal et varie avec le mode) ; un paramètre de plus à travers trois écrans pour le rapport.
 ## 2026-12-03 : heures de marche des clims Onecta, estimées avec trois heures de tolérance
 
 Contexte : Rémi veut connaître le temps de marche des clims pour chiffrer leur coût. Le suivi existant compte la marche entre deux lectures de 15 minutes au plus ; le cloud Onecta n'est lu qu'à l'ouverture de l'écran (quota de 200 requêtes par jour), jamais en boucle.
@@ -435,3 +452,66 @@ Une clim Onecta est vue comme une clim locale : son adresse dans les pièces du 
 ## 2026-12-03 : scénarios télétravail demain et invités (lot BE)
 
 Deux scénarios s'ajoutent aux puces de Plan sans nouvelle notion : « Télétravail demain » bascule le calendrier du lendemain (même réglage que « Télétravail aujourd'hui »), et « Invités ce soir » pose un coup de chaud « invités » (déjà connu) sur les pièces cochées, au confort au moins, jusqu'à 23 h 30 (deux heures au minimum). Le planning reprend ensuite tout seul. Écarté : « absent ce soir », que le départ avec retour le lendemain couvre déjà.
+## 2026-12-04 : le diagnostic du froid ne dit que ce que les relevés prouvent
+
+Contexte : la fiche d'un capteur montrait des chiffres, pas une explication.
+Décision : `whyCold` ne retient une cause que si une mesure la fonde (chute en cours, dehors à moins de 8 °C de la pièce, refroidissement 1,5 fois plus rapide que la moyenne des autres pièces, chauffe médiane d'au moins 90 min). Sans cause nette, la section le dit et renvoie au réglage du chauffage. Aucune consigne ni état de clim n'entre dans le calcul : la section vit sur la fiche du capteur, qui ne les a pas.
+Écarté : deviner un chauffage éteint sans le savoir ; brancher le plan et les clims sur la fiche (couplage lourd pour un gain incertain).
+## 2026-12-07 : alerte moisissure calculée sur 7 jours, éteinte dès que la pièce sèche
+
+Contexte : l'alerte d'humidité ne dit que l'instant ; le risque de moisissure vient de la durée.
+Décision : `AlertKind.mold` réutilise `moldRiskHours` (24 h) et `comfortHours` sur 7 jours. Elle s'éteint quand la dernière mesure repasse 5 points sous le seuil, sinon elle resterait affichée une semaine après l'aération. Niveau information, capteurs extérieurs exclus.
+Écarté : un seuil de durée réglable (aucun besoin exprimé) ; garder l'alerte pendant tout l'historique (bruit).
+
+## 2026-12-04 : chercher la pile du TP357 avant de l'afficher
+
+Les outils libres sur lesquels repose le décodage du TP357 ne documentent pas de niveau de pile, et rien dans Home ne dit où il se trouve. Plutôt que d'afficher un chiffre deviné, le journal détaillé note maintenant les services du capteur (dont le « Battery Service » standard) et les octets de chaque trame. Dès que le journal montre où est la pile, on la décode et on l'affiche sur la carte. Écarté : lire un octet au hasard, qui afficherait un faux niveau.
+## 2026-12-04 : un capteur muet n'est signalé qu'une fois par demi-journée
+
+Un capteur en limite de portée parle puis se tait : chaque silence d'une heure suivant un relevé était une nouvelle alerte, donc une notification avec son. Une alerte « capteur muet » déjà signalée pour un capteur ne l'est plus pendant 12 heures, même si le capteur a parlé entre-temps. L'alerte reste visible dans l'appli ; seule la notification est retenue. Écarté : allonger le seuil d'une heure, qui retarderait aussi un vrai capteur à plat.
+## 2026-12-04 : un seul écran Climatisations pour le réseau et le compte Daikin
+
+Il y avait deux entrées, « Climatisations » (modules du réseau de la maison, ajoutés par adresse) et « Compte Daikin Onecta », et on ne pouvait pas ajouter une clim du compte depuis la première. L'écran Climatisations montre maintenant les clims de la maison puis celles du compte, et « Ajouter » propose deux voies : par adresse, ou avec le compte Daikin. L'entrée « Compte Daikin Onecta » du menu Chauffage disparaît ; l'écran du compte (identifiants, connexion, quota) s'ouvre depuis cet écran. Écarté : fusionner aussi les cartes : une clim du cloud n'a ni le même état ni les mêmes commandes qu'un module local.
+## 2026-12-03 : le chauffage du mois part vers Atelier comme une dépense (lot BE)
+
+Atelier doit pouvoir compter le chauffage dans le coût d'un chantier. Plutôt que d'ajouter un bloc au format et du code des deux côtés, Home écrit le chauffage du dernier mois entier comme une dépense `home:chauffage:AAAA-MM` (autre, pièce « Chauffage », libellé « estimation » avec les heures de marche). Elle se reprend comme toute dépense, une seule fois par mois. Pas de coût sans puissance et prix saisis. Écarté : un bloc `heating` dédié, qu'Atelier aurait dû apprendre à lire et afficher ; on y reviendra si le détail par clim est voulu.
+
+## 2026-12-03 : la sauvegarde couvre les réglages du service (lot BE)
+
+L'archive automatique de la semaine existait déjà (quatre gardées, relue après écriture) et couvrait la maison, les sondes et les réglages du plan. Elle oubliait les fichiers du service d'arrière-plan et quelques réglages : capteurs suivis, niveaux d'alerte, rappels, réglages d'aération, saisons, courses du chantier. Ils entrent dans `backupFileNames`, donc dans l'archive et la restauration. `onecta.json` (identifiant, secret, jetons) et `verrou.json` restent dehors, un test le garantit.
+## 2026-12-04 : menu rangé par usage, en cinq familles
+
+Contexte : « Maison et analyses » mêlait des écrans de maison et des rapports, « Outils et journaux » rassemblait des réglages d'affichage, de l'aide et du diagnostic.
+Décision : Maison (pièces, widget, maison, calendrier, chantier, entretien), Chauffage et commandes (pilotage d'abord, clims, poêle, garage, Velux, historique des commandes), Analyses et conseils (prévisions, comparaison, chronologie, santé du relevé), Données et sauvegardes, Appli et affichage (affichage mural, affichage, rappels, visite, test, à propos). La recherche reprend les mêmes entrées : seul le rangement change.
+Écarté : garder les quatre familles et trier dedans (la liste « Maison » restait un fourre-tout) ; une rangée de favoris (à reprendre après la fusion des écrans proches).
+## 2026-12-04 : la tendance de l'accueil vit dans le bloc maison, sans nouveau bloc
+
+Contexte : l'accueil donnait l'instant, pas le sens de l'évolution.
+Décision : une ligne sous les chiffres de la maison, calculée par `houseWeekTrend` (moyenne des capteurs d'intérieur sur 7 jours, écart avec les 7 jours d'avant, via `periodChanges`). Pas de bloc de plus : elle suit le bloc maison, qui est déjà montré par défaut. Les relevés d'une pièce bien équipée pèsent plus que ceux d'une pièce à un seul capteur ; la ligne est un repère, pas une mesure de la maison.
+Écarté : une moyenne par pièce avant de moyenner la maison (plus juste, mais plus de code pour une ligne d'accueil).
+## 2026-12-04 : rapport hebdomadaire en PDF, du lundi au dimanche, sans choix de semaine
+
+Contexte : le rapport mensuel existait, rien pour le rythme d'une semaine.
+Décision : `buildWeeklyReport` couvre la dernière semaine terminée (le lundi, celle qui vient de finir) et ajoute l'écart de température moyenne avec la semaine d'avant, ce que le rapport mensuel ne donne pas. Un seul bouton, pas de boîte de choix : on veut presque toujours la dernière. Le chauffage et les dépenses restent dans le rapport mensuel, les clims ne gardant que quelques semaines de marche.
+Écarté : généraliser `MonthlyReport` à une période quelconque (le rapport mensuel a ses tests et ses champs propres, la fusion aurait déplacé du code sans rien apporter).
+## 2026-12-04 : bloc Climatisations de l'accueil sans pièce ni température
+
+Contexte : l'accueil montrait le poêle mais pas les clims, alors qu'elles chauffent aussi.
+Décision : un bloc `DashBlock.ac`, éteint au départ comme les autres blocs optionnels, qui lit les derniers réglages déjà tenus par `AcController` (aucune requête de plus, le quota Onecta n'est pas touché). Il liste les clims locales ; les unités du cloud n'y figurent pas encore.
+Écarté : une lecture à l'ouverture de l'accueil (elle ralentirait l'écran et user le Wi-Fi des modules).
+
+## 2026-12-04 : moins de texte sur les cartes et le plan
+
+Contexte : Rémi trouve l'appli chargée en texte.
+Décision : on retire ce qui est déjà dit ailleurs (étage répété dans chaque carte alors que la section le porte) et on raccourcit les libellés, sans toucher aux fonctions.
+Écarté : supprimer le conseil de buée, utile pour agir.
+## 2026-12-04 : écrans proches réunis par onglets, sans réécrire leurs corps
+
+Contexte : le menu comptait vingt entrées dont plusieurs parlaient du même sujet (commandes et chronologie, santé du relevé et entretien, garage et Velux).
+Décision : `TabbedScreen` réunit des écrans existants sous une seule entrée. Chaque écran reçoit `embedded` et passe par `screenFrame` : sans barre à lui, ses actions (export, effacement) s'affichent en rangée au-dessus de son contenu. Les pièces du widget deviennent un bouton de l'écran Pièces, le seul à les concerner. Le bouton « apps » de l'écran Capteurs disparaît dans l'appli (`menuButton: false`), l'onglet Menu étant à un toucher ; l'écran seul le garde pour les tests.
+Écarté : fusionner les corps des écrans (réécriture sans gain visible) ; retirer le bouton aussi de l'écran seul (il casserait les tests qui entrent par lui).
+## 2026-12-04 : l'accueil par défaut donne l'état avant le décor
+
+Contexte : l'accueil montrait la météo, le soleil et le saint, mais pas les alertes ni les clims, alors que c'est ce qu'on ouvre l'appli pour savoir.
+Décision : deux blocs de plus, « Bandeau d'état » (`DashBlock.status`, alertes, clims allumées, poêle, tendance) et « Pièces froides » (`DashBlock.cold`, avec la cause de `whyCold` et un lien vers la fiche). Ordre de départ : état, météo, alertes, clims, maison, pièces froides, soleil, saint. Un réglage d'accueil déjà enregistré garde ses blocs : le nouvel ordre ne vaut que pour une installation neuve ou le bouton de remise à zéro.
+Écarté : imposer le nouvel ordre aux réglages existants (l'utilisateur l'a peut-être choisi) ; compter les clims du cloud Onecta dans le bandeau (leur état ne se relit que sur demande, pour ne pas user le quota).

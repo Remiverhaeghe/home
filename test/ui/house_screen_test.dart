@@ -64,7 +64,7 @@ void main() {
 
     expect(find.text('Premier étage'), findsOneWidget);
     expect(find.text('Extérieur'), findsWidgets);
-    expect(find.text('Chambre · Premier étage'), findsOneWidget);
+    expect(find.text('Chambre'), findsOneWidget);
   });
 
   testWidgets('l\'emplacement se choisit depuis le détail du capteur', (pTester) async {

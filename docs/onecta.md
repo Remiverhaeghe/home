@@ -6,7 +6,7 @@ Pour les modules qui refusent l'accès local (403, micrologiciel récent), Home 
 
 1. Sur le portail développeur de Daikin Europe, créer une application avec l'adresse de redirection `fr.remiverhaeghe.home://oauth`.
 2. Noter l'identifiant client et le secret client. Si le secret a été partagé, en générer un nouveau.
-3. Dans Home : Chauffage, Compte Daikin Onecta, Identifiants. Saisir les deux valeurs, puis Se connecter : le navigateur s'ouvre sur la page de Daikin, et Home reprend la main au retour.
+3. Dans Home : Chauffage, Climatisations, Ajouter, Avec mon compte Daikin Onecta, Identifiants. Saisir les deux valeurs, puis Se connecter : le navigateur s'ouvre sur la page de Daikin, et Home reprend la main au retour.
 
 ## Où vont les données
 
@@ -24,6 +24,8 @@ Pour les modules qui refusent l'accès local (403, micrologiciel récent), Home 
 ## À vérifier sur le téléphone
 
 Le format des réponses est lu avec prudence (un champ absent donne une valeur inconnue), mais n'a pas été essayé sur un compte réel : le journal détaillé note le code de chaque requête sous le sujet `onecta`.
+
+Appli fermée, le service d'arrière-plan relit le compte toutes les deux heures au plus, et seulement si une clim était allumée au dernier état connu (douze requêtes par jour au plus).
 
 ## Heures de marche et coût
 

@@ -2,12 +2,14 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../logic/clim_offset.dart';
 import '../logic/probes.dart';
 import '../logic/room_spots.dart';
 import '../state/house_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/probe_store.dart';
 import 'probes_section.dart';
+import 'rooms_clim_offsets.dart';
 import 'rooms_spots_section.dart';
 
 /// Sondes du poêle et des clims dans l'écran des pièces : écarts par pièce, puis liste des sondes
@@ -57,6 +59,15 @@ class _RoomsProbesState extends State<RoomsProbes> {
                 pNow: widget.clock(),
               ),
               stratifications: stratifications(
+                pSensors: widget.sensors.sensors,
+                pProbes: vLog,
+                pProbeNames: widget.names,
+                pHouse: widget.house.house,
+                pNow: widget.clock(),
+              ),
+            ),
+            RoomsClimOffsets(
+              offsets: climOffsets(
                 pSensors: widget.sensors.sensors,
                 pProbes: vLog,
                 pProbeNames: widget.names,

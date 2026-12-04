@@ -5,20 +5,26 @@ import '../logic/dashboard_prefs.dart';
 import '../logic/site_budget.dart';
 import '../logic/home_indicators.dart';
 import '../logic/house.dart';
+import '../logic/home_status.dart';
+import '../logic/house_trend.dart';
 import '../logic/reading.dart';
 import '../logic/room_link.dart';
+import '../state/ac_controller.dart';
 import '../state/dashboard_prefs_controller.dart';
 import '../state/house_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/site_budget_controller.dart';
 import '../state/sensors_controller.dart';
 import '../state/weather_controller.dart';
+import 'dashboard_ac_block.dart';
 import 'dashboard_extra_blocks.dart';
 import 'dashboard_options_sheet.dart';
+import 'dashboard_status_blocks.dart';
 import 'dashboard_outside_card.dart';
 import 'dashboard_saint_card.dart';
 import 'dashboard_sun_card.dart';
 import 'home_indicators_strip.dart';
+import 'units_scope.dart';
 import 'dashboard_title.dart';
 
 /// Indicateurs montrés à l'accueil : le moyen, les extrêmes et l'humidité.
@@ -39,6 +45,7 @@ class DashboardScreen extends StatelessWidget {
     this.houseController,
     this.weatherController,
     this.pelletController,
+    this.acController,
     this.budget,
     this.roomLinks,
     this.prefs,
@@ -49,6 +56,7 @@ class DashboardScreen extends StatelessWidget {
   final HouseController? houseController;
   final WeatherController? weatherController;
   final PelletController? pelletController;
+  final AcController? acController;
   final SiteBudgetController? budget;
 
   /// Pièce demandée depuis l'accueil, ouverte par l'écran des capteurs.
@@ -90,6 +98,31 @@ class DashboardScreen extends StatelessWidget {
         links: roomLinks,
       ),
       DashBlock.curves => DashboardCurvesBlock(sensors: controller.sensors, house: vHouse),
+      DashBlock.status => DashboardStatusStrip(
+        status: homeStatus(
+          pSensors: controller.sensors,
+          pHouse: vHouse,
+          pNow: clock(),
+          pClimsOn: [
+            for (final vControl in (acController?.controls ?? const {}).values)
+              if (vControl?.power ?? false) vControl,
+          ].length,
+          pStoveOn: pelletController?.state?.isOn,
+        ),
+      ),
+      DashBlock.cold => DashboardColdBlock(
+        rooms: coldRooms(
+          pSensors: controller.sensors,
+          pHouse: vHouse,
+          pNow: clock(),
+          pOutdoor: weatherController?.readings ?? const [],
+        ),
+        links: roomLinks,
+      ),
+      DashBlock.ac => DashboardAcBlock(
+        units: acController?.units ?? const [],
+        controls: acController?.controls ?? const {},
+      ),
     };
   }
 
@@ -121,6 +154,7 @@ class DashboardScreen extends StatelessWidget {
           ?houseController,
           ?weatherController,
           ?pelletController,
+          ?acController,
           ?budget,
           ?vPrefs,
         ]),
@@ -171,6 +205,8 @@ class _HouseBlock extends StatelessWidget {
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
+    final vUnits = UnitsScope.of(pContext);
+    final vTrend = houseWeekTrend(sensors, house, now);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,6 +220,16 @@ class _HouseBlock extends StatelessWidget {
         else
           HomeIndicatorsStrip(
             values: indicatorValues(dashboardIndicators, sensors, house, now, pForecast: forecast),
+          ),
+        if (vTrend != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              vTrend.delta == null
+                  ? vTexts.dashTrend(vUnits.temp(vTrend.temp!))
+                  : vTexts.dashTrendDelta(vUnits.temp(vTrend.temp!), vUnits.delta(vTrend.delta!)),
+              key: const Key('dash-trend'),
+            ),
           ),
       ],
     );

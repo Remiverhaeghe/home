@@ -1,0 +1,1 @@
+- Captures du README : l'accueil de la maison fictive s'ajoute aux sept captures régénérées par la CI.

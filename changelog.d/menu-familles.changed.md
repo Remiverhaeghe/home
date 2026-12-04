@@ -1,0 +1,1 @@
+- Menu : cinq familles par usage (Maison, Chauffage et commandes, Analyses et conseils, Données et sauvegardes, Appli et affichage) ; Pilotage en tête du chauffage, l'historique des commandes avec lui, prévisions, comparaison, chronologie et santé du relevé sous Analyses.

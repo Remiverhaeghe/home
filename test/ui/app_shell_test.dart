@@ -93,6 +93,11 @@ void main() {
     await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('tab-home')));
     await pTester.pumpAndSettle();
+    await pTester.scrollUntilVisible(
+      find.byKey(const Key('dash-sensors')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await pTester.tap(find.byKey(const Key('dash-sensors')));
     await pTester.pumpAndSettle();
     expect(find.byTooltip('Rechercher'), findsOneWidget);
@@ -171,7 +176,7 @@ void main() {
   testWidgets('le menu range les écrans par famille et la recherche les filtre', (pTester) async {
     await open(pTester, pStart: 4);
 
-    expect(find.text('Maison et analyses'), findsNothing);
+    expect(find.text('Analyses et conseils'), findsNothing);
     expect(find.byKey(const Key('menu-Réglages')), findsOneWidget);
     expect(find.byKey(const Key('menu-search')), findsOneWidget);
 

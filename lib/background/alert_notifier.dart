@@ -1,6 +1,28 @@
+import 'dart:async';
+import 'dart:ui' show DartPluginRegistrant;
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../logic/alerts.dart';
+import 'notification_actions.dart';
+
+/// Réponse à un bouton d'une notification d'alerte : la demande est notée dans la boîte aux lettres,
+/// le plan l'applique au tour suivant. Appelée aussi dans un isolat sans l'appli, d'où
+/// l'enregistrement des greffons.
+@pragma('vm:entry-point')
+void alertActionResponse(NotificationResponse pResponse) {
+  unawaited(_postAlertAction(pResponse));
+}
+
+Future<void> _postAlertAction(NotificationResponse pResponse) async {
+  final vId = pResponse.actionId;
+  if (vId == null) {
+    return;
+  }
+  DartPluginRegistrant.ensureInitialized();
+  await postButtonAction(await getApplicationDocumentsDirectory(), vId, DateTime.now());
+}
 
 /// Affiche les alertes sous forme de notifications ; remplacé par un faux dans les tests.
 abstract interface class AlertNotifier {
@@ -27,6 +49,8 @@ class LocalAlertNotifier implements AlertNotifier {
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       ),
+      onDidReceiveNotificationResponse: alertActionResponse,
+      onDidReceiveBackgroundNotificationResponse: alertActionResponse,
     );
     _ready = true;
   }
@@ -54,7 +78,7 @@ class LocalAlertNotifier implements AlertNotifier {
         title: alertTitle(vAlert),
         body: alertSummary([vAlert]),
         notificationDetails: NotificationDetails(
-          android: alertChannel(alertLevel(vAlert.kind, pLevels)),
+          android: withAlertButtons(alertChannel(alertLevel(vAlert.kind, pLevels)), vAlert.kind),
         ),
       );
     }
@@ -78,6 +102,27 @@ class LocalAlertNotifier implements AlertNotifier {
       ),
     );
   }
+}
+
+/// Le canal d'une alerte avec les boutons de son type ; sans bouton, le canal tel quel.
+AndroidNotificationDetails withAlertButtons(AndroidNotificationDetails pChannel, AlertKind pKind) {
+  final vButtons = alertButtons(pKind);
+  if (vButtons.isEmpty) {
+    return pChannel;
+  }
+
+  return AndroidNotificationDetails(
+    pChannel.channelId,
+    pChannel.channelName,
+    channelDescription: pChannel.channelDescription,
+    importance: pChannel.importance,
+    priority: pChannel.priority,
+    onlyAlertOnce: pChannel.onlyAlertOnce,
+    actions: [
+      for (final vButton in vButtons)
+        AndroidNotificationAction(vButton.id, vButton.text, cancelNotification: true),
+    ],
+  );
 }
 
 /// Numéro de la notification du résumé : le résumé du lendemain remplace celui de la veille.
@@ -106,6 +151,7 @@ String alertTitle(SensorAlert pAlert) => switch (pAlert.kind) {
   AlertKind.windowLeftOpen => 'Fenêtre restée ouverte ?',
   AlertKind.stockLow => 'Pellets bientôt épuisés',
   AlertKind.drift => 'Capteur qui dérive',
+  AlertKind.mold => 'Risque de moisissure',
 };
 
 /// Canal Android de chaque niveau : le critique passe en tête, l'information reste discrète.

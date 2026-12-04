@@ -320,6 +320,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     onRestored: widget.onRestored,
     background: widget.background,
     files: widget.files,
+    clock: widget.clock,
+    menuButton: false,
   );
 
   @override
@@ -382,7 +384,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     }
   }
 
-  /// Applique « absent » ou « retour » demandés depuis l'extérieur de l'appli.
+  /// Applique les demandes faites depuis l'extérieur de l'appli : absent, retour, éteindre les clims,
+  /// rappel d'aération.
   Future<void> _applyNativeActions(DateTime pNow) async {
     final vInbox = widget.nativeInbox;
     final vPlan = widget.planController;
@@ -390,7 +393,13 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
       return;
     }
     try {
-      await applyNativeActions(pInbox: vInbox, pPlan: vPlan, pNow: pNow);
+      await applyNativeActions(
+        pInbox: vInbox,
+        pPlan: vPlan,
+        pNow: pNow,
+        pOnecta: widget.onectaController,
+        pFiles: widget.files,
+      );
     } on Object {
       // Une demande perdue ne doit jamais gêner l'appli
     }
@@ -576,6 +585,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               houseController: widget.houseController,
               weatherController: widget.weatherController,
               pelletController: widget.pelletController,
+              acController: widget.acController,
               budget: widget.budget,
               roomLinks: _roomLinks,
               prefs: widget.dashboardPrefs,

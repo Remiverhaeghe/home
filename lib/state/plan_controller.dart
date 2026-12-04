@@ -49,6 +49,7 @@ class PlanController extends ChangeNotifier {
   final _lastRuns = <String, DateTime>{};
   final _windowSince = <String, DateTime>{};
   var _knownAlerts = <String>{};
+  final _silentSince = <String, DateTime>{};
   var _applied = <PlanCommand>[];
 
   List<Room> get rooms => _settings.rooms;
@@ -85,6 +86,16 @@ class PlanController extends ChangeNotifier {
       await _journal?.add(vKind);
     }
     notifyListeners();
+  }
+
+  /// Éteint toutes les clims locales allumées au dernier état lu (bouton d'une notification).
+  Future<void> switchOffAc() async {
+    await _ac.refresh();
+    for (final vUnit in _ac.units) {
+      if (_ac.statusOf(vUnit.host)?.state?.control.power ?? false) {
+        await _ac.setPower(vUnit.host, pOn: false);
+      }
+    }
   }
 
   /// Enregistre la pièce, qui remplace celle de la même climatisation.
@@ -378,7 +389,7 @@ class PlanController extends ChangeNotifier {
       pLimits: limits,
       pRooms: sensorRoomOf,
     );
-    final rFresh = freshAlerts(vCurrent, _knownAlerts);
+    final rFresh = withoutRepeatedSilent(freshAlerts(vCurrent, _knownAlerts), _silentSince, pNow);
     _knownAlerts = {for (final vAlert in vCurrent) vAlert.key};
     notifyListeners();
 

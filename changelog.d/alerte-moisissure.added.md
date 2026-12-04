@@ -1,0 +1,1 @@
+- Alerte « risque de moisissure » : une pièce (hors extérieur) restée au moins 24 h au-dessus du seuil d'humidité sur 7 jours et encore humide. Niveau information, notifiée une fois par apparition.

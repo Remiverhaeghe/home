@@ -13,6 +13,7 @@ import '../logic/read_effort.dart';
 import '../logic/read_health.dart';
 import '../logic/reading.dart';
 import '../net/daikin_link.dart';
+import '../net/onecta_link.dart';
 import '../net/pellet_link.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
@@ -112,6 +113,7 @@ class ReadingsTaskHandler extends TaskHandler {
           detail: FileDetailLog(pFolder),
           responses: FileResponseLog(pFolder),
         ),
+        pOnectaLink: HttpOnectaLink(detail: FileDetailLog(pFolder)),
       );
       final vAlerts = await vRunner.run(DateTime.now(), pDetail: pDetail);
       if (vAlerts.isNotEmpty) {

@@ -139,6 +139,31 @@ void main() {
       expect(find.text('Rapport du mois enregistré.'), findsOneWidget);
     });
 
+    testWidgets('le rapport de la semaine dernière s\'enregistre sous le lundi', (pTester) async {
+      final (vSensors, vHouse) = await controllers();
+      String? vName;
+
+      await pTester.pumpWidget(
+        localized(
+          RoomsScreen(
+            sensors: vSensors,
+            house: vHouse,
+            clock: () => DateTime(2026, 12, 3, 12),
+            saveFile: (pName, _) async {
+              vName = pName;
+
+              return true;
+            },
+          ),
+        ),
+      );
+      await pTester.tap(find.byKey(const Key('rooms-week-pdf')));
+      await pTester.pumpAndSettle();
+
+      expect(vName, 'home-rapport-semaine-2026-11-23.pdf');
+      expect(find.text('Rapport de la semaine enregistré.'), findsOneWidget);
+    });
+
     testWidgets('un autre mois se choisit, et fermer le choix n\'enregistre rien', (pTester) async {
       final (vSensors, vHouse) = await controllers();
       final vNames = <String>[];

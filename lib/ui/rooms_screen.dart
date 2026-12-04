@@ -31,8 +31,10 @@ import 'rooms_heatmap.dart';
 import 'rooms_leak_section.dart';
 import 'rooms_probes.dart';
 import 'rooms_quiet_section.dart';
+import 'rooms_week_pdf_button.dart';
 import 'rooms_year_pdf_button.dart';
 import 'units_scope.dart';
+import 'widget_rooms_screen.dart';
 
 /// Les pièces : mesure du moment, humidité visée, pièce la plus fraîche et la plus humide, et
 /// conseils d'aération.
@@ -179,6 +181,26 @@ class RoomsScreen extends StatelessWidget {
               clock: clock,
             ),
           if (saveFile != null)
+            RoomsWeekPdfButton(
+              sensors: sensors,
+              house: house,
+              saveFile: saveFile!,
+              notes: notes,
+              clock: clock,
+            ),
+          if (files != null)
+            IconButton(
+              key: const Key('rooms-widget'),
+              tooltip: vTexts.widgetRoomsOpen,
+              icon: const Icon(Icons.widgets_outlined),
+              onPressed: () => Navigator.of(pContext).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      WidgetRoomsScreen(files: files!, sensors: sensors, house: house.house),
+                ),
+              ),
+            ),
+          if (saveFile != null)
             IconButton(
               key: const Key('rooms-month-pdf'),
               tooltip: vTexts.roomsMonthPdfOpen,
@@ -287,6 +309,7 @@ class RoomsScreen extends StatelessWidget {
                   saveFile: saveFile!,
                   pickFile: pickFile!,
                   clock: clock,
+                  ac: ac,
                 ),
               RoomsAnalysisSection(
                 sensors: sensors.sensors,

@@ -144,6 +144,26 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] AY, fiabilité du relevé Bluetooth : écoute fermée après un délai, recherche bornée, journal détaillé regroupé et capteurs nommés
 - [x] BE, préchauffage mesuré : le plan lance la clim avant la plage de confort d'après le temps de chauffe de la pièce (heures creuses faites, avec la plage du coût du chauffage ; plan appliqué aux clims Onecta au premier plan ; scénarios télétravail demain et invités faits ; reste : plan Onecta en arrière-plan)
 
+- [x] BD, boutons dans les notifications d'alerte : éteindre les clims (locales et Onecta), rappel d'aération
+
+- [x] BK, lecture Onecta en arrière-plan : toutes les deux heures au plus, seulement si une clim était allumée
+
+- [x] BJ, écart clim / capteurs de la pièce, bouton « Allumer à 21 °C » et compteur de requêtes Onecta dans le journal détaillé
 - [x] BC, clims Onecta dans les heures de marche, la consommation et le coût (estimation, trois heures de tolérance entre relevés)
 - [x] BA, relevés fiables : effort réduit pour un capteur muet depuis 3 tours, état du Bluetooth au début de chaque tour (l'historique du capteur est écarté : le protocole du TP357S n'est pas décodé)
 - [x] BI, menus : onglet Menu à tuiles par famille avec recherche à la place du menu « Plus » et de l'onglet Réglages (Réglages devient la première tuile)
+
+- [x] BG, « Pourquoi il fait froid ici ? » : causes lues dans les relevés (facture contre estimation et rapport mensuel existaient déjà) ; avant/après travaux et rapport hebdomadaire restent à faire
+- [x] BF, alerte moisissure : pièce restée 24 h dans l'air humide sur 7 jours et encore humide (fenêtre ouverte en chauffage et clim sans effet existaient déjà)
+- [x] BM, chauffage du mois repris par Atelier : dépense « estimation » dans l'export du chantier (fichier d'échange inchangé)
+- [x] BL, sauvegarde automatique hebdomadaire : déjà en place, étendue aux réglages du service (suivi, niveaux d'alerte, rappels, aération, saisons, courses)
+
+- [x] BI bis, menu : cinq familles par usage ; fusion d'écrans proches, barre du bas et accueil restent à faire
+- [x] BH, captures : accueil ajouté au README (la capture de la fiche « Pourquoi il fait froid ici ? » attend que la fiche reçoive l'horloge de l'appli)
+- [x] BH, accueil : tendance de la semaine dans le bloc maison ; batterie des capteurs et captures du README restent à faire
+- [x] BG, rapport hebdomadaire : PDF de la semaine dernière, écart avec la semaine d'avant ; avant/après travaux restent à faire
+- [x] BH, accueil : bloc Climatisations ; tendances, batterie des capteurs et captures du README restent à faire
+- Allègement : moins de texte sur les cartes capteur et le plan d'étage (fait) ; reste les barres d'actions de Capteurs et Pièces à regrouper.
+
+- [x] BI ter, menu : quatre fusions d'écrans proches, bouton du menu en double retiré de l'écran Capteurs ; reste à voir si d'autres écrans méritent un onglet commun
+- [x] BH ter, accueil : bandeau d'état, pièces froides, alertes et clims par défaut ; menu, fusions d'écrans et barre du bas dans la PR suivante

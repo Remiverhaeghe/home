@@ -1,0 +1,1 @@
+- Notifications : un capteur muet n'est signalé qu'une fois toutes les 12 heures, même s'il parle puis se tait de nouveau (capteur en limite de portée).
