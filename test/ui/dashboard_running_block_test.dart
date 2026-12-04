@@ -110,4 +110,57 @@ void main() {
     expect(vSent, [32.0]);
     expect(find.text('Garage n\'a pas pris la consigne.'), findsOneWidget);
   });
+
+  testWidgets('une clim éteinte s\'allume à 21 °C d\'un geste', (pTester) async {
+    final vSent = <(String, double)>[];
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: DashboardRunningBlock(
+            infos: const [vClim, vOffClim, vStove],
+            canTurnOn: (_) => true,
+            onTurnOn: (pInfo, pValue) async {
+              vSent.add((pInfo.ref, pValue));
+
+              return true;
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('À l\'arrêt'), findsOneWidget);
+    expect(find.byKey(const Key('dash-stopped-192.168.1.20-on')), findsNothing);
+    expect(find.text('Allumer à 21,0 °C'), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('dash-stopped-192.168.1.21-on')));
+
+    expect(vSent, [('192.168.1.21', 21.0)]);
+  });
+
+  testWidgets('sans commande, les appareils éteints ne sont pas proposés', (pTester) async {
+    await pTester.pumpWidget(
+      localized(const Scaffold(body: DashboardRunningBlock(infos: [vClim, vOffClim]))),
+    );
+
+    expect(find.byKey(const Key('dash-stopped-192.168.1.21')), findsNothing);
+  });
+
+  testWidgets('un allumage refusé se signale', (pTester) async {
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: DashboardRunningBlock(
+            infos: const [vOffClim],
+            canTurnOn: (_) => true,
+            onTurnOn: (_, _) async => false,
+          ),
+        ),
+      ),
+    );
+
+    await pTester.tap(find.byKey(const Key('dash-stopped-192.168.1.21-on')));
+    await pTester.pump();
+
+    expect(find.text('Chambre ne s\'est pas allumée.'), findsOneWidget);
+  });
 }

@@ -128,6 +128,16 @@ class PlanCommands {
     _ => false,
   };
 
+  /// Allume l'appareil puis règle sa consigne, d'un seul geste. Faux si l'allumage échoue ; la
+  /// consigne refusée après un allumage réussi échoue aussi, pour que l'écran le dise.
+  Future<bool> turnOn(PlanDeviceInfo pInfo, double pValue) async {
+    if (!await power(pInfo, on: true)) {
+      return false;
+    }
+
+    return await setpoint(pInfo, pValue);
+  }
+
   Future<PressResult> press(PlanDeviceInfo pInfo) => relays!.press(_button(pInfo)!);
 
   /// Allume ou éteint chaque appareil de la liste, l'un après l'autre (le budget Onecta et les

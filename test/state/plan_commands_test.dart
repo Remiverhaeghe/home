@@ -99,6 +99,26 @@ void main() {
     expect(await vCommands.setpointAll([vClim], 20), 1);
   });
 
+  test('allumer d\'un geste met en marche puis règle la consigne, un refus se voit', () async {
+    final vDaikin = FakeDaikinLink()
+      ..names['10.0.0.5'] = 'Clim'
+      ..states['10.0.0.5'] = FakeDaikinLink.coolingAt22();
+    final vAc = AcController(
+      MemoryAcStore([const AcUnit(name: 'Clim', host: '10.0.0.5')]),
+      vDaikin,
+    );
+    await vAc.load();
+    await vAc.refresh();
+    final vCommands = PlanCommands(ac: vAc);
+
+    expect(await vCommands.turnOn(vClim, 21), isTrue);
+    expect(vDaikin.written.last.$2.power, isTrue);
+    expect(vDaikin.written.last.$2.setpointDegrees, 21);
+    vDaikin.refuseWrites = true;
+    expect(await vCommands.turnOn(vClim, 21), isFalse);
+    expect(await const PlanCommands().turnOn(vButton, 21), isFalse);
+  });
+
   test('une scène qui allume met les clims en marche puis règle la consigne', () async {
     final vDaikin = FakeDaikinLink()
       ..names['10.0.0.5'] = 'Clim'
