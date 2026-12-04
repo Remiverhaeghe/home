@@ -2,9 +2,11 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/chantier_exchange.dart';
+import '../state/ac_controller.dart';
 import '../state/site_budget_controller.dart';
 
 /// Échange des dépenses de chantier avec Atelier : Atelier garde le budget global et les tickets,
@@ -16,6 +18,7 @@ class RoomsChantierSection extends StatelessWidget {
     required this.saveFile,
     required this.pickFile,
     this.clock = DateTime.now,
+    this.ac,
   });
 
   final SiteBudgetController budget;
@@ -23,10 +26,32 @@ class RoomsChantierSection extends StatelessWidget {
   final Future<String?> Function() pickFile;
   final DateTime Function() clock;
 
+  /// Heures de marche et coût des clims, pour joindre le chauffage du dernier mois à l'export.
+  final AcController? ac;
+
   Future<void> _export(BuildContext pContext) async {
     final vMessenger = ScaffoldMessenger.of(pContext);
     final vSaved = AppLocalizations.of(pContext).atelierSaved;
-    final vBytes = Uint8List.fromList(utf8.encode(chantierExportJson(budget.data, clock())));
+    final vTexts = AppLocalizations.of(pContext);
+    final vNow = clock();
+    final vHeating = ac == null ? null : lastHeatingMonth(ac!.runs, ac!.reportUnits, vNow);
+    final vLocale = Localizations.localeOf(pContext).toString();
+    final vBytes = Uint8List.fromList(
+      utf8.encode(
+        chantierExportJson(
+          budget.data,
+          vNow,
+          pHeating: vHeating,
+          pHeatingLabel: vHeating == null
+              ? ''
+              : vTexts.atelierHeatingLabel(
+                  DateFormat.yMMMM(vLocale).format(vHeating.month),
+                  vHeating.hours.round().toString(),
+                ),
+          pHeatingRoom: vTexts.atelierHeatingRoom,
+        ),
+      ),
+    );
     if (await saveFile('home-chantier.json', vBytes)) {
       vMessenger
         ..hideCurrentSnackBar()
