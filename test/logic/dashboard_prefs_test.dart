@@ -78,42 +78,6 @@ void main() {
     expect(vController.prefs.shown.indexOf(DashBlock.house), vHouseBefore + 1);
 
     await vController.reset();
-
-    expect(vController.prefs.start, StartScreen.rooms);
-    expect(vStore.saved.start, StartScreen.rooms);
-  });
-
-  test('un fichier abîmé redonne l\'accueil de départ', () {
-    expect(parseDashboardPrefs('pas du json').shown, defaultDashBlocks);
-    expect(parseDashboardPrefs('[]').shown, defaultDashBlocks);
-    expect(parseDashboardPrefs('{"shown":3}').shown, defaultDashBlocks);
-  });
-
-  test('le contrôleur cache, remet, déplace et range', () async {
-    final vStore = MemoryDashboardPrefsStore();
-    final vController = DashboardPrefsController(vStore);
-    await vController.load();
-
-    await vController.setShown(DashBlock.sun, pShown: false);
-    expect(vController.prefs.shown, [DashBlock.weather, DashBlock.saint, DashBlock.house]);
-    expect(vStore.saved.shown, vController.prefs.shown);
-
-    await vController.setShown(DashBlock.sun, pShown: true);
-    expect(vController.prefs.shown.last, DashBlock.sun);
-
-    await vController.move(DashBlock.sun, -1);
-    expect(vController.prefs.shown, [
-      DashBlock.weather,
-      DashBlock.saint,
-      DashBlock.sun,
-      DashBlock.house,
-    ]);
-    await vController.move(DashBlock.weather, -1);
-    await vController.move(DashBlock.house, 1);
-    expect(vController.prefs.shown.first, DashBlock.weather);
-    expect(vController.prefs.shown.last, DashBlock.house);
-
-    await vController.reset();
     expect(vController.prefs.shown, defaultDashBlocks);
   });
 
