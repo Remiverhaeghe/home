@@ -1,0 +1,1 @@
+- Plan de la maison : spécification et lots P0 à P7 (docs/plan-maison.md), vue 2D par étage avec appareils posés, commande par pièce, zones, vue isométrique.

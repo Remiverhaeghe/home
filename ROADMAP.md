@@ -173,3 +173,11 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - Exports PDF des pièces regroupés dans un menu (fait).
 - Lecture Onecta d'arrière-plan espacée la nuit (fait).
 - Plan appliqué aux clims Onecta en arrière-plan (fait).
+- [ ] P0, plan de la maison : modèle `plan.json` (étages, zones, pièces, appareils posés), voir `docs/plan-maison.md`
+- [ ] P1, éditeur de plan : pièces en rectangles avec dimensions, un onglet par étage
+- [ ] P2, appareils posés sur le plan avec leur état en direct
+- [ ] P3, réglages propres à chaque appareil depuis le plan
+- [ ] P4, commande d'une pièce d'un coup (clims, Velux, consigne)
+- [ ] P5, zones dans une même pièce
+- [ ] P6, vue isométrique
+- [ ] P7, export du plan, captures, widget et recherche
