@@ -30,6 +30,12 @@ const backupFileNames = [
   'carnet-entretien.json',
   'sechage.json',
   'budget-chantier.json',
+  'courses-chantier.json',
+  'saisons.json',
+  'suivi.json',
+  'rappels.json',
+  'niveaux_alertes.json',
+  'aeration_reglages.json',
 ];
 
 /// Version du format de sauvegarde.
