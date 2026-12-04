@@ -15,10 +15,27 @@ const tp357LiveHeader = 0xC2;
 /// Température et humidité d'une trame.
 typedef TempHumidity = ({double temp, double humidity});
 
-/// Le TP357S, plus récent, a un autre protocole d'historique : seule sa mesure en direct est lue.
 bool isTp357Name(String pName) => pName.toUpperCase().startsWith('TP357');
 
-bool hasTp357History(String pName) => isTp357Name(pName) && !pName.toUpperCase().contains('TP357S');
+/// Niveau de pile annoncé par le capteur : trois paliers, pas un pourcentage.
+enum Tp357Battery { low, medium, full }
+
+/// Palier de pile lu dans les données du fabricant de l'annonce (les deux premiers octets sont
+/// l'identifiant du fabricant) : les deux bits de poids faible de l'octet 4, comme dans les outils
+/// libres (ESPHome, Theengs). Établi pour le TP357 ; pour le TP357S, la ligne du journal donne les
+/// octets bruts pour le vérifier. Null si l'annonce est trop courte ou la valeur inconnue.
+Tp357Battery? parseAdvertisementBattery(List<int> pManufacturerData) {
+  if (pManufacturerData.length < 5) {
+    return null;
+  }
+
+  return switch (pManufacturerData[4] & 0x3) {
+    0 => Tp357Battery.low,
+    1 => Tp357Battery.medium,
+    2 => Tp357Battery.full,
+    _ => null,
+  };
+}
 
 /// Mesure en direct : température aux octets 3 et 4 (entier signé, petit-boutiste, dixièmes de
 /// degré), humidité à l'octet 5. Null pour toute autre trame.
@@ -114,8 +131,10 @@ String advertisementTrace(
             .map((pEntry) => '${pEntry.key} : ${hexBytes(pEntry.value)}')
             .join(', ');
   final vManufacturer = pManufacturerData.isEmpty ? 'aucun' : hexBytes(pManufacturerData);
+  final vBattery = parseAdvertisementBattery(pManufacturerData);
 
-  return 'annonce de $pName : données de service $vService, données du fabricant $vManufacturer';
+  return 'annonce de $pName : données de service $vService, données du fabricant $vManufacturer, '
+      'pile décodée ${vBattery?.name ?? 'inconnue'}';
 }
 
 /// Une ligne du journal détaillé pour les services d'un capteur, et le niveau de pile signalé quand

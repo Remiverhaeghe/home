@@ -36,12 +36,6 @@ void main() {
       expect(isTp357Name('TP359 (1A2B)'), isFalse);
       expect(isTp357Name(''), isFalse);
     });
-
-    test('l\'historique n\'est proposé qu\'au TP357 d\'origine', () {
-      expect(hasTp357History('TP357 (1A2B)'), isTrue);
-      expect(hasTp357History('TP357S (1A2B)'), isFalse);
-      expect(hasTp357History('Autre'), isFalse);
-    });
   });
 
   group('demande d\'historique', () {
@@ -142,12 +136,27 @@ void main() {
         },
         [0x01, 0xff],
       ),
-      'annonce de TP357S (5D8A) : données de service 0000fe59 : 0a 1b, données du fabricant 01 ff',
+      'annonce de TP357S (5D8A) : données de service 0000fe59 : 0a 1b, données du fabricant 01 ff, pile décodée inconnue',
     );
     expect(
       advertisementTrace('TP357S (5D8A)', {}, []),
-      'annonce de TP357S (5D8A) : données de service aucun, données du fabricant aucun',
+      'annonce de TP357S (5D8A) : données de service aucun, données du fabricant aucun, pile décodée inconnue',
     );
     expect(hexBytes([0, 255]), '00 ff');
+  });
+
+  test('le palier de pile se lit dans l\'octet 4 des données du fabricant', () {
+    expect(parseAdvertisementBattery([0xc2, 0x00, 0x01, 0x02, 0x00]), Tp357Battery.low);
+    expect(parseAdvertisementBattery([0xc2, 0x00, 0x01, 0x02, 0x05]), Tp357Battery.medium);
+    expect(parseAdvertisementBattery([0xc2, 0x00, 0x01, 0x02, 0x02]), Tp357Battery.full);
+    expect(parseAdvertisementBattery([0xc2, 0x00, 0x01, 0x02, 0x03]), isNull);
+    expect(parseAdvertisementBattery([0xc2, 0x00, 0x01, 0x02]), isNull);
+  });
+
+  test('la ligne d\'annonce donne la pile décodée', () {
+    expect(
+      advertisementTrace('TP357 (1A2B)', {}, [0xc2, 0x00, 0x01, 0x02, 0x02]),
+      contains('pile décodée full'),
+    );
   });
 }
