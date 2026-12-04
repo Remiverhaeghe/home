@@ -94,8 +94,12 @@ class _RoomSheet extends StatelessWidget {
                             key: Key('plan-zone-delete-$vIndex'),
                             tooltip: vTexts.housePlanDeleteZone,
                             icon: const Icon(Icons.delete_outline),
-                            onPressed: () async =>
-                                _say(pContext, await controller.removeZone(room, vIndex)),
+                            onPressed: () async {
+                              final vProblem = await controller.removeZone(room, vIndex);
+                              if (pContext.mounted) {
+                                _say(pContext, vProblem);
+                              }
+                            },
                           )
                         : null,
                   ),

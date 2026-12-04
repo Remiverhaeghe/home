@@ -80,7 +80,14 @@ void main() {
     await open(pTester);
     final vBefore = vController.plan.roomNamed('Salon')!.left;
 
-    await pTester.drag(find.byKey(const Key('plan-zone-Salon-0')), const Offset(120, 0));
+    final vGesture = await pTester.startGesture(
+      pTester.getCenter(find.byKey(const Key('plan-zone-Salon-0'))),
+    );
+    await vGesture.moveBy(const Offset(30, 0));
+    await pTester.pump();
+    await vGesture.moveBy(const Offset(120, 0));
+    await pTester.pump();
+    await vGesture.up();
     await pTester.pumpAndSettle();
 
     expect(vController.plan.roomNamed('Salon')!.left, isNot(vBefore));
