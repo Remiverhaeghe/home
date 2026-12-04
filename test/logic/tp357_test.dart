@@ -100,4 +100,36 @@ void main() {
     expect(hexOf([0xA7, 0x01, 0x00, 0x7A]), 'a7 01 00 7a');
     expect(hexOf([]), '');
   });
+
+  test('la trame se note en hexadécimal, de quoi chercher la pile dans ses octets', () {
+    expect(
+      frameTrace([0xC2, 0x01, 0x00, 0xE1, 0x00, 0x30, 0x05]),
+      'trame de 7 octets : c2 01 00 e1 00 30 05',
+    );
+  });
+
+  test('le journal dit si le niveau de pile standard est exposé', () {
+    expect(
+      servicesTrace([
+        (
+          id: '00001800-0000-1000-8000-00805f9b34fb',
+          characteristics: ['00002a00-0000-1000-8000-00805f9b34fb'],
+        ),
+        (
+          id: '0000180f-0000-1000-8000-00805f9b34fb',
+          characteristics: ['00002a19-0000-1000-8000-00805f9b34fb'],
+        ),
+      ]),
+      'services : 2, niveau de pile standard présent (00001800, 0000180f)',
+    );
+    expect(
+      servicesTrace([
+        (
+          id: '0000180f-0000-1000-8000-00805f9b34fb',
+          characteristics: ['00002a00-0000-1000-8000-00805f9b34fb'],
+        ),
+      ]),
+      contains('absent'),
+    );
+  });
 }
