@@ -157,3 +157,5 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] BF, alerte moisissure : pièce restée 24 h dans l'air humide sur 7 jours et encore humide (fenêtre ouverte en chauffage et clim sans effet existaient déjà)
 - [x] BM, chauffage du mois repris par Atelier : dépense « estimation » dans l'export du chantier (fichier d'échange inchangé)
 - [x] BL, sauvegarde automatique hebdomadaire : déjà en place, étendue aux réglages du service (suivi, niveaux d'alerte, rappels, aération, saisons, courses)
+
+- [x] BH, accueil : bloc Climatisations ; tendances, batterie des capteurs et captures du README restent à faire
