@@ -10,7 +10,12 @@ import 'screen_frame.dart';
 /// Historique des commandes envoyées aux clims, au poêle et aux relais : quoi, quand, et si c'est
 /// un geste dans l'appli ou le plan de chauffe. Le plus récent en haut.
 class CommandHistoryScreen extends StatefulWidget {
-  const CommandHistoryScreen({super.key, this.embedded = false, required this.log, this.names = const {}});
+  const CommandHistoryScreen({
+    super.key,
+    this.embedded = false,
+    required this.log,
+    this.names = const {},
+  });
 
   final CommandLog log;
 

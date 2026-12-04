@@ -19,12 +19,7 @@ class RelayScreen extends StatelessWidget {
 
   /// Écran de la porte de garage.
   const RelayScreen.garage({Key? key, required RelayController controller, bool embedded = false})
-    : this(
-        key: key,
-        controller: controller,
-        kinds: const [RelayKind.garage],
-        embedded: embedded,
-      );
+    : this(key: key, controller: controller, kinds: const [RelayKind.garage], embedded: embedded);
 
   /// Écran des Velux, avec les commandes d'un autre genre.
   const RelayScreen.velux({Key? key, required RelayController controller, bool embedded = false})

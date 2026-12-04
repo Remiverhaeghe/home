@@ -19,7 +19,8 @@ import 'screen_frame.dart';
 /// manqués d'affilée et la part de tours réussis, et l'exemption de l'économie de batterie.
 class ReadingHealthScreen extends StatefulWidget {
   const ReadingHealthScreen({
-    super.key, this.embedded = false,
+    super.key,
+    this.embedded = false,
     required this.files,
     this.background,
     this.link,
