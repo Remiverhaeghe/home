@@ -11,6 +11,9 @@ import 'state/ac_controller.dart';
 import 'state/plan_controller.dart';
 import 'state/house_controller.dart';
 import 'state/house_plan_controller.dart';
+import 'state/plan_devices.dart';
+import 'logic/plan_devices.dart';
+import 'logic/plan_scenes.dart';
 import 'state/place_list_controller.dart';
 import 'ble/tp357_link.dart';
 import 'ble/xiaomi_link.dart';
@@ -298,6 +301,45 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     }
   }
 
+  PlanCommands _commands() => PlanCommands(
+    ac: widget.acController,
+    onecta: widget.onectaController,
+    pellet: widget.pelletController,
+    relays: widget.relayController,
+  );
+
+  List<PlanDeviceInfo> _deviceInfos() => planDeviceInfos(
+    sensors: widget.controller.sensors,
+    ac: widget.acController,
+    onecta: widget.onectaController,
+    pellet: widget.pelletController,
+    relays: widget.relayController,
+    house: widget.houseController?.house ?? const House(),
+  );
+
+  /// Actions rapides : éteint les clims et le poêle en marche, comme « Tout éteindre » du plan.
+  Future<int> _allOff() {
+    final vCommands = _commands();
+
+    return vCommands.powerAll([
+      for (final vInfo in runningHeaters(_deviceInfos()))
+        if (vCommands.canPower(vInfo)) vInfo,
+    ], on: false);
+  }
+
+  /// Actions rapides : joue la scène d'une pièce sur les appareils posés dans cette pièce.
+  Future<int> _runRoomScene(String pRoom, PlanScene pScene) {
+    final vPlan = widget.housePlan?.plan;
+    final vInfos = _deviceInfos();
+    final vInRoom = [
+      if (vPlan != null)
+        for (final vDevice in vPlan.devicesIn(pRoom))
+          if (infoOf(vInfos, vDevice) != null) infoOf(vInfos, vDevice)!,
+    ];
+
+    return runScene(_commands(), vInRoom, pScene);
+  }
+
   SensorsScreen _sensorsScreen({Widget? devicesTop}) => SensorsScreen(
     devicesTop: devicesTop,
     controller: widget.controller,
@@ -582,6 +624,9 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               pelletController: widget.pelletController,
               acController: widget.acController,
               budget: widget.budget,
+              planController: widget.planController,
+              onAllOff: _allOff,
+              onScene: _runRoomScene,
               housePlan: widget.housePlan,
               onOpenPlan: (pContext) => _sensorsScreen().openHousePlan(pContext),
               roomLinks: _roomLinks,

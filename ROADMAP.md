@@ -187,6 +187,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Plan, appareils rangés d'après leur pièce : un bouton pose d'un coup les capteurs (et les clims liées à un capteur) que l'appli range déjà dans la pièce
 - [x] Lieux, contrôle : les pièces des capteurs et du plan absentes de la liste sont proposées à l'ajout d'un toucher
 - [x] Accueil, plan en miniature : un bloc montre le plan coloré par température et ouvre le plan complet
-- [ ] Accueil, suite : actions rapides (départ, retour, scènes, tout éteindre), ce qui est en marche, ce qui demande ton attention, schéma lever et coucher du soleil plus joli
+- [x] Accueil, actions rapides : Départ ou Retour, Tout éteindre et scènes des pièces d'un toucher
+- [ ] Accueil, suite : ce qui est en marche (clims et poêle réglables), ce qui demande ton attention (alertes, piles, capteurs muets)
 - [x] Plan, scènes par pièce : nom, marche avec consigne ou arrêt, jouées d'un toucher, rangées dans `plan-maison.json`
 - [x] Plan, couleur d'humidité : le bouton de couleur fait aussi voir l'humidité moyenne de chaque pièce

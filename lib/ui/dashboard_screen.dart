@@ -5,6 +5,7 @@ import '../logic/dashboard_prefs.dart';
 import '../logic/site_budget.dart';
 import '../logic/home_indicators.dart';
 import '../logic/house.dart';
+import '../logic/plan_scenes.dart';
 import '../logic/home_status.dart';
 import '../logic/house_trend.dart';
 import '../logic/reading.dart';
@@ -14,6 +15,7 @@ import '../state/dashboard_prefs_controller.dart';
 import '../state/house_controller.dart';
 import '../state/house_plan_controller.dart';
 import '../state/pellet_controller.dart';
+import '../state/plan_controller.dart';
 import '../state/site_budget_controller.dart';
 import '../state/sensors_controller.dart';
 import '../state/weather_controller.dart';
@@ -23,6 +25,7 @@ import 'dashboard_options_sheet.dart';
 import 'dashboard_status_blocks.dart';
 import 'dashboard_outside_card.dart';
 import 'dashboard_plan_block.dart';
+import 'dashboard_quick_block.dart';
 import 'dashboard_saint_card.dart';
 import 'dashboard_sun_card.dart';
 import 'home_indicators_strip.dart';
@@ -49,6 +52,9 @@ class DashboardScreen extends StatelessWidget {
     this.pelletController,
     this.acController,
     this.budget,
+    this.planController,
+    this.onAllOff,
+    this.onScene,
     this.housePlan,
     this.onOpenPlan,
     this.roomLinks,
@@ -63,6 +69,13 @@ class DashboardScreen extends StatelessWidget {
   final AcController? acController;
   final SiteBudgetController? budget;
   final HousePlanController? housePlan;
+  final PlanController? planController;
+
+  /// Éteint les clims et le poêle en marche (actions rapides) ; renvoie les commandes échouées.
+  final Future<int> Function()? onAllOff;
+
+  /// Joue la scène d'une pièce (actions rapides) ; renvoie les commandes échouées.
+  final Future<int> Function(String pRoom, PlanScene pScene)? onScene;
 
   /// Ouvre le plan complet de la maison, depuis le bloc du plan.
   final void Function(BuildContext pContext)? onOpenPlan;
@@ -132,6 +145,14 @@ class DashboardScreen extends StatelessWidget {
         sensors: controller.sensors,
         house: vHouse,
         onOpen: onOpenPlan,
+      ),
+      DashBlock.quick => DashboardQuickBlock(
+        clock: clock,
+        plan: planController,
+        pellet: pelletController,
+        housePlan: housePlan,
+        onAllOff: onAllOff,
+        onScene: onScene,
       ),
       DashBlock.ac => DashboardAcBlock(
         units: acController?.units ?? const [],

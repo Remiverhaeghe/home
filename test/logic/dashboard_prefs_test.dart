@@ -73,7 +73,8 @@ void main() {
     ]);
 
     await vController.move(DashBlock.weather, -1);
-    expect(vController.prefs.shown.first, DashBlock.weather);
+    expect(vController.prefs.shown.first, DashBlock.status);
+    expect(vController.prefs.shown[1], DashBlock.weather);
     final vHouseBefore = vController.prefs.shown.indexOf(DashBlock.house);
     await vController.move(DashBlock.house, 1);
     expect(vController.prefs.shown.indexOf(DashBlock.house), vHouseBefore + 1);

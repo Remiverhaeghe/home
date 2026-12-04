@@ -1,0 +1,123 @@
+import 'package:flutter/material.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/plan_scenes.dart';
+import '../state/house_plan_controller.dart';
+import '../state/pellet_controller.dart';
+import '../state/plan_controller.dart';
+import '../state/quick_actions.dart';
+import 'dashboard_title.dart';
+import 'plan_scenarios_section.dart' show ReturnDayPicker, pickReturnDay;
+
+/// Une scène d'une pièce, avec le nom de la pièce, pour la lancer depuis l'accueil.
+typedef RoomScene = (String room, PlanScene scene);
+
+/// Actions rapides de l'accueil : départ ou retour, tout éteindre, scènes des pièces. Chaque bouton
+/// n'est montré que si de quoi l'exécuter est branché.
+class DashboardQuickBlock extends StatelessWidget {
+  const DashboardQuickBlock({
+    super.key,
+    required this.clock,
+    this.plan,
+    this.pellet,
+    this.housePlan,
+    this.onAllOff,
+    this.onScene,
+    this.pickDay = pickReturnDay,
+  });
+
+  final DateTime Function() clock;
+  final PlanController? plan;
+  final PelletController? pellet;
+  final HousePlanController? housePlan;
+
+  /// Éteint les clims et le poêle en marche ; renvoie le nombre de commandes échouées.
+  final Future<int> Function()? onAllOff;
+
+  /// Joue la scène d'une pièce ; renvoie le nombre de commandes échouées.
+  final Future<int> Function(String pRoom, PlanScene pScene)? onScene;
+  final ReturnDayPicker pickDay;
+
+  Future<void> _leave(BuildContext pContext) async {
+    final vDay = await pickDay(pContext);
+    if (vDay == null) {
+      return;
+    }
+    await leaveHome(pPlan: plan!, pClock: clock, pReturnDay: vDay, pPellet: pellet);
+  }
+
+  Future<void> _report(BuildContext pContext, Future<int> Function() pCommand) async {
+    final vFailed = await pCommand();
+    if (vFailed > 0 && pContext.mounted) {
+      ScaffoldMessenger.of(pContext)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(pContext).housePlanGroupFailed(vFailed))),
+        );
+    }
+  }
+
+  List<RoomScene> _scenes() => [
+    if (onScene != null && housePlan != null)
+      for (final vRoom in housePlan!.plan.rooms)
+        for (final vScene in vRoom.scenes) (vRoom.name, vScene),
+  ];
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return ListenableBuilder(
+      listenable: Listenable.merge([?plan, ?housePlan]),
+      builder: (pContext, _) {
+        final vScenes = _scenes();
+        if (plan == null && onAllOff == null && vScenes.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        final vAway = plan?.vacation?.isActiveAt(clock()) ?? false;
+
+        return Column(
+          key: const Key('dash-quick'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DashboardTitle(icon: Icons.bolt_outlined, text: vTexts.dashQuickTitle),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (plan != null && vAway)
+                  FilledButton.tonalIcon(
+                    key: const Key('dash-quick-back'),
+                    icon: const Icon(Icons.home_outlined),
+                    label: Text(vTexts.dashQuickBack),
+                    onPressed: () => backHome(plan!, clock),
+                  ),
+                if (plan != null && !vAway)
+                  FilledButton.tonalIcon(
+                    key: const Key('dash-quick-leave'),
+                    icon: const Icon(Icons.directions_walk),
+                    label: Text(vTexts.dashQuickLeave),
+                    onPressed: () => _leave(pContext),
+                  ),
+                if (onAllOff != null)
+                  FilledButton.tonalIcon(
+                    key: const Key('dash-quick-off'),
+                    icon: const Icon(Icons.power_off_outlined),
+                    label: Text(vTexts.housePlanAllOff),
+                    onPressed: () => _report(pContext, onAllOff!),
+                  ),
+                for (final (vRoom, vScene) in vScenes)
+                  ActionChip(
+                    key: Key('dash-quick-scene-$vRoom-${vScene.name}'),
+                    avatar: Icon(vScene.on ? Icons.power_settings_new : Icons.power_off_outlined),
+                    label: Text('$vRoom · ${vScene.name}'),
+                    onPressed: () => _report(pContext, () => onScene!(vRoom, vScene)),
+                  ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+}

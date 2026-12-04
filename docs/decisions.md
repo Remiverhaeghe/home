@@ -643,6 +643,11 @@ Contexte : la barre du bas séparait Capteurs et Chauffage, et le menu gardait l
 Décision : l'onglet Capteurs devient Appareils : les entrées vers les clims, le poêle et le pilotage se posent en tête de la liste des capteurs (`HeatingEntries`), sans second écran ni barre d'onglets imbriquée. L'onglet Chauffage disparaît ; Pièces devient Maison. Un réglage de démarrage « chauffage » déjà enregistré ouvre les appareils. Le menu sera réduit dans un lot suivant, avec les analyses déplacées là où elles servent.
 Écarté : un onglet à deux pages (deux barres d'outils superposées, actions de recherche et de filtre à répartir) ; garder Chauffage et dupliquer les capteurs dedans.
 
+## 2026-12-04 : les actions rapides de l'accueil réutilisent les commandes du plan
+
+Contexte : Départ, Retour et Tout éteindre existaient sur l'écran Pilotage et sur le plan, pas à l'accueil.
+Décision : un bloc d'accueil les reprend. Départ et Retour passent par des fonctions partagées (`leaveHome`, `backHome`, aussi appelées par l'écran Pilotage) ; Tout éteindre et les scènes passent par `PlanCommands`, donc budget Onecta, lecture seule et verrou d'appui restent respectés. Chaque bouton n'apparaît que si de quoi l'exécuter est branché.
+Écarté : copier la section des scénarios du Pilotage (deux écrans à garder identiques) ; Velux et garage dans les actions rapides (un appui sans état ne se rejoue pas à l'aveugle).
 ## 2026-12-04 : le ciel du schéma du soleil a ses propres couleurs
 
 Contexte : le schéma du lever et du coucher reprenait les couleurs du thème (trait gris, disque de la teinte d'accent), peu parlant.

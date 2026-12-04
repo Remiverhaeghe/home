@@ -17,6 +17,7 @@ enum DashBlock {
   status,
   cold,
   plan,
+  quick,
 }
 
 /// Onglet ouvert au lancement de l'appli. L'ordre est celui de la barre du bas ; un onglet absent
@@ -26,6 +27,7 @@ enum StartScreen { home, sensors, rooms, settings }
 /// Blocs montrés au départ ; les autres s'ajoutent dans le réglage de l'accueil.
 const defaultDashBlocks = [
   DashBlock.status,
+  DashBlock.quick,
   DashBlock.weather,
   DashBlock.alerts,
   DashBlock.ac,
