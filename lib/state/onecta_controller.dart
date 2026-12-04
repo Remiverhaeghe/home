@@ -72,6 +72,7 @@ class OnectaController extends ChangeNotifier {
 
     return rWait;
   }
+
   String? get error => _error;
   bool get busy => _busy;
 
