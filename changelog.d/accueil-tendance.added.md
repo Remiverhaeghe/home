@@ -1,0 +1,1 @@
+- Accueil : la tendance de la semaine sous les chiffres de la maison (température moyenne d'intérieur sur 7 jours et écart avec la semaine d'avant).

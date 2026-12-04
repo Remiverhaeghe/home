@@ -467,6 +467,11 @@ Atelier doit pouvoir compter le chauffage dans le coût d'un chantier. Plutôt q
 ## 2026-12-03 : la sauvegarde couvre les réglages du service (lot BE)
 
 L'archive automatique de la semaine existait déjà (quatre gardées, relue après écriture) et couvrait la maison, les sondes et les réglages du plan. Elle oubliait les fichiers du service d'arrière-plan et quelques réglages : capteurs suivis, niveaux d'alerte, rappels, réglages d'aération, saisons, courses du chantier. Ils entrent dans `backupFileNames`, donc dans l'archive et la restauration. `onecta.json` (identifiant, secret, jetons) et `verrou.json` restent dehors, un test le garantit.
+## 2026-12-04 : la tendance de l'accueil vit dans le bloc maison, sans nouveau bloc
+
+Contexte : l'accueil donnait l'instant, pas le sens de l'évolution.
+Décision : une ligne sous les chiffres de la maison, calculée par `houseWeekTrend` (moyenne des capteurs d'intérieur sur 7 jours, écart avec les 7 jours d'avant, via `periodChanges`). Pas de bloc de plus : elle suit le bloc maison, qui est déjà montré par défaut. Les relevés d'une pièce bien équipée pèsent plus que ceux d'une pièce à un seul capteur ; la ligne est un repère, pas une mesure de la maison.
+Écarté : une moyenne par pièce avant de moyenner la maison (plus juste, mais plus de code pour une ligne d'accueil).
 ## 2026-12-04 : rapport hebdomadaire en PDF, du lundi au dimanche, sans choix de semaine
 
 Contexte : le rapport mensuel existait, rien pour le rythme d'une semaine.
