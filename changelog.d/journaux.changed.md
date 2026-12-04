@@ -1,0 +1,1 @@
+- Journaux : erreurs, rapport de problème, réglages changés, journal détaillé, commandes et alertes sont réunis dans un seul écran à onglets, ouvert depuis le menu, Réglages ou À propos. La chronologie de la maison n'a plus d'onglet des commandes.

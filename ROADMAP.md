@@ -191,6 +191,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Accueil, « En marche » : clims et poêle allumés, avec leur consigne réglable en − / +
 - [x] Accueil, « À surveiller » : alertes et capteurs muets, les plus graves d'abord, le bloc disparaît quand tout va bien
 - [x] Menu allégé : il ne garde que les réglages, les données et sauvegardes et l'appli ; les analyses sont en tête de l'onglet Appareils, les écrans de la maison en tête de l'onglet Maison, la recherche trouve toujours tout
+- [x] Journaux : un seul écran (menu, réglages, À propos y mènent) avec un onglet par journal : erreurs et rapport de problème, réglages, détail, commandes, alertes
 - [ ] Accueil, piles faibles dans « À surveiller » : attend la lecture de la batterie des capteurs
 - [x] Plan, scènes par pièce : nom, marche avec consigne ou arrêt, jouées d'un toucher, rangées dans `plan-maison.json`
 - [x] Plan, couleur d'humidité : le bouton de couleur fait aussi voir l'humidité moyenne de chaque pièce
