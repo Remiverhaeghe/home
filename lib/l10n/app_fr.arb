@@ -103,6 +103,8 @@
   "dashQuickTitle": "Actions rapides",
   "dashQuickLeave": "Départ",
   "dashQuickBack": "Retour",
+  "dashQuickFloorScene": "Étage {floor} · {name}",
+  "@dashQuickFloorScene": {"placeholders": {"floor": {"type": "int"}, "name": {"type": "String"}}},
   "dashBlockPlan": "Plan de la maison",
   "dashPlanTitle": "Plan",
   "dashStatusQuiet": "Rien à signaler : aucune alerte, pas de chauffage en marche.",

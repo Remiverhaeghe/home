@@ -61,4 +61,42 @@ void main() {
     expect(vScenes, ['Salon/Nuit']);
     expect(find.text('1 appareil n\'a pas répondu.'), findsOneWidget);
   });
+
+  testWidgets('une scène commune à deux pièces d\'un étage se joue d\'un geste', (pTester) async {
+    const vTwo = House(
+      places: {
+        'a': SensorPlace(room: 'Salon', floor: 0, area: 20),
+        'b': SensorPlace(room: 'Cuisine', floor: 0, area: 12),
+        'c': SensorPlace(room: 'Chambre', floor: 1, area: 14),
+      },
+    );
+    final vController = HousePlanController(MemoryHousePlanStore());
+    await vController.load(seed: vTwo);
+    for (final vRoom in ['Salon', 'Cuisine', 'Chambre']) {
+      await vController.saveScene(vRoom, const PlanScene(name: 'Nuit', on: false));
+    }
+    final vPlayed = <String>[];
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: DashboardQuickBlock(
+            clock: DateTime.now,
+            housePlan: vController,
+            onScene: (pRoom, pScene) async {
+              vPlayed.add(pRoom);
+
+              return 0;
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('dash-quick-floor-1-Nuit')), findsNothing);
+    expect(find.text('Étage 0 · Nuit'), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('dash-quick-floor-0-Nuit')));
+    await pTester.pump();
+
+    expect(vPlayed, unorderedEquals(['Salon', 'Cuisine']));
+  });
 }
