@@ -18,6 +18,7 @@ String dashBlockLabel(AppLocalizations pTexts, DashBlock pBlock) => switch (pBlo
   DashBlock.status => pTexts.dashBlockStatus,
   DashBlock.cold => pTexts.dashBlockCold,
   DashBlock.plan => pTexts.dashBlockPlan,
+  DashBlock.quick => pTexts.dashBlockQuick,
 };
 
 String startScreenLabel(AppLocalizations pTexts, StartScreen pScreen) => switch (pScreen) {

@@ -1,0 +1,1 @@
+- Accueil : un bloc « Actions rapides » donne, en un toucher, Départ (ou Retour pendant l'absence), Tout éteindre (clims et poêle en marche) et les scènes des pièces. Il est dans les blocs de départ et se retire dans le réglage de l'accueil.

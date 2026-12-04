@@ -1,0 +1,62 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/house.dart';
+import 'package:home/logic/plan_scenes.dart';
+import 'package:home/state/house_plan_controller.dart';
+import 'package:home/storage/house_plan_store.dart';
+import 'package:home/ui/dashboard_quick_block.dart';
+
+import '../support/localized.dart';
+
+void main() {
+  const vHouse = House(places: {'a': SensorPlace(room: 'Salon', floor: 0, area: 20)});
+
+  Future<HousePlanController> withScene() async {
+    final vController = HousePlanController(MemoryHousePlanStore());
+    await vController.load(seed: vHouse);
+    await vController.saveScene('Salon', const PlanScene(name: 'Nuit', on: false));
+
+    return vController;
+  }
+
+  testWidgets('sans rien de branché, le bloc ne montre rien', (pTester) async {
+    await pTester.pumpWidget(localized(Scaffold(body: DashboardQuickBlock(clock: DateTime.now))));
+
+    expect(find.byKey(const Key('dash-quick')), findsNothing);
+  });
+
+  testWidgets('tout éteindre et une scène de pièce passent par leurs commandes', (pTester) async {
+    var vOff = 0;
+    final vScenes = <String>[];
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: DashboardQuickBlock(
+            clock: DateTime.now,
+            housePlan: await withScene(),
+            onAllOff: () async {
+              vOff++;
+
+              return 0;
+            },
+            onScene: (pRoom, pScene) async {
+              vScenes.add('$pRoom/${pScene.name}');
+
+              return 1;
+            },
+          ),
+        ),
+      ),
+    );
+
+    await pTester.tap(find.byKey(const Key('dash-quick-off')));
+    await pTester.pump();
+    expect(vOff, 1);
+    expect(find.byType(SnackBar), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('dash-quick-scene-Salon-Nuit')));
+    await pTester.pump();
+    expect(vScenes, ['Salon/Nuit']);
+    expect(find.text('1 appareil n\'a pas répondu.'), findsOneWidget);
+  });
+}

@@ -11,6 +11,7 @@ import '../logic/scenarios.dart';
 import '../logic/schedule_tools.dart';
 import '../state/pellet_controller.dart';
 import '../state/plan_controller.dart';
+import '../state/quick_actions.dart';
 import '../state/relay_controller.dart';
 import '../storage/background_files.dart';
 import 'plan_airing_chip.dart';
@@ -65,21 +66,10 @@ class ScenariosSection extends StatelessWidget {
     if (vDay == null) {
       return;
     }
-    final vAbsence = departure(clock(), vDay);
-    if (vAbsence == null) {
-      return;
-    }
-    await plan.setVacation(vAbsence);
-    if (pellet?.stove != null) {
-      await pellet!.setPower(pOn: false);
-    }
-    await plan.tick(clock());
+    await leaveHome(pPlan: plan, pClock: clock, pReturnDay: vDay, pPellet: pellet);
   }
 
-  Future<void> _back() async {
-    await plan.setVacation(null);
-    await plan.tick(clock());
-  }
+  Future<void> _back() => backHome(plan, clock);
 
   Future<void> _toggleNight() async {
     if (isNightOn(plan.boosts, clock())) {
