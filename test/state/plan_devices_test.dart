@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/ac_units.dart';
+import 'package:home/logic/house.dart';
 import 'package:home/logic/house_plan.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/state/ac_controller.dart';
@@ -39,5 +40,31 @@ void main() {
 
   test('sans source, aucun appareil', () {
     expect(planDeviceInfos(), isEmpty);
+  });
+
+  test('la pièce d\'un capteur, ou du capteur lié à une clim, est connue', () async {
+    final vAc = AcController(
+      MemoryAcStore([const AcUnit(name: 'Clim', host: '10.0.0.5', sensorName: 'a')]),
+      FakeDaikinLink(),
+    );
+    await vAc.load();
+    const vHouse = House(
+      places: {
+        'a': SensorPlace(room: 'Salon', floor: 0),
+        'b': SensorPlace(outdoor: true),
+      },
+    );
+
+    final vInfos = planDeviceInfos(
+      sensors: const [
+        Sensor(name: 'a'),
+        Sensor(name: 'b'),
+        Sensor(name: 'c'),
+      ],
+      ac: vAc,
+      house: vHouse,
+    );
+
+    expect(vInfos.map((pInfo) => pInfo.room), ['Salon', null, null, 'Salon']);
   });
 }
