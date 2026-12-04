@@ -21,6 +21,7 @@ import 'theme.dart';
 import 'trends_section.dart';
 import 'typical_day_section.dart';
 import 'units_scope.dart';
+import 'why_cold_section.dart';
 
 /// Détail d'un capteur : courbes des quatorze derniers jours, minimum et maximum.
 class SensorDetailScreen extends StatefulWidget {
@@ -189,6 +190,12 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
               ),
             ),
           ],
+          WhyColdSection(
+            sensor: sensor,
+            others: widget.others,
+            outdoor: widget.outdoor,
+            now: widget.clock(),
+          ),
           InsightsSection(readings: sensor.readings),
           AirMetricsSection(readings: sensor.readings, now: widget.clock()),
           TrendsSection(readings: sensor.readings, outdoor: widget.outdoor),

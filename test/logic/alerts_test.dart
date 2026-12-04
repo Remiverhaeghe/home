@@ -284,6 +284,60 @@ void main() {
     expect(vNamed.key, vAlert.key);
   });
 
+  group('moisissure', () {
+    test('une pièce restée plus de 24 h dans l\'air humide alerte « moisissure »', () {
+      final vSensor = Sensor(
+        name: 'Salle de bain',
+        readings: [
+          for (var vHour = 60; vHour >= 0; vHour--)
+            Reading(at: _now.subtract(Duration(hours: vHour)), temp: 20, humidity: 75),
+        ],
+      );
+      final vMold = evaluateAlerts([
+        vSensor,
+      ], _now).where((vAlert) => vAlert.kind == AlertKind.mold);
+      expect(vMold, hasLength(1));
+      expect(vMold.single.value, greaterThanOrEqualTo(24));
+      expect(defaultAlertLevel(AlertKind.mold), AlertLevel.info);
+    });
+
+    test('pas d\'alerte moisissure si la pièce a séché, trop peu longtemps ou en extérieur', () {
+      final vDry = Sensor(
+        name: 'A',
+        readings: [
+          for (var vHour = 60; vHour >= 1; vHour--)
+            Reading(at: _now.subtract(Duration(hours: vHour)), temp: 20, humidity: 75),
+          Reading(at: _now, temp: 20, humidity: 50),
+        ],
+      );
+      final vShort = Sensor(
+        name: 'B',
+        readings: [
+          for (var vHour = 10; vHour >= 0; vHour--)
+            Reading(at: _now.subtract(Duration(hours: vHour)), temp: 20, humidity: 75),
+        ],
+      );
+      expect(moldHoursOf(vDry.readings, _now, 70), isNull);
+      expect(moldHoursOf(vShort.readings, _now, 70), isNull);
+      expect(moldHoursOf(const [], _now, 70), isNull);
+      final vOut = Sensor(
+        name: 'Dehors',
+        readings: [
+          for (var vHour = 60; vHour >= 0; vHour--)
+            Reading(at: _now.subtract(Duration(hours: vHour)), temp: 10, humidity: 90),
+        ],
+      );
+      expect(
+        evaluateAlerts(
+          [vOut],
+          _now,
+          pOutdoor: {'Dehors'},
+        ).where((vAlert) => vAlert.kind == AlertKind.mold),
+        isEmpty,
+      );
+    });
+  });
+
   group('capteur muet signalé une seule fois par demi-journée', () {
     const vSilent = SensorAlert(sensorName: 'Bureau', kind: AlertKind.silent);
     const vFrost = SensorAlert(sensorName: 'Bureau', kind: AlertKind.frost, value: 1);

@@ -151,6 +151,7 @@ String alertTitle(SensorAlert pAlert) => switch (pAlert.kind) {
   AlertKind.windowLeftOpen => 'Fenêtre restée ouverte ?',
   AlertKind.stockLow => 'Pellets bientôt épuisés',
   AlertKind.drift => 'Capteur qui dérive',
+  AlertKind.mold => 'Risque de moisissure',
 };
 
 /// Canal Android de chaque niveau : le critique passe en tête, l'information reste discrète.

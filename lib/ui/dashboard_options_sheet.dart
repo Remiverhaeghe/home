@@ -14,6 +14,7 @@ String dashBlockLabel(AppLocalizations pTexts, DashBlock pBlock) => switch (pBlo
   DashBlock.budget => pTexts.dashBlockBudget,
   DashBlock.rooms => pTexts.dashBlockRooms,
   DashBlock.curves => pTexts.dashBlockCurves,
+  DashBlock.ac => pTexts.dashBlockAc,
 };
 
 String startScreenLabel(AppLocalizations pTexts, StartScreen pScreen) => switch (pScreen) {

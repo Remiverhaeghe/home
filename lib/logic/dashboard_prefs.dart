@@ -3,7 +3,7 @@ library;
 
 import 'dart:convert';
 
-enum DashBlock { weather, sun, saint, house, alerts, heating, budget, rooms, curves }
+enum DashBlock { weather, sun, saint, house, alerts, heating, budget, rooms, curves, ac }
 
 /// Onglet ouvert au lancement de l'appli. L'ordre est celui de la barre du bas ; un onglet absent
 /// (pas de maison, pas de chauffage) ramène à l'accueil.
