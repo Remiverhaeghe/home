@@ -184,3 +184,4 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [ ] P8, widget d'écran d'accueil montrant une pièce du plan (non fait : demande du code natif Android à vérifier sur téléphone)
 - [x] Lieux, liste des pièces paramétrable : ajout, renommage propagé aux capteurs et au plan, ordre, suggestions à la saisie d'un emplacement et d'une pièce du plan
 - [x] Plan, couleur de température : chaque pièce se teinte du bleu à l'ambre selon la moyenne de ses capteurs, à plat et en isométrique
+- [x] Lieux, contrôle : les pièces des capteurs et du plan absentes de la liste sont proposées à l'ajout d'un toucher

@@ -662,6 +662,7 @@
   "placeListDefaults": "Remettre la liste de départ",
   "placeListDefaultsConfirm": "La liste sera remplacée par les lieux de départ.",
   "placeListDefaultsGo": "Remettre",
+  "placeListUnlisted": "Utilisés sur des capteurs ou le plan, mais absents de la liste : touche un nom pour l'ajouter.",
   "placeNew": "Nouveau lieu, ajouté à la liste.",
   "placeProblemEmpty": "Donne un nom au lieu.",
   "placeProblemDuplicate": "Ce lieu est déjà dans la liste.",

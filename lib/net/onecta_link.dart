@@ -45,6 +45,20 @@ class HttpOnectaLink implements OnectaLink {
 
   static const _timeout = Duration(seconds: 15);
 
+  /// Un seul client gardé entre les appels : la connexion sécurisée reste ouverte une minute, ce qui
+  /// évite une poignée de main TLS (une à deux secondes sur le réseau mobile) à chaque commande.
+  HttpClient? _shared;
+
+  HttpClient _client() => _shared ??= HttpClient()
+    ..connectionTimeout = _timeout
+    ..idleTimeout = const Duration(seconds: 60);
+
+  /// Repart d'une connexion neuve après une panne, pour ne pas réutiliser une connexion morte.
+  void _dropClient() {
+    _shared?.close(force: true);
+    _shared = null;
+  }
+
   Future<OnectaTokens> _token(Map<String, String> pForm, {String? pPreviousRefresh}) async {
     final vBody = await _call(
       'POST',
@@ -118,7 +132,7 @@ class HttpOnectaLink implements OnectaLink {
       throw const OnectaException('adresse refusée : ce n\'est pas un serveur Onecta');
     }
     final vWatch = Stopwatch()..start();
-    final vClient = HttpClient()..connectionTimeout = _timeout;
+    final vClient = _client();
     try {
       final vRequest = await vClient.openUrl(pMethod, pUri).timeout(_timeout);
       if (pToken != null) {
@@ -149,15 +163,16 @@ class HttpOnectaLink implements OnectaLink {
 
       return vText;
     } on SocketException catch (pError) {
+      _dropClient();
       await detail?.note('onecta', '$pTopic : ${pError.osError?.message ?? 'réseau injoignable'}');
       throw const OnectaException('Daikin injoignable : réseau coupé ?');
     } on TimeoutException {
+      _dropClient();
       await detail?.note('onecta', '$pTopic : pas de réponse en ${_timeout.inSeconds} s');
       throw const OnectaException('Daikin ne répond pas (délai dépassé)');
     } on HandshakeException {
+      _dropClient();
       throw const OnectaException('connexion sécurisée refusée par Daikin');
-    } finally {
-      vClient.close(force: true);
     }
   }
 }
