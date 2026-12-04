@@ -1,1 +1,2 @@
 - Accueil : un bloc « À surveiller » regroupe les alertes en cours, les plus graves d'abord, et disparaît quand tout va bien. Il remplace Alertes dans l'accueil de départ ; Alertes reste au choix.
+- Accueil : une alerte nomme la pièce du capteur (« Garage (Capteur du fond) »), pas seulement son identifiant.

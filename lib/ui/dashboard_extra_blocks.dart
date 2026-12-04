@@ -33,6 +33,13 @@ Card _card(Key pKey, String pTitle, BuildContext pContext, List<Widget> pChildre
 
 /// Alertes du moment, les plus graves d'abord.
 List<SensorAlert> dashboardAlerts(List<Sensor> pSensors, House pHouse, DateTime pNow) {
+  String? labelOf(String pName) {
+    final vSensor = pSensors.firstWhere((pSensor) => pSensor.name == pName);
+    final vRoom = pHouse.placeOf(pName).room.trim();
+
+    return vRoom.isEmpty ? vSensor.label : '$vRoom (${vSensor.title})';
+  }
+
   final rAlerts = evaluateAlerts(
     pSensors,
     pNow,
@@ -41,7 +48,7 @@ List<SensorAlert> dashboardAlerts(List<Sensor> pSensors, House pHouse, DateTime 
         if (pHouse.placeOf(vSensor.name).outdoor) vSensor.name,
     },
     pRooms: sensorRooms(pHouse),
-  );
+  ).map((pAlert) => pAlert.withLabel(labelOf(pAlert.sensorName))).toList();
   rAlerts.sort((pA, pB) => alertLevel(pB.kind).index.compareTo(alertLevel(pA.kind).index));
 
   return rAlerts;
