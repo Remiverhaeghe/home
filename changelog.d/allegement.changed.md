@@ -1,0 +1,2 @@
+- Cartes des capteurs plus légères : la pièce seule sous le nom (l'étage est dans l'en-tête de section), « Rosée » à la place de « Condensation sous », date de relevé courte, conseil de buée raccourci.
+- Écran des pièces : indication du plan d'étage réduite à une ligne.

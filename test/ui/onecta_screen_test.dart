@@ -6,6 +6,7 @@ import 'package:home/net/onecta_link.dart';
 import 'package:home/state/onecta_controller.dart';
 import 'package:home/storage/onecta_store.dart';
 import 'package:home/ui/onecta_screen.dart';
+import 'package:home/ui/onecta_setpoint_row.dart';
 
 import '../support/localized.dart';
 
@@ -102,8 +103,11 @@ void main() {
     expect(find.text('Salon'), findsOneWidget);
     expect(find.text('Consigne 20 °C'), findsOneWidget);
     await pTester.tap(find.byKey(const Key('onecta-more-d/c')));
-    await pTester.pumpAndSettle();
+    await pTester.pump();
     expect(find.text('Consigne 20.5 °C'), findsOneWidget);
+    expect(vLink.sent, isEmpty);
+    await pTester.pump(onectaSetpointDelay);
+    await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('onecta-power-d/c')));
     await pTester.pumpAndSettle();
     expect(vLink.sent, ['temperatureControl', 'onOffMode']);
@@ -111,6 +115,35 @@ void main() {
     await pTester.tap(find.byKey(const Key('onecta-logout')));
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('onecta-connect')), findsOneWidget);
+  });
+
+  testWidgets('plusieurs appuis sur + ne font qu\'un appel, envoyé après le délai', (
+    pTester,
+  ) async {
+    await show(
+      pTester,
+      pData: OnectaData(
+        credentials: const OnectaCredentials(clientId: 'i', clientSecret: 's'),
+        tokens: OnectaTokens(
+          access: 'a',
+          refresh: 'r',
+          expiresAt: DateTime.now().add(const Duration(hours: 1)),
+        ),
+      ),
+    );
+    for (var vTap = 0; vTap < 4; vTap++) {
+      await pTester.tap(find.byKey(const Key('onecta-more-d/c')));
+      await pTester.pump(const Duration(milliseconds: 300));
+    }
+
+    expect(find.text('Consigne 22 °C'), findsOneWidget);
+    expect(vLink.sent, isEmpty);
+
+    await pTester.pump(onectaSetpointDelay);
+    await pTester.pumpAndSettle();
+
+    expect(vLink.sent, ['temperatureControl']);
+    expect(find.text('Consigne 22 °C'), findsOneWidget);
   });
 
   testWidgets('« Allumer à 21 °C » envoie la marche et la consigne, pas le mode déjà bon', (
