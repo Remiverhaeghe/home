@@ -362,7 +362,4 @@ class _SunArcPainter extends CustomPainter {
       ..drawCircle(pAt, 11, Paint()..color = const Color(0xFFF1F4FA))
       ..drawCircle(pAt + const Offset(5, -3), 10, Paint()..color = pSky);
   }
-
-  @override
-  bool shouldRepaint(_SunArcPainter pOld) => pOld.progress != progress || pOld.before != before;
 }
