@@ -229,7 +229,10 @@ void main() {
       await pTester.tap(find.byKey(const Key('rooms-exports')));
       await pTester.pumpAndSettle();
 
-      expect(pTester.widget<PopupMenuItem<dynamic>>(find.byKey(const Key('rooms-pdf'))).enabled, isFalse);
+      expect(
+        pTester.widget<PopupMenuItem<dynamic>>(find.byKey(const Key('rooms-pdf'))).enabled,
+        isFalse,
+      );
     });
   });
 }
