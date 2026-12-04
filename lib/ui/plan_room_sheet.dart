@@ -2,22 +2,64 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/house_plan.dart';
+import '../logic/plan_devices.dart';
 import '../state/house_plan_controller.dart';
+import 'plan_device_marker.dart';
+import 'plan_device_sheet.dart';
 import 'plan_room_dialogs.dart';
 
 /// Feuille d'une pièce : nom, surface, zones, suppression.
-Future<void> showRoomSheet(BuildContext pContext, HousePlanController pController, String pRoom) =>
-    showModalBottomSheet<void>(
-      context: pContext,
-      isScrollControlled: true,
-      builder: (_) => _RoomSheet(controller: pController, room: pRoom),
-    );
+Future<void> showRoomSheet(
+  BuildContext pContext,
+  HousePlanController pController,
+  String pRoom, {
+  List<PlanDeviceInfo> Function()? devices,
+}) => showModalBottomSheet<void>(
+  context: pContext,
+  isScrollControlled: true,
+  builder: (_) => _RoomSheet(controller: pController, room: pRoom, devices: devices),
+);
 
 class _RoomSheet extends StatelessWidget {
-  const _RoomSheet({required this.controller, required this.room});
+  const _RoomSheet({required this.controller, required this.room, this.devices});
 
   final HousePlanController controller;
   final String room;
+  final List<PlanDeviceInfo> Function()? devices;
+
+  Future<void> _place(BuildContext pContext, PlanRoom pRoom) async {
+    final vInfo = await chooseDevice(
+      pContext,
+      unplacedDevices(controller.plan, devices?.call() ?? const []),
+    );
+    if (vInfo == null) {
+      return;
+    }
+    final vSpot = devicePoint(controller.plan, pRoom);
+    final vProblem = await controller.placeDevice(
+      vInfo.kind,
+      vInfo.ref,
+      floor: pRoom.floor,
+      x: vSpot.x,
+      y: vSpot.y,
+    );
+    if (pContext.mounted) {
+      _say(pContext, vProblem);
+    }
+  }
+
+  Widget _deviceTile(BuildContext pContext, PlacedDevice pDevice) {
+    final vInfo = infoOf(devices?.call() ?? const [], pDevice);
+
+    return ListTile(
+      key: Key('plan-room-device-${pDevice.kind.name}-${pDevice.ref}'),
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(planDeviceIcon(vInfo, pDevice.kind)),
+      title: Text(vInfo?.name ?? pDevice.ref),
+      subtitle: vInfo == null ? null : Text(planDeviceLine(pContext, vInfo)),
+      onTap: () => showDeviceSheet(pContext, controller, pDevice, vInfo),
+    );
+  }
 
   void _say(BuildContext pContext, PlanProblem? pProblem) {
     if (pProblem != null) {
@@ -122,6 +164,16 @@ class _RoomSheet extends StatelessWidget {
                       _say(pContext, vProblem);
                     }
                   },
+                ),
+                const Divider(),
+                Text(vTexts.housePlanDevices, style: Theme.of(pContext).textTheme.titleSmall),
+                for (final vDevice in controller.plan.devicesIn(room))
+                  _deviceTile(pContext, vDevice),
+                TextButton.icon(
+                  key: const Key('plan-place-device'),
+                  icon: const Icon(Icons.add_location_alt_outlined),
+                  label: Text(vTexts.housePlanPlaceDevice),
+                  onPressed: () => _place(pContext, vRoom),
                 ),
                 const Divider(),
                 Row(

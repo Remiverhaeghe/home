@@ -3,19 +3,34 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/house.dart';
 import '../logic/house_plan.dart';
+import '../logic/plan_devices.dart';
 import '../state/house_plan_controller.dart';
 import 'house_screen.dart';
+import 'plan_device_marker.dart';
+import 'plan_device_sheet.dart';
 import 'plan_room_dialogs.dart';
 import 'plan_room_sheet.dart';
 
 /// Plan de la maison, étage par étage : on glisse les pièces, on touche une pièce pour la régler.
 class HousePlanScreen extends StatefulWidget {
-  const HousePlanScreen({super.key, required this.controller, required this.house});
+  const HousePlanScreen({
+    super.key,
+    required this.controller,
+    required this.house,
+    this.devices,
+    this.live,
+  });
 
   final HousePlanController controller;
 
   /// Pièces déjà saisies, pour « Repartir de mes pièces ».
   final House house;
+
+  /// Appareils connus avec leur état du moment ; sans elle, le plan se dessine sans appareils.
+  final List<PlanDeviceInfo> Function()? devices;
+
+  /// Ce qui change l'état des appareils (capteurs, clims…), pour redessiner les pastilles.
+  final Listenable? live;
 
   @override
   State<HousePlanScreen> createState() => _HousePlanScreenState();
@@ -27,6 +42,12 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
   /// Déplacement en cours d'une pièce, en pixels.
   String? _dragging;
   var _drag = Offset.zero;
+
+  /// Appareil en cours de déplacement et son décalage, en pixels.
+  PlacedDevice? _movingDevice;
+  var _deviceDrag = Offset.zero;
+
+  List<PlanDeviceInfo> get _infos => widget.devices?.call() ?? const [];
 
   int _floorShown(HousePlan pPlan) {
     final vFloors = pPlan.floors;
@@ -85,12 +106,30 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
     }
   }
 
+  Future<void> _deviceDropped(PlacedDevice pDevice, double pScale) async {
+    final vDelta = _deviceDrag;
+    setState(() {
+      _movingDevice = null;
+      _deviceDrag = Offset.zero;
+    });
+    final vProblem = await widget.controller.placeDevice(
+      pDevice.kind,
+      pDevice.ref,
+      floor: pDevice.floor,
+      x: pDevice.x + (vDelta.dx / pScale).round(),
+      y: pDevice.y + (vDelta.dy / pScale).round(),
+    );
+    if (vProblem != null && mounted) {
+      _say(planProblemText(AppLocalizations.of(context), vProblem));
+    }
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
 
     return ListenableBuilder(
-      listenable: widget.controller,
+      listenable: Listenable.merge([widget.controller, ?widget.live]),
       builder: (pContext, _) {
         final vPlan = widget.controller.plan;
         final vFloor = _floorShown(vPlan);
@@ -166,10 +205,46 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
               for (final vRoom in vRooms)
                 for (var vIndex = 0; vIndex < vRoom.zones.length; vIndex++)
                   _zone(pContext, vRoom, vIndex, vScale, vLeft - vMargin, vTop - vMargin, vScheme),
+              for (final vDevice in pPlan.devices)
+                if (vDevice.floor == pFloor)
+                  _marker(pContext, vDevice, vScale, vLeft - vMargin, vTop - vMargin),
             ],
           ),
         );
       },
+    );
+  }
+
+  Widget _marker(
+    BuildContext pContext,
+    PlacedDevice pDevice,
+    double pScale,
+    int pOriginX,
+    int pOriginY,
+  ) {
+    final vMoving = _movingDevice != null && _movingDevice!.isSame(pDevice.kind, pDevice.ref);
+    final vShift = vMoving ? _deviceDrag : Offset.zero;
+    final vInfo = infoOf(_infos, pDevice);
+
+    return Positioned(
+      left: (pDevice.x - pOriginX) * pScale + vShift.dx - planMarkerSize / 2,
+      top: (pDevice.y - pOriginY) * pScale + vShift.dy - planMarkerSize / 2,
+      width: planMarkerSize,
+      height: planMarkerSize,
+      child: GestureDetector(
+        key: Key('plan-device-${pDevice.kind.name}-${pDevice.ref}'),
+        onTap: () => showDeviceSheet(pContext, widget.controller, pDevice, vInfo),
+        onPanStart: (_) => setState(() {
+          _movingDevice = pDevice;
+          _deviceDrag = Offset.zero;
+        }),
+        onPanUpdate: (pDetails) => setState(() => _deviceDrag += pDetails.delta),
+        onPanEnd: (_) => _deviceDropped(pDevice, pScale),
+        child: Tooltip(
+          message: vInfo?.name ?? pDevice.ref,
+          child: PlanMarker(device: pDevice, info: vInfo, moving: vMoving),
+        ),
+      ),
     );
   }
 
@@ -193,7 +268,7 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
       height: vZone.depth * pScale,
       child: GestureDetector(
         key: Key('plan-zone-${pRoom.name}-$pIndex'),
-        onTap: () => showRoomSheet(pContext, widget.controller, pRoom.name),
+        onTap: () => showRoomSheet(pContext, widget.controller, pRoom.name, devices: () => _infos),
         onPanStart: (_) => setState(() {
           _dragging = pRoom.name;
           _drag = Offset.zero;

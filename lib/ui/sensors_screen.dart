@@ -29,6 +29,7 @@ import '../logic/thermopro_csv.dart';
 import '../state/appearance_controller.dart';
 import '../state/house_controller.dart';
 import '../state/house_plan_controller.dart';
+import '../state/plan_devices.dart';
 import '../logic/sensor_list.dart';
 import '../state/command_log.dart';
 import '../state/list_prefs_controller.dart';
@@ -475,6 +476,20 @@ class SensorsScreen extends StatelessWidget {
               (_) => HousePlanScreen(
                 controller: housePlan!,
                 house: houseController?.house ?? const House(),
+                live: Listenable.merge([
+                  controller,
+                  ?acController,
+                  ?onectaController,
+                  ?pelletController,
+                  ?relayController,
+                ]),
+                devices: () => planDeviceInfos(
+                  sensors: controller.sensors,
+                  ac: acController,
+                  onecta: onectaController,
+                  pellet: pelletController,
+                  relays: relayController,
+                ),
               ),
             ),
           ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
+import 'package:home/logic/house_plan.dart';
+import 'package:home/logic/plan_devices.dart';
 import 'package:home/state/house_plan_controller.dart';
 import 'package:home/storage/house_plan_store.dart';
 import 'package:home/ui/house_plan_screen.dart';
@@ -16,6 +18,12 @@ void main() {
   );
   late MemoryHousePlanStore vStore;
   late HousePlanController vController;
+
+  const vInfos = [
+    PlanDeviceInfo(kind: PlanDeviceKind.sensor, ref: 'a', name: 'Capteur salon', temp: 20.5, humidity: 48),
+    PlanDeviceInfo(kind: PlanDeviceKind.clim, ref: '10.0.0.5', name: 'Clim nord', on: true, target: 21),
+    PlanDeviceInfo(kind: PlanDeviceKind.stove, ref: 'poele', name: 'Poêle'),
+  ];
 
   Future<void> open(WidgetTester pTester, {House pSeed = vHouse}) async {
     pTester.view.physicalSize = const Size(800, 1800);
@@ -138,5 +146,55 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(vController.plan.roomNamed('Salon'), isNotNull);
+  });
+
+  testWidgets('le capteur de la pièce est déjà posé, on peut y poser une clim', (pTester) async {
+    await open(pTester);
+    expect(find.byKey(const Key('plan-device-sensor-a')), findsOneWidget);
+
+    await pTester.tapAt(pTester.getTopLeft(find.byKey(const Key('plan-zone-Salon-0'))) + const Offset(8, 8));
+    await pTester.pumpAndSettle();
+    expect(find.text('Capteur salon'), findsWidgets);
+
+    await pTester.tap(find.byKey(const Key('plan-place-device')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('plan-pick-sensor-a')), findsNothing);
+    await pTester.tap(find.byKey(const Key('plan-pick-clim-10.0.0.5')));
+    await pTester.pumpAndSettle();
+
+    expect(vController.plan.deviceOf(PlanDeviceKind.clim, '10.0.0.5'), isNotNull);
+    expect(find.text('En marche · consigne 21,0 °C'), findsOneWidget);
+  });
+
+  testWidgets('toucher une pastille montre l\'état et permet de la retirer', (pTester) async {
+    await open(pTester);
+
+    await pTester.tap(find.byKey(const Key('plan-device-sensor-a')));
+    await pTester.pumpAndSettle();
+    expect(find.text('20,5 °C · 48 %'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('plan-device-remove')));
+    await pTester.pumpAndSettle();
+
+    expect(vController.plan.deviceOf(PlanDeviceKind.sensor, 'a'), isNull);
+  });
+
+  testWidgets('glisser une pastille hors de toute pièce est refusé', (pTester) async {
+    await open(pTester);
+    final vBefore = vController.plan.deviceOf(PlanDeviceKind.sensor, 'a')!;
+
+    final vGesture = await pTester.startGesture(
+      pTester.getCenter(find.byKey(const Key('plan-device-sensor-a'))),
+    );
+    for (var vStep = 0; vStep < 4; vStep++) {
+      await vGesture.moveBy(const Offset(0, 120));
+      await pTester.pump();
+    }
+    await vGesture.up();
+    await pTester.pumpAndSettle();
+
+    final vAfter = vController.plan.deviceOf(PlanDeviceKind.sensor, 'a')!;
+    expect((vAfter.x, vAfter.y), (vBefore.x, vBefore.y));
+    expect(find.text('Pose l\'appareil dans une pièce.'), findsOneWidget);
   });
 }
