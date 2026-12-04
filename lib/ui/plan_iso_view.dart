@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/house_plan.dart';
