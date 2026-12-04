@@ -14,6 +14,8 @@ class DashboardRunningBlock extends StatelessWidget {
     this.canAdjust,
     this.stepOf,
     this.onSetpoint,
+    this.canTurnOn,
+    this.onTurnOn,
   });
 
   final List<PlanDeviceInfo> infos;
@@ -26,6 +28,20 @@ class DashboardRunningBlock extends StatelessWidget {
 
   /// Envoie la nouvelle consigne ; renvoie vrai si l'appareil l'a prise.
   final Future<bool> Function(PlanDeviceInfo pInfo, double pValue)? onSetpoint;
+
+  /// Dit si l'appareil éteint peut être allumé d'ici ; sans lui, les appareils éteints ne sont pas
+  /// listés.
+  final bool Function(PlanDeviceInfo pInfo)? canTurnOn;
+
+  /// Allume l'appareil et règle sa consigne ; renvoie vrai si tout a été pris.
+  final Future<bool> Function(PlanDeviceInfo pInfo, double pValue)? onTurnOn;
+
+  /// Consigne d'un allumage d'un geste : celle de la dernière scène « chaud » du plan.
+  static const turnOnSetpoint = 21.0;
+
+  static bool _stopped(PlanDeviceInfo pInfo) =>
+      pInfo.on == false &&
+      (pInfo.kind == PlanDeviceKind.clim || pInfo.kind == PlanDeviceKind.onecta);
 
   static bool _heats(PlanDeviceInfo pInfo) =>
       pInfo.on == true &&
@@ -47,11 +63,22 @@ class DashboardRunningBlock extends StatelessWidget {
     }
   }
 
+  Future<void> _turnOn(BuildContext pContext, AppLocalizations pTexts, PlanDeviceInfo pInfo) async {
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    if (!await onTurnOn!(pInfo, turnOnSetpoint)) {
+      vMessenger.showSnackBar(SnackBar(content: Text(pTexts.dashRunningTurnOnFailed(pInfo.name))));
+    }
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
     final vUnits = UnitsScope.of(pContext);
     final vRunning = infos.where(_heats).toList();
+    final vStopped = [
+      for (final vInfo in infos)
+        if (_stopped(vInfo) && onTurnOn != null && (canTurnOn?.call(vInfo) ?? false)) vInfo,
+    ];
 
     return Card(
       key: const Key('dash-running'),
@@ -108,6 +135,22 @@ class DashboardRunningBlock extends StatelessWidget {
                     Text(vUnits.temp(vInfo.target!), key: Key('dash-running-${vInfo.ref}-target')),
                 ],
               ),
+            if (vStopped.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(vTexts.dashRunningStopped, style: Theme.of(pContext).textTheme.titleSmall),
+              for (final vInfo in vStopped)
+                Row(
+                  key: Key('dash-stopped-${vInfo.ref}'),
+                  children: [
+                    Expanded(child: Text(vInfo.name)),
+                    TextButton(
+                      key: Key('dash-stopped-${vInfo.ref}-on'),
+                      onPressed: () => _turnOn(pContext, vTexts, vInfo),
+                      child: Text(vTexts.dashRunningTurnOn(vUnits.temp(turnOnSetpoint))),
+                    ),
+                  ],
+                ),
+            ],
           ],
         ),
       ),

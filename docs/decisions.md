@@ -683,3 +683,9 @@ Décision : le schéma dessine un ciel aux couleurs fixes, identiques en thème 
 Contexte : quand le Bluetooth ou le service s'arrête, chaque capteur suivi écrivait sa propre ligne au troisième tour manqué puis toutes les heures ; le journal se remplissait de lignes identiques sans dire pourquoi, et rien ne prévenait.
 Décision : si tous les capteurs suivis sont muets au même tour, le service compte un épisode (début au dernier relevé réussi), écrit une ligne au troisième tour puis toutes les heures avec la durée et la cause probable déduite de l'état du Bluetooth et de l'exemption d'économie de batterie, une ligne à la reprise, et notifie après 2 h puis toutes les 6 h. Si seuls certains capteurs sont muets, une seule ligne les liste. La cause est une probabilité, pas un diagnostic : le texte dit « probable ».
 Écarté : une notification dès le premier tour manqué (bruit pour un capteur hors de portée une minute) ; garder une ligne par capteur (illisible).
+
+## 2026-12-04 : allumer une clim depuis l'accueil se fait à 21 °C
+
+Contexte : le bloc « En marche » règle la consigne des appareils allumés, mais allumer une clim demandait d'ouvrir son écran, puis régler la consigne.
+Décision : sous le bloc, une ligne par clim éteinte (locale ou Onecta) avec « Allumer à 21 °C » : mise en marche puis consigne par les mêmes commandes que le plan, donc budget Onecta et pauses inclus. La consigne de 21 °C est celle des scènes « chaud » du plan, pas un réglage de plus. Le poêle n'y figure pas : son allumage est lent et passe par son écran.
+Écarté : un sélecteur de température dans le bloc (plus de gestes que d'écran de clim) ; reprendre la dernière consigne de la clim (souvent froide, hors saison).
