@@ -16,6 +16,7 @@ class PlanIsoView extends StatelessWidget {
     required this.floorName,
     required this.onRoom,
     this.temps = const {},
+    this.tint = PlanTint.temperature,
   });
 
   final HousePlan plan;
@@ -23,6 +24,7 @@ class PlanIsoView extends StatelessWidget {
 
   /// Température de chaque pièce, pour la colorer ; vide sans couleur de température.
   final Map<String, double> temps;
+  final PlanTint tint;
 
   /// Nom d'un étage, déjà traduit.
   final String Function(int pFloor) floorName;
@@ -70,6 +72,7 @@ class PlanIsoView extends StatelessWidget {
               },
               floorName: floorName,
               temps: temps,
+              tint: tint,
             ),
           ),
         );
@@ -89,6 +92,7 @@ class _IsoPainter extends CustomPainter {
     required this.onDevices,
     required this.floorName,
     required this.temps,
+    required this.tint,
   });
 
   final HousePlan plan;
@@ -99,6 +103,7 @@ class _IsoPainter extends CustomPainter {
   final TextStyle style;
   final Set<String> onDevices;
   final Map<String, double> temps;
+  final PlanTint tint;
   final String Function(int pFloor) floorName;
 
   Offset _screen(IsoPoint pPoint) =>
@@ -155,7 +160,7 @@ class _IsoPainter extends CustomPainter {
             Paint()
               ..color = temps[vRoom.name] == null
                   ? scheme.surfaceContainerHighest
-                  : planHeatColor(temps[vRoom.name]!).withValues(alpha: 0.7),
+                  : planTintColor(tint, temps[vRoom.name]!).withValues(alpha: 0.7),
           )
           ..drawPath(_polygon(layout.top(vFloor, vZone)), vEdge);
         if (vRoom.zones.first == vZone) {
@@ -189,6 +194,7 @@ class _IsoPainter extends CustomPainter {
       pOld.plan != plan ||
       pOld.scale != scale ||
       !mapEquals(pOld.temps, temps) ||
+      pOld.tint != tint ||
       pOld.scheme != scheme ||
       !_sameSet(pOld.onDevices, onDevices);
 

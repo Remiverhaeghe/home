@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/ac_units.dart';
 import 'package:home/logic/house_plan.dart';
 import 'package:home/logic/plan_devices.dart';
+import 'package:home/logic/plan_scenes.dart';
 import 'package:home/logic/relay.dart';
 import 'package:home/state/ac_controller.dart';
 import 'package:home/state/plan_devices.dart';
@@ -96,5 +97,49 @@ void main() {
     vDaikin.refuseWrites = true;
     expect(await vCommands.powerAll([vClim], on: true), 1);
     expect(await vCommands.setpointAll([vClim], 20), 1);
+  });
+
+  test('une scène qui allume met les clims en marche puis règle la consigne', () async {
+    final vDaikin = FakeDaikinLink()
+      ..names['10.0.0.5'] = 'Clim'
+      ..states['10.0.0.5'] = FakeDaikinLink.coolingAt22();
+    final vAc = AcController(
+      MemoryAcStore([const AcUnit(name: 'Clim', host: '10.0.0.5')]),
+      vDaikin,
+    );
+    await vAc.load();
+    await vAc.refresh();
+    final vCommands = PlanCommands(ac: vAc);
+
+    final vFailed = await runScene(vCommands, const [
+      vClim,
+      vButton,
+    ], const PlanScene(name: 'Confort', on: true, setpoint: 23));
+
+    expect(vFailed, 0);
+    expect(vDaikin.written.last.$2.power, isTrue);
+    expect(vDaikin.written.last.$2.setpointDegrees, 23);
+  });
+
+  test('une scène qui éteint arrête les appareils en marche, sans toucher aux boutons', () async {
+    final vDaikin = FakeDaikinLink()
+      ..names['10.0.0.5'] = 'Clim'
+      ..states['10.0.0.5'] = FakeDaikinLink.coolingAt22();
+    final vAc = AcController(
+      MemoryAcStore([const AcUnit(name: 'Clim', host: '10.0.0.5')]),
+      vDaikin,
+    );
+    await vAc.load();
+    await vAc.refresh();
+    final vCommands = PlanCommands(ac: vAc);
+
+    final vFailed = await runScene(vCommands, const [
+      vClim,
+      vButton,
+    ], const PlanScene(name: 'Nuit', on: false));
+
+    expect(vFailed, 0);
+    expect(vDaikin.written, hasLength(1));
+    expect(vDaikin.written.last.$2.power, isFalse);
   });
 }

@@ -62,7 +62,10 @@ class DashboardAlertsBlock extends StatelessWidget {
         Text(vTexts.dashAlertsNone, key: const Key('dash-alerts-none'))
       else
         for (final vAlert in vAlerts)
-          Text(alertSummary([vAlert]), key: Key('dash-alert-${vAlert.key}')),
+          Text(
+            alertSummary([vAlert], pUnits: UnitsScope.of(pContext)),
+            key: Key('dash-alert-${vAlert.key}'),
+          ),
     ]);
   }
 }

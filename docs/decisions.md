@@ -616,8 +616,24 @@ Contexte : entre l'appui et l'affichage, 5 à 10 secondes (jeton éventuel, conn
 Décision : l'état affiché change au moment de l'appui et revient en arrière si Daikin refuse ; un seul client HTTP est gardé, connexion ouverte une minute. Le journal détaillé note déjà la durée de chaque appel (`commande … code 200 en N ms`) pour séparer le temps de Daikin du reste.
 Écarté : relire l'état juste après la commande (Daikin met une à deux minutes à le refléter et la relecture coûte une requête du quota).
 
+## 2026-12-04 : les scènes d'une pièce vivent dans la pièce
+
+Contexte : les commandes de groupe règlent une pièce d'un coup, mais il faut les refaire à chaque fois (« Nuit », « Confort »).
+Décision : une scène est un nom, marche ou arrêt et une consigne facultative, rangée dans `PlanRoom.scenes` donc dans `plan-maison.json` (renommer ou déplacer la pièce la garde, la sauvegarde l'inclut déjà). Six au plus par pièce ; même nom à la casse près = remplacement. Jouer une scène passe par `PlanCommands` : budget Onecta, lecture seule et verrou d'appui restent respectés.
+Écarté : un fichier de scènes à part (renommage de pièce à propager, une sauvegarde de plus) ; des scènes avec Velux ou garage (un appui sans état ne se rejoue pas à l'aveugle).
+## 2026-12-04 : un seul bouton pour les couleurs du plan
+
+Contexte : la couleur de température du plan est en place ; l'humidité se lit de la même façon.
+Décision : le bouton de couleur fait défiler température, humidité, aucune couleur, avec une échelle fixe par mode (14 à 28 °C, 30 à 70 %) et la même règle de moyenne par pièce (`roomHumidities`).
+Écarté : un second bouton (la barre du haut est déjà pleine) ; une couleur combinée des deux mesures (illisible).
 ## 2026-12-04 : les textes à température passent le nombre déjà mis en forme
 
 Contexte : le réglage °C ou °F existe, mais des textes traduits portaient « °C » dans le gabarit, donc ne pouvaient pas suivre.
 Décision : le gabarit reçoit la valeur avec son unité (`Units.temp` ou `Units.tempCompact`, sans décimale inutile). Un écart (baisse, décalage) passe par `deltaFromCelsius`, sans le décalage de 32. On convertit par lots, les textes les plus visibles d'abord.
 Écarté : un second gabarit par unité (deux fois plus de clés à tenir en français et en anglais).
+
+## 2026-12-04 : capteurs, clims et poêle dans un seul onglet Appareils
+
+Contexte : la barre du bas séparait Capteurs et Chauffage, et le menu gardait le reste ; trouver où régler une pièce demandait de savoir dans quel onglet chercher.
+Décision : l'onglet Capteurs devient Appareils : les entrées vers les clims, le poêle et le pilotage se posent en tête de la liste des capteurs (`HeatingEntries`), sans second écran ni barre d'onglets imbriquée. L'onglet Chauffage disparaît ; Pièces devient Maison. Un réglage de démarrage « chauffage » déjà enregistré ouvre les appareils. Le menu sera réduit dans un lot suivant, avec les analyses déplacées là où elles servent.
+Écarté : un onglet à deux pages (deux barres d'outils superposées, actions de recherche et de filtre à répartir) ; garder Chauffage et dupliquer les capteurs dedans.

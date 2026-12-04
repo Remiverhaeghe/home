@@ -7,6 +7,7 @@ import 'plan.dart' show windowOpened;
 import 'window_rules.dart';
 import 'reading.dart';
 import 'sensor_drift.dart';
+import 'units.dart';
 
 /// Ce qui mérite une notification.
 enum AlertKind {
@@ -324,11 +325,13 @@ List<SensorAlert> withoutRepeatedSilent(
 }
 
 /// Une phrase pour la notification du service : « Gel : Salon (3,0 °C) · Humidité : Bain (74 %) ».
-/// Vide quand il n'y a aucune alerte.
-String alertSummary(List<SensorAlert> pAlerts) => pAlerts
+/// Vide quand il n'y a aucune alerte. La température suit [pUnits] quand l'appelant les connaît
+/// (écrans) ; sans elles, en °C (service d'arrière-plan, qui ne lit pas les réglages d'affichage).
+String alertSummary(List<SensorAlert> pAlerts, {Units? pUnits}) => pAlerts
     .map(
       (pAlert) => switch (pAlert.kind) {
-        AlertKind.frost => 'Gel : ${pAlert.display} (${_decimal(pAlert.value ?? 0)} °C)',
+        AlertKind.frost =>
+          'Gel : ${pAlert.display} (${(pUnits ?? Units()).temp(pAlert.value ?? 0)})',
         AlertKind.humidity => 'Humidité : ${pAlert.display} (${(pAlert.value ?? 0).round()} %)',
         AlertKind.silent => 'Capteur muet : ${pAlert.display}',
         AlertKind.stuck => 'Capteur figé : ${pAlert.display}',
@@ -346,5 +349,3 @@ String alertSummary(List<SensorAlert> pAlerts) => pAlerts
       },
     )
     .join(' · ');
-
-String _decimal(double pValue) => pValue.toStringAsFixed(1).replaceAll('.', ',');

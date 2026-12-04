@@ -311,6 +311,19 @@ void main() {
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('plan-iso')), findsOneWidget);
     expect(find.byKey(const Key('plan-heat-legend')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('plan-iso-toggle')));
+    await pTester.tap(find.byKey(const Key('plan-heat-toggle')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Salon\n48 %'), findsOneWidget);
+    expect(find.text('30 %'), findsOneWidget);
+    expect(find.text('Salon\n20,5 °C'), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('plan-heat-toggle')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('plan-heat-legend')), findsNothing);
   });
 
   testWidgets('les appareils rangés dans la pièce se posent d\'un coup', (pTester) async {
@@ -483,6 +496,39 @@ void main() {
       await pTester.pumpAndSettle();
       expect(vDaikin.written.map((pWrite) => pWrite.$2.setpointDegrees).toSet(), {22.5});
       expect(vDaikin.written, hasLength(2));
+    });
+
+    testWidgets('une scène se crée, se joue et se retire depuis la pièce', (pTester) async {
+      await openWithDevices(pTester);
+
+      await pTester.tapAt(
+        pTester.getTopLeft(find.byKey(const Key('plan-zone-Salon-0'))) + const Offset(8, 8),
+      );
+      await pTester.pumpAndSettle();
+      await pTester.ensureVisible(find.byKey(const Key('plan-scene-add')));
+      await pTester.tap(find.byKey(const Key('plan-scene-add')));
+      await pTester.pumpAndSettle();
+      expect(pTester.widget<FilledButton>(find.byKey(const Key('scene-save'))).onPressed, isNull);
+
+      await pTester.enterText(find.byKey(const Key('scene-name')), 'Confort');
+      await pTester.tap(find.byKey(const Key('scene-raise')));
+      await pTester.pump();
+      await pTester.tap(find.byKey(const Key('scene-save')));
+      await pTester.pumpAndSettle();
+
+      expect(vController.plan.roomNamed('Salon')!.scenes.single.setpoint, 21.5);
+      expect(find.byKey(const Key('plan-scene-Confort')), findsOneWidget);
+
+      vDaikin.written.clear();
+      await pTester.ensureVisible(find.byKey(const Key('plan-scene-Confort')));
+      await pTester.tap(find.byKey(const Key('plan-scene-Confort')));
+      await pTester.pumpAndSettle();
+      expect(vDaikin.written.last.$2.setpointDegrees, 21.5);
+      expect(vDaikin.written.last.$2.power, isTrue);
+
+      await pTester.tap(find.byTooltip('Retirer la scène'));
+      await pTester.pumpAndSettle();
+      expect(vController.plan.roomNamed('Salon')!.scenes, isEmpty);
     });
 
     testWidgets('une zone ne commande que ses appareils', (pTester) async {

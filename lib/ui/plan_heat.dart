@@ -12,20 +12,46 @@ Color planHeatColor(double pCelsius) {
   return Color.lerp(const Color(0xFF64B5F6), const Color(0xFFFFB300), vShare)!;
 }
 
-/// Légende de l'échelle : un dégradé du froid au chaud entre ses deux bornes.
-class PlanHeatLegend extends StatelessWidget {
-  const PlanHeatLegend({super.key, required this.format});
+/// Ce que la couleur des pièces du plan montre.
+enum PlanTint { none, temperature, humidity }
 
-  /// Met une température en texte, dans l'unité choisie.
-  final String Function(double pCelsius) format;
+/// Bornes de l'échelle d'humidité, en %.
+const planHumidityMin = 30.0;
+const planHumidityMax = 70.0;
+
+/// Teinte d'une pièce selon l'humidité : sable au sec, bleu à l'humide.
+Color planHumidityColor(double pPercent) {
+  final vShare = ((pPercent - planHumidityMin) / (planHumidityMax - planHumidityMin)).clamp(
+    0.0,
+    1.0,
+  );
+
+  return Color.lerp(const Color(0xFFFFE0B2), const Color(0xFF1E88E5), vShare)!;
+}
+
+/// Couleur d'une valeur de pièce pour le mode choisi.
+Color planTintColor(PlanTint pTint, double pValue) =>
+    pTint == PlanTint.humidity ? planHumidityColor(pValue) : planHeatColor(pValue);
+
+/// Légende de l'échelle : un dégradé entre les deux bornes du mode choisi.
+class PlanHeatLegend extends StatelessWidget {
+  const PlanHeatLegend({super.key, required this.format, this.tint = PlanTint.temperature});
+
+  final PlanTint tint;
+
+  /// Met une valeur en texte : température dans l'unité choisie, ou humidité en %.
+  final String Function(double pValue) format;
 
   @override
   Widget build(BuildContext pContext) {
     final vStyle = Theme.of(pContext).textTheme.bodySmall;
+    final vHumidity = tint == PlanTint.humidity;
+    final vMin = vHumidity ? planHumidityMin : planHeatMin;
+    final vMax = vHumidity ? planHumidityMax : planHeatMax;
 
     return Row(
       children: [
-        Text(format(planHeatMin), style: vStyle),
+        Text(format(vMin), style: vStyle),
         const SizedBox(width: 8),
         Expanded(
           child: Container(
@@ -33,13 +59,13 @@ class PlanHeatLegend extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(5),
               gradient: LinearGradient(
-                colors: [planHeatColor(planHeatMin), planHeatColor(planHeatMax)],
+                colors: [planTintColor(tint, vMin), planTintColor(tint, vMax)],
               ),
             ),
           ),
         ),
         const SizedBox(width: 8),
-        Text(format(planHeatMax), style: vStyle),
+        Text(format(vMax), style: vStyle),
       ],
     );
   }
