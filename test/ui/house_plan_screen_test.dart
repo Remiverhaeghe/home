@@ -498,6 +498,31 @@ void main() {
       expect(vDaikin.written, hasLength(2));
     });
 
+    testWidgets('une scène peut recevoir une heure fixe, affichée sur sa puce', (pTester) async {
+      await openWithDevices(pTester);
+
+      await pTester.tapAt(
+        pTester.getTopLeft(find.byKey(const Key('plan-zone-Salon-0'))) + const Offset(8, 8),
+      );
+      await pTester.pumpAndSettle();
+      await pTester.ensureVisible(find.byKey(const Key('plan-scene-add')));
+      await pTester.tap(find.byKey(const Key('plan-scene-add')));
+      await pTester.pumpAndSettle();
+      expect(find.text('Aucune, à lancer à la main'), findsOneWidget);
+
+      await pTester.enterText(find.byKey(const Key('scene-name')), 'Matin');
+      await pTester.tap(find.byKey(const Key('scene-at')));
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.text('OK'));
+      await pTester.pumpAndSettle();
+      expect(find.text('07:00'), findsOneWidget);
+      await pTester.tap(find.byKey(const Key('scene-save')));
+      await pTester.pumpAndSettle();
+
+      expect(vController.plan.roomNamed('Salon')!.scenes.single.at, 420);
+      expect(find.textContaining('07:00'), findsWidgets);
+    });
+
     testWidgets('une scène se crée, se joue et se retire depuis la pièce', (pTester) async {
       await openWithDevices(pTester);
 

@@ -189,6 +189,22 @@ Future<int> runScene(PlanCommands pCommands, List<PlanDeviceInfo> pInfos, PlanSc
   return rFailed;
 }
 
+/// Joue une scène sur les appareils posés dans la pièce [pRoom] du plan.
+Future<int> runRoomScene(
+  PlanCommands pCommands,
+  HousePlan pPlan,
+  List<PlanDeviceInfo> pInfos,
+  String pRoom,
+  PlanScene pScene,
+) {
+  final vInRoom = [
+    for (final vDevice in pPlan.devicesIn(pRoom))
+      if (infoOf(pInfos, vDevice) != null) infoOf(pInfos, vDevice)!,
+  ];
+
+  return runScene(pCommands, vInRoom, pScene);
+}
+
 /// Tout ce dont le plan a besoin des autres écrans : la liste des appareils, ce qui la fait changer
 /// et les commandes.
 class PlanDevicesLink {
