@@ -7,7 +7,11 @@ HousePlan _plan() {
   var vPlan = const HousePlan();
   vPlan = addRoomTo(vPlan, name: 'Salon', floor: 0, width: 6000, depth: 4000).$1;
   vPlan = addRoomTo(vPlan, name: 'Chambre', floor: 1, width: 3000, depth: 4000).$1;
-  vPlan = saveSceneIn(vPlan, 'Salon', const PlanScene(name: 'Matin', on: true, setpoint: 21, at: 390));
+  vPlan = saveSceneIn(
+    vPlan,
+    'Salon',
+    const PlanScene(name: 'Matin', on: true, setpoint: 21, at: 390),
+  );
   vPlan = saveSceneIn(vPlan, 'Chambre', const PlanScene(name: 'Nuit', on: false));
 
   return vPlan;
