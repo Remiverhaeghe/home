@@ -1,0 +1,1 @@
+- Accueil : bloc « Climatisations » (allumée avec sa consigne, éteinte ou sans réponse), à activer dans les réglages de l'accueil.

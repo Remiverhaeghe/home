@@ -1,0 +1,1 @@
+- Pièces : bouton « rapport de la semaine dernière » en PDF (du lundi au dimanche), avec l'écart de température de chaque pièce sur la semaine d'avant et les notes de la semaine.
