@@ -101,7 +101,7 @@ void main() {
         pAc: vAc,
         pHosts: const ['a'],
         pPellet: null,
-        pMonth: DateTime(2026, 8),
+        pMonth: DateTime(2025, 8),
         pNow: vNow,
       );
 
