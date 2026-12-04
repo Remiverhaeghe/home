@@ -10,6 +10,7 @@ import '../state/ac_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/weather_controller.dart';
 import 'forecast_section.dart';
+import 'units_scope.dart';
 
 /// Conseils tirés des prévisions météo : chauffer plus tôt, gel, chaleur, moment pour aérer, poêle
 /// ou clim, fin de mois corrigée. Sans météo autorisée ou sans réponse, l'écran le dit.
@@ -69,6 +70,7 @@ class ForecastScreen extends StatelessWidget {
   List<Widget> _lines(BuildContext pContext, AppLocalizations pTexts, DateTime pNow) {
     final vLocale = Localizations.localeOf(pContext).toString();
     final vOne = NumberFormat('0.0', vLocale);
+    final vUnits = UnitsScope.of(pContext);
     final vMoney = NumberFormat('0.00', vLocale);
     final vDay = DateFormat.EEEE(vLocale);
     final vForecast = weather.forecast;
@@ -84,8 +86,8 @@ class ForecastScreen extends StatelessWidget {
       rLines.add(
         line(
           pTexts.advicePreheat(
-            vOne.format(vPreheat.forecastMin),
-            vOne.format(vPreheat.usualMin),
+            vUnits.temp(vPreheat.forecastMin),
+            vUnits.temp(vPreheat.usualMin),
             vPreheat.extraMinutes,
           ),
           'advice-preheat',
@@ -95,14 +97,14 @@ class ForecastScreen extends StatelessWidget {
     for (final vFrost in frostAhead(vForecast, pNow)) {
       rLines.add(
         line(
-          pTexts.adviceFrost(vDay.format(vFrost.day), vOne.format(vFrost.value)),
+          pTexts.adviceFrost(vDay.format(vFrost.day), vUnits.temp(vFrost.value)),
           'advice-frost',
         ),
       );
     }
     for (final vHot in hotDaysAhead(vForecast, pNow)) {
       rLines.add(
-        line(pTexts.adviceHot(vDay.format(vHot.day), vOne.format(vHot.value)), 'advice-hot'),
+        line(pTexts.adviceHot(vDay.format(vHot.day), vUnits.temp(vHot.value)), 'advice-hot'),
       );
     }
     for (final vSensor in sensors) {
@@ -131,8 +133,8 @@ class ForecastScreen extends StatelessWidget {
             pTexts.adviceCooling(
               vSensor.title,
               vCooling.at.hour,
-              vOne.format(vCooling.outside),
-              vOne.format(vCooling.inside),
+              vUnits.temp(vCooling.outside),
+              vUnits.temp(vCooling.inside),
             ),
             'advice-cooling-${vSensor.name}',
           ),

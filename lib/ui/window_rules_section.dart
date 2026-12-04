@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/window_rules.dart';
 import '../state/window_rules_controller.dart';
+import 'units_scope.dart';
 import 'value_slider.dart';
 
 /// Réglage de la détection d'une fenêtre ouverte : trois curseurs et un retour aux valeurs de départ.
@@ -16,7 +17,10 @@ class WindowRulesSection extends StatelessWidget {
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
     final vNumber = NumberFormat('0.0', Localizations.localeOf(pContext).toString());
-    String drop(double pValue) => vTexts.windowRulesDropValue(vNumber.format(pValue));
+    final vUnits = UnitsScope.of(pContext);
+    String drop(double pValue) => vTexts.windowRulesDropValue(
+      '${vNumber.format(vUnits.deltaFromCelsius(pValue))} ${vUnits.symbol}',
+    );
 
     return ListenableBuilder(
       listenable: controller,

@@ -1,0 +1,1 @@
+- Les consignes et relevés Onecta, les conseils de prévision (gel, chaleur, préchauffage, rafraîchir) et la baisse de température des règles de fenêtre suivent le réglage °C ou °F au lieu d'écrire « °C » en dur.

@@ -621,3 +621,8 @@ Décision : l'état affiché change au moment de l'appui et revient en arrière 
 Contexte : la couleur de température du plan est en place ; l'humidité se lit de la même façon.
 Décision : le bouton de couleur fait défiler température, humidité, aucune couleur, avec une échelle fixe par mode (14 à 28 °C, 30 à 70 %) et la même règle de moyenne par pièce (`roomHumidities`).
 Écarté : un second bouton (la barre du haut est déjà pleine) ; une couleur combinée des deux mesures (illisible).
+## 2026-12-04 : les textes à température passent le nombre déjà mis en forme
+
+Contexte : le réglage °C ou °F existe, mais des textes traduits portaient « °C » dans le gabarit, donc ne pouvaient pas suivre.
+Décision : le gabarit reçoit la valeur avec son unité (`Units.temp` ou `Units.tempCompact`, sans décimale inutile). Un écart (baisse, décalage) passe par `deltaFromCelsius`, sans le décalage de 32. On convertit par lots, les textes les plus visibles d'abord.
+Écarté : un second gabarit par unité (deux fois plus de clés à tenir en français et en anglais).
