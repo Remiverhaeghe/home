@@ -749,3 +749,9 @@ Décision : une carte Wi-Fi à optocoupleurs appuie sur les touches de la télé
 Contexte : la construction de l'APK a échoué une fois sur un « 429 Too Many Requests » de Maven Central, sans rapport avec le code.
 Décision : cache des dépendances Gradle (clé sur `pubspec.lock` et `build.gradle.kts`) et une seconde tentative de la construction après 30 s.
 Écarté : relancer à la main à chaque refus (le propriétaire ne fait que relire et fusionner) ; plus de deux tentatives (un vrai défaut de construction doit rester visible vite).
+
+## 2026-12-04 : les phrases de notification vivent en Dart pur, par langue
+
+Contexte : le service de relevé n'a pas de contexte d'écran, donc pas d'`AppLocalizations` ; les notifications restaient en français même avec l'appli en anglais.
+Décision : `notice_texts.dart` porte les phrases en deux classes (`FrenchNoticeTexts`, `EnglishNoticeTexts`) choisies par `NoticeTexts.of(langue)`, la langue venant des `Units` que le service construit déjà d'après `apparence.json`. Les fonctions de bilan gardent leur signature, le français reste la langue de départ.
+Écarté : charger les fichiers ARB dans le service (il faudrait initialiser Flutter hors de l'écran) ; passer des données structurées jusqu'à l'affichage (plus de code pour le même résultat).

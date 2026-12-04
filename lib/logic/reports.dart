@@ -5,6 +5,7 @@ library;
 
 import 'day_summary.dart';
 import 'house.dart';
+import 'notice_texts.dart';
 import 'reading.dart';
 import 'units.dart';
 
@@ -70,12 +71,19 @@ DaySummary? buildEveningSummary(
     return null;
   }
 
+  final vTexts = NoticeTexts.of(vUnits.locale);
+
   return DaySummary(
-    title: 'Bilan de la journée',
-    body:
-        'Plus froid : ${vLow.$1} (${vUnits.temp(vLow.$2.temp)} à ${_clock(vUnits, vLow.$2.at)}). '
-        'Plus chaud : ${vHigh.$1} (${vUnits.temp(vHigh.$2.temp)} à ${_clock(vUnits, vHigh.$2.at)}). '
-        'Plus humide : ${vWet.$1} (${vWet.$2.humidity.round()} % à ${_clock(vUnits, vWet.$2.at)}).',
+    title: vTexts.eveningTitle,
+    body: [
+      vTexts.coldestOfDay(vLow.$1, vUnits.temp(vLow.$2.temp), _clock(vUnits, vLow.$2.at)),
+      vTexts.hottestOfDay(vHigh.$1, vUnits.temp(vHigh.$2.temp), _clock(vUnits, vHigh.$2.at)),
+      vTexts.wettestOfDay(
+        vWet.$1,
+        '${vWet.$2.humidity.round()} %',
+        _clock(vUnits, vWet.$2.at),
+      ),
+    ].join(' '),
   );
 }
 
@@ -123,15 +131,17 @@ DaySummary? buildWeeklySummary(
   final vColdest = vByRoom.entries
       .map((pEntry) => (pEntry.key, _mean(pEntry.value)!.mean))
       .reduce((pA, pB) => pA.$2 <= pB.$2 ? pA : pB);
+  final vTexts = NoticeTexts.of(vUnits.locale);
   final vCompare = vPrevious == null
       ? ''
-      : ' (${vUnits.delta(vMean.mean - vPrevious.mean)} par rapport à la semaine d\'avant)';
+      : vTexts.weeklyCompare(vUnits.delta(vMean.mean - vPrevious.mean));
 
   return DaySummary(
-    title: 'Bilan de la semaine',
-    body:
-        'Température moyenne : ${vUnits.temp(vMean.mean)}$vCompare. '
-        'Pièce la plus fraîche : ${vColdest.$1} (${vUnits.temp(vColdest.$2)} en moyenne).',
+    title: vTexts.weeklyTitle,
+    body: [
+      vTexts.weeklyMean(vUnits.temp(vMean.mean), vCompare),
+      vTexts.weeklyColdest(vColdest.$1, vUnits.temp(vColdest.$2)),
+    ].join(' '),
   );
 }
 
