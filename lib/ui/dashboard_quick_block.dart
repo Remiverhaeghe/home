@@ -65,9 +65,8 @@ class DashboardQuickBlock extends StatelessWidget {
   ];
 
   /// Scènes jouées dans toutes les pièces d'un étage qui les ont en commun.
-  List<FloorScene> _floorScenes() => onScene != null && housePlan != null
-      ? floorScenes(housePlan!.plan)
-      : const [];
+  List<FloorScene> _floorScenes() =>
+      onScene != null && housePlan != null ? floorScenes(housePlan!.plan) : const [];
 
   Future<int> _playFloor(FloorScene pScene) async {
     var rFailed = 0;
