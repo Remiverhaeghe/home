@@ -1,0 +1,1 @@
+- Plan de la maison : dans la feuille d'une pièce, un bouton pose d'un coup les appareils que l'appli range déjà dans cette pièce (capteurs d'après leur emplacement, clims d'après leur capteur lié).

@@ -15,6 +15,7 @@ class PlanDeviceInfo {
     this.humidity,
     this.target,
     this.relayKind,
+    this.room,
   });
 
   final PlanDeviceKind kind;
@@ -33,6 +34,10 @@ class PlanDeviceInfo {
 
   /// Ce que commande un relais (garage, Velux), pour choisir l'icône.
   final RelayKind? relayKind;
+
+  /// Pièce où l'appli sait déjà ranger l'appareil (emplacement du capteur, ou du capteur lié à la
+  /// clim) ; null quand elle ne le sait pas.
+  final String? room;
 
   bool isSame(PlacedDevice pDevice) => pDevice.isSame(kind, ref);
 }
@@ -105,4 +110,14 @@ Map<String, double> roomTemperatures(HousePlan pPlan, List<PlanDeviceInfo> pInfo
     for (final vEntry in vSums.entries)
       vEntry.key: vEntry.value.reduce((pA, pB) => pA + pB) / vEntry.value.length,
   };
+}
+
+/// Appareils pas encore posés que l'appli range déjà dans la pièce donnée, à la casse près.
+List<PlanDeviceInfo> unplacedFor(HousePlan pPlan, List<PlanDeviceInfo> pInfos, String pRoom) {
+  final vKey = pRoom.trim().toLowerCase();
+
+  return [
+    for (final vInfo in unplacedDevices(pPlan, pInfos))
+      if (vInfo.room?.trim().toLowerCase() == vKey) vInfo,
+  ];
 }
