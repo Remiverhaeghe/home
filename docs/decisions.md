@@ -488,6 +488,11 @@ Contexte : l'accueil montrait le poêle mais pas les clims, alors qu'elles chauf
 Décision : un bloc `DashBlock.ac`, éteint au départ comme les autres blocs optionnels, qui lit les derniers réglages déjà tenus par `AcController` (aucune requête de plus, le quota Onecta n'est pas touché). Il liste les clims locales ; les unités du cloud n'y figurent pas encore.
 Écarté : une lecture à l'ouverture de l'accueil (elle ralentirait l'écran et user le Wi-Fi des modules).
 
+## 2026-12-04 : même regroupement des appuis pour les clims locales et le mur
+
+Contexte : chaque appui sur − ou + écrivait la consigne dans la clim, ce qui l'agite pour rien et fait clignoter l'affichage.
+Décision : un widget commun `DebouncedSetpoint` (valeur montrée tout de suite, envoi 1,5 s après le dernier appui ou à la fermeture), utilisé par la carte de clim et l'écran mural. Onecta garde sa ligne propre, avec ses bornes et son pas par unité.
+Écarté : fusionner les deux dans un seul widget, les bornes Onecta n'existent pas côté local.
 ## 2026-12-04 : consigne Onecta envoyée une fois après les appuis
 
 Contexte : chaque appui de 0,5 °C envoyait une requête, et le compte Onecta est limité à 200 requêtes par jour.

@@ -9,6 +9,7 @@ import '../logic/daikin.dart';
 import '../state/ac_controller.dart';
 import '../state/onecta_controller.dart';
 import '../state/sensors_controller.dart';
+import 'debounced_setpoint.dart';
 import 'onecta_clim_tile.dart';
 import 'onecta_screen.dart';
 import 'theme.dart';
@@ -424,32 +425,31 @@ class AcCard extends StatelessWidget {
               if (vControl.setpointDegrees == null)
                 Text(vTexts.acNoSetpoint)
               else
-                Row(
-                  children: [
-                    IconButton(
-                      tooltip: vTexts.acLower,
-                      icon: const Icon(Icons.remove),
-                      onPressed: () => _command(
-                        pContext,
-                        () => controller.setSetpoint(unit.host, vControl.setpointDegrees! - 0.5),
+                DebouncedSetpoint(
+                  value: vControl.setpointDegrees!,
+                  onSend: (pValue) =>
+                      _command(pContext, () => controller.setSetpoint(unit.host, pValue)),
+                  builder: (pRow, pShown, pLower, pRaise) => Row(
+                    children: [
+                      IconButton(
+                        tooltip: vTexts.acLower,
+                        icon: const Icon(Icons.remove),
+                        onPressed: pLower,
                       ),
-                    ),
-                    Flexible(
-                      child: Text(
-                        vTexts.acSetpoint(vUnits.temp(vControl.setpointDegrees!)),
-                        style: vTheme.titleMedium?.copyWith(color: vColors.temperature),
-                        textAlign: TextAlign.center,
+                      Flexible(
+                        child: Text(
+                          vTexts.acSetpoint(vUnits.temp(pShown)),
+                          style: vTheme.titleMedium?.copyWith(color: vColors.temperature),
+                          textAlign: TextAlign.center,
+                        ),
                       ),
-                    ),
-                    IconButton(
-                      tooltip: vTexts.acRaise,
-                      icon: const Icon(Icons.add),
-                      onPressed: () => _command(
-                        pContext,
-                        () => controller.setSetpoint(unit.host, vControl.setpointDegrees! + 0.5),
+                      IconButton(
+                        tooltip: vTexts.acRaise,
+                        icon: const Icon(Icons.add),
+                        onPressed: pRaise,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               if (vState!.sensors.indoorTemp != null)
                 Text(vTexts.acIndoor(vUnits.temp(vState.sensors.indoorTemp!))),
