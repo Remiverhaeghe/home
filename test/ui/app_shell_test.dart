@@ -93,6 +93,7 @@ void main() {
     await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('tab-home')));
     await pTester.pumpAndSettle();
+    await pTester.ensureVisible(find.byKey(const Key('dash-sensors')));
     await pTester.tap(find.byKey(const Key('dash-sensors')));
     await pTester.pumpAndSettle();
     expect(find.byTooltip('Rechercher'), findsOneWidget);
