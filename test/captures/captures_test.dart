@@ -43,7 +43,7 @@ Future<void> _capture(String pName) =>
 
 void _done() => debugDisableShadows = true;
 
-Future<void> _openApp(WidgetTester pTester, {DateTime? pNow}) async {
+Future<void> _openApp(WidgetTester pTester, {int pTab = 1, DateTime? pNow}) async {
   // Écran de téléphone : 1080 × 2340 pixels
   pTester.view.physicalSize = const Size(1080, 2340);
   pTester.view.devicePixelRatio = 3;
@@ -58,7 +58,7 @@ Future<void> _openApp(WidgetTester pTester, {DateTime? pNow}) async {
   await vHouse.load();
   await pTester.pumpWidget(
     HomeApp(
-      startTab: 1,
+      startTab: pTab,
       controller: vSensors,
       houseController: vHouse,
       clock: pNow == null ? DateTime.now : () => pNow,
@@ -136,6 +136,13 @@ void main() {
     await openMenuEntry(pTester, 'Entretien des capteurs');
 
     await _capture('07-entretien');
+    _done();
+  });
+
+  testWidgets('accueil de la maison', (pTester) async {
+    await _openApp(pTester, pTab: 0, pNow: DateTime(2026, 11, 29, 2));
+
+    await _capture('08-accueil');
     _done();
   });
 

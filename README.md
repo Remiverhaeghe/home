@@ -77,9 +77,9 @@ Une maison fictive, sans donnée réelle. La CI les régénère à chaque change
 | --- | --- | --- | --- |
 | ![Capteurs](docs/captures/01-capteurs.png) | ![Courbes](docs/captures/02-capteur.png) | ![Pièces](docs/captures/03-pieces.png) | ![Tendances](docs/captures/04-tendances.png) |
 
-| Recherche | Visite guidée | Entretien |
-|---|---|---|
-| ![Recherche](docs/captures/05-recherche.png) | ![Visite guidée](docs/captures/06-visite.png) | ![Entretien](docs/captures/07-entretien.png) |
+| Recherche | Visite guidée | Entretien | Accueil |
+|---|---|---|---|
+| ![Recherche](docs/captures/05-recherche.png) | ![Visite guidée](docs/captures/06-visite.png) | ![Entretien](docs/captures/07-entretien.png) | ![Accueil](docs/captures/08-accueil.png) |
 
 | Pourquoi il fait froid |
 |---|
