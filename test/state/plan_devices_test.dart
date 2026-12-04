@@ -56,7 +56,11 @@ void main() {
     );
 
     final vInfos = planDeviceInfos(
-      sensors: const [Sensor(name: 'a'), Sensor(name: 'b'), Sensor(name: 'c')],
+      sensors: const [
+        Sensor(name: 'a'),
+        Sensor(name: 'b'),
+        Sensor(name: 'c'),
+      ],
       ac: vAc,
       house: vHouse,
     );

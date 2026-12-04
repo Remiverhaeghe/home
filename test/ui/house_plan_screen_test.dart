@@ -305,7 +305,12 @@ void main() {
           house: vHouse,
           link: PlanDevicesLink(
             infos: () => const [
-              PlanDeviceInfo(kind: PlanDeviceKind.sensor, ref: 'a', name: 'Capteur salon', room: 'Salon'),
+              PlanDeviceInfo(
+                kind: PlanDeviceKind.sensor,
+                ref: 'a',
+                name: 'Capteur salon',
+                room: 'Salon',
+              ),
             ],
           ),
         ),
@@ -319,7 +324,10 @@ void main() {
     await pTester.tap(find.byKey(const Key('plan-place-room-devices')));
     await pTester.pumpAndSettle();
 
-    expect(vController.plan.roomOf(vController.plan.deviceOf(PlanDeviceKind.sensor, 'a')!)?.name, 'Salon');
+    expect(
+      vController.plan.roomOf(vController.plan.deviceOf(PlanDeviceKind.sensor, 'a')!)?.name,
+      'Salon',
+    );
     expect(find.byKey(const Key('plan-place-room-devices')), findsNothing);
   });
 

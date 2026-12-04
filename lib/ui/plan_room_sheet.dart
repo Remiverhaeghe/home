@@ -34,7 +34,13 @@ class _RoomSheet extends StatelessWidget {
   Future<void> _placeKnown(BuildContext pContext, PlanRoom pRoom) async {
     for (final vInfo in unplacedFor(controller.plan, link?.infos() ?? const [], pRoom.name)) {
       final vSpot = devicePoint(controller.plan, pRoom);
-      await controller.placeDevice(vInfo.kind, vInfo.ref, floor: pRoom.floor, x: vSpot.x, y: vSpot.y);
+      await controller.placeDevice(
+        vInfo.kind,
+        vInfo.ref,
+        floor: pRoom.floor,
+        x: vSpot.x,
+        y: vSpot.y,
+      );
     }
   }
 
