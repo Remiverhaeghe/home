@@ -957,6 +957,8 @@
   "atelierExport": "Save the file",
   "atelierNone": "No room has an area or height entered.",
   "atelierSaved": "File saved.",
+  "atelierHeatingLabel": "Heating {month} (estimate, {hours} h running)",
+  "atelierHeatingRoom": "Heating",
   "atelierBudgetTitle": "Site expenses with Atelier",
   "atelierBudgetHint": "Atelier keeps the overall budget and the receipts; Home keeps purchases made for a room. Each file the other app takes in only adds what is missing.",
   "atelierBudgetExport": "Save the expenses for Atelier",

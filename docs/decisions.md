@@ -445,3 +445,11 @@ Décision : le cinquième onglet devient « Menu » : une page de tuiles par fam
 Contexte : l'alerte d'humidité ne dit que l'instant ; le risque de moisissure vient de la durée.
 Décision : `AlertKind.mold` réutilise `moldRiskHours` (24 h) et `comfortHours` sur 7 jours. Elle s'éteint quand la dernière mesure repasse 5 points sous le seuil, sinon elle resterait affichée une semaine après l'aération. Niveau information, capteurs extérieurs exclus.
 Écarté : un seuil de durée réglable (aucun besoin exprimé) ; garder l'alerte pendant tout l'historique (bruit).
+
+## 2026-12-03 : le chauffage du mois part vers Atelier comme une dépense (lot BE)
+
+Atelier doit pouvoir compter le chauffage dans le coût d'un chantier. Plutôt que d'ajouter un bloc au format et du code des deux côtés, Home écrit le chauffage du dernier mois entier comme une dépense `home:chauffage:AAAA-MM` (autre, pièce « Chauffage », libellé « estimation » avec les heures de marche). Elle se reprend comme toute dépense, une seule fois par mois. Pas de coût sans puissance et prix saisis. Écarté : un bloc `heating` dédié, qu'Atelier aurait dû apprendre à lire et afficher ; on y reviendra si le détail par clim est voulu.
+
+## 2026-12-03 : la sauvegarde couvre les réglages du service (lot BE)
+
+L'archive automatique de la semaine existait déjà (quatre gardées, relue après écriture) et couvrait la maison, les sondes et les réglages du plan. Elle oubliait les fichiers du service d'arrière-plan et quelques réglages : capteurs suivis, niveaux d'alerte, rappels, réglages d'aération, saisons, courses du chantier. Ils entrent dans `backupFileNames`, donc dans l'archive et la restauration. `onecta.json` (identifiant, secret, jetons) et `verrou.json` restent dehors, un test le garantit.

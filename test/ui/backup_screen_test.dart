@@ -143,6 +143,15 @@ void main() {
     File('${vFolder.path}/maison.json').writeAsStringSync('x' * dataSizeAlertBytes);
     await open(pTester);
     await settle(pTester);
+    // La taille se lit sur le disque : on attend que l'alerte apparaisse
+    for (
+      var vTry = 0;
+      vTry < 100 && find.byKey(const Key('data-size-alert')).evaluate().isEmpty;
+      vTry++
+    ) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await pTester.pump();
+    }
 
     expect(find.byKey(const Key('data-size-alert')), findsOneWidget);
   });

@@ -1,0 +1,1 @@
+- Atelier : l'export du chantier joint le chauffage du dernier mois entier (heures de marche et coût estimé) comme une dépense, quand la puissance des clims et le prix du kWh sont réglés.
