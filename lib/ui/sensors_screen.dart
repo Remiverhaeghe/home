@@ -476,19 +476,27 @@ class SensorsScreen extends StatelessWidget {
               (_) => HousePlanScreen(
                 controller: housePlan!,
                 house: houseController?.house ?? const House(),
-                live: Listenable.merge([
-                  controller,
-                  ?acController,
-                  ?onectaController,
-                  ?pelletController,
-                  ?relayController,
-                ]),
-                devices: () => planDeviceInfos(
-                  sensors: controller.sensors,
-                  ac: acController,
-                  onecta: onectaController,
-                  pellet: pelletController,
-                  relays: relayController,
+                link: PlanDevicesLink(
+                  live: Listenable.merge([
+                    controller,
+                    ?acController,
+                    ?onectaController,
+                    ?pelletController,
+                    ?relayController,
+                  ]),
+                  infos: () => planDeviceInfos(
+                    sensors: controller.sensors,
+                    ac: acController,
+                    onecta: onectaController,
+                    pellet: pelletController,
+                    relays: relayController,
+                  ),
+                  commands: PlanCommands(
+                    ac: acController,
+                    onecta: onectaController,
+                    pellet: pelletController,
+                    relays: relayController,
+                  ),
                 ),
               ),
             ),

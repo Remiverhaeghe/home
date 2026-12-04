@@ -176,7 +176,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] P0, plan de la maison : modèle `plan-maison.json` (étages, zones, pièces, appareils posés), voir `docs/plan-maison.md`
 - [x] P1, éditeur de plan : pièces en rectangles avec dimensions, un onglet par étage
 - [x] P2, appareils posés sur le plan avec leur état en direct (les boutons Velux et garage n'ont pas d'état : un relais à impulsion ne dit pas s'il est ouvert)
-- [ ] P3, réglages propres à chaque appareil depuis le plan
+- [x] P3, réglages propres à chaque appareil depuis le plan (marche et consigne des clims et du poêle, appui des boutons Velux et garage avec confirmation ; capteurs : état seulement)
 - [ ] P4, commande d'une pièce d'un coup (clims, Velux, consigne)
 - [ ] P5, zones dans une même pièce
 - [ ] P6, vue isométrique

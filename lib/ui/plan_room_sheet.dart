@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/house_plan.dart';
 import '../logic/plan_devices.dart';
+import '../state/plan_devices.dart';
 import '../state/house_plan_controller.dart';
 import 'plan_device_marker.dart';
 import 'plan_device_sheet.dart';
@@ -13,24 +14,24 @@ Future<void> showRoomSheet(
   BuildContext pContext,
   HousePlanController pController,
   String pRoom, {
-  List<PlanDeviceInfo> Function()? devices,
+  PlanDevicesLink? link,
 }) => showModalBottomSheet<void>(
   context: pContext,
   isScrollControlled: true,
-  builder: (_) => _RoomSheet(controller: pController, room: pRoom, devices: devices),
+  builder: (_) => _RoomSheet(controller: pController, room: pRoom, link: link),
 );
 
 class _RoomSheet extends StatelessWidget {
-  const _RoomSheet({required this.controller, required this.room, this.devices});
+  const _RoomSheet({required this.controller, required this.room, this.link});
 
   final HousePlanController controller;
   final String room;
-  final List<PlanDeviceInfo> Function()? devices;
+  final PlanDevicesLink? link;
 
   Future<void> _place(BuildContext pContext, PlanRoom pRoom) async {
     final vInfo = await chooseDevice(
       pContext,
-      unplacedDevices(controller.plan, devices?.call() ?? const []),
+      unplacedDevices(controller.plan, link?.infos() ?? const []),
     );
     if (vInfo == null) {
       return;
@@ -49,7 +50,7 @@ class _RoomSheet extends StatelessWidget {
   }
 
   Widget _deviceTile(BuildContext pContext, PlacedDevice pDevice) {
-    final vInfo = infoOf(devices?.call() ?? const [], pDevice);
+    final vInfo = infoOf(link?.infos() ?? const [], pDevice);
 
     return ListTile(
       key: Key('plan-room-device-${pDevice.kind.name}-${pDevice.ref}'),
@@ -57,7 +58,7 @@ class _RoomSheet extends StatelessWidget {
       leading: Icon(planDeviceIcon(vInfo, pDevice.kind)),
       title: Text(vInfo?.name ?? pDevice.ref),
       subtitle: vInfo == null ? null : Text(planDeviceLine(pContext, vInfo)),
-      onTap: () => showDeviceSheet(pContext, controller, pDevice, vInfo),
+      onTap: () => showDeviceSheet(pContext, controller, pDevice, link),
     );
   }
 
@@ -76,7 +77,7 @@ class _RoomSheet extends StatelessWidget {
     final vTexts = AppLocalizations.of(pContext);
 
     return ListenableBuilder(
-      listenable: controller,
+      listenable: Listenable.merge([controller, ?link?.live]),
       builder: (pContext, _) {
         final vRoom = controller.plan.roomNamed(room);
         if (vRoom == null) {

@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/house.dart';
 import '../logic/house_plan.dart';
 import '../logic/plan_devices.dart';
+import '../state/plan_devices.dart';
 import '../state/house_plan_controller.dart';
 import 'house_screen.dart';
 import 'plan_device_marker.dart';
@@ -17,8 +18,7 @@ class HousePlanScreen extends StatefulWidget {
     super.key,
     required this.controller,
     required this.house,
-    this.devices,
-    this.live,
+    this.link,
   });
 
   final HousePlanController controller;
@@ -26,11 +26,9 @@ class HousePlanScreen extends StatefulWidget {
   /// Pièces déjà saisies, pour « Repartir de mes pièces ».
   final House house;
 
-  /// Appareils connus avec leur état du moment ; sans elle, le plan se dessine sans appareils.
-  final List<PlanDeviceInfo> Function()? devices;
-
-  /// Ce qui change l'état des appareils (capteurs, clims…), pour redessiner les pastilles.
-  final Listenable? live;
+  /// Appareils connus, leur état en direct et leurs commandes ; sans lui, le plan se dessine sans
+  /// appareils.
+  final PlanDevicesLink? link;
 
   @override
   State<HousePlanScreen> createState() => _HousePlanScreenState();
@@ -47,7 +45,7 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
   PlacedDevice? _movingDevice;
   var _deviceDrag = Offset.zero;
 
-  List<PlanDeviceInfo> get _infos => widget.devices?.call() ?? const [];
+  List<PlanDeviceInfo> get _infos => widget.link?.infos() ?? const [];
 
   int _floorShown(HousePlan pPlan) {
     final vFloors = pPlan.floors;
@@ -129,7 +127,7 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
     final vTexts = AppLocalizations.of(pContext);
 
     return ListenableBuilder(
-      listenable: Listenable.merge([widget.controller, ?widget.live]),
+      listenable: Listenable.merge([widget.controller, ?widget.link?.live]),
       builder: (pContext, _) {
         final vPlan = widget.controller.plan;
         final vFloor = _floorShown(vPlan);
@@ -233,7 +231,7 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
       height: planMarkerSize,
       child: GestureDetector(
         key: Key('plan-device-${pDevice.kind.name}-${pDevice.ref}'),
-        onTap: () => showDeviceSheet(pContext, widget.controller, pDevice, vInfo),
+        onTap: () => showDeviceSheet(pContext, widget.controller, pDevice, widget.link),
         onPanStart: (_) => setState(() {
           _movingDevice = pDevice;
           _deviceDrag = Offset.zero;
@@ -268,7 +266,7 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
       height: vZone.depth * pScale,
       child: GestureDetector(
         key: Key('plan-zone-${pRoom.name}-$pIndex'),
-        onTap: () => showRoomSheet(pContext, widget.controller, pRoom.name, devices: () => _infos),
+        onTap: () => showRoomSheet(pContext, widget.controller, pRoom.name, link: widget.link),
         onPanStart: (_) => setState(() {
           _dragging = pRoom.name;
           _drag = Offset.zero;

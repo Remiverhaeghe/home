@@ -1,0 +1,1 @@
+- Plan de la maison : toucher un appareil posé ouvre ses réglages (marche et consigne d'une clim ou du poêle, appui d'un bouton Velux ou garage avec confirmation), avec les mêmes garde-fous que les écrans d'origine.

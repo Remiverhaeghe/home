@@ -1,5 +1,9 @@
+import 'package:flutter/foundation.dart';
+
 import '../logic/house_plan.dart';
+import '../logic/onecta.dart';
 import '../logic/plan_devices.dart';
+import '../logic/relay.dart';
 import '../logic/reading.dart';
 import 'ac_controller.dart';
 import 'onecta_controller.dart';
@@ -62,4 +66,64 @@ List<PlanDeviceInfo> planDeviceInfos({
         relayKind: vButton.kind,
       ),
   ];
+}
+
+/// Commandes que le plan envoie aux appareils, par les mêmes contrôleurs que leurs écrans : budget
+/// Onecta, lecture seule et pauses entre deux appuis y restent donc respectés.
+class PlanCommands {
+  const PlanCommands({this.ac, this.onecta, this.pellet, this.relays});
+
+  final AcController? ac;
+  final OnectaController? onecta;
+  final PelletController? pellet;
+  final RelayController? relays;
+
+  OnectaClim? _clim(PlanDeviceInfo pInfo) =>
+      onecta?.clims.where((pClim) => pClim.key == pInfo.ref).firstOrNull;
+
+  RelayButton? _button(PlanDeviceInfo pInfo) =>
+      relays?.buttons.where((pButton) => pButton.name == pInfo.ref).firstOrNull;
+
+  bool _known(PlanDeviceInfo pInfo) => switch (pInfo.kind) {
+    PlanDeviceKind.clim => ac != null,
+    PlanDeviceKind.onecta => _clim(pInfo) != null,
+    PlanDeviceKind.stove => pellet != null,
+    _ => false,
+  };
+
+  /// Marche et arrêt, seulement quand l'état de l'appareil est connu.
+  bool canPower(PlanDeviceInfo pInfo) => pInfo.on != null && _known(pInfo);
+
+  bool canSetpoint(PlanDeviceInfo pInfo) => pInfo.target != null && _known(pInfo);
+
+  bool canPress(PlanDeviceInfo pInfo) => pInfo.kind == PlanDeviceKind.relay && _button(pInfo) != null;
+
+  /// Pas d'un appui sur « + » ou « − ».
+  double stepOf(PlanDeviceInfo pInfo) => _clim(pInfo)?.step ?? 0.5;
+
+  Future<bool> power(PlanDeviceInfo pInfo, {required bool on}) async => switch (pInfo.kind) {
+    PlanDeviceKind.clim => await ac!.setPower(pInfo.ref, pOn: on),
+    PlanDeviceKind.onecta => await onecta!.setPower(_clim(pInfo)!, pOn: on),
+    PlanDeviceKind.stove => await pellet!.setPower(pOn: on) == PelletResult.done,
+    _ => false,
+  };
+
+  Future<bool> setpoint(PlanDeviceInfo pInfo, double pValue) async => switch (pInfo.kind) {
+    PlanDeviceKind.clim => await ac!.setSetpoint(pInfo.ref, pValue),
+    PlanDeviceKind.onecta => await onecta!.setSetpoint(_clim(pInfo)!, pValue),
+    PlanDeviceKind.stove => await pellet!.setTarget(pValue) == PelletResult.done,
+    _ => false,
+  };
+
+  Future<PressResult> press(PlanDeviceInfo pInfo) => relays!.press(_button(pInfo)!);
+}
+
+/// Tout ce dont le plan a besoin des autres écrans : la liste des appareils, ce qui la fait changer
+/// et les commandes.
+class PlanDevicesLink {
+  const PlanDevicesLink({required this.infos, this.live, this.commands = const PlanCommands()});
+
+  final List<PlanDeviceInfo> Function() infos;
+  final Listenable? live;
+  final PlanCommands commands;
 }

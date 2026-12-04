@@ -549,6 +549,8 @@
   "housePlanKindVelux": "Roof window",
   "housePlanKindGarage": "Garage",
   "housePlanKindButton": "Button",
+  "housePlanLower": "Lower the target",
+  "housePlanRaise": "Raise the target",
   "housePlanProblemEmptyName": "Give the room a name.",
   "housePlanProblemDuplicateName": "That name is already taken.",
   "housePlanProblemBadSize": "Sides range from 0.5 to 30 m.",

@@ -616,6 +616,8 @@
   "housePlanKindVelux": "Velux",
   "housePlanKindGarage": "Garage",
   "housePlanKindButton": "Bouton",
+  "housePlanLower": "Baisser la consigne",
+  "housePlanRaise": "Monter la consigne",
   "housePlanProblemEmptyName": "Donne un nom à la pièce.",
   "housePlanProblemDuplicateName": "Ce nom est déjà pris.",
   "housePlanProblemBadSize": "Les côtés vont de 0,5 à 30 m.",

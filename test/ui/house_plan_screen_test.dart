@@ -3,10 +3,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
 import 'package:home/logic/house_plan.dart';
 import 'package:home/logic/plan_devices.dart';
+import 'package:home/logic/ac_units.dart';
+import 'package:home/logic/relay.dart';
+import 'package:home/state/ac_controller.dart';
 import 'package:home/state/house_plan_controller.dart';
+import 'package:home/state/relay_controller.dart';
+import 'package:home/storage/ac_store.dart';
+import 'package:home/storage/relay_store.dart';
+import 'package:home/ui/debounced_setpoint.dart';
+import 'package:home/state/plan_devices.dart';
 import 'package:home/storage/house_plan_store.dart';
 import 'package:home/ui/house_plan_screen.dart';
 
+import '../support/fake_daikin.dart';
+import '../support/fake_relay.dart';
 import '../support/localized.dart';
 
 void main() {
@@ -45,7 +55,7 @@ void main() {
     vController = HousePlanController(vStore);
     await vController.load(seed: pSeed);
     await pTester.pumpWidget(
-      localized(HousePlanScreen(controller: vController, house: pSeed, devices: () => vInfos)),
+      localized(HousePlanScreen(controller: vController, house: pSeed, link: PlanDevicesLink(infos: () => vInfos))),
     );
   }
 
@@ -212,5 +222,101 @@ void main() {
     final vAfter = vController.plan.deviceOf(PlanDeviceKind.sensor, 'a')!;
     expect((vAfter.x, vAfter.y), (vBefore.x, vBefore.y));
     expect(find.text('Pose l\'appareil dans une pièce.'), findsOneWidget);
+  });
+
+  group('réglages depuis le plan', () {
+    late FakeDaikinLink vDaikin;
+    late FakeRelayLink vRelayLink;
+    late AcController vAc;
+    late RelayController vRelays;
+
+    Future<void> openWithDevices(WidgetTester pTester) async {
+      pTester.view.physicalSize = const Size(800, 1800);
+      pTester.view.devicePixelRatio = 1;
+      addTearDown(pTester.view.reset);
+      vDaikin = FakeDaikinLink()
+        ..names['10.0.0.5'] = 'Clim nord'
+        ..states['10.0.0.5'] = FakeDaikinLink.coolingAt22();
+      vAc = AcController(
+        MemoryAcStore([const AcUnit(name: 'Clim nord', host: '10.0.0.5')]),
+        vDaikin,
+      );
+      await vAc.load();
+      await vAc.refresh();
+      vRelayLink = FakeRelayLink();
+      vRelays = RelayController(
+        MemoryRelayStore([
+          const RelayButton(name: 'Velux salon', host: '10.0.0.9', kind: RelayKind.velux),
+        ]),
+        vRelayLink,
+      );
+      await vRelays.load();
+      vStore = MemoryHousePlanStore();
+      vController = HousePlanController(vStore);
+      await vController.load(seed: vHouse);
+      await vController.placeDevice(PlanDeviceKind.clim, '10.0.0.5', floor: 0, x: 1000, y: 1000);
+      await vController.placeDevice(PlanDeviceKind.relay, 'Velux salon', floor: 0, x: 3000, y: 3000);
+      await pTester.pumpWidget(
+        localized(
+          HousePlanScreen(
+            controller: vController,
+            house: vHouse,
+            link: PlanDevicesLink(
+              live: Listenable.merge([vAc, vRelays]),
+              infos: () => planDeviceInfos(ac: vAc, relays: vRelays),
+              commands: PlanCommands(ac: vAc, relays: vRelays),
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('la feuille d\'une clim l\'éteint et règle sa consigne', (pTester) async {
+      await openWithDevices(pTester);
+
+      await pTester.tap(find.byKey(const Key('plan-device-clim-10.0.0.5')));
+      await pTester.pumpAndSettle();
+      expect(find.text('En marche · 23,5 °C · consigne 22,0 °C'), findsNothing);
+      await pTester.tap(find.byKey(const Key('plan-device-raise')));
+      await pTester.pump();
+      expect(find.text('consigne 22,5 °C'), findsOneWidget);
+      await pTester.pump(setpointDelay);
+      await pTester.pumpAndSettle();
+      expect(vDaikin.written.last.$2.setpointDegrees, 22.5);
+
+      await pTester.tap(find.byKey(const Key('plan-device-power')));
+      await pTester.pumpAndSettle();
+      expect(vDaikin.written.last.$2.power, isFalse);
+    });
+
+    testWidgets('un bouton Velux demande confirmation avant l\'appui', (pTester) async {
+      await openWithDevices(pTester);
+
+      await pTester.tap(find.byKey(const Key('plan-device-relay-Velux salon')));
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('plan-device-press')));
+      await pTester.pumpAndSettle();
+      expect(vRelayLink.pulses, isEmpty);
+
+      await pTester.tap(find.byKey(const Key('plan-confirm')));
+      await pTester.pumpAndSettle();
+
+      expect(vRelayLink.pulses.single.name, 'Velux salon');
+      expect(find.text('Appui envoyé.'), findsOneWidget);
+    });
+
+    testWidgets('un appui refusé par le boîtier le dit', (pTester) async {
+      await openWithDevices(pTester);
+      vRelayLink.fail = true;
+
+      await pTester.tap(find.byKey(const Key('plan-device-relay-Velux salon')));
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('plan-device-press')));
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('plan-confirm')));
+      await pTester.pumpAndSettle();
+
+      expect(find.text('Le boîtier n\'a pas répondu.'), findsOneWidget);
+    });
   });
 }

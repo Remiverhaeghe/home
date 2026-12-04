@@ -564,3 +564,9 @@ Décision : `plan-maison.json` est un fichier séparé ; tant qu'il n'existe pas
 Contexte : le plan pose des appareils qui vivent déjà dans d'autres contrôleurs (capteurs, clims, poêle, relais).
 Décision : le plan ne garde que type, référence et position (`PlacedDevice`) ; nom et état se relisent à chaque dessin dans les contrôleurs (`planDeviceInfos`). Un appareil dont la source a disparu reste visible, grisé, jusqu'à ce qu'on le retire. Les relais à impulsion (Velux, garage) n'ont pas d'état à montrer.
 Écarté : copier nom et état dans `plan-maison.json` (périmé dès la première mesure) ; supprimer en silence l'appareil dont la source a disparu (perte de la position sans prévenir).
+
+## 2026-12-04 : le plan commande par les contrôleurs existants
+
+Contexte : le plan doit régler des appareils que les écrans actuels savent déjà piloter.
+Décision : `PlanCommands` n'appelle que `AcController`, `OnectaController`, `PelletController` et `RelayController` ; budget Onecta, lecture seule, pauses entre deux appuis et confirmation d'un Velux ou du garage restent ceux des écrans d'origine. Une consigne passe par `DebouncedSetpoint` (un seul envoi par série d'appuis).
+Écarté : un second chemin de commande propre au plan (deux règles de sécurité à garder identiques).
