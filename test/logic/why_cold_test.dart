@@ -37,10 +37,10 @@ void main() {
       final vFound = whyCold(
         pReadings: _steady(17),
         pNow: _now,
-        pOutdoor: [_at(Duration.zero, 6)],
+        pOutdoor: [_at(Duration.zero, 12)],
       );
       expect(vFound.single.cause, ColdCause.outdoorCold);
-      expect(vFound.single.value, 6);
+      expect(vFound.single.value, 12);
     });
 
     test('un dehors doux ou ancien n\'est pas retenu', () {

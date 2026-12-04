@@ -32,7 +32,7 @@ void main() {
   });
 
   testWidgets('une pièce froide proche du dehors dit pourquoi', (pTester) async {
-    final vOutdoor = [Reading(at: _now, temp: 6, humidity: 80)];
+    final vOutdoor = [Reading(at: _now, temp: 12, humidity: 80)];
     await _show(pTester, _room('A', 17), vOutdoor);
 
     expect(find.text('Pourquoi il fait froid ici ?'), findsOneWidget);
