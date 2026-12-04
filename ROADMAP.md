@@ -167,3 +167,4 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 
 - [x] BI ter, menu : quatre fusions d'écrans proches, bouton du menu en double retiré de l'écran Capteurs ; reste à voir si d'autres écrans méritent un onglet commun
 - [x] BH ter, accueil : bandeau d'état, pièces froides, alertes et clims par défaut ; menu, fusions d'écrans et barre du bas dans la PR suivante
+- Lecture Onecta d'arrière-plan espacée la nuit (fait).
