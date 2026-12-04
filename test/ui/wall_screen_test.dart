@@ -185,7 +185,9 @@ void main() {
     expect(vDisplay.calls, ['enter', 'leave']);
   });
 
-  testWidgets('le bandeau « En marche » liste les appareils allumés, poêle compris', (pTester) async {
+  testWidgets('le bandeau « En marche » liste les appareils allumés, poêle compris', (
+    pTester,
+  ) async {
     pTester.view.physicalSize = const Size(1600, 900);
     pTester.view.devicePixelRatio = 1;
     addTearDown(pTester.view.reset);
