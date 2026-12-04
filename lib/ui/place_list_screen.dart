@@ -135,7 +135,8 @@ class PlaceListScreen extends StatelessWidget {
                 child: ReorderableListView(
                   padding: const EdgeInsets.only(bottom: 96),
                   // onReorderItem donne déjà l'index d'arrivée corrigé ; `move` attend l'ancienne convention
-                  onReorderItem: (pFrom, pTo) => controller.move(pFrom, pTo > pFrom ? pTo + 1 : pTo),
+                  onReorderItem: (pFrom, pTo) =>
+                      controller.move(pFrom, pTo > pFrom ? pTo + 1 : pTo),
                   children: [
                     for (final vName in vNames)
                       ListTile(
