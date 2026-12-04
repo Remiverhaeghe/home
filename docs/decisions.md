@@ -546,3 +546,9 @@ Décision : écart doublé entre 23 h et 6 h (heure locale), sans toucher à l'i
 Contexte : `tickOnecta` ne tournait que quand l'appli était ouverte ; les PR du plan Onecta, des heures creuses et des scénarios, empilées, avaient été fusionnées dans des branches intermédiaires et n'avaient pas rejoint `main`.
 Décision : `PlanRunner` appelle `tickOnecta` après le plan des clims locales, avec le journal des sondes qu'il vient de remplir. Les requêtes passent par `OnectaController.apply`, donc par le budget du jour et les pauses après commande.
 Écarté : un second planificateur séparé pour Onecta (deux horloges à garder cohérentes).
+
+## 2026-12-04 : niveau de pile des TP357S, d'abord lire l'annonce
+
+Contexte : le journal des capteurs montre l'absence du service de pile standard et un dernier octet de trame constant (`2c`) sur les quatre capteurs, donc pas un niveau de pile. Les décodeurs libres des ThermoPro (ESPHome `thermopro_ble`) lisent la pile dans les deux bits bas de l'octet qui suit l'humidité de l'annonce, par paliers 0, 50 et 100 %.
+Décision : ne rien afficher tant que l'annonce d'un TP357S n'a pas été vue. Le journal détaillé écrit maintenant les octets annoncés ; le décodage et l'affichage viendront avec ces octets réels.
+Écarté : décoder l'octet final de la trame de mesure (constant, rien ne dit que c'est la pile).
