@@ -36,6 +36,7 @@ class _AcScreenState extends State<AcScreen> {
   void initState() {
     super.initState();
     unawaited(widget.controller.refresh());
+    unawaited(widget.onecta?.refreshClims());
   }
 
   void _say(String pMessage) =>
