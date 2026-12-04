@@ -18,6 +18,7 @@ import 'room_sheet.dart';
 import 'site_budget.dart';
 import 'site_journal.dart';
 import 'reading.dart';
+import 'weekly_report.dart';
 import 'rooms.dart';
 
 /// Nombre de jours montrés sur la courbe et dans les extrêmes.
@@ -378,6 +379,39 @@ Uint8List buildMonthlyReportPdf(
   vFlow
     ..gap(10)
     ..line('Notes du mois', pBold: true, pSize: 13);
+  if (pReport.notes.isEmpty) {
+    vFlow.line('Aucune note.');
+  }
+  for (final HouseNote vNote in pReport.notes) {
+    vFlow.line('${_date(vNote.at)}${vNote.room == null ? '' : ' ${vNote.room}'} : ${vNote.text}');
+  }
+
+  return _assemble(vFlow.pages);
+}
+
+/// PDF du rapport d'une semaine : une ligne par pièce (moyenne, extrêmes, humidité, écart avec la
+/// semaine d'avant), puis les notes de la semaine.
+Uint8List buildWeeklyReportPdf(WeeklyReport pReport, DateTime pNow) {
+  final vEnd = DateTime(pReport.start.year, pReport.start.month, pReport.start.day + 6);
+  final vFlow = _TextFlow(
+    'Rapport de la semaine du ${_date(pReport.start)} au ${_date(vEnd)}',
+    'Établi le ${_date(pNow)}',
+  )..line('Pièces', pBold: true, pSize: 13);
+  if (pReport.rooms.isEmpty) {
+    vFlow.line('Aucun relevé cette semaine.');
+  }
+  for (final vRoom in pReport.rooms) {
+    final vDelta = vRoom.delta;
+    vFlow.line(
+      '${vRoom.room} : moyenne ${_number(vRoom.meanTemp)} °C '
+      '(de ${_number(vRoom.minTemp)} à ${_number(vRoom.maxTemp)}), '
+      'humidité ${vRoom.meanHumidity.round()} %'
+      '${vDelta == null ? '' : ', ${vDelta >= 0 ? '+' : '-'}${_number(vDelta.abs())} °C sur la semaine d\'avant'}',
+    );
+  }
+  vFlow
+    ..gap(10)
+    ..line('Notes de la semaine', pBold: true, pSize: 13);
   if (pReport.notes.isEmpty) {
     vFlow.line('Aucune note.');
   }

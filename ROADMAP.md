@@ -158,4 +158,5 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] BM, chauffage du mois repris par Atelier : dépense « estimation » dans l'export du chantier (fichier d'échange inchangé)
 - [x] BL, sauvegarde automatique hebdomadaire : déjà en place, étendue aux réglages du service (suivi, niveaux d'alerte, rappels, aération, saisons, courses)
 
+- [x] BG, rapport hebdomadaire : PDF de la semaine dernière, écart avec la semaine d'avant ; avant/après travaux restent à faire
 - [x] BH, accueil : bloc Climatisations ; tendances, batterie des capteurs et captures du README restent à faire

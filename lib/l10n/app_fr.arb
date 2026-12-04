@@ -1509,6 +1509,8 @@
   "roomsPdfSaved": "Bilan enregistré.",
   "roomsMonthPdfOpen": "Exporter le rapport du mois dernier en PDF",
   "roomsMonthPdfSaved": "Rapport du mois enregistré.",
+  "roomsWeekPdfOpen": "Exporter le rapport de la semaine dernière en PDF",
+  "roomsWeekPdfSaved": "Rapport de la semaine enregistré.",
   "roomsMonthChoose": "Rapport de quel mois ?",
   "roomsYearPdfOpen": "Exporter le bilan de l'année en PDF",
   "roomsYearPdfSaved": "Bilan de l'année enregistré.",
