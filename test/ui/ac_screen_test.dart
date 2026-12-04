@@ -329,7 +329,7 @@ void main() {
       await openWithAccount(pTester, pConnected: true);
 
       expect(find.text('Salon'), findsOneWidget);
-      expect(find.text('Compte Daikin Onecta'), findsOneWidget);
+      expect(find.text('Compte Daikin Onecta'), findsNWidgets(2));
       expect(find.text('Chambre cloud'), findsOneWidget);
     });
 
