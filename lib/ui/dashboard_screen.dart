@@ -12,6 +12,7 @@ import '../logic/room_link.dart';
 import '../state/ac_controller.dart';
 import '../state/dashboard_prefs_controller.dart';
 import '../state/house_controller.dart';
+import '../state/house_plan_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/site_budget_controller.dart';
 import '../state/sensors_controller.dart';
@@ -21,6 +22,7 @@ import 'dashboard_extra_blocks.dart';
 import 'dashboard_options_sheet.dart';
 import 'dashboard_status_blocks.dart';
 import 'dashboard_outside_card.dart';
+import 'dashboard_plan_block.dart';
 import 'dashboard_saint_card.dart';
 import 'dashboard_sun_card.dart';
 import 'home_indicators_strip.dart';
@@ -47,6 +49,8 @@ class DashboardScreen extends StatelessWidget {
     this.pelletController,
     this.acController,
     this.budget,
+    this.housePlan,
+    this.onOpenPlan,
     this.roomLinks,
     this.prefs,
     this.clock = DateTime.now,
@@ -58,6 +62,10 @@ class DashboardScreen extends StatelessWidget {
   final PelletController? pelletController;
   final AcController? acController;
   final SiteBudgetController? budget;
+  final HousePlanController? housePlan;
+
+  /// Ouvre le plan complet de la maison, depuis le bloc du plan.
+  final void Function(BuildContext pContext)? onOpenPlan;
 
   /// Pièce demandée depuis l'accueil, ouverte par l'écran des capteurs.
   final ValueNotifier<RoomRequest?>? roomLinks;
@@ -118,6 +126,12 @@ class DashboardScreen extends StatelessWidget {
           pOutdoor: weatherController?.readings ?? const [],
         ),
         links: roomLinks,
+      ),
+      DashBlock.plan => DashboardPlanBlock(
+        plan: housePlan,
+        sensors: controller.sensors,
+        house: vHouse,
+        onOpen: onOpenPlan,
       ),
       DashBlock.ac => DashboardAcBlock(
         units: acController?.units ?? const [],

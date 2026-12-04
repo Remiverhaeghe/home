@@ -16,6 +16,7 @@ enum DashBlock {
   ac,
   status,
   cold,
+  plan,
 }
 
 /// Onglet ouvert au lancement de l'appli. L'ordre est celui de la barre du bas ; un onglet absent
@@ -29,6 +30,7 @@ const defaultDashBlocks = [
   DashBlock.alerts,
   DashBlock.ac,
   DashBlock.house,
+  DashBlock.plan,
   DashBlock.cold,
   DashBlock.sun,
   DashBlock.saint,

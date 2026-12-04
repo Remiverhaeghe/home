@@ -632,6 +632,11 @@ Contexte : le réglage °C ou °F existe, mais des textes traduits portaient « 
 Décision : le gabarit reçoit la valeur avec son unité (`Units.temp` ou `Units.tempCompact`, sans décimale inutile). Un écart (baisse, décalage) passe par `deltaFromCelsius`, sans le décalage de 32. On convertit par lots, les textes les plus visibles d'abord.
 Écarté : un second gabarit par unité (deux fois plus de clés à tenir en français et en anglais).
 
+## 2026-12-04 : le plan en miniature prend ses températures des capteurs rangés
+
+Contexte : l'accueil devait montrer les pièces d'un coup d'œil ; le plan complet calcule la température d'une pièce d'après les appareils posés dessus, ce qui demande tous les contrôleurs.
+Décision : la miniature lit la température de chaque pièce dans les capteurs rangés dans cette pièce (`roomStatuses`), comme le bloc des pièces et la carte des pièces froides. Le toucher ouvre le plan complet par `SensorsScreen.openHousePlan`, qui garde le branchement des appareils au même endroit que l'entrée du menu.
+Écarté : reconstruire `PlanDeviceInfo` pour l'accueil (même résultat, trois fois plus de câblage).
 ## 2026-12-04 : capteurs, clims et poêle dans un seul onglet Appareils
 
 Contexte : la barre du bas séparait Capteurs et Chauffage, et le menu gardait le reste ; trouver où régler une pièce demandait de savoir dans quel onglet chercher.
