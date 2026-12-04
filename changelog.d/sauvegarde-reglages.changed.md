@@ -1,0 +1,1 @@
+- Sauvegarde : l'archive de la semaine et la restauration couvrent aussi capteurs suivis, niveaux d'alerte, rappels, aération, saisons et courses du chantier.
