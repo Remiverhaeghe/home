@@ -482,3 +482,8 @@ Décision : `buildWeeklyReport` couvre la dernière semaine terminée (le lundi,
 Contexte : l'accueil montrait le poêle mais pas les clims, alors qu'elles chauffent aussi.
 Décision : un bloc `DashBlock.ac`, éteint au départ comme les autres blocs optionnels, qui lit les derniers réglages déjà tenus par `AcController` (aucune requête de plus, le quota Onecta n'est pas touché). Il liste les clims locales ; les unités du cloud n'y figurent pas encore.
 Écarté : une lecture à l'ouverture de l'accueil (elle ralentirait l'écran et user le Wi-Fi des modules).
+## 2026-12-04 : l'accueil par défaut donne l'état avant le décor
+
+Contexte : l'accueil montrait la météo, le soleil et le saint, mais pas les alertes ni les clims, alors que c'est ce qu'on ouvre l'appli pour savoir.
+Décision : deux blocs de plus, « Bandeau d'état » (`DashBlock.status`, alertes, clims allumées, poêle, tendance) et « Pièces froides » (`DashBlock.cold`, avec la cause de `whyCold` et un lien vers la fiche). Ordre de départ : état, météo, alertes, clims, maison, pièces froides, soleil, saint. Un réglage d'accueil déjà enregistré garde ses blocs : le nouvel ordre ne vaut que pour une installation neuve ou le bouton de remise à zéro.
+Écarté : imposer le nouvel ordre aux réglages existants (l'utilisateur l'a peut-être choisi) ; compter les clims du cloud Onecta dans le bandeau (leur état ne se relit que sur demande, pour ne pas user le quota).

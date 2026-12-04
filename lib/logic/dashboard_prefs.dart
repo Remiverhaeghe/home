@@ -3,14 +3,23 @@ library;
 
 import 'dart:convert';
 
-enum DashBlock { weather, sun, saint, house, alerts, heating, budget, rooms, curves, ac }
+enum DashBlock { weather, sun, saint, house, alerts, heating, budget, rooms, curves, ac, status, cold }
 
 /// Onglet ouvert au lancement de l'appli. L'ordre est celui de la barre du bas ; un onglet absent
 /// (pas de maison, pas de chauffage) ramène à l'accueil.
 enum StartScreen { home, sensors, rooms, heating, settings }
 
 /// Blocs montrés au départ ; les autres s'ajoutent dans le réglage de l'accueil.
-const defaultDashBlocks = [DashBlock.weather, DashBlock.sun, DashBlock.saint, DashBlock.house];
+const defaultDashBlocks = [
+  DashBlock.status,
+  DashBlock.weather,
+  DashBlock.alerts,
+  DashBlock.ac,
+  DashBlock.house,
+  DashBlock.cold,
+  DashBlock.sun,
+  DashBlock.saint,
+];
 
 /// Blocs montrés, dans l'ordre d'affichage.
 class DashboardPrefs {

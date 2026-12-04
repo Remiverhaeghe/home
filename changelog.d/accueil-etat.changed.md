@@ -1,0 +1,1 @@
+- Accueil : bandeau d'état en tête (alertes, clims allumées, poêle, tendance) et bloc « Pièces froides » avec la cause et un lien vers la fiche ; Alertes et Climatisations sont montrés dès le départ, le soleil et le saint passent en bas. Un réglage d'accueil déjà enregistré est conservé.
