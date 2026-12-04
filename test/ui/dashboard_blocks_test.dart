@@ -149,7 +149,7 @@ void main() {
     await pTester.tap(find.byKey(const Key('dash-down-status')));
     await pTester.pumpAndSettle();
 
-    expect(vPrefs.prefs.shown.first.name, 'weather');
+    expect(vPrefs.prefs.shown.first.name, 'quick');
     await pTester.tap(find.byKey(const Key('dash-reset')));
     await pTester.pumpAndSettle();
     expect(vPrefs.prefs.shown.first.name, 'status');

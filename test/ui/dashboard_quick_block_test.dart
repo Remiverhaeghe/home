@@ -20,7 +20,9 @@ void main() {
   }
 
   testWidgets('sans rien de branché, le bloc ne montre rien', (pTester) async {
-    await pTester.pumpWidget(localized(Scaffold(body: DashboardQuickBlock(clock: DateTime.now))));
+    await pTester.pumpWidget(
+      localized(const Scaffold(body: DashboardQuickBlock(clock: DateTime.now))),
+    );
 
     expect(find.byKey(const Key('dash-quick')), findsNothing);
   });
