@@ -654,3 +654,8 @@ Décision : un bloc d'accueil les reprend. Départ et Retour passent par des fon
 Contexte : le bloc Climatisations listait toutes les clims, allumées ou non, sans rien permettre de régler, et ne disait rien du poêle.
 Décision : un bloc `running` ne montre que ce qui chauffe (clims LAN, Onecta, poêle) avec la pièce et la consigne, réglable en − / + par `PlanCommands.setpoint` (pas de l'appareil, bornes des scènes, budget Onecta et lecture seule respectés). Le bloc Climatisations reste au choix dans le réglage.
 Écarté : régler aussi l'allumage depuis ce bloc (Tout éteindre existe déjà dans les actions rapides) ; un second jeu de commandes propre à l'accueil.
+## 2026-12-04 : le ciel du schéma du soleil a ses propres couleurs
+
+Contexte : le schéma du lever et du coucher reprenait les couleurs du thème (trait gris, disque de la teinte d'accent), peu parlant.
+Décision : le schéma dessine un ciel aux couleurs fixes, identiques en thème clair et sombre (bleu le jour, orangé près du lever et du coucher, bleu nuit avec étoiles et lune), un soleil avec halo et rayons et un sol. Les heures et la durée du jour restent en texte sous le dessin, lisible par un lecteur d'écran.
+Écarté : des couleurs du thème (le ciel ne se lit plus comme un ciel) ; une image fixe (ne suit pas l'heure).
