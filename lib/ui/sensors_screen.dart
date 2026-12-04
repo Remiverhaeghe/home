@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../background/alert_notifier.dart';
