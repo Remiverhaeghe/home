@@ -15,6 +15,7 @@ import '../state/dashboard_prefs_controller.dart';
 import '../state/house_controller.dart';
 import '../state/house_plan_controller.dart';
 import '../state/pellet_controller.dart';
+import '../state/plan_devices.dart';
 import '../state/plan_controller.dart';
 import '../state/site_budget_controller.dart';
 import '../state/sensors_controller.dart';
@@ -26,6 +27,7 @@ import 'dashboard_status_blocks.dart';
 import 'dashboard_outside_card.dart';
 import 'dashboard_plan_block.dart';
 import 'dashboard_quick_block.dart';
+import 'dashboard_running_block.dart';
 import 'dashboard_saint_card.dart';
 import 'dashboard_sun_card.dart';
 import 'home_indicators_strip.dart';
@@ -55,6 +57,9 @@ class DashboardScreen extends StatelessWidget {
     this.planController,
     this.onAllOff,
     this.onScene,
+    this.deviceInfos,
+    this.commands,
+    this.devicesLive,
     this.housePlan,
     this.onOpenPlan,
     this.roomLinks,
@@ -76,6 +81,13 @@ class DashboardScreen extends StatelessWidget {
 
   /// Joue la scène d'une pièce (actions rapides) ; renvoie les commandes échouées.
   final Future<int> Function(String pRoom, PlanScene pScene)? onScene;
+
+  /// Appareils avec leur dernier état connu, et commandes pour régler leur consigne (« En marche »).
+  final List<PlanDeviceInfo> Function()? deviceInfos;
+  final PlanCommands? commands;
+
+  /// Ce qui fait changer cette liste (Onecta, relais) en plus des contrôleurs déjà écoutés.
+  final Listenable? devicesLive;
 
   /// Ouvre le plan complet de la maison, depuis le bloc du plan.
   final void Function(BuildContext pContext)? onOpenPlan;
@@ -154,6 +166,12 @@ class DashboardScreen extends StatelessWidget {
         onAllOff: onAllOff,
         onScene: onScene,
       ),
+      DashBlock.running => DashboardRunningBlock(
+        infos: deviceInfos?.call() ?? const [],
+        canAdjust: commands?.canSetpoint,
+        stepOf: commands?.stepOf,
+        onSetpoint: commands == null ? null : (pInfo, pValue) => commands!.setpoint(pInfo, pValue),
+      ),
       DashBlock.ac => DashboardAcBlock(
         units: acController?.units ?? const [],
         controls: acController?.controls ?? const {},
@@ -191,6 +209,7 @@ class DashboardScreen extends StatelessWidget {
           ?pelletController,
           ?acController,
           ?budget,
+          ?devicesLive,
           ?vPrefs,
         ]),
         builder: (pContext, _) {
