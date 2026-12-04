@@ -5,6 +5,7 @@ import '../logic/dashboard_prefs.dart';
 import '../logic/site_budget.dart';
 import '../logic/home_indicators.dart';
 import '../logic/house.dart';
+import '../logic/plan_devices.dart';
 import '../logic/plan_scenes.dart';
 import '../logic/home_status.dart';
 import '../logic/house_trend.dart';
