@@ -364,6 +364,7 @@ class PlanController extends ChangeNotifier {
       pStoveRunning: stoveRunning,
       pStoveColdBelow: stoveColdBelow,
       pBoosts: activeBoosts(boosts, pNow),
+      pOffPeak: _ac.runs.offPeak,
     );
     for (final vHost in vResult.windowHosts) {
       _windowSince[vHost] = pNow;

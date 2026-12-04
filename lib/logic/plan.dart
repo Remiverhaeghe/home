@@ -7,6 +7,8 @@ import 'comfort.dart';
 import 'daikin.dart';
 import 'heating_start.dart';
 import 'house_calendar.dart';
+import 'heating_costs.dart';
+import 'off_peak_preheat.dart';
 import 'insights.dart';
 import 'reading.dart';
 import 'vacation.dart';
@@ -86,6 +88,7 @@ ProfileKind _profileWithLead(
   double pTemp,
   DateTime pNow,
   HouseCalendar? pCalendar,
+  OffPeak? pOffPeak,
 ) {
   final vProfile = profileAt(pRoom.schedule, pNow, pCalendar: pCalendar);
   if (vProfile == ProfileKind.comfort) {
@@ -99,7 +102,12 @@ ProfileKind _profileWithLead(
     pCurrentTemp: pTemp,
   );
 
-  return vStart != null && !pNow.isBefore(vStart.startAt) ? ProfileKind.comfort : vProfile;
+  if (vStart == null) {
+    return vProfile;
+  }
+  final vAt = pOffPeak?.preheatStart(vStart.startAt, vStart.lead) ?? vStart.startAt;
+
+  return !pNow.isBefore(vAt) ? ProfileKind.comfort : vProfile;
 }
 
 bool _gapPassed(Map<String, DateTime> pLastRuns, String pKey, Duration pGap, DateTime pNow) {
@@ -127,6 +135,7 @@ PlanResult evaluatePlan({
   bool pStoveRunning = false,
   double pStoveColdBelow = defaultStoveColdBelow,
   Map<String, Boost> pBoosts = const {},
+  OffPeak? pOffPeak,
 }) {
   final vCommands = <PlanCommand>[];
   final vWindowHosts = <String>{};
@@ -179,7 +188,7 @@ PlanResult evaluatePlan({
         // Un coup de chaud en cours (douche, bain, lessive) remplace la température du planning
         final vProfile = vPreheating || vRoom == null
             ? ProfileKind.comfort
-            : _profileWithLead(vRoom, vSensor, vReading.temp, pNow, pCalendar);
+            : _profileWithLead(vRoom, vSensor, vReading.temp, pNow, pCalendar, pOffPeak);
         final vWanted = vBoost != null && vBoost.isActiveAt(pNow)
             ? vBoost.temp
             : (vRoom?.targets ?? const RoomTargets()).of(vProfile);
