@@ -111,14 +111,23 @@ void main() {
   test('le journal dit si le niveau de pile standard est exposé', () {
     expect(
       servicesTrace([
-        (id: '00001800-0000-1000-8000-00805f9b34fb', characteristics: ['00002a00-0000-1000-8000-00805f9b34fb']),
-        (id: '0000180f-0000-1000-8000-00805f9b34fb', characteristics: ['00002a19-0000-1000-8000-00805f9b34fb']),
+        (
+          id: '00001800-0000-1000-8000-00805f9b34fb',
+          characteristics: ['00002a00-0000-1000-8000-00805f9b34fb'],
+        ),
+        (
+          id: '0000180f-0000-1000-8000-00805f9b34fb',
+          characteristics: ['00002a19-0000-1000-8000-00805f9b34fb'],
+        ),
       ]),
       'services : 2, niveau de pile standard présent (00001800, 0000180f)',
     );
     expect(
       servicesTrace([
-        (id: '0000180f-0000-1000-8000-00805f9b34fb', characteristics: ['00002a00-0000-1000-8000-00805f9b34fb']),
+        (
+          id: '0000180f-0000-1000-8000-00805f9b34fb',
+          characteristics: ['00002a00-0000-1000-8000-00805f9b34fb'],
+        ),
       ]),
       contains('absent'),
     );

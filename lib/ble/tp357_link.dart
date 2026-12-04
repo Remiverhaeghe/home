@@ -62,12 +62,17 @@ class BleTp357Link implements Tp357Link {
     final vTarget = Uuid.parse(pUuid);
     await _aBle.discoverAllServices(pDeviceId);
     final vServices = await _aBle.getDiscoveredServices(pDeviceId);
-    onTrace?.call(servicesTrace([
-      for (final vService in vServices)
-        (id: vService.id.toString(), characteristics: [
-          for (final vCharacteristic in vService.characteristics) vCharacteristic.id.toString(),
-        ]),
-    ]));
+    onTrace?.call(
+      servicesTrace([
+        for (final vService in vServices)
+          (
+            id: vService.id.toString(),
+            characteristics: [
+              for (final vCharacteristic in vService.characteristics) vCharacteristic.id.toString(),
+            ],
+          ),
+      ]),
+    );
     for (final vService in vServices) {
       for (final vCharacteristic in vService.characteristics) {
         if (vCharacteristic.id == vTarget) {
