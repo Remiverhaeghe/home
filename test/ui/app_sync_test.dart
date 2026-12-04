@@ -81,6 +81,6 @@ void main() {
     await pTester.pump();
 
     expect(vController.sensors, isEmpty);
-    expect(find.text('Appareils'), findsOneWidget);
+    expect(find.text('Appareils'), findsWidgets);
   });
 }

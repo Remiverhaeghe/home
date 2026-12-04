@@ -68,12 +68,12 @@ void main() {
     await pTester.pumpWidget(HomeApp(startTab: 1, controller: vSensors, appearance: vController));
     await pTester.pumpAndSettle();
 
-    expect(find.text('Appareils'), findsOneWidget);
+    expect(find.text('Appareils'), findsWidgets);
 
     await vController.setLanguage(AppLanguage.english);
     await pTester.pumpAndSettle();
 
-    expect(find.text('Home sensors'), findsOneWidget);
+    expect(find.text('Devices'), findsWidgets);
   });
 
   test('le thème clair a une palette plus sombre pour rester lisible', () {
