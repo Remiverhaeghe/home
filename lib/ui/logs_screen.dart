@@ -74,10 +74,7 @@ class LogsScreen extends StatelessWidget {
         if (detail case final DetailLog vDetail)
           (vTexts.logsTabDetail, page([AboutDetailSection(detail: vDetail, saveFile: saveFile)])),
         if (commandLog case final CommandLog vCommands)
-          (
-            vTexts.tabCommands,
-            CommandHistoryScreen(log: vCommands, names: names, embedded: true),
-          ),
+          (vTexts.tabCommands, CommandHistoryScreen(log: vCommands, names: names, embedded: true)),
         if (files case final BackgroundFiles vFiles)
           (
             vTexts.logsTabAlerts,

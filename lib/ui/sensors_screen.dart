@@ -387,10 +387,7 @@ class SensorsScreen extends StatelessWidget {
           MenuEntry(
             Icons.meeting_room_outlined,
             pTexts.roomsOpen,
-            () => _open(
-              pContext,
-              (_) => roomsMenuScreen(this),
-            ),
+            () => _open(pContext, (_) => roomsMenuScreen(this)),
           ),
         if (houseController != null)
           MenuEntry(
