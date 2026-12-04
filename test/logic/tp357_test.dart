@@ -135,7 +135,13 @@ void main() {
 
   test('l\'annonce d\'un capteur est écrite en hexadécimal, ou « aucun » quand elle est vide', () {
     expect(
-      advertisementTrace('TP357S (5D8A)', {'0000fe59': [0x0a, 0x1b]}, [0x01, 0xff]),
+      advertisementTrace(
+        'TP357S (5D8A)',
+        {
+          '0000fe59': [0x0a, 0x1b],
+        },
+        [0x01, 0xff],
+      ),
       'annonce de TP357S (5D8A) : données de service 0000fe59 : 0a 1b, données du fabricant 01 ff',
     );
     expect(
