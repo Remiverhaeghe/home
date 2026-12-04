@@ -311,6 +311,19 @@ void main() {
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('plan-iso')), findsOneWidget);
     expect(find.byKey(const Key('plan-heat-legend')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('plan-iso-toggle')));
+    await pTester.tap(find.byKey(const Key('plan-heat-toggle')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Salon\n48 %'), findsOneWidget);
+    expect(find.text('30 %'), findsOneWidget);
+    expect(find.text('Salon\n20,5 °C'), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('plan-heat-toggle')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('plan-heat-legend')), findsNothing);
   });
 
   testWidgets('les appareils rangés dans la pièce se posent d\'un coup', (pTester) async {

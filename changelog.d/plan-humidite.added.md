@@ -1,0 +1,1 @@
+- Plan de la maison : le bouton de couleur passe maintenant de la température à l'humidité (sable au sec, bleu à l'humide, de 30 à 70 %) puis à aucune couleur, avec sa légende, à plat comme en isométrique.

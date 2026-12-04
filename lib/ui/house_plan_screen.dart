@@ -50,7 +50,7 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
   int? _floor;
   final _exportKey = GlobalKey();
   var _iso = false;
-  var _heat = false;
+  var _tint = PlanTint.none;
 
   /// Température de chaque pièce quand la couleur de température est active.
   var _temps = const <String, double>{};
@@ -162,6 +162,10 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
     }
   }
 
+  /// Met la valeur d'une pièce en texte pour le mode de couleur choisi.
+  String Function(double) _tintFormat(BuildContext pContext) =>
+      _tint == PlanTint.humidity ? (pValue) => '${pValue.round()} %' : UnitsScope.of(pContext).temp;
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -171,7 +175,11 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
       builder: (pContext, _) {
         final vPlan = widget.controller.plan;
         final vFloor = _floorShown(vPlan);
-        _temps = _heat ? roomTemperatures(vPlan, _infos) : const {};
+        _temps = switch (_tint) {
+          PlanTint.temperature => roomTemperatures(vPlan, _infos),
+          PlanTint.humidity => roomHumidities(vPlan, _infos),
+          PlanTint.none => const {},
+        };
 
         return Scaffold(
           appBar: AppBar(
@@ -187,10 +195,20 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
               if (!vPlan.isEmpty)
                 IconButton(
                   key: const Key('plan-heat-toggle'),
-                  tooltip: vTexts.housePlanHeat,
-                  icon: Icon(_heat ? Icons.thermostat : Icons.thermostat_outlined),
-                  isSelected: _heat,
-                  onPressed: () => setState(() => _heat = !_heat),
+                  tooltip: switch (_tint) {
+                    PlanTint.none => vTexts.housePlanHeat,
+                    PlanTint.temperature => vTexts.housePlanTintHumidity,
+                    PlanTint.humidity => vTexts.housePlanTintOff,
+                  },
+                  icon: Icon(switch (_tint) {
+                    PlanTint.none => Icons.thermostat_outlined,
+                    PlanTint.temperature => Icons.thermostat,
+                    PlanTint.humidity => Icons.water_drop,
+                  }),
+                  isSelected: _tint != PlanTint.none,
+                  onPressed: () => setState(
+                    () => _tint = PlanTint.values[(_tint.index + 1) % PlanTint.values.length],
+                  ),
                 ),
               if (!vPlan.isEmpty && widget.saveFile != null)
                 IconButton(
@@ -225,6 +243,7 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                         plan: vPlan,
                         infos: _infos,
                         temps: _temps,
+                        tint: _tint,
                         floorName: (pFloor) => floorName(vTexts, pFloor),
                         onRoom: (pRoom) =>
                             showRoomSheet(pContext, widget.controller, pRoom, link: widget.link),
@@ -232,11 +251,12 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(vTexts.housePlanIsoHint, style: Theme.of(pContext).textTheme.bodySmall),
-                    if (_heat) ...[
+                    if (_tint != PlanTint.none) ...[
                       const SizedBox(height: 8),
                       PlanHeatLegend(
                         key: const Key('plan-heat-legend'),
-                        format: UnitsScope.of(pContext).temp,
+                        tint: _tint,
+                        format: _tintFormat(pContext),
                       ),
                     ],
                   ],
@@ -260,11 +280,12 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                     _exportable(pContext, _canvas(pContext, vPlan, vFloor)),
                     const SizedBox(height: 8),
                     Text(vTexts.housePlanHint, style: Theme.of(pContext).textTheme.bodySmall),
-                    if (_heat) ...[
+                    if (_tint != PlanTint.none) ...[
                       const SizedBox(height: 8),
                       PlanHeatLegend(
                         key: const Key('plan-heat-legend'),
-                        format: UnitsScope.of(pContext).temp,
+                        tint: _tint,
+                        format: _tintFormat(pContext),
                       ),
                     ],
                   ],
@@ -375,7 +396,7 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                 ? pScheme.primaryContainer
                 : _temps[pRoom.name] == null
                 ? pScheme.surfaceContainerHighest
-                : planHeatColor(_temps[pRoom.name]!).withValues(alpha: 0.6),
+                : planTintColor(_tint, _temps[pRoom.name]!).withValues(alpha: 0.6),
             border: Border.all(color: pScheme.outline, width: vMoving ? 2 : 1),
           ),
           child: Center(
@@ -385,7 +406,7 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                     child: Text(
                       _temps[pRoom.name] == null
                           ? pRoom.name
-                          : '${pRoom.name}\n${UnitsScope.of(pContext).temp(_temps[pRoom.name]!)}',
+                          : '${pRoom.name}\n${_tintFormat(pContext)(_temps[pRoom.name]!)}',
                       textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
                       maxLines: 2,

@@ -186,3 +186,4 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Plan, couleur de température : chaque pièce se teinte du bleu à l'ambre selon la moyenne de ses capteurs, à plat et en isométrique
 - [x] Plan, appareils rangés d'après leur pièce : un bouton pose d'un coup les capteurs (et les clims liées à un capteur) que l'appli range déjà dans la pièce
 - [x] Lieux, contrôle : les pièces des capteurs et du plan absentes de la liste sont proposées à l'ajout d'un toucher
+- [x] Plan, couleur d'humidité : le bouton de couleur fait aussi voir l'humidité moyenne de chaque pièce

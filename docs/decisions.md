@@ -616,6 +616,11 @@ Contexte : entre l'appui et l'affichage, 5 à 10 secondes (jeton éventuel, conn
 Décision : l'état affiché change au moment de l'appui et revient en arrière si Daikin refuse ; un seul client HTTP est gardé, connexion ouverte une minute. Le journal détaillé note déjà la durée de chaque appel (`commande … code 200 en N ms`) pour séparer le temps de Daikin du reste.
 Écarté : relire l'état juste après la commande (Daikin met une à deux minutes à le refléter et la relecture coûte une requête du quota).
 
+## 2026-12-04 : un seul bouton pour les couleurs du plan
+
+Contexte : la couleur de température du plan est en place ; l'humidité se lit de la même façon.
+Décision : le bouton de couleur fait défiler température, humidité, aucune couleur, avec une échelle fixe par mode (14 à 28 °C, 30 à 70 %) et la même règle de moyenne par pièce (`roomHumidities`).
+Écarté : un second bouton (la barre du haut est déjà pleine) ; une couleur combinée des deux mesures (illisible).
 ## 2026-12-04 : les textes à température passent le nombre déjà mis en forme
 
 Contexte : le réglage °C ou °F existe, mais des textes traduits portaient « °C » dans le gabarit, donc ne pouvaient pas suivre.
