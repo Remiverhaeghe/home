@@ -20,7 +20,6 @@ import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import 'command_history_screen.dart';
-import 'file_pickers.dart';
 import 'house_timeline_screen.dart';
 import 'reading_health_screen.dart';
 import 'sensor_care_screen.dart';
