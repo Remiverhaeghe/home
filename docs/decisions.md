@@ -445,6 +445,11 @@ Décision : le cinquième onglet devient « Menu » : une page de tuiles par fam
 Contexte : la fiche d'un capteur montrait des chiffres, pas une explication.
 Décision : `whyCold` ne retient une cause que si une mesure la fonde (chute en cours, dehors à moins de 8 °C de la pièce, refroidissement 1,5 fois plus rapide que la moyenne des autres pièces, chauffe médiane d'au moins 90 min). Sans cause nette, la section le dit et renvoie au réglage du chauffage. Aucune consigne ni état de clim n'entre dans le calcul : la section vit sur la fiche du capteur, qui ne les a pas.
 Écarté : deviner un chauffage éteint sans le savoir ; brancher le plan et les clims sur la fiche (couplage lourd pour un gain incertain).
+## 2026-12-07 : alerte moisissure calculée sur 7 jours, éteinte dès que la pièce sèche
+
+Contexte : l'alerte d'humidité ne dit que l'instant ; le risque de moisissure vient de la durée.
+Décision : `AlertKind.mold` réutilise `moldRiskHours` (24 h) et `comfortHours` sur 7 jours. Elle s'éteint quand la dernière mesure repasse 5 points sous le seuil, sinon elle resterait affichée une semaine après l'aération. Niveau information, capteurs extérieurs exclus.
+Écarté : un seuil de durée réglable (aucun besoin exprimé) ; garder l'alerte pendant tout l'historique (bruit).
 
 ## 2026-12-04 : chercher la pile du TP357 avant de l'afficher
 
