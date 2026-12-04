@@ -293,10 +293,7 @@ void main() {
       final vSince = <String, DateTime>{};
 
       expect(withoutRepeatedSilent([vSilent], vSince, vNow), [vSilent]);
-      expect(
-        withoutRepeatedSilent([vSilent], vSince, vNow.add(const Duration(hours: 2))),
-        isEmpty,
-      );
+      expect(withoutRepeatedSilent([vSilent], vSince, vNow.add(const Duration(hours: 2))), isEmpty);
     });
 
     test('après le délai, le capteur est signalé de nouveau', () {

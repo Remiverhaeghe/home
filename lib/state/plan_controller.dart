@@ -385,11 +385,7 @@ class PlanController extends ChangeNotifier {
       pLimits: limits,
       pRooms: sensorRoomOf,
     );
-    final rFresh = withoutRepeatedSilent(
-      freshAlerts(vCurrent, _knownAlerts),
-      _silentSince,
-      pNow,
-    );
+    final rFresh = withoutRepeatedSilent(freshAlerts(vCurrent, _knownAlerts), _silentSince, pNow);
     _knownAlerts = {for (final vAlert in vCurrent) vAlert.key};
     notifyListeners();
 
