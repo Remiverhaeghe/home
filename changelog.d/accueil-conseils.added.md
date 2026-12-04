@@ -1,0 +1,1 @@
+- Accueil : bloc « Conseils du jour » (gel ou journée chaude annoncés aujourd'hui et demain, nuit plus froide que d'habitude), calculé comme l'écran des prévisions, dans l'unité choisie, et qui disparaît quand il n'y a rien à conseiller. À activer dans le réglage de l'accueil pour un accueil déjà personnalisé.

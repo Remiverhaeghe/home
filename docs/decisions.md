@@ -695,3 +695,9 @@ Décision : sous le bloc, une ligne par clim éteinte (locale ou Onecta) avec «
 Contexte : la sonde d'une clim est près du plafond ; elle lit souvent plus chaud que la pièce et la clim coupe avant que la pièce ne soit à la consigne.
 Décision : le bloc « En marche » écrit l'écart sous une clim allumée quand il atteint 3 °C (valeur de départ, `probeGapThreshold`), en comparant la sonde à la moyenne des capteurs de la même pièce (celle de la clim, par son capteur lié). Pas de notification : l'écart est constant et ne se corrige pas d'un geste.
 Écarté : une alerte (bruit permanent pour une clim mal placée) ; corriger la consigne automatiquement (le réglage d'un décalage revient à l'utilisateur).
+
+## 2026-12-04 : les conseils du jour sont calculés, pas écrits, par la logique
+
+Contexte : le bilan du soir écrit déjà des phrases de conseil en français dans la logique (`tomorrowAdvice`), pratique pour une notification mais pas traduisible pour l'écran.
+Décision : l'accueil a son propre calcul, `dayAdvice`, qui renvoie des conseils structurés (genre, jour, valeur) que l'écran met en phrases traduites et dans l'unité choisie. Il reprend les fonctions de l'écran des prévisions (`frostAhead`, `hotDaysAhead`, `preheatAdvice`), donc les mêmes seuils. Le bloc disparaît sans conseil. Il n'est pas ajouté aux accueils déjà personnalisés : les blocs sont rangés par nom, l'utilisateur l'active dans le réglage.
+Écarté : réutiliser `tomorrowAdvice` (phrases en français figées, demain seulement) ; l'imposer en tête à tout le monde (un accueil réglé à la main ne bouge pas).

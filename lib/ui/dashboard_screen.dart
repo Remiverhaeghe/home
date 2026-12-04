@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/dashboard_prefs.dart';
+import '../logic/day_advice.dart';
 import '../logic/site_budget.dart';
 import '../logic/home_indicators.dart';
 import '../logic/house.dart';
@@ -22,6 +23,7 @@ import '../state/site_budget_controller.dart';
 import '../state/sensors_controller.dart';
 import '../state/weather_controller.dart';
 import 'dashboard_ac_block.dart';
+import 'dashboard_advice_block.dart';
 import 'dashboard_extra_blocks.dart';
 import 'dashboard_options_sheet.dart';
 import 'dashboard_status_blocks.dart';
@@ -101,10 +103,19 @@ class DashboardScreen extends StatelessWidget {
   final VoidCallback onShowSensors;
   final DateTime Function() clock;
 
-  /// « À surveiller » disparaît quand aucune alerte n'est en cours.
-  bool _hidden(DashBlock pBlock) =>
-      pBlock == DashBlock.attention &&
-      dashboardAlerts(controller.sensors, houseController?.house ?? const House(), clock()).isEmpty;
+  /// « À surveiller » disparaît quand aucune alerte n'est en cours, « Conseils » sans rien à conseiller.
+  bool _hidden(DashBlock pBlock) => switch (pBlock) {
+    DashBlock.attention =>
+      dashboardAlerts(controller.sensors, houseController?.house ?? const House(), clock()).isEmpty,
+    DashBlock.advice => _advice().isEmpty,
+    _ => false,
+  };
+
+  List<DayAdvice> _advice() => dayAdvice(
+    pForecast: weatherController?.forecast ?? const [],
+    pArchive: weatherController?.readings ?? const [],
+    pNow: clock(),
+  );
 
   Widget _block(DashBlock pBlock, BuildContext pContext, AppLocalizations pTexts) {
     final vHouse = houseController?.house ?? const House();
@@ -135,6 +146,7 @@ class DashboardScreen extends StatelessWidget {
         house: vHouse,
         now: clock(),
       ),
+      DashBlock.advice => DashboardAdviceBlock(advice: _advice()),
       DashBlock.heating => DashboardHeatingBlock(state: pelletController?.state),
       DashBlock.budget => DashboardBudgetBlock(data: budget?.data ?? const SiteBudgetData()),
       DashBlock.rooms => DashboardRoomsBlock(

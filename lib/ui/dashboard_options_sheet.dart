@@ -11,6 +11,7 @@ String dashBlockLabel(AppLocalizations pTexts, DashBlock pBlock) => switch (pBlo
   DashBlock.house => pTexts.dashBlockHouse,
   DashBlock.alerts => pTexts.dashBlockAlerts,
   DashBlock.attention => pTexts.dashBlockAttention,
+  DashBlock.advice => pTexts.dashBlockAdvice,
   DashBlock.heating => pTexts.dashBlockHeating,
   DashBlock.budget => pTexts.dashBlockBudget,
   DashBlock.rooms => pTexts.dashBlockRooms,
