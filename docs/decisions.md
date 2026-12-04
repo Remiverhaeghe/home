@@ -531,6 +531,11 @@ Contexte : l'accueil montrait la météo, le soleil et le saint, mais pas les al
 Décision : deux blocs de plus, « Bandeau d'état » (`DashBlock.status`, alertes, clims allumées, poêle, tendance) et « Pièces froides » (`DashBlock.cold`, avec la cause de `whyCold` et un lien vers la fiche). Ordre de départ : état, météo, alertes, clims, maison, pièces froides, soleil, saint. Un réglage d'accueil déjà enregistré garde ses blocs : le nouvel ordre ne vaut que pour une installation neuve ou le bouton de remise à zéro.
 Écarté : imposer le nouvel ordre aux réglages existants (l'utilisateur l'a peut-être choisi) ; compter les clims du cloud Onecta dans le bandeau (leur état ne se relit que sur demande, pour ne pas user le quota).
 
+## 2026-12-04 : lecture Onecta d'arrière-plan espacée la nuit
+
+Contexte : la lecture d'arrière-plan ne part déjà que si une clim est allumée, au plus toutes les deux heures ; la nuit, personne ne règle rien.
+Décision : écart doublé entre 23 h et 6 h (heure locale), sans toucher à l'intervalle choisi dans l'appli ni à la lecture à l'ouverture de l'écran, qui doit rester fraîche.
+Écarté : couper toute lecture la nuit (le plan perdrait l'état d'une clim restée allumée).
 ## 2026-12-04 : plan Onecta branché sur le service d'arrière-plan
 
 Contexte : `tickOnecta` ne tournait que quand l'appli était ouverte ; les PR du plan Onecta, des heures creuses et des scénarios, empilées, avaient été fusionnées dans des branches intermédiaires et n'avaient pas rejoint `main`.

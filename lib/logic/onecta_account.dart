@@ -305,6 +305,11 @@ const onectaReadGap = Duration(minutes: 2);
 /// Écart minimal entre deux lectures du service d'arrière-plan.
 const onectaBackgroundGap = Duration(hours: 2);
 
+/// Écart du service d'arrière-plan à l'instant [pNow] (heure locale) : doublé entre 23 h et 6 h,
+/// quand personne ne règle la clim et que la maison change peu.
+Duration onectaBackgroundGapAt(DateTime pNow) =>
+    pNow.hour >= 23 || pNow.hour < 6 ? onectaBackgroundGap * 2 : onectaBackgroundGap;
+
 /// Bornes de la consigne du bouton « Allumer à … », en °C.
 const quickSetpointMin = 16.0;
 const quickSetpointMax = 30.0;

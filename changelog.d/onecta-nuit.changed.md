@@ -1,0 +1,1 @@
+- Onecta : la lecture d'arrière-plan (clims allumées seulement) passe de deux à quatre heures d'écart entre 23 h et 6 h.
