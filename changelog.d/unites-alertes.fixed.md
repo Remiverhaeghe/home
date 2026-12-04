@@ -1,0 +1,1 @@
+- Les alertes de gel affichées sur l'accueil, l'écran mural et le diagnostic du chauffage suivent le réglage °C ou °F. Les notifications du service d'arrière-plan restent en °C : il ne lit pas les réglages d'affichage.
