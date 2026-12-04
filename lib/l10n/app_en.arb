@@ -294,6 +294,7 @@
   "planAlertStockLow": "Less than three days of pellets left",
   "planAlertDrift": "{sensor} drifts further from another sensor in its room: check or recalibrate it",
   "@planAlertDrift": {"placeholders": {"sensor": {"type": "String"}}},
+  "planAlertMold": "Mould risk: {name} has stayed in humid air for hours",
   "calendarOpen": "Calendar",
   "forecastOpen": "Forecast and advice",
   "forecastScreenTitle": "Forecast and advice",

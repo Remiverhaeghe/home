@@ -323,6 +323,8 @@
   "planAlertStockLow": "Il reste moins de trois jours de pellets",
   "planAlertDrift": "{sensor} s'écarte de plus en plus d'un autre capteur de sa pièce : à vérifier ou à recalibrer",
   "@planAlertDrift": {"placeholders": {"sensor": {"type": "String"}}},
+  "planAlertMold": "Risque de moisissure : {name} reste dans l'air humide depuis des heures",
+  "@planAlertMold": {"placeholders": {"name": {"type": "String"}}},
   "@planTarget": {"placeholders": {"profile": {"type": "String"}, "value": {"type": "String"}}},
   "@planLower": {"placeholders": {"profile": {"type": "String"}}},
   "@planRaise": {"placeholders": {"profile": {"type": "String"}}},
