@@ -62,7 +62,10 @@ class HeatingScreen extends StatelessWidget {
               leading: const Icon(Icons.ac_unit),
               title: Text(vTexts.acOpen),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => _open(pContext, (_) => AcScreen(controller: ac!, sensors: sensors, onecta: onecta)),
+              onTap: () => _open(
+                pContext,
+                (_) => AcScreen(controller: ac!, sensors: sensors, onecta: onecta),
+              ),
             ),
           if (pellet != null)
             ListTile(

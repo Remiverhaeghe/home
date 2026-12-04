@@ -297,7 +297,10 @@ void main() {
   });
 
   group('avec le compte Onecta', () {
-    Future<OnectaController> openWithAccount(WidgetTester pTester, {required bool pConnected}) async {
+    Future<OnectaController> openWithAccount(
+      WidgetTester pTester, {
+      required bool pConnected,
+    }) async {
       final vOnecta = OnectaController(
         MemoryOnectaStore(
           OnectaData(
@@ -324,7 +327,9 @@ void main() {
       return vOnecta;
     }
 
-    testWidgets('les clims du compte s\'affichent à la suite de celles de la maison', (pTester) async {
+    testWidgets('les clims du compte s\'affichent à la suite de celles de la maison', (
+      pTester,
+    ) async {
       vStore.saved = [const AcUnit(name: 'Salon', host: vHost)];
       await openWithAccount(pTester, pConnected: true);
 
