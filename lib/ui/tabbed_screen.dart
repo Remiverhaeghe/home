@@ -17,9 +17,7 @@ class TabbedScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(title),
         bottom: TabBar(
-          tabs: [
-            for (final (vLabel, _) in tabs) Tab(key: Key('tab-$vLabel'), text: vLabel),
-          ],
+          tabs: [for (final (vLabel, _) in tabs) Tab(key: Key('tab-$vLabel'), text: vLabel)],
         ),
       ),
       body: TabBarView(children: [for (final (_, vChild) in tabs) vChild]),

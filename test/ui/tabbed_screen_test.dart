@@ -6,7 +6,9 @@ import 'package:home/ui/tabbed_screen.dart';
 import '../support/localized.dart';
 
 void main() {
-  testWidgets('un écran hôte réunit deux écrans sous un titre et change d\'onglet', (pTester) async {
+  testWidgets('un écran hôte réunit deux écrans sous un titre et change d\'onglet', (
+    pTester,
+  ) async {
     await pTester.pumpWidget(
       localized(
         const TabbedScreen(
@@ -55,7 +57,11 @@ void main() {
   testWidgets('hors onglet, l\'écran garde sa barre et son titre', (pTester) async {
     await pTester.pumpWidget(
       localized(
-        screenFrame(embedded: false, appBar: AppBar(title: const Text('Titre')), body: const Text('corps')),
+        screenFrame(
+          embedded: false,
+          appBar: AppBar(title: const Text('Titre')),
+          body: const Text('corps'),
+        ),
       ),
     );
 

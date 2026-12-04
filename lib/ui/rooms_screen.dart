@@ -195,11 +195,8 @@ class RoomsScreen extends StatelessWidget {
               icon: const Icon(Icons.widgets_outlined),
               onPressed: () => Navigator.of(pContext).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => WidgetRoomsScreen(
-                    files: files!,
-                    sensors: sensors,
-                    house: house.house,
-                  ),
+                  builder: (_) =>
+                      WidgetRoomsScreen(files: files!, sensors: sensors, house: house.house),
                 ),
               ),
             ),

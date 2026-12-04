@@ -16,7 +16,8 @@ import 'screen_frame.dart';
 /// sur une seule liste, le plus récent en haut, avec un filtre par sorte d'événement.
 class HouseTimelineScreen extends StatefulWidget {
   const HouseTimelineScreen({
-    super.key, this.embedded = false,
+    super.key,
+    this.embedded = false,
     required this.files,
     this.detail,
     this.names = const {},

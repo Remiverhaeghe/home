@@ -23,7 +23,8 @@ import 'screen_frame.dart';
 /// capteurs posés côte à côte.
 class SensorCareScreen extends StatefulWidget {
   const SensorCareScreen({
-    super.key, this.embedded = false,
+    super.key,
+    this.embedded = false,
     required this.controller,
     required this.saveFile,
     this.house,
