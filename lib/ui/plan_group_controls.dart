@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/house_plan.dart' show PlanDeviceKind;
 import '../logic/plan_devices.dart';
 import '../state/plan_devices.dart';
 import 'debounced_setpoint.dart';
@@ -58,7 +59,7 @@ class PlanGroupControls extends StatelessWidget {
             if (vStoppable.isNotEmpty)
               OutlinedButton.icon(
                 key: const Key('plan-group-off'),
-                icon: const Icon(Icons.mode_off_on_outlined),
+                icon: const Icon(Icons.power_off_outlined),
                 label: Text(vTexts.housePlanAllOff),
                 onPressed: () async =>
                     _failed(pContext, await commands.powerAll(vStoppable, on: false)),
