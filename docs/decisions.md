@@ -445,3 +445,11 @@ Décision : le cinquième onglet devient « Menu » : une page de tuiles par fam
 Contexte : la fiche d'un capteur montrait des chiffres, pas une explication.
 Décision : `whyCold` ne retient une cause que si une mesure la fonde (chute en cours, dehors à moins de 8 °C de la pièce, refroidissement 1,5 fois plus rapide que la moyenne des autres pièces, chauffe médiane d'au moins 90 min). Sans cause nette, la section le dit et renvoie au réglage du chauffage. Aucune consigne ni état de clim n'entre dans le calcul : la section vit sur la fiche du capteur, qui ne les a pas.
 Écarté : deviner un chauffage éteint sans le savoir ; brancher le plan et les clims sur la fiche (couplage lourd pour un gain incertain).
+
+## 2026-12-03 : le chauffage du mois part vers Atelier comme une dépense (lot BE)
+
+Atelier doit pouvoir compter le chauffage dans le coût d'un chantier. Plutôt que d'ajouter un bloc au format et du code des deux côtés, Home écrit le chauffage du dernier mois entier comme une dépense `home:chauffage:AAAA-MM` (autre, pièce « Chauffage », libellé « estimation » avec les heures de marche). Elle se reprend comme toute dépense, une seule fois par mois. Pas de coût sans puissance et prix saisis. Écarté : un bloc `heating` dédié, qu'Atelier aurait dû apprendre à lire et afficher ; on y reviendra si le détail par clim est voulu.
+
+## 2026-12-03 : la sauvegarde couvre les réglages du service (lot BE)
+
+L'archive automatique de la semaine existait déjà (quatre gardées, relue après écriture) et couvrait la maison, les sondes et les réglages du plan. Elle oubliait les fichiers du service d'arrière-plan et quelques réglages : capteurs suivis, niveaux d'alerte, rappels, réglages d'aération, saisons, courses du chantier. Ils entrent dans `backupFileNames`, donc dans l'archive et la restauration. `onecta.json` (identifiant, secret, jetons) et `verrou.json` restent dehors, un test le garantit.
