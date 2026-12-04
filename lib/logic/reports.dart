@@ -6,17 +6,23 @@ library;
 import 'day_summary.dart';
 import 'house.dart';
 import 'reading.dart';
+import 'units.dart';
 
 /// Heure de départ du bilan du soir quand rien n'est choisi, et heures proposées.
 const eveningHour = 20;
 const eveningHourChoices = [17, 18, 19, 20, 21, 22];
 
-String _number(double pValue) => pValue.toStringAsFixed(1).replaceAll('.', ',');
+/// Heure d'un relevé, sur 24 h ou sur 12 h selon le choix. Écrite à la main : le service n'initialise
+/// pas les données de date d'intl, qu'un format de locale exigerait.
+String _clock(Units pUnits, DateTime pAt) {
+  final vMinutes = pAt.minute.toString().padLeft(2, '0');
+  if (!pUnits.clock12h) {
+    return '${pAt.hour.toString().padLeft(2, '0')}:$vMinutes';
+  }
+  final vHour = pAt.hour % 12 == 0 ? 12 : pAt.hour % 12;
 
-String _signed(double pValue) => '${pValue >= 0 ? '+' : '-'}${_number(pValue.abs())}';
-
-String _clock(DateTime pAt) =>
-    '${pAt.hour.toString().padLeft(2, '0')}:${pAt.minute.toString().padLeft(2, '0')}';
+  return '$vHour:$vMinutes ${pAt.hour < 12 ? 'AM' : 'PM'}';
+}
 
 /// Capteurs d'une pièce nommée à l'intérieur, avec le nom de la pièce.
 Iterable<(String, Sensor)> _indoor(List<Sensor> pSensors, House pHouse) sync* {
@@ -34,7 +40,13 @@ bool _sameDay(DateTime pA, DateTime pB) =>
 
 /// Bilan du soir : le plus froid, le plus chaud et le plus humide de la journée, avec l'heure.
 /// Null quand aucune pièce n'a de relevé aujourd'hui.
-DaySummary? buildEveningSummary(List<Sensor> pSensors, House pHouse, DateTime pNow) {
+DaySummary? buildEveningSummary(
+  List<Sensor> pSensors,
+  House pHouse,
+  DateTime pNow, {
+  Units? pUnits,
+}) {
+  final vUnits = pUnits ?? Units();
   (String, Reading)? vLow;
   (String, Reading)? vHigh;
   (String, Reading)? vWet;
@@ -61,9 +73,9 @@ DaySummary? buildEveningSummary(List<Sensor> pSensors, House pHouse, DateTime pN
   return DaySummary(
     title: 'Bilan de la journée',
     body:
-        'Plus froid : ${vLow.$1} (${_number(vLow.$2.temp)} °C à ${_clock(vLow.$2.at)}). '
-        'Plus chaud : ${vHigh.$1} (${_number(vHigh.$2.temp)} °C à ${_clock(vHigh.$2.at)}). '
-        'Plus humide : ${vWet.$1} (${vWet.$2.humidity.round()} % à ${_clock(vWet.$2.at)}).',
+        'Plus froid : ${vLow.$1} (${vUnits.temp(vLow.$2.temp)} à ${_clock(vUnits, vLow.$2.at)}). '
+        'Plus chaud : ${vHigh.$1} (${vUnits.temp(vHigh.$2.temp)} à ${_clock(vUnits, vHigh.$2.at)}). '
+        'Plus humide : ${vWet.$1} (${vWet.$2.humidity.round()} % à ${_clock(vUnits, vWet.$2.at)}).',
   );
 }
 
@@ -81,7 +93,13 @@ DaySummary? buildEveningSummary(List<Sensor> pSensors, House pHouse, DateTime pN
 
 /// Bilan de la semaine : température moyenne des sept derniers jours, comparée aux sept jours
 /// d'avant quand ils ont des relevés, et pièce la plus fraîche. Null sans relevé cette semaine.
-DaySummary? buildWeeklySummary(List<Sensor> pSensors, House pHouse, DateTime pNow) {
+DaySummary? buildWeeklySummary(
+  List<Sensor> pSensors,
+  House pHouse,
+  DateTime pNow, {
+  Units? pUnits,
+}) {
+  final vUnits = pUnits ?? Units();
   final vWeekStart = pNow.subtract(const Duration(days: 7));
   final vBeforeStart = pNow.subtract(const Duration(days: 14));
   final vThis = <Reading>[];
@@ -107,13 +125,13 @@ DaySummary? buildWeeklySummary(List<Sensor> pSensors, House pHouse, DateTime pNo
       .reduce((pA, pB) => pA.$2 <= pB.$2 ? pA : pB);
   final vCompare = vPrevious == null
       ? ''
-      : ' (${_signed(vMean.mean - vPrevious.mean)} °C par rapport à la semaine d\'avant)';
+      : ' (${vUnits.delta(vMean.mean - vPrevious.mean)} par rapport à la semaine d\'avant)';
 
   return DaySummary(
     title: 'Bilan de la semaine',
     body:
-        'Température moyenne : ${_number(vMean.mean)} °C$vCompare. '
-        'Pièce la plus fraîche : ${vColdest.$1} (${_number(vColdest.$2)} °C en moyenne).',
+        'Température moyenne : ${vUnits.temp(vMean.mean)}$vCompare. '
+        'Pièce la plus fraîche : ${vColdest.$1} (${vUnits.temp(vColdest.$2)} en moyenne).',
   );
 }
 

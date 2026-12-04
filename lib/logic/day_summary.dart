@@ -2,6 +2,7 @@
 library;
 
 import 'rooms.dart';
+import 'units.dart';
 
 /// Heure à partir de laquelle le résumé du jour peut partir.
 const summaryHour = 8;
@@ -13,11 +14,10 @@ class DaySummary {
   final String body;
 }
 
-String _number(double pValue) => pValue.toStringAsFixed(1).replaceAll('.', ',');
-
 /// Résumé des pièces rangées, null quand aucune pièce n'a de relevé. Dit la pièce la plus fraîche,
 /// la plus humide et combien de pièces sont hors de leur plage d'humidité.
-DaySummary? buildDaySummary(List<RoomStatus> pRooms) {
+DaySummary? buildDaySummary(List<RoomStatus> pRooms, {Units? pUnits}) {
+  final vUnits = pUnits ?? Units();
   if (pRooms.isEmpty) {
     return null;
   }
@@ -25,7 +25,7 @@ DaySummary? buildDaySummary(List<RoomStatus> pRooms) {
   final vWettest = pRooms.reduce((pA, pB) => pA.humidity >= pB.humidity ? pA : pB);
   final vOut = pRooms.where((pRoom) => pRoom.state != HumidityState.fine).length;
   final vLines = [
-    'Pièce la plus fraîche : ${vColdest.room} (${_number(vColdest.temp)} °C).',
+    'Pièce la plus fraîche : ${vColdest.room} (${vUnits.temp(vColdest.temp)}).',
     'Pièce la plus humide : ${vWettest.room} (${vWettest.humidity.round()} %).',
     if (vOut == 0)
       'Humidité correcte partout.'

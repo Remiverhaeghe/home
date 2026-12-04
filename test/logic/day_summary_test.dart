@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/day_summary.dart';
 import 'package:home/logic/rooms.dart';
+import 'package:home/logic/units.dart';
 
 RoomStatus _room(String pName, double pTemp, double pHumidity) => RoomStatus(
   room: pName,
@@ -58,5 +59,13 @@ void main() {
       expect(summaryDue(DateTime(2026, 12, 7, 15), pLastSent: vSent), isFalse);
       expect(summaryDue(DateTime(2026, 12, 8, 8, 1), pLastSent: vSent), isTrue);
     });
+  });
+
+  test('la pièce la plus fraîche s\'écrit dans l\'unité choisie', () {
+    final vSummary = buildDaySummary([
+      _room('Salon', 21.5, 45),
+    ], pUnits: Units(temperature: TemperatureUnit.fahrenheit))!;
+
+    expect(vSummary.body, contains('Salon (70,7 °F).'));
   });
 }
