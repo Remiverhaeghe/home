@@ -610,3 +610,8 @@ Décision : une liste de lieux paramétrable (`lieux.json`, départ de douze pi�
 Contexte : le plan montre où sont les appareils, pas comment la maison se comporte ; la température se lit capteur par capteur.
 Décision : un bouton colore chaque pièce d'après la moyenne des capteurs et des relevés Onecta posés dedans (`roomTemperatures`), sur une échelle fixe de 14 à 28 °C, du bleu à l'ambre. La valeur s'affiche sous le nom. Une pièce sans mesure garde sa couleur normale. Les clims locales ne comptent pas : leur relevé est celui de l'unité intérieure.
 Écarté : une échelle calée sur les valeurs du moment (deux pièces proches paraîtraient opposées) ; une couleur par capteur (illisible dès qu'une pièce en compte plusieurs).
+## 2026-12-04 : réponse Onecta affichée avant la confirmation
+
+Contexte : entre l'appui et l'affichage, 5 à 10 secondes (jeton éventuel, connexion TLS neuve à chaque appel, puis l'aller-retour vers le cloud Daikin).
+Décision : l'état affiché change au moment de l'appui et revient en arrière si Daikin refuse ; un seul client HTTP est gardé, connexion ouverte une minute. Le journal détaillé note déjà la durée de chaque appel (`commande … code 200 en N ms`) pour séparer le temps de Daikin du reste.
+Écarté : relire l'état juste après la commande (Daikin met une à deux minutes à le refléter et la relecture coûte une requête du quota).
