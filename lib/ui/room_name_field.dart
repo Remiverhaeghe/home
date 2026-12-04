@@ -43,8 +43,8 @@ class _RoomNameFieldState extends State<RoomNameField> {
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
 
-    return LayoutBuilder(
-      builder: (pContext, pBox) => RawAutocomplete<String>(
+    // Pas de LayoutBuilder : les boîtes de dialogue demandent des dimensions intrinsèques
+    return RawAutocomplete<String>(
         textEditingController: widget.controller,
         focusNode: _focus,
         optionsBuilder: (pValue) {
@@ -80,7 +80,7 @@ class _RoomNameFieldState extends State<RoomNameField> {
           child: Material(
             elevation: 4,
             child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: 200, maxWidth: pBox.maxWidth),
+              constraints: const BoxConstraints(maxHeight: 200, maxWidth: 300),
               child: ListView(
                 shrinkWrap: true,
                 padding: EdgeInsets.zero,
@@ -97,7 +97,6 @@ class _RoomNameFieldState extends State<RoomNameField> {
             ),
           ),
         ),
-      ),
     );
   }
 }
