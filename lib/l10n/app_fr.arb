@@ -631,6 +631,8 @@
   "housePlanIsoHint": "Touche une pièce pour la régler.",
   "housePlanExport": "Exporter le plan en image",
   "housePlanHeat": "Colorer selon la température",
+  "housePlanTintHumidity": "Colorer selon l'humidité",
+  "housePlanTintOff": "Retirer la couleur",
   "housePlanPlaceKnown": "{count, plural, =1{Poser l'appareil de cette pièce} other{Poser les {count} appareils de cette pièce}}",
   "@housePlanPlaceKnown": {"placeholders": {"count": {"type": "int"}}},
   "housePlanProblemEmptyName": "Donne un nom à la pièce.",
