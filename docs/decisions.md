@@ -731,3 +731,9 @@ Décision : les fonctions de texte (`buildDaySummary`, `buildEveningSummary`, `b
 Contexte : la feuille de route gardait le lot des modules Daikin BRP072C à clé, les prises connectées et des lignes sur la latence Onecta, pour du matériel que le propriétaire n'a pas.
 Décision : ces lignes sont retirées. Le diagnostic des modules à clé (code 403 et réponse du module) reste, il ne coûte rien.
 Écarté : garder les lots « au cas où » (une feuille de route chargée de choses sans utilité cache les vraies priorités).
+
+## 2026-12-04 : palier de pile décodé dans le journal, avant tout affichage
+
+Contexte : le TP357S n'expose pas le service de pile standard ; les outils libres (ESPHome, Theengs) lisent un palier dans les données du fabricant de l'annonce, pour le TP357 d'origine.
+Décision : `parseAdvertisementBattery` lit les deux bits de poids faible de l'octet 4 (faible, moyen, plein) et la ligne d'annonce du journal détaillé l'écrit à côté des octets bruts. Rien n'est affiché ni notifié tant que le décodage n'est pas confirmé sur un TP357S réel. Le diagnostic des trames brutes est ouvert au TP357S, pour décoder son historique d'après des trames réelles.
+Écarté : afficher un niveau de pile non vérifié (une fausse alerte « pile faible » est pire que pas d'alerte) ; écrire un décodage d'historique TP357S sans trame.

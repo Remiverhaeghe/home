@@ -190,7 +190,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Accueil, « À surveiller » : alertes et capteurs muets, les plus graves d'abord, le bloc disparaît quand tout va bien
 - [x] Menu allégé : il ne garde que les réglages, les données et sauvegardes et l'appli ; les analyses sont en tête de l'onglet Appareils, les écrans de la maison en tête de l'onglet Maison, la recherche trouve toujours tout
 - [x] Journaux : un seul écran (menu, réglages, À propos y mènent) avec un onglet par journal : erreurs et rapport de problème, réglages, détail, commandes, alertes
-- [x] Relevé interrompu : une ligne par épisode avec la cause probable, ligne de reprise, notification après 2 h (lot A, relevé Bluetooth fiable ; reste : piles faibles, en attente des lignes d'annonce du TP357S)
+- [x] Relevé interrompu : une ligne par épisode avec la cause probable, ligne de reprise, notification après 2 h (lot A, relevé Bluetooth fiable ; reste : afficher la pile et notifier quand elle est faible, une fois le décodage confirmé sur les lignes d'annonce du TP357S)
 - [x] Accueil : « Allumer à 21 °C » d'un geste pour les clims éteintes, sous le bloc « En marche » (lot B, clims et Onecta ; reste : actions dans la notification, préchauffage selon la météo, durée de marche et coût, écart sonde et capteur)
 - [x] Accueil : écart entre la sonde d'une clim et le capteur de sa pièce, sous le bloc « En marche » (lot B)
 - [x] Accueil : bloc « Conseils du jour » (lot C, accueil et plan ; reste : scène à heure fixe, scène par étage, tablette murale)

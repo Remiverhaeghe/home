@@ -62,7 +62,7 @@ void main() {
     expect(find.textContaining('Aucun TP357 trouvé'), findsOneWidget);
   });
 
-  testWidgets('le diagnostic n\'est pas proposé au TP357S', (pTester) async {
+  testWidgets('le diagnostic est aussi proposé au TP357S', (pTester) async {
     await open(pTester);
     vLink.devices.add((id: 'BB', name: 'TP357S (3C4D)'));
     await pTester.pump();
@@ -70,7 +70,7 @@ void main() {
     await pTester.tap(find.text('Suivre'));
     await pTester.pump();
 
-    expect(find.text('Diagnostic de l\'historique'), findsNothing);
+    expect(find.text('Diagnostic de l\'historique'), findsOneWidget);
   });
 
   testWidgets('le diagnostic affiche les trames reçues et les copie', (pTester) async {
