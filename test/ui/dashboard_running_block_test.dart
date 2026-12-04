@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/house_plan.dart';
 import 'package:home/logic/plan_devices.dart';
 import 'package:home/ui/dashboard_running_block.dart';
 

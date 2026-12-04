@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/house_plan.dart';
 import '../logic/plan_devices.dart';
 import '../logic/plan_scenes.dart';
 import 'units_scope.dart';
