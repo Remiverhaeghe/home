@@ -616,6 +616,11 @@ Contexte : entre l'appui et l'affichage, 5 à 10 secondes (jeton éventuel, conn
 Décision : l'état affiché change au moment de l'appui et revient en arrière si Daikin refuse ; un seul client HTTP est gardé, connexion ouverte une minute. Le journal détaillé note déjà la durée de chaque appel (`commande … code 200 en N ms`) pour séparer le temps de Daikin du reste.
 Écarté : relire l'état juste après la commande (Daikin met une à deux minutes à le refléter et la relecture coûte une requête du quota).
 
+## 2026-12-04 : les scènes d'une pièce vivent dans la pièce
+
+Contexte : les commandes de groupe règlent une pièce d'un coup, mais il faut les refaire à chaque fois (« Nuit », « Confort »).
+Décision : une scène est un nom, marche ou arrêt et une consigne facultative, rangée dans `PlanRoom.scenes` donc dans `plan-maison.json` (renommer ou déplacer la pièce la garde, la sauvegarde l'inclut déjà). Six au plus par pièce ; même nom à la casse près = remplacement. Jouer une scène passe par `PlanCommands` : budget Onecta, lecture seule et verrou d'appui restent respectés.
+Écarté : un fichier de scènes à part (renommage de pièce à propager, une sauvegarde de plus) ; des scènes avec Velux ou garage (un appui sans état ne se rejoue pas à l'aveugle).
 ## 2026-12-04 : un seul bouton pour les couleurs du plan
 
 Contexte : la couleur de température du plan est en place ; l'humidité se lit de la même façon.

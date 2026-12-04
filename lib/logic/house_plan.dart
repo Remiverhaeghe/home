@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:math' show max, min, sqrt;
 
 import 'house.dart';
+import 'plan_scenes.dart';
 
 /// Version du fichier `plan-maison.json`.
 const planFileVersion = 1;
@@ -70,11 +71,17 @@ class PlanZone {
 }
 
 class PlanRoom {
-  const PlanRoom({required this.name, required this.floor, required this.zones});
+  const PlanRoom({
+    required this.name,
+    required this.floor,
+    required this.zones,
+    this.scenes = const [],
+  });
 
   final String name;
   final int floor;
   final List<PlanZone> zones;
+  final List<PlanScene> scenes;
 
   /// Surface au sol en m².
   double get area => zones.fold(0, (pSum, pZone) => pSum + pZone.width * pZone.depth) / 1e6;
@@ -86,8 +93,13 @@ class PlanRoom {
 
   bool contains(int pX, int pY) => zones.any((pZone) => pZone.contains(pX, pY));
 
-  PlanRoom copyWith({String? name, int? floor, List<PlanZone>? zones}) =>
-      PlanRoom(name: name ?? this.name, floor: floor ?? this.floor, zones: zones ?? this.zones);
+  PlanRoom copyWith({String? name, int? floor, List<PlanZone>? zones, List<PlanScene>? scenes}) =>
+      PlanRoom(
+        name: name ?? this.name,
+        floor: floor ?? this.floor,
+        zones: zones ?? this.zones,
+        scenes: scenes ?? this.scenes,
+      );
 }
 
 /// Ce qu'on peut poser sur le plan.
@@ -262,6 +274,54 @@ bool isFree(HousePlan pPlan, int pFloor, List<PlanZone> pZones, {String? except}
   );
 
   return (pPlan.copyWith(rooms: [...pPlan.rooms, vRoom]), null);
+}
+
+/// Range une scène dans une pièce : une scène du même nom (à la casse près) est remplacée, sinon
+/// elle s'ajoute tant que la pièce n'en garde pas déjà [maxScenesPerRoom]. Une scène sans nom, une
+/// pièce inconnue ou une pièce pleine laissent le plan tel quel.
+HousePlan saveSceneIn(HousePlan pPlan, String pRoom, PlanScene pScene) {
+  final vScene = pScene.normalized();
+  final vRoom = pPlan.roomNamed(pRoom);
+  if (vScene == null || vRoom == null) {
+    return pPlan;
+  }
+  final vKey = vScene.name.toLowerCase();
+  final vExists = vRoom.scenes.any((pOther) => pOther.name.toLowerCase() == vKey);
+  if (!vExists && vRoom.scenes.length >= maxScenesPerRoom) {
+    return pPlan;
+  }
+  final vScenes = vExists
+      ? [for (final vOther in vRoom.scenes) vOther.name.toLowerCase() == vKey ? vScene : vOther]
+      : [...vRoom.scenes, vScene];
+
+  return pPlan.copyWith(
+    rooms: [
+      for (final vOther in pPlan.rooms)
+        vOther.name == vRoom.name ? vOther.copyWith(scenes: vScenes) : vOther,
+    ],
+  );
+}
+
+/// Retire une scène d'une pièce, repérée par son nom.
+HousePlan removeSceneFrom(HousePlan pPlan, String pRoom, String pName) {
+  final vRoom = pPlan.roomNamed(pRoom);
+  if (vRoom == null) {
+    return pPlan;
+  }
+
+  return pPlan.copyWith(
+    rooms: [
+      for (final vOther in pPlan.rooms)
+        vOther.name == vRoom.name
+            ? vOther.copyWith(
+                scenes: [
+                  for (final vScene in vOther.scenes)
+                    if (vScene.name != pName) vScene,
+                ],
+              )
+            : vOther,
+    ],
+  );
 }
 
 /// Renomme une pièce. Les appareils n'ont pas à suivre : ils sont reliés par leur place.
@@ -650,6 +710,7 @@ String housePlanJson(HousePlan pPlan) => const JsonEncoder.withIndent('  ').conv
         'name': vRoom.name,
         'floor': vRoom.floor,
         'zones': [for (final vZone in vRoom.zones) _zoneJson(vZone)],
+        if (vRoom.scenes.isNotEmpty) 'scenes': scenesJson(vRoom.scenes),
       },
   ],
   'devices': [
@@ -723,7 +784,12 @@ HousePlan parseHousePlan(String pText) {
         rPlan = rPlan.copyWith(
           rooms: [
             ...rPlan.rooms,
-            PlanRoom(name: vName.trim(), floor: vFloor, zones: vZones),
+            PlanRoom(
+              name: vName.trim(),
+              floor: vFloor,
+              zones: vZones,
+              scenes: parseScenes(vRaw['scenes']),
+            ),
           ],
         );
       }

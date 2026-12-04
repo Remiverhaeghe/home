@@ -1,0 +1,1 @@
+- Plan de la maison : une pièce garde jusqu'à six scènes (nom, clims allumées avec une consigne, ou tout éteint). Un toucher sur la puce la joue sur les clims et le poêle de la pièce ; les Velux et le garage n'en font jamais partie.
