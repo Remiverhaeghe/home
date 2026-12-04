@@ -117,7 +117,9 @@ void main() {
     expect(find.byKey(const Key('onecta-connect')), findsOneWidget);
   });
 
-  testWidgets('plusieurs appuis sur + ne font qu\'un appel, envoyé après le délai', (pTester) async {
+  testWidgets('plusieurs appuis sur + ne font qu\'un appel, envoyé après le délai', (
+    pTester,
+  ) async {
     await show(
       pTester,
       pData: OnectaData(
