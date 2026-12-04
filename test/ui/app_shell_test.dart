@@ -171,7 +171,7 @@ void main() {
   testWidgets('le menu range les écrans par famille et la recherche les filtre', (pTester) async {
     await open(pTester, pStart: 4);
 
-    expect(find.text('Maison et analyses'), findsNothing);
+    expect(find.text('Analyses et conseils'), findsNothing);
     expect(find.byKey(const Key('menu-Réglages')), findsOneWidget);
     expect(find.byKey(const Key('menu-search')), findsOneWidget);
 

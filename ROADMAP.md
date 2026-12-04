@@ -158,6 +158,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] BM, chauffage du mois repris par Atelier : dépense « estimation » dans l'export du chantier (fichier d'échange inchangé)
 - [x] BL, sauvegarde automatique hebdomadaire : déjà en place, étendue aux réglages du service (suivi, niveaux d'alerte, rappels, aération, saisons, courses)
 
+- [x] BI bis, menu : cinq familles par usage ; fusion d'écrans proches, barre du bas et accueil restent à faire
 - [x] BH, captures : accueil ajouté au README (la capture de la fiche « Pourquoi il fait froid ici ? » attend que la fiche reçoive l'horloge de l'appli)
 - [x] BH, accueil : tendance de la semaine dans le bloc maison ; batterie des capteurs et captures du README restent à faire
 - [x] BG, rapport hebdomadaire : PDF de la semaine dernière, écart avec la semaine d'avant ; avant/après travaux restent à faire

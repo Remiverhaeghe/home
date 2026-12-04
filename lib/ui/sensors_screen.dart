@@ -471,6 +471,12 @@ class SensorsScreen extends StatelessWidget {
               (_) => HouseScreen(controller: houseController!, weather: weatherController),
             ),
           ),
+        if (planController != null)
+          MenuEntry(
+            Icons.calendar_month_outlined,
+            pTexts.calendarOpen,
+            () => _open(pContext, (_) => CalendarScreen(plan: planController!)),
+          ),
         if (notes != null)
           MenuEntry(
             Icons.construction_outlined,
@@ -479,32 +485,6 @@ class SensorsScreen extends StatelessWidget {
               pContext,
               (_) => SiteJournalScreen(notes: notes!, drying: drying, saveFile: saveFile),
             ),
-          ),
-        if (weatherController != null)
-          MenuEntry(
-            Icons.wb_twilight_outlined,
-            pTexts.forecastOpen,
-            () => _open(
-              pContext,
-              (_) => ForecastScreen(
-                weather: weatherController!,
-                sensors: controller.sensors,
-                ac: acController,
-                pellet: pelletController,
-              ),
-            ),
-          ),
-        if (planController != null)
-          MenuEntry(
-            Icons.calendar_month_outlined,
-            pTexts.calendarOpen,
-            () => _open(pContext, (_) => CalendarScreen(plan: planController!)),
-          ),
-        if (controller.sensors.length > 1)
-          MenuEntry(
-            Icons.compare_arrows,
-            pTexts.compareOpen,
-            () => _open(pContext, (_) => CompareScreen(controller: controller)),
           ),
         if (controller.sensors.isNotEmpty)
           MenuEntry(
@@ -521,6 +501,25 @@ class SensorsScreen extends StatelessWidget {
           ),
       ]),
       MenuGroup(pTexts.menuGroupHeating, [
+        if (acController != null && planController != null)
+          MenuEntry(
+            Icons.tune,
+            pTexts.planOpen,
+            () => _open(
+              pContext,
+              (_) => PlanScreen(
+                plan: planController!,
+                ac: acController!,
+                sensors: controller,
+                pellet: pelletController,
+                files: files,
+                relays: relayController,
+                house: houseController,
+                notifier: notifier,
+                saveFile: saveFile,
+              ),
+            ),
+          ),
         if (acController != null)
           MenuEntry(
             Icons.ac_unit,
@@ -552,35 +551,77 @@ class SensorsScreen extends StatelessWidget {
             pTexts.veluxOpen,
             () => _open(pContext, (_) => RelayScreen.velux(controller: relayController!)),
           ),
-        if (acController != null && planController != null)
+        if (commandLog != null)
           MenuEntry(
-            Icons.tune,
-            pTexts.planOpen,
+            Icons.history,
+            pTexts.commandsOpen,
             () => _open(
               pContext,
-              (_) => PlanScreen(
-                plan: planController!,
-                ac: acController!,
-                sensors: controller,
-                pellet: pelletController,
-                files: files,
-                relays: relayController,
-                house: houseController,
-                notifier: notifier,
-                saveFile: saveFile,
+              (_) => CommandHistoryScreen(
+                log: commandLog!,
+                names: {
+                  for (final vUnit in acController?.units ?? const <AcUnit>[])
+                    maskHost(vUnit.host): vUnit.name,
+                  if (pelletController?.stove case final PelletStove vStove)
+                    maskHost(vStove.host): vStove.name,
+                },
               ),
             ),
           ),
-        if (acController != null)
+      ]),
+      MenuGroup(pTexts.menuGroupAnalysis, [
+        if (weatherController != null)
           MenuEntry(
-            Icons.tablet_android,
-            pTexts.wallOpen,
+            Icons.wb_twilight_outlined,
+            pTexts.forecastOpen,
             () => _open(
               pContext,
-              (_) => WallScreen(
-                sensors: controller,
-                ac: acController!,
-                display: wallDisplay ?? PlatformWallDisplay(),
+              (_) => ForecastScreen(
+                weather: weatherController!,
+                sensors: controller.sensors,
+                ac: acController,
+                pellet: pelletController,
+              ),
+            ),
+          ),
+        if (controller.sensors.length > 1)
+          MenuEntry(
+            Icons.compare_arrows,
+            pTexts.compareOpen,
+            () => _open(pContext, (_) => CompareScreen(controller: controller)),
+          ),
+        if (files != null)
+          MenuEntry(
+            Icons.timeline,
+            pTexts.timelineOpen,
+            () => _open(
+              pContext,
+              (_) => HouseTimelineScreen(
+                files: files!,
+                detail: detailLog,
+                notes: notes,
+                drying: drying,
+                names: {
+                  for (final vUnit in acController?.units ?? const <AcUnit>[])
+                    maskHost(vUnit.host): vUnit.name,
+                  if (pelletController?.stove case final PelletStove vStove)
+                    maskHost(vStove.host): vStove.name,
+                },
+              ),
+            ),
+          ),
+        if (files != null)
+          MenuEntry(
+            Icons.monitor_heart_outlined,
+            pTexts.readingHealthOpen,
+            () => _open(
+              pContext,
+              (_) => ReadingHealthScreen(
+                files: files!,
+                background: background,
+                link: link ?? BleTp357Link(),
+                sensors: controller.sensors,
+                detail: detailLog,
               ),
             ),
           ),
@@ -610,58 +651,36 @@ class SensorsScreen extends StatelessWidget {
           ),
       ]),
       MenuGroup(pTexts.menuGroupTools, [
-        if (files != null)
+        if (acController != null)
           MenuEntry(
-            Icons.monitor_heart_outlined,
-            pTexts.readingHealthOpen,
+            Icons.tablet_android,
+            pTexts.wallOpen,
             () => _open(
               pContext,
-              (_) => ReadingHealthScreen(
-                files: files!,
-                background: background,
-                link: link ?? BleTp357Link(),
-                sensors: controller.sensors,
-                detail: detailLog,
+              (_) => WallScreen(
+                sensors: controller,
+                ac: acController!,
+                display: wallDisplay ?? PlatformWallDisplay(),
               ),
             ),
           ),
-        if (commandLog != null)
+        if (appearance != null)
           MenuEntry(
-            Icons.history,
-            pTexts.commandsOpen,
-            () => _open(
-              pContext,
-              (_) => CommandHistoryScreen(
-                log: commandLog!,
-                names: {
-                  for (final vUnit in acController?.units ?? const <AcUnit>[])
-                    maskHost(vUnit.host): vUnit.name,
-                  if (pelletController?.stove case final PelletStove vStove)
-                    maskHost(vStove.host): vStove.name,
-                },
-              ),
-            ),
+            Icons.palette_outlined,
+            pTexts.appearanceOpen,
+            () => _open(pContext, (_) => AppearanceScreen(controller: appearance!)),
           ),
         if (files != null)
           MenuEntry(
-            Icons.timeline,
-            pTexts.timelineOpen,
-            () => _open(
-              pContext,
-              (_) => HouseTimelineScreen(
-                files: files!,
-                detail: detailLog,
-                notes: notes,
-                drying: drying,
-                names: {
-                  for (final vUnit in acController?.units ?? const <AcUnit>[])
-                    maskHost(vUnit.host): vUnit.name,
-                  if (pelletController?.stove case final PelletStove vStove)
-                    maskHost(vStove.host): vStove.name,
-                },
-              ),
-            ),
+            Icons.checklist,
+            pTexts.remindersOpen,
+            () => _open(pContext, (_) => RemindersScreen(files: files!)),
           ),
+        MenuEntry(
+          Icons.tour_outlined,
+          pTexts.tourOpen,
+          () => _open(pContext, (_) => const TourScreen()),
+        ),
         if (files != null)
           MenuEntry(
             Icons.fact_check_outlined,
@@ -682,23 +701,6 @@ class SensorsScreen extends StatelessWidget {
               ),
             ),
           ),
-        if (files != null)
-          MenuEntry(
-            Icons.checklist,
-            pTexts.remindersOpen,
-            () => _open(pContext, (_) => RemindersScreen(files: files!)),
-          ),
-        if (appearance != null)
-          MenuEntry(
-            Icons.palette_outlined,
-            pTexts.appearanceOpen,
-            () => _open(pContext, (_) => AppearanceScreen(controller: appearance!)),
-          ),
-        MenuEntry(
-          Icons.tour_outlined,
-          pTexts.tourOpen,
-          () => _open(pContext, (_) => const TourScreen()),
-        ),
         if (errorLog != null)
           MenuEntry(
             Icons.info_outline,
