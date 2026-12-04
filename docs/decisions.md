@@ -621,3 +621,8 @@ Décision : l'état affiché change au moment de l'appui et revient en arrière 
 Contexte : les commandes de groupe règlent une pièce d'un coup, mais il faut les refaire à chaque fois (« Nuit », « Confort »).
 Décision : une scène est un nom, marche ou arrêt et une consigne facultative, rangée dans `PlanRoom.scenes` donc dans `plan-maison.json` (renommer ou déplacer la pièce la garde, la sauvegarde l'inclut déjà). Six au plus par pièce ; même nom à la casse près = remplacement. Jouer une scène passe par `PlanCommands` : budget Onecta, lecture seule et verrou d'appui restent respectés.
 Écarté : un fichier de scènes à part (renommage de pièce à propager, une sauvegarde de plus) ; des scènes avec Velux ou garage (un appui sans état ne se rejoue pas à l'aveugle).
+## 2026-12-04 : les textes à température passent le nombre déjà mis en forme
+
+Contexte : le réglage °C ou °F existe, mais des textes traduits portaient « °C » dans le gabarit, donc ne pouvaient pas suivre.
+Décision : le gabarit reçoit la valeur avec son unité (`Units.temp` ou `Units.tempCompact`, sans décimale inutile). Un écart (baisse, décalage) passe par `deltaFromCelsius`, sans le décalage de 32. On convertit par lots, les textes les plus visibles d'abord.
+Écarté : un second gabarit par unité (deux fois plus de clés à tenir en français et en anglais).

@@ -6,6 +6,7 @@ import '../logic/onecta_account.dart';
 import '../state/onecta_controller.dart';
 import 'onecta_clim_tile.dart';
 import 'onecta_credentials_dialog.dart';
+import 'units_scope.dart';
 
 /// Compte Daikin Onecta : saisie des identifiants, connexion dans le navigateur, puis les
 /// climatisations du compte.
@@ -147,9 +148,7 @@ class _OnectaScreenState extends State<OnectaScreen> {
                   ),
                   Text(
                     vTexts.onectaSetpoint(
-                      vController.quickSetpoint == vController.quickSetpoint.roundToDouble()
-                          ? vController.quickSetpoint.toStringAsFixed(0)
-                          : vController.quickSetpoint.toStringAsFixed(1),
+                      UnitsScope.of(pContext).tempCompact(vController.quickSetpoint),
                     ),
                     key: const Key('onecta-quick-value'),
                   ),
