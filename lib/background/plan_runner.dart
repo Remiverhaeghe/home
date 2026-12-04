@@ -137,14 +137,16 @@ class PlanRunner {
         await pDetail?.note('plan', 'clims Onecta relues en arrière-plan');
       }
     }
-    await recordProbes(
-      pStore: FileProbeStore(File('${_folder.path}/sondes.json')),
-      pAc: _ac,
-      pPellet: _pellet,
-      pNow: pNow,
-    );
+    final vProbes = FileProbeStore(File('${_folder.path}/sondes.json'));
+    await recordProbes(pStore: vProbes, pAc: _ac, pPellet: _pellet, pNow: pNow);
 
     final vAlerts = await _plan.tick(pNow);
+    if (vOnecta != null) {
+      final vSent = await _plan.tickOnecta(pNow, vOnecta, vProbes);
+      if (vSent > 0) {
+        await pDetail?.note('plan', '$vSent commande(s) Onecta envoyée(s) par le plan');
+      }
+    }
     await pDetail?.note('plan', 'plan appliqué, ${vAlerts.length} alerte(s)');
 
     return vAlerts;
