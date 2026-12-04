@@ -8,12 +8,13 @@ import '../logic/house_calendar.dart';
 import '../logic/schedule_tools.dart';
 import '../state/plan_controller.dart';
 import 'schedule_simulation_section.dart';
+import 'time_chooser.dart';
 
 /// Choix de l'heure de début d'une plage, null si l'utilisateur renonce.
 typedef TimeChooser = Future<TimeOfDay?> Function(BuildContext pContext, TimeOfDay pInitial);
 
 Future<TimeOfDay?> chooseTime(BuildContext pContext, TimeOfDay pInitial) =>
-    showTimePicker(context: pContext, initialTime: pInitial);
+    chooseTimeWheel(pContext, pInitial);
 
 String profileLabel(AppLocalizations pTexts, ProfileKind pProfile) => switch (pProfile) {
   ProfileKind.comfort => pTexts.planProfileComfort,

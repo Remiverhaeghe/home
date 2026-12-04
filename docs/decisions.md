@@ -546,3 +546,9 @@ Décision : écart doublé entre 23 h et 6 h (heure locale), sans toucher à l'i
 Contexte : `tickOnecta` ne tournait que quand l'appli était ouverte ; les PR du plan Onecta, des heures creuses et des scénarios, empilées, avaient été fusionnées dans des branches intermédiaires et n'avaient pas rejoint `main`.
 Décision : `PlanRunner` appelle `tickOnecta` après le plan des clims locales, avec le journal des sondes qu'il vient de remplir. Les requêtes passent par `OnectaController.apply`, donc par le budget du jour et les pauses après commande.
 Écarté : un second planificateur séparé pour Onecta (deux horloges à garder cohérentes).
+
+## 2026-12-04 : usages du coup de chaud selon la pièce, heure par roues
+
+Contexte : le bouton « Douche, bain, lessive » s'affichait sur toutes les pièces, et le cadran d'horloge de Material est peu pratique pour régler une plage.
+Décision : `isBathroom` reconnaît une salle de bain ou d'eau d'après son nom ; douche, bain et lessive n'y sont proposés que là, invité et enfant malade ailleurs. Le choix d'heure passe par deux roues (`chooseTimeWheel`, pas de cinq minutes).
+Écarté : une case « salle d'eau » à cocher par pièce (le nom suffit pour l'instant, à revoir quand le plan de la maison portera le type des pièces).

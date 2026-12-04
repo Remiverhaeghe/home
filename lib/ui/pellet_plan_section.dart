@@ -3,12 +3,13 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../state/pellet_controller.dart';
+import 'time_chooser.dart';
 
 /// Choix d'une heure : null si l'utilisateur renonce.
 typedef TimePicker = Future<TimeOfDay?> Function(BuildContext pContext, TimeOfDay pInitial);
 
 Future<TimeOfDay?> pickStopTime(BuildContext pContext, TimeOfDay pInitial) =>
-    showTimePicker(context: pContext, initialTime: pInitial);
+    chooseTimeWheel(pContext, pInitial);
 
 /// Stock de pellets (sacs restants et autonomie) et arrêt programmé du soir.
 class PelletPlanSection extends StatelessWidget {

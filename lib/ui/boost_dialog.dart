@@ -40,7 +40,7 @@ class _BoostDialog extends StatefulWidget {
 }
 
 class _BoostDialogState extends State<_BoostDialog> {
-  var _kind = BoostKind.shower;
+  late var _kind = boostKindsFor(widget.room).first;
   late var _temp = defaultBoost(_kind).temp;
   late var _minutes = defaultBoost(_kind).minutes;
 
@@ -71,9 +71,7 @@ class _BoostDialogState extends State<_BoostDialog> {
             const SizedBox(height: 12),
             SegmentedButton<BoostKind>(
               segments: [
-                for (final vKind in BoostKind.values.where(
-                  (pKind) => pKind != BoostKind.night && pKind != BoostKind.wake,
-                ))
+                for (final vKind in boostKindsFor(widget.room))
                   ButtonSegment(value: vKind, label: Text(boostKindName(vTexts, vKind))),
               ],
               selected: {_kind},

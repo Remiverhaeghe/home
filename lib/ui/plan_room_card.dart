@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/ac_units.dart';
+import '../logic/boost.dart';
 import '../logic/comfort.dart';
 import '../logic/units.dart';
 import 'units_scope.dart';
@@ -72,7 +73,7 @@ class RoomCard extends StatelessWidget {
               icon: const Icon(Icons.hot_tub_outlined),
               label: Text(
                 boostUntil == null
-                    ? texts.boostOpen
+                    ? (isBathroom(unit.name) ? texts.boostOpen : texts.boostOpenOther)
                     : texts.boostActive(UnitsScope.of(pContext).time(boostUntil!)),
               ),
             ),
