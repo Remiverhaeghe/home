@@ -12,7 +12,8 @@
 #include "secrets.h"  // WIFI_SSID et WIFI_PASSWORD, voir secrets.example.h
 
 // Broche de chaque sortie, dans l'ordre : la sortie 0 est la première de la liste.
-// À adapter à la carte. Exemple : 3 touches (monter, arrêt, descendre) d'une télécommande.
+// Arduino Nano ESP32 : les numéros sont ceux des repères D2, D3, D4 gravés sur la carte (sortie
+// 3,3 V, adaptée à la LED d'un optocoupleur avec 330 Ω). Exemple : 3 touches (monter, arrêt, descendre) d'une télécommande.
 const uint8_t PINS[] = {2, 3, 4};
 const uint8_t OUTPUTS = sizeof(PINS) / sizeof(PINS[0]);
 

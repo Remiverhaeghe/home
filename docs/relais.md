@@ -33,7 +33,7 @@ appuyer par la carte. Le croquis `tool/arduino/velux_relais/velux_relais.ino` r�
 Shelly 1 d'ancienne génération (`GET /relay/<sortie>?turn=on&timer=<s>`), donc Home le pilote avec
 le réglage « Shelly 1 ou 2.5 (ancien) », sans rien d'autre à configurer.
 
-- **Carte** : il faut du Wi-Fi (ESP32, Nano ESP32, UNO R4 WiFi). Une UNO classique n'en a pas.
+- **Carte** : il faut du Wi-Fi (ESP32, Nano ESP32, UNO R4 WiFi). Une UNO classique n'en a pas. Sur l'Arduino Nano ESP32, les broches `2`, `3` et `4` du croquis sont les repères D2, D3 et D4 de la carte ; carte à choisir dans l'IDE : « Arduino Nano ESP32 ».
 - **Montage** : un optocoupleur (PC817 ou équivalent) par touche. La patte de la LED passe par une
   résistance de 330 Ω entre la broche de la carte et la masse ; le transistor de l'optocoupleur se
   soude sur les deux contacts de la touche, sur la carte de la télécommande. L'optocoupleur isole :
