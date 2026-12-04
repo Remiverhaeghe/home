@@ -440,6 +440,11 @@ Décision : à partir de 3 tours manqués d'affilée, un capteur n'a plus qu'un 
 Contexte : 26 écrans vivaient dans une liste déroulante au bout de la barre des capteurs, difficile à parcourir, en plus d'une barre du bas à cinq onglets dont Réglages.
 Décision : le cinquième onglet devient « Menu » : une page de tuiles par famille avec une recherche accent-insensible (celle de `searchMatches`). Les Réglages sont la première tuile. Les entrées gardent leur construction dans `SensorsScreen` (elles dépendent de ses contrôleurs), qui expose `menuHub`. Le raccourci de la barre des capteurs ouvre le même menu, sans la tuile Réglages. `StartScreen.settings` garde sa position (4) et désigne désormais le Menu, pour ne pas casser le réglage de démarrage déjà rangé.
 Écarté : un tiroir latéral (un geste de plus sur la plupart des écrans, et la même liste longue) ; déplacer les entrées hors de `SensorsScreen` (refonte plus large, sans gain pour l'utilisateur).
+## 2026-12-07 : alerte moisissure calculée sur 7 jours, éteinte dès que la pièce sèche
+
+Contexte : l'alerte d'humidité ne dit que l'instant ; le risque de moisissure vient de la durée.
+Décision : `AlertKind.mold` réutilise `moldRiskHours` (24 h) et `comfortHours` sur 7 jours. Elle s'éteint quand la dernière mesure repasse 5 points sous le seuil, sinon elle resterait affichée une semaine après l'aération. Niveau information, capteurs extérieurs exclus.
+Écarté : un seuil de durée réglable (aucun besoin exprimé) ; garder l'alerte pendant tout l'historique (bruit).
 
 ## 2026-12-04 : chercher la pile du TP357 avant de l'afficher
 

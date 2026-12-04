@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'air_health.dart' show moldRiskHours;
+import 'analysis.dart' show comfortHours;
 import 'open_window.dart';
 import 'plan.dart' show windowOpened;
 import 'window_rules.dart';
@@ -34,6 +36,9 @@ enum AlertKind {
 
   /// Capteur dont l'écart avec un voisin de sa pièce change avec le temps.
   drift,
+
+  /// Pièce restée longtemps dans l'air humide, et qui l'est encore : risque de moisissure.
+  mold,
 }
 
 /// Gravité d'une alerte : elle décide du canal de notification et de ce qui passe la nuit.
@@ -54,6 +59,7 @@ AlertLevel defaultAlertLevel(AlertKind pKind) => switch (pKind) {
   AlertKind.airing ||
   AlertKind.window ||
   AlertKind.drift ||
+  AlertKind.mold ||
   AlertKind.stockLow => AlertLevel.info,
   AlertKind.windowLeftOpen => AlertLevel.important,
 };
@@ -183,6 +189,28 @@ class SensorAlert {
   String get key => '$sensorName|${kind.name}';
 }
 
+/// Heures passées à [pLevel] % d'humidité ou plus sur les 7 derniers jours, quand elles atteignent
+/// [moldRiskHours] et que la dernière mesure est encore humide (à 5 points du seuil près) : le
+/// risque tombe dès que la pièce a séché. Null sinon.
+double? moldHoursOf(List<Reading> pReadings, DateTime pNow, double pLevel) {
+  if (pReadings.isEmpty || pReadings.last.humidity < pLevel - 5) {
+    return null;
+  }
+  final vFrom = pNow.subtract(const Duration(days: 7));
+  final vHours = comfortHours(
+    [
+      for (final vReading in pReadings)
+        if (vReading.at.isAfter(vFrom) && !vReading.at.isAfter(pNow)) vReading,
+    ],
+    pTempMin: -100,
+    pTempMax: 100,
+    pHumidityMin: pLevel,
+    pHumidityMax: 100,
+  ).comfortHours;
+
+  return vHours >= moldRiskHours ? vHours : null;
+}
+
 /// Alertes à l'instant [pNow] : gel sous [frostAlertTemp], humidité au-dessus de
 /// [pHumidityLevel] (70 % au départ, réglable), capteur sans relevé depuis [silentAfter], humidité qui
 /// monte vite (conseil d'aérer, sauf pour les capteurs de [pOutdoor]). Un capteur sans aucun relevé
@@ -238,6 +266,10 @@ List<SensorAlert> evaluateAlerts(
     final vLimits = pLimits[vSensor.name];
     if (vLast.temp < (vLimits?.frost ?? frostAlertTemp)) {
       rAlerts.add(SensorAlert(sensorName: vSensor.name, kind: AlertKind.frost, value: vLast.temp));
+    }
+    final vMoldHours = moldHoursOf(vSensor.readings, pNow, pHumidityLevel);
+    if (!pOutdoor.contains(vSensor.name) && vMoldHours != null) {
+      rAlerts.add(SensorAlert(sensorName: vSensor.name, kind: AlertKind.mold, value: vMoldHours));
     }
     if (vLast.humidity > (vLimits?.humidity ?? pHumidityLevel)) {
       rAlerts.add(
@@ -310,6 +342,7 @@ String alertSummary(List<SensorAlert> pAlerts) => pAlerts
         AlertKind.windowLeftOpen => 'Fenêtre restée ouverte ? : ${pAlert.display}',
         AlertKind.stockLow => 'Pellets bientôt épuisés',
         AlertKind.drift => 'Dérive : ${pAlert.display}',
+        AlertKind.mold => 'Risque de moisissure : ${pAlert.display}',
       },
     )
     .join(' · ');
