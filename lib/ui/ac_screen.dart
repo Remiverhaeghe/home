@@ -434,9 +434,12 @@ class AcCard extends StatelessWidget {
                         () => controller.setSetpoint(unit.host, vControl.setpointDegrees! - 0.5),
                       ),
                     ),
-                    Text(
-                      vTexts.acSetpoint(vUnits.temp(vControl.setpointDegrees!)),
-                      style: vTheme.titleMedium?.copyWith(color: vColors.temperature),
+                    Flexible(
+                      child: Text(
+                        vTexts.acSetpoint(vUnits.temp(vControl.setpointDegrees!)),
+                        style: vTheme.titleMedium?.copyWith(color: vColors.temperature),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                     IconButton(
                       tooltip: vTexts.acRaise,
@@ -454,29 +457,22 @@ class AcCard extends StatelessWidget {
                 Text(vTexts.acOutdoor(vUnits.temp(vState.sensors.outdoorTemp!))),
             ],
             const SizedBox(height: 8),
-            Row(
-              children: [
-                Text(vTexts.acSensor),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DropdownButton<String?>(
-                    isExpanded: true,
-                    value: vLinked?.name,
-                    items: [
-                      DropdownMenuItem<String?>(
-                        value: null,
-                        child: Text(vTexts.acSensorNone, overflow: TextOverflow.ellipsis),
-                      ),
-                      for (final vSensor in vSensorList)
-                        DropdownMenuItem<String?>(
-                          value: vSensor.name,
-                          child: Text(vSensor.title, overflow: TextOverflow.ellipsis),
-                        ),
-                    ],
-                    onChanged: (pName) => unawaited(controller.linkSensor(unit.host, pName)),
-                  ),
+            Text(vTexts.acSensor),
+            DropdownButton<String?>(
+              isExpanded: true,
+              value: vLinked?.name,
+              items: [
+                DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text(vTexts.acSensorNone, overflow: TextOverflow.ellipsis),
                 ),
+                for (final vSensor in vSensorList)
+                  DropdownMenuItem<String?>(
+                    value: vSensor.name,
+                    child: Text(vSensor.title, overflow: TextOverflow.ellipsis),
+                  ),
               ],
+              onChanged: (pName) => unawaited(controller.linkSensor(unit.host, pName)),
             ),
             if (vReading != null)
               Text(
