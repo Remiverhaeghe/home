@@ -660,6 +660,12 @@ Décision : un bloc `running` ne montre que ce qui chauffe (clims LAN, Onecta, p
 Contexte : le bloc Alertes occupait une carte entière pour écrire « aucune alerte » la plupart du temps.
 Décision : un bloc `attention` reprend les mêmes alertes, les plus graves d'abord (gel, puis humidité et capteur muet, puis conseils), repérées par une pastille, et disparaît quand il n'y en a pas. Le bloc Alertes reste au choix. Les piles faibles n'y sont pas : l'appli ne lit pas encore la batterie des capteurs.
 Écarté : afficher les piles d'après une valeur supposée ; faire disparaître aussi le bloc Alertes (qui garde son message d'absence pour qui le veut).
+
+## 2026-12-04 : le menu garde l'essentiel, le reste vit dans son onglet
+
+Contexte : le menu empilait cinq familles d'écrans ; trouver où régler une pièce ou lire une analyse demandait de le parcourir.
+Décision : avec les onglets, le menu ne garde que les réglages, les données et sauvegardes et l'appli (visite, essai, à propos). Prévisions, comparaison, chronologie et entretien des capteurs sont en tête de l'onglet Appareils ; les écrans de la maison (maison, lieux, plan, calendrier, journal du chantier) en tête de l'onglet Maison. La recherche continue de tout trouver. Sans onglets (écran des capteurs seul), le menu garde toutes ses familles.
+Écarté : un second menu « Plus » (même défaut, un cran plus loin) ; supprimer des écrans.
 ## 2026-12-04 : le ciel du schéma du soleil a ses propres couleurs
 
 Contexte : le schéma du lever et du coucher reprenait les couleurs du thème (trait gris, disque de la teinte d'accent), peu parlant.

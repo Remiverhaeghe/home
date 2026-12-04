@@ -1,0 +1,1 @@
+- Menu allégé : il ne garde que les réglages, les données et sauvegardes et l'appli. Les analyses et l'entretien des capteurs passent en tête de l'onglet Appareils, les écrans de la maison en tête de l'onglet Maison. La recherche trouve toujours tout.
