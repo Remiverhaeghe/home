@@ -66,7 +66,15 @@ void main() {
     });
 
     test('un seuil de froid réglé plus haut change le verdict', () {
-      expect(whyCold(pReadings: _steady(20), pNow: _now, pColdBelow: 21, pOutdoor: [_at(Duration.zero, 15)]), isNotEmpty);
+      expect(
+        whyCold(
+          pReadings: _steady(20),
+          pNow: _now,
+          pColdBelow: 21,
+          pOutdoor: [_at(Duration.zero, 15)],
+        ),
+        isNotEmpty,
+      );
     });
   });
 }
