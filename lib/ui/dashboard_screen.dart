@@ -7,12 +7,14 @@ import '../logic/home_indicators.dart';
 import '../logic/house.dart';
 import '../logic/reading.dart';
 import '../logic/room_link.dart';
+import '../state/ac_controller.dart';
 import '../state/dashboard_prefs_controller.dart';
 import '../state/house_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/site_budget_controller.dart';
 import '../state/sensors_controller.dart';
 import '../state/weather_controller.dart';
+import 'dashboard_ac_block.dart';
 import 'dashboard_extra_blocks.dart';
 import 'dashboard_options_sheet.dart';
 import 'dashboard_outside_card.dart';
@@ -39,6 +41,7 @@ class DashboardScreen extends StatelessWidget {
     this.houseController,
     this.weatherController,
     this.pelletController,
+    this.acController,
     this.budget,
     this.roomLinks,
     this.prefs,
@@ -49,6 +52,7 @@ class DashboardScreen extends StatelessWidget {
   final HouseController? houseController;
   final WeatherController? weatherController;
   final PelletController? pelletController;
+  final AcController? acController;
   final SiteBudgetController? budget;
 
   /// Pièce demandée depuis l'accueil, ouverte par l'écran des capteurs.
@@ -90,6 +94,7 @@ class DashboardScreen extends StatelessWidget {
         links: roomLinks,
       ),
       DashBlock.curves => DashboardCurvesBlock(sensors: controller.sensors, house: vHouse),
+      DashBlock.ac => DashboardAcBlock(units: acController?.units ?? const [], controls: acController?.controls ?? const {}),
     };
   }
 
@@ -121,6 +126,7 @@ class DashboardScreen extends StatelessWidget {
           ?houseController,
           ?weatherController,
           ?pelletController,
+          ?acController,
           ?budget,
           ?vPrefs,
         ]),

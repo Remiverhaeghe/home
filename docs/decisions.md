@@ -445,3 +445,8 @@ Décision : le cinquième onglet devient « Menu » : une page de tuiles par fam
 ## 2026-12-03 : la sauvegarde couvre les réglages du service (lot BE)
 
 L'archive automatique de la semaine existait déjà (quatre gardées, relue après écriture) et couvrait la maison, les sondes et les réglages du plan. Elle oubliait les fichiers du service d'arrière-plan et quelques réglages : capteurs suivis, niveaux d'alerte, rappels, réglages d'aération, saisons, courses du chantier. Ils entrent dans `backupFileNames`, donc dans l'archive et la restauration. `onecta.json` (identifiant, secret, jetons) et `verrou.json` restent dehors, un test le garantit.
+## 2026-12-04 : bloc Climatisations de l'accueil sans pièce ni température
+
+Contexte : l'accueil montrait le poêle mais pas les clims, alors qu'elles chauffent aussi.
+Décision : un bloc `DashBlock.ac`, éteint au départ comme les autres blocs optionnels, qui lit les derniers réglages déjà tenus par `AcController` (aucune requête de plus, le quota Onecta n'est pas touché). Il liste les clims locales ; les unités du cloud n'y figurent pas encore.
+Écarté : une lecture à l'ouverture de l'accueil (elle ralentirait l'écran et user le Wi-Fi des modules).
