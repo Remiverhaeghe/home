@@ -29,6 +29,7 @@ import '../logic/thermopro_csv.dart';
 import '../state/appearance_controller.dart';
 import '../state/house_controller.dart';
 import '../state/house_plan_controller.dart';
+import '../state/place_list_controller.dart';
 import '../state/plan_devices.dart';
 import '../logic/sensor_list.dart';
 import '../state/command_log.dart';
@@ -66,6 +67,7 @@ import 'sensor_care_screen.dart';
 import 'tabbed_screen.dart';
 import 'tour_screen.dart';
 import 'house_plan_screen.dart';
+import 'place_list_screen.dart';
 import 'house_screen.dart';
 import 'pellet_screen.dart';
 import 'relay_screen.dart';
@@ -142,6 +144,7 @@ class SensorsScreen extends StatelessWidget {
     this.notifier,
     this.houseController,
     this.housePlan,
+    this.placeList,
     this.weatherController,
     this.backupFiles,
     this.appearance,
@@ -202,6 +205,7 @@ class SensorsScreen extends StatelessWidget {
   final AlertNotifier? notifier;
   final HouseController? houseController;
   final HousePlanController? housePlan;
+  final PlaceListController? placeList;
   final WeatherController? weatherController;
 
   /// Sauvegarde et restauration ; le bouton n'apparaît que si les fichiers et la relecture sont fournis.
@@ -465,6 +469,16 @@ class SensorsScreen extends StatelessWidget {
             () => _open(
               pContext,
               (_) => HouseScreen(controller: houseController!, weather: weatherController),
+            ),
+          ),
+        if (placeList != null)
+          MenuEntry(
+            Icons.label_outline,
+            pTexts.placeListOpen,
+            () => _open(
+              pContext,
+              (_) =>
+                  PlaceListScreen(controller: placeList!, house: houseController, plan: housePlan),
             ),
           ),
         if (housePlan != null)

@@ -5,6 +5,8 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/house.dart';
 import '../logic/house_plan.dart';
 import 'house_screen.dart';
+import 'place_list_scope.dart';
+import 'room_name_field.dart';
 
 /// Message d'un refus du plan.
 String planProblemText(AppLocalizations pTexts, PlanProblem pProblem) => switch (pProblem) {
@@ -72,12 +74,13 @@ class _RoomDialogState extends State<_RoomDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
-              key: const Key('plan-room-name'),
+            RoomNameField(
+              fieldKey: const Key('plan-room-name'),
               controller: _name,
+              suggestions: PlaceListScope.maybeOf(pContext)?.list.names ?? const [],
+              label: vTexts.housePlanRoomName,
               autofocus: true,
-              decoration: InputDecoration(labelText: vTexts.housePlanRoomName),
-              onChanged: (_) => setState(() {}),
+              onChanged: () => setState(() {}),
             ),
             const SizedBox(height: 8),
             DropdownButtonFormField<int>(
@@ -259,11 +262,12 @@ class _NameDialogState extends State<_NameDialog> {
 
     return AlertDialog(
       title: Text(vTexts.housePlanRename),
-      content: TextField(
-        key: const Key('plan-rename-field'),
+      content: RoomNameField(
+        fieldKey: const Key('plan-rename-field'),
         controller: _name,
+        suggestions: PlaceListScope.maybeOf(pContext)?.list.names ?? const [],
+        label: vTexts.housePlanRoomName,
         autofocus: true,
-        decoration: InputDecoration(labelText: vTexts.housePlanRoomName),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),

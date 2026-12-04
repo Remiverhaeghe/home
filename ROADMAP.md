@@ -182,3 +182,4 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] P6, vue isométrique (étages empilés, pièces à murs bas, pastilles d'appareils ; un toucher ouvre la pièce)
 - [x] P7, export du plan en image PNG, captures du plan à plat et en isométrique, recherche (l'écran est dans le menu Maison, donc trouvé par la loupe)
 - [ ] P8, widget d'écran d'accueil montrant une pièce du plan (non fait : demande du code natif Android à vérifier sur téléphone)
+- [x] Lieux, liste des pièces paramétrable : ajout, renommage propagé aux capteurs et au plan, ordre, suggestions à la saisie d'un emplacement et d'une pièce du plan

@@ -11,6 +11,7 @@ import 'state/ac_controller.dart';
 import 'state/plan_controller.dart';
 import 'state/house_controller.dart';
 import 'state/house_plan_controller.dart';
+import 'state/place_list_controller.dart';
 import 'ble/tp357_link.dart';
 import 'ble/xiaomi_link.dart';
 import 'logic/ac_units.dart';
@@ -44,6 +45,7 @@ import 'storage/native_inbox.dart';
 import 'storage/detail_log.dart';
 import 'storage/settings_journal.dart';
 import 'state/access_controls.dart';
+import 'ui/place_list_scope.dart';
 import 'ui/lock_screen.dart';
 import 'storage/error_log_store.dart';
 import 'logic/demo.dart';
@@ -76,6 +78,7 @@ class HomeApp extends StatefulWidget {
     this.access,
     this.houseController,
     this.housePlan,
+    this.placeList,
     this.weatherController,
     this.backupFiles,
     this.appearance,
@@ -128,6 +131,7 @@ class HomeApp extends StatefulWidget {
   final AccessControls? access;
   final HouseController? houseController;
   final HousePlanController? housePlan;
+  final PlaceListController? placeList;
   final WeatherController? weatherController;
   final BackupFiles? backupFiles;
 
@@ -310,6 +314,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     access: widget.access,
     houseController: widget.houseController,
     housePlan: widget.housePlan,
+    placeList: widget.placeList,
     weatherController: widget.weatherController,
     backupFiles: widget.backupFiles,
     appearance: widget.appearance,
@@ -523,7 +528,9 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
           clock12h: pLook.clock12h,
           pLocale: pLook.language.code,
         ),
-        child: _guarded(pChild!),
+        child: widget.placeList == null
+            ? _guarded(pChild!)
+            : PlaceListScope(controller: widget.placeList!, child: _guarded(pChild!)),
       ),
     ),
     locale: Locale(pLook.language.code),

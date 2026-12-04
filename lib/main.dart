@@ -25,6 +25,7 @@ import 'state/ac_controller.dart';
 import 'state/plan_controller.dart';
 import 'state/house_controller.dart';
 import 'state/house_plan_controller.dart';
+import 'state/place_list_controller.dart';
 import 'state/appearance_controller.dart';
 import 'state/command_log.dart';
 import 'state/dashboard_prefs_controller.dart';
@@ -54,6 +55,7 @@ import 'storage/background_files.dart';
 import 'storage/native_inbox.dart';
 import 'storage/file_sensor_store.dart';
 import 'storage/house_plan_store.dart';
+import 'storage/place_list_store.dart';
 import 'storage/house_store.dart';
 import 'storage/label_store.dart';
 import 'storage/plan_store.dart';
@@ -158,6 +160,8 @@ Future<void> main() async {
   await vHouse.load();
   final vPlan2 = HousePlanController(FileHousePlanStore(File('${vFolder.path}/plan-maison.json')));
   await vPlan2.load(seed: vHouse.house);
+  final vPlaces = PlaceListController(FilePlaceListStore(File('${vFolder.path}/lieux.json')));
+  await vPlaces.load();
   final vWeather = WeatherController(
     FileWeatherStore(File('${vFolder.path}/meteo.json')),
     HttpWeatherLink(),
@@ -220,6 +224,7 @@ Future<void> main() async {
       access: AccessControls(lock: vLock, readOnly: vReadOnly),
       houseController: vHouse,
       housePlan: vPlan2,
+      placeList: vPlaces,
       weatherController: vWeather,
       backupFiles: BackupFiles(vFolder),
       appearance: vLook,

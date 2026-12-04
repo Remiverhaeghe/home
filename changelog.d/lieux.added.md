@@ -1,0 +1,1 @@
+- Liste des lieux paramétrable (menu Maison) : suggestions pour l'emplacement d'un capteur et les pièces du plan, ajout automatique d'un nom nouveau, renommage propagé aux capteurs et au plan, sauvegarde dans `lieux.json`.

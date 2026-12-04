@@ -187,6 +187,32 @@ class House {
 
     return House(location: location, places: vPlaces);
   }
+
+  /// Renomme une pièce pour tous les capteurs qui y sont rangés (la casse ne compte pas).
+  House withRoomRenamed(String pFrom, String pTo) {
+    final vKey = pFrom.trim().toLowerCase();
+    final vName = pTo.trim();
+
+    return House(
+      location: location,
+      places: {
+        for (final vEntry in places.entries)
+          vEntry.key: vEntry.value.room.trim().toLowerCase() == vKey
+              ? SensorPlace(
+                  room: vName,
+                  floor: vEntry.value.floor,
+                  outdoor: vEntry.value.outdoor,
+                  ceiling: vEntry.value.ceiling,
+                  area: vEntry.value.area,
+                  spot: vEntry.value.spot,
+                  offset: vEntry.value.offset,
+                  frostAt: vEntry.value.frostAt,
+                  humidityAt: vEntry.value.humidityAt,
+                )
+              : vEntry.value,
+      },
+    );
+  }
 }
 
 /// Un groupe de capteurs de la liste : un niveau, l'extérieur, ou les capteurs sans emplacement.

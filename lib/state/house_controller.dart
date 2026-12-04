@@ -43,6 +43,12 @@ class HouseController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> renameRoom(String pFrom, String pTo) async {
+    _house = _house.withRoomRenamed(pFrom, pTo);
+    await _store.save(_house);
+    notifyListeners();
+  }
+
   Future<void> setPlace(String pSensorName, SensorPlace pPlace) async {
     _house = _house.withPlace(pSensorName, pPlace);
     await _store.save(_house);

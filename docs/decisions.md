@@ -598,3 +598,9 @@ Décision : projection isométrique calculée dans `lib/logic/plan_iso.dart` (te
 Contexte : lot P7 du plan, export et partage.
 Décision : l'export est une image PNG de ce qui est affiché (étage à plat ou vue isométrique), prise sur le fond de l'écran par un `RepaintBoundary` et enregistrée par le même sélecteur de fichier que les autres exports. Le plan lui-même est déjà dans la sauvegarde (`plan-maison.json`).
 Écarté : un PDF (il faudrait redessiner le plan avec une seconde chaîne de dessin à garder identique) ; un widget d'écran d'accueil sur le plan, reporté (P8) car il demande du code natif qui ne se vérifie que sur téléphone.
+
+## 2026-12-04 : une liste de lieux qui propose sans imposer
+
+Contexte : le nom de pièce est un texte libre (capteurs, plan) ; « Salon » et « salon » ou « Séjour » séparent des appareils de la même pièce.
+Décision : une liste de lieux paramétrable (`lieux.json`, départ de douze pièces courantes) alimente les suggestions des deux saisies de pièce. Un nom absent reste permis et rejoint la liste ; le nom pris est celui de la liste, à la casse près. Renommer un lieu dans la liste le change sur les capteurs et sur le plan. Retirer un lieu ne touche ni capteurs ni pièces.
+Écarté : n'accepter que les valeurs de la liste (bloque la saisie d'une pièce qui manque) ; stocker la liste dans `maison.json` (fichier lu par d'autres écrans, migration inutile).
