@@ -245,11 +245,7 @@ class ReadingsTaskHandler extends TaskHandler {
       ];
       if (vSilent.isNotEmpty) {
         await vLog.append(
-          silentSensorsEntry(
-            pNow,
-            vSilent,
-            _lastError[pDevices[pMissed.first].id] ?? 'inconnue',
-          ),
+          silentSensorsEntry(pNow, vSilent, _lastError[pDevices[pMissed.first].id] ?? 'inconnue'),
         );
       }
     } on Object {

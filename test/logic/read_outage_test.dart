@@ -45,10 +45,13 @@ void main() {
   });
 
   test('l\'épisode s\'écrit au troisième tour, puis une fois par heure', () {
-    expect([
-      for (var vRounds = 1; vRounds <= 40; vRounds++)
-        if (shouldLogOutage(vRounds)) vRounds,
-    ], [3, 12, 24, 36]);
+    expect(
+      [
+        for (var vRounds = 1; vRounds <= 40; vRounds++)
+          if (shouldLogOutage(vRounds)) vRounds,
+      ],
+      [3, 12, 24, 36],
+    );
   });
 
   test('la ligne d\'épisode donne la durée, le nombre de capteurs et la cause', () {
