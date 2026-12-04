@@ -5,13 +5,11 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/onecta.dart';
 import '../state/onecta_controller.dart';
+import 'units_scope.dart';
 
 /// Délai sans appui avant l'envoi de la consigne : les appuis rapprochés ne font qu'un appel,
 /// ce qui épargne le quota de requêtes du compte Onecta.
 const onectaSetpointDelay = Duration(seconds: 2);
-
-String _degrees(double pValue) =>
-    pValue == pValue.roundToDouble() ? pValue.toStringAsFixed(0) : pValue.toStringAsFixed(1);
 
 /// Consigne d'une clim : les boutons − et + changent une valeur affichée tout de suite, l'envoi
 /// n'a lieu qu'une fois les appuis terminés (ou en quittant l'écran).
@@ -97,7 +95,9 @@ class _OnectaSetpointRowState extends State<OnectaSetpointRow> {
         ),
         Expanded(
           child: Text(
-            AppLocalizations.of(pContext).onectaSetpoint(_degrees(vShown)),
+            AppLocalizations.of(
+              pContext,
+            ).onectaSetpoint(UnitsScope.of(pContext).tempCompact(vShown)),
             textAlign: TextAlign.center,
           ),
         ),

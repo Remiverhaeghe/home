@@ -4,9 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/onecta.dart';
 import '../state/onecta_controller.dart';
 import 'onecta_setpoint_row.dart';
-
-String _degrees(double pValue) =>
-    pValue == pValue.roundToDouble() ? pValue.toStringAsFixed(0) : pValue.toStringAsFixed(1);
+import 'units_scope.dart';
 
 String onectaModeLabel(AppLocalizations pTexts, OnectaMode pMode) => switch (pMode) {
   OnectaMode.auto => pTexts.onectaModeAuto,
@@ -26,9 +24,10 @@ class OnectaClimTile extends StatelessWidget {
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
+    final vUnits = UnitsScope.of(pContext);
     final vReadings = [
-      if (clim.roomTemp != null) vTexts.onectaRoomTemp(_degrees(clim.roomTemp!)),
-      if (clim.outdoorTemp != null) vTexts.onectaOutdoorTemp(_degrees(clim.outdoorTemp!)),
+      if (clim.roomTemp != null) vTexts.onectaRoomTemp(vUnits.tempCompact(clim.roomTemp!)),
+      if (clim.outdoorTemp != null) vTexts.onectaOutdoorTemp(vUnits.tempCompact(clim.outdoorTemp!)),
     ];
 
     return Card(
@@ -52,7 +51,7 @@ class OnectaClimTile extends StatelessWidget {
                 child: FilledButton.tonalIcon(
                   key: Key('onecta-quick-${clim.key}'),
                   icon: const Icon(Icons.bolt),
-                  label: Text(vTexts.onectaQuickOn(_degrees(controller.quickSetpoint))),
+                  label: Text(vTexts.onectaQuickOn(vUnits.tempCompact(controller.quickSetpoint))),
                   onPressed: () => controller.apply(
                     clim,
                     pOn: true,
