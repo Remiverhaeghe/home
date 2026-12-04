@@ -444,6 +444,9 @@ Décision : le cinquième onglet devient « Menu » : une page de tuiles par fam
 ## 2026-12-04 : un capteur muet n'est signalé qu'une fois par demi-journée
 
 Un capteur en limite de portée parle puis se tait : chaque silence d'une heure suivant un relevé était une nouvelle alerte, donc une notification avec son. Une alerte « capteur muet » déjà signalée pour un capteur ne l'est plus pendant 12 heures, même si le capteur a parlé entre-temps. L'alerte reste visible dans l'appli ; seule la notification est retenue. Écarté : allonger le seuil d'une heure, qui retarderait aussi un vrai capteur à plat.
+## 2026-12-04 : un seul écran Climatisations pour le réseau et le compte Daikin
+
+Il y avait deux entrées, « Climatisations » (modules du réseau de la maison, ajoutés par adresse) et « Compte Daikin Onecta », et on ne pouvait pas ajouter une clim du compte depuis la première. L'écran Climatisations montre maintenant les clims de la maison puis celles du compte, et « Ajouter » propose deux voies : par adresse, ou avec le compte Daikin. L'entrée « Compte Daikin Onecta » du menu Chauffage disparaît ; l'écran du compte (identifiants, connexion, quota) s'ouvre depuis cet écran. Écarté : fusionner aussi les cartes : une clim du cloud n'a ni le même état ni les mêmes commandes qu'un module local.
 ## 2026-12-03 : le chauffage du mois part vers Atelier comme une dépense (lot BE)
 
 Atelier doit pouvoir compter le chauffage dans le coût d'un chantier. Plutôt que d'ajouter un bloc au format et du code des deux côtés, Home écrit le chauffage du dernier mois entier comme une dépense `home:chauffage:AAAA-MM` (autre, pièce « Chauffage », libellé « estimation » avec les heures de marche). Elle se reprend comme toute dépense, une seule fois par mois. Pas de coût sans puissance et prix saisis. Écarté : un bloc `heating` dédié, qu'Atelier aurait dû apprendre à lire et afficher ; on y reviendra si le détail par clim est voulu.
