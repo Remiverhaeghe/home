@@ -4,8 +4,7 @@ library;
 
 import 'forecast_advice.dart';
 import 'reading.dart';
-
-String _number(double pValue) => pValue.toStringAsFixed(1).replaceAll('.', ',');
+import 'units.dart';
 
 /// Phrases pour demain, d'après les prévisions et l'archive météo ; vide sans rien à signaler ou
 /// sans prévision.
@@ -13,7 +12,9 @@ List<String> tomorrowAdvice({
   required List<Reading> pForecast,
   required List<Reading> pArchive,
   required DateTime pNow,
+  Units? pUnits,
 }) {
+  final vUnits = pUnits ?? Units();
   if (pForecast.isEmpty) {
     return const [];
   }
@@ -21,10 +22,10 @@ List<String> tomorrowAdvice({
   bool isTomorrow(DayExtreme pExtreme) => pExtreme.day == vTomorrow;
   final rLines = <String>[];
   for (final vFrost in frostAhead(pForecast, pNow, pDays: 2).where(isTomorrow)) {
-    rLines.add('gel annoncé (${_number(vFrost.value)} °C au plus bas)');
+    rLines.add('gel annoncé (${vUnits.temp(vFrost.value)} au plus bas)');
   }
   for (final vHot in hotDaysAhead(pForecast, pNow, pDays: 2).where(isTomorrow)) {
-    rLines.add('journée chaude annoncée (${_number(vHot.value)} °C)');
+    rLines.add('journée chaude annoncée (${vUnits.temp(vHot.value)})');
   }
   final vPreheat = preheatAdvice(pForecast: pForecast, pArchive: pArchive, pNow: pNow);
   if (vPreheat != null) {

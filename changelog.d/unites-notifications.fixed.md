@@ -1,0 +1,1 @@
+- Notifications du matin, du soir et du lundi : les températures et les heures suivent l'unité (°C ou °F) et le format d'heure choisis dans l'apparence, au lieu de toujours s'écrire en °C et sur 24 h.

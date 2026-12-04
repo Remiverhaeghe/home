@@ -719,3 +719,9 @@ Décision : la scène reçoit une heure facultative (minutes depuis minuit) et s
 Contexte : la tablette montrait une tuile par pièce avec les clims locales ; le poêle et les clims Onecta n'y apparaissaient pas, on ne voyait donc pas tout ce qui chauffe.
 Décision : un bandeau en bas liste les appareils allumés (clims locales, Onecta, poêle) avec leur consigne, calculé par `runningHeaters` comme l'accueil. Le plan de la maison n'est pas affiché sur la tablette : l'écran est déjà plein avec les tuiles et leurs gros boutons, et le plan demande de la précision de toucher que le mur ne donne pas.
 Écarté : embarquer l'écran du plan (trop dense en paysage pour une lecture à distance) ; des commandes dans le bandeau (les tuiles gardent les gros boutons).
+
+## 2026-12-04 : les notifications relisent l'apparence dans son fichier
+
+Contexte : le résumé du matin et les bilans écrivaient toujours « °C » et l'heure sur 24 h, même quand l'utilisateur avait choisi °F ou 12 h. Le service de relevé n'a pas de contexte d'écran, donc pas d'`UnitsScope`.
+Décision : les fonctions de texte (`buildDaySummary`, `buildEveningSummary`, `buildWeeklySummary`, `tomorrowAdvice`) prennent des `Units` facultatives (°C et 24 h par défaut, comme avant) ; les exécutants du service les construisent avec `backgroundUnits`, qui relit `apparence.json`. Le texte des notifications reste en français : seuls les chiffres suivent les unités et la langue des nombres.
+Écarté : dupliquer la conversion dans chaque fonction (c'est `Units` qui en est responsable) ; traduire les phrases ici (une phrase écrite en logique ne se traduit pas sans refaire ces fonctions, voir le lot « anglais complet »).
