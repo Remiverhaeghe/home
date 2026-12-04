@@ -39,6 +39,11 @@ void main() {
     expect(vList.choices(['salon', 'Cave', ' ', 'cave']), ['Salon', 'Cuisine', 'Chambre', 'Cave']);
   });
 
+  test('les noms utilisés hors liste sont repérés une seule fois', () {
+    expect(vList.unlisted(['salon', 'Cave', 'cave', ' ', 'Garage']), ['Cave', 'Garage']);
+    expect(vList.unlisted(['Salon']), isEmpty);
+  });
+
   test('la liste s\'écrit et se relit, un fichier abîmé redonne la liste de départ', () {
     expect(parsePlaceList(placeListJson(vList)).names, vList.names);
     expect(parsePlaceList('pas du json').names, defaultPlaceNames);

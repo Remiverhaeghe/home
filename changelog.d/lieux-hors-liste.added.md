@@ -1,0 +1,1 @@
+- Liste des lieux : les pièces utilisées par des capteurs ou le plan mais absentes de la liste sont proposées à l'ajout d'un toucher.

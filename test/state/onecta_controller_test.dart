@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +19,9 @@ class _FakeLink implements OnectaLink {
   var reads = 0;
   final sent = <String>[];
   var expiresIn = const Duration(hours: 1);
+
+  /// Retient l'envoi d'une commande tant qu'il n'est pas terminé, pour voir l'état entre-temps.
+  Completer<void>? gate;
   late DateTime Function() now;
 
   OnectaTokens _tokens(String pName) =>
@@ -63,6 +68,7 @@ class _FakeLink implements OnectaLink {
 
   @override
   Future<void> send(String pAccessToken, OnectaClim pClim, OnectaCommand pCommand) async {
+    await gate?.future;
     if (failure != null) {
       throw failure!;
     }
@@ -269,6 +275,36 @@ void main() {
       expect(await vController.setPower(vController.clims.single, pOn: true), isFalse);
       expect(vController.clims.single.on, isFalse);
       expect(vController.error, contains('500'));
+    });
+
+    test('l\'écran change avant la réponse de Daikin', () async {
+      vLink.gate = Completer<void>();
+      var vNotified = 0;
+      vController.addListener(() => vNotified++);
+
+      final vDone = vController.setPower(vController.clims.single, pOn: true);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(vController.clims.single.on, isTrue);
+      expect(vNotified, greaterThan(0));
+      expect(vLink.sent, isEmpty);
+
+      vLink.gate!.complete();
+      expect(await vDone, isTrue);
+      expect(vController.clims.single.on, isTrue);
+    });
+
+    test('si Daikin refuse après coup, l\'état d\'avant revient', () async {
+      vLink.gate = Completer<void>();
+      vLink.failure = const OnectaException('Daikin a répondu avec le code 500');
+
+      final vDone = vController.setPower(vController.clims.single, pOn: true);
+      await Future<void>.delayed(Duration.zero);
+      expect(vController.clims.single.on, isTrue);
+
+      vLink.gate!.complete();
+      expect(await vDone, isFalse);
+      expect(vController.clims.single.on, isFalse);
     });
 
     test('apply n\'envoie que ce qui change', () async {

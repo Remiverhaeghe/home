@@ -142,4 +142,19 @@ void main() {
     expect(vResult!.room, 'Cave');
     expect(vList.list.names, ['Salon', 'Cuisine', 'Cave']);
   });
+
+  testWidgets('une pièce utilisée mais hors liste se propose à l\'ajout', (pTester) async {
+    await open(pTester);
+    expect(find.byKey(const Key('place-unlisted')), findsNothing);
+
+    await vHouse.setPlace('b', const SensorPlace(room: 'Cave', floor: -1));
+    await pTester.pump();
+    expect(find.byKey(const Key('place-unlisted-Cave')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('place-unlisted-Cave')));
+    await pTester.pumpAndSettle();
+
+    expect(vList.list.names, ['Salon', 'Cuisine', 'Cave']);
+    expect(find.byKey(const Key('place-unlisted')), findsNothing);
+  });
 }

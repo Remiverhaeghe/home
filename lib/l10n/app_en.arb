@@ -596,6 +596,7 @@
   "placeListDefaults": "Restore the starting list",
   "placeListDefaultsConfirm": "The list will be replaced by the starting places.",
   "placeListDefaultsGo": "Restore",
+  "placeListUnlisted": "Used on sensors or the plan but missing from the list: tap a name to add it.",
   "placeNew": "New place, added to the list.",
   "placeProblemEmpty": "Give the place a name.",
   "placeProblemDuplicate": "This place is already in the list.",

@@ -289,15 +289,22 @@ class OnectaController extends ChangeNotifier {
 
       return false;
     }
+    // L'écran change tout de suite : Daikin met plusieurs secondes à répondre. Si la commande
+    // échoue, l'état d'avant revient.
+    final vBefore = _clims;
+    _clims = [for (final vClim in _clims) vClim.key == pClim.key ? pAfter(vClim) : vClim];
+    notifyListeners();
     try {
       final vToken = await _accessToken();
       if (vToken == null) {
+        _clims = vBefore;
+        notifyListeners();
+
         return false;
       }
       await _save(_data.copyWith(budget: _data.budget.spend(_clock())));
       await _link.send(vToken, pClim, pCommand);
       _lastCommand = _clock();
-      _clims = [for (final vClim in _clims) vClim.key == pClim.key ? pAfter(vClim) : vClim];
       _error = null;
       await _save(_data.copyWith(clims: _clims));
       await detail?.note(
@@ -308,6 +315,10 @@ class OnectaController extends ChangeNotifier {
 
       return true;
     } on OnectaException catch (pError) {
+      // Une connexion perdue vide déjà la liste ; sinon on remet l'état d'avant la commande
+      if (!pError.unauthorized) {
+        _clims = vBefore;
+      }
       await _lostAccess(pError);
 
       return false;

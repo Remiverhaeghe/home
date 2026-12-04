@@ -1,0 +1,1 @@
+- Onecta : l'écran change dès l'appui sur marche, mode ou consigne, sans attendre la réponse de Daikin (l'état d'avant revient si la commande échoue) ; la connexion sécurisée reste ouverte une minute entre deux appels.
