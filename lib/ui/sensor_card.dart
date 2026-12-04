@@ -139,7 +139,7 @@ class SensorCard extends StatelessWidget {
                 Sparkline(values: recentTemps(sensor.readings), color: vColors.temperature),
                 const SizedBox(height: 4),
                 Text(
-                  vTexts.lastReading(DateFormat.yMMMd(vLocale).add_Hm().format(vLast.at)),
+                  vTexts.lastReading(DateFormat.MMMd(vLocale).add_Hm().format(vLast.at)),
                   style: vTheme.bodySmall,
                 ),
               ],
