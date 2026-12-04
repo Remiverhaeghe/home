@@ -297,6 +297,32 @@ List<SensorAlert> evaluateAlerts(
 List<SensorAlert> freshAlerts(List<SensorAlert> pCurrent, Set<String> pKnown) =>
     pCurrent.where((pAlert) => !pKnown.contains(pAlert.key)).toList();
 
+/// Délai pendant lequel un capteur déjà signalé muet n'est pas signalé de nouveau. Un capteur en
+/// limite de portée parle puis se tait : sans ce délai, chaque retour de silence est une alerte.
+const silentRenotifyAfter = Duration(hours: 12);
+
+/// Retire de [pFresh] les capteurs muets déjà signalés depuis moins de [silentRenotifyAfter]. [pSince]
+/// garde l'heure du dernier signalement de chaque capteur ; il est mis à jour pour ceux qui passent.
+List<SensorAlert> withoutRepeatedSilent(
+  List<SensorAlert> pFresh,
+  Map<String, DateTime> pSince,
+  DateTime pNow,
+) {
+  final rKept = <SensorAlert>[];
+  for (final vAlert in pFresh) {
+    if (vAlert.kind == AlertKind.silent) {
+      final vLast = pSince[vAlert.sensorName];
+      if (vLast != null && pNow.difference(vLast) < silentRenotifyAfter) {
+        continue;
+      }
+      pSince[vAlert.sensorName] = pNow;
+    }
+    rKept.add(vAlert);
+  }
+
+  return rKept;
+}
+
 /// Une phrase pour la notification du service : « Gel : Salon (3,0 °C) · Humidité : Bain (74 %) ».
 /// Vide quand il n'y a aucune alerte.
 String alertSummary(List<SensorAlert> pAlerts) => pAlerts
