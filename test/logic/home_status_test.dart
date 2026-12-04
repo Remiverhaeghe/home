@@ -18,18 +18,18 @@ Sensor _steady(String pName, double pTemp) => Sensor(
   name: pName,
   readings: [
     for (var vMinutes = 120; vMinutes >= 0; vMinutes -= 10)
-      Reading(at: _now.subtract(Duration(minutes: vMinutes)), temp: pTemp, humidity: 50),
+      Reading(
+        at: _now.subtract(Duration(minutes: vMinutes)),
+        temp: pTemp,
+        humidity: 50,
+      ),
   ],
 );
 
 void main() {
   group('état de la maison', () {
     test('rien à dire sur une maison calme sans semaine d\'avant', () {
-      final vStatus = homeStatus(
-        pSensors: [_steady('Salon', 21)],
-        pHouse: _house,
-        pNow: _now,
-      );
+      final vStatus = homeStatus(pSensors: [_steady('Salon', 21)], pHouse: _house, pNow: _now);
 
       expect(vStatus.alerts, 0);
       expect(vStatus.climsOn, 0);
@@ -58,11 +58,7 @@ void main() {
     });
 
     test('un gel compte parmi les alertes', () {
-      final vStatus = homeStatus(
-        pSensors: [_steady('Salon', -2)],
-        pHouse: _house,
-        pNow: _now,
-      );
+      final vStatus = homeStatus(pSensors: [_steady('Salon', -2)], pHouse: _house, pNow: _now);
 
       expect(vStatus.alerts, greaterThanOrEqualTo(1));
     });
@@ -84,11 +80,7 @@ void main() {
     });
 
     test('une pièce froide sans cause nette est listée sans cause', () {
-      final vCold = coldRooms(
-        pSensors: [_steady('Chambre', 17)],
-        pHouse: _house,
-        pNow: _now,
-      );
+      final vCold = coldRooms(pSensors: [_steady('Chambre', 17)], pHouse: _house, pNow: _now);
 
       expect(vCold.single.causes, isEmpty);
     });
@@ -111,10 +103,7 @@ void main() {
     });
 
     test('aucune pièce froide : liste vide', () {
-      expect(
-        coldRooms(pSensors: [_steady('Salon', 21)], pHouse: _house, pNow: _now),
-        isEmpty,
-      );
+      expect(coldRooms(pSensors: [_steady('Salon', 21)], pHouse: _house, pNow: _now), isEmpty);
     });
   });
 }

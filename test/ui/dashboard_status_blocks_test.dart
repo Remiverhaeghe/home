@@ -45,11 +45,7 @@ void main() {
         Scaffold(
           body: DashboardColdBlock(
             rooms: const [
-              ColdRoom(
-                room: 'Chambre',
-                temp: 17,
-                causes: [ColdFinding(ColdCause.outdoorCold, 12)],
-              ),
+              ColdRoom(room: 'Chambre', temp: 17, causes: [ColdFinding(ColdCause.outdoorCold, 12)]),
             ],
             links: vLinks,
           ),

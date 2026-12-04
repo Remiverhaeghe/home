@@ -71,13 +71,12 @@ class DashboardColdBlock extends StatelessWidget {
   /// Reçoit la pièce demandée ; l'écran des capteurs ouvre la fiche par-dessus l'accueil.
   final ValueNotifier<RoomRequest?>? links;
 
-  String _cause(AppLocalizations pTexts, ColdFinding pFound) =>
-      switch (pFound.cause) {
-        ColdCause.windowOpen => pTexts.dashColdWindow,
-        ColdCause.outdoorCold => pTexts.dashColdOutdoor,
-        ColdCause.coolsFast => pTexts.dashColdFast,
-        ColdCause.slowHeating => pTexts.dashColdSlow,
-      };
+  String _cause(AppLocalizations pTexts, ColdFinding pFound) => switch (pFound.cause) {
+    ColdCause.windowOpen => pTexts.dashColdWindow,
+    ColdCause.outdoorCold => pTexts.dashColdOutdoor,
+    ColdCause.coolsFast => pTexts.dashColdFast,
+    ColdCause.slowHeating => pTexts.dashColdSlow,
+  };
 
   @override
   Widget build(BuildContext pContext) {

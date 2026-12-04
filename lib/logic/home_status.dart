@@ -85,11 +85,12 @@ List<ColdRoom> coldRooms({
     if (vRoom.temp >= pColdBelow) {
       continue;
     }
-    final vReadings = [
-      for (final vSensor in pSensors)
-        if (vRoom.sensors.contains(vSensor.name) && vSensor.last != null) vSensor,
-    ].map((pSensor) => pSensor.readings).toList()
-      ..sort((pA, pB) => pB.last.at.compareTo(pA.last.at));
+    final vReadings =
+        [
+            for (final vSensor in pSensors)
+              if (vRoom.sensors.contains(vSensor.name) && vSensor.last != null) vSensor,
+          ].map((pSensor) => pSensor.readings).toList()
+          ..sort((pA, pB) => pB.last.at.compareTo(pA.last.at));
     rCold.add(
       ColdRoom(
         room: vRoom.room,
