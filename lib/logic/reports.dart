@@ -12,6 +12,18 @@ import 'units.dart';
 const eveningHour = 20;
 const eveningHourChoices = [17, 18, 19, 20, 21, 22];
 
+/// Heure d'un relevé, sur 24 h ou sur 12 h selon le choix. Écrite à la main : le service n'initialise
+/// pas les données de date d'intl, qu'un format de locale exigerait.
+String _clock(Units pUnits, DateTime pAt) {
+  final vMinutes = pAt.minute.toString().padLeft(2, '0');
+  if (!pUnits.clock12h) {
+    return '${pAt.hour.toString().padLeft(2, '0')}:$vMinutes';
+  }
+  final vHour = pAt.hour % 12 == 0 ? 12 : pAt.hour % 12;
+
+  return '$vHour:$vMinutes ${pAt.hour < 12 ? 'AM' : 'PM'}';
+}
+
 /// Capteurs d'une pièce nommée à l'intérieur, avec le nom de la pièce.
 Iterable<(String, Sensor)> _indoor(List<Sensor> pSensors, House pHouse) sync* {
   for (final vSensor in pSensors) {
@@ -61,9 +73,9 @@ DaySummary? buildEveningSummary(
   return DaySummary(
     title: 'Bilan de la journée',
     body:
-        'Plus froid : ${vLow.$1} (${vUnits.temp(vLow.$2.temp)} à ${vUnits.time(vLow.$2.at)}). '
-        'Plus chaud : ${vHigh.$1} (${vUnits.temp(vHigh.$2.temp)} à ${vUnits.time(vHigh.$2.at)}). '
-        'Plus humide : ${vWet.$1} (${vWet.$2.humidity.round()} % à ${vUnits.time(vWet.$2.at)}).',
+        'Plus froid : ${vLow.$1} (${vUnits.temp(vLow.$2.temp)} à ${_clock(vUnits, vLow.$2.at)}). '
+        'Plus chaud : ${vHigh.$1} (${vUnits.temp(vHigh.$2.temp)} à ${_clock(vUnits, vHigh.$2.at)}). '
+        'Plus humide : ${vWet.$1} (${vWet.$2.humidity.round()} % à ${_clock(vUnits, vWet.$2.at)}).',
   );
 }
 
