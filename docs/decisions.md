@@ -440,3 +440,7 @@ Décision : à partir de 3 tours manqués d'affilée, un capteur n'a plus qu'un 
 Contexte : 26 écrans vivaient dans une liste déroulante au bout de la barre des capteurs, difficile à parcourir, en plus d'une barre du bas à cinq onglets dont Réglages.
 Décision : le cinquième onglet devient « Menu » : une page de tuiles par famille avec une recherche accent-insensible (celle de `searchMatches`). Les Réglages sont la première tuile. Les entrées gardent leur construction dans `SensorsScreen` (elles dépendent de ses contrôleurs), qui expose `menuHub`. Le raccourci de la barre des capteurs ouvre le même menu, sans la tuile Réglages. `StartScreen.settings` garde sa position (4) et désigne désormais le Menu, pour ne pas casser le réglage de démarrage déjà rangé.
 Écarté : un tiroir latéral (un geste de plus sur la plupart des écrans, et la même liste longue) ; déplacer les entrées hors de `SensorsScreen` (refonte plus large, sans gain pour l'utilisateur).
+
+## 2026-12-04 : un capteur muet n'est signalé qu'une fois par demi-journée
+
+Un capteur en limite de portée parle puis se tait : chaque silence d'une heure suivant un relevé était une nouvelle alerte, donc une notification avec son. Une alerte « capteur muet » déjà signalée pour un capteur ne l'est plus pendant 12 heures, même si le capteur a parlé entre-temps. L'alerte reste visible dans l'appli ; seule la notification est retenue. Écarté : allonger le seuil d'une heure, qui retarderait aussi un vrai capteur à plat.

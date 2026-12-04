@@ -46,6 +46,7 @@ class PlanController extends ChangeNotifier {
   final _lastRuns = <String, DateTime>{};
   final _windowSince = <String, DateTime>{};
   var _knownAlerts = <String>{};
+  final _silentSince = <String, DateTime>{};
   var _applied = <PlanCommand>[];
 
   List<Room> get rooms => _settings.rooms;
@@ -384,7 +385,11 @@ class PlanController extends ChangeNotifier {
       pLimits: limits,
       pRooms: sensorRoomOf,
     );
-    final rFresh = freshAlerts(vCurrent, _knownAlerts);
+    final rFresh = withoutRepeatedSilent(
+      freshAlerts(vCurrent, _knownAlerts),
+      _silentSince,
+      pNow,
+    );
     _knownAlerts = {for (final vAlert in vCurrent) vAlert.key};
     notifyListeners();
 
