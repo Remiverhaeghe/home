@@ -29,8 +29,14 @@ class PlanGroupControls extends StatelessWidget {
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
-    final vClims = [for (final vInfo in climsOf(infos)) if (commands.canPower(vInfo)) vInfo];
-    final vStoppable = [for (final vInfo in runningHeaters(infos)) if (commands.canPower(vInfo)) vInfo];
+    final vClims = [
+      for (final vInfo in climsOf(infos))
+        if (commands.canPower(vInfo)) vInfo,
+    ];
+    final vStoppable = [
+      for (final vInfo in runningHeaters(infos))
+        if (commands.canPower(vInfo)) vInfo,
+    ];
     if (vClims.isEmpty && vStoppable.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -47,8 +53,7 @@ class PlanGroupControls extends StatelessWidget {
                 key: const Key('plan-group-on'),
                 icon: const Icon(Icons.power_settings_new),
                 label: Text(vTexts.housePlanAllOn),
-                onPressed: () async =>
-                    _failed(pContext, await commands.powerAll(vClims, on: true)),
+                onPressed: () async => _failed(pContext, await commands.powerAll(vClims, on: true)),
               ),
             if (vStoppable.isNotEmpty)
               OutlinedButton.icon(
@@ -66,8 +71,7 @@ class PlanGroupControls extends StatelessWidget {
             delay: vClims.any((pInfo) => pInfo.kind == PlanDeviceKind.onecta)
                 ? onectaSetpointDelay
                 : setpointDelay,
-            onSend: (pValue) async =>
-                _failed(pContext, await commands.setpointAll(vClims, pValue)),
+            onSend: (pValue) async => _failed(pContext, await commands.setpointAll(vClims, pValue)),
             builder: (pRow, pShown, pLower, pRaise) => Row(
               children: [
                 Expanded(
