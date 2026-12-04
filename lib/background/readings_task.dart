@@ -11,6 +11,7 @@ import '../logic/first_within.dart';
 import '../logic/pending_readings.dart';
 import '../logic/read_effort.dart';
 import '../logic/read_health.dart';
+import '../logic/read_outage.dart';
 import '../logic/reading.dart';
 import '../net/daikin_link.dart';
 import '../net/onecta_link.dart';
@@ -52,6 +53,12 @@ class ReadingsTaskHandler extends TaskHandler {
   var _busy = false;
   DateTime? _lastRound;
   final _misses = <String, int>{};
+
+  /// Début de l'interruption en cours (tous les capteurs muets), tours d'interruption et dernière
+  /// notification envoyée pour elle.
+  DateTime? _outageSince;
+  var _outageRounds = 0;
+  DateTime? _outageNotified;
 
   /// Note un événement du service lui-même, avant tout tour : sans elle, un service qui ne tourne
   /// jamais ne laisse aucune trace.
@@ -186,30 +193,67 @@ class ReadingsTaskHandler extends TaskHandler {
     return false;
   }
 
-  /// Le capteur n'a pas répondu de tout le tour : le tour est compté manqué et noté au journal.
-  Future<void> _giveUp(
+  /// Le capteur n'a pas répondu de tout le tour : le tour est compté manqué ; le journal est écrit
+  /// une seule fois pour tous les capteurs, en fin de tour (`_logMisses`).
+  Future<void> _giveUp(BackgroundFiles pFiles, FollowedDevice pDevice) async {
+    await _recordHealth(pFiles, pDevice.name, pOk: false);
+    _misses[pDevice.id] = (_misses[pDevice.id] ?? 0) + 1;
+  }
+
+  /// Journal et notification de fin de tour : une ligne pour une interruption du relevé (tous les
+  /// capteurs muets), une ligne pour les capteurs isolés, une ligne quand le relevé reprend.
+  Future<void> _logMisses(
     Directory pFolder,
     BackgroundFiles pFiles,
-    FollowedDevice pDevice,
-    int pRank,
+    List<FollowedDevice> pDevices,
+    List<int> pMissed,
+    DateTime pNow,
   ) async {
-    await _recordHealth(pFiles, pDevice.name, pOk: false);
-    final vMisses = (_misses[pDevice.id] ?? 0) + 1;
-    _misses[pDevice.id] = vMisses;
-    if (shouldLogMiss(vMisses)) {
-      try {
-        await FileErrorLogStore(File('${pFolder.path}/journal-erreurs.txt')).append(
-          backgroundMissEntry(
-            DateTime.now(),
-            pRank,
-            vMisses,
-            _lastError[pDevice.id] ?? 'inconnue',
-            pDeviceName: pDevice.name,
+    try {
+      final vLog = FileErrorLogStore(File('${pFolder.path}/journal-erreurs.txt'));
+      final vAll = pDevices.isNotEmpty && pMissed.length == pDevices.length;
+      if (vAll) {
+        _outageSince ??= lastReadOk(await pFiles.loadHealth()) ?? pNow;
+        _outageRounds++;
+        final vFor = pNow.difference(_outageSince!);
+        final vCause = readCause(
+          pRadio: _link.status,
+          pExempt: await FlutterForegroundTask.isIgnoringBatteryOptimizations,
+        );
+        if (shouldLogOutage(_outageRounds)) {
+          await vLog.append(
+            outageEntry(pNow, pFollowed: pDevices.length, pFor: vFor, pCause: vCause),
+          );
+        }
+        if (outageNotifyDue(vFor, _outageNotified, pNow)) {
+          final vNotice = outageNotice(vFor, vCause);
+          await _notifier.showSummary(vNotice.title, vNotice.body, pId: outageNotificationId);
+          _outageNotified = pNow;
+        }
+        return;
+      }
+      if (_outageSince != null) {
+        await vLog.append(resumeEntry(pNow, pNow.difference(_outageSince!)));
+        _outageSince = null;
+        _outageRounds = 0;
+        _outageNotified = null;
+      }
+      final vSilent = [
+        for (final vRank in pMissed)
+          if (shouldLogMiss(_misses[pDevices[vRank].id] ?? 0))
+            (rank: vRank + 1, name: pDevices[vRank].name, misses: _misses[pDevices[vRank].id] ?? 0),
+      ];
+      if (vSilent.isNotEmpty) {
+        await vLog.append(
+          silentSensorsEntry(
+            pNow,
+            vSilent,
+            _lastError[pDevices[pMissed.first].id] ?? 'inconnue',
           ),
         );
-      } on Object {
-        // Le journal ne doit jamais arrêter les relevés
       }
+    } on Object {
+      // Le journal ne doit jamais arrêter les relevés
     }
   }
 
@@ -356,8 +400,9 @@ class ReadingsTaskHandler extends TaskHandler {
         }
       }
       for (final vRank in vMissed) {
-        await _giveUp(vFolder, vFiles, vDevices[vRank], vRank + 1);
+        await _giveUp(vFiles, vDevices[vRank]);
       }
+      await _logMisses(vFolder, vFiles, vDevices, vMissed, DateTime.now());
       await _plan(vFolder, vDetail);
       await _summary(vFolder, vDetail);
       await _archive(vFolder, vDetail);
