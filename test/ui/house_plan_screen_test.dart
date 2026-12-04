@@ -298,15 +298,19 @@ void main() {
   testWidgets('la couleur de température affiche la température de la pièce', (pTester) async {
     await open(pTester);
     expect(find.text('Salon\n20,5 °C'), findsNothing);
+    expect(find.byKey(const Key('plan-heat-legend')), findsNothing);
 
     await pTester.tap(find.byKey(const Key('plan-heat-toggle')));
     await pTester.pumpAndSettle();
 
     expect(find.text('Salon\n20,5 °C'), findsOneWidget);
+    expect(find.byKey(const Key('plan-heat-legend')), findsOneWidget);
+    expect(find.text('14 °C'), findsOneWidget);
 
     await pTester.tap(find.byKey(const Key('plan-iso-toggle')));
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('plan-iso')), findsOneWidget);
+    expect(find.byKey(const Key('plan-heat-legend')), findsOneWidget);
   });
 
   group('réglages depuis le plan', () {

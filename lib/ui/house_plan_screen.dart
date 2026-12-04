@@ -232,6 +232,13 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(vTexts.housePlanIsoHint, style: Theme.of(pContext).textTheme.bodySmall),
+                    if (_heat) ...[
+                      const SizedBox(height: 8),
+                      PlanHeatLegend(
+                        key: const Key('plan-heat-legend'),
+                        format: UnitsScope.of(pContext).temp,
+                      ),
+                    ],
                   ],
                 )
               : ListView(
@@ -253,6 +260,13 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                     _exportable(pContext, _canvas(pContext, vPlan, vFloor)),
                     const SizedBox(height: 8),
                     Text(vTexts.housePlanHint, style: Theme.of(pContext).textTheme.bodySmall),
+                    if (_heat) ...[
+                      const SizedBox(height: 8),
+                      PlanHeatLegend(
+                        key: const Key('plan-heat-legend'),
+                        format: UnitsScope.of(pContext).temp,
+                      ),
+                    ],
                   ],
                 ),
         );
