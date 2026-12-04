@@ -666,6 +666,12 @@ Décision : un bloc `attention` reprend les mêmes alertes, les plus graves d'ab
 Contexte : le menu empilait cinq familles d'écrans ; trouver où régler une pièce ou lire une analyse demandait de le parcourir.
 Décision : avec les onglets, le menu ne garde que les réglages, les données et sauvegardes et l'appli (visite, essai, à propos). Prévisions, comparaison, chronologie et entretien des capteurs sont en tête de l'onglet Appareils ; les écrans de la maison (maison, lieux, plan, calendrier, journal du chantier) en tête de l'onglet Maison. La recherche continue de tout trouver. Sans onglets (écran des capteurs seul), le menu garde toutes ses familles.
 Écarté : un second menu « Plus » (même défaut, un cran plus loin) ; supprimer des écrans.
+
+## 2026-12-04 : les journaux ont un seul écran
+
+Contexte : le journal des erreurs et le rapport vivaient dans À propos, les journaux de réglages et détaillé dans Réglages, les commandes dans la chronologie, les alertes sous les heures calmes ; le rapport de problème reprend déjà les erreurs et le détail, d'où des fichiers qui se recoupent.
+Décision : un écran Journaux à onglets (erreurs avec le rapport, réglages, détail, commandes, alertes), ouvert depuis le menu, Réglages et À propos. Chaque onglet réutilise la vue existante, un onglet sans source n'apparaît pas. La chronologie de la maison garde son écran, sans l'onglet des commandes.
+Écarté : fusionner les fichiers exportés (le rapport en est déjà la somme) ; retirer l'accès par les heures calmes (l'historique des alertes y garde son lien).
 ## 2026-12-04 : le ciel du schéma du soleil a ses propres couleurs
 
 Contexte : le schéma du lever et du coucher reprenait les couleurs du thème (trait gris, disque de la teinte d'accent), peu parlant.
