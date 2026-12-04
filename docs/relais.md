@@ -26,6 +26,29 @@ pas un interrupteur resté collé.
   télécommande, ce qui demande d'ouvrir la télécommande. À faire seulement si l'on est à l'aise
   avec l'électronique ; sinon, garder la télécommande.
 
+## Velux io-homecontrol avec une carte Arduino
+
+Sans passerelle KLF 200, la télécommande reste le seul moyen d'envoyer l'ordre : on la fait
+appuyer par la carte. Le croquis `tool/arduino/velux_relais/velux_relais.ino` répond comme un
+Shelly 1 d'ancienne génération (`GET /relay/<sortie>?turn=on&timer=<s>`), donc Home le pilote avec
+le réglage « Shelly 1 ou 2.5 (ancien) », sans rien d'autre à configurer.
+
+- **Carte** : il faut du Wi-Fi (ESP32, Nano ESP32, UNO R4 WiFi). Une UNO classique n'en a pas. Sur l'Arduino Nano ESP32, les broches `2`, `3` et `4` du croquis sont les repères D2, D3 et D4 de la carte ; carte à choisir dans l'IDE : « Arduino Nano ESP32 ».
+- **Montage** : un optocoupleur (PC817 ou équivalent) par touche. La patte de la LED passe par une
+  résistance de 330 Ω entre la broche de la carte et la masse ; le transistor de l'optocoupleur se
+  soude sur les deux contacts de la touche, sur la carte de la télécommande. L'optocoupleur isole :
+  la carte et la pile de la télécommande ne partagent ni masse ni tension. Si la touche ne répond
+  pas, inverser les deux pattes du transistor.
+- **Sorties** : dans le croquis, la liste `PINS` donne les broches ; la sortie 0 est la première.
+  Une télécommande à trois touches (monter, arrêt, descendre) donne trois sorties, donc trois
+  boutons Home sur la même adresse, avec les sorties 0, 1 et 2.
+- **Wi-Fi** : copier `secrets.example.h` en `secrets.h` et y mettre le réseau. `secrets.h` n'est
+  jamais versionné. La carte s'alimente par USB, à proximité de la télécommande, avec une bonne
+  réception Wi-Fi.
+- **Limites** : Home ne sait pas si la fenêtre est ouverte ou fermée, un appui reste un appui. À
+  régler d'abord sur une seule touche, en vérifiant au multimètre que les deux contacts se
+  ferment bien. Ouvrir la télécommande peut faire perdre la garantie.
+
 Un bouton Home = une sortie d'un boîtier. Une porte, ou un Velux avec ouvrir, fermer et arrêter,
 donne donc un à trois boutons.
 

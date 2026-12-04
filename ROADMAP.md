@@ -19,6 +19,7 @@ Tout doit marcher avec le téléphone seul : pas de NAS, pas de serveur, pas de 
 À chaque fois : un écran de commande, un état lu sur le réseau de la maison, et le lien avec la pièce.
 
 - [x] Velux à radio simple : relais Wi-Fi en parallèle des contacts de la télécommande (une passerelle KLF 200 ne sert qu'aux modèles io-homecontrol)
+- [x] Velux io-homecontrol sans passerelle : carte Arduino à optocoupleurs sur les touches de la télécommande, croquis dans `tool/arduino/velux_relais` (docs/relais.md)
 - [x] Porte de garage : relais Wi-Fi sur le contact sec du moteur, confirmation obligatoire à chaque commande (docs/relais.md)
 - [x] Poêle à pellets Ecoforest : état, marche et arrêt, consigne de température par le réseau de la maison (docs/poele-pellets.md)
 - [ ] Poêle à pellets : réglage de la puissance et libellés des étapes d'allumage et d'alarme, à relever sur le vrai poêle
