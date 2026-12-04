@@ -767,3 +767,10 @@ Décision : l'arc est exclu de l'arbre d'accessibilité (le lever, le coucher et
 Contexte : l'arc du lever et du coucher était figé. Le jour, des nuages et des rayons qui tournent ; la nuit, des étoiles qui scintillent et une étoile filante de temps en temps.
 Décision : un seul `AnimationController` de 40 s, qui répète, fait varier le peintre (nuages, scintillement, trois étoiles filantes par tour, rayons) sans reconstruire de widget (`repaint:` du peintre, dans un `RepaintBoundary`). L'animation s'arrête quand le téléphone demande de réduire les animations ; un réglage global `skyAnimationEnabled` la coupe dans les tests, où une animation sans fin empêche `pumpAndSettle` de finir (`test/flutter_test_config.dart`).
 Écarté : une animation à intervalle de minuterie (réveille le processeur sans l'accord du moteur de rendu) ; un réglage propre à l'appli pour la couper (le réglage du système suffit, à ajouter si la consommation gêne).
+
+## 2026-12-04 : le journal de marche garde 400 jours
+
+Contexte : le journal de marche des clims et du poêle ne gardait que 90 jours, si bien que le bilan de saison était partiel, que le bilan mensuel manquait pour les mois plus anciens et que le bilan annuel ne chiffrait que quelques mois.
+Décision : `keptRunDays` passe de 90 à 400, un peu plus d'une année, pour couvrir une saison de chauffe entière (du 1er octobre) avec de quoi la comparer à la précédente. Le format des fichiers ne change pas (des minutes par jour) : seule la purge est plus lente, quelques centaines d'entrées par appareil. Les saisons gardées dans `saisons.json` restent la mémoire longue.
+Écarté : un journal sans limite (le fichier grossirait sans fin et se relit à chaque lecture de clim) ; garder les 90 jours et reconstituer le reste (les heures de marche passées ne se retrouvent nulle part).
+Limite : les mois d'avant la mise à jour n'ont toujours que ce qui avait été gardé ; l'historique se reconstitue peu à peu.

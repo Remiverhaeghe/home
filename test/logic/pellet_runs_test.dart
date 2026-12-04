@@ -43,7 +43,7 @@ void main() {
 
     expect(vRuns.hoursOver(7, _t0), 3);
     expect(vRuns.hoursOver(30, _t0), 6);
-    final vLater = vRuns.record(DateTime(2027, 3, 10), pOn: false);
+    final vLater = vRuns.record(DateTime(2028, 3, 10), pOn: false);
     expect(vLater.minutesByDay, isEmpty);
   });
 

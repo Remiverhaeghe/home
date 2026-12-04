@@ -48,7 +48,7 @@ void main() {
     });
 
     test('les jours trop anciens sont oubliés', () {
-      final vLog = const RunLog(minutesByDay: {'2026-01-01': 60}).record(_t0, pOn: false);
+      final vLog = const RunLog(minutesByDay: {'2025-01-01': 60}).record(_t0, pOn: false);
 
       expect(vLog.minutesByDay, isEmpty);
     });
