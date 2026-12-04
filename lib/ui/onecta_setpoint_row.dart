@@ -95,7 +95,9 @@ class _OnectaSetpointRowState extends State<OnectaSetpointRow> {
         ),
         Expanded(
           child: Text(
-            AppLocalizations.of(pContext).onectaSetpoint(UnitsScope.of(pContext).tempCompact(vShown)),
+            AppLocalizations.of(
+              pContext,
+            ).onectaSetpoint(UnitsScope.of(pContext).tempCompact(vShown)),
             textAlign: TextAlign.center,
           ),
         ),
