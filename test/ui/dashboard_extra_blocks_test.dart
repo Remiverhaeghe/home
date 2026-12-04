@@ -34,13 +34,17 @@ void main() {
     expect(find.byKey(const Key('dash-alerts-none')), findsOneWidget);
   });
 
-  testWidgets('à surveiller : rien quand tout va bien, le gel avant l\'humidité sinon', (pTester) async {
+  testWidgets('à surveiller : rien quand tout va bien, le gel avant l\'humidité sinon', (
+    pTester,
+  ) async {
     final vFine = Sensor(
       name: 'Salon',
       readings: [Reading(at: vNow, temp: 20, humidity: 50)],
     );
     await pTester.pumpWidget(
-      page(DashboardAlertsBlock(attention: true, sensors: [vFine], house: const House(), now: vNow)),
+      page(
+        DashboardAlertsBlock(attention: true, sensors: [vFine], house: const House(), now: vNow),
+      ),
     );
     expect(find.byKey(const Key('dash-attention')), findsNothing);
     expect(find.byKey(const Key('dash-attention-none')), findsOneWidget);
@@ -69,10 +73,7 @@ void main() {
       pTester.getTopLeft(find.byKey(const Key('dash-alert-Garage|frost'))).dy,
       lessThan(pTester.getTopLeft(find.byKey(const Key('dash-alert-Cave|humidity'))).dy),
     );
-    expect(
-      dashboardAlerts([vWet, vCold], const House(), vNow).first.sensorName,
-      'Garage',
-    );
+    expect(dashboardAlerts([vWet, vCold], const House(), vNow).first.sensorName, 'Garage');
   });
 
   testWidgets('poêle : allumé avec sa consigne, éteint, ou sans réponse', (pTester) async {

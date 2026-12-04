@@ -42,9 +42,7 @@ List<SensorAlert> dashboardAlerts(List<Sensor> pSensors, House pHouse, DateTime 
     },
     pRooms: sensorRooms(pHouse),
   );
-  rAlerts.sort(
-    (pA, pB) => alertLevel(pB.kind).index.compareTo(alertLevel(pA.kind).index),
-  );
+  rAlerts.sort((pA, pB) => alertLevel(pB.kind).index.compareTo(alertLevel(pA.kind).index));
 
   return rAlerts;
 }
