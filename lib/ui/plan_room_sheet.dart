@@ -30,6 +30,14 @@ class _RoomSheet extends StatelessWidget {
   final String room;
   final PlanDevicesLink? link;
 
+  /// Pose d'un coup les appareils que l'appli range déjà dans cette pièce.
+  Future<void> _placeKnown(BuildContext pContext, PlanRoom pRoom) async {
+    for (final vInfo in unplacedFor(controller.plan, link?.infos() ?? const [], pRoom.name)) {
+      final vSpot = devicePoint(controller.plan, pRoom);
+      await controller.placeDevice(vInfo.kind, vInfo.ref, floor: pRoom.floor, x: vSpot.x, y: vSpot.y);
+    }
+  }
+
   Future<void> _place(BuildContext pContext, PlanRoom pRoom) async {
     final vInfo = await chooseDevice(
       pContext,
@@ -201,6 +209,17 @@ class _RoomSheet extends StatelessWidget {
                 ],
                 for (final vDevice in controller.plan.devicesIn(room))
                   _deviceTile(pContext, vDevice),
+                if (unplacedFor(controller.plan, link?.infos() ?? const [], room).isNotEmpty)
+                  TextButton.icon(
+                    key: const Key('plan-place-room-devices'),
+                    icon: const Icon(Icons.auto_fix_high),
+                    label: Text(
+                      vTexts.housePlanPlaceKnown(
+                        unplacedFor(controller.plan, link?.infos() ?? const [], room).length,
+                      ),
+                    ),
+                    onPressed: () => _placeKnown(pContext, vRoom),
+                  ),
                 TextButton.icon(
                   key: const Key('plan-place-device'),
                   icon: const Icon(Icons.add_location_alt_outlined),

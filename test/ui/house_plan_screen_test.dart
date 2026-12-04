@@ -295,6 +295,34 @@ void main() {
     expect(find.byKey(const Key('plan-export')), findsNothing);
   });
 
+  testWidgets('les appareils rangés dans la pièce se posent d\'un coup', (pTester) async {
+    await open(pTester);
+    await vController.removeDevice(PlanDeviceKind.sensor, 'a');
+    await pTester.pumpWidget(
+      localized(
+        HousePlanScreen(
+          controller: vController,
+          house: vHouse,
+          link: PlanDevicesLink(
+            infos: () => const [
+              PlanDeviceInfo(kind: PlanDeviceKind.sensor, ref: 'a', name: 'Capteur salon', room: 'Salon'),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    await pTester.tapAt(
+      pTester.getTopLeft(find.byKey(const Key('plan-zone-Salon-0'))) + const Offset(8, 8),
+    );
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('plan-place-room-devices')));
+    await pTester.pumpAndSettle();
+
+    expect(vController.plan.roomOf(vController.plan.deviceOf(PlanDeviceKind.sensor, 'a')!)?.name, 'Salon');
+    expect(find.byKey(const Key('plan-place-room-devices')), findsNothing);
+  });
+
   group('réglages depuis le plan', () {
     late FakeDaikinLink vDaikin;
     late FakeRelayLink vRelayLink;

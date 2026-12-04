@@ -3,6 +3,28 @@ import 'package:home/logic/house_plan.dart';
 import 'package:home/logic/plan_devices.dart';
 
 void main() {
+  test('les appareils rangés dans une pièce se retrouvent, à la casse près, sans les déjà posés', () {
+    const vInfos = [
+      PlanDeviceInfo(kind: PlanDeviceKind.sensor, ref: 'a', name: 'A', room: 'Salon'),
+      PlanDeviceInfo(kind: PlanDeviceKind.sensor, ref: 'b', name: 'B', room: ' salon '),
+      PlanDeviceInfo(kind: PlanDeviceKind.sensor, ref: 'c', name: 'C', room: 'Cuisine'),
+      PlanDeviceInfo(kind: PlanDeviceKind.clim, ref: 'd', name: 'D'),
+    ];
+    final vPlan = placeDeviceOn(
+      const HousePlan(
+        rooms: [PlanRoom(name: 'Salon', floor: 0, zones: [PlanZone(x: 0, y: 0, width: 4000, depth: 4000)])],
+      ),
+      PlanDeviceKind.sensor,
+      'a',
+      floor: 0,
+      x: 1000,
+      y: 1000,
+    ).$1;
+
+    expect(unplacedFor(vPlan, vInfos, 'Salon').map((pInfo) => pInfo.ref), ['b']);
+    expect(unplacedFor(vPlan, vInfos, 'Garage'), isEmpty);
+  });
+
   groupTests();
 
   const vSalon = PlanRoom(

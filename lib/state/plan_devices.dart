@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../logic/house.dart';
 import '../logic/house_plan.dart';
 import '../logic/onecta.dart';
 import '../logic/plan_devices.dart';
@@ -13,6 +14,13 @@ import 'relay_controller.dart';
 /// Référence du poêle dans le plan : il n'y en a qu'un.
 const stovePlanRef = 'poele';
 
+/// Pièce d'un capteur d'après son emplacement ; null s'il est dehors ou sans pièce.
+String? _roomOf(House pHouse, String pSensor) {
+  final vPlace = pHouse.placeOf(pSensor);
+
+  return vPlace.outdoor || vPlace.room.trim().isEmpty ? null : vPlace.room.trim();
+}
+
 /// Tous les appareils qu'on peut poser sur le plan, avec leur dernier état connu.
 List<PlanDeviceInfo> planDeviceInfos({
   List<Sensor> sensors = const [],
@@ -20,6 +28,7 @@ List<PlanDeviceInfo> planDeviceInfos({
   OnectaController? onecta,
   PelletController? pellet,
   RelayController? relays,
+  House house = const House(),
 }) {
   final vControls = ac?.controls ?? const {};
 
@@ -31,6 +40,7 @@ List<PlanDeviceInfo> planDeviceInfos({
         name: vSensor.title,
         temp: vSensor.last?.temp,
         humidity: vSensor.last?.humidity,
+        room: _roomOf(house, vSensor.name),
       ),
     for (final vUnit in ac?.units ?? const [])
       PlanDeviceInfo(
@@ -39,6 +49,7 @@ List<PlanDeviceInfo> planDeviceInfos({
         name: vUnit.name,
         on: vControls[vUnit.host]?.power,
         target: vControls[vUnit.host]?.setpointDegrees,
+        room: vUnit.sensorName == null ? null : _roomOf(house, vUnit.sensorName!),
       ),
     for (final vClim in onecta?.clims ?? const [])
       PlanDeviceInfo(

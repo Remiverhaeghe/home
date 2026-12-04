@@ -505,6 +505,7 @@ class SensorsScreen extends StatelessWidget {
                     onecta: onectaController,
                     pellet: pelletController,
                     relays: relayController,
+                    house: houseController?.house ?? const House(),
                   ),
                   commands: PlanCommands(
                     ac: acController,

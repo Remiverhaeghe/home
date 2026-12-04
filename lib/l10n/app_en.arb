@@ -563,6 +563,8 @@
   "housePlanFlat": "Flat view",
   "housePlanIsoHint": "Tap a room to adjust it.",
   "housePlanExport": "Export the plan as an image",
+  "housePlanPlaceKnown": "{count, plural, =1{Place this room's device} other{Place this room's {count} devices}}",
+  "@housePlanPlaceKnown": {"placeholders": {"count": {"type": "int"}}},
   "housePlanProblemEmptyName": "Give the room a name.",
   "housePlanProblemDuplicateName": "That name is already taken.",
   "housePlanProblemBadSize": "Sides range from 0.5 to 30 m.",
