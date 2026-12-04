@@ -51,6 +51,11 @@ class BleTp357Link implements Tp357Link {
     final vSeen = <String>{};
     await for (final vDevice in _aBle.scanForDevices(withServices: const [])) {
       if (isTp357Name(vDevice.name) && vSeen.add(vDevice.id)) {
+        onTrace?.call(
+          advertisementTrace(vDevice.name, {
+            for (final vEntry in vDevice.serviceData.entries) vEntry.key.toString(): vEntry.value,
+          }, vDevice.manufacturerData),
+        );
         yield (id: vDevice.id, name: vDevice.name);
       }
     }

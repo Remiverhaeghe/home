@@ -94,8 +94,29 @@ const batteryLevelId = '00002a19';
 
 /// Une ligne du journal détaillé pour une trame : sa taille et ses octets en hexadécimal, de quoi
 /// retrouver un éventuel niveau de pile dans les octets que la mesure n'utilise pas.
-String frameTrace(List<int> pFrame) =>
-    'trame de ${pFrame.length} octets : ${pFrame.map((pByte) => pByte.toRadixString(16).padLeft(2, '0')).join(' ')}';
+String frameTrace(List<int> pFrame) => 'trame de ${pFrame.length} octets : ${hexBytes(pFrame)}';
+
+/// Octets en hexadécimal, séparés par des espaces.
+String hexBytes(List<int> pBytes) =>
+    pBytes.map((pByte) => pByte.toRadixString(16).padLeft(2, '0')).join(' ');
+
+/// Une ligne du journal détaillé pour l'annonce Bluetooth d'un capteur : c'est là, et non dans la
+/// trame de mesure, que les outils libres lisent le niveau de pile des ThermoPro. [pServiceData]
+/// associe l'identifiant d'un service aux octets annoncés.
+String advertisementTrace(
+  String pName,
+  Map<String, List<int>> pServiceData,
+  List<int> pManufacturerData,
+) {
+  final vService = pServiceData.isEmpty
+      ? 'aucun'
+      : pServiceData.entries
+            .map((pEntry) => '${pEntry.key} : ${hexBytes(pEntry.value)}')
+            .join(', ');
+  final vManufacturer = pManufacturerData.isEmpty ? 'aucun' : hexBytes(pManufacturerData);
+
+  return 'annonce de $pName : données de service $vService, données du fabricant $vManufacturer';
+}
 
 /// Une ligne du journal détaillé pour les services d'un capteur, et le niveau de pile signalé quand
 /// le service standard est présent.

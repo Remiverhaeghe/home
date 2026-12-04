@@ -1,0 +1,1 @@
+- Journal détaillé : une ligne « annonce de … » par capteur avec les octets annoncés en Bluetooth, d'où les outils libres lisent le niveau de pile des ThermoPro.
