@@ -442,18 +442,6 @@ Décision : le cinquième onglet devient « Menu » : une page de tuiles par fam
 Écarté : un tiroir latéral (un geste de plus sur la plupart des écrans, et la même liste longue) ; déplacer les entrées hors de `SensorsScreen` (refonte plus large, sans gain pour l'utilisateur).
 
 
-## 2026-12-03 : heures creuses du plan, avance bornée à une heure (lot BE)
-
-Le plan réutilise la plage d'heures creuses déjà réglée avec le coût du chauffage (`marche-clims.json`), sans second réglage. Quand elle se termine au plus une heure avant l'heure de chauffe calculée, la clim chauffe pendant les minutes qui précèdent cette fin : la pièce est chaude à la fin de la plage, au tarif réduit. Au-delà d'une heure, rien ne change : la pièce perdrait en attendant plus que le tarif ne fait gagner. Écarté : un second réglage de plage, qui aurait pu différer du premier.
-
-## 2026-12-03 : le plan pilote aussi les clims du cloud Daikin (lot BE)
-
-Une clim Onecta est vue comme une clim locale : son adresse dans les pièces du plan est son identifiant de sonde (`onecta:appareil/unité`), sa température de pièce vient du journal des sondes, et `evaluatePlan` décide comme pour le réseau de la maison (planning, hors-gel, coups de chaud, préchauffage, heures creuses). Les décisions repartent en commandes Onecta par `OnectaController.apply`, qui n'envoie que ce qui change et respecte le plafond de 200 requêtes par jour. Le plan ne commande que les clims qui ont une pièce réglée, et pas de fenêtre ouverte ni de règles de seuil : elles demandent une mesure rapprochée que le cloud ne donne pas. Une mesure de plus de 2 h 30 ne compte pas. Écarté : relire le cloud à chaque passage, qui viderait le quota.
-
-## 2026-12-03 : scénarios télétravail demain et invités (lot BE)
-
-Deux scénarios s'ajoutent aux puces de Plan sans nouvelle notion : « Télétravail demain » bascule le calendrier du lendemain (même réglage que « Télétravail aujourd'hui »), et « Invités ce soir » pose un coup de chaud « invités » (déjà connu) sur les pièces cochées, au confort au moins, jusqu'à 23 h 30 (deux heures au minimum). Le planning reprend ensuite tout seul. Écarté : « absent ce soir », que le départ avec retour le lendemain couvre déjà.
-
 ## 2026-12-03 : la sauvegarde couvre les réglages du service (lot BE)
 
 L'archive automatique de la semaine existait déjà (quatre gardées, relue après écriture) et couvrait la maison, les sondes et les réglages du plan. Elle oubliait les fichiers du service d'arrière-plan et quelques réglages : capteurs suivis, niveaux d'alerte, rappels, réglages d'aération, saisons, courses du chantier. Ils entrent dans `backupFileNames`, donc dans l'archive et la restauration. `onecta.json` (identifiant, secret, jetons) et `verrou.json` restent dehors, un test le garantit.
