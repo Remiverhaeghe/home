@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/house.dart';
+import '../logic/house_plan.dart';
 import '../logic/place_list.dart';
 import '../state/house_controller.dart';
 import '../state/house_plan_controller.dart';
@@ -86,6 +88,13 @@ class PlaceListScreen extends StatelessWidget {
     }
   }
 
+  /// Pièces des capteurs et du plan qui ne sont pas dans la liste.
+  List<String> _unlisted() => controller.list.unlisted([
+    for (final vPlace in house?.house.places.values ?? const <SensorPlace>[])
+      if (!vPlace.outdoor) vPlace.room,
+    for (final vRoom in plan?.plan.rooms ?? const <PlanRoom>[]) vRoom.name,
+  ]);
+
   int _sensorsIn(String pName) {
     final vKey = pName.toLowerCase();
 
@@ -100,7 +109,7 @@ class PlaceListScreen extends StatelessWidget {
     final vTexts = AppLocalizations.of(pContext);
 
     return ListenableBuilder(
-      listenable: Listenable.merge([controller, ?house]),
+      listenable: Listenable.merge([controller, ?house, ?plan]),
       builder: (pContext, _) {
         final vNames = controller.list.names;
 
@@ -131,6 +140,32 @@ class PlaceListScreen extends StatelessWidget {
                   style: Theme.of(pContext).textTheme.bodySmall,
                 ),
               ),
+              if (_unlisted().isNotEmpty)
+                Card(
+                  key: const Key('place-unlisted'),
+                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(vTexts.placeListUnlisted),
+                        Wrap(
+                          spacing: 8,
+                          children: [
+                            for (final vName in _unlisted())
+                              ActionChip(
+                                key: Key('place-unlisted-$vName'),
+                                avatar: const Icon(Icons.add, size: 18),
+                                label: Text(vName),
+                                onPressed: () => controller.add(vName),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               Expanded(
                 child: ReorderableListView(
                   padding: const EdgeInsets.only(bottom: 96),
