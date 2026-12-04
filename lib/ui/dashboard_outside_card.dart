@@ -51,7 +51,7 @@ String skyLabel(AppLocalizations pTexts, SkyKind pSky) => switch (pSky) {
   return (temp: mean((pReading) => pReading.temp), humidity: mean((pReading) => pReading.humidity));
 }
 
-/// Dehors : température, humidité, ciel, ressenti, vent, pluie, extrêmes du jour et écart avec
+/// Météo : température, humidité, ciel, ressenti, vent, pluie, extrêmes du jour et écart avec
 /// l'air de la maison, d'après la météo (désactivée au départ).
 class DashboardOutsideCard extends StatelessWidget {
   const DashboardOutsideCard({
