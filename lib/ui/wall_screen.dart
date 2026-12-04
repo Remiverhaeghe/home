@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/alerts.dart';
+import '../logic/plan_devices.dart';
 import '../logic/wall_modes.dart';
 import '../logic/wall_tiles.dart';
 import '../state/ac_controller.dart';
@@ -24,12 +25,21 @@ class WallScreen extends StatefulWidget {
     required this.sensors,
     required this.ac,
     required this.display,
+    this.running,
+    this.live,
     this.clock = DateTime.now,
   });
 
   final SensorsController sensors;
   final AcController ac;
   final WallDisplay display;
+
+  /// Appareils connus avec leur état (clims locales et Onecta, poêle) ; sans lui, pas de bandeau
+  /// « En marche ».
+  final List<PlanDeviceInfo> Function()? running;
+
+  /// Ce qui fait changer cette liste en plus des capteurs et des clims locales (Onecta, poêle).
+  final Listenable? live;
 
   /// Heure courante ; remplacée dans les tests.
   final DateTime Function() clock;
@@ -152,10 +162,49 @@ class _WallScreenState extends State<WallScreen> {
                     },
                   ),
                 ),
+                if (widget.running != null)
+                  ListenableBuilder(
+                    listenable: Listenable.merge([widget.sensors, widget.ac, ?widget.live]),
+                    builder: (pContext, _) => _RunningStrip(infos: widget.running!()),
+                  ),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Bandeau des appareils en marche, en bas de l'écran ; rien quand tout est éteint.
+class _RunningStrip extends StatelessWidget {
+  const _RunningStrip({required this.infos});
+
+  final List<PlanDeviceInfo> infos;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vRunning = runningHeaters(infos);
+    if (vRunning.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final vTexts = AppLocalizations.of(pContext);
+    final vUnits = UnitsScope.of(pContext);
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Text(
+        vTexts.wallRunning(
+          vRunning
+              .map(
+                (pInfo) => pInfo.target == null
+                    ? pInfo.name
+                    : '${pInfo.name} ${vUnits.temp(pInfo.target!)}',
+              )
+              .join(' · '),
+        ),
+        key: const Key('wall-running'),
+        style: Theme.of(pContext).textTheme.titleMedium,
       ),
     );
   }

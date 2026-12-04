@@ -461,6 +461,8 @@
   "wallOpen": "Wall display",
   "wallClose": "Leave the wall display",
   "wallEmpty": "Nothing to show: add an air conditioner or import a sensor.",
+  "wallRunning": "Running: {list}",
+  "@wallRunning": {"placeholders": {"list": {"type": "String"}}},
   "wallStale": "Reading older than 30 minutes",
   "wallTurnOn": "Turn on",
   "wallTurnOff": "Turn off",
