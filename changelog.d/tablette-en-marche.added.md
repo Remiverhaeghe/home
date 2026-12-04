@@ -1,0 +1,1 @@
+- Affichage mural : un bandeau « En marche » en bas de l'écran liste les clims (locales et Onecta) et le poêle allumés avec leur consigne ; il disparaît quand tout est éteint.

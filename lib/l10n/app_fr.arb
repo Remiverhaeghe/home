@@ -514,6 +514,8 @@
   "wallOpen": "Affichage mural",
   "wallClose": "Quitter l'affichage mural",
   "wallEmpty": "Rien à afficher : ajoute une climatisation ou importe un capteur.",
+  "wallRunning": "En marche : {list}",
+  "@wallRunning": {"placeholders": {"list": {"type": "String"}}},
   "wallStale": "Relevé de plus de 30 minutes",
   "wallTurnOn": "Allumer",
   "wallTurnOff": "Éteindre",

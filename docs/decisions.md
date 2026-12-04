@@ -713,3 +713,9 @@ Décision : quand au moins deux pièces d'un même étage ont une scène du mêm
 Contexte : le plan n'avait que des scènes lancées à la main ; allumer une clim avant le lever demandait de s'en souvenir. Le service de relevé passe toutes les 5 minutes (parfois moins souvent selon l'économie de batterie) et le téléphone peut être éteint.
 Décision : la scène reçoit une heure facultative (minutes depuis minuit) et se joue une fois par jour dès cette heure, par l'appli ouverte ou, appli fermée, par le service. Le jour de la dernière exécution de chaque scène est noté dans `scenes-heure.json` avant qu'elle soit jouée : une commande qui échoue n'est pas rejouée en boucle. Elle se rattrape jusqu'à 2 h après l'heure ; au-delà elle est sautée pour la journée.
 Écarté : des jours de semaine par scène (le calendrier du plan couvre déjà les jours de repos, à relier plus tard) ; rejouer jusqu'à réussite (allumer une clim à 14 h pour une scène de 6 h 30 surprend).
+
+## 2026-12-04 : la tablette murale montre ce qui chauffe, pas le plan
+
+Contexte : la tablette montrait une tuile par pièce avec les clims locales ; le poêle et les clims Onecta n'y apparaissaient pas, on ne voyait donc pas tout ce qui chauffe.
+Décision : un bandeau en bas liste les appareils allumés (clims locales, Onecta, poêle) avec leur consigne, calculé par `runningHeaters` comme l'accueil. Le plan de la maison n'est pas affiché sur la tablette : l'écran est déjà plein avec les tuiles et leurs gros boutons, et le plan demande de la précision de toucher que le mur ne donne pas.
+Écarté : embarquer l'écran du plan (trop dense en paysage pour une lecture à distance) ; des commandes dans le bandeau (les tuiles gardent les gros boutons).
