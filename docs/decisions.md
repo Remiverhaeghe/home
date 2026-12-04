@@ -743,3 +743,9 @@ Décision : `parseAdvertisementBattery` lit les deux bits de poids faible de l'o
 Contexte : les Velux ne se pilotent que par leurs télécommandes. La passerelle KLF 200 est arrêtée, son protocole binaire n'a pas pu être vérifié et rien ne permet de le tester ici.
 Décision : une carte Wi-Fi à optocoupleurs appuie sur les touches de la télécommande. Le croquis imite l'interface HTTP d'un Shelly 1 d'ancienne génération, que Home sait déjà piloter : aucun code d'appli à écrire, aucune confirmation de position.
 Écarté : un lien KLF 200 écrit sans la spécification ni la passerelle ; le cloud Velux Active (rien sur Internet) ; un relais mécanique sur la télécommande (alimentée en 3 V, l'optocoupleur isole mieux).
+
+## 2026-12-04 : la CI garde les dépendances Gradle et refait une tentative
+
+Contexte : la construction de l'APK a échoué une fois sur un « 429 Too Many Requests » de Maven Central, sans rapport avec le code.
+Décision : cache des dépendances Gradle (clé sur `pubspec.lock` et `build.gradle.kts`) et une seconde tentative de la construction après 30 s.
+Écarté : relancer à la main à chaque refus (le propriétaire ne fait que relire et fusionner) ; plus de deux tentatives (un vrai défaut de construction doit rester visible vite).
