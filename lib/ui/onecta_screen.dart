@@ -169,7 +169,21 @@ class _OnectaScreenState extends State<OnectaScreen> {
                     key: const Key('onecta-refresh'),
                     onPressed: vController.busy
                         ? null
-                        : () => vController.refreshClims(pForce: true),
+                        : () {
+                            if (vController.refreshWait > Duration.zero) {
+                              ScaffoldMessenger.of(pContext).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    vTexts.onectaRefreshWait(
+                                      vController.refreshWait.inSeconds ~/ 60 + 1,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            } else {
+                              vController.refreshClims(pForce: true);
+                            }
+                          },
                     child: Text(vTexts.onectaRefresh),
                   ),
                   OutlinedButton(

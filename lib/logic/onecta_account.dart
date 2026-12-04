@@ -295,6 +295,13 @@ OnectaData parseOnectaData(String pText) {
   );
 }
 
+/// Après une commande, Daikin met une à deux minutes à refléter le changement : une lecture lancée
+/// avant ramènerait l'ancien état et gaspillerait une requête.
+const onectaCommandQuiet = Duration(minutes: 3);
+
+/// Écart minimal entre deux lectures, même demandées à la main.
+const onectaReadGap = Duration(minutes: 2);
+
 /// Écart minimal entre deux lectures du service d'arrière-plan.
 const onectaBackgroundGap = Duration(hours: 2);
 

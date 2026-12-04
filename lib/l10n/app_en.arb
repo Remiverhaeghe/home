@@ -228,6 +228,8 @@
   "onectaConnected": "Account connected",
   "onectaNotConnected": "Account not connected",
   "onectaRefresh": "Refresh state",
+  "onectaRefreshWait": "State already up to date: try again in {minutes} min.",
+  "@onectaRefreshWait": {"placeholders": {"minutes": {"type": "int"}}},
   "onectaLogout": "Sign out",
   "onectaForget": "Forget the account",
   "onectaNoClims": "No air conditioner found on this account.",

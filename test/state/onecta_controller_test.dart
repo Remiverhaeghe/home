@@ -233,6 +233,28 @@ void main() {
       expect(vLink.sent.first, 'onOffMode:on');
     });
 
+    test('pas de relecture dans les trois minutes qui suivent une commande, même forcée', () async {
+      vNow = vNow.add(const Duration(minutes: 10));
+      expect(vController.refreshWait, Duration.zero);
+      await vController.setPower(vController.clims.single, pOn: true);
+      expect(vController.refreshWait, const Duration(minutes: 3));
+
+      final vReads = vLink.reads;
+      await vController.refreshClims(pForce: true);
+      expect(vLink.reads, vReads);
+
+      vNow = vNow.add(const Duration(minutes: 3));
+      expect(vController.refreshWait, Duration.zero);
+      await vController.refreshClims(pForce: true);
+      expect(vLink.reads, vReads + 1);
+    });
+
+    test('après une lecture, il faut attendre deux minutes avant d\'en demander une autre', () {
+      expect(vController.refreshWait, const Duration(minutes: 2));
+      vNow = vNow.add(const Duration(minutes: 1));
+      expect(vController.refreshWait, const Duration(minutes: 1));
+    });
+
     test('lecture seule : refusée', () async {
       final vReadOnly = ReadOnlyController(MemoryReadOnlyStore());
       await vReadOnly.set(pOn: true);

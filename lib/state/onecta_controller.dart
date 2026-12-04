@@ -41,6 +41,7 @@ class OnectaController extends ChangeNotifier {
   var _data = const OnectaData();
   var _clims = <OnectaClim>[];
   DateTime? _lastPoll;
+  DateTime? _lastCommand;
   String? _error;
   var _busy = false;
 
@@ -56,6 +57,21 @@ class OnectaController extends ChangeNotifier {
   String? get clientId => _data.credentials?.clientId;
   List<OnectaClim> get clims => List.unmodifiable(_clims);
   DateTime? get lastPoll => _lastPoll;
+
+  /// Temps à attendre avant qu'une lecture ait un sens : après une lecture ou une commande récente,
+  /// l'état serait le même ou l'ancien. Nul quand on peut relire.
+  Duration get refreshWait {
+    final vNow = _clock();
+    var rWait = Duration.zero;
+    for (final (vFrom, vGap) in [(_lastPoll, onectaReadGap), (_lastCommand, onectaCommandQuiet)]) {
+      final vLeft = vFrom == null ? Duration.zero : vGap - vNow.difference(vFrom);
+      if (vLeft > rWait) {
+        rWait = vLeft;
+      }
+    }
+
+    return rWait;
+  }
   String? get error => _error;
   bool get busy => _busy;
 
@@ -215,8 +231,10 @@ class OnectaController extends ChangeNotifier {
   /// Relit l'état des climatisations. Sans [pForce], rien n'est demandé avant l'écart réglé ([pollMinutes]).
   Future<void> refreshClims({bool pForce = false}) async {
     final vLast = _lastPoll;
+    final vCommand = _lastCommand;
     if (_busy ||
         !connected ||
+        (vCommand != null && _clock().difference(vCommand) < onectaCommandQuiet) ||
         (!pForce &&
             vLast != null &&
             _clock().difference(vLast) < Duration(minutes: _data.pollMinutes))) {
@@ -277,6 +295,7 @@ class OnectaController extends ChangeNotifier {
       }
       await _save(_data.copyWith(budget: _data.budget.spend(_clock())));
       await _link.send(vToken, pClim, pCommand);
+      _lastCommand = _clock();
       _clims = [for (final vClim in _clims) vClim.key == pClim.key ? pAfter(vClim) : vClim];
       _error = null;
       await _save(_data.copyWith(clims: _clims));
