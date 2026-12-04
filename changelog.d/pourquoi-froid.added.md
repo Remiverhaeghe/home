@@ -1,0 +1,1 @@
+- Fiche d'un capteur : section « Pourquoi il fait froid ici ? » quand la pièce est sous 19 °C, avec les causes tirées des relevés (fenêtre ouverte en cours, dehors proche, refroidissement plus rapide que les autres pièces, chauffe lente).

@@ -1,0 +1,1 @@
+- Fiches des capteurs : elles reçoivent l'horloge de l'appli (comme l'accueil), ce qui fixe l'heure dans les tests et les captures ; capture « Pourquoi il fait froid » au README.
