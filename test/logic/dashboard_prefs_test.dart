@@ -56,8 +56,9 @@ void main() {
     final vController = DashboardPrefsController(vStore);
     await vController.load();
 
+    final vWithoutSun = defaultDashBlocks.where((pBlock) => pBlock != DashBlock.sun).toList();
     await vController.setShown(DashBlock.sun, pShown: false);
-    expect(vController.prefs.shown, [DashBlock.weather, DashBlock.saint, DashBlock.house]);
+    expect(vController.prefs.shown, vWithoutSun);
     expect(vStore.saved.shown, vController.prefs.shown);
 
     await vController.setShown(DashBlock.sun, pShown: true);
@@ -65,15 +66,16 @@ void main() {
 
     await vController.move(DashBlock.sun, -1);
     expect(vController.prefs.shown, [
-      DashBlock.weather,
-      DashBlock.saint,
+      ...vWithoutSun.take(vWithoutSun.length - 1),
       DashBlock.sun,
-      DashBlock.house,
+      vWithoutSun.last,
     ]);
+
     await vController.move(DashBlock.weather, -1);
-    await vController.move(DashBlock.house, 1);
     expect(vController.prefs.shown.first, DashBlock.weather);
-    expect(vController.prefs.shown.last, DashBlock.house);
+    final vHouseBefore = vController.prefs.shown.indexOf(DashBlock.house);
+    await vController.move(DashBlock.house, 1);
+    expect(vController.prefs.shown.indexOf(DashBlock.house), vHouseBefore + 1);
 
     await vController.reset();
     expect(vController.prefs.shown, defaultDashBlocks);

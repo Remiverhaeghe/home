@@ -1,0 +1,1 @@
+- Menu : l'historique des commandes rejoint la chronologie, la santé du relevé rejoint l'entretien des capteurs (un onglet chacun), Garage et Velux ne font qu'une entrée, et les pièces du widget s'ouvrent depuis l'écran Pièces. Le bouton du menu en double disparaît de l'écran Capteurs : l'onglet Menu suffit.

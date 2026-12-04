@@ -3,23 +3,37 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/relay.dart';
 import '../state/relay_controller.dart';
+import 'screen_frame.dart';
 
 /// Un gros bouton par commande. La porte de garage demande toujours confirmation. Garage et Velux
 /// ont chacun leur écran ; sans filtre, l'écran montre tous les boutons.
 class RelayScreen extends StatelessWidget {
-  const RelayScreen({super.key, required this.controller, this.kinds = _all});
+  const RelayScreen({
+    super.key,
+    required this.controller,
+    this.kinds = _all,
+    this.embedded = false,
+  });
 
   static const _all = [RelayKind.garage, RelayKind.velux, RelayKind.other];
 
   /// Écran de la porte de garage.
-  const RelayScreen.garage({Key? key, required RelayController controller})
-    : this(key: key, controller: controller, kinds: const [RelayKind.garage]);
+  const RelayScreen.garage({Key? key, required RelayController controller, bool embedded = false})
+    : this(key: key, controller: controller, kinds: const [RelayKind.garage], embedded: embedded);
 
   /// Écran des Velux, avec les commandes d'un autre genre.
-  const RelayScreen.velux({Key? key, required RelayController controller})
-    : this(key: key, controller: controller, kinds: const [RelayKind.velux, RelayKind.other]);
+  const RelayScreen.velux({Key? key, required RelayController controller, bool embedded = false})
+    : this(
+        key: key,
+        controller: controller,
+        kinds: const [RelayKind.velux, RelayKind.other],
+        embedded: embedded,
+      );
 
   final RelayController controller;
+
+  /// Vrai quand l'écran est un onglet d'un écran hôte : sans barre à lui.
+  final bool embedded;
 
   /// Genres de boutons montrés et proposés à l'ajout.
   final List<RelayKind> kinds;
@@ -128,7 +142,8 @@ class RelayScreen extends StatelessWidget {
         ? vTexts.veluxEmpty
         : vTexts.relayEmpty;
 
-    return Scaffold(
+    return screenFrame(
+      embedded: embedded,
       appBar: AppBar(title: Text(vTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _add(pContext),
