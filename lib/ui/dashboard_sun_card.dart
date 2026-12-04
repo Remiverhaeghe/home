@@ -120,10 +120,7 @@ class _DashboardSunCardState extends State<DashboardSunCard> {
   final vEdge = pProgress < 0.5 ? pProgress : 1 - pProgress;
   final vWarmth = (1 - vEdge / 0.18).clamp(0.0, 1.0);
 
-  return (
-    Color.lerp(vDay.$1, vWarm.$1, vWarmth)!,
-    Color.lerp(vDay.$2, vWarm.$2, vWarmth)!,
-  );
+  return (Color.lerp(vDay.$1, vWarm.$1, vWarmth)!, Color.lerp(vDay.$2, vWarm.$2, vWarmth)!);
 }
 
 /// Demi-cercle du lever au coucher ; le soleil y avance dans un ciel qui suit l'heure, et la lune
