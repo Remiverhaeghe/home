@@ -78,4 +78,23 @@ void main() {
     expect(await vCommands.press(vButton), PressResult.sent);
     expect(vLink.pulses, hasLength(1));
   });
+
+  test('un ordre de groupe compte les appareils qui n\'ont pas répondu', () async {
+    final vDaikin = FakeDaikinLink()
+      ..names['10.0.0.5'] = 'Clim'
+      ..states['10.0.0.5'] = FakeDaikinLink.coolingAt22();
+    final vAc = AcController(
+      MemoryAcStore([const AcUnit(name: 'Clim', host: '10.0.0.5')]),
+      vDaikin,
+    );
+    await vAc.load();
+    await vAc.refresh();
+    final vCommands = PlanCommands(ac: vAc);
+
+    expect(await vCommands.powerAll([vClim], on: false), 0);
+    expect(await vCommands.setpointAll([vClim, vButton], 24), 0);
+    vDaikin.refuseWrites = true;
+    expect(await vCommands.powerAll([vClim], on: true), 1);
+    expect(await vCommands.setpointAll([vClim], 20), 1);
+  });
 }

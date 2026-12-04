@@ -54,3 +54,34 @@ PlanDeviceInfo? infoOf(List<PlanDeviceInfo> pInfos, PlacedDevice pDevice) {
 
   return null;
 }
+
+/// Clims (locales ou Onecta) dont l'état est connu : les seules qu'une commande de groupe règle.
+List<PlanDeviceInfo> climsOf(List<PlanDeviceInfo> pInfos) => [
+  for (final vInfo in pInfos)
+    if ((vInfo.kind == PlanDeviceKind.clim || vInfo.kind == PlanDeviceKind.onecta) &&
+        vInfo.on != null)
+      vInfo,
+];
+
+/// Appareils qu'un « tout éteindre » arrête : les clims et le poêle, quand ils fonctionnent.
+List<PlanDeviceInfo> runningHeaters(List<PlanDeviceInfo> pInfos) => [
+  for (final vInfo in pInfos)
+    if (vInfo.on == true &&
+        (vInfo.kind == PlanDeviceKind.clim ||
+            vInfo.kind == PlanDeviceKind.onecta ||
+            vInfo.kind == PlanDeviceKind.stove))
+      vInfo,
+];
+
+/// Consigne moyenne des clims qui en ont une, arrondie au demi-degré ; null s'il n'y en a pas.
+double? averageTarget(List<PlanDeviceInfo> pInfos) {
+  final vTargets = [
+    for (final vInfo in climsOf(pInfos))
+      if (vInfo.target != null) vInfo.target!,
+  ];
+  if (vTargets.isEmpty) {
+    return null;
+  }
+
+  return (vTargets.reduce((pA, pB) => pA + pB) / vTargets.length * 2).round() / 2;
+}

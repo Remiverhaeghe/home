@@ -570,3 +570,9 @@ Décision : le plan ne garde que type, référence et position (`PlacedDevice`) 
 Contexte : le plan doit régler des appareils que les écrans actuels savent déjà piloter.
 Décision : `PlanCommands` n'appelle que `AcController`, `OnectaController`, `PelletController` et `RelayController` ; budget Onecta, lecture seule, pauses entre deux appuis et confirmation d'un Velux ou du garage restent ceux des écrans d'origine. Une consigne passe par `DebouncedSetpoint` (un seul envoi par série d'appuis).
 Écarté : un second chemin de commande propre au plan (deux règles de sécurité à garder identiques).
+
+## 2026-12-04 : commandes de groupe prudentes
+
+Contexte : un grand salon porte quatre clims, un poêle et deux Velux ; commander la pièce d'un coup ne doit rien déclencher de surprenant.
+Décision : « Tout allumer » et la consigne commune ne visent que les clims à l'état connu ; « Tout éteindre » arrête aussi le poêle en marche ; les boutons Velux et garage ne sont jamais actionnés en groupe (pas de retour d'état, confirmation un par un). Un groupe s'envoie appareil après appareil, et le nombre de refus est affiché.
+Écarté : allumer le poêle avec la pièce (un allumage ne se fait pas par surprise) ; envoyer en parallèle (le budget Onecta et les pauses de chaque contrôleur se contournent).

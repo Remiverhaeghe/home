@@ -117,6 +117,31 @@ class PlanCommands {
   };
 
   Future<PressResult> press(PlanDeviceInfo pInfo) => relays!.press(_button(pInfo)!);
+
+  /// Allume ou éteint chaque appareil de la liste, l'un après l'autre (le budget Onecta et les
+  /// pauses de chaque contrôleur s'appliquent). Renvoie le nombre de commandes qui ont échoué.
+  Future<int> powerAll(List<PlanDeviceInfo> pInfos, {required bool on}) async {
+    var rFailed = 0;
+    for (final vInfo in pInfos) {
+      if (canPower(vInfo) && !await power(vInfo, on: on)) {
+        rFailed++;
+      }
+    }
+
+    return rFailed;
+  }
+
+  /// Règle la consigne de chaque appareil de la liste. Renvoie le nombre de commandes échouées.
+  Future<int> setpointAll(List<PlanDeviceInfo> pInfos, double pValue) async {
+    var rFailed = 0;
+    for (final vInfo in pInfos) {
+      if (canSetpoint(vInfo) && !await setpoint(vInfo, pValue)) {
+        rFailed++;
+      }
+    }
+
+    return rFailed;
+  }
 }
 
 /// Tout ce dont le plan a besoin des autres écrans : la liste des appareils, ce qui la fait changer

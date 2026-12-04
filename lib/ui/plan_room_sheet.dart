@@ -7,6 +7,8 @@ import '../state/plan_devices.dart';
 import '../state/house_plan_controller.dart';
 import 'plan_device_marker.dart';
 import 'plan_device_sheet.dart';
+import 'plan_group_controls.dart';
+import 'plan_zone_sheet.dart';
 import 'plan_room_dialogs.dart';
 
 /// Feuille d'une pièce : nom, surface, zones, suppression.
@@ -47,6 +49,16 @@ class _RoomSheet extends StatelessWidget {
     if (pContext.mounted) {
       _say(pContext, vProblem);
     }
+  }
+
+  /// Description de chaque appareil posé dont la source existe encore.
+  List<PlanDeviceInfo> _infosOf(List<PlacedDevice> pDevices) {
+    final vInfos = link?.infos() ?? const <PlanDeviceInfo>[];
+
+    return [
+      for (final vDevice in pDevices)
+        if (infoOf(vInfos, vDevice) case final PlanDeviceInfo vInfo) vInfo,
+    ];
   }
 
   Widget _deviceTile(BuildContext pContext, PlacedDevice pDevice) {
@@ -133,16 +145,29 @@ class _RoomSheet extends StatelessWidget {
                       }
                     },
                     trailing: vRoom.zones.length > 1
-                        ? IconButton(
-                            key: Key('plan-zone-delete-$vIndex'),
-                            tooltip: vTexts.housePlanDeleteZone,
-                            icon: const Icon(Icons.delete_outline),
-                            onPressed: () async {
-                              final vProblem = await controller.removeZone(room, vIndex);
-                              if (pContext.mounted) {
-                                _say(pContext, vProblem);
-                              }
-                            },
+                        ? Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (link != null)
+                                IconButton(
+                                  key: Key('plan-zone-control-$vIndex'),
+                                  tooltip: vTexts.housePlanGroupZone,
+                                  icon: const Icon(Icons.tune),
+                                  onPressed: () =>
+                                      showZoneSheet(pContext, controller, room, vIndex, link!),
+                                ),
+                              IconButton(
+                                key: Key('plan-zone-delete-$vIndex'),
+                                tooltip: vTexts.housePlanDeleteZone,
+                                icon: const Icon(Icons.delete_outline),
+                                onPressed: () async {
+                                  final vProblem = await controller.removeZone(room, vIndex);
+                                  if (pContext.mounted) {
+                                    _say(pContext, vProblem);
+                                  }
+                                },
+                              ),
+                            ],
                           )
                         : null,
                   ),
@@ -168,6 +193,12 @@ class _RoomSheet extends StatelessWidget {
                 ),
                 const Divider(),
                 Text(vTexts.housePlanDevices, style: Theme.of(pContext).textTheme.titleSmall),
+                if (link != null) ...[
+                  PlanGroupControls(
+                    infos: _infosOf(controller.plan.devicesIn(room)),
+                    commands: link!.commands,
+                  ),
+                ],
                 for (final vDevice in controller.plan.devicesIn(room))
                   _deviceTile(pContext, vDevice),
                 TextButton.icon(

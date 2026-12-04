@@ -3,6 +3,8 @@ import 'package:home/logic/house_plan.dart';
 import 'package:home/logic/plan_devices.dart';
 
 void main() {
+  groupTests();
+
   const vSalon = PlanRoom(
     name: 'Salon',
     floor: 0,
@@ -39,5 +41,30 @@ void main() {
 
     expect(infoOf(vInfos, vDevice)?.name, 'Clim');
     expect(infoOf(vInfos, vGone), isNull);
+  });
+}
+
+void groupTests() {
+  const vInfos = [
+    PlanDeviceInfo(kind: PlanDeviceKind.sensor, ref: 'a', name: 'Capteur', temp: 20),
+    PlanDeviceInfo(kind: PlanDeviceKind.clim, ref: '1', name: 'Clim 1', on: true, target: 21),
+    PlanDeviceInfo(kind: PlanDeviceKind.onecta, ref: '2', name: 'Clim 2', on: false, target: 22.5),
+    PlanDeviceInfo(kind: PlanDeviceKind.clim, ref: '3', name: 'Clim inconnue'),
+    PlanDeviceInfo(kind: PlanDeviceKind.stove, ref: 'poele', name: 'Poêle', on: true, target: 20),
+    PlanDeviceInfo(kind: PlanDeviceKind.relay, ref: 'Velux', name: 'Velux'),
+  ];
+
+  test('un groupe ne règle que les clims dont l\'état est connu', () {
+    expect(climsOf(vInfos).map((pInfo) => pInfo.ref), ['1', '2']);
+  });
+
+  test('tout éteindre vise ce qui fonctionne, poêle compris, jamais un relais', () {
+    expect(runningHeaters(vInfos).map((pInfo) => pInfo.ref), ['1', 'poele']);
+  });
+
+  test('la consigne commune est la moyenne des clims, au demi-degré', () {
+    expect(averageTarget(vInfos), 22);
+    expect(averageTarget(const []), isNull);
+    expect(averageTarget([vInfos.first]), isNull);
   });
 }

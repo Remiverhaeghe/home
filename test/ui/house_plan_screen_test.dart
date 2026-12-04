@@ -242,9 +242,14 @@ void main() {
       addTearDown(pTester.view.reset);
       vDaikin = FakeDaikinLink()
         ..names['10.0.0.5'] = 'Clim nord'
-        ..states['10.0.0.5'] = FakeDaikinLink.coolingAt22();
+        ..states['10.0.0.5'] = FakeDaikinLink.coolingAt22()
+        ..names['10.0.0.6'] = 'Clim sud'
+        ..states['10.0.0.6'] = FakeDaikinLink.coolingAt22();
       vAc = AcController(
-        MemoryAcStore([const AcUnit(name: 'Clim nord', host: '10.0.0.5')]),
+        MemoryAcStore([
+          const AcUnit(name: 'Clim nord', host: '10.0.0.5'),
+          const AcUnit(name: 'Clim sud', host: '10.0.0.6'),
+        ]),
         vDaikin,
       );
       await vAc.load();
@@ -329,6 +334,62 @@ void main() {
       await pTester.pumpAndSettle();
 
       expect(find.text('Le boîtier n\'a pas répondu.'), findsOneWidget);
+    });
+
+    testWidgets('la pièce s\'éteint, se rallume et prend une consigne commune', (pTester) async {
+      await openWithDevices(pTester);
+      await vController.placeDevice(PlanDeviceKind.clim, '10.0.0.6', floor: 0, x: 2000, y: 1000);
+      await pTester.pump();
+
+      await pTester.tapAt(
+        pTester.getTopLeft(find.byKey(const Key('plan-zone-Salon-0'))) + const Offset(8, 8),
+      );
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('plan-group-off')));
+      await pTester.pumpAndSettle();
+      expect(vDaikin.written.map((pWrite) => (pWrite.$1, pWrite.$2.power)).toSet(), {
+        ('10.0.0.5', false),
+        ('10.0.0.6', false),
+      });
+
+      vDaikin.written.clear();
+      await pTester.tap(find.byKey(const Key('plan-group-on')));
+      await pTester.pumpAndSettle();
+      expect(vDaikin.written.every((pWrite) => pWrite.$2.power), isTrue);
+      expect(vDaikin.written, hasLength(2));
+
+      vDaikin.written.clear();
+      await pTester.tap(find.byKey(const Key('plan-group-raise')));
+      await pTester.pump(setpointDelay);
+      await pTester.pumpAndSettle();
+      expect(vDaikin.written.map((pWrite) => pWrite.$2.setpointDegrees).toSet(), {22.5});
+      expect(vDaikin.written, hasLength(2));
+    });
+
+    testWidgets('une zone ne commande que ses appareils', (pTester) async {
+      await openWithDevices(pTester);
+      await vController.addZone('Salon', zoneName: 'Coin repas', width: 2000, depth: 2000);
+      final vZone = vController.plan.roomNamed('Salon')!.zones[1];
+      await vController.placeDevice(
+        PlanDeviceKind.clim,
+        '10.0.0.6',
+        floor: 0,
+        x: vZone.x + 500,
+        y: vZone.y + 500,
+      );
+      await pTester.pump();
+
+      await pTester.tapAt(
+        pTester.getTopLeft(find.byKey(const Key('plan-zone-Salon-0'))) + const Offset(8, 8),
+      );
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('plan-zone-control-1')));
+      await pTester.pumpAndSettle();
+      expect(find.text('Coin repas'), findsWidgets);
+      await pTester.tap(find.byKey(const Key('plan-group-off')));
+      await pTester.pumpAndSettle();
+
+      expect(vDaikin.written.map((pWrite) => pWrite.$1), ['10.0.0.6']);
     });
   });
 }

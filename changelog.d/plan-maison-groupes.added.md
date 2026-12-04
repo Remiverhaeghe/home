@@ -1,0 +1,1 @@
+- Plan de la maison : commander une pièce ou une de ses zones d'un coup (tout allumer, tout éteindre, consigne commune des clims), avec le nombre d'appareils qui n'ont pas répondu.
