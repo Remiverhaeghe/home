@@ -216,6 +216,18 @@ class RoomsScreen extends StatelessWidget {
                 ],
               ),
             ),
+          if (files != null)
+            IconButton(
+              key: const Key('rooms-widget'),
+              tooltip: vTexts.widgetRoomsOpen,
+              icon: const Icon(Icons.widgets_outlined),
+              onPressed: () => Navigator.of(pContext).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      WidgetRoomsScreen(files: files!, sensors: sensors, house: house.house),
+                ),
+              ),
+            ),
         ],
       ),
       body: ListenableBuilder(
