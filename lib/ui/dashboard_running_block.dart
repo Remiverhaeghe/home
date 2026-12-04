@@ -38,9 +38,8 @@ class DashboardRunningBlock extends StatelessWidget {
     PlanDeviceInfo pInfo,
     double pDelta,
   ) async {
-    final vTarget = ((pInfo.target! + pDelta).clamp(sceneSetpointMin, sceneSetpointMax) * 2)
-            .round() /
-        2;
+    final vTarget =
+        ((pInfo.target! + pDelta).clamp(sceneSetpointMin, sceneSetpointMax) * 2).round() / 2;
     final vMessenger = ScaffoldMessenger.of(pContext);
     if (!await onSetpoint!(pInfo, vTarget)) {
       vMessenger.showSnackBar(SnackBar(content: Text(pTexts.dashRunningFailed(pInfo.name))));
@@ -63,8 +62,7 @@ class DashboardRunningBlock extends StatelessWidget {
           children: [
             Text(vTexts.dashRunningTitle, style: Theme.of(pContext).textTheme.titleMedium),
             const SizedBox(height: 8),
-            if (vRunning.isEmpty)
-              Text(vTexts.dashRunningNone, key: const Key('dash-running-none')),
+            if (vRunning.isEmpty) Text(vTexts.dashRunningNone, key: const Key('dash-running-none')),
             for (final vInfo in vRunning)
               Row(
                 key: Key('dash-running-${vInfo.ref}'),
