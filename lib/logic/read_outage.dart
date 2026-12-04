@@ -22,7 +22,8 @@ String readCauseText(ReadCause pCause) => switch (pCause) {
   ReadCause.noPermission => 'accès Bluetooth refusé à Home',
   ReadCause.locationOff => 'localisation coupée (Android l\'exige pour le Bluetooth)',
   ReadCause.batterySaver => 'économie de batterie active pour Home, Android peut couper le relevé',
-  ReadCause.silent => 'Bluetooth prêt, mais les capteurs ne répondent pas (hors de portée ou éteints)',
+  ReadCause.silent =>
+    'Bluetooth prêt, mais les capteurs ne répondent pas (hors de portée ou éteints)',
 };
 
 /// Heure du dernier relevé réussi, tous capteurs confondus ; null si aucun n'a jamais réussi.
@@ -63,7 +64,12 @@ String _stamp(DateTime pAt) =>
     '${pAt.hour.toString().padLeft(2, '0')}:${pAt.minute.toString().padLeft(2, '0')}';
 
 /// Ligne du journal pour un relevé interrompu.
-String outageEntry(DateTime pAt, {required int pFollowed, required Duration pFor, required ReadCause pCause}) =>
+String outageEntry(
+  DateTime pAt, {
+  required int pFollowed,
+  required Duration pFor,
+  required ReadCause pCause,
+}) =>
     '${_stamp(pAt)} Relevé en arrière-plan interrompu depuis ${outageDuration(pFor)} : '
     '$pFollowed capteur(s) sur $pFollowed sans mesure. Cause probable : ${readCauseText(pCause)}';
 
@@ -77,7 +83,9 @@ String silentSensorsEntry(
   List<({int rank, String name, int misses})> pSensors,
   Object pError,
 ) {
-  final vList = pSensors.map((pSensor) => '${pSensor.rank} (${pSensor.name}, ${pSensor.misses} tours)');
+  final vList = pSensors.map(
+    (pSensor) => '${pSensor.rank} (${pSensor.name}, ${pSensor.misses} tours)',
+  );
 
   return '${_stamp(pAt)} Relevé en arrière-plan : capteur ${vList.join(', ')} sans mesure '
       '(${pError.runtimeType})';
@@ -95,6 +103,7 @@ bool outageNotifyDue(Duration pFor, DateTime? pLastNotified, DateTime pNow) =>
 /// Titre et texte de la notification.
 ({String title, String body}) outageNotice(Duration pFor, ReadCause pCause) => (
   title: 'Relevé interrompu depuis ${outageDuration(pFor)}',
-  body: 'Aucun capteur ne répond. Cause probable : ${readCauseText(pCause)}. '
+  body:
+      'Aucun capteur ne répond. Cause probable : ${readCauseText(pCause)}. '
       'Le relevé reprendra tout seul dès que possible.',
 );

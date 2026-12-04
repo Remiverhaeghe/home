@@ -63,11 +63,7 @@ class DashboardRunningBlock extends StatelessWidget {
     }
   }
 
-  Future<void> _turnOn(
-    BuildContext pContext,
-    AppLocalizations pTexts,
-    PlanDeviceInfo pInfo,
-  ) async {
+  Future<void> _turnOn(BuildContext pContext, AppLocalizations pTexts, PlanDeviceInfo pInfo) async {
     final vMessenger = ScaffoldMessenger.of(pContext);
     if (!await onTurnOn!(pInfo, turnOnSetpoint)) {
       vMessenger.showSnackBar(SnackBar(content: Text(pTexts.dashRunningTurnOnFailed(pInfo.name))));
