@@ -448,3 +448,8 @@ Atelier doit pouvoir compter le chauffage dans le coût d'un chantier. Plutôt q
 ## 2026-12-03 : la sauvegarde couvre les réglages du service (lot BE)
 
 L'archive automatique de la semaine existait déjà (quatre gardées, relue après écriture) et couvrait la maison, les sondes et les réglages du plan. Elle oubliait les fichiers du service d'arrière-plan et quelques réglages : capteurs suivis, niveaux d'alerte, rappels, réglages d'aération, saisons, courses du chantier. Ils entrent dans `backupFileNames`, donc dans l'archive et la restauration. `onecta.json` (identifiant, secret, jetons) et `verrou.json` restent dehors, un test le garantit.
+## 2026-12-04 : menu rangé par usage, en cinq familles
+
+Contexte : « Maison et analyses » mêlait des écrans de maison et des rapports, « Outils et journaux » rassemblait des réglages d'affichage, de l'aide et du diagnostic.
+Décision : Maison (pièces, widget, maison, calendrier, chantier, entretien), Chauffage et commandes (pilotage d'abord, clims, poêle, garage, Velux, historique des commandes), Analyses et conseils (prévisions, comparaison, chronologie, santé du relevé), Données et sauvegardes, Appli et affichage (affichage mural, affichage, rappels, visite, test, à propos). La recherche reprend les mêmes entrées : seul le rangement change.
+Écarté : garder les quatre familles et trier dedans (la liste « Maison » restait un fourre-tout) ; une rangée de favoris (à reprendre après la fusion des écrans proches).
