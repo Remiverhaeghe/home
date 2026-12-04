@@ -1,0 +1,1 @@
+- Accueil : le schéma du lever et du coucher du soleil a un ciel qui suit l'heure (bleu le jour, orangé à l'aube et au crépuscule, étoilé avec la lune la nuit), un soleil avec halo et rayons et un sol.

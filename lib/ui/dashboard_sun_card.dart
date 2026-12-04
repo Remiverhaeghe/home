@@ -10,8 +10,9 @@ import '../logic/sun_arc.dart';
 import '../logic/sun_times.dart';
 import 'dashboard_title.dart';
 
-/// Lever et coucher du soleil du jour, avec un schéma où le soleil avance au fil de l'heure. Les
-/// heures viennent des seules coordonnées de la maison, sans réseau.
+/// Lever et coucher du soleil du jour, avec un schéma où le soleil avance au fil de l'heure dans un
+/// ciel qui change : bleu le jour, chaud à l'aube et au crépuscule, étoilé la nuit. Les heures
+/// viennent des seules coordonnées de la maison, sans réseau.
 class DashboardSunCard extends StatefulWidget {
   const DashboardSunCard({super.key, required this.location, this.clock = DateTime.now});
 
@@ -81,9 +82,6 @@ class _DashboardSunCardState extends State<DashboardSunCard> {
                   painter: _SunArcPainter(
                     progress: sunProgress(vTimes, _now),
                     before: _now.isBefore(vTimes.sunrise),
-                    line: vTheme.colorScheme.outline,
-                    sun: vTheme.colorScheme.tertiary,
-                    night: vTheme.colorScheme.secondary,
                   ),
                 ),
               ),
@@ -111,35 +109,80 @@ class _DashboardSunCardState extends State<DashboardSunCard> {
   }
 }
 
-/// Demi-cercle du lever au coucher ; le soleil y avance, et reste sous la ligne la nuit.
+/// Le ciel du schéma : bleu le jour, orangé près du lever et du coucher, bleu nuit sinon.
+(Color, Color) skyColors(double? pProgress) {
+  const vNight = (Color(0xFF0B1B3A), Color(0xFF2B3F66));
+  const vDay = (Color(0xFF4FA3E0), Color(0xFFBFE3F7));
+  const vWarm = (Color(0xFFE8825A), Color(0xFFFBD38D));
+  if (pProgress == null) {
+    return vNight;
+  }
+  final vEdge = pProgress < 0.5 ? pProgress : 1 - pProgress;
+  final vWarmth = (1 - vEdge / 0.18).clamp(0.0, 1.0);
+
+  return (
+    Color.lerp(vDay.$1, vWarm.$1, vWarmth)!,
+    Color.lerp(vDay.$2, vWarm.$2, vWarmth)!,
+  );
+}
+
+/// Demi-cercle du lever au coucher ; le soleil y avance dans un ciel qui suit l'heure, et la lune
+/// prend sa place la nuit.
 class _SunArcPainter extends CustomPainter {
-  _SunArcPainter({
-    required this.progress,
-    required this.before,
-    required this.line,
-    required this.sun,
-    required this.night,
-  });
+  _SunArcPainter({required this.progress, required this.before});
 
   final double? progress;
   final bool before;
-  final Color line;
-  final Color sun;
-  final Color night;
+
+  /// Étoiles de la nuit, en parts de la largeur et de la hauteur du ciel.
+  static const _stars = [
+    Offset(0.08, 0.18),
+    Offset(0.22, 0.42),
+    Offset(0.37, 0.12),
+    Offset(0.55, 0.3),
+    Offset(0.7, 0.14),
+    Offset(0.84, 0.38),
+    Offset(0.93, 0.16),
+  ];
 
   @override
   void paint(Canvas pCanvas, Size pSize) {
-    final vBase = pSize.height - 8;
-    final vRadius = math.min(pSize.width / 2 - 12, vBase - 8);
+    final vSky = skyColors(progress);
+    final vRect = Offset.zero & pSize;
+    final vShape = RRect.fromRectAndRadius(vRect, const Radius.circular(12));
+    pCanvas
+      ..save()
+      ..clipRRect(vShape)
+      ..drawRect(
+        vRect,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [vSky.$1, vSky.$2],
+          ).createShader(vRect),
+      );
+    final vNight = progress == null;
+    if (vNight) {
+      final vStar = Paint()..color = Colors.white.withValues(alpha: 0.8);
+      for (final vAt in _stars) {
+        pCanvas.drawCircle(Offset(vAt.dx * pSize.width, vAt.dy * pSize.height), 1.3, vStar);
+      }
+    }
+    final vBase = pSize.height - 14;
+    final vRadius = math.min(pSize.width / 2 - 24, vBase - 22);
     final vCenter = Offset(pSize.width / 2, vBase);
     final vArc = Rect.fromCircle(center: vCenter, radius: vRadius);
-    final vLine = Paint()
-      ..color = line
+    final vTrack = Path()..addArc(vArc, math.pi, math.pi);
+    final vGuide = Paint()
+      ..color = Colors.white.withValues(alpha: 0.55)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
-    pCanvas
-      ..drawLine(Offset(0, vBase), Offset(pSize.width, vBase), vLine)
-      ..drawArc(vArc, math.pi, math.pi, false, vLine..color = line.withValues(alpha: 0.5));
+    for (final vMetric in vTrack.computeMetrics()) {
+      for (var vAt = 0.0; vAt < vMetric.length; vAt += 12) {
+        pCanvas.drawPath(vMetric.extractPath(vAt, math.min(vAt + 6, vMetric.length)), vGuide);
+      }
+    }
     final vProgress = progress;
     if (vProgress != null) {
       pCanvas.drawArc(
@@ -148,21 +191,61 @@ class _SunArcPainter extends CustomPainter {
         math.pi * vProgress,
         false,
         Paint()
-          ..color = sun
+          ..color = const Color(0xFFFFC83D)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 3,
+          ..strokeWidth = 3
+          ..strokeCap = StrokeCap.round,
       );
     }
-    // Avant le lever le soleil attend à gauche, après le coucher il est parti à droite, sous la ligne
+    // Le sol : une bande sombre sous l'horizon, qui cache le soleil et la lune hors du jour
     final vAngle = math.pi * (vProgress ?? (before ? 0 : 1));
-    final vSun = Offset(
+    final vBody = Offset(
       vCenter.dx - vRadius * math.cos(vAngle),
       vCenter.dy - vRadius * math.sin(vAngle),
     );
-    pCanvas.drawCircle(vSun, 9, Paint()..color = vProgress == null ? night : sun);
+    if (vNight) {
+      _moon(pCanvas, Offset(pSize.width * (before ? 0.78 : 0.22), pSize.height * 0.34), vSky.$1);
+    } else {
+      _sun(pCanvas, vBody);
+    }
+    pCanvas
+      ..drawRect(
+        Rect.fromLTWH(0, vBase, pSize.width, pSize.height - vBase),
+        Paint()..color = vNight ? const Color(0xFF0A1220) : const Color(0xFF3E5C3A),
+      )
+      ..restore();
+  }
+
+  void _sun(Canvas pCanvas, Offset pAt) {
+    pCanvas
+      ..drawCircle(
+        pAt,
+        26,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              const Color(0xFFFFC83D).withValues(alpha: 0.55),
+              const Color(0xFFFFC83D).withValues(alpha: 0),
+            ],
+          ).createShader(Rect.fromCircle(center: pAt, radius: 26)),
+      )
+      ..drawCircle(pAt, 10, Paint()..color = const Color(0xFFFFD54F));
+    final vRay = Paint()
+      ..color = const Color(0xFFFFE082)
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    for (var vIndex = 0; vIndex < 8; vIndex++) {
+      final vDir = Offset(math.cos(vIndex * math.pi / 4), math.sin(vIndex * math.pi / 4));
+      pCanvas.drawLine(pAt + vDir * 14, pAt + vDir * 19, vRay);
+    }
+  }
+
+  void _moon(Canvas pCanvas, Offset pAt, Color pSky) {
+    pCanvas
+      ..drawCircle(pAt, 11, Paint()..color = const Color(0xFFF1F4FA))
+      ..drawCircle(pAt + const Offset(5, -3), 10, Paint()..color = pSky);
   }
 
   @override
-  bool shouldRepaint(_SunArcPainter pOld) =>
-      pOld.progress != progress || pOld.before != before || pOld.sun != sun || pOld.line != line;
+  bool shouldRepaint(_SunArcPainter pOld) => pOld.progress != progress || pOld.before != before;
 }

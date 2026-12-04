@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/ui/dashboard_sun_card.dart';
 import 'package:home/app.dart';
 import 'package:home/logic/dashboard_prefs.dart';
 import 'package:home/logic/house.dart';
@@ -12,6 +13,8 @@ import 'package:home/storage/house_store.dart';
 import 'package:home/storage/sensor_store.dart';
 
 void main() {
+  skyTests();
+
   Future<DashboardPrefsController> open(
     WidgetTester pTester, {
     HouseLocation? pLocation,
@@ -168,5 +171,20 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(vPrefs.prefs.start, StartScreen.sensors);
+  });
+}
+
+void skyTests() {
+  test('le ciel est bleu à midi, orangé près du lever et du coucher, bleu nuit la nuit', () {
+    final vNight = skyColors(null);
+    final vNoon = skyColors(0.5);
+    final vDawn = skyColors(0.125);
+    final vDusk = skyColors(0.875);
+
+    expect(vNight.$1, const Color(0xFF0B1B3A));
+    expect(vNoon.$1, const Color(0xFF4FA3E0));
+    expect(vDawn.$1, isNot(vNoon.$1));
+    expect(vDawn.$1, vDusk.$1);
+    expect(skyColors(0.25).$1, vNoon.$1);
   });
 }
