@@ -36,7 +36,7 @@ Home sur un écran dans la pièce principale, avec une vue 3D de la maison et la
 - [x] Lieu de la maison saisi à la main et emplacement des capteurs (pièce, niveau, extérieur), liste groupée par niveau
 - [x] Sauvegarde et restauration de toute la configuration en un fichier
 - [x] Thème clair et taille du texte au choix
-- [ ] Unités (°F, 12 h) : le formateur unique existe ; Onecta, les conseils de prévision et les règles de fenêtre le suivent, il reste les textes des rapports, des PDF, des notifications et les seuils écrits en °C
+- [ ] Unités (°F, 12 h) : le formateur unique existe ; Onecta, les conseils de prévision et les règles de fenêtre le suivent, les alertes de gel des écrans le suivent aussi ; il reste les rapports, les PDF, les notifications du service d'arrière-plan (qui ne lisent pas les réglages d'affichage) et les seuils écrits en °C
 - [x] Deux capteurs sur les mêmes courbes, notes datées avec effet avant et après
 - [ ] Bilan mensuel en PDF : demande une bibliothèque PDF à ajouter et à vérifier en CI
 - [x] Écran des pièces : mesure du moment, pièce la plus fraîche et la plus humide, humidité visée par pièce, conseils d'aération
@@ -188,3 +188,5 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Lieux, contrôle : les pièces des capteurs et du plan absentes de la liste sont proposées à l'ajout d'un toucher
 - [x] Accueil, plan en miniature : un bloc montre le plan coloré par température et ouvre le plan complet
 - [ ] Accueil, suite : actions rapides (départ, retour, scènes, tout éteindre), ce qui est en marche, ce qui demande ton attention, schéma lever et coucher du soleil plus joli
+- [x] Plan, scènes par pièce : nom, marche avec consigne ou arrêt, jouées d'un toucher, rangées dans `plan-maison.json`
+- [x] Plan, couleur d'humidité : le bouton de couleur fait aussi voir l'humidité moyenne de chaque pièce

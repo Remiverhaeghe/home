@@ -22,9 +22,8 @@ String dashBlockLabel(AppLocalizations pTexts, DashBlock pBlock) => switch (pBlo
 
 String startScreenLabel(AppLocalizations pTexts, StartScreen pScreen) => switch (pScreen) {
   StartScreen.home => pTexts.navHome,
-  StartScreen.sensors => pTexts.navSensors,
+  StartScreen.sensors => pTexts.navDevices,
   StartScreen.rooms => pTexts.navRooms,
-  StartScreen.heating => pTexts.navHeating,
   StartScreen.settings => pTexts.navMenu,
 };
 

@@ -185,7 +185,7 @@ class _AlertBanner extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              alertSummary(vAlerts),
+              alertSummary(vAlerts, pUnits: UnitsScope.of(pContext)),
               style: Theme.of(pContext).textTheme.titleMedium?.copyWith(color: vColors.warning),
             ),
           ),

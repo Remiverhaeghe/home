@@ -4,6 +4,7 @@ import '../logic/house.dart';
 import '../logic/house_plan.dart';
 import '../logic/onecta.dart';
 import '../logic/plan_devices.dart';
+import '../logic/plan_scenes.dart';
 import '../logic/relay.dart';
 import '../logic/reading.dart';
 import 'ac_controller.dart';
@@ -153,6 +154,28 @@ class PlanCommands {
 
     return rFailed;
   }
+}
+
+/// Joue une scène sur les appareils d'une pièce : une scène qui allume met les clims en marche puis
+/// règle leur consigne ; une scène qui éteint arrête les clims et le poêle en marche. Renvoie le
+/// nombre de commandes échouées. Les Velux et le garage n'en font jamais partie.
+Future<int> runScene(PlanCommands pCommands, List<PlanDeviceInfo> pInfos, PlanScene pScene) async {
+  if (!pScene.on) {
+    return pCommands.powerAll([
+      for (final vInfo in runningHeaters(pInfos))
+        if (pCommands.canPower(vInfo)) vInfo,
+    ], on: false);
+  }
+  final vClims = [
+    for (final vInfo in climsOf(pInfos))
+      if (pCommands.canPower(vInfo)) vInfo,
+  ];
+  var rFailed = await pCommands.powerAll(vClims, on: true);
+  if (pScene.setpoint != null) {
+    rFailed += await pCommands.setpointAll(vClims, pScene.setpoint!);
+  }
+
+  return rFailed;
 }
 
 /// Tout ce dont le plan a besoin des autres écrans : la liste des appareils, ce qui la fait changer

@@ -33,13 +33,14 @@ void main() {
       vPlan = placeDeviceOn(vPlan, PlanDeviceKind.clim, 'd', floor: 0, x: 1000, y: 2000).$1;
       vPlan = placeDeviceOn(vPlan, PlanDeviceKind.sensor, 'e', floor: 0, x: 6000, y: 1000).$1;
       const vInfos = [
-        PlanDeviceInfo(kind: PlanDeviceKind.sensor, ref: 'a', name: 'A', temp: 20),
-        PlanDeviceInfo(kind: PlanDeviceKind.sensor, ref: 'b', name: 'B', temp: 22),
+        PlanDeviceInfo(kind: PlanDeviceKind.sensor, ref: 'a', name: 'A', temp: 20, humidity: 40),
+        PlanDeviceInfo(kind: PlanDeviceKind.sensor, ref: 'b', name: 'B', temp: 22, humidity: 50),
         PlanDeviceInfo(kind: PlanDeviceKind.sensor, ref: 'c', name: 'C'),
         PlanDeviceInfo(kind: PlanDeviceKind.clim, ref: 'd', name: 'D', temp: 30),
       ];
 
       expect(roomTemperatures(vPlan, vInfos), {'Salon': 21});
+      expect(roomHumidities(vPlan, vInfos), {'Salon': 45});
     },
   );
 

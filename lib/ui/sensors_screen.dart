@@ -136,6 +136,7 @@ class SensorsScreen extends StatelessWidget {
     this.files,
     this.clock = DateTime.now,
     this.menuButton = true,
+    this.devicesTop,
     this.wallDisplay,
     this.relayController,
     this.pelletController,
@@ -189,6 +190,9 @@ class SensorsScreen extends StatelessWidget {
 
   /// Montre le bouton du menu dans la barre ; l'appli le retire, l'onglet Menu étant à côté.
   final bool menuButton;
+
+  /// Entrées vers les clims, le poêle et le pilotage, en tête de la liste (onglet Appareils).
+  final Widget? devicesTop;
 
   /// Plein écran, paysage et écran allumé de l'affichage mural ; ceux de l'appareil si absent.
   final WallDisplay? wallDisplay;
@@ -847,7 +851,7 @@ class SensorsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(vTexts.sensorsTitle),
+        title: Text(devicesTop == null ? vTexts.sensorsTitle : vTexts.devicesTitle),
         actions: [
           const HelpButton(topic: HelpTopic.sensors),
           if (menuButton)
@@ -903,12 +907,14 @@ class SensorsScreen extends StatelessWidget {
         builder: (pContext, _) {
           final vSensors = controller.sensors;
           if (vSensors.isEmpty) {
-            return Center(
+            final vEmpty = Center(
               child: Padding(
                 padding: const EdgeInsets.all(32),
                 child: Text(vTexts.sensorsEmpty, textAlign: TextAlign.center),
               ),
             );
+
+            return devicesTop == null ? vEmpty : ListView(children: [devicesTop!, vEmpty]);
           }
           final vHouse = houseController?.house ?? const House();
           final vPrefs = listPrefs?.prefs ?? const ListPrefs();
@@ -917,6 +923,7 @@ class SensorsScreen extends StatelessWidget {
           final vFresh = vSensors.where((pS) => isFreshSensor(pS, vHouse, vNow)).length;
           final vTitled = vHouse.places.isNotEmpty;
           final vItems = <Widget>[
+            ?devicesTop,
             if (vPrefs.indicators.isNotEmpty)
               HomeIndicatorsStrip(
                 values: indicatorValues(

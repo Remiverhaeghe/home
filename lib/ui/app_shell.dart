@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/dashboard_prefs.dart';
 
-/// Barre du bas de l'appli : Accueil, Capteurs, Pièces, Chauffage, Menu. Pièces et Chauffage
-/// n'apparaissent que si l'appli a de quoi les remplir. Les pages restent construites pour ne rien
-/// perdre en changeant d'onglet (défilement, liens de pièce reçus) ; Pièces, Chauffage et Menu
+/// Barre du bas de l'appli : Accueil, Appareils (capteurs, clims, poêle, pilotage), Maison, Menu.
+/// Maison n'apparaît que si l'appli a une maison à montrer. Les pages restent construites pour ne rien
+/// perdre en changeant d'onglet (défilement, liens de pièce reçus) ; Maison et Menu
 /// ne sont construites qu'à la première visite, car leurs sections lisent des fichiers.
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -14,7 +14,6 @@ class AppShell extends StatefulWidget {
     required this.sensors,
     required this.menu,
     this.rooms,
-    this.heating,
     this.startTab = 0,
   });
 
@@ -28,11 +27,8 @@ class AppShell extends StatefulWidget {
   /// Onglet des pièces ; absent sans maison.
   final Widget? rooms;
 
-  /// Onglet du chauffage ; absent sans climatisation ni poêle.
-  final Widget? heating;
-
-  /// Onglet ouvert au démarrage : position dans [StartScreen], 0 accueil, 1 capteurs, 2 pièces,
-  /// 3 chauffage, 4 menu. Un onglet absent ramène à l'accueil.
+  /// Onglet ouvert au démarrage : position dans [StartScreen], 0 accueil, 1 capteurs, 2 maison,
+  /// 3 menu. Un onglet absent ramène à l'accueil.
   final int startTab;
 
   @override
@@ -52,7 +48,6 @@ class _AppShellState extends State<AppShell> {
 
   bool _present(StartScreen pScreen) => switch (pScreen) {
     StartScreen.rooms => widget.rooms != null,
-    StartScreen.heating => widget.heating != null,
     _ => true,
   };
 
@@ -65,7 +60,6 @@ class _AppShellState extends State<AppShell> {
     StartScreen.home => widget.home(() => setState(() => _tab = StartScreen.sensors)),
     StartScreen.sensors => widget.sensors,
     StartScreen.rooms => widget.rooms ?? const SizedBox.shrink(),
-    StartScreen.heating => widget.heating ?? const SizedBox.shrink(),
     StartScreen.settings => widget.menu,
   };
 
@@ -79,21 +73,15 @@ class _AppShellState extends State<AppShell> {
         ),
         StartScreen.sensors => NavigationDestination(
           key: const Key('tab-sensors'),
-          icon: const Icon(Icons.thermostat_outlined),
-          selectedIcon: const Icon(Icons.thermostat),
-          label: pTexts.navSensors,
+          icon: const Icon(Icons.devices_other_outlined),
+          selectedIcon: const Icon(Icons.devices_other),
+          label: pTexts.navDevices,
         ),
         StartScreen.rooms => NavigationDestination(
           key: const Key('tab-rooms'),
           icon: const Icon(Icons.meeting_room_outlined),
           selectedIcon: const Icon(Icons.meeting_room),
           label: pTexts.navRooms,
-        ),
-        StartScreen.heating => NavigationDestination(
-          key: const Key('tab-heating'),
-          icon: const Icon(Icons.local_fire_department_outlined),
-          selectedIcon: const Icon(Icons.local_fire_department),
-          label: pTexts.navHeating,
         ),
         StartScreen.settings => NavigationDestination(
           key: const Key('tab-menu'),

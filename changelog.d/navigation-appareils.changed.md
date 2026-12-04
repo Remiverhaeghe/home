@@ -1,0 +1,1 @@
+- Barre du bas : les capteurs, les clims, le poêle et le pilotage sont réunis dans un onglet « Appareils » (les entrées du chauffage en tête de la liste des capteurs) ; l'onglet Chauffage disparaît et Pièces devient Maison. Un écran de démarrage « chauffage » déjà choisi ouvre les appareils.

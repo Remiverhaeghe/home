@@ -16,11 +16,10 @@ import 'ac_screen.dart';
 import 'pellet_screen.dart';
 import 'plan_screen.dart';
 
-/// Onglet Chauffage : un point d'entrée vers les climatisations, le poêle et le pilotage, qui
-/// s'ouvrent comme depuis le menu « Plus » des capteurs. Une entrée sans son contrôleur n'est pas
-/// montrée.
-class HeatingScreen extends StatelessWidget {
-  const HeatingScreen({
+/// Entrées vers les climatisations, le poêle et le pilotage, en tête de l'onglet Appareils, au-dessus
+/// des capteurs. Une entrée sans son contrôleur n'est pas montrée.
+class HeatingEntries extends StatelessWidget {
+  const HeatingEntries({
     super.key,
     required this.sensors,
     required this.saveFile,
@@ -52,10 +51,14 @@ class HeatingScreen extends StatelessWidget {
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(vTexts.heatingTitle)),
-      body: ListView(
-        children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Text(vTexts.heatingTitle, style: Theme.of(pContext).textTheme.titleSmall),
+        ),
+        ...[
           if (ac != null)
             ListTile(
               key: const Key('heating-ac'),
@@ -97,7 +100,7 @@ class HeatingScreen extends StatelessWidget {
               ),
             ),
         ],
-      ),
+      ],
     );
   }
 }

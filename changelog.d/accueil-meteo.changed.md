@@ -1,0 +1,1 @@
+- Accueil : le bloc « Dehors » s'appelle maintenant « Météo », comme son réglage.

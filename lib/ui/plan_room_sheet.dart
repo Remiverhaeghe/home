@@ -8,6 +8,7 @@ import '../state/house_plan_controller.dart';
 import 'plan_device_marker.dart';
 import 'plan_device_sheet.dart';
 import 'plan_group_controls.dart';
+import 'plan_scenes_row.dart';
 import 'plan_zone_sheet.dart';
 import 'plan_room_dialogs.dart';
 
@@ -209,6 +210,12 @@ class _RoomSheet extends StatelessWidget {
                 Text(vTexts.housePlanDevices, style: Theme.of(pContext).textTheme.titleSmall),
                 if (link != null) ...[
                   PlanGroupControls(
+                    infos: _infosOf(controller.plan.devicesIn(room)),
+                    commands: link!.commands,
+                  ),
+                  PlanScenesRow(
+                    controller: controller,
+                    room: vRoom,
                     infos: _infosOf(controller.plan.devicesIn(room)),
                     commands: link!.commands,
                   ),

@@ -10,6 +10,7 @@ import '../state/device_statuses.dart';
 import '../state/house_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/sensors_controller.dart';
+import 'units_scope.dart';
 
 /// Diagnostic en un écran : chaque capteur et chaque appareil de chauffage avec son état, et les
 /// alertes d'appareils en cours.
@@ -105,7 +106,10 @@ class HeatingDiagnosticScreen extends StatelessWidget {
               Text(vTexts.diagAlerts, style: vTheme.titleMedium),
               if (vDeviceAlerts.isEmpty && vStock == null) Text(vTexts.diagAlertsNone),
               for (final vAlert in [...vDeviceAlerts, ?vStock])
-                Text(alertSummary([vAlert]), key: Key('diag-alert-${vAlert.key}')),
+                Text(
+                  alertSummary([vAlert], pUnits: UnitsScope.of(pContext)),
+                  key: Key('diag-alert-${vAlert.key}'),
+                ),
             ],
           );
         },
