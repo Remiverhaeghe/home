@@ -65,7 +65,11 @@ void main() {
     expect(vController.prefs.shown.last, DashBlock.sun);
 
     await vController.move(DashBlock.sun, -1);
-    expect(vController.prefs.shown, [...vWithoutSun.take(vWithoutSun.length - 1), DashBlock.sun, vWithoutSun.last]);
+    expect(vController.prefs.shown, [
+      ...vWithoutSun.take(vWithoutSun.length - 1),
+      DashBlock.sun,
+      vWithoutSun.last,
+    ]);
 
     await vController.move(DashBlock.weather, -1);
     expect(vController.prefs.shown.first, DashBlock.weather);
