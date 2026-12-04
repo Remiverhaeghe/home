@@ -913,9 +913,7 @@ class SensorsScreen extends StatelessWidget {
               ),
             );
 
-            return devicesTop == null
-                ? vEmpty
-                : ListView(children: [devicesTop!, vEmpty]);
+            return devicesTop == null ? vEmpty : ListView(children: [devicesTop!, vEmpty]);
           }
           final vHouse = houseController?.house ?? const House();
           final vPrefs = listPrefs?.prefs ?? const ListPrefs();
