@@ -604,3 +604,9 @@ Décision : l'export est une image PNG de ce qui est affiché (étage à plat ou
 Contexte : le nom de pièce est un texte libre (capteurs, plan) ; « Salon » et « salon » ou « Séjour » séparent des appareils de la même pièce.
 Décision : une liste de lieux paramétrable (`lieux.json`, départ de douze pièces courantes) alimente les suggestions des deux saisies de pièce. Un nom absent reste permis et rejoint la liste ; le nom pris est celui de la liste, à la casse près. Renommer un lieu dans la liste le change sur les capteurs et sur le plan. Retirer un lieu ne touche ni capteurs ni pièces.
 Écarté : n'accepter que les valeurs de la liste (bloque la saisie d'une pièce qui manque) ; stocker la liste dans `maison.json` (fichier lu par d'autres écrans, migration inutile).
+
+## 2026-12-04 : réponse Onecta affichée avant la confirmation
+
+Contexte : entre l'appui et l'affichage, 5 à 10 secondes (jeton éventuel, connexion TLS neuve à chaque appel, puis l'aller-retour vers le cloud Daikin).
+Décision : l'état affiché change au moment de l'appui et revient en arrière si Daikin refuse ; un seul client HTTP est gardé, connexion ouverte une minute. Le journal détaillé note déjà la durée de chaque appel (`commande … code 200 en N ms`) pour séparer le temps de Daikin du reste.
+Écarté : relire l'état juste après la commande (Daikin met une à deux minutes à le refléter et la relecture coûte une requête du quota).
