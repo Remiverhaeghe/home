@@ -1,0 +1,2 @@
+- Plan de la maison : un bouton colore chaque pièce du bleu à l'ambre selon la température de ses capteurs et l'affiche sous son nom, à plat comme en isométrique.
+- Une légende sous le plan donne l'échelle de couleurs (14 à 28 °C) quand la couleur de température est active.

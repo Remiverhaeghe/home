@@ -12,6 +12,8 @@ import '../state/plan_devices.dart';
 import '../state/house_plan_controller.dart';
 import 'house_screen.dart';
 import 'place_list_scope.dart';
+import 'plan_heat.dart';
+import 'units_scope.dart';
 import 'plan_device_marker.dart';
 import 'plan_device_sheet.dart';
 import 'plan_iso_view.dart';
@@ -48,6 +50,10 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
   int? _floor;
   final _exportKey = GlobalKey();
   var _iso = false;
+  var _heat = false;
+
+  /// Température de chaque pièce quand la couleur de température est active.
+  var _temps = const <String, double>{};
 
   /// Déplacement en cours d'une pièce, en pixels.
   String? _dragging;
@@ -165,6 +171,7 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
       builder: (pContext, _) {
         final vPlan = widget.controller.plan;
         final vFloor = _floorShown(vPlan);
+        _temps = _heat ? roomTemperatures(vPlan, _infos) : const {};
 
         return Scaffold(
           appBar: AppBar(
@@ -176,6 +183,14 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                   tooltip: _iso ? vTexts.housePlanFlat : vTexts.housePlanIso,
                   icon: Icon(_iso ? Icons.grid_on : Icons.view_in_ar_outlined),
                   onPressed: () => setState(() => _iso = !_iso),
+                ),
+              if (!vPlan.isEmpty)
+                IconButton(
+                  key: const Key('plan-heat-toggle'),
+                  tooltip: vTexts.housePlanHeat,
+                  icon: Icon(_heat ? Icons.thermostat : Icons.thermostat_outlined),
+                  isSelected: _heat,
+                  onPressed: () => setState(() => _heat = !_heat),
                 ),
               if (!vPlan.isEmpty && widget.saveFile != null)
                 IconButton(
@@ -209,6 +224,7 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                       PlanIsoView(
                         plan: vPlan,
                         infos: _infos,
+                        temps: _temps,
                         floorName: (pFloor) => floorName(vTexts, pFloor),
                         onRoom: (pRoom) =>
                             showRoomSheet(pContext, widget.controller, pRoom, link: widget.link),
@@ -216,6 +232,13 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(vTexts.housePlanIsoHint, style: Theme.of(pContext).textTheme.bodySmall),
+                    if (_heat) ...[
+                      const SizedBox(height: 8),
+                      PlanHeatLegend(
+                        key: const Key('plan-heat-legend'),
+                        format: UnitsScope.of(pContext).temp,
+                      ),
+                    ],
                   ],
                 )
               : ListView(
@@ -237,6 +260,13 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                     _exportable(pContext, _canvas(pContext, vPlan, vFloor)),
                     const SizedBox(height: 8),
                     Text(vTexts.housePlanHint, style: Theme.of(pContext).textTheme.bodySmall),
+                    if (_heat) ...[
+                      const SizedBox(height: 8),
+                      PlanHeatLegend(
+                        key: const Key('plan-heat-legend'),
+                        format: UnitsScope.of(pContext).temp,
+                      ),
+                    ],
                   ],
                 ),
         );
@@ -341,7 +371,11 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
         onPanEnd: (_) => _dropped(pRoom, pScale),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: vMoving ? pScheme.primaryContainer : pScheme.surfaceContainerHighest,
+            color: vMoving
+                ? pScheme.primaryContainer
+                : _temps[pRoom.name] == null
+                ? pScheme.surfaceContainerHighest
+                : planHeatColor(_temps[pRoom.name]!).withValues(alpha: 0.6),
             border: Border.all(color: pScheme.outline, width: vMoving ? 2 : 1),
           ),
           child: Center(
@@ -349,7 +383,9 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                 ? Padding(
                     padding: const EdgeInsets.all(2),
                     child: Text(
-                      pRoom.name,
+                      _temps[pRoom.name] == null
+                          ? pRoom.name
+                          : '${pRoom.name}\n${UnitsScope.of(pContext).temp(_temps[pRoom.name]!)}',
                       textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
                       maxLines: 2,

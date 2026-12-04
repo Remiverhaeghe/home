@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 
 import '../logic/house_plan.dart';
 import '../logic/plan_devices.dart';
 import '../logic/plan_iso.dart';
+import 'plan_heat.dart';
 
 /// Vue isométrique du plan : les étages l'un au-dessus de l'autre, pièces à murs bas, appareils en
 /// pastilles. Un toucher sur une pièce l'ouvre.
@@ -13,10 +15,14 @@ class PlanIsoView extends StatelessWidget {
     required this.infos,
     required this.floorName,
     required this.onRoom,
+    this.temps = const {},
   });
 
   final HousePlan plan;
   final List<PlanDeviceInfo> infos;
+
+  /// Température de chaque pièce, pour la colorer ; vide sans couleur de température.
+  final Map<String, double> temps;
 
   /// Nom d'un étage, déjà traduit.
   final String Function(int pFloor) floorName;
@@ -63,6 +69,7 @@ class PlanIsoView extends StatelessWidget {
                   if (vInfo.on == true) '${vInfo.kind.name}/${vInfo.ref}',
               },
               floorName: floorName,
+              temps: temps,
             ),
           ),
         );
@@ -81,6 +88,7 @@ class _IsoPainter extends CustomPainter {
     required this.style,
     required this.onDevices,
     required this.floorName,
+    required this.temps,
   });
 
   final HousePlan plan;
@@ -90,6 +98,7 @@ class _IsoPainter extends CustomPainter {
   final ColorScheme scheme;
   final TextStyle style;
   final Set<String> onDevices;
+  final Map<String, double> temps;
   final String Function(int pFloor) floorName;
 
   Offset _screen(IsoPoint pPoint) =>
@@ -143,7 +152,10 @@ class _IsoPainter extends CustomPainter {
           ..drawPath(_polygon(vFront), Paint()..color = scheme.outline)
           ..drawPath(
             _polygon(layout.top(vFloor, vZone)),
-            Paint()..color = scheme.surfaceContainerHighest,
+            Paint()
+              ..color = temps[vRoom.name] == null
+                  ? scheme.surfaceContainerHighest
+                  : planHeatColor(temps[vRoom.name]!).withValues(alpha: 0.7),
           )
           ..drawPath(_polygon(layout.top(vFloor, vZone)), vEdge);
         if (vRoom.zones.first == vZone) {
@@ -176,6 +188,7 @@ class _IsoPainter extends CustomPainter {
   bool shouldRepaint(_IsoPainter pOld) =>
       pOld.plan != plan ||
       pOld.scale != scale ||
+      !mapEquals(pOld.temps, temps) ||
       pOld.scheme != scheme ||
       !_sameSet(pOld.onDevices, onDevices);
 
