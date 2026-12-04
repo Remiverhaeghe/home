@@ -29,7 +29,10 @@ void main() {
     expect(vStore.saved!.roomNamed('Cuisine'), isNotNull);
 
     expect(await vController.renameRoom('Cuisine', 'Cuisinette'), isNull);
-    expect(await vController.addZone('Cuisinette', zoneName: 'Coin', width: 2000, depth: 2000), isNull);
+    expect(
+      await vController.addZone('Cuisinette', zoneName: 'Coin', width: 2000, depth: 2000),
+      isNull,
+    );
     expect(await vController.resizeZone('Cuisinette', 1, 2500, 2000), isNull);
     await vController.renameZone('Cuisinette', 1, 'Coin repas');
     expect(vController.plan.roomNamed('Cuisinette')!.zones.last.name, 'Coin repas');
@@ -59,17 +62,18 @@ void main() {
     expect(vController.plan.rooms, hasLength(1));
   });
 
-  test('un plan enregistré passe avant les pièces saisies, et on peut repartir de celles-ci', () async {
-    await vController.addRoom(name: 'Cuisine', floor: 0, width: 3000, depth: 3000);
-    final vReload = HousePlanController(vStore);
-    await vReload.load(seed: const House());
+  test(
+    'un plan enregistré passe avant les pièces saisies, et on peut repartir de celles-ci',
+    () async {
+      await vController.addRoom(name: 'Cuisine', floor: 0, width: 3000, depth: 3000);
+      final vReload = HousePlanController(vStore);
+      await vReload.load(seed: const House());
 
-    expect(vReload.plan.rooms.map((pRoom) => pRoom.name), ['Salon', 'Cuisine']);
+      expect(vReload.plan.rooms.map((pRoom) => pRoom.name), ['Salon', 'Cuisine']);
 
-    await vReload.resetFrom(
-      const House(places: {'z': SensorPlace(room: 'Bureau', floor: 1)}),
-    );
-    expect(vReload.plan.rooms.map((pRoom) => pRoom.name), ['Bureau']);
-    expect(vStore.saved!.rooms.single.name, 'Bureau');
-  });
+      await vReload.resetFrom(const House(places: {'z': SensorPlace(room: 'Bureau', floor: 1)}));
+      expect(vReload.plan.rooms.map((pRoom) => pRoom.name), ['Bureau']);
+      expect(vStore.saved!.rooms.single.name, 'Bureau');
+    },
+  );
 }

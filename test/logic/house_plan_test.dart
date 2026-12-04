@@ -28,12 +28,18 @@ void main() {
     test('un nom vide, déjà pris (casse comprise) ou des côtés hors bornes sont refusés', () {
       final vPlan = _plan();
 
-      expect(addRoomTo(vPlan, name: ' ', floor: 0, width: 3000, depth: 3000).$2, PlanProblem.emptyName);
+      expect(
+        addRoomTo(vPlan, name: ' ', floor: 0, width: 3000, depth: 3000).$2,
+        PlanProblem.emptyName,
+      );
       expect(
         addRoomTo(vPlan, name: 'salon', floor: 1, width: 3000, depth: 3000).$2,
         PlanProblem.duplicateName,
       );
-      expect(addRoomTo(vPlan, name: 'Bureau', floor: 0, width: 100, depth: 3000).$2, PlanProblem.badSize);
+      expect(
+        addRoomTo(vPlan, name: 'Bureau', floor: 0, width: 100, depth: 3000).$2,
+        PlanProblem.badSize,
+      );
       expect(
         addRoomTo(vPlan, name: 'Bureau', floor: 0, width: 3000, depth: 99999).$2,
         PlanProblem.badSize,
@@ -60,7 +66,14 @@ void main() {
       var vPlan = _plan();
       final vCuisine = vPlan.roomNamed('Cuisine')!;
       final vSpot = devicePoint(vPlan, vCuisine);
-      vPlan = placeDeviceOn(vPlan, PlanDeviceKind.sensor, 'c1', floor: 0, x: vSpot.x, y: vSpot.y).$1;
+      vPlan = placeDeviceOn(
+        vPlan,
+        PlanDeviceKind.sensor,
+        'c1',
+        floor: 0,
+        x: vSpot.x,
+        y: vSpot.y,
+      ).$1;
 
       final (vMoved, vProblem) = moveRoomIn(vPlan, 'Cuisine', 0, 10000);
       expect(vProblem, isNull);
@@ -102,7 +115,13 @@ void main() {
   group('zones', () {
     test('une zone se colle à la pièce, se renomme, se redimensionne et se retire', () {
       var vPlan = _plan();
-      final (vWith, vAdd) = addZoneTo(vPlan, 'Salon', zoneName: ' Coin repas ', width: 2000, depth: 3000);
+      final (vWith, vAdd) = addZoneTo(
+        vPlan,
+        'Salon',
+        zoneName: ' Coin repas ',
+        width: 2000,
+        depth: 3000,
+      );
       expect(vAdd, isNull);
       vPlan = vWith;
       final vSalon = vPlan.roomNamed('Salon')!;
@@ -130,8 +149,14 @@ void main() {
     test('une zone qui ne rentre nulle part, ou aux côtés faux, est refusée', () {
       final vPlan = _plan();
 
-      expect(addZoneTo(vPlan, 'Salon', zoneName: '', width: 50, depth: 3000).$2, PlanProblem.badSize);
-      expect(addZoneTo(vPlan, 'Absent', zoneName: '', width: 3000, depth: 3000).$2, PlanProblem.unknownRoom);
+      expect(
+        addZoneTo(vPlan, 'Salon', zoneName: '', width: 50, depth: 3000).$2,
+        PlanProblem.badSize,
+      );
+      expect(
+        addZoneTo(vPlan, 'Absent', zoneName: '', width: 3000, depth: 3000).$2,
+        PlanProblem.unknownRoom,
+      );
     });
 
     test('réduire une zone ramène dans la pièce les appareils qui tombaient dehors', () {
@@ -171,8 +196,14 @@ void main() {
     test('un appareil se pose dans une pièce, ramené à la grille, et se déplace sans doublon', () {
       var vPlan = _plan();
 
-      final (vPlaced, vProblem) =
-          placeDeviceOn(vPlan, PlanDeviceKind.sensor, 'Salon', floor: 0, x: 1040, y: 960);
+      final (vPlaced, vProblem) = placeDeviceOn(
+        vPlan,
+        PlanDeviceKind.sensor,
+        'Salon',
+        floor: 0,
+        x: 1040,
+        y: 960,
+      );
       expect(vProblem, isNull);
       vPlan = vPlaced;
       expect(vPlan.devices.single.x, 1000);
@@ -207,7 +238,14 @@ void main() {
       for (var vAt = 0; vAt < 6; vAt++) {
         final vSpot = devicePoint(vPlan, vSalon);
         vPoints.add((vSpot.x, vSpot.y));
-        vPlan = placeDeviceOn(vPlan, PlanDeviceKind.sensor, 's$vAt', floor: 0, x: vSpot.x, y: vSpot.y).$1;
+        vPlan = placeDeviceOn(
+          vPlan,
+          PlanDeviceKind.sensor,
+          's$vAt',
+          floor: 0,
+          x: vSpot.x,
+          y: vSpot.y,
+        ).$1;
       }
 
       expect(vPoints, hasLength(6));
@@ -235,7 +273,10 @@ void main() {
       expect(vPlan.roomNamed('Salon')!.zones.single.width, 6000);
       expect(vPlan.roomNamed('Cuisine')!.area, closeTo(12, 0.5));
       expect(vPlan.roomNamed('Cave'), isNull);
-      expect(vPlan.devices.map((pDevice) => pDevice.ref), unorderedEquals(['a', 'b', 'c', 'f', 'g']));
+      expect(
+        vPlan.devices.map((pDevice) => pDevice.ref),
+        unorderedEquals(['a', 'b', 'c', 'f', 'g']),
+      );
       expect(vPlan.devices.every((pDevice) => vPlan.roomOf(pDevice) != null), isTrue);
       final vZones = vPlan.roomsOn(0).expand((pRoom) => pRoom.zones).toList();
       for (var vA = 0; vA < vZones.length; vA++) {
@@ -252,7 +293,10 @@ void main() {
 
       expect(vRead.rooms.map((pRoom) => pRoom.name), vPlan.rooms.map((pRoom) => pRoom.name));
       expect(vRead.roomNamed('Salon')!.zones.last.name, 'Repas');
-      expect(vRead.devices.map((pDevice) => pDevice.ref), vPlan.devices.map((pDevice) => pDevice.ref));
+      expect(
+        vRead.devices.map((pDevice) => pDevice.ref),
+        vPlan.devices.map((pDevice) => pDevice.ref),
+      );
       expect(vRead.roomNamed('Salon')!.area, vPlan.roomNamed('Salon')!.area);
     });
 

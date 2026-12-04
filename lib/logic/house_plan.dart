@@ -115,8 +115,7 @@ class PlacedDevice {
   PlacedDevice moved(int pDx, int pDy) =>
       PlacedDevice(kind: kind, ref: ref, floor: floor, x: x + pDx, y: y + pDy);
 
-  PlacedDevice at(int pX, int pY) =>
-      PlacedDevice(kind: kind, ref: ref, floor: floor, x: pX, y: pY);
+  PlacedDevice at(int pX, int pY) => PlacedDevice(kind: kind, ref: ref, floor: floor, x: pX, y: pY);
 }
 
 /// Pourquoi une pièce ne peut pas être créée ou modifiée.
@@ -138,8 +137,7 @@ class HousePlan {
       if (vRoom.floor == pFloor) vRoom,
   ];
 
-  PlanRoom? roomNamed(String pName) =>
-      rooms.where((pRoom) => pRoom.name == pName).firstOrNull;
+  PlanRoom? roomNamed(String pName) => rooms.where((pRoom) => pRoom.name == pName).firstOrNull;
 
   /// Pièce qui contient le point, null s'il tombe hors de toute pièce.
   PlanRoom? roomAt(int pFloor, int pX, int pY) =>
@@ -167,7 +165,9 @@ class HousePlan {
     return [
       for (final vDevice in devices)
         if (vDevice.floor == vRoom.floor &&
-            (zone == null ? vRoom.contains(vDevice.x, vDevice.y) : zone.contains(vDevice.x, vDevice.y)))
+            (zone == null
+                ? vRoom.contains(vDevice.x, vDevice.y)
+                : zone.contains(vDevice.x, vDevice.y)))
           vDevice,
     ];
   }
@@ -702,7 +702,12 @@ HousePlan parseHousePlan(String pText) {
         final vY = vRawZone['y'];
         final vWidth = vRawZone['width'];
         final vDepth = vRawZone['depth'];
-        if (vX is int && vY is int && vWidth is int && vDepth is int && validSide(vWidth) && validSide(vDepth)) {
+        if (vX is int &&
+            vY is int &&
+            vWidth is int &&
+            vDepth is int &&
+            validSide(vWidth) &&
+            validSide(vDepth)) {
           vZones.add(
             PlanZone(
               x: vX,
@@ -716,7 +721,10 @@ HousePlan parseHousePlan(String pText) {
       }
       if (vZones.isNotEmpty) {
         rPlan = rPlan.copyWith(
-          rooms: [...rPlan.rooms, PlanRoom(name: vName.trim(), floor: vFloor, zones: vZones)],
+          rooms: [
+            ...rPlan.rooms,
+            PlanRoom(name: vName.trim(), floor: vFloor, zones: vZones),
+          ],
         );
       }
     }

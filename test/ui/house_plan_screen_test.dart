@@ -25,9 +25,7 @@ void main() {
     vStore = MemoryHousePlanStore();
     vController = HousePlanController(vStore);
     await vController.load(seed: pSeed);
-    await pTester.pumpWidget(
-      localized(HousePlanScreen(controller: vController, house: pSeed)),
-    );
+    await pTester.pumpWidget(localized(HousePlanScreen(controller: vController, house: pSeed)));
   }
 
   testWidgets('sans pièce, l\'écran propose d\'en ajouter', (pTester) async {

@@ -156,9 +156,7 @@ Future<void> main() async {
   await vOnecta.load();
   final vHouse = HouseController(FileHouseStore(File('${vFolder.path}/maison.json')));
   await vHouse.load();
-  final vPlan2 = HousePlanController(
-    FileHousePlanStore(File('${vFolder.path}/plan-maison.json')),
-  );
+  final vPlan2 = HousePlanController(FileHousePlanStore(File('${vFolder.path}/plan-maison.json')));
   await vPlan2.load(seed: vHouse.house);
   final vWeather = WeatherController(
     FileWeatherStore(File('${vFolder.path}/meteo.json')),

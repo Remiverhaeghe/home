@@ -31,7 +31,9 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
   int _floorShown(HousePlan pPlan) {
     final vFloors = pPlan.floors;
 
-    return _floor != null && vFloors.contains(_floor) ? _floor! : (vFloors.isEmpty ? 0 : vFloors.first);
+    return _floor != null && vFloors.contains(_floor)
+        ? _floor!
+        : (vFloors.isEmpty ? 0 : vFloors.first);
   }
 
   Future<void> _add(int pFloor) async {

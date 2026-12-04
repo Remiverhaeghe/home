@@ -24,7 +24,10 @@ typedef RoomChoice = ({String name, int floor, int width, int depth});
 
 /// Nouvelle pièce : nom, étage et dimensions. Null si on renonce.
 Future<RoomChoice?> showRoomDialog(BuildContext pContext, {required int floor}) =>
-    showDialog<RoomChoice>(context: pContext, builder: (_) => _RoomDialog(floor: floor));
+    showDialog<RoomChoice>(
+      context: pContext,
+      builder: (_) => _RoomDialog(floor: floor),
+    );
 
 class _RoomDialog extends StatefulWidget {
   const _RoomDialog({required this.floor});
@@ -283,10 +286,7 @@ Future<bool> confirmDialog(BuildContext pContext, String pMessage, String pActio
         builder: (pDialog) => AlertDialog(
           content: Text(pMessage),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(pDialog, false),
-              child: Text(vTexts.cancel),
-            ),
+            TextButton(onPressed: () => Navigator.pop(pDialog, false), child: Text(vTexts.cancel)),
             FilledButton(
               key: const Key('plan-confirm'),
               onPressed: () => Navigator.pop(pDialog, true),

@@ -6,15 +6,12 @@ import '../state/house_plan_controller.dart';
 import 'plan_room_dialogs.dart';
 
 /// Feuille d'une pièce : nom, surface, zones, suppression.
-Future<void> showRoomSheet(
-  BuildContext pContext,
-  HousePlanController pController,
-  String pRoom,
-) => showModalBottomSheet<void>(
-  context: pContext,
-  isScrollControlled: true,
-  builder: (_) => _RoomSheet(controller: pController, room: pRoom),
-);
+Future<void> showRoomSheet(BuildContext pContext, HousePlanController pController, String pRoom) =>
+    showModalBottomSheet<void>(
+      context: pContext,
+      isScrollControlled: true,
+      builder: (_) => _RoomSheet(controller: pController, room: pRoom),
+    );
 
 class _RoomSheet extends StatelessWidget {
   const _RoomSheet({required this.controller, required this.room});
