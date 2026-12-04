@@ -279,6 +279,10 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
       await recordProbes(pStore: vProbes, pAc: widget.acController!, pPellet: vPellet, pNow: vNow);
     }
     final vFresh = await widget.planController!.tick(vNow);
+    final vOnecta = widget.onectaController;
+    if (vOnecta != null && vProbes != null) {
+      await widget.planController!.tickOnecta(vNow, vOnecta, vProbes);
+    }
     final vNotifier = widget.notifier;
     if (vFiles != null && vNotifier != null) {
       await deliverAlerts(pFiles: vFiles, pNotifier: vNotifier, pAlerts: vFresh, pNow: vNow);

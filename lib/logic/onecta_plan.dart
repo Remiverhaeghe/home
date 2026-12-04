@@ -1,0 +1,139 @@
+/// Plan appliqué aux clims du cloud Daikin Onecta. Une clim du cloud est vue comme une clim locale
+/// (réglages et température de pièce lue dans son journal de sonde), le plan décide comme pour
+/// celles du réseau de la maison, puis la décision est ramenée en commandes Onecta.
+library;
+
+import 'boost.dart';
+import 'daikin.dart';
+import 'ac_units.dart';
+import 'heating_costs.dart';
+import 'house_calendar.dart';
+import 'onecta.dart';
+import 'plan.dart';
+import 'probes.dart';
+import 'reading.dart';
+import 'vacation.dart';
+
+/// Ce que le plan veut d'une clim du cloud.
+class OnectaPlanAction {
+  const OnectaPlanAction({
+    required this.clim,
+    required this.power,
+    required this.mode,
+    required this.setpoint,
+    required this.reason,
+    required this.lastRunKey,
+  });
+
+  final OnectaClim clim;
+  final bool power;
+  final OnectaMode? mode;
+  final double? setpoint;
+  final PlanReason reason;
+  final String lastRunKey;
+}
+
+/// Adresse d'une clim du cloud dans les pièces du plan : c'est son identifiant de sonde.
+String onectaHostOf(OnectaClim pClim) => onectaProbeId(pClim.key);
+
+String _modeCode(OnectaMode? pMode) => switch (pMode) {
+  OnectaMode.heating => '4',
+  OnectaMode.cooling => '3',
+  OnectaMode.dry => '2',
+  OnectaMode.fanOnly => '6',
+  _ => '0',
+};
+
+OnectaMode? _onectaMode(DaikinMode? pMode) => switch (pMode) {
+  DaikinMode.heat => OnectaMode.heating,
+  DaikinMode.cool => OnectaMode.cooling,
+  DaikinMode.auto => OnectaMode.auto,
+  _ => null,
+};
+
+/// Écart maximal entre la dernière lecture du cloud et l'instant du plan : le cloud n'est relu
+/// qu'à l'ouverture de l'appli ou par le service d'arrière-plan.
+const onectaPlanMaxAge = Duration(hours: 2, minutes: 30);
+
+/// Décisions du plan pour les clims du cloud qui ont une pièce. Une clim hors ligne, sans mesure
+/// de pièce ou sans pièce réglée n'est pas commandée.
+List<OnectaPlanAction> evaluateOnectaPlan({
+  required List<Room> pRooms,
+  required List<OnectaClim> pClims,
+  required ProbeLog pProbes,
+  required DateTime pNow,
+  VacationMode? pVacation,
+  HouseCalendar? pCalendar,
+  Map<String, DateTime> pLastRuns = const {},
+  Map<String, Boost> pBoosts = const {},
+  OffPeak? pOffPeak,
+  bool pStoveRunning = false,
+  double pStoveColdBelow = defaultStoveColdBelow,
+}) {
+  final vHosts = {for (final vRoom in pRooms) vRoom.acHost};
+  final vUnits = <AcUnit>[];
+  final vSensors = <Sensor>[];
+  final vControls = <String, DaikinControl>{};
+  final vByHost = <String, OnectaClim>{};
+  for (final vClim in pClims) {
+    final vHost = onectaHostOf(vClim);
+    final vTemp = pProbes.lastOf(vHost);
+    if (!vClim.online || !vHosts.contains(vHost) || vTemp == null) {
+      continue;
+    }
+    vByHost[vHost] = vClim;
+    vUnits.add(AcUnit(name: vClim.name, host: vHost, sensorName: vHost));
+    vSensors.add(
+      Sensor(
+        name: vHost,
+        readings: [
+          for (final vReading in pProbes.of(vHost))
+            Reading(at: vReading.at, temp: vReading.temp, humidity: 0),
+        ],
+      ),
+    );
+    vControls[vHost] = DaikinControl(
+      power: vClim.on,
+      modeCode: _modeCode(vClim.mode),
+      setpoint: (vClim.setpoint ?? daikinDefaultSetpoint).toStringAsFixed(1),
+      humidity: '0',
+      fanRate: 'A',
+      fanDirection: '0',
+    );
+  }
+  final vResult = evaluatePlan(
+    pRooms: pRooms,
+    pRules: const [],
+    pVacation: pVacation,
+    pCalendar: pCalendar,
+    pUnits: vUnits,
+    pSensors: vSensors,
+    pControls: vControls,
+    pNow: pNow,
+    pOutdoors: {
+      for (final vEntry in vByHost.entries)
+        if (vEntry.value.outdoorTemp != null) vEntry.key: vEntry.value.outdoorTemp!,
+    },
+    pLastRuns: pLastRuns,
+    pStoveRunning: pStoveRunning,
+    pStoveColdBelow: pStoveColdBelow,
+    pBoosts: pBoosts,
+    pOffPeak: pOffPeak,
+    pMaxReadingAge: onectaPlanMaxAge,
+  );
+
+  return [
+    for (final vCommand in vResult.commands)
+      if (vByHost[vCommand.host] case final OnectaClim vClim)
+        OnectaPlanAction(
+          clim: vClim,
+          power: vCommand.control.power,
+          mode: vCommand.control.power
+              ? _onectaMode(daikinModeOf(vCommand.control.modeCode))
+              : null,
+          setpoint: vCommand.control.power ? vCommand.control.setpointDegrees : null,
+          reason: vCommand.reason,
+          lastRunKey: vCommand.lastRunKey,
+        ),
+  ];
+}
