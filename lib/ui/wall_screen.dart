@@ -9,6 +9,7 @@ import '../logic/wall_modes.dart';
 import '../logic/wall_tiles.dart';
 import '../state/ac_controller.dart';
 import '../state/sensors_controller.dart';
+import 'debounced_setpoint.dart';
 import 'theme.dart';
 import 'wall_display.dart';
 import 'units_scope.dart';
@@ -264,29 +265,37 @@ class _WallTileCard extends StatelessWidget {
                       onPressed: () => onPower(!vControl.power),
                     ),
                     const SizedBox(width: 16),
-                    if (vSetpoint != null) ...[
-                      IconButton.filledTonal(
-                        tooltip: vTexts.acLower,
-                        iconSize: 32,
-                        constraints: const BoxConstraints.tightFor(width: 64, height: 64),
-                        icon: const Icon(Icons.remove),
-                        onPressed: () => onSetpoint(vSetpoint - 0.5),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        child: Text(
-                          vTexts.temperatureValue(vUnits.temp(vSetpoint)),
-                          style: vTheme.headlineSmall?.copyWith(color: vColors.temperature),
+                    if (vSetpoint != null)
+                      DebouncedSetpoint(
+                        value: vSetpoint,
+                        onSend: onSetpoint,
+                        builder: (pRow, pShown, pLower, pRaise) => Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton.filledTonal(
+                              tooltip: vTexts.acLower,
+                              iconSize: 32,
+                              constraints: const BoxConstraints.tightFor(width: 64, height: 64),
+                              icon: const Icon(Icons.remove),
+                              onPressed: pLower,
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              child: Text(
+                                vTexts.temperatureValue(vUnits.temp(pShown)),
+                                style: vTheme.headlineSmall?.copyWith(color: vColors.temperature),
+                              ),
+                            ),
+                            IconButton.filledTonal(
+                              tooltip: vTexts.acRaise,
+                              iconSize: 32,
+                              constraints: const BoxConstraints.tightFor(width: 64, height: 64),
+                              icon: const Icon(Icons.add),
+                              onPressed: pRaise,
+                            ),
+                          ],
                         ),
                       ),
-                      IconButton.filledTonal(
-                        tooltip: vTexts.acRaise,
-                        iconSize: 32,
-                        constraints: const BoxConstraints.tightFor(width: 64, height: 64),
-                        icon: const Icon(Icons.add),
-                        onPressed: () => onSetpoint(vSetpoint + 0.5),
-                      ),
-                    ],
                   ],
                 ),
               ),
