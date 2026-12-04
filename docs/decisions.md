@@ -493,6 +493,16 @@ Décision : un bloc `DashBlock.ac`, éteint au départ comme les autres blocs op
 Contexte : 200 requêtes par jour ; Daikin met une à deux minutes à refléter une commande, une relecture immédiate rend l'ancien état.
 Décision : `refreshWait` (2 min après une lecture, 3 min après une commande). La lecture, même forcée, est refusée dans les 3 min d'une commande ; le bouton manuel prévient au lieu d'envoyer. L'API Onecta n'a qu'une caractéristique par requête `PATCH` : « marche + mode + consigne » ne peut pas se regrouper, `apply` n'envoie déjà que ce qui diffère.
 Écarté : désactiver le bouton (il ne se réactiverait pas sans rafraîchissement de l'écran).
+## 2026-12-04 : même regroupement des appuis pour les clims locales et le mur
+
+Contexte : chaque appui sur − ou + écrivait la consigne dans la clim, ce qui l'agite pour rien et fait clignoter l'affichage.
+Décision : un widget commun `DebouncedSetpoint` (valeur montrée tout de suite, envoi 1,5 s après le dernier appui ou à la fermeture), utilisé par la carte de clim et l'écran mural. Onecta garde sa ligne propre, avec ses bornes et son pas par unité.
+Écarté : fusionner les deux dans un seul widget, les bornes Onecta n'existent pas côté local.
+## 2026-12-04 : consigne Onecta envoyée une fois après les appuis
+
+Contexte : chaque appui de 0,5 °C envoyait une requête, et le compte Onecta est limité à 200 requêtes par jour.
+Décision : `OnectaSetpointRow` garde la valeur visée en local et l'envoie deux secondes après le dernier appui, ou à la fermeture de l'écran. L'état connu n'est mis à jour qu'à l'envoi.
+Écarté : un bouton « Appliquer » (un geste de plus à chaque réglage) ; un saut de 1 °C (perd la finesse du demi-degré).
 ## 2026-12-04 : moins de texte sur les cartes et le plan
 
 Contexte : Rémi trouve l'appli chargée en texte.

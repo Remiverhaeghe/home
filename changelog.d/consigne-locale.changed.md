@@ -1,0 +1,1 @@
+- Clims locales et écran mural : comme pour Onecta, les appuis sur − et + de la consigne s'additionnent à l'écran et ne donnent qu'une écriture, une seconde et demie après le dernier appui (ou en quittant l'écran).
