@@ -48,6 +48,24 @@ void main() {
     expect(defaultBoost(BoostKind.laundry), (temp: 22.0, minutes: 180));
   });
 
+  test('douche, bain et lessive ne sont proposés que dans la salle de bain ou d\'eau', () {
+    for (final vRoom in [
+      'Salle de bain',
+      'salle d\'eau',
+      'Salle d\'eau',
+      'SDB',
+      'Bain',
+      'Douche',
+    ]) {
+      expect(isBathroom(vRoom), isTrue, reason: vRoom);
+      expect(boostKindsFor(vRoom), [BoostKind.shower, BoostKind.bath, BoostKind.laundry]);
+    }
+    for (final vRoom in ['Salon', 'Chambre', 'Cuisine', 'Bureau']) {
+      expect(isBathroom(vRoom), isFalse, reason: vRoom);
+      expect(boostKindsFor(vRoom), [BoostKind.guest, BoostKind.sick]);
+    }
+  });
+
   test('seuls les coups de chaud en cours comptent, le plus récent par clim', () {
     final vOld = Boost(
       host: _host,

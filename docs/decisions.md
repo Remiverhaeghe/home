@@ -552,6 +552,11 @@ Décision : `PlanRunner` appelle `tickOnecta` après le plan des clims locales, 
 Contexte : le journal des capteurs montre l'absence du service de pile standard et un dernier octet de trame constant (`2c`) sur les quatre capteurs, donc pas un niveau de pile. Les décodeurs libres des ThermoPro (ESPHome `thermopro_ble`) lisent la pile dans les deux bits bas de l'octet qui suit l'humidité de l'annonce, par paliers 0, 50 et 100 %.
 Décision : ne rien afficher tant que l'annonce d'un TP357S n'a pas été vue. Le journal détaillé écrit maintenant les octets annoncés ; le décodage et l'affichage viendront avec ces octets réels.
 Écarté : décoder l'octet final de la trame de mesure (constant, rien ne dit que c'est la pile).
+## 2026-12-04 : usages du coup de chaud selon la pièce, heure par roues
+
+Contexte : le bouton « Douche, bain, lessive » s'affichait sur toutes les pièces, et le cadran d'horloge de Material est peu pratique pour régler une plage.
+Décision : `isBathroom` reconnaît une salle de bain ou d'eau d'après son nom ; douche, bain et lessive n'y sont proposés que là, invité et enfant malade ailleurs. Le choix d'heure passe par deux roues (`chooseTimeWheel`, pas de cinq minutes).
+Écarté : une case « salle d'eau » à cocher par pièce (le nom suffit pour l'instant, à revoir quand le plan de la maison portera le type des pièces).
 ## 2026-12-04 : plan de la maison en 2D par étage, vue isométrique ensuite
 
 Contexte : Rémi veut une vue globale de la maison où poser capteurs, clims, poêle et Velux, et gérer chaque pièce, y compris un grand salon qui en contient plusieurs de chaque.
