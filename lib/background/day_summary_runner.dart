@@ -31,7 +31,10 @@ Future<bool> sendDaySummaryIfDue({
     await vFiles.peekPending(),
   );
   final vHouse = await FileHouseStore(File('${pFolder.path}/maison.json')).load();
-  final vSummary = buildDaySummary(roomStatuses(vSensors, vHouse), pUnits: await backgroundUnits(pFolder));
+  final vSummary = buildDaySummary(
+    roomStatuses(vSensors, vHouse),
+    pUnits: await backgroundUnits(pFolder),
+  );
   if (vSummary == null) {
     return false;
   }
