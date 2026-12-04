@@ -39,12 +39,7 @@ class PlanScene {
         ? ((setpoint!.clamp(sceneSetpointMin, sceneSetpointMax)) * 2).round() / 2
         : null;
 
-    return PlanScene(
-      name: vName,
-      on: on,
-      setpoint: vTarget,
-      at: at?.clamp(0, 24 * 60 - 1),
-    );
+    return PlanScene(name: vName, on: on, setpoint: vTarget, at: at?.clamp(0, 24 * 60 - 1));
   }
 }
 
