@@ -610,3 +610,9 @@ Décision : une liste de lieux paramétrable (`lieux.json`, départ de douze pi�
 Contexte : entre l'appui et l'affichage, 5 à 10 secondes (jeton éventuel, connexion TLS neuve à chaque appel, puis l'aller-retour vers le cloud Daikin).
 Décision : l'état affiché change au moment de l'appui et revient en arrière si Daikin refuse ; un seul client HTTP est gardé, connexion ouverte une minute. Le journal détaillé note déjà la durée de chaque appel (`commande … code 200 en N ms`) pour séparer le temps de Daikin du reste.
 Écarté : relire l'état juste après la commande (Daikin met une à deux minutes à le refléter et la relecture coûte une requête du quota).
+
+## 2026-12-04 : les textes à température passent le nombre déjà mis en forme
+
+Contexte : le réglage °C ou °F existe, mais des textes traduits portaient « °C » dans le gabarit, donc ne pouvaient pas suivre.
+Décision : le gabarit reçoit la valeur avec son unité (`Units.temp` ou `Units.tempCompact`, sans décimale inutile). Un écart (baisse, décalage) passe par `deltaFromCelsius`, sans le décalage de 32. On convertit par lots, les textes les plus visibles d'abord.
+Écarté : un second gabarit par unité (deux fois plus de clés à tenir en français et en anglais).

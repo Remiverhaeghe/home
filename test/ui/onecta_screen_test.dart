@@ -104,7 +104,7 @@ void main() {
     expect(find.text('Consigne 20 °C'), findsOneWidget);
     await pTester.tap(find.byKey(const Key('onecta-more-d/c')));
     await pTester.pump();
-    expect(find.text('Consigne 20.5 °C'), findsOneWidget);
+    expect(find.text('Consigne 20,5 °C'), findsOneWidget);
     expect(vLink.sent, isEmpty);
     await pTester.pump(onectaSetpointDelay);
     await pTester.pumpAndSettle();

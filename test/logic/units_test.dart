@@ -5,6 +5,9 @@ import 'package:home/logic/units.dart';
 void main() {
   test('en Celsius, la température s\'écrit avec une décimale et °C', () {
     expect(Units().temp(21.5), '21,5 °C');
+    expect(Units().tempCompact(21), '21 °C');
+    expect(Units().tempCompact(21.5), '21,5 °C');
+    expect(Units(temperature: TemperatureUnit.fahrenheit).tempCompact(20), '68 °F');
     expect(Units().temp(-3), '-3,0 °C');
   });
 
