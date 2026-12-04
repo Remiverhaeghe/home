@@ -17,12 +17,14 @@ class PlanGroupControls extends StatelessWidget {
   final List<PlanDeviceInfo> infos;
   final PlanCommands commands;
 
-  void _failed(BuildContext pContext, int pCount) {
-    if (pCount > 0) {
+  /// Lance un ordre de groupe, puis signale les appareils qui n'ont pas répondu.
+  Future<void> _run(BuildContext pContext, Future<int> Function() pCommand) async {
+    final vFailed = await pCommand();
+    if (vFailed > 0 && pContext.mounted) {
       ScaffoldMessenger.of(pContext)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(pContext).housePlanGroupFailed(pCount))),
+          SnackBar(content: Text(AppLocalizations.of(pContext).housePlanGroupFailed(vFailed))),
         );
     }
   }
@@ -54,15 +56,14 @@ class PlanGroupControls extends StatelessWidget {
                 key: const Key('plan-group-on'),
                 icon: const Icon(Icons.power_settings_new),
                 label: Text(vTexts.housePlanAllOn),
-                onPressed: () async => _failed(pContext, await commands.powerAll(vClims, on: true)),
+                onPressed: () => _run(pContext, () => commands.powerAll(vClims, on: true)),
               ),
             if (vStoppable.isNotEmpty)
               OutlinedButton.icon(
                 key: const Key('plan-group-off'),
                 icon: const Icon(Icons.power_off_outlined),
                 label: Text(vTexts.housePlanAllOff),
-                onPressed: () async =>
-                    _failed(pContext, await commands.powerAll(vStoppable, on: false)),
+                onPressed: () => _run(pContext, () => commands.powerAll(vStoppable, on: false)),
               ),
           ],
         ),
@@ -72,7 +73,7 @@ class PlanGroupControls extends StatelessWidget {
             delay: vClims.any((pInfo) => pInfo.kind == PlanDeviceKind.onecta)
                 ? onectaSetpointDelay
                 : setpointDelay,
-            onSend: (pValue) async => _failed(pContext, await commands.setpointAll(vClims, pValue)),
+            onSend: (pValue) => _run(pContext, () => commands.setpointAll(vClims, pValue)),
             builder: (pRow, pShown, pLower, pRaise) => Row(
               children: [
                 Expanded(

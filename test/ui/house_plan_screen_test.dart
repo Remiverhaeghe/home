@@ -386,7 +386,8 @@ void main() {
       await pTester.tap(find.byKey(const Key('plan-zone-control-1')));
       await pTester.pumpAndSettle();
       expect(find.text('Coin repas'), findsWidgets);
-      await pTester.tap(find.byKey(const Key('plan-group-off')));
+      // La feuille de la zone recouvre celle de la pièce, qui a le même bouton
+      await pTester.tap(find.byKey(const Key('plan-group-off')).last);
       await pTester.pumpAndSettle();
 
       expect(vDaikin.written.map((pWrite) => pWrite.$1), ['10.0.0.6']);
