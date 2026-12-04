@@ -82,7 +82,9 @@ WeeklyReport buildWeeklyReport(
         minTemp: vTemps.reduce((pA, pB) => pA < pB ? pA : pB),
         maxTemp: vTemps.reduce((pA, pB) => pA > pB ? pA : pB),
         meanHumidity: mean(vReadings.map((pReading) => pReading.humidity)),
-        previousMeanTemp: vPrevious.isEmpty ? null : mean(vPrevious.map((pReading) => pReading.temp)),
+        previousMeanTemp: vPrevious.isEmpty
+            ? null
+            : mean(vPrevious.map((pReading) => pReading.temp)),
       ),
     );
   }
