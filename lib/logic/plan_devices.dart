@@ -93,17 +93,29 @@ double? averageTarget(List<PlanDeviceInfo> pInfos) {
 
 /// Température de chaque pièce du plan : moyenne des capteurs (et des relevés de clim Onecta)
 /// posés dedans. Une pièce sans mesure n'y figure pas.
-Map<String, double> roomTemperatures(HousePlan pPlan, List<PlanDeviceInfo> pInfos) {
+Map<String, double> roomTemperatures(HousePlan pPlan, List<PlanDeviceInfo> pInfos) =>
+    _roomAverage(pPlan, pInfos, (pInfo) => pInfo.temp);
+
+/// Humidité de chaque pièce du plan : moyenne des capteurs et des relevés Onecta posés dedans.
+Map<String, double> roomHumidities(HousePlan pPlan, List<PlanDeviceInfo> pInfos) =>
+    _roomAverage(pPlan, pInfos, (pInfo) => pInfo.humidity);
+
+Map<String, double> _roomAverage(
+  HousePlan pPlan,
+  List<PlanDeviceInfo> pInfos,
+  double? Function(PlanDeviceInfo pInfo) pPick,
+) {
   final vSums = <String, List<double>>{};
   for (final vDevice in pPlan.devices) {
     final vRoom = pPlan.roomOf(vDevice);
     final vInfo = infoOf(pInfos, vDevice);
+    final vValue = vInfo == null ? null : pPick(vInfo);
     if (vRoom == null ||
-        vInfo?.temp == null ||
+        vValue == null ||
         (vDevice.kind != PlanDeviceKind.sensor && vDevice.kind != PlanDeviceKind.onecta)) {
       continue;
     }
-    vSums.putIfAbsent(vRoom.name, () => []).add(vInfo!.temp!);
+    vSums.putIfAbsent(vRoom.name, () => []).add(vValue);
   }
 
   return {

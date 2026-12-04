@@ -569,6 +569,8 @@
   "housePlanIsoHint": "Tap a room to adjust it.",
   "housePlanExport": "Export the plan as an image",
   "housePlanHeat": "Colour by temperature",
+  "housePlanTintHumidity": "Colour by humidity",
+  "housePlanTintOff": "Remove the colour",
   "housePlanPlaceKnown": "{count, plural, =1{Place this room's device} other{Place this room's {count} devices}}",
   "@housePlanPlaceKnown": {"placeholders": {"count": {"type": "int"}}},
   "housePlanProblemEmptyName": "Give the room a name.",
