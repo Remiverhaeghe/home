@@ -94,6 +94,8 @@
   "dashBlockAc": "Air conditioners",
   "dashBlockStatus": "Status strip",
   "dashBlockCold": "Cold rooms",
+  "dashBlockPlan": "House plan",
+  "dashPlanTitle": "Plan",
   "dashStatusQuiet": "Nothing to report: no alert, no heating running.",
   "dashStatusAlerts": "{count, plural, one{1 alert} other{{count} alerts}}",
   "dashStatusClims": "{count, plural, one{1 A/C on} other{{count} A/Cs on}}",
