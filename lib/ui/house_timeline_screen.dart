@@ -10,12 +10,13 @@ import '../state/drying_controller.dart';
 import '../state/notes_controller.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
+import 'screen_frame.dart';
 
 /// Chronologie de la maison : alertes, commandes envoyées, étapes du poêle et rôle de l'appareil
 /// sur une seule liste, le plus récent en haut, avec un filtre par sorte d'événement.
 class HouseTimelineScreen extends StatefulWidget {
   const HouseTimelineScreen({
-    super.key,
+    super.key, this.embedded = false,
     required this.files,
     this.detail,
     this.names = const {},
@@ -34,6 +35,9 @@ class HouseTimelineScreen extends StatefulWidget {
   /// Notes de pièce et suivis de séchage ; sans eux, ils n'apparaissent pas.
   final NotesController? notes;
   final DryingController? drying;
+
+  /// Vrai quand l'écran est un onglet d'un écran hôte : sans barre à lui.
+  final bool embedded;
 
   @override
   State<HouseTimelineScreen> createState() => _HouseTimelineScreenState();
@@ -64,7 +68,8 @@ class _HouseTimelineScreenState extends State<HouseTimelineScreen> {
     final vTexts = AppLocalizations.of(pContext);
     final vLocale = Localizations.localeOf(pContext).toString();
 
-    return Scaffold(
+    return screenFrame(
+      embedded: widget.embedded,
       appBar: AppBar(
         title: Text(vTexts.timelineTitle),
         actions: [

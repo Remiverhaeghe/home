@@ -17,12 +17,13 @@ import 'open_windows_section.dart';
 import 'readings_check_section.dart';
 import 'reference_calibration_section.dart';
 import 'units_scope.dart';
+import 'screen_frame.dart';
 
 /// Entretien des capteurs : ceux muets depuis des jours, à archiver, et l'étalonnage de deux
 /// capteurs posés côte à côte.
 class SensorCareScreen extends StatefulWidget {
   const SensorCareScreen({
-    super.key,
+    super.key, this.embedded = false,
     required this.controller,
     required this.saveFile,
     this.house,
@@ -37,6 +38,9 @@ class SensorCareScreen extends StatefulWidget {
   /// Maison, où se range le décalage d'un capteur ; sans elle, l'étalonnage conseille sans appliquer.
   final HouseController? house;
   final DateTime Function() clock;
+
+  /// Vrai quand l'écran est un onglet d'un écran hôte : sans barre à lui.
+  final bool embedded;
 
   @override
   State<SensorCareScreen> createState() => _SensorCareScreenState();
@@ -130,7 +134,8 @@ class _SensorCareScreenState extends State<SensorCareScreen> {
     final vTexts = AppLocalizations.of(pContext);
     final vTheme = Theme.of(pContext).textTheme;
 
-    return Scaffold(
+    return screenFrame(
+      embedded: widget.embedded,
       appBar: AppBar(title: Text(vTexts.careTitle)),
       body: ListenableBuilder(
         listenable: Listenable.merge([widget.controller, if (widget.house != null) widget.house!]),

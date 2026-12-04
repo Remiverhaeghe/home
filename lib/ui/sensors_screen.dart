@@ -61,6 +61,7 @@ import 'menu_entry.dart';
 import 'menu_hub_screen.dart';
 import 'search_screen.dart';
 import 'sensor_care_screen.dart';
+import 'tabbed_screen.dart';
 import 'tour_screen.dart';
 import 'house_screen.dart';
 import 'pellet_screen.dart';
@@ -130,6 +131,7 @@ class SensorsScreen extends StatelessWidget {
     this.background,
     this.files,
     this.clock = DateTime.now,
+    this.menuButton = true,
     this.wallDisplay,
     this.relayController,
     this.pelletController,
@@ -178,6 +180,9 @@ class SensorsScreen extends StatelessWidget {
 
   /// Heure de l'appli, transmise aux fiches des capteurs ; les tests la fixent.
   final DateTime Function() clock;
+
+  /// Montre le bouton du menu dans la barre ; l'appli le retire, l'onglet Menu étant à côté.
+  final bool menuButton;
 
   /// Plein écran, paysage et écran allumé de l'affichage mural ; ceux de l'appareil si absent.
   final WallDisplay? wallDisplay;
@@ -449,19 +454,6 @@ class SensorsScreen extends StatelessWidget {
               ),
             ),
           ),
-        if (houseController != null && files != null)
-          MenuEntry(
-            Icons.widgets_outlined,
-            pTexts.widgetRoomsOpen,
-            () => _open(
-              pContext,
-              (_) => WidgetRoomsScreen(
-                files: files!,
-                sensors: controller,
-                house: houseController!.house,
-              ),
-            ),
-          ),
         if (houseController != null)
           MenuEntry(
             Icons.home_work_outlined,
@@ -490,14 +482,35 @@ class SensorsScreen extends StatelessWidget {
           MenuEntry(
             Icons.build_outlined,
             pTexts.careOpen,
-            () => _open(
-              pContext,
-              (_) => SensorCareScreen(
+            () => _open(pContext, (_) {
+              final vCare = SensorCareScreen(
                 controller: controller,
                 saveFile: saveFile,
                 house: houseController,
-              ),
-            ),
+                embedded: files != null,
+              );
+              if (files == null) {
+                return vCare;
+              }
+
+              return TabbedScreen(
+                title: pTexts.careOpen,
+                tabs: [
+                  (pTexts.tabCare, vCare),
+                  (
+                    pTexts.readingHealthOpen,
+                    ReadingHealthScreen(
+                      files: files!,
+                      background: background,
+                      link: link ?? BleTp357Link(),
+                      sensors: controller.sensors,
+                      detail: detailLog,
+                      embedded: true,
+                    ),
+                  ),
+                ],
+              );
+            }),
           ),
       ]),
       MenuGroup(pTexts.menuGroupHeating, [
@@ -542,29 +555,21 @@ class SensorsScreen extends StatelessWidget {
         if (relayController != null)
           MenuEntry(
             Icons.garage_outlined,
-            pTexts.garageOpen,
-            () => _open(pContext, (_) => RelayScreen.garage(controller: relayController!)),
-          ),
-        if (relayController != null)
-          MenuEntry(
-            Icons.roofing,
-            pTexts.veluxOpen,
-            () => _open(pContext, (_) => RelayScreen.velux(controller: relayController!)),
-          ),
-        if (commandLog != null)
-          MenuEntry(
-            Icons.history,
-            pTexts.commandsOpen,
+            pTexts.garageVeluxOpen,
             () => _open(
               pContext,
-              (_) => CommandHistoryScreen(
-                log: commandLog!,
-                names: {
-                  for (final vUnit in acController?.units ?? const <AcUnit>[])
-                    maskHost(vUnit.host): vUnit.name,
-                  if (pelletController?.stove case final PelletStove vStove)
-                    maskHost(vStove.host): vStove.name,
-                },
+              (_) => TabbedScreen(
+                title: pTexts.garageVeluxOpen,
+                tabs: [
+                  (
+                    pTexts.garageTitle,
+                    RelayScreen.garage(controller: relayController!, embedded: true),
+                  ),
+                  (
+                    pTexts.veluxTitle,
+                    RelayScreen.velux(controller: relayController!, embedded: true),
+                  ),
+                ],
               ),
             ),
           ),
@@ -590,40 +595,43 @@ class SensorsScreen extends StatelessWidget {
             pTexts.compareOpen,
             () => _open(pContext, (_) => CompareScreen(controller: controller)),
           ),
-        if (files != null)
+        if (files != null || commandLog != null)
           MenuEntry(
             Icons.timeline,
             pTexts.timelineOpen,
-            () => _open(
-              pContext,
-              (_) => HouseTimelineScreen(
-                files: files!,
-                detail: detailLog,
-                notes: notes,
-                drying: drying,
-                names: {
-                  for (final vUnit in acController?.units ?? const <AcUnit>[])
-                    maskHost(vUnit.host): vUnit.name,
-                  if (pelletController?.stove case final PelletStove vStove)
-                    maskHost(vStove.host): vStove.name,
-                },
-              ),
-            ),
-          ),
-        if (files != null)
-          MenuEntry(
-            Icons.monitor_heart_outlined,
-            pTexts.readingHealthOpen,
-            () => _open(
-              pContext,
-              (_) => ReadingHealthScreen(
-                files: files!,
-                background: background,
-                link: link ?? BleTp357Link(),
-                sensors: controller.sensors,
-                detail: detailLog,
-              ),
-            ),
+            () => _open(pContext, (_) {
+              final vNames = {
+                for (final vUnit in acController?.units ?? const <AcUnit>[])
+                  maskHost(vUnit.host): vUnit.name,
+                if (pelletController?.stove case final PelletStove vStove)
+                  maskHost(vStove.host): vStove.name,
+              };
+              final vTimeline = files == null
+                  ? null
+                  : HouseTimelineScreen(
+                      files: files!,
+                      detail: detailLog,
+                      notes: notes,
+                      drying: drying,
+                      names: vNames,
+                      embedded: commandLog != null,
+                    );
+              final vCommands = commandLog == null
+                  ? null
+                  : CommandHistoryScreen(
+                      log: commandLog!,
+                      names: vNames,
+                      embedded: vTimeline != null,
+                    );
+              if (vTimeline == null || vCommands == null) {
+                return vTimeline ?? vCommands!;
+              }
+
+              return TabbedScreen(
+                title: pTexts.timelineOpen,
+                tabs: [(pTexts.tabTimeline, vTimeline), (pTexts.tabCommands, vCommands)],
+              );
+            }),
           ),
       ]),
       MenuGroup(pTexts.menuGroupData, [
@@ -787,12 +795,13 @@ class SensorsScreen extends StatelessWidget {
         title: Text(vTexts.sensorsTitle),
         actions: [
           const HelpButton(topic: HelpTopic.sensors),
-          IconButton(
-            key: const Key('sensors-menu'),
-            tooltip: vTexts.navMenu,
-            icon: const Icon(Icons.apps),
-            onPressed: () => _open(pContext, (_) => menuHub(pContext, popOnTap: true)),
-          ),
+          if (menuButton)
+            IconButton(
+              key: const Key('sensors-menu'),
+              tooltip: vTexts.navMenu,
+              icon: const Icon(Icons.apps),
+              onPressed: () => _open(pContext, (_) => menuHub(pContext, popOnTap: true)),
+            ),
           IconButton(
             tooltip: vTexts.searchOpen,
             icon: const Icon(Icons.search),

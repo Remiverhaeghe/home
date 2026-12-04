@@ -73,7 +73,7 @@ void main() {
 
     expect(find.text('Les pièces'), findsWidgets);
 
-    await goBack(pTester);
+    await goBackToSensors(pTester);
     await pTester.tap(find.byKey(const Key('help-sensors')));
     await pTester.pumpAndSettle();
 
@@ -117,7 +117,7 @@ void main() {
     expect(vStore.saved.items.single.room, 'Salon');
 
     await goBack(pTester);
-    await goBack(pTester);
+    await goBackToSensors(pTester);
 
     expect(find.byTooltip('Rechercher'), findsOneWidget);
   });

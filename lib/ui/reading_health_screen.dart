@@ -13,12 +13,13 @@ import 'help_button.dart';
 import 'range_test_section.dart';
 import 'reading_gaps_section.dart';
 import 'response_times_section.dart';
+import 'screen_frame.dart';
 
 /// Santé du relevé en arrière-plan : pour chaque capteur suivi, le dernier relevé, les tours
 /// manqués d'affilée et la part de tours réussis, et l'exemption de l'économie de batterie.
 class ReadingHealthScreen extends StatefulWidget {
   const ReadingHealthScreen({
-    super.key,
+    super.key, this.embedded = false,
     required this.files,
     this.background,
     this.link,
@@ -39,6 +40,9 @@ class ReadingHealthScreen extends StatefulWidget {
   /// Journal détaillé, où la carte des trous cherche la cause d'un trou.
   final DetailLog? detail;
   final DateTime Function() clock;
+
+  /// Vrai quand l'écran est un onglet d'un écran hôte : sans barre à lui.
+  final bool embedded;
 
   @override
   State<ReadingHealthScreen> createState() => _ReadingHealthScreenState();
@@ -92,7 +96,8 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
     final vLocale = Localizations.localeOf(pContext).toString();
     final vNow = widget.clock();
 
-    return Scaffold(
+    return screenFrame(
+      embedded: widget.embedded,
       appBar: AppBar(
         title: Text(vTexts.readingHealthTitle),
         actions: [
