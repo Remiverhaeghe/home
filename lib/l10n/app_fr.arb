@@ -1530,6 +1530,7 @@
   "@alertKindName": {"placeholders": {"kind": {"type": "String"}}},
   "alertLevelName": "{level, select, critical{Critique} important{Important} info{Info} other{Info}}",
   "@alertLevelName": {"placeholders": {"level": {"type": "String"}}},
+  "roomsExportsOpen": "Exporter en PDF",
   "roomsPdfOpen": "Exporter le bilan en PDF",
   "roomsPdfSaved": "Bilan enregistré.",
   "roomsMonthPdfOpen": "Exporter le rapport du mois dernier en PDF",

@@ -1,0 +1,1 @@
+- Écran des pièces : les quatre exports PDF (bilan, semaine, mois, année) tiennent dans un seul menu de la barre ; le titre n'est plus tronqué.

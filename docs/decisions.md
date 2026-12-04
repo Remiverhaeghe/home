@@ -503,3 +503,9 @@ Décision : `TabbedScreen` réunit des écrans existants sous une seule entrée.
 Contexte : l'accueil montrait la météo, le soleil et le saint, mais pas les alertes ni les clims, alors que c'est ce qu'on ouvre l'appli pour savoir.
 Décision : deux blocs de plus, « Bandeau d'état » (`DashBlock.status`, alertes, clims allumées, poêle, tendance) et « Pièces froides » (`DashBlock.cold`, avec la cause de `whyCold` et un lien vers la fiche). Ordre de départ : état, météo, alertes, clims, maison, pièces froides, soleil, saint. Un réglage d'accueil déjà enregistré garde ses blocs : le nouvel ordre ne vaut que pour une installation neuve ou le bouton de remise à zéro.
 Écarté : imposer le nouvel ordre aux réglages existants (l'utilisateur l'a peut-être choisi) ; compter les clims du cloud Onecta dans le bandeau (leur état ne se relit que sur demande, pour ne pas user le quota).
+
+## 2026-12-04 : un seul menu pour les exports PDF des pièces
+
+Contexte : quatre boutons PDF s'empilaient dans la barre de l'écran des pièces et tronquaient son titre.
+Décision : un `PopupMenuButton` (clé `rooms-exports`) dont les entrées gardent les clés des anciens boutons. Les boutons de la semaine et de l'année deviennent des fonctions (`exportWeekPdf`, `exportYearPdf`) appelées par le menu ; leurs fichiers sont renommés en conséquence.
+Écarté : garder les boutons en réduisant leurs icônes (la barre resterait chargée).

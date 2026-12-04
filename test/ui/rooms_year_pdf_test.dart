@@ -9,7 +9,7 @@ import 'package:home/state/house_controller.dart';
 import 'package:home/state/sensors_controller.dart';
 import 'package:home/storage/house_store.dart';
 import 'package:home/storage/sensor_store.dart';
-import 'package:home/ui/rooms_year_pdf_button.dart';
+import 'package:home/ui/rooms_year_pdf.dart';
 
 import '../support/localized.dart';
 
@@ -40,11 +40,18 @@ void main() {
     Scaffold(
       appBar: AppBar(
         actions: [
-          RoomsYearPdfButton(
-            sensors: pSensors,
-            house: pHouse,
-            saveFile: pSave,
-            clock: () => DateTime(2026, 12, 31, 12),
+          Builder(
+            builder: (pContext) => IconButton(
+              key: const Key('rooms-year-pdf'),
+              icon: const Icon(Icons.calendar_view_month_outlined),
+              onPressed: () => exportYearPdf(
+                pContext,
+                pSensors: pSensors,
+                pHouse: pHouse,
+                pSaveFile: pSave,
+                pClock: () => DateTime(2026, 12, 31, 12),
+              ),
+            ),
           ),
         ],
       ),
