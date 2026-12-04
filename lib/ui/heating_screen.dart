@@ -13,7 +13,6 @@ import '../state/relay_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
 import 'ac_screen.dart';
-import 'onecta_screen.dart';
 import 'pellet_screen.dart';
 import 'plan_screen.dart';
 
@@ -63,7 +62,7 @@ class HeatingScreen extends StatelessWidget {
               leading: const Icon(Icons.ac_unit),
               title: Text(vTexts.acOpen),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => _open(pContext, (_) => AcScreen(controller: ac!, sensors: sensors)),
+              onTap: () => _open(pContext, (_) => AcScreen(controller: ac!, sensors: sensors, onecta: onecta)),
             ),
           if (pellet != null)
             ListTile(
@@ -72,14 +71,6 @@ class HeatingScreen extends StatelessWidget {
               title: Text(vTexts.pelletOpen),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => _open(pContext, (_) => PelletScreen(controller: pellet!)),
-            ),
-          if (onecta != null)
-            ListTile(
-              key: const Key('heating-onecta'),
-              leading: const Icon(Icons.cloud_outlined),
-              title: Text(vTexts.onectaOpen),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _open(pContext, (_) => OnectaScreen(controller: onecta!)),
             ),
           if (ac != null && plan != null)
             ListTile(

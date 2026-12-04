@@ -7,16 +7,23 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/ac_units.dart';
 import '../logic/daikin.dart';
 import '../state/ac_controller.dart';
+import '../state/onecta_controller.dart';
 import '../state/sensors_controller.dart';
+import 'onecta_clim_tile.dart';
+import 'onecta_screen.dart';
 import 'theme.dart';
 import 'units_scope.dart';
 
 /// Climatisations Daikin de la maison : état, commandes, et lien avec le capteur de la pièce.
 class AcScreen extends StatefulWidget {
-  const AcScreen({super.key, required this.controller, required this.sensors});
+  const AcScreen({super.key, required this.controller, required this.sensors, this.onecta});
 
   final AcController controller;
   final SensorsController sensors;
+
+  /// Compte Daikin Onecta : ses clims s'affichent à la suite de celles du réseau de la maison, et
+  /// « Ajouter » propose de le connecter.
+  final OnectaController? onecta;
 
   @override
   State<AcScreen> createState() => _AcScreenState();
@@ -46,6 +53,72 @@ class _AcScreenState extends State<AcScreen> {
     if (vProblem != null && mounted) {
       _say(_problemText(vTexts, vProblem));
     }
+  }
+
+  Future<void> _openOnecta() => Navigator.of(
+    context,
+  ).push<void>(MaterialPageRoute(builder: (_) => OnectaScreen(controller: widget.onecta!)));
+
+  /// Ajouter une clim : par son adresse sur le réseau de la maison, ou par le compte Daikin.
+  Future<void> _addChoice() async {
+    if (widget.onecta == null) {
+      await _askAddress();
+      return;
+    }
+    final vTexts = AppLocalizations.of(context);
+    final vByAccount = await showModalBottomSheet<bool>(
+      context: context,
+      builder: (pSheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              key: const Key('ac-add-address'),
+              leading: const Icon(Icons.wifi),
+              title: Text(vTexts.acAddByAddress),
+              subtitle: Text(vTexts.acAddByAddressHint),
+              onTap: () => Navigator.pop(pSheet, false),
+            ),
+            ListTile(
+              key: const Key('ac-add-account'),
+              leading: const Icon(Icons.cloud_outlined),
+              title: Text(vTexts.acAddByAccount),
+              subtitle: Text(vTexts.acAddByAccountHint),
+              onTap: () => Navigator.pop(pSheet, true),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (vByAccount == null || !mounted) {
+      return;
+    }
+    await (vByAccount ? _openOnecta() : _askAddress());
+  }
+
+  /// Clims du compte Onecta, à la suite de celles du réseau de la maison.
+  List<Widget> _cloud(AppLocalizations pTexts) {
+    final vOnecta = widget.onecta!;
+
+    return [
+      const SizedBox(height: 8),
+      Text(pTexts.acCloudTitle, style: Theme.of(context).textTheme.titleMedium),
+      const SizedBox(height: 4),
+      if (!vOnecta.connected)
+        Text(pTexts.acCloudHint)
+      else if (vOnecta.clims.isEmpty)
+        Text(pTexts.onectaNoClims),
+      for (final vClim in vOnecta.clims) OnectaClimTile(clim: vClim, controller: vOnecta),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          key: const Key('ac-cloud-manage'),
+          onPressed: _openOnecta,
+          icon: const Icon(Icons.cloud_outlined),
+          label: Text(pTexts.onectaOpen),
+        ),
+      ),
+    ];
   }
 
   Future<void> _askAddress() async {
@@ -114,18 +187,22 @@ class _AcScreenState extends State<AcScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _askAddress,
+        onPressed: _addChoice,
         icon: const Icon(Icons.add),
-        label: Text(vTexts.acAdd),
+        label: Text(widget.onecta == null ? vTexts.acAdd : vTexts.acAddShort),
       ),
       body: ListenableBuilder(
-        listenable: Listenable.merge([widget.controller, widget.sensors]),
+        listenable: Listenable.merge([
+          widget.controller,
+          widget.sensors,
+          if (widget.onecta != null) widget.onecta!,
+        ]),
         builder: (pContext, _) {
           final vUnits = widget.controller.units;
           if (_searching) {
             return Center(child: Text(vTexts.acSearching));
           }
-          if (vUnits.isEmpty) {
+          if (vUnits.isEmpty && widget.onecta == null) {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(32),
@@ -134,15 +211,16 @@ class _AcScreenState extends State<AcScreen> {
             );
           }
 
-          return ListView.separated(
+          return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-            itemCount: vUnits.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (_, pIndex) => AcCard(
-              unit: vUnits[pIndex],
-              controller: widget.controller,
-              sensors: widget.sensors,
-            ),
+            children: [
+              if (vUnits.isEmpty) Text(vTexts.acEmpty),
+              for (final vUnit in vUnits) ...[
+                AcCard(unit: vUnit, controller: widget.controller, sensors: widget.sensors),
+                const SizedBox(height: 12),
+              ],
+              if (widget.onecta != null) ..._cloud(vTexts),
+            ],
           );
         },
       ),
