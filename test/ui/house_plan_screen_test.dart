@@ -305,7 +305,7 @@ void main() {
 
     expect(find.text('Salon\n20,5 °C'), findsOneWidget);
     expect(find.byKey(const Key('plan-heat-legend')), findsOneWidget);
-    expect(find.text('14 °C'), findsOneWidget);
+    expect(find.text('14,0 °C'), findsOneWidget);
 
     await pTester.tap(find.byKey(const Key('plan-iso-toggle')));
     await pTester.pumpAndSettle();
