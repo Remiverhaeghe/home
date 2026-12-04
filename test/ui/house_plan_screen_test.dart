@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
-import 'package:home/logic/house_plan.dart';
 import 'package:home/state/house_plan_controller.dart';
 import 'package:home/storage/house_plan_store.dart';
 import 'package:home/ui/house_plan_screen.dart';
@@ -83,9 +82,13 @@ void main() {
     final vGesture = await pTester.startGesture(
       pTester.getCenter(find.byKey(const Key('plan-zone-Salon-0'))),
     );
-    await vGesture.moveBy(const Offset(30, 0));
+    // Le glisser ne démarre qu'après deux fois la tolérance du toucher : le déplacement compte
+    // à partir de là.
+    await vGesture.moveBy(const Offset(60, 0));
     await pTester.pump();
-    await vGesture.moveBy(const Offset(120, 0));
+    await vGesture.moveBy(const Offset(60, 0));
+    await pTester.pump();
+    await vGesture.moveBy(const Offset(60, 0));
     await pTester.pump();
     await vGesture.up();
     await pTester.pumpAndSettle();
