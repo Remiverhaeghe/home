@@ -86,3 +86,27 @@ List<TempHumidity?>? parseHistoryFrame(List<int> pFrame, HistoryPeriod pPeriod) 
 /// Octets en hexadécimal, séparés par des espaces, pour l'écran de diagnostic.
 String hexOf(List<int> pBytes) =>
     pBytes.map((pByte) => pByte.toRadixString(16).padLeft(2, '0')).join(' ');
+
+/// Service Bluetooth standard « Battery Service » et sa caractéristique « Battery Level » : si le
+/// capteur les expose, le niveau de pile se lit sans décoder de trame.
+const batteryServiceId = '0000180f';
+const batteryLevelId = '00002a19';
+
+/// Une ligne du journal détaillé pour une trame : sa taille et ses octets en hexadécimal, de quoi
+/// retrouver un éventuel niveau de pile dans les octets que la mesure n'utilise pas.
+String frameTrace(List<int> pFrame) =>
+    'trame de ${pFrame.length} octets : ${pFrame.map((pByte) => pByte.toRadixString(16).padLeft(2, '0')).join(' ')}';
+
+/// Une ligne du journal détaillé pour les services d'un capteur, et le niveau de pile signalé quand
+/// le service standard est présent.
+String servicesTrace(List<({String id, List<String> characteristics})> pServices) {
+  final vHasBattery = pServices.any(
+    (pService) =>
+        pService.id.startsWith(batteryServiceId) &&
+        pService.characteristics.any((pId) => pId.startsWith(batteryLevelId)),
+  );
+
+  return 'services : ${pServices.length}, niveau de pile standard '
+      '${vHasBattery ? 'présent' : 'absent'} ('
+      '${pServices.map((pService) => pService.id.substring(0, 8)).join(', ')})';
+}

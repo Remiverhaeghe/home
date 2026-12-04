@@ -1,0 +1,1 @@
+- Journal détaillé : à chaque connexion à un capteur, les services Bluetooth trouvés (dont le niveau de pile standard) et les octets de chaque trame, pour retrouver où le capteur donne sa pile.
