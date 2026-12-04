@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
@@ -115,6 +117,45 @@ class ScenariosSection extends StatelessWidget {
     await plan.tick(vNow);
   }
 
+  Future<void> _toggleRemoteTomorrow() async {
+    await plan.setCalendar(toggleRemoteDay(plan.calendar, tomorrowOf(clock())));
+    await plan.tick(clock());
+  }
+
+  Future<void> _toggleGuests(BuildContext pContext) async {
+    final vNow = clock();
+    if (isGuestsOn(plan.boosts, vNow)) {
+      for (final vEntry in activeBoosts(plan.boosts, vNow).entries) {
+        if (vEntry.value.kind == BoostKind.guest) {
+          await plan.stopBoost(vEntry.key);
+        }
+      }
+      await plan.tick(vNow);
+      return;
+    }
+    final vTexts = AppLocalizations.of(pContext);
+    final vHosts = await showWakeDialog(
+      pContext,
+      rooms,
+      pTitle: vTexts.planScenarioGuestsTitle,
+      pHint: vTexts.planScenarioGuestsDialogHint,
+    );
+    if (vHosts == null) {
+      return;
+    }
+    for (final vHost in vHosts) {
+      final vComfort = plan.roomOf(vHost)?.targets.comfort ?? const RoomTargets().comfort;
+      await plan.startBoost(
+        vHost,
+        BoostKind.guest,
+        max(vComfort, defaultBoost(BoostKind.guest).temp),
+        guestsMinutes(vNow),
+        vNow,
+      );
+    }
+    await plan.tick(vNow);
+  }
+
   Future<void> _toggleRemote() async {
     await plan.setCalendar(toggleRemoteToday(plan.calendar, clock()));
     await plan.tick(clock());
@@ -168,6 +209,19 @@ class ScenariosSection extends StatelessWidget {
               selected: vRemote,
               onSelected: (_) => _toggleRemote(),
             ),
+            FilterChip(
+              key: const Key('scenario-remote-tomorrow'),
+              label: Text(vTexts.planScenarioRemoteTomorrow),
+              selected: isRemoteOn(plan.calendar, tomorrowOf(clock())),
+              onSelected: (_) => _toggleRemoteTomorrow(),
+            ),
+            if (rooms.isNotEmpty)
+              FilterChip(
+                key: const Key('scenario-guests'),
+                label: Text(vTexts.planScenarioGuests),
+                selected: isGuestsOn(plan.boosts, clock()),
+                onSelected: (_) => _toggleGuests(pContext),
+              ),
           ],
         ),
         if (!vAway && absenceLikely(sensors, plan.outdoor, clock()))

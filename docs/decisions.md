@@ -440,6 +440,18 @@ Décision : à partir de 3 tours manqués d'affilée, un capteur n'a plus qu'un 
 Contexte : 26 écrans vivaient dans une liste déroulante au bout de la barre des capteurs, difficile à parcourir, en plus d'une barre du bas à cinq onglets dont Réglages.
 Décision : le cinquième onglet devient « Menu » : une page de tuiles par famille avec une recherche accent-insensible (celle de `searchMatches`). Les Réglages sont la première tuile. Les entrées gardent leur construction dans `SensorsScreen` (elles dépendent de ses contrôleurs), qui expose `menuHub`. Le raccourci de la barre des capteurs ouvre le même menu, sans la tuile Réglages. `StartScreen.settings` garde sa position (4) et désigne désormais le Menu, pour ne pas casser le réglage de démarrage déjà rangé.
 Écarté : un tiroir latéral (un geste de plus sur la plupart des écrans, et la même liste longue) ; déplacer les entrées hors de `SensorsScreen` (refonte plus large, sans gain pour l'utilisateur).
+
+## 2026-12-03 : heures creuses du plan, avance bornée à une heure (lot BE)
+
+Le plan réutilise la plage d'heures creuses déjà réglée avec le coût du chauffage (`marche-clims.json`), sans second réglage. Quand elle se termine au plus une heure avant l'heure de chauffe calculée, la clim chauffe pendant les minutes qui précèdent cette fin : la pièce est chaude à la fin de la plage, au tarif réduit. Au-delà d'une heure, rien ne change : la pièce perdrait en attendant plus que le tarif ne fait gagner. Écarté : un second réglage de plage, qui aurait pu différer du premier.
+
+## 2026-12-03 : le plan pilote aussi les clims du cloud Daikin (lot BE)
+
+Une clim Onecta est vue comme une clim locale : son adresse dans les pièces du plan est son identifiant de sonde (`onecta:appareil/unité`), sa température de pièce vient du journal des sondes, et `evaluatePlan` décide comme pour le réseau de la maison (planning, hors-gel, coups de chaud, préchauffage, heures creuses). Les décisions repartent en commandes Onecta par `OnectaController.apply`, qui n'envoie que ce qui change et respecte le plafond de 200 requêtes par jour. Le plan ne commande que les clims qui ont une pièce réglée, et pas de fenêtre ouverte ni de règles de seuil : elles demandent une mesure rapprochée que le cloud ne donne pas. Une mesure de plus de 2 h 30 ne compte pas. Écarté : relire le cloud à chaque passage, qui viderait le quota.
+
+## 2026-12-03 : scénarios télétravail demain et invités (lot BE)
+
+Deux scénarios s'ajoutent aux puces de Plan sans nouvelle notion : « Télétravail demain » bascule le calendrier du lendemain (même réglage que « Télétravail aujourd'hui »), et « Invités ce soir » pose un coup de chaud « invités » (déjà connu) sur les pièces cochées, au confort au moins, jusqu'à 23 h 30 (deux heures au minimum). Le planning reprend ensuite tout seul. Écarté : « absent ce soir », que le départ avec retour le lendemain couvre déjà.
 ## 2026-12-04 : le diagnostic du froid ne dit que ce que les relevés prouvent
 
 Contexte : la fiche d'un capteur montrait des chiffres, pas une explication.
@@ -488,6 +500,21 @@ Contexte : l'accueil montrait le poêle mais pas les clims, alors qu'elles chauf
 Décision : un bloc `DashBlock.ac`, éteint au départ comme les autres blocs optionnels, qui lit les derniers réglages déjà tenus par `AcController` (aucune requête de plus, le quota Onecta n'est pas touché). Il liste les clims locales ; les unités du cloud n'y figurent pas encore.
 Écarté : une lecture à l'ouverture de l'accueil (elle ralentirait l'écran et user le Wi-Fi des modules).
 
+## 2026-12-04 : économiser les requêtes Onecta après commande et lecture
+
+Contexte : 200 requêtes par jour ; Daikin met une à deux minutes à refléter une commande, une relecture immédiate rend l'ancien état.
+Décision : `refreshWait` (2 min après une lecture, 3 min après une commande). La lecture, même forcée, est refusée dans les 3 min d'une commande ; le bouton manuel prévient au lieu d'envoyer. L'API Onecta n'a qu'une caractéristique par requête `PATCH` : « marche + mode + consigne » ne peut pas se regrouper, `apply` n'envoie déjà que ce qui diffère.
+Écarté : désactiver le bouton (il ne se réactiverait pas sans rafraîchissement de l'écran).
+## 2026-12-04 : même regroupement des appuis pour les clims locales et le mur
+
+Contexte : chaque appui sur − ou + écrivait la consigne dans la clim, ce qui l'agite pour rien et fait clignoter l'affichage.
+Décision : un widget commun `DebouncedSetpoint` (valeur montrée tout de suite, envoi 1,5 s après le dernier appui ou à la fermeture), utilisé par la carte de clim et l'écran mural. Onecta garde sa ligne propre, avec ses bornes et son pas par unité.
+Écarté : fusionner les deux dans un seul widget, les bornes Onecta n'existent pas côté local.
+## 2026-12-04 : consigne Onecta envoyée une fois après les appuis
+
+Contexte : chaque appui de 0,5 °C envoyait une requête, et le compte Onecta est limité à 200 requêtes par jour.
+Décision : `OnectaSetpointRow` garde la valeur visée en local et l'envoie deux secondes après le dernier appui, ou à la fermeture de l'écran. L'état connu n'est mis à jour qu'à l'envoi.
+Écarté : un bouton « Appliquer » (un geste de plus à chaque réglage) ; un saut de 1 °C (perd la finesse du demi-degré).
 ## 2026-12-04 : moins de texte sur les cartes et le plan
 
 Contexte : Rémi trouve l'appli chargée en texte.
@@ -509,3 +536,8 @@ Décision : deux blocs de plus, « Bandeau d'état » (`DashBlock.status`, alert
 Contexte : la lecture d'arrière-plan ne part déjà que si une clim est allumée, au plus toutes les deux heures ; la nuit, personne ne règle rien.
 Décision : écart doublé entre 23 h et 6 h (heure locale), sans toucher à l'intervalle choisi dans l'appli ni à la lecture à l'ouverture de l'écran, qui doit rester fraîche.
 Écarté : couper toute lecture la nuit (le plan perdrait l'état d'une clim restée allumée).
+## 2026-12-04 : plan Onecta branché sur le service d'arrière-plan
+
+Contexte : `tickOnecta` ne tournait que quand l'appli était ouverte ; les PR du plan Onecta, des heures creuses et des scénarios, empilées, avaient été fusionnées dans des branches intermédiaires et n'avaient pas rejoint `main`.
+Décision : `PlanRunner` appelle `tickOnecta` après le plan des clims locales, avec le journal des sondes qu'il vient de remplir. Les requêtes passent par `OnectaController.apply`, donc par le budget du jour et les pauses après commande.
+Écarté : un second planificateur séparé pour Onecta (deux horloges à garder cohérentes).

@@ -11,6 +11,7 @@ import 'package:home/state/ac_controller.dart';
 import 'package:home/state/sensors_controller.dart';
 import 'package:home/storage/ac_store.dart';
 import 'package:home/storage/sensor_store.dart';
+import 'package:home/ui/debounced_setpoint.dart';
 import 'package:home/ui/ac_screen.dart';
 import 'package:home/ui/sensors_screen.dart';
 
@@ -120,12 +121,33 @@ void main() {
     expect(vLink.written.last.$2.modeCode, '4');
 
     await pTester.tap(find.byTooltip('Monter la consigne'));
+    await pTester.pump(setpointDelay);
     await pTester.pumpAndSettle();
     expect(vLink.written.last.$2.setpoint, '22.5');
 
     await pTester.tap(find.byTooltip('Baisser la consigne'));
+    await pTester.pump(setpointDelay);
     await pTester.pumpAndSettle();
     expect(vLink.written.last.$2.setpoint, '22.0');
+  });
+
+  testWidgets('plusieurs appuis sur la consigne ne font qu\'une écriture', (pTester) async {
+    vStore.saved = [const AcUnit(name: 'Salon', host: vHost)];
+    await open(pTester);
+    final vBefore = vLink.written.length;
+
+    for (var vTap = 0; vTap < 3; vTap++) {
+      await pTester.tap(find.byTooltip('Monter la consigne'));
+      await pTester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.text('Consigne 23,5 °C'), findsOneWidget);
+    expect(vLink.written.length, vBefore);
+
+    await pTester.pump(setpointDelay);
+    await pTester.pumpAndSettle();
+
+    expect(vLink.written.length, vBefore + 1);
+    expect(vLink.written.last.$2.setpoint, '23.5');
   });
 
   testWidgets('une commande refusée le dit', (pTester) async {

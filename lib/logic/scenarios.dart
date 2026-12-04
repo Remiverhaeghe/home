@@ -25,14 +25,41 @@ VacationMode? departure(DateTime pNow, DateTime pReturnDay) {
 bool isRemoteToday(HouseCalendar pCalendar, DateTime pNow) =>
     pCalendar.kindOf(pNow) == DayKind.remote;
 
-/// Bascule le télétravail d'aujourd'hui : un jour de télétravail devient un jour normal, un autre
-/// devient un jour de télétravail. Seule la date du jour est touchée.
-HouseCalendar toggleRemoteToday(HouseCalendar pCalendar, DateTime pNow) => pCalendar.copyWith(
+/// Le jour [pDay] est-il un jour de télétravail ?
+bool isRemoteOn(HouseCalendar pCalendar, DateTime pDay) => pCalendar.kindOf(pDay) == DayKind.remote;
+
+/// Bascule le télétravail du jour [pDay] : un jour de télétravail devient un jour normal, un autre
+/// devient un jour de télétravail. Seule cette date est touchée.
+HouseCalendar toggleRemoteDay(HouseCalendar pCalendar, DateTime pDay) => pCalendar.copyWith(
   overrides: {
     ...pCalendar.overrides,
-    _dayOf(pNow): isRemoteToday(pCalendar, pNow) ? DayOverride.normal : DayOverride.remote,
+    _dayOf(pDay): isRemoteOn(pCalendar, pDay) ? DayOverride.normal : DayOverride.remote,
   },
 );
+
+/// Bascule le télétravail d'aujourd'hui.
+HouseCalendar toggleRemoteToday(HouseCalendar pCalendar, DateTime pNow) =>
+    toggleRemoteDay(pCalendar, pNow);
+
+/// Lendemain de [pNow], à minuit.
+DateTime tomorrowOf(DateTime pNow) => DateTime(pNow.year, pNow.month, pNow.day + 1);
+
+/// Heure où se termine la soirée avec des invités.
+const guestsEndMinute = 23 * 60 + 30;
+
+/// Durée de la soirée avec des invités : jusqu'à 23 h 30, au moins [guestsMinMinutes].
+const guestsMinMinutes = 120;
+
+int guestsMinutes(DateTime pNow) {
+  final vEnd = DateTime(pNow.year, pNow.month, pNow.day, 0, guestsEndMinute);
+  final vMinutes = vEnd.difference(pNow).inMinutes;
+
+  return vMinutes < guestsMinMinutes ? guestsMinMinutes : vMinutes;
+}
+
+/// Des invités sont-ils annoncés, d'après les coups de chaud « invités » en cours ?
+bool isGuestsOn(List<Boost> pBoosts, DateTime pNow) =>
+    activeBoosts(pBoosts, pNow).values.any((pBoost) => pBoost.kind == BoostKind.guest);
 
 /// Heure du matin où la nuit se termine : celle du planning de départ (7 h).
 const nightEndMinute = 420;

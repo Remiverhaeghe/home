@@ -1,0 +1,1 @@
+- Le plan s'applique aussi aux clims Onecta quand l'appli est fermée : le service d'arrière-plan relit le compte puis envoie, par le même chemin que l'appli, les seules commandes qui changent quelque chose.
