@@ -458,14 +458,17 @@ class AcCard extends StatelessWidget {
               children: [
                 Text(vTexts.acSensor),
                 const SizedBox(width: 12),
-                DropdownButton<String?>(
-                  value: vLinked?.name,
-                  items: [
+                Expanded(
+                  child: DropdownButton<String?>(
+                    isExpanded: true,
+                    value: vLinked?.name,
+                    items: [
                     DropdownMenuItem<String?>(value: null, child: Text(vTexts.acSensorNone)),
                     for (final vSensor in vSensorList)
                       DropdownMenuItem<String?>(value: vSensor.name, child: Text(vSensor.title)),
                   ],
-                  onChanged: (pName) => unawaited(controller.linkSensor(unit.host, pName)),
+                    onChanged: (pName) => unawaited(controller.linkSensor(unit.host, pName)),
+                  ),
                 ),
               ],
             ),
