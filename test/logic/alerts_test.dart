@@ -291,7 +291,9 @@ void main() {
             Reading(at: _now.subtract(Duration(hours: vHour)), temp: 20, humidity: 75),
         ],
       );
-      final vMold = evaluateAlerts([vSensor], _now).where((vAlert) => vAlert.kind == AlertKind.mold);
+      final vMold = evaluateAlerts([
+        vSensor,
+      ], _now).where((vAlert) => vAlert.kind == AlertKind.mold);
       expect(vMold, hasLength(1));
       expect(vMold.single.value, greaterThanOrEqualTo(24));
       expect(defaultAlertLevel(AlertKind.mold), AlertLevel.info);
@@ -316,12 +318,19 @@ void main() {
       expect(moldHoursOf(vDry.readings, _now, 70), isNull);
       expect(moldHoursOf(vShort.readings, _now, 70), isNull);
       expect(moldHoursOf(const [], _now, 70), isNull);
-      final vOut = Sensor(name: 'Dehors', readings: [
-        for (var vHour = 60; vHour >= 0; vHour--)
-          Reading(at: _now.subtract(Duration(hours: vHour)), temp: 10, humidity: 90),
-      ]);
+      final vOut = Sensor(
+        name: 'Dehors',
+        readings: [
+          for (var vHour = 60; vHour >= 0; vHour--)
+            Reading(at: _now.subtract(Duration(hours: vHour)), temp: 10, humidity: 90),
+        ],
+      );
       expect(
-        evaluateAlerts([vOut], _now, pOutdoor: {'Dehors'}).where((vAlert) => vAlert.kind == AlertKind.mold),
+        evaluateAlerts(
+          [vOut],
+          _now,
+          pOutdoor: {'Dehors'},
+        ).where((vAlert) => vAlert.kind == AlertKind.mold),
         isEmpty,
       );
     });
