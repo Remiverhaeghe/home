@@ -173,11 +173,12 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - Exports PDF des pièces regroupés dans un menu (fait).
 - Lecture Onecta d'arrière-plan espacée la nuit (fait).
 - Plan appliqué aux clims Onecta en arrière-plan (fait).
-- [ ] P0, plan de la maison : modèle `plan.json` (étages, zones, pièces, appareils posés), voir `docs/plan-maison.md`
-- [ ] P1, éditeur de plan : pièces en rectangles avec dimensions, un onglet par étage
-- [ ] P2, appareils posés sur le plan avec leur état en direct
-- [ ] P3, réglages propres à chaque appareil depuis le plan
-- [ ] P4, commande d'une pièce d'un coup (clims, Velux, consigne)
-- [ ] P5, zones dans une même pièce
-- [ ] P6, vue isométrique
-- [ ] P7, export du plan, captures, widget et recherche
+- [x] P0, plan de la maison : modèle `plan-maison.json` (étages, zones, pièces, appareils posés), voir `docs/plan-maison.md`
+- [x] P1, éditeur de plan : pièces en rectangles avec dimensions, un onglet par étage
+- [x] P2, appareils posés sur le plan avec leur état en direct (les boutons Velux et garage n'ont pas d'état : un relais à impulsion ne dit pas s'il est ouvert)
+- [x] P3, réglages propres à chaque appareil depuis le plan (marche et consigne des clims et du poêle, appui des boutons Velux et garage avec confirmation ; capteurs : état seulement)
+- [x] P4, commande d'une pièce d'un coup (clims, Velux, consigne) (tout allumer, tout éteindre et consigne commune aux clims ; le poêle n'est allumé que depuis sa feuille ; Velux et garage jamais en groupe)
+- [x] P5, zones dans une même pièce
+- [x] P6, vue isométrique (étages empilés, pièces à murs bas, pastilles d'appareils ; un toucher ouvre la pièce)
+- [x] P7, export du plan en image PNG, captures du plan à plat et en isométrique, recherche (l'écran est dans le menu Maison, donc trouvé par la loupe)
+- [ ] P8, widget d'écran d'accueil montrant une pièce du plan (non fait : demande du code natif Android à vérifier sur téléphone)

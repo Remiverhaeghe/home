@@ -1,0 +1,1 @@
+- Plan de la maison : poser capteurs, clims (locales et Onecta), poêle et boutons Velux ou garage dans une pièce, les glisser à leur place et voir leur état en direct ; liste des appareils dans la feuille de chaque pièce.

@@ -1,0 +1,96 @@
+import 'package:flutter/foundation.dart';
+
+import '../logic/house.dart';
+import '../logic/house_plan.dart';
+import '../storage/house_plan_store.dart';
+
+/// Plan de la maison : pièces, zones et appareils posés. Tant que rien n'est enregistré, le plan
+/// est tiré des pièces déjà saisies ([planFromHouse]) et ne s'écrit qu'à la première modification.
+class HousePlanController extends ChangeNotifier {
+  HousePlanController(this._store);
+
+  final HousePlanStore _store;
+  var _plan = const HousePlan();
+
+  HousePlan get plan => _plan;
+
+  Future<void> load({House seed = const House()}) async {
+    _plan = await _store.load() ?? planFromHouse(seed);
+    notifyListeners();
+  }
+
+  Future<PlanProblem?> _apply((HousePlan, PlanProblem?) pResult) async {
+    if (pResult.$2 != null) {
+      return pResult.$2;
+    }
+    _plan = pResult.$1;
+    await _store.save(_plan);
+    notifyListeners();
+
+    return null;
+  }
+
+  Future<PlanProblem?> addRoom({
+    required String name,
+    required int floor,
+    required int width,
+    required int depth,
+  }) => _apply(addRoomTo(_plan, name: name, floor: floor, width: width, depth: depth));
+
+  Future<PlanProblem?> renameRoom(String pFrom, String pTo) =>
+      _apply(renameRoomIn(_plan, pFrom, pTo));
+
+  Future<void> removeRoom(String pName) async {
+    _plan = removeRoomFrom(_plan, pName);
+    await _store.save(_plan);
+    notifyListeners();
+  }
+
+  /// Déplace la pièce de [pDx], [pDy] millimètres, collée aux voisines ; refusé si elle les
+  /// chevauche.
+  Future<PlanProblem?> moveRoom(String pName, int pDx, int pDy) {
+    final vSnap = snapMove(_plan, pName, pDx, pDy);
+
+    return _apply(moveRoomIn(_plan, pName, vSnap.dx, vSnap.dy));
+  }
+
+  Future<PlanProblem?> resizeZone(String pName, int pIndex, int pWidth, int pDepth) =>
+      _apply(resizeZoneIn(_plan, pName, pIndex, pWidth, pDepth));
+
+  Future<PlanProblem?> addZone(
+    String pName, {
+    required String zoneName,
+    required int width,
+    required int depth,
+  }) => _apply(addZoneTo(_plan, pName, zoneName: zoneName, width: width, depth: depth));
+
+  Future<PlanProblem?> removeZone(String pName, int pIndex) =>
+      _apply(removeZoneFrom(_plan, pName, pIndex));
+
+  Future<void> renameZone(String pName, int pIndex, String pZoneName) async {
+    _plan = renameZoneIn(_plan, pName, pIndex, pZoneName);
+    await _store.save(_plan);
+    notifyListeners();
+  }
+
+  Future<PlanProblem?> placeDevice(
+    PlanDeviceKind pKind,
+    String pRef, {
+    required int floor,
+    required int x,
+    required int y,
+  }) => _apply(placeDeviceOn(_plan, pKind, pRef, floor: floor, x: x, y: y));
+
+  Future<void> removeDevice(PlanDeviceKind pKind, String pRef) async {
+    _plan = removeDeviceFrom(_plan, pKind, pRef);
+    await _store.save(_plan);
+    notifyListeners();
+  }
+
+  /// Repart des pièces saisies, en effaçant le plan dessiné.
+  Future<void> resetFrom(House pHouse) async {
+    _plan = planFromHouse(pHouse);
+    await _store.save(_plan);
+    notifyListeners();
+  }
+}

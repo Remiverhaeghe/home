@@ -562,3 +562,39 @@ Décision : `isBathroom` reconnaît une salle de bain ou d'eau d'après son nom 
 Contexte : Rémi veut une vue globale de la maison où poser capteurs, clims, poêle et Velux, et gérer chaque pièce, y compris un grand salon qui en contient plusieurs de chaque.
 Décision : plan 2D par étage (pièces en rectangles, dimensions en millimètres), appareils existants posés par lien et position, vue isométrique en option plus tard. Spécification et lots P0 à P7 dans `docs/plan-maison.md`.
 Écarté : une vraie 3D (lourde, longue à tester, peu utile pour poser des appareils) ; des murs tracés point par point (saisie trop longue) ; un plan importé en fond (pas de dimensions exploitables).
+
+## 2026-12-04 : plan enregistré à part, tiré des pièces saisies
+
+Contexte : les pièces existent déjà dans `maison.json` (`House.places`), le plan doit les reprendre sans les casser.
+Décision : `plan-maison.json` est un fichier séparé ; tant qu'il n'existe pas, le plan se déduit des pièces saisies (`planFromHouse`) et ne s'écrit qu'à la première modification. La pièce est le nom partagé avec les capteurs ; la zone et la pièce d'un appareil se déduisent de sa position.
+Écarté : fusionner le plan dans `maison.json` (migration risquée, fichier déjà lu par d'autres écrans) ; stocker la pièce dans chaque appareil (position et pièce pourraient diverger).
+
+## 2026-12-04 : appareils du plan retrouvés par référence, jamais copiés
+
+Contexte : le plan pose des appareils qui vivent déjà dans d'autres contrôleurs (capteurs, clims, poêle, relais).
+Décision : le plan ne garde que type, référence et position (`PlacedDevice`) ; nom et état se relisent à chaque dessin dans les contrôleurs (`planDeviceInfos`). Un appareil dont la source a disparu reste visible, grisé, jusqu'à ce qu'on le retire. Les relais à impulsion (Velux, garage) n'ont pas d'état à montrer.
+Écarté : copier nom et état dans `plan-maison.json` (périmé dès la première mesure) ; supprimer en silence l'appareil dont la source a disparu (perte de la position sans prévenir).
+
+## 2026-12-04 : le plan commande par les contrôleurs existants
+
+Contexte : le plan doit régler des appareils que les écrans actuels savent déjà piloter.
+Décision : `PlanCommands` n'appelle que `AcController`, `OnectaController`, `PelletController` et `RelayController` ; budget Onecta, lecture seule, pauses entre deux appuis et confirmation d'un Velux ou du garage restent ceux des écrans d'origine. Une consigne passe par `DebouncedSetpoint` (un seul envoi par série d'appuis).
+Écarté : un second chemin de commande propre au plan (deux règles de sécurité à garder identiques).
+
+## 2026-12-04 : commandes de groupe prudentes
+
+Contexte : un grand salon porte quatre clims, un poêle et deux Velux ; commander la pièce d'un coup ne doit rien déclencher de surprenant.
+Décision : « Tout allumer » et la consigne commune ne visent que les clims à l'état connu ; « Tout éteindre » arrête aussi le poêle en marche ; les boutons Velux et garage ne sont jamais actionnés en groupe (pas de retour d'état, confirmation un par un). Un groupe s'envoie appareil après appareil, et le nombre de refus est affiché.
+Écarté : allumer le poêle avec la pièce (un allumage ne se fait pas par surprise) ; envoyer en parallèle (le budget Onecta et les pauses de chaque contrôleur se contournent).
+
+## 2026-12-04 : isométrie dessinée à la main, étages empilés
+
+Contexte : Rémi voulait une vision « 3D » de la maison, le choix du plan 2D par étage laissait l'isométrique en option.
+Décision : projection isométrique calculée dans `lib/logic/plan_iso.dart` (testée) et dessinée par un `CustomPainter` ; les étages sont empilés verticalement sans se recouvrir, murs bas pour voir l'intérieur, toucher d'une pièce retrouvé par inversion de la projection.
+Écarté : un moteur 3D (dépendance lourde, aucun gain pour poser et régler des appareils) ; superposer les étages avec une vraie hauteur (l'étage haut cache le bas).
+
+## 2026-12-04 : export du plan en image, pas en PDF
+
+Contexte : lot P7 du plan, export et partage.
+Décision : l'export est une image PNG de ce qui est affiché (étage à plat ou vue isométrique), prise sur le fond de l'écran par un `RepaintBoundary` et enregistrée par le même sélecteur de fichier que les autres exports. Le plan lui-même est déjà dans la sauvegarde (`plan-maison.json`).
+Écarté : un PDF (il faudrait redessiner le plan avec une seconde chaîne de dessin à garder identique) ; un widget d'écran d'accueil sur le plan, reporté (P8) car il demande du code natif qui ne se vérifie que sur téléphone.

@@ -28,6 +28,8 @@ import '../logic/house.dart';
 import '../logic/thermopro_csv.dart';
 import '../state/appearance_controller.dart';
 import '../state/house_controller.dart';
+import '../state/house_plan_controller.dart';
+import '../state/plan_devices.dart';
 import '../logic/sensor_list.dart';
 import '../state/command_log.dart';
 import '../state/list_prefs_controller.dart';
@@ -63,6 +65,7 @@ import 'search_screen.dart';
 import 'sensor_care_screen.dart';
 import 'tabbed_screen.dart';
 import 'tour_screen.dart';
+import 'house_plan_screen.dart';
 import 'house_screen.dart';
 import 'pellet_screen.dart';
 import 'relay_screen.dart';
@@ -138,6 +141,7 @@ class SensorsScreen extends StatelessWidget {
     this.probeStore,
     this.notifier,
     this.houseController,
+    this.housePlan,
     this.weatherController,
     this.backupFiles,
     this.appearance,
@@ -197,6 +201,7 @@ class SensorsScreen extends StatelessWidget {
   /// Notifications, pour l'essai depuis le plan.
   final AlertNotifier? notifier;
   final HouseController? houseController;
+  final HousePlanController? housePlan;
   final WeatherController? weatherController;
 
   /// Sauvegarde et restauration ; le bouton n'apparaît que si les fichiers et la relecture sont fournis.
@@ -460,6 +465,41 @@ class SensorsScreen extends StatelessWidget {
             () => _open(
               pContext,
               (_) => HouseScreen(controller: houseController!, weather: weatherController),
+            ),
+          ),
+        if (housePlan != null)
+          MenuEntry(
+            Icons.map_outlined,
+            pTexts.housePlanOpen,
+            () => _open(
+              pContext,
+              (_) => HousePlanScreen(
+                controller: housePlan!,
+                house: houseController?.house ?? const House(),
+                saveFile: saveFile,
+                link: PlanDevicesLink(
+                  live: Listenable.merge([
+                    controller,
+                    ?acController,
+                    ?onectaController,
+                    ?pelletController,
+                    ?relayController,
+                  ]),
+                  infos: () => planDeviceInfos(
+                    sensors: controller.sensors,
+                    ac: acController,
+                    onecta: onectaController,
+                    pellet: pelletController,
+                    relays: relayController,
+                  ),
+                  commands: PlanCommands(
+                    ac: acController,
+                    onecta: onectaController,
+                    pellet: pelletController,
+                    relays: relayController,
+                  ),
+                ),
+              ),
             ),
           ),
         if (planController != null)

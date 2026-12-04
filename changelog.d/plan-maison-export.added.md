@@ -1,0 +1,1 @@
+- Plan de la maison : export en image PNG de l'étage affiché ou de la vue isométrique ; captures du plan ajoutées à la page d'accueil du dépôt.

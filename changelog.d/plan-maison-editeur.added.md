@@ -1,0 +1,1 @@
+- Plan de la maison : pièces en rectangles avec dimensions, un étage à la fois, déplacement aimanté aux voisines, zones d'une pièce, renommage et suppression ; plan tiré des pièces déjà saisies et sauvegardé avec les autres fichiers.

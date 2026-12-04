@@ -8,7 +8,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/app.dart';
 import 'package:home/state/house_controller.dart';
+import 'package:home/state/house_plan_controller.dart';
 import 'package:home/state/sensors_controller.dart';
+import 'package:home/storage/house_plan_store.dart';
 import 'package:home/storage/house_store.dart';
 import 'package:home/storage/sensor_store.dart';
 
@@ -56,11 +58,14 @@ Future<void> _openApp(WidgetTester pTester, {int pTab = 1, DateTime? pNow}) asyn
   await vSensors.load();
   final vHouse = HouseController(MemoryHouseStore(demoHouse()));
   await vHouse.load();
+  final vPlan = HousePlanController(MemoryHousePlanStore());
+  await vPlan.load(seed: vHouse.house);
   await pTester.pumpWidget(
     HomeApp(
       startTab: pTab,
       controller: vSensors,
       houseController: vHouse,
+      housePlan: vPlan,
       clock: pNow == null ? DateTime.now : () => pNow,
     ),
   );
@@ -155,6 +160,26 @@ void main() {
     await pTester.pumpAndSettle();
 
     await _capture('09-pourquoi-froid');
+    _done();
+  });
+
+  testWidgets('plan de la maison', (pTester) async {
+    await _openApp(pTester);
+
+    await openMenuEntry(pTester, 'Plan de la maison');
+
+    await _capture('10-plan');
+    _done();
+  });
+
+  testWidgets('plan de la maison en isométrique', (pTester) async {
+    await _openApp(pTester);
+
+    await openMenuEntry(pTester, 'Plan de la maison');
+    await pTester.tap(find.byKey(const Key('plan-iso-toggle')));
+    await pTester.pumpAndSettle();
+
+    await _capture('11-plan-iso');
     _done();
   });
 }

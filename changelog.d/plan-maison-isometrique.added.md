@@ -1,0 +1,1 @@
+- Plan de la maison : vue isométrique (étages empilés, pièces à murs bas, appareils en pastilles), un toucher sur une pièce l'ouvre.
