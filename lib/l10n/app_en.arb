@@ -129,6 +129,8 @@
   "@dashRunningTurnOn": {"placeholders": {"temp": {"type": "String"}}},
   "dashRunningTurnOnFailed": "{name} did not turn on.",
   "@dashRunningTurnOnFailed": {"placeholders": {"name": {"type": "String"}}},
+  "dashRunningGap": "Its probe reads {probe}, the room sensor {sensor}.",
+  "@dashRunningGap": {"placeholders": {"probe": {"type": "String"}, "sensor": {"type": "String"}}},
   "dashAlertsTitle": "Alerts",
   "dashAlertsNone": "No alert right now.",
   "dashAttentionTitle": "Needs attention",

@@ -1,0 +1,1 @@
+- Accueil, bloc « En marche » : quand la sonde d'une clim lit au moins 3 °C de plus ou de moins que le capteur de sa pièce, l'écart est écrit sous la clim ; ça explique une pièce qui n'atteint pas sa consigne. Une clim locale montre aussi sa température de sonde sur le plan.

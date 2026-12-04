@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/house_plan.dart';
 import '../logic/plan_devices.dart';
+import '../logic/probe_gap.dart';
 import '../logic/plan_scenes.dart';
 import 'units_scope.dart';
 
@@ -75,6 +76,7 @@ class DashboardRunningBlock extends StatelessWidget {
     final vTexts = AppLocalizations.of(pContext);
     final vUnits = UnitsScope.of(pContext);
     final vRunning = infos.where(_heats).toList();
+    final vGaps = {for (final vGap in probeGaps(infos)) vGap.ref: vGap};
     final vStopped = [
       for (final vInfo in infos)
         if (_stopped(vInfo) && onTurnOn != null && (canTurnOn?.call(vInfo) ?? false)) vInfo,
@@ -111,6 +113,12 @@ class DashboardRunningBlock extends StatelessWidget {
                         if (vInfo.temp != null)
                           Text(
                             vTexts.dashRunningRoom(vUnits.temp(vInfo.temp!)),
+                            style: Theme.of(pContext).textTheme.bodySmall,
+                          ),
+                        if (vGaps[vInfo.ref] case final vGap?)
+                          Text(
+                            vTexts.dashRunningGap(vUnits.temp(vGap.probe), vUnits.temp(vGap.sensor)),
+                            key: Key('dash-running-${vInfo.ref}-gap'),
                             style: Theme.of(pContext).textTheme.bodySmall,
                           ),
                       ],
