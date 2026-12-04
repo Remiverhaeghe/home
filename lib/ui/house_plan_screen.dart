@@ -11,6 +11,7 @@ import '../logic/plan_devices.dart';
 import '../state/plan_devices.dart';
 import '../state/house_plan_controller.dart';
 import 'house_screen.dart';
+import 'place_list_scope.dart';
 import 'plan_device_marker.dart';
 import 'plan_device_sheet.dart';
 import 'plan_iso_view.dart';
@@ -71,8 +72,10 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
     if (vChoice == null || !mounted) {
       return;
     }
+    final vList = PlaceListScope.maybeOf(context);
+    final vName = vList?.list.canonical(vChoice.name) ?? vChoice.name;
     final vProblem = await widget.controller.addRoom(
-      name: vChoice.name,
+      name: vName,
       floor: vChoice.floor,
       width: vChoice.width,
       depth: vChoice.depth,
@@ -83,6 +86,7 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
     if (vProblem != null) {
       _say(planProblemText(AppLocalizations.of(context), vProblem));
     } else {
+      await vList?.ensure(vName);
       setState(() => _floor = vChoice.floor);
     }
   }

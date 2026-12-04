@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/house.dart';
 import '../state/house_controller.dart';
+import 'place_list_scope.dart';
+import 'room_name_field.dart';
 import '../state/weather_controller.dart';
 
 /// Nom d'un niveau, pour les listes et les titres de groupe.
@@ -213,16 +215,37 @@ String spotName(AppLocalizations pTexts, SensorSpot pSpot) => switch (pSpot) {
 };
 
 /// Emplacement d'un capteur : pièce, niveau ou dehors.
-Future<SensorPlace?> editPlace(BuildContext pContext, SensorPlace pCurrent) =>
-    showDialog<SensorPlace>(
-      context: pContext,
-      builder: (_) => _PlaceDialog(current: pCurrent),
-    );
+Future<SensorPlace?> editPlace(BuildContext pContext, SensorPlace pCurrent) async {
+  final vList = PlaceListScope.maybeOf(pContext);
+  final vPlace = await showDialog<SensorPlace>(
+    context: pContext,
+    builder: (_) => _PlaceDialog(current: pCurrent, suggestions: vList?.list.names ?? const []),
+  );
+  // Un nom saisi à la main rejoint la liste, pour être proposé la fois suivante
+  if (vPlace != null && !vPlace.outdoor) {
+    await vList?.ensure(vList.list.canonical(vPlace.room));
+  }
+
+  return vPlace == null || vList == null
+      ? vPlace
+      : SensorPlace(
+          room: vList.list.canonical(vPlace.room),
+          floor: vPlace.floor,
+          outdoor: vPlace.outdoor,
+          ceiling: vPlace.ceiling,
+          area: vPlace.area,
+          spot: vPlace.spot,
+          offset: vPlace.offset,
+          frostAt: vPlace.frostAt,
+          humidityAt: vPlace.humidityAt,
+        );
+}
 
 class _PlaceDialog extends StatefulWidget {
-  const _PlaceDialog({required this.current});
+  const _PlaceDialog({required this.current, required this.suggestions});
 
   final SensorPlace current;
+  final List<String> suggestions;
 
   @override
   State<_PlaceDialog> createState() => _PlaceDialogState();
@@ -272,9 +295,10 @@ class _PlaceDialogState extends State<_PlaceDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
+            RoomNameField(
               controller: _room,
-              decoration: InputDecoration(labelText: vTexts.placeRoom),
+              suggestions: widget.suggestions,
+              label: vTexts.placeRoom,
             ),
             if (!_outdoor)
               TextField(
