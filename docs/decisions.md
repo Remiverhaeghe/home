@@ -666,3 +666,8 @@ Décision : un bloc `attention` reprend les mêmes alertes, les plus graves d'ab
 Contexte : le menu empilait cinq familles d'écrans ; trouver où régler une pièce ou lire une analyse demandait de le parcourir.
 Décision : avec les onglets, le menu ne garde que les réglages, les données et sauvegardes et l'appli (visite, essai, à propos). Prévisions, comparaison, chronologie et entretien des capteurs sont en tête de l'onglet Appareils ; les écrans de la maison (maison, lieux, plan, calendrier, journal du chantier) en tête de l'onglet Maison. La recherche continue de tout trouver. Sans onglets (écran des capteurs seul), le menu garde toutes ses familles.
 Écarté : un second menu « Plus » (même défaut, un cran plus loin) ; supprimer des écrans.
+## 2026-12-04 : le ciel du schéma du soleil a ses propres couleurs
+
+Contexte : le schéma du lever et du coucher reprenait les couleurs du thème (trait gris, disque de la teinte d'accent), peu parlant.
+Décision : le schéma dessine un ciel aux couleurs fixes, identiques en thème clair et sombre (bleu le jour, orangé près du lever et du coucher, bleu nuit avec étoiles et lune), un soleil avec halo et rayons et un sol. Les heures et la durée du jour restent en texte sous le dessin, lisible par un lecteur d'écran.
+Écarté : des couleurs du thème (le ciel ne se lit plus comme un ciel) ; une image fixe (ne suit pas l'heure).
