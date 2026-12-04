@@ -164,3 +164,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] BG, rapport hebdomadaire : PDF de la semaine dernière, écart avec la semaine d'avant ; avant/après travaux restent à faire
 - [x] BH, accueil : bloc Climatisations ; tendances, batterie des capteurs et captures du README restent à faire
 - Économie de requêtes Onecta : pause après commande et entre deux lectures (fait) ; lecture adaptée à la nuit et aux clims éteintes à voir avec Rémi.
+- Allègement : moins de texte sur les cartes capteur et le plan d'étage (fait) ; reste les barres d'actions de Capteurs et Pièces à regrouper.
+
+- [x] BI ter, menu : quatre fusions d'écrans proches, bouton du menu en double retiré de l'écran Capteurs ; reste à voir si d'autres écrans méritent un onglet commun
+- [x] BH ter, accueil : bandeau d'état, pièces froides, alertes et clims par défaut ; menu, fusions d'écrans et barre du bas dans la PR suivante

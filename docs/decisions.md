@@ -493,3 +493,18 @@ Décision : un bloc `DashBlock.ac`, éteint au départ comme les autres blocs op
 Contexte : 200 requêtes par jour ; Daikin met une à deux minutes à refléter une commande, une relecture immédiate rend l'ancien état.
 Décision : `refreshWait` (2 min après une lecture, 3 min après une commande). La lecture, même forcée, est refusée dans les 3 min d'une commande ; le bouton manuel prévient au lieu d'envoyer. L'API Onecta n'a qu'une caractéristique par requête `PATCH` : « marche + mode + consigne » ne peut pas se regrouper, `apply` n'envoie déjà que ce qui diffère.
 Écarté : désactiver le bouton (il ne se réactiverait pas sans rafraîchissement de l'écran).
+## 2026-12-04 : moins de texte sur les cartes et le plan
+
+Contexte : Rémi trouve l'appli chargée en texte.
+Décision : on retire ce qui est déjà dit ailleurs (étage répété dans chaque carte alors que la section le porte) et on raccourcit les libellés, sans toucher aux fonctions.
+Écarté : supprimer le conseil de buée, utile pour agir.
+## 2026-12-04 : écrans proches réunis par onglets, sans réécrire leurs corps
+
+Contexte : le menu comptait vingt entrées dont plusieurs parlaient du même sujet (commandes et chronologie, santé du relevé et entretien, garage et Velux).
+Décision : `TabbedScreen` réunit des écrans existants sous une seule entrée. Chaque écran reçoit `embedded` et passe par `screenFrame` : sans barre à lui, ses actions (export, effacement) s'affichent en rangée au-dessus de son contenu. Les pièces du widget deviennent un bouton de l'écran Pièces, le seul à les concerner. Le bouton « apps » de l'écran Capteurs disparaît dans l'appli (`menuButton: false`), l'onglet Menu étant à un toucher ; l'écran seul le garde pour les tests.
+Écarté : fusionner les corps des écrans (réécriture sans gain visible) ; retirer le bouton aussi de l'écran seul (il casserait les tests qui entrent par lui).
+## 2026-12-04 : l'accueil par défaut donne l'état avant le décor
+
+Contexte : l'accueil montrait la météo, le soleil et le saint, mais pas les alertes ni les clims, alors que c'est ce qu'on ouvre l'appli pour savoir.
+Décision : deux blocs de plus, « Bandeau d'état » (`DashBlock.status`, alertes, clims allumées, poêle, tendance) et « Pièces froides » (`DashBlock.cold`, avec la cause de `whyCold` et un lien vers la fiche). Ordre de départ : état, météo, alertes, clims, maison, pièces froides, soleil, saint. Un réglage d'accueil déjà enregistré garde ses blocs : le nouvel ordre ne vaut que pour une installation neuve ou le bouton de remise à zéro.
+Écarté : imposer le nouvel ordre aux réglages existants (l'utilisateur l'a peut-être choisi) ; compter les clims du cloud Onecta dans le bandeau (leur état ne se relit que sur demande, pour ne pas user le quota).
