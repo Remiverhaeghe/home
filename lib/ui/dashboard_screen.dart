@@ -105,8 +105,11 @@ class DashboardScreen extends StatelessWidget {
 
   /// « À surveiller » disparaît quand aucune alerte n'est en cours, « Conseils » sans rien à conseiller.
   bool _hidden(DashBlock pBlock) => switch (pBlock) {
-    DashBlock.attention =>
-      dashboardAlerts(controller.sensors, houseController?.house ?? const House(), clock()).isEmpty,
+    DashBlock.attention => dashboardAlerts(
+      controller.sensors,
+      houseController?.house ?? const House(),
+      clock(),
+    ).isEmpty,
     DashBlock.advice => _advice().isEmpty,
     _ => false,
   };
