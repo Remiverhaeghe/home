@@ -301,6 +301,9 @@ void main() {
       WidgetTester pTester, {
       required bool pConnected,
     }) async {
+      pTester.view.physicalSize = const Size(1080, 6000);
+      pTester.view.devicePixelRatio = 3;
+      addTearDown(pTester.view.reset);
       final vOnecta = OnectaController(
         MemoryOnectaStore(
           OnectaData(
