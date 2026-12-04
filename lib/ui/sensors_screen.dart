@@ -519,7 +519,14 @@ class SensorsScreen extends StatelessWidget {
           MenuEntry(
             Icons.ac_unit,
             pTexts.acOpen,
-            () => _open(pContext, (_) => AcScreen(controller: acController!, sensors: controller)),
+            () => _open(
+              pContext,
+              (_) => AcScreen(
+                controller: acController!,
+                sensors: controller,
+                onecta: onectaController,
+              ),
+            ),
           ),
         if (pelletController != null)
           MenuEntry(

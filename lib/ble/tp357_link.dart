@@ -61,7 +61,19 @@ class BleTp357Link implements Tp357Link {
   Future<QualifiedCharacteristic?> _find(String pDeviceId, String pUuid) async {
     final vTarget = Uuid.parse(pUuid);
     await _aBle.discoverAllServices(pDeviceId);
-    for (final vService in await _aBle.getDiscoveredServices(pDeviceId)) {
+    final vServices = await _aBle.getDiscoveredServices(pDeviceId);
+    onTrace?.call(
+      servicesTrace([
+        for (final vService in vServices)
+          (
+            id: vService.id.toString(),
+            characteristics: [
+              for (final vCharacteristic in vService.characteristics) vCharacteristic.id.toString(),
+            ],
+          ),
+      ]),
+    );
+    for (final vService in vServices) {
       for (final vCharacteristic in vService.characteristics) {
         if (vCharacteristic.id == vTarget) {
           return QualifiedCharacteristic(
@@ -106,7 +118,7 @@ class BleTp357Link implements Tp357Link {
                   return;
                 }
                 vFrames = _aBle.subscribeToCharacteristic(vNotify).listen((pFrame) {
-                  onTrace?.call('trame de ${pFrame.length} octets');
+                  onTrace?.call(frameTrace(pFrame));
                   rController.add(pFrame);
                 }, onError: rController.addError);
                 await pOnReady(pDeviceId);
