@@ -43,7 +43,7 @@ Future<void> _capture(String pName) =>
 
 void _done() => debugDisableShadows = true;
 
-Future<void> _openApp(WidgetTester pTester) async {
+Future<void> _openApp(WidgetTester pTester, {DateTime? pNow}) async {
   // Écran de téléphone : 1080 × 2340 pixels
   pTester.view.physicalSize = const Size(1080, 2340);
   pTester.view.devicePixelRatio = 3;
@@ -56,7 +56,14 @@ Future<void> _openApp(WidgetTester pTester) async {
   await vSensors.load();
   final vHouse = HouseController(MemoryHouseStore(demoHouse()));
   await vHouse.load();
-  await pTester.pumpWidget(HomeApp(startTab: 1, controller: vSensors, houseController: vHouse));
+  await pTester.pumpWidget(
+    HomeApp(
+      startTab: 1,
+      controller: vSensors,
+      houseController: vHouse,
+      clock: pNow == null ? DateTime.now : () => pNow,
+    ),
+  );
   await pTester.pumpAndSettle();
 }
 
@@ -129,6 +136,18 @@ void main() {
     await openMenuEntry(pTester, 'Entretien des capteurs');
 
     await _capture('07-entretien');
+    _done();
+  });
+
+  testWidgets('pourquoi il fait froid dans une pièce', (pTester) async {
+    await _openApp(pTester, pNow: DateTime(2026, 11, 28, 22, 30));
+
+    await pTester.tap(find.text('Cellier'));
+    await pTester.pumpAndSettle();
+    await pTester.ensureVisible(find.text('Pourquoi il fait froid ici ?'));
+    await pTester.pumpAndSettle();
+
+    await _capture('09-pourquoi-froid');
     _done();
   });
 }

@@ -129,6 +129,7 @@ class SensorsScreen extends StatelessWidget {
     this.planController,
     this.background,
     this.files,
+    this.clock = DateTime.now,
     this.wallDisplay,
     this.relayController,
     this.pelletController,
@@ -174,6 +175,9 @@ class SensorsScreen extends StatelessWidget {
   /// Relevé en arrière-plan, transmis à l'écran des capteurs à portée.
   final BackgroundControl? background;
   final BackgroundFiles? files;
+
+  /// Heure de l'appli, transmise aux fiches des capteurs ; les tests la fixent.
+  final DateTime Function() clock;
 
   /// Plein écran, paysage et écran allumé de l'affichage mural ; ceux de l'appareil si absent.
   final WallDisplay? wallDisplay;
@@ -357,6 +361,7 @@ class SensorsScreen extends StatelessWidget {
             onRename: (pLabel) => controller.rename(pSensor.name, pLabel),
             onSplit: (pFrom, pTo, pName) => controller.splitPeriod(pSensor.name, pFrom, pTo, pName),
             outdoor: weatherController?.readings ?? const [],
+            clock: clock,
             notes: notes,
             others: pSensors,
             house: pHouse,
