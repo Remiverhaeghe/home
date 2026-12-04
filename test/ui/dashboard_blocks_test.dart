@@ -38,7 +38,7 @@ void main() {
   const vParis = HouseLocation(label: 'Paris', latitude: 48.85, longitude: 2.35);
 
   testWidgets('le soleil et le saint du jour sont montrés', (pTester) async {
-    pTester.view.physicalSize = const Size(1080, 3600);
+    pTester.view.physicalSize = const Size(1080, 6000);
     pTester.view.devicePixelRatio = 3;
     addTearDown(pTester.view.reset);
     await open(pTester, pLocation: vParis);
@@ -50,7 +50,7 @@ void main() {
   });
 
   testWidgets('le bloc soleil montre un soleil le jour', (pTester) async {
-    pTester.view.physicalSize = const Size(1080, 3600);
+    pTester.view.physicalSize = const Size(1080, 6000);
     pTester.view.devicePixelRatio = 3;
     addTearDown(pTester.view.reset);
     await open(pTester, pLocation: vParis);
@@ -59,7 +59,7 @@ void main() {
   });
 
   testWidgets('le bloc soleil montre une lune la nuit', (pTester) async {
-    pTester.view.physicalSize = const Size(1080, 3600);
+    pTester.view.physicalSize = const Size(1080, 6000);
     pTester.view.devicePixelRatio = 3;
     addTearDown(pTester.view.reset);
     await open(pTester, pLocation: vParis, pNow: DateTime(2026, 11, 29, 23));
@@ -71,7 +71,7 @@ void main() {
   });
 
   testWidgets('sans position de la maison, le soleil le dit', (pTester) async {
-    pTester.view.physicalSize = const Size(1080, 3600);
+    pTester.view.physicalSize = const Size(1080, 6000);
     pTester.view.devicePixelRatio = 3;
     addTearDown(pTester.view.reset);
     await open(pTester);
@@ -81,7 +81,7 @@ void main() {
   });
 
   testWidgets('un jour de fête, la fête s\'ajoute au saint', (pTester) async {
-    pTester.view.physicalSize = const Size(1080, 3600);
+    pTester.view.physicalSize = const Size(1080, 6000);
     pTester.view.devicePixelRatio = 3;
     addTearDown(pTester.view.reset);
     await open(pTester, pNow: DateTime(2026, 4, 5, 12));
@@ -90,7 +90,7 @@ void main() {
   });
 
   testWidgets('cacher un bloc le retire, tout cacher le dit', (pTester) async {
-    pTester.view.physicalSize = const Size(1080, 3600);
+    pTester.view.physicalSize = const Size(1080, 6000);
     pTester.view.devicePixelRatio = 3;
     addTearDown(pTester.view.reset);
     final vPrefs = await open(pTester, pLocation: vParis);
@@ -113,7 +113,7 @@ void main() {
   });
 
   testWidgets('les flèches changent l\'ordre des blocs', (pTester) async {
-    pTester.view.physicalSize = const Size(1080, 3600);
+    pTester.view.physicalSize = const Size(1080, 6000);
     pTester.view.devicePixelRatio = 3;
     addTearDown(pTester.view.reset);
     final vPrefs = await open(pTester, pLocation: vParis);
