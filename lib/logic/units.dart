@@ -20,6 +20,9 @@ class Units {
   /// Heures sur 12 h plutôt que sur 24 h.
   final bool clock12h;
 
+  /// Code de langue des textes (« fr » ou « en »).
+  String get locale => _locale;
+
   bool get isFahrenheit => temperature == TemperatureUnit.fahrenheit;
 
   String get symbol => isFahrenheit ? '°F' : '°C';

@@ -198,7 +198,8 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Accueil : scènes d'étage, une scène du même nom dans plusieurs pièces d'un étage se joue d'un geste (lot C ; reste : scène à heure fixe, tablette murale)
 - [x] Scènes à heure fixe : une heure sur la scène de pièce, jouée une fois par jour par l'appli ou le service, rattrapée jusqu'à 2 h (lot C ; reste : tablette murale)
 - [x] Tablette murale : bandeau « En marche » avec les clims et le poêle allumés (lot C ; le plan sur la tablette reste à faire)
-- [x] Unités dans les notifications du matin, du soir et du lundi (lot D ; reste : rapports PDF, textes de notification en anglais, lecteur d'écran, découpage de house_plan.dart et sensors_screen.dart)
+- [x] Notifications du matin, du soir, du lundi, conseils de demain et rappel de sauvegarde en français et en anglais (`notice_texts.dart`) ; reste : alertes, relevé interrompu et autres notifications
+- [x] Unités dans les notifications du matin, du soir et du lundi (lot D ; reste : rapports PDF, lecteur d'écran, découpage de house_plan.dart et sensors_screen.dart)
 - [x] Lecteur d'écran : pastilles d'appareils du plan lues avec nom, état et consigne (lot D ; le reste de l'écran du plan et la tablette murale restent à faire)
 - [ ] Accueil, piles faibles dans « À surveiller » : attend la lecture de la batterie des capteurs
 - [x] Plan, scènes par pièce : nom, marche avec consigne ou arrêt, jouées d'un toucher, rangées dans `plan-maison.json`

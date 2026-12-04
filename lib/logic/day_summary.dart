@@ -1,6 +1,7 @@
 /// Résumé du matin : ce qui mérite un coup d'œil dans la maison, en deux ou trois phrases.
 library;
 
+import 'notice_texts.dart';
 import 'rooms.dart';
 import 'units.dart';
 
@@ -24,16 +25,14 @@ DaySummary? buildDaySummary(List<RoomStatus> pRooms, {Units? pUnits}) {
   final vColdest = pRooms.reduce((pA, pB) => pA.temp <= pB.temp ? pA : pB);
   final vWettest = pRooms.reduce((pA, pB) => pA.humidity >= pB.humidity ? pA : pB);
   final vOut = pRooms.where((pRoom) => pRoom.state != HumidityState.fine).length;
+  final vTexts = NoticeTexts.of(vUnits.locale);
   final vLines = [
-    'Pièce la plus fraîche : ${vColdest.room} (${vUnits.temp(vColdest.temp)}).',
-    'Pièce la plus humide : ${vWettest.room} (${vWettest.humidity.round()} %).',
-    if (vOut == 0)
-      'Humidité correcte partout.'
-    else
-      '$vOut ${vOut == 1 ? 'pièce' : 'pièces'} hors de la plage d\'humidité.',
+    vTexts.coldestRoom(vColdest.room, vUnits.temp(vColdest.temp)),
+    vTexts.wettestRoom(vWettest.room, '${vWettest.humidity.round()} %'),
+    if (vOut == 0) vTexts.humidityFine else vTexts.roomsOutOfRange(vOut),
   ];
 
-  return DaySummary(title: 'Résumé de la maison', body: vLines.join(' '));
+  return DaySummary(title: vTexts.summaryTitle, body: vLines.join(' '));
 }
 
 /// Vrai quand le résumé doit partir : l'heure est passée et il n'est pas encore parti aujourd'hui.

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import '../logic/backup_health.dart';
 import '../logic/day_summary.dart';
+import '../logic/notice_texts.dart';
 import '../logic/pending_readings.dart';
 import '../logic/reports.dart';
 import '../logic/tomorrow_advice.dart';
@@ -47,10 +48,11 @@ Future<int> sendReportsIfDue({
     final vSummary = buildEveningSummary(vSensors, vHouse, pNow, pUnits: vUnits);
     if (vSummary != null) {
       final vAdvice = await _tomorrowAdvice(pFolder, pNow, vUnits);
-      final vReminder = backupReminder(await _lastBackup(pFolder), pNow);
+      final vNotice = NoticeTexts.of(vUnits.locale);
+      final vReminder = backupReminder(await _lastBackup(pFolder), pNow, pTexts: vNotice);
       final vBody = vAdvice.isEmpty
           ? vSummary.body
-          : '${vSummary.body} Demain : ${vAdvice.join(' ; ')}.';
+          : '${vSummary.body} ${vNotice.tomorrow(vAdvice.join(' ; '))}';
       await pNotifier.showSummary(
         vSummary.title,
         vReminder == null ? vBody : '$vBody $vReminder',

@@ -4,6 +4,8 @@ library;
 
 import 'dart:convert';
 
+import 'notice_texts.dart';
+
 /// Jours sans sauvegarde à partir desquels Home le signale.
 const backupStaleDays = 30;
 
@@ -43,13 +45,15 @@ List<String> unreadableFiles(Map<String, String> pFiles) {
 
 /// Phrase du bilan du dimanche soir quand la sauvegarde manque ou date de plus de
 /// [backupStaleDays] jours ; null sinon et les autres jours, pour ne pas répéter le rappel chaque soir.
-String? backupReminder(DateTime? pLast, DateTime pNow) {
+String? backupReminder(
+  DateTime? pLast,
+  DateTime pNow, {
+  NoticeTexts pTexts = const FrenchNoticeTexts(),
+}) {
   if (pNow.weekday != DateTime.sunday || !backupStale(pLast, pNow)) {
     return null;
   }
   final vAge = backupAgeDays(pLast, pNow);
 
-  return vAge == null
-      ? 'Aucune sauvegarde faite depuis cet appareil.'
-      : 'Dernière sauvegarde il y a $vAge jours.';
+  return vAge == null ? pTexts.backupNever : pTexts.backupAge(vAge);
 }

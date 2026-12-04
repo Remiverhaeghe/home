@@ -3,6 +3,7 @@
 library;
 
 import 'forecast_advice.dart';
+import 'notice_texts.dart';
 import 'reading.dart';
 import 'units.dart';
 
@@ -15,6 +16,7 @@ List<String> tomorrowAdvice({
   Units? pUnits,
 }) {
   final vUnits = pUnits ?? Units();
+  final vTexts = NoticeTexts.of(vUnits.locale);
   if (pForecast.isEmpty) {
     return const [];
   }
@@ -22,14 +24,14 @@ List<String> tomorrowAdvice({
   bool isTomorrow(DayExtreme pExtreme) => pExtreme.day == vTomorrow;
   final rLines = <String>[];
   for (final vFrost in frostAhead(pForecast, pNow, pDays: 2).where(isTomorrow)) {
-    rLines.add('gel annoncé (${vUnits.temp(vFrost.value)} au plus bas)');
+    rLines.add(vTexts.tomorrowFrost(vUnits.temp(vFrost.value)));
   }
   for (final vHot in hotDaysAhead(pForecast, pNow, pDays: 2).where(isTomorrow)) {
-    rLines.add('journée chaude annoncée (${vUnits.temp(vHot.value)})');
+    rLines.add(vTexts.tomorrowHot(vUnits.temp(vHot.value)));
   }
   final vPreheat = preheatAdvice(pForecast: pForecast, pArchive: pArchive, pNow: pNow);
   if (vPreheat != null) {
-    rLines.add('nuit plus froide que d\'habitude, chauffer ${vPreheat.extraMinutes} min plus tôt');
+    rLines.add(vTexts.tomorrowPreheat(vPreheat.extraMinutes));
   }
 
   return rLines;
