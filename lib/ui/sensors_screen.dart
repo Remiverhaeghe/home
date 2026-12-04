@@ -482,11 +482,7 @@ class SensorsScreen extends StatelessWidget {
             ),
           ),
         if (housePlan != null)
-          MenuEntry(
-            Icons.map_outlined,
-            pTexts.housePlanOpen,
-            () => openHousePlan(pContext),
-          ),
+          MenuEntry(Icons.map_outlined, pTexts.housePlanOpen, () => openHousePlan(pContext)),
         if (planController != null)
           MenuEntry(
             Icons.calendar_month_outlined,
@@ -788,33 +784,33 @@ class SensorsScreen extends StatelessWidget {
     _open(
       pContext,
       (_) => HousePlanScreen(
-                controller: housePlan!,
-                house: houseController?.house ?? const House(),
-                saveFile: saveFile,
-                link: PlanDevicesLink(
-                  live: Listenable.merge([
-                    controller,
-                    ?acController,
-                    ?onectaController,
-                    ?pelletController,
-                    ?relayController,
-                  ]),
-                  infos: () => planDeviceInfos(
-                    sensors: controller.sensors,
-                    ac: acController,
-                    onecta: onectaController,
-                    pellet: pelletController,
-                    relays: relayController,
-                    house: houseController?.house ?? const House(),
-                  ),
-                  commands: PlanCommands(
-                    ac: acController,
-                    onecta: onectaController,
-                    pellet: pelletController,
-                    relays: relayController,
-                  ),
-                ),
-              ),
+        controller: housePlan!,
+        house: houseController?.house ?? const House(),
+        saveFile: saveFile,
+        link: PlanDevicesLink(
+          live: Listenable.merge([
+            controller,
+            ?acController,
+            ?onectaController,
+            ?pelletController,
+            ?relayController,
+          ]),
+          infos: () => planDeviceInfos(
+            sensors: controller.sensors,
+            ac: acController,
+            onecta: onectaController,
+            pellet: pelletController,
+            relays: relayController,
+            house: houseController?.house ?? const House(),
+          ),
+          commands: PlanCommands(
+            ac: acController,
+            onecta: onectaController,
+            pellet: pelletController,
+            relays: relayController,
+          ),
+        ),
+      ),
     );
   }
 
