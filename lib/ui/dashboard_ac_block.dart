@@ -43,7 +43,10 @@ class DashboardAcBlock extends StatelessWidget {
     final vText = pControl == null
         ? pTexts.dashAcUnknown(pUnit.name)
         : pControl.power
-        ? pTexts.dashAcOn(pUnit.name, vSetpoint == null ? pControl.setpoint : pUnits.temp(vSetpoint))
+        ? pTexts.dashAcOn(
+            pUnit.name,
+            vSetpoint == null ? pControl.setpoint : pUnits.temp(vSetpoint),
+          )
         : pTexts.dashAcOff(pUnit.name);
 
     return Text(vText, key: Key('dash-ac-${pUnit.host}'));

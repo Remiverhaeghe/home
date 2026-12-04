@@ -43,7 +43,11 @@ void main() {
 
   testWidgets('sans clim, le bloc le dit', (pTester) async {
     await pTester.pumpWidget(
-      localized(const Scaffold(body: DashboardAcBlock(units: [], controls: {}))),
+      localized(
+        const Scaffold(
+          body: DashboardAcBlock(units: [], controls: {}),
+        ),
+      ),
     );
 
     expect(find.text('Aucune climatisation ajoutée.'), findsOneWidget);

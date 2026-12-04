@@ -94,7 +94,10 @@ class DashboardScreen extends StatelessWidget {
         links: roomLinks,
       ),
       DashBlock.curves => DashboardCurvesBlock(sensors: controller.sensors, house: vHouse),
-      DashBlock.ac => DashboardAcBlock(units: acController?.units ?? const [], controls: acController?.controls ?? const {}),
+      DashBlock.ac => DashboardAcBlock(
+        units: acController?.units ?? const [],
+        controls: acController?.controls ?? const {},
+      ),
     };
   }
 
