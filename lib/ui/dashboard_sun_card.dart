@@ -76,12 +76,15 @@ class _DashboardSunCardState extends State<DashboardSunCard> {
             else ...[
               SizedBox(
                 height: 110,
-                child: CustomPaint(
-                  key: const Key('dash-sun-arc'),
-                  size: Size.infinite,
-                  painter: _SunArcPainter(
-                    progress: sunProgress(vTimes, _now),
-                    before: _now.isBefore(vTimes.sunrise),
+                // Schéma décoratif : le lever, le coucher et la durée du jour sont écrits dessous
+                child: ExcludeSemantics(
+                  child: CustomPaint(
+                    key: const Key('dash-sun-arc'),
+                    size: Size.infinite,
+                    painter: _SunArcPainter(
+                      progress: sunProgress(vTimes, _now),
+                      before: _now.isBefore(vTimes.sunrise),
+                    ),
                   ),
                 ),
               ),

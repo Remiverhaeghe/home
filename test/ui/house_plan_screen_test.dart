@@ -243,6 +243,18 @@ void main() {
     expect(find.byKey(const Key('plan-canvas')), findsNothing);
     expect(find.text('Touche une pièce pour la régler.'), findsOneWidget);
 
+    // Un lecteur d'écran n'a pas de pièce à toucher : chaque pièce est une action de la vue
+    final vSemantics = pTester.ensureSemantics();
+    final vNode = pTester.getSemantics(
+      find.byWidgetPredicate(
+        (pWidget) =>
+            pWidget is Semantics && (pWidget.properties.customSemanticsActions?.isNotEmpty ?? false),
+      ),
+    );
+    expect(vNode.label, 'Vue isométrique');
+    expect(vNode.getSemanticsData().customSemanticsActionIds, isNotEmpty);
+    vSemantics.dispose();
+
     // Le rez-de-chaussée est le dernier étage dessiné, donc en bas de la vue
     final vBox = pTester.getRect(find.byKey(const Key('plan-iso')));
     await pTester.tapAt(Offset(vBox.center.dx, vBox.bottom - 60));
