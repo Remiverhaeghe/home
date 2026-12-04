@@ -1,9 +1,13 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../background/background_control.dart';
 import '../ble/tp357_link.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/ac_units.dart';
+import '../logic/climate_exchange.dart';
 import '../logic/host_mask.dart';
 import '../logic/pellet.dart';
 import '../state/ac_controller.dart';
@@ -98,4 +102,14 @@ Widget timelineMenuScreen({
     title: texts.timelineOpen,
     tabs: [(texts.tabTimeline, vTimeline), (texts.tabCommands, vCommands)],
   );
+}
+
+/// Enregistre tous les capteurs dans un fichier d'échange que l'on ouvre ensuite dans Atelier.
+Future<void> exportForAtelier(BuildContext pContext, SensorsScreen pScreen) async {
+  final vTexts = AppLocalizations.of(pContext);
+  final vBytes = Uint8List.fromList(utf8.encode(exchangeJson(pScreen.controller.sensors)));
+  final vSaved = await pScreen.saveFile('home-climat.json', vBytes);
+  if (vSaved && pContext.mounted) {
+    ScaffoldMessenger.of(pContext).showSnackBar(SnackBar(content: Text(vTexts.exportDone)));
+  }
 }

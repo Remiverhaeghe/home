@@ -643,6 +643,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
             menu: Builder(
               builder: (pContext) => _sensorsScreen().menuHub(
                 pContext,
+                essentials: true,
                 settings: SettingsScreen(
                   saveFile: saveFileDialog,
                   errorLog: widget.errorLog,

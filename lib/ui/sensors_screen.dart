@@ -1,5 +1,3 @@
-import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
@@ -13,7 +11,6 @@ import '../logic/probes.dart';
 import '../logic/ac_units.dart';
 import '../logic/onecta.dart';
 import '../logic/reading.dart';
-import '../logic/climate_exchange.dart';
 import '../storage/detail_log.dart';
 import '../storage/settings_journal.dart';
 import '../state/access_controls.dart';
@@ -319,16 +316,6 @@ class SensorsScreen extends StatelessWidget {
     );
   }
 
-  /// Enregistre tous les capteurs dans un fichier d'échange que l'on ouvre ensuite dans Atelier.
-  Future<void> _export(BuildContext pContext) async {
-    final vTexts = AppLocalizations.of(pContext);
-    final vBytes = Uint8List.fromList(utf8.encode(exchangeJson(controller.sensors)));
-    final vSaved = await saveFile('home-climat.json', vBytes);
-    if (vSaved && pContext.mounted) {
-      ScaffoldMessenger.of(pContext).showSnackBar(SnackBar(content: Text(vTexts.exportDone)));
-    }
-  }
-
   void _open(BuildContext pContext, WidgetBuilder pBuilder) =>
       Navigator.push<void>(pContext, MaterialPageRoute(builder: pBuilder));
 
@@ -590,7 +577,7 @@ class SensorsScreen extends StatelessWidget {
         MenuEntry(
           Icons.ios_share,
           pTexts.exportFile,
-          () => _export(pContext),
+          () => exportForAtelier(pContext, this),
           enabled: controller.sensors.isNotEmpty,
         ),
         MenuEntry(Icons.history, pTexts.csvOpen, () => _importCsv(pContext)),
@@ -686,7 +673,12 @@ class SensorsScreen extends StatelessWidget {
 
   /// Page du menu : écrans et actions par famille, recherche, accès aux [settings] (sans eux, pas
   /// de tuile). Avec [popOnTap], le menu se ferme au choix d'une tuile.
-  Widget menuHub(BuildContext pContext, {Widget? settings, bool popOnTap = false}) {
+  Widget menuHub(
+    BuildContext pContext, {
+    Widget? settings,
+    bool popOnTap = false,
+    bool essentials = false,
+  }) {
     final vTexts = AppLocalizations.of(pContext);
     MenuGroup close(MenuGroup pGroup) => !popOnTap
         ? pGroup
@@ -705,14 +697,14 @@ class SensorsScreen extends StatelessWidget {
             MenuEntry(Icons.settings, vTexts.navSettings, () => _open(pContext, (_) => settings)),
           ]),
         for (final vGroup in _menuGroups(pContext, vTexts))
-          if (_inMenu(vTexts, vGroup)) close(vGroup),
+          if (_inMenu(vTexts, vGroup, essentials)) close(vGroup),
       ],
     );
   }
 
   /// Avec les onglets, le menu garde données et appli ; le reste vit dans son onglet ([menuTiles]).
-  bool _inMenu(AppLocalizations pTexts, MenuGroup pGroup) =>
-      devicesTop == null ||
+  bool _inMenu(AppLocalizations pTexts, MenuGroup pGroup, bool pEssentials) =>
+      !(pEssentials || devicesTop != null) ||
       pGroup.title == pTexts.menuGroupData ||
       pGroup.title == pTexts.menuGroupTools;
 
