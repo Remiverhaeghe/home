@@ -59,10 +59,7 @@ Future<PlanDeviceInfo?> chooseDevice(BuildContext pContext, List<PlanDeviceInfo>
 
         return SafeArea(
           child: pInfos.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(vTexts.housePlanNoDevice),
-                )
+              ? Padding(padding: const EdgeInsets.all(24), child: Text(vTexts.housePlanNoDevice))
               : ListView(
                   shrinkWrap: true,
                   children: [

@@ -28,7 +28,13 @@ void main() {
   });
 
   test('un appareil posé retrouve sa description, ou null si la source a disparu', () {
-    const vDevice = PlacedDevice(kind: PlanDeviceKind.clim, ref: '192.168.1.20', floor: 0, x: 0, y: 0);
+    const vDevice = PlacedDevice(
+      kind: PlanDeviceKind.clim,
+      ref: '192.168.1.20',
+      floor: 0,
+      x: 0,
+      y: 0,
+    );
     const vGone = PlacedDevice(kind: PlanDeviceKind.stove, ref: 'poele', floor: 0, x: 0, y: 0);
 
     expect(infoOf(vInfos, vDevice)?.name, 'Clim');

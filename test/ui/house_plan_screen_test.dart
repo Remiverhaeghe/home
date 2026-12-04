@@ -20,8 +20,20 @@ void main() {
   late HousePlanController vController;
 
   const vInfos = [
-    PlanDeviceInfo(kind: PlanDeviceKind.sensor, ref: 'a', name: 'Capteur salon', temp: 20.5, humidity: 48),
-    PlanDeviceInfo(kind: PlanDeviceKind.clim, ref: '10.0.0.5', name: 'Clim nord', on: true, target: 21),
+    PlanDeviceInfo(
+      kind: PlanDeviceKind.sensor,
+      ref: 'a',
+      name: 'Capteur salon',
+      temp: 20.5,
+      humidity: 48,
+    ),
+    PlanDeviceInfo(
+      kind: PlanDeviceKind.clim,
+      ref: '10.0.0.5',
+      name: 'Clim nord',
+      on: true,
+      target: 21,
+    ),
     PlanDeviceInfo(kind: PlanDeviceKind.stove, ref: 'poele', name: 'Poêle'),
   ];
 
@@ -152,7 +164,9 @@ void main() {
     await open(pTester);
     expect(find.byKey(const Key('plan-device-sensor-a')), findsOneWidget);
 
-    await pTester.tapAt(pTester.getTopLeft(find.byKey(const Key('plan-zone-Salon-0'))) + const Offset(8, 8));
+    await pTester.tapAt(
+      pTester.getTopLeft(find.byKey(const Key('plan-zone-Salon-0'))) + const Offset(8, 8),
+    );
     await pTester.pumpAndSettle();
     expect(find.text('Capteur salon'), findsWidgets);
 

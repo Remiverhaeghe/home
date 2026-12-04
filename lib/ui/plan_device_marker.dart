@@ -65,7 +65,10 @@ class PlanMarker extends StatelessWidget {
         color: vMissing
             ? vScheme.surfaceContainerHighest
             : (vOn ? vScheme.primary : vScheme.secondaryContainer),
-        border: Border.all(color: moving ? vScheme.tertiary : vScheme.outline, width: moving ? 3 : 1),
+        border: Border.all(
+          color: moving ? vScheme.tertiary : vScheme.outline,
+          width: moving ? 3 : 1,
+        ),
       ),
       child: Icon(
         planDeviceIcon(info, device.kind),
