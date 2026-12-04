@@ -1,1 +1,1 @@
-Onecta : l'état des climatisations est gardé sur le téléphone et affiché sans appel ; l'écart avant une lecture automatique se règle (15 à 120 minutes, 60 par défaut) pour ménager les 200 requêtes par jour
+- Onecta : plus de relecture dans les trois minutes qui suivent une commande (Daikin renverrait l'ancien état), et le bouton « Relire l'état » attend deux minutes après une lecture au lieu de dépenser une requête pour rien.

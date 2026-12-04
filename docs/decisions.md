@@ -488,6 +488,11 @@ Contexte : l'accueil montrait le poêle mais pas les clims, alors qu'elles chauf
 Décision : un bloc `DashBlock.ac`, éteint au départ comme les autres blocs optionnels, qui lit les derniers réglages déjà tenus par `AcController` (aucune requête de plus, le quota Onecta n'est pas touché). Il liste les clims locales ; les unités du cloud n'y figurent pas encore.
 Écarté : une lecture à l'ouverture de l'accueil (elle ralentirait l'écran et user le Wi-Fi des modules).
 
+## 2026-12-04 : économiser les requêtes Onecta après commande et lecture
+
+Contexte : 200 requêtes par jour ; Daikin met une à deux minutes à refléter une commande, une relecture immédiate rend l'ancien état.
+Décision : `refreshWait` (2 min après une lecture, 3 min après une commande). La lecture, même forcée, est refusée dans les 3 min d'une commande ; le bouton manuel prévient au lieu d'envoyer. L'API Onecta n'a qu'une caractéristique par requête `PATCH` : « marche + mode + consigne » ne peut pas se regrouper, `apply` n'envoie déjà que ce qui diffère.
+Écarté : désactiver le bouton (il ne se réactiverait pas sans rafraîchissement de l'écran).
 ## 2026-12-04 : même regroupement des appuis pour les clims locales et le mur
 
 Contexte : chaque appui sur − ou + écrivait la consigne dans la clim, ce qui l'agite pour rien et fait clignoter l'affichage.

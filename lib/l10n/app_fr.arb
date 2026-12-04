@@ -269,6 +269,8 @@
   "onectaConnected": "Compte connecté",
   "onectaNotConnected": "Compte non connecté",
   "onectaRefresh": "Relire l'état",
+  "onectaRefreshWait": "État déjà à jour : réessaie dans {minutes} min.",
+  "@onectaRefreshWait": {"placeholders": {"minutes": {"type": "int"}}},
   "onectaLogout": "Se déconnecter",
   "onectaForget": "Oublier le compte",
   "onectaNoClims": "Aucune climatisation trouvée sur ce compte.",
