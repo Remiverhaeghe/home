@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/error_log.dart';
 import '../logic/release_notes.dart';
 import '../state/access_controls.dart';
 import '../storage/background_files.dart';
