@@ -317,6 +317,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     background: widget.background,
     files: widget.files,
     clock: widget.clock,
+    menuButton: false,
   );
 
   @override

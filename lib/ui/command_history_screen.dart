@@ -5,16 +5,25 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/command_history.dart';
 import '../state/command_log.dart';
 import 'command_clear_dialog.dart';
+import 'screen_frame.dart';
 
 /// Historique des commandes envoyées aux clims, au poêle et aux relais : quoi, quand, et si c'est
 /// un geste dans l'appli ou le plan de chauffe. Le plus récent en haut.
 class CommandHistoryScreen extends StatefulWidget {
-  const CommandHistoryScreen({super.key, required this.log, this.names = const {}});
+  const CommandHistoryScreen({
+    super.key,
+    this.embedded = false,
+    required this.log,
+    this.names = const {},
+  });
 
   final CommandLog log;
 
   /// Adresses masquées (`192.168.x.20`) et le nom que l'écran leur donne.
   final Map<String, String> names;
+
+  /// Vrai quand l'écran est un onglet d'un écran hôte : sans barre à lui.
+  final bool embedded;
 
   @override
   State<CommandHistoryScreen> createState() => _CommandHistoryScreenState();
@@ -57,7 +66,8 @@ class _CommandHistoryScreenState extends State<CommandHistoryScreen> {
     final vLocale = Localizations.localeOf(pContext).toString();
     final vDate = DateFormat.yMMMd(vLocale).add_Hm();
 
-    return Scaffold(
+    return screenFrame(
+      embedded: widget.embedded,
       appBar: AppBar(
         title: Text(vTexts.commandsTitle),
         actions: [

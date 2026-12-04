@@ -60,7 +60,7 @@ void main() {
 
     expect(find.byKey(const Key('dash-trend')), findsOneWidget);
     expect(find.textContaining('Cette semaine : 21'), findsOneWidget);
-    expect(find.textContaining('+3'), findsOneWidget);
+    expect(find.textContaining('+3'), findsWidgets);
   });
 
   testWidgets('le soleil et le saint du jour sont montrés', (pTester) async {
@@ -128,8 +128,8 @@ void main() {
     expect(find.byKey(const Key('dash-saint')), findsNothing);
     expect(find.byKey(const Key('dash-sun')), findsOneWidget);
 
-    for (final vKey in ['weather', 'sun', 'house']) {
-      await pTester.tap(find.byKey(Key('dash-option-$vKey')));
+    for (final vBlock in defaultDashBlocks.where((pBlock) => pBlock != DashBlock.saint)) {
+      await pTester.tap(find.byKey(Key('dash-option-${vBlock.name}')));
       await pTester.pumpAndSettle();
     }
     expect(vPrefs.prefs.shown, isEmpty);
@@ -146,13 +146,13 @@ void main() {
 
     await pTester.tap(find.byKey(const Key('dash-options')));
     await pTester.pumpAndSettle();
-    await pTester.tap(find.byKey(const Key('dash-down-weather')));
+    await pTester.tap(find.byKey(const Key('dash-down-status')));
     await pTester.pumpAndSettle();
 
-    expect(vPrefs.prefs.shown.first.name, 'sun');
+    expect(vPrefs.prefs.shown.first.name, 'weather');
     await pTester.tap(find.byKey(const Key('dash-reset')));
     await pTester.pumpAndSettle();
-    expect(vPrefs.prefs.shown.first.name, 'weather');
+    expect(vPrefs.prefs.shown.first.name, 'status');
   });
 
   testWidgets('l\'écran de démarrage se choisit dans le réglage de l\'accueil', (pTester) async {

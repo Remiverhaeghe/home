@@ -5,6 +5,7 @@ import '../logic/dashboard_prefs.dart';
 import '../logic/site_budget.dart';
 import '../logic/home_indicators.dart';
 import '../logic/house.dart';
+import '../logic/home_status.dart';
 import '../logic/house_trend.dart';
 import '../logic/reading.dart';
 import '../logic/room_link.dart';
@@ -18,6 +19,7 @@ import '../state/weather_controller.dart';
 import 'dashboard_ac_block.dart';
 import 'dashboard_extra_blocks.dart';
 import 'dashboard_options_sheet.dart';
+import 'dashboard_status_blocks.dart';
 import 'dashboard_outside_card.dart';
 import 'dashboard_saint_card.dart';
 import 'dashboard_sun_card.dart';
@@ -96,6 +98,27 @@ class DashboardScreen extends StatelessWidget {
         links: roomLinks,
       ),
       DashBlock.curves => DashboardCurvesBlock(sensors: controller.sensors, house: vHouse),
+      DashBlock.status => DashboardStatusStrip(
+        status: homeStatus(
+          pSensors: controller.sensors,
+          pHouse: vHouse,
+          pNow: clock(),
+          pClimsOn: [
+            for (final vControl in (acController?.controls ?? const {}).values)
+              if (vControl?.power ?? false) vControl,
+          ].length,
+          pStoveOn: pelletController?.state?.isOn,
+        ),
+      ),
+      DashBlock.cold => DashboardColdBlock(
+        rooms: coldRooms(
+          pSensors: controller.sensors,
+          pHouse: vHouse,
+          pNow: clock(),
+          pOutdoor: weatherController?.readings ?? const [],
+        ),
+        links: roomLinks,
+      ),
       DashBlock.ac => DashboardAcBlock(
         units: acController?.units ?? const [],
         controls: acController?.controls ?? const {},
