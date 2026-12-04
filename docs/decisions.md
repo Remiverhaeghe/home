@@ -440,6 +440,11 @@ Décision : à partir de 3 tours manqués d'affilée, un capteur n'a plus qu'un 
 Contexte : 26 écrans vivaient dans une liste déroulante au bout de la barre des capteurs, difficile à parcourir, en plus d'une barre du bas à cinq onglets dont Réglages.
 Décision : le cinquième onglet devient « Menu » : une page de tuiles par famille avec une recherche accent-insensible (celle de `searchMatches`). Les Réglages sont la première tuile. Les entrées gardent leur construction dans `SensorsScreen` (elles dépendent de ses contrôleurs), qui expose `menuHub`. Le raccourci de la barre des capteurs ouvre le même menu, sans la tuile Réglages. `StartScreen.settings` garde sa position (4) et désigne désormais le Menu, pour ne pas casser le réglage de démarrage déjà rangé.
 Écarté : un tiroir latéral (un geste de plus sur la plupart des écrans, et la même liste longue) ; déplacer les entrées hors de `SensorsScreen` (refonte plus large, sans gain pour l'utilisateur).
+## 2026-12-04 : le diagnostic du froid ne dit que ce que les relevés prouvent
+
+Contexte : la fiche d'un capteur montrait des chiffres, pas une explication.
+Décision : `whyCold` ne retient une cause que si une mesure la fonde (chute en cours, dehors à moins de 8 °C de la pièce, refroidissement 1,5 fois plus rapide que la moyenne des autres pièces, chauffe médiane d'au moins 90 min). Sans cause nette, la section le dit et renvoie au réglage du chauffage. Aucune consigne ni état de clim n'entre dans le calcul : la section vit sur la fiche du capteur, qui ne les a pas.
+Écarté : deviner un chauffage éteint sans le savoir ; brancher le plan et les clims sur la fiche (couplage lourd pour un gain incertain).
 ## 2026-12-07 : alerte moisissure calculée sur 7 jours, éteinte dès que la pièce sèche
 
 Contexte : l'alerte d'humidité ne dit que l'instant ; le risque de moisissure vient de la durée.
