@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/onecta.dart';
+import 'package:home/logic/onecta_account.dart';
 import 'package:home/logic/reading.dart';
+import 'package:home/net/onecta_link.dart';
+import 'package:home/state/onecta_controller.dart';
+import 'package:home/storage/onecta_store.dart';
 import 'package:home/logic/ac_units.dart';
 import 'package:home/state/ac_controller.dart';
 import 'package:home/state/sensors_controller.dart';
@@ -12,6 +17,36 @@ import 'package:home/ui/sensors_screen.dart';
 import '../support/fake_daikin.dart';
 import '../support/localized.dart';
 import '../support/menu.dart';
+
+class _CloudLink implements OnectaLink {
+  @override
+  Future<OnectaTokens> exchangeCode(OnectaCredentials pCredentials, String pCode) async =>
+      OnectaTokens(
+        access: 'a',
+        refresh: 'r',
+        expiresAt: DateTime.now().add(const Duration(hours: 1)),
+      );
+
+  @override
+  Future<OnectaTokens> refresh(OnectaCredentials pCredentials, String pRefreshToken) =>
+      exchangeCode(pCredentials, '');
+
+  @override
+  Future<List<OnectaClim>> devices(String pAccessToken) async => const [
+    OnectaClim(
+      deviceId: 'd',
+      embeddedId: 'c',
+      name: 'Chambre cloud',
+      on: false,
+      mode: OnectaMode.heating,
+      setpoint: 20,
+      roomTemp: 19,
+    ),
+  ];
+
+  @override
+  Future<void> send(String pAccessToken, OnectaClim pClim, OnectaCommand pCommand) async {}
+}
 
 void main() {
   const vHost = '192.168.1.20';
@@ -259,5 +294,82 @@ void main() {
     await pTester.pumpWidget(localized(SensorsScreen(controller: vSensors)));
 
     expect(await menuHas(pTester, 'Climatisations'), isFalse);
+  });
+
+  group('avec le compte Onecta', () {
+    Future<OnectaController> openWithAccount(
+      WidgetTester pTester, {
+      required bool pConnected,
+    }) async {
+      pTester.view.physicalSize = const Size(1080, 6000);
+      pTester.view.devicePixelRatio = 3;
+      addTearDown(pTester.view.reset);
+      final vOnecta = OnectaController(
+        MemoryOnectaStore(
+          OnectaData(
+            credentials: const OnectaCredentials(clientId: 'i', clientSecret: 's'),
+            tokens: pConnected
+                ? OnectaTokens(
+                    access: 'a',
+                    refresh: 'r',
+                    expiresAt: DateTime.now().add(const Duration(hours: 1)),
+                  )
+                : null,
+          ),
+        ),
+        _CloudLink(),
+      );
+      await vOnecta.load();
+      await vSensors.load();
+      await vController.load();
+      await pTester.pumpWidget(
+        localized(AcScreen(controller: vController, sensors: vSensors, onecta: vOnecta)),
+      );
+      await pTester.pumpAndSettle();
+
+      return vOnecta;
+    }
+
+    testWidgets('les clims du compte s\'affichent à la suite de celles de la maison', (
+      pTester,
+    ) async {
+      vStore.saved = [const AcUnit(name: 'Salon', host: vHost)];
+      await openWithAccount(pTester, pConnected: true);
+
+      expect(find.text('Salon'), findsOneWidget);
+      expect(find.text('Compte Daikin Onecta'), findsNWidgets(2));
+      expect(find.text('Chambre cloud'), findsOneWidget);
+    });
+
+    testWidgets('compte non connecté : l\'écran propose de le connecter', (pTester) async {
+      await openWithAccount(pTester, pConnected: false);
+
+      expect(find.textContaining('Connecte ton compte Daikin'), findsOneWidget);
+      await pTester.ensureVisible(find.byKey(const Key('ac-cloud-manage')));
+      await pTester.tap(find.byKey(const Key('ac-cloud-manage')));
+      await pTester.pumpAndSettle();
+      expect(find.byKey(const Key('onecta-connect')), findsOneWidget);
+    });
+
+    testWidgets('« Ajouter » propose l\'adresse ou le compte', (pTester) async {
+      await openWithAccount(pTester, pConnected: false);
+
+      await pTester.tap(find.text('Ajouter'));
+      await pTester.pumpAndSettle();
+      expect(find.byKey(const Key('ac-add-address')), findsOneWidget);
+      await pTester.tap(find.byKey(const Key('ac-add-account')));
+      await pTester.pumpAndSettle();
+      expect(find.byKey(const Key('onecta-credentials')), findsOneWidget);
+    });
+
+    testWidgets('par adresse, la saisie de l\'adresse s\'ouvre', (pTester) async {
+      await openWithAccount(pTester, pConnected: false);
+
+      await pTester.tap(find.text('Ajouter'));
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('ac-add-address')));
+      await pTester.pumpAndSettle();
+      expect(find.text('Adresse du module (192.168.x.x)'), findsOneWidget);
+    });
   });
 }
