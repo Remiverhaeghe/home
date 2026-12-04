@@ -282,7 +282,9 @@ void main() {
     expect(alertSummary([vNamed]), 'Capteur muet : Chambre des enfants');
     expect(alertSummary([vAlert]), 'Capteur muet : TP357S (5D8A)');
     expect(vNamed.key, vAlert.key);
+  });
 
+  group('moisissure', () {
     test('une pièce restée plus de 24 h dans l\'air humide alerte « moisissure »', () {
       final vSensor = Sensor(
         name: 'Salle de bain',
