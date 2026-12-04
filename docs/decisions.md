@@ -761,3 +761,9 @@ Décision : `notice_texts.dart` porte les phrases en deux classes (`FrenchNotice
 Contexte : l'arc du soleil et la vue du plan en perspective sont des dessins : un lecteur d'écran n'y trouve ni texte ni pièce à toucher.
 Décision : l'arc est exclu de l'arbre d'accessibilité (le lever, le coucher et la durée du jour sont déjà écrits dessous). La vue isométrique devient un seul élément, avec son nom, son aide et une action par pièce dans le menu des actions de l'élément.
 Écarté : décrire l'arc en phrases (redondant avec les textes voisins) ; une zone tactile invisible par pièce (le dessin se redimensionne, les zones se décaleraient).
+
+## 2026-12-04 : un ciel animé sur la carte du soleil, coupé par « réduire les animations »
+
+Contexte : l'arc du lever et du coucher était figé. Le jour, des nuages et des rayons qui tournent ; la nuit, des étoiles qui scintillent et une étoile filante de temps en temps.
+Décision : un seul `AnimationController` de 40 s, qui répète, fait varier le peintre (nuages, scintillement, trois étoiles filantes par tour, rayons) sans reconstruire de widget (`repaint:` du peintre, dans un `RepaintBoundary`). L'animation s'arrête quand le téléphone demande de réduire les animations ; un réglage global `skyAnimationEnabled` la coupe dans les tests, où une animation sans fin empêche `pumpAndSettle` de finir (`test/flutter_test_config.dart`).
+Écarté : une animation à intervalle de minuterie (réveille le processeur sans l'accord du moteur de rendu) ; un réglage propre à l'appli pour la couper (le réglage du système suffit, à ajouter si la consommation gêne).
