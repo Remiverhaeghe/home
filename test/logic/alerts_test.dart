@@ -283,4 +283,30 @@ void main() {
     expect(alertSummary([vAlert]), 'Capteur muet : TP357S (5D8A)');
     expect(vNamed.key, vAlert.key);
   });
+
+  group('capteur muet signalé une seule fois par demi-journée', () {
+    const vSilent = SensorAlert(sensorName: 'Bureau', kind: AlertKind.silent);
+    const vFrost = SensorAlert(sensorName: 'Bureau', kind: AlertKind.frost, value: 1);
+    final vNow = DateTime(2026, 12, 4, 9);
+
+    test('le premier silence passe, le retour du silence juste après non', () {
+      final vSince = <String, DateTime>{};
+
+      expect(withoutRepeatedSilent([vSilent], vSince, vNow), [vSilent]);
+      expect(withoutRepeatedSilent([vSilent], vSince, vNow.add(const Duration(hours: 2))), isEmpty);
+    });
+
+    test('après le délai, le capteur est signalé de nouveau', () {
+      final vSince = {'Bureau': vNow};
+
+      expect(withoutRepeatedSilent([vSilent], vSince, vNow.add(silentRenotifyAfter)), [vSilent]);
+    });
+
+    test('un autre capteur, ou une autre alerte, passe toujours', () {
+      final vSince = {'Bureau': vNow};
+      const vOther = SensorAlert(sensorName: 'Chambre', kind: AlertKind.silent);
+
+      expect(withoutRepeatedSilent([vOther, vFrost], vSince, vNow), [vOther, vFrost]);
+    });
+  });
 }
