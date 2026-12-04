@@ -23,9 +23,9 @@ dependencies:
   # Relevé des capteurs toutes les 5 minutes, appli fermée : service de premier plan Android
   flutter_foreground_task: ^11.0.3
   # Alertes de gel, d'humidité et de capteur muet : notification avec son et bannière
-  flutter_local_notifications: ^20.1.0
+  flutter_local_notifications: ^23.0.4
   # Affichage mural : l'écran reste allumé tant que la tablette est accrochée
-  wakelock_plus: ^1.3.0
+  wakelock_plus: ^1.8.2
   # Empreinte du code d'accès à l'appli (SHA-256, jamais le code lui-même)
   crypto: ^3.0.6
   # Demande d'épinglage d'un raccourci de pièce à l'activité native, sans accès réseau
