@@ -48,8 +48,9 @@ class OnectaAccountSection extends StatelessWidget {
       return;
     }
     final vOpened =
-        await (openBrowser ??
-            (pUri) => launchUrl(pUri, mode: LaunchMode.externalApplication))(vUri);
+        await (openBrowser ?? (pUri) => launchUrl(pUri, mode: LaunchMode.externalApplication))(
+          vUri,
+        );
     if (!vOpened) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.onectaOpenFailed)));
     }
@@ -65,137 +66,137 @@ class OnectaAccountSection extends StatelessWidget {
       builder: (pContext, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-            Text(vTexts.onectaOpen, style: Theme.of(pContext).textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Text(vTexts.onectaIntro),
-            const SizedBox(height: 12),
+          Text(vTexts.onectaOpen, style: Theme.of(pContext).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          Text(vTexts.onectaIntro),
+          const SizedBox(height: 12),
+          ListTile(
+            key: const Key('onecta-credentials'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.key),
+            title: Text(vTexts.onectaCredentialsEdit),
+            subtitle: vController.clientId == null ? null : Text(vController.clientId!),
+            onTap: () => _edit(pContext),
+          ),
+          if (vController.hasCredentials)
             ListTile(
-              key: const Key('onecta-credentials'),
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.key),
-              title: Text(vTexts.onectaCredentialsEdit),
-              subtitle: vController.clientId == null ? null : Text(vController.clientId!),
-              onTap: () => _edit(pContext),
+              leading: Icon(vController.connected ? Icons.cloud_done : Icons.cloud_off),
+              title: Text(
+                vController.connected ? vTexts.onectaConnected : vTexts.onectaNotConnected,
+              ),
+              subtitle: vController.waitingForLogin && !vController.connected
+                  ? Text(vTexts.onectaWaiting)
+                  : null,
             ),
-            if (vController.hasCredentials)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(vController.connected ? Icons.cloud_done : Icons.cloud_off),
-                title: Text(
-                  vController.connected ? vTexts.onectaConnected : vTexts.onectaNotConnected,
+          if (vController.error != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(
+                vController.error!,
+                key: const Key('onecta-error'),
+                style: TextStyle(color: Theme.of(pContext).colorScheme.error),
+              ),
+            ),
+          if (vController.hasCredentials && !vController.connected)
+            FilledButton(
+              key: const Key('onecta-connect'),
+              onPressed: () => _connect(pContext),
+              child: Text(vTexts.onectaConnect),
+            ),
+          if (vController.connected) ...[
+            if (vController.busy) const LinearProgressIndicator(),
+            Text(vTexts.onectaUsed(vController.usedToday, OnectaBudget.limit)),
+            if (vController.lastPoll != null)
+              Text(
+                vTexts.onectaLastPoll(
+                  MaterialLocalizations.of(pContext).formatTimeOfDay(
+                    TimeOfDay.fromDateTime(vController.lastPoll!.toLocal()),
+                    alwaysUse24HourFormat: true,
+                  ),
                 ),
-                subtitle: vController.waitingForLogin && !vController.connected
-                    ? Text(vTexts.onectaWaiting)
-                    : null,
               ),
-            if (vController.error != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                  vController.error!,
-                  key: const Key('onecta-error'),
-                  style: TextStyle(color: Theme.of(pContext).colorScheme.error),
+            Row(
+              children: [
+                Expanded(child: Text(vTexts.onectaPollGap)),
+                DropdownButton<int>(
+                  key: const Key('onecta-poll-gap'),
+                  value: vController.pollMinutes,
+                  items: [
+                    for (final vMinutes in OnectaData.pollChoices)
+                      DropdownMenuItem(
+                        value: vMinutes,
+                        child: Text(vTexts.onectaPollMinutes(vMinutes)),
+                      ),
+                  ],
+                  onChanged: (pMinutes) =>
+                      pMinutes == null ? null : vController.setPollMinutes(pMinutes),
                 ),
-              ),
-            if (vController.hasCredentials && !vController.connected)
-              FilledButton(
-                key: const Key('onecta-connect'),
-                onPressed: () => _connect(pContext),
-                child: Text(vTexts.onectaConnect),
-              ),
-            if (vController.connected) ...[
-              if (vController.busy) const LinearProgressIndicator(),
-              Text(vTexts.onectaUsed(vController.usedToday, OnectaBudget.limit)),
-              if (vController.lastPoll != null)
+              ],
+            ),
+            Row(
+              children: [
+                Expanded(child: Text(vTexts.onectaQuickSetting)),
+                IconButton(
+                  key: const Key('onecta-quick-less'),
+                  icon: const Icon(Icons.remove_circle_outline),
+                  onPressed: vController.quickSetpoint - 0.5 >= quickSetpointMin
+                      ? () => vController.setQuickSetpoint(vController.quickSetpoint - 0.5)
+                      : null,
+                ),
                 Text(
-                  vTexts.onectaLastPoll(
-                    MaterialLocalizations.of(pContext).formatTimeOfDay(
-                      TimeOfDay.fromDateTime(vController.lastPoll!.toLocal()),
-                      alwaysUse24HourFormat: true,
-                    ),
+                  vTexts.onectaSetpoint(
+                    UnitsScope.of(pContext).tempCompact(vController.quickSetpoint),
                   ),
+                  key: const Key('onecta-quick-value'),
                 ),
-              Row(
-                children: [
-                  Expanded(child: Text(vTexts.onectaPollGap)),
-                  DropdownButton<int>(
-                    key: const Key('onecta-poll-gap'),
-                    value: vController.pollMinutes,
-                    items: [
-                      for (final vMinutes in OnectaData.pollChoices)
-                        DropdownMenuItem(
-                          value: vMinutes,
-                          child: Text(vTexts.onectaPollMinutes(vMinutes)),
-                        ),
-                    ],
-                    onChanged: (pMinutes) =>
-                        pMinutes == null ? null : vController.setPollMinutes(pMinutes),
-                  ),
-                ],
-              ),
-              Row(
-                children: [
-                  Expanded(child: Text(vTexts.onectaQuickSetting)),
-                  IconButton(
-                    key: const Key('onecta-quick-less'),
-                    icon: const Icon(Icons.remove_circle_outline),
-                    onPressed: vController.quickSetpoint - 0.5 >= quickSetpointMin
-                        ? () => vController.setQuickSetpoint(vController.quickSetpoint - 0.5)
-                        : null,
-                  ),
-                  Text(
-                    vTexts.onectaSetpoint(
-                      UnitsScope.of(pContext).tempCompact(vController.quickSetpoint),
-                    ),
-                    key: const Key('onecta-quick-value'),
-                  ),
-                  IconButton(
-                    key: const Key('onecta-quick-more'),
-                    icon: const Icon(Icons.add_circle_outline),
-                    onPressed: vController.quickSetpoint + 0.5 <= quickSetpointMax
-                        ? () => vController.setQuickSetpoint(vController.quickSetpoint + 0.5)
-                        : null,
-                  ),
-                ],
-              ),
-              Wrap(
-                spacing: 8,
-                children: [
-                  OutlinedButton(
-                    key: const Key('onecta-refresh'),
-                    onPressed: vController.busy
-                        ? null
-                        : () {
-                            if (vController.refreshWait > Duration.zero) {
-                              ScaffoldMessenger.of(pContext).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    vTexts.onectaRefreshWait(
-                                      vController.refreshWait.inSeconds ~/ 60 + 1,
-                                    ),
+                IconButton(
+                  key: const Key('onecta-quick-more'),
+                  icon: const Icon(Icons.add_circle_outline),
+                  onPressed: vController.quickSetpoint + 0.5 <= quickSetpointMax
+                      ? () => vController.setQuickSetpoint(vController.quickSetpoint + 0.5)
+                      : null,
+                ),
+              ],
+            ),
+            Wrap(
+              spacing: 8,
+              children: [
+                OutlinedButton(
+                  key: const Key('onecta-refresh'),
+                  onPressed: vController.busy
+                      ? null
+                      : () {
+                          if (vController.refreshWait > Duration.zero) {
+                            ScaffoldMessenger.of(pContext).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  vTexts.onectaRefreshWait(
+                                    vController.refreshWait.inSeconds ~/ 60 + 1,
                                   ),
                                 ),
-                              );
-                            } else {
-                              vController.refreshClims(pForce: true);
-                            }
-                          },
-                    child: Text(vTexts.onectaRefresh),
-                  ),
-                  OutlinedButton(
-                    key: const Key('onecta-logout'),
-                    onPressed: vController.logout,
-                    child: Text(vTexts.onectaLogout),
-                  ),
-                ],
-              ),
-            ],
-            if (vController.hasCredentials)
-              TextButton(
-                key: const Key('onecta-forget'),
-                onPressed: vController.forget,
-                child: Text(vTexts.onectaForget),
-              ),
+                              ),
+                            );
+                          } else {
+                            vController.refreshClims(pForce: true);
+                          }
+                        },
+                  child: Text(vTexts.onectaRefresh),
+                ),
+                OutlinedButton(
+                  key: const Key('onecta-logout'),
+                  onPressed: vController.logout,
+                  child: Text(vTexts.onectaLogout),
+                ),
+              ],
+            ),
+          ],
+          if (vController.hasCredentials)
+            TextButton(
+              key: const Key('onecta-forget'),
+              onPressed: vController.forget,
+              child: Text(vTexts.onectaForget),
+            ),
         ],
       ),
     );
