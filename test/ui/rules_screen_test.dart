@@ -280,4 +280,27 @@ void main() {
     expect(vRule.metric, AutoMetric.temperature);
     expect(find.textContaining('Salon canapé : Température au-dessus de 24'), findsOneWidget);
   });
+
+  testWidgets('une règle montre sa dernière commande et se teste à blanc', (pTester) async {
+    const vRule = AutoRule(
+      name: 'Chaud',
+      acHost: '10.0.0.2',
+      metric: AutoMetric.temperature,
+      side: AutoSide.above,
+      threshold: 24,
+      action: AutoActionKind.powerOff,
+    );
+    await open(pTester, pRules: const [vRule]);
+    await pTester.tap(find.text('Chaud'));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Aucune commande depuis l\'ouverture de l\'appli.'), findsOneWidget);
+    expect(find.byKey(Key('rule-verdict-${vRule.key}')), findsNothing);
+
+    await pTester.tap(find.byKey(Key('rule-test-${vRule.key}')));
+    await pTester.pump();
+
+    // La clim d'essai n'est reliée à aucun capteur : l'essai le dit
+    expect(find.text('La clim n\'est reliée à aucun capteur.'), findsOneWidget);
+  });
 }
