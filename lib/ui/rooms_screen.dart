@@ -334,6 +334,7 @@ class RoomsScreen extends StatelessWidget {
                           files: files,
                           saveFile: saveFile,
                           plan: plan,
+                          deviceInfos: deviceInfos,
                           clock: clock,
                         ),
                       ),

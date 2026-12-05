@@ -131,8 +131,8 @@ class RoomSideView extends StatelessWidget {
                     child: CustomPaint(painter: _SlicePainter(slice)),
                   ),
                   const SizedBox(height: 4),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    spacing: 12,
                     children: [
                       Text(
                         vTexts.roomViewsWidth(vNumber.format(slice.width / 1000)),
