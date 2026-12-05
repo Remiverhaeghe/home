@@ -914,6 +914,11 @@ Contexte : l'écran des pièces gardait la liste des sondes du poêle et des cli
 Décision : la liste vit dans un bloc replié « Sondes du poêle et des clims » (la phrase d'aide reste en sous-titre). Une sonde se range ou s'ouvre en dépliant le bloc, puis d'un toucher comme avant. Cette décision remplace celle du même jour qui la laissait dépliée.
 Écarté : un bloc par sonde (même geste en plus pour rien) ; une page à part (un écran de plus).
 
+## 2026-12-05 : un même langage visuel sur tous les écrans
+
+Contexte : l'accueil a reçu des icônes colorées et du mouvement ; les autres écrans gardaient des cartes plates et des feuilles sans repère. Choix de Rémi : le même langage partout, groupe d'écrans par groupe d'écrans (capteurs et pièces, chauffage et clims, analyses et rapports, réglages).
+Décision : le thème porte l'essentiel (cartes à 20 px avec un filet léger en sombre, chips, boîtes de dialogue et feuilles arrondies avec poignée, messages flottants, champs à 14 px) pour que chaque écran en profite sans retouche ; chaque groupe ajoute ensuite ses icônes colorées et ses liserés. `temperatureTone` donne la teinte d'une température (bleu au froid, vert vers 20 °C, ambre puis orangé au chaud) : même repère pour le liseré d'une carte et son icône.
+Écarté : une refonte écran par écran sans thème commun (chaque écran aurait dérivé) ; un nouveau jeu de couleurs (l'ambre et le bleu sont déjà ceux de l'appli).
 ## 2026-12-05 : le ciel de l'accueil suit la météo, sans arc
 
 Contexte : le bloc « Soleil » montrait toujours le même ciel et un demi-cercle pointillé ; la météo du moment et des jours à venir n'avait ni neige ni icônes de prévision.
