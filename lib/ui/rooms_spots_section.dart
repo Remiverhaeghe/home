@@ -7,7 +7,8 @@ import 'house_screen.dart' show spotName;
 import 'units_scope.dart';
 
 /// Écarts de température dans une même pièce, entre capteurs et sondes à des positions
-/// différentes.
+/// différentes : une carte par pièce, l'écart en pastille, chaque source en pastille, les doutes
+/// d'emplacement en icône avec leur texte en infobulle.
 class RoomsSpotsSection extends StatelessWidget {
   const RoomsSpotsSection({super.key, required this.rooms, this.stratifications = const []});
 
@@ -28,38 +29,65 @@ class RoomsSpotsSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(vTexts.spotsTitle, style: Theme.of(pContext).textTheme.titleMedium),
-          for (final vRoom in rooms) ...[
-            const SizedBox(height: 8),
-            Text(
-              vTexts.spotsSpread(vRoom.room, vUnits.delta(vRoom.spread).replaceFirst('+', '')),
-              style: Theme.of(pContext).textTheme.titleSmall,
+          for (final vRoom in rooms)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(vRoom.room, style: Theme.of(pContext).textTheme.titleSmall),
+                        ),
+                        Chip(
+                          visualDensity: VisualDensity.compact,
+                          label: Text(
+                            vTexts.spotsSpreadChip(
+                              vUnits.delta(vRoom.spread).replaceFirst('+', ''),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        for (final vTemp in vRoom.temps)
+                          Chip(
+                            visualDensity: VisualDensity.compact,
+                            avatar: _hintIcon(vTexts, vRoom, vTemp.source),
+                            label: Text(
+                              vTemp.spot == null
+                                  ? vTexts.spotsLine(vTemp.source, vUnits.temp(vTemp.temp))
+                                  : vTexts.spotsLineAt(
+                                      vTemp.source,
+                                      spotName(vTexts, vTemp.spot!),
+                                      vUnits.temp(vTemp.temp),
+                                    ),
+                            ),
+                          ),
+                        if (vRoom.mean != null &&
+                            vRoom.temps.any((pT) => pT.spot == SensorSpot.heat))
+                          Tooltip(
+                            message: vTexts.spotsMean(vUnits.temp(vRoom.mean!)),
+                            child: Chip(
+                              key: Key('spots-mean-${vRoom.room}'),
+                              visualDensity: VisualDensity.compact,
+                              avatar: const Icon(Icons.functions, size: 16),
+                              label: Text(vTexts.spotsMeanChip(vUnits.temp(vRoom.mean!))),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ),
-            for (final vTemp in vRoom.temps)
-              Text(
-                vTemp.spot == null
-                    ? vTexts.spotsLine(vTemp.source, vUnits.temp(vTemp.temp))
-                    : vTexts.spotsLineAt(
-                        vTemp.source,
-                        spotName(vTexts, vTemp.spot!),
-                        vUnits.temp(vTemp.temp),
-                      ),
-              ),
-            if (vRoom.mean != null && vRoom.temps.any((pT) => pT.spot == SensorSpot.heat))
-              Text(
-                vTexts.spotsMean(vUnits.temp(vRoom.mean!)),
-                key: Key('spots-mean-${vRoom.room}'),
-              ),
-            for (final vHint in vRoom.misplaced)
-              Text(
-                vHint.tooWarm
-                    ? vTexts.spotsMisplacedWarm(vHint.source)
-                    : vTexts.spotsMisplacedCold(vHint.source),
-                key: Key('spots-misplaced-${vHint.source}'),
-                style: Theme.of(pContext).textTheme.bodySmall,
-              ),
-          ],
           if (stratifications.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 4),
             Text(vTexts.stratTitle, style: Theme.of(pContext).textTheme.titleSmall),
             for (final vStrat in stratifications)
               Text(
@@ -67,9 +95,41 @@ class RoomsSpotsSection extends StatelessWidget {
                 key: Key('strat-${vStrat.room}'),
               ),
             if (stratifications.any((pS) => pS.advice))
-              Text(vTexts.stratAdvice, style: Theme.of(pContext).textTheme.bodySmall),
+              Tooltip(
+                message: vTexts.stratAdvice,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Icon(
+                    Icons.lightbulb_outline,
+                    key: const Key('strat-advice'),
+                    size: 20,
+                    semanticLabel: vTexts.stratAdvice,
+                  ),
+                ),
+              ),
           ],
         ],
+      ),
+    );
+  }
+
+  /// Icône d'alerte sur la source qui lit trop chaud ou trop froid pour sa pièce, texte en infobulle.
+  Widget? _hintIcon(AppLocalizations pTexts, RoomSpots pRoom, String pSource) {
+    final vHint = pRoom.misplaced.where((pHint) => pHint.source == pSource).firstOrNull;
+    if (vHint == null) {
+      return null;
+    }
+    final vMessage = vHint.tooWarm
+        ? pTexts.spotsMisplacedWarm(vHint.source)
+        : pTexts.spotsMisplacedCold(vHint.source);
+
+    return Tooltip(
+      message: vMessage,
+      child: Icon(
+        Icons.warning_amber_rounded,
+        key: Key('spots-misplaced-$pSource'),
+        size: 16,
+        semanticLabel: vMessage,
       ),
     );
   }
