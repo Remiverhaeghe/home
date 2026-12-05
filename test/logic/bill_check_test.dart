@@ -121,4 +121,44 @@ void main() {
       expect(parseAcRuns('{"version":1,"factures":[1]}').bills, isEmpty);
     });
   });
+
+  group('tarif de la maison', () {
+    test('l\'abonnement se retire de la facture avant la comparaison', () {
+      expect(billEnergy(90, 15), 75);
+      expect(billEnergy(90, null), 90);
+      expect(billEnergy(null, 15), isNull);
+      expect(billEnergy(10, 15), isNull);
+    });
+
+    test('fournisseur et abonnement passent par le fichier et les réglages', () {
+      final vRuns = const AcRuns().withSettings(
+        pKwByHost: const {},
+        pPricePerKwh: 0.22,
+        pMonthlyBudget: null,
+        pProvider: '  Fournisseur Test ',
+        pMonthlyFee: 14.5,
+      );
+      final vRead = parseAcRuns(acRunsJson(vRuns));
+
+      expect(vRead.provider, 'Fournisseur Test');
+      expect(vRead.monthlyFee, 14.5);
+      expect(vRead.withBill('2026-11', 80).provider, 'Fournisseur Test');
+      expect(vRead.record('h', DateTime(2026, 12, 7), pOn: true).monthlyFee, 14.5);
+    });
+
+    test('un abonnement nul ou un fournisseur vide ne sont pas gardés', () {
+      final vRuns = const AcRuns().withSettings(
+        pKwByHost: const {},
+        pPricePerKwh: null,
+        pMonthlyBudget: null,
+        pProvider: ' ',
+        pMonthlyFee: 0,
+      );
+
+      expect(vRuns.provider, isNull);
+      expect(vRuns.monthlyFee, isNull);
+      expect(parseAcRuns('{"fournisseur":3,"abonnementMensuel":-1}').provider, isNull);
+      expect(parseAcRuns('{"fournisseur":3,"abonnementMensuel":-1}').monthlyFee, isNull);
+    });
+  });
 }
