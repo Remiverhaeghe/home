@@ -85,4 +85,16 @@ void main() {
     expect(vScenes.map((pScene) => pScene.name), ['Bon']);
     expect(vScenes.single.setpoint, 22);
   });
+
+  test('l\'heure fixe d\'une scène reste dans la journée et survit à l\'enregistrement', () {
+    expect(const PlanScene(name: 'Matin', on: true, at: 390).atLabel, '06:30');
+    expect(const PlanScene(name: 'Matin', on: true).atLabel, isNull);
+    expect(const PlanScene(name: 'A', on: true, at: 5000).normalized()!.at, 1439);
+    expect(const PlanScene(name: 'A', on: true, at: -5).normalized()!.at, 0);
+
+    final vBack = parseScenes(scenesJson(const [PlanScene(name: 'Matin', on: true, at: 390)]));
+
+    expect(vBack.single.at, 390);
+    expect(parseScenes(scenesJson(const [PlanScene(name: 'Soir', on: true)])).single.at, isNull);
+  });
 }

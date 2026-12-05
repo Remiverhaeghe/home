@@ -4,11 +4,14 @@ library;
 import 'dart:convert';
 
 enum DashBlock {
+  today,
   weather,
   sun,
   saint,
   house,
   alerts,
+  attention,
+  advice,
   heating,
   budget,
   rooms,
@@ -18,6 +21,7 @@ enum DashBlock {
   cold,
   plan,
   quick,
+  running,
 }
 
 /// Onglet ouvert au lancement de l'appli. L'ordre est celui de la barre du bas ; un onglet absent
@@ -28,14 +32,13 @@ enum StartScreen { home, sensors, rooms, settings }
 const defaultDashBlocks = [
   DashBlock.status,
   DashBlock.quick,
-  DashBlock.weather,
-  DashBlock.alerts,
-  DashBlock.ac,
+  DashBlock.today,
+  DashBlock.attention,
+  DashBlock.advice,
+  DashBlock.running,
   DashBlock.house,
   DashBlock.plan,
   DashBlock.cold,
-  DashBlock.sun,
-  DashBlock.saint,
 ];
 
 /// Blocs montrés, dans l'ordre d'affichage.
@@ -79,8 +82,25 @@ DashboardPrefs parseDashboardPrefs(String pText) {
       orElse: () => StartScreen.home,
     );
 
-    return DashboardPrefs(shown: vBlocks, start: vStart);
+    return DashboardPrefs(shown: _withToday(vBlocks), start: vStart);
   } on FormatException {
     return const DashboardPrefs();
   }
+}
+
+/// Un accueil qui montrait séparément la météo, le soleil et le saint reçoit la carte
+/// « Aujourd'hui », qui les réunit, à la place de la météo.
+List<DashBlock> _withToday(List<DashBlock> pBlocks) {
+  const vParts = [DashBlock.weather, DashBlock.sun, DashBlock.saint];
+  if (pBlocks.contains(DashBlock.today) || !vParts.every(pBlocks.contains)) {
+    return pBlocks;
+  }
+
+  return [
+    for (final vBlock in pBlocks)
+      if (vBlock == DashBlock.weather)
+        DashBlock.today
+      else if (vBlock != DashBlock.sun && vBlock != DashBlock.saint)
+        vBlock,
+  ];
 }

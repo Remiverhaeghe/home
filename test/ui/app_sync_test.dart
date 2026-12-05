@@ -50,6 +50,9 @@ void main() {
     );
 
     expect(vController.sensors.single.name, 'TP357 (1A2B)');
+    // La liste des capteurs est derrière la tuile « Capteurs » de l'onglet Appareils
+    await pTester.tap(find.byKey(const Key('devices-sensors')));
+    await pTester.pumpAndSettle();
     expect(find.text('TP357 (1A2B)'), findsOneWidget);
   });
 
@@ -81,6 +84,6 @@ void main() {
     await pTester.pump();
 
     expect(vController.sensors, isEmpty);
-    expect(find.text('Capteurs de la maison'), findsOneWidget);
+    expect(find.text('Appareils'), findsWidgets);
   });
 }

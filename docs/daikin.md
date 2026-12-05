@@ -4,7 +4,7 @@ Home parle aux climatisations par le Wi-Fi de la maison, sans passer par Interne
 
 ## Modules pris en charge
 
-Les modules qui répondent en HTTP simple sur le port 80, sans clé : BRP069 et les BRP072 sans clé. Les modules BRP072C à clé (HTTPS et jeton client dans l'en-tête `X-Daikin-uuid`) ne sont pas pris en charge : leur enregistrement n'a pas été vérifié, voir la feuille de route.
+Les modules qui répondent en HTTP simple sur le port 80, sans clé : BRP069 et les BRP072 sans clé. Les modules BRP072C à clé (HTTPS et jeton client dans l'en-tête `X-Daikin-uuid`) ne sont pas pris en charge.
 
 Les micrologiciels 2.8.0 et plus remplacent cette API par une API JSON (`/dsiot/multireq`) et peuvent retirer l'ancienne. Ne pas mettre à jour le module tant que Home sert de commande.
 

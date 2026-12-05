@@ -68,11 +68,12 @@ void main() {
       expect(vReport.truncated, isFalse);
     });
 
-    test('au-delà des jours gardés, le bilan est dit partiel', () {
+    test('une saison entière tient dans les jours gardés, le bilan n\'est pas partiel', () {
       final vReport = seasonReport(pUnits: vUnits, pRuns: vRuns, pNow: DateTime(2027, 2, 15));
 
-      expect(vReport.days, keptRunDays);
-      expect(vReport.truncated, isTrue);
+      expect(vReport.days, 138);
+      expect(vReport.truncated, isFalse);
+      expect(keptRunDays, greaterThan(366));
     });
 
     test('un prix manquant laisse le coût inconnu', () {

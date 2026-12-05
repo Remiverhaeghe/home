@@ -1,0 +1,1 @@
+- Accueil, bloc « En marche » : les clims éteintes sont listées dessous avec un bouton « Allumer à 21 °C » qui les met en marche et règle la consigne d'un seul geste ; un refus est signalé.

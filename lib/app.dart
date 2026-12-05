@@ -10,7 +10,10 @@ import 'l10n/gen/app_localizations.dart';
 import 'state/ac_controller.dart';
 import 'state/plan_controller.dart';
 import 'state/house_controller.dart';
+import 'logic/house_plan.dart';
 import 'state/house_plan_controller.dart';
+import 'state/scene_scheduler.dart';
+import 'storage/scene_runs_store.dart';
 import 'state/plan_devices.dart';
 import 'logic/plan_devices.dart';
 import 'logic/plan_scenes.dart';
@@ -61,6 +64,7 @@ import 'ui/app_shell.dart';
 import 'ui/dashboard_screen.dart';
 import 'ui/heating_entries.dart';
 import 'ui/rooms_screen.dart';
+import 'ui/menu_screens.dart';
 import 'ui/sensors_screen.dart';
 import 'ui/settings_screen.dart';
 import 'ui/theme.dart';
@@ -97,6 +101,7 @@ class HomeApp extends StatefulWidget {
     this.background,
     this.files,
     this.nativeInbox,
+    this.sceneRuns,
     this.link,
     this.xiaomiLink,
     this.probeStore,
@@ -166,6 +171,9 @@ class HomeApp extends StatefulWidget {
 
   /// Demandes du widget, de la tuile et des raccourcis Android, lues au retour dans l'appli.
   final NativeInbox? nativeInbox;
+
+  /// Dernières exécutions des scènes à heure fixe ; sans lui, l'appli ne les joue pas.
+  final SceneRunsStore? sceneRuns;
 
   /// Liaison Bluetooth ; remplacée par une fausse dans les tests.
   final Tp357Link? link;
@@ -293,11 +301,26 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     if (vOnecta != null && vProbes != null) {
       await widget.planController!.tickOnecta(vNow, vOnecta, vProbes);
     }
+    await _runDueScenes(vNow);
     final vNotifier = widget.notifier;
     if (vFiles != null && vNotifier != null) {
       await deliverAlerts(pFiles: vFiles, pNotifier: vNotifier, pAlerts: vFresh, pNow: vNow);
     } else {
       await vNotifier?.show(vFresh);
+    }
+  }
+
+  /// Joue les scènes à heure fixe arrivées à échéance ; une scène perdue ne doit pas gêner le plan.
+  Future<void> _runDueScenes(DateTime pNow) async {
+    final vStore = widget.sceneRuns;
+    final vPlan = widget.housePlan?.plan;
+    if (vStore == null || vPlan == null) {
+      return;
+    }
+    try {
+      await runDueScenes(pPlan: vPlan, pStore: vStore, pNow: pNow, pRun: _runRoomScene);
+    } on Object {
+      // Rejouée au tour suivant si elle n'a pas été notée
     }
   }
 
@@ -329,15 +352,9 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
 
   /// Actions rapides : joue la scène d'une pièce sur les appareils posés dans cette pièce.
   Future<int> _runRoomScene(String pRoom, PlanScene pScene) {
-    final vPlan = widget.housePlan?.plan;
-    final vInfos = _deviceInfos();
-    final vInRoom = [
-      if (vPlan != null)
-        for (final vDevice in vPlan.devicesIn(pRoom))
-          if (infoOf(vInfos, vDevice) != null) infoOf(vInfos, vDevice)!,
-    ];
+    final vPlan = widget.housePlan?.plan ?? const HousePlan();
 
-    return runScene(_commands(), vInRoom, pScene);
+    return runRoomScene(_commands(), vPlan, _deviceInfos(), pRoom, pScene);
   }
 
   SensorsScreen _sensorsScreen({Widget? devicesTop}) => SensorsScreen(
@@ -595,6 +612,9 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
             rooms: widget.houseController == null
                 ? null
                 : RoomsScreen(
+                    top: Builder(
+                      builder: (pContext) => _sensorsScreen().menuTiles(pContext, house: true),
+                    ),
                     sensors: widget.controller,
                     house: widget.houseController!,
                     weather: widget.weatherController,
@@ -627,6 +647,9 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               planController: widget.planController,
               onAllOff: _allOff,
               onScene: _runRoomScene,
+              deviceInfos: _deviceInfos,
+              commands: _commands(),
+              devicesLive: widget.onectaController,
               housePlan: widget.housePlan,
               onOpenPlan: (pContext) => _sensorsScreen().openHousePlan(pContext),
               roomLinks: _roomLinks,
@@ -637,6 +660,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
             menu: Builder(
               builder: (pContext) => _sensorsScreen().menuHub(
                 pContext,
+                essentials: true,
                 settings: SettingsScreen(
                   saveFile: saveFileDialog,
                   errorLog: widget.errorLog,
@@ -646,27 +670,42 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
                   settingsJournal: widget.settingsJournal,
                   access: widget.access,
                   windowRules: widget.windowRules,
+                  logs: widget.errorLog == null ? null : (_) => logsMenuScreen(_sensorsScreen()),
                 ),
               ),
             ),
             sensors: _sensorsScreen(
-              devicesTop:
-                  widget.acController == null &&
-                      widget.pelletController == null &&
-                      widget.onectaController == null
-                  ? null
-                  : HeatingEntries(
-                      sensors: widget.controller,
-                      saveFile: saveFileDialog,
-                      ac: widget.acController,
-                      pellet: widget.pelletController,
-                      onecta: widget.onectaController,
-                      plan: widget.planController,
-                      relays: widget.relayController,
-                      house: widget.houseController,
-                      notifier: widget.notifier,
-                      files: widget.files,
+              devicesTop: Builder(
+                builder: (pContext) => Column(
+                  children: [
+                    ListTile(
+                      key: const Key('devices-sensors'),
+                      leading: const Icon(Icons.thermostat_outlined),
+                      title: Text(AppLocalizations.of(pContext).sensorsTitle),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(
+                        pContext,
+                      ).push(MaterialPageRoute<void>(builder: (_) => _sensorsScreen())),
                     ),
+                    if (widget.acController != null ||
+                        widget.pelletController != null ||
+                        widget.onectaController != null)
+                      HeatingEntries(
+                        sensors: widget.controller,
+                        saveFile: saveFileDialog,
+                        ac: widget.acController,
+                        pellet: widget.pelletController,
+                        onecta: widget.onectaController,
+                        plan: widget.planController,
+                        relays: widget.relayController,
+                        house: widget.houseController,
+                        notifier: widget.notifier,
+                        files: widget.files,
+                      ),
+                    _sensorsScreen().menuTiles(pContext, house: false),
+                  ],
+                ),
+              ),
             ),
           ),
   );

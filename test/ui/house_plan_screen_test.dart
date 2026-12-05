@@ -243,6 +243,19 @@ void main() {
     expect(find.byKey(const Key('plan-canvas')), findsNothing);
     expect(find.text('Touche une pièce pour la régler.'), findsOneWidget);
 
+    // Un lecteur d'écran n'a pas de pièce à toucher : chaque pièce est une action de la vue
+    final vSemantics = pTester.ensureSemantics();
+    final vNode = pTester.getSemantics(
+      find.byWidgetPredicate(
+        (pWidget) =>
+            pWidget is Semantics &&
+            (pWidget.properties.customSemanticsActions?.isNotEmpty ?? false),
+      ),
+    );
+    expect(vNode.label, 'Vue isométrique');
+    expect(vNode.getSemanticsData().customSemanticsActionIds, isNotEmpty);
+    vSemantics.dispose();
+
     // Le rez-de-chaussée est le dernier étage dessiné, donc en bas de la vue
     final vBox = pTester.getRect(find.byKey(const Key('plan-iso')));
     await pTester.tapAt(Offset(vBox.center.dx, vBox.bottom - 60));
@@ -425,7 +438,7 @@ void main() {
 
       await pTester.tap(find.byKey(const Key('plan-device-clim-10.0.0.5')));
       await pTester.pumpAndSettle();
-      expect(find.text('En marche · 23,5 °C · consigne 22,0 °C'), findsNothing);
+      expect(find.text('En marche · 23,5 °C · consigne 22,0 °C'), findsOneWidget);
       await pTester.tap(find.byKey(const Key('plan-device-raise')));
       await pTester.pump();
       expect(find.text('consigne 22,5 °C'), findsOneWidget);
@@ -496,6 +509,31 @@ void main() {
       await pTester.pumpAndSettle();
       expect(vDaikin.written.map((pWrite) => pWrite.$2.setpointDegrees).toSet(), {22.5});
       expect(vDaikin.written, hasLength(2));
+    });
+
+    testWidgets('une scène peut recevoir une heure fixe, affichée sur sa puce', (pTester) async {
+      await openWithDevices(pTester);
+
+      await pTester.tapAt(
+        pTester.getTopLeft(find.byKey(const Key('plan-zone-Salon-0'))) + const Offset(8, 8),
+      );
+      await pTester.pumpAndSettle();
+      await pTester.ensureVisible(find.byKey(const Key('plan-scene-add')));
+      await pTester.tap(find.byKey(const Key('plan-scene-add')));
+      await pTester.pumpAndSettle();
+      expect(find.text('Aucune, à lancer à la main'), findsOneWidget);
+
+      await pTester.enterText(find.byKey(const Key('scene-name')), 'Matin');
+      await pTester.tap(find.byKey(const Key('scene-at')));
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.text('OK'));
+      await pTester.pumpAndSettle();
+      expect(find.text('07:00'), findsOneWidget);
+      await pTester.tap(find.byKey(const Key('scene-save')));
+      await pTester.pumpAndSettle();
+
+      expect(vController.plan.roomNamed('Salon')!.scenes.single.at, 420);
+      expect(find.textContaining('07:00'), findsWidgets);
     });
 
     testWidgets('une scène se crée, se joue et se retire depuis la pièce', (pTester) async {

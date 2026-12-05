@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/ac_units.dart';
+import 'package:home/logic/house_plan.dart';
+import 'package:home/logic/plan_devices.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/state/ac_controller.dart';
 import 'package:home/state/sensors_controller.dart';
@@ -181,5 +183,48 @@ void main() {
     await pTester.pumpAndSettle();
     expect(find.byType(WallScreen), findsNothing);
     expect(vDisplay.calls, ['enter', 'leave']);
+  });
+
+  testWidgets('le bandeau « En marche » liste les appareils allumés, poêle compris', (
+    pTester,
+  ) async {
+    pTester.view.physicalSize = const Size(1600, 900);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await vSensors.load();
+    await vAc.load();
+    await pTester.pumpWidget(
+      localized(
+        WallScreen(
+          sensors: vSensors,
+          ac: vAc,
+          display: vDisplay,
+          clock: () => vNow,
+          running: () => const [
+            PlanDeviceInfo(
+              kind: PlanDeviceKind.stove,
+              ref: 'poele',
+              name: 'Poêle',
+              on: true,
+              target: 20,
+            ),
+            PlanDeviceInfo(kind: PlanDeviceKind.onecta, ref: 'o', name: 'Chambre', on: false),
+          ],
+        ),
+      ),
+    );
+    await pTester.pumpAndSettle();
+
+    expect(find.text('En marche : Poêle 20,0 °C'), findsOneWidget);
+
+    await close(pTester);
+  });
+
+  testWidgets('sans appareil allumé ou sans liste, pas de bandeau', (pTester) async {
+    await open(pTester);
+
+    expect(find.byKey(const Key('wall-running')), findsNothing);
+
+    await close(pTester);
   });
 }

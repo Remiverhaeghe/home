@@ -45,7 +45,13 @@ Future<void> _capture(String pName) =>
 
 void _done() => debugDisableShadows = true;
 
-Future<void> _openApp(WidgetTester pTester, {int pTab = 1, DateTime? pNow}) async {
+/// [pList] ouvre la liste des capteurs, derrière la tuile « Capteurs » de l'onglet Appareils.
+Future<void> _openApp(
+  WidgetTester pTester, {
+  int pTab = 1,
+  DateTime? pNow,
+  bool pList = false,
+}) async {
   // Écran de téléphone : 1080 × 2340 pixels
   pTester.view.physicalSize = const Size(1080, 2340);
   pTester.view.devicePixelRatio = 3;
@@ -70,20 +76,24 @@ Future<void> _openApp(WidgetTester pTester, {int pTab = 1, DateTime? pNow}) asyn
     ),
   );
   await pTester.pumpAndSettle();
+  if (pList) {
+    await pTester.tap(find.byKey(const Key('devices-sensors')));
+    await pTester.pumpAndSettle();
+  }
 }
 
 void main() {
   setUpAll(_loadFonts);
 
   testWidgets('capteurs de la maison', (pTester) async {
-    await _openApp(pTester);
+    await _openApp(pTester, pList: true);
 
     await _capture('01-capteurs');
     _done();
   });
 
   testWidgets('courbes d\'un capteur', (pTester) async {
-    await _openApp(pTester);
+    await _openApp(pTester, pList: true);
 
     await pTester.tap(find.text('Salon'));
     await pTester.pumpAndSettle();
@@ -103,7 +113,7 @@ void main() {
   });
 
   testWidgets('tendances d\'un capteur', (pTester) async {
-    await _openApp(pTester);
+    await _openApp(pTester, pList: true);
 
     await pTester.tap(find.text('Salon'));
     await pTester.pumpAndSettle();
@@ -152,7 +162,7 @@ void main() {
   });
 
   testWidgets('pourquoi il fait froid dans une pièce', (pTester) async {
-    await _openApp(pTester, pNow: DateTime(2026, 11, 28, 22, 30));
+    await _openApp(pTester, pNow: DateTime(2026, 11, 28, 22, 30), pList: true);
 
     await pTester.tap(find.text('Cellier'));
     await pTester.pumpAndSettle();

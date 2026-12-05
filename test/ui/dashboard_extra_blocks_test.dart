@@ -34,6 +34,66 @@ void main() {
     expect(find.byKey(const Key('dash-alerts-none')), findsOneWidget);
   });
 
+  testWidgets('à surveiller : rien quand tout va bien, le gel avant l\'humidité sinon', (
+    pTester,
+  ) async {
+    final vFine = Sensor(
+      name: 'Salon',
+      readings: [Reading(at: vNow, temp: 20, humidity: 50)],
+    );
+    await pTester.pumpWidget(
+      page(
+        DashboardAlertsBlock(attention: true, sensors: [vFine], house: const House(), now: vNow),
+      ),
+    );
+    expect(find.byKey(const Key('dash-attention')), findsNothing);
+    expect(find.byKey(const Key('dash-attention-none')), findsOneWidget);
+
+    final vWet = Sensor(
+      name: 'Cave',
+      readings: [Reading(at: vNow, temp: 12, humidity: 85)],
+    );
+    final vCold = Sensor(
+      name: 'Garage',
+      readings: [Reading(at: vNow, temp: -2, humidity: 50)],
+    );
+    await pTester.pumpWidget(
+      page(
+        DashboardAlertsBlock(
+          attention: true,
+          sensors: [vWet, vCold],
+          house: const House(),
+          now: vNow,
+        ),
+      ),
+    );
+
+    expect(find.text('À surveiller'), findsOneWidget);
+    expect(
+      pTester.getTopLeft(find.byKey(const Key('dash-alert-Garage|frost'))).dy,
+      lessThan(pTester.getTopLeft(find.byKey(const Key('dash-alert-Cave|humidity'))).dy),
+    );
+    expect(dashboardAlerts([vWet, vCold], const House(), vNow).first.sensorName, 'Garage');
+  });
+
+  testWidgets('une alerte dit la pièce du capteur, pas seulement son identifiant', (pTester) async {
+    const vHouse = House(places: {'A4:C1': SensorPlace(room: 'Garage', floor: 0, area: 20)});
+    final vCold = Sensor(
+      name: 'A4:C1',
+      readings: [Reading(at: vNow, temp: -2, humidity: 50)],
+    );
+    final vNamed = Sensor(
+      name: 'A4:C1',
+      label: 'Capteur du fond',
+      readings: [Reading(at: vNow, temp: -2, humidity: 50)],
+    );
+
+    expect(dashboardAlerts([vCold], vHouse, vNow).single.display, 'Garage (A4:C1)');
+    expect(dashboardAlerts([vNamed], vHouse, vNow).single.display, 'Garage (Capteur du fond)');
+    expect(dashboardAlerts([vNamed], const House(), vNow).single.display, 'Capteur du fond');
+    expect(dashboardAlerts([vCold], const House(), vNow).single.display, 'A4:C1');
+  });
+
   testWidgets('poêle : allumé avec sa consigne, éteint, ou sans réponse', (pTester) async {
     await pTester.pumpWidget(
       page(

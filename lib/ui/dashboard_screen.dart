@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/dashboard_prefs.dart';
+import '../logic/day_advice.dart';
 import '../logic/site_budget.dart';
 import '../logic/home_indicators.dart';
 import '../logic/house.dart';
+import '../logic/plan_devices.dart';
 import '../logic/plan_scenes.dart';
 import '../logic/home_status.dart';
 import '../logic/house_trend.dart';
@@ -15,19 +17,23 @@ import '../state/dashboard_prefs_controller.dart';
 import '../state/house_controller.dart';
 import '../state/house_plan_controller.dart';
 import '../state/pellet_controller.dart';
+import '../state/plan_devices.dart';
 import '../state/plan_controller.dart';
 import '../state/site_budget_controller.dart';
 import '../state/sensors_controller.dart';
 import '../state/weather_controller.dart';
 import 'dashboard_ac_block.dart';
+import 'dashboard_advice_block.dart';
 import 'dashboard_extra_blocks.dart';
 import 'dashboard_options_sheet.dart';
 import 'dashboard_status_blocks.dart';
 import 'dashboard_outside_card.dart';
 import 'dashboard_plan_block.dart';
 import 'dashboard_quick_block.dart';
+import 'dashboard_running_block.dart';
 import 'dashboard_saint_card.dart';
 import 'dashboard_sun_card.dart';
+import 'dashboard_today_card.dart';
 import 'home_indicators_strip.dart';
 import 'units_scope.dart';
 import 'dashboard_title.dart';
@@ -55,6 +61,9 @@ class DashboardScreen extends StatelessWidget {
     this.planController,
     this.onAllOff,
     this.onScene,
+    this.deviceInfos,
+    this.commands,
+    this.devicesLive,
     this.housePlan,
     this.onOpenPlan,
     this.roomLinks,
@@ -77,6 +86,13 @@ class DashboardScreen extends StatelessWidget {
   /// Joue la scène d'une pièce (actions rapides) ; renvoie les commandes échouées.
   final Future<int> Function(String pRoom, PlanScene pScene)? onScene;
 
+  /// Appareils avec leur dernier état connu, et commandes pour régler leur consigne (« En marche »).
+  final List<PlanDeviceInfo> Function()? deviceInfos;
+  final PlanCommands? commands;
+
+  /// Ce qui fait changer cette liste (Onecta, relais) en plus des contrôleurs déjà écoutés.
+  final Listenable? devicesLive;
+
   /// Ouvre le plan complet de la maison, depuis le bloc du plan.
   final void Function(BuildContext pContext)? onOpenPlan;
 
@@ -88,10 +104,33 @@ class DashboardScreen extends StatelessWidget {
   final VoidCallback onShowSensors;
   final DateTime Function() clock;
 
+  /// « À surveiller » disparaît quand aucune alerte n'est en cours, « Conseils » sans rien à conseiller.
+  bool _hidden(DashBlock pBlock) => switch (pBlock) {
+    DashBlock.attention => dashboardAlerts(
+      controller.sensors,
+      houseController?.house ?? const House(),
+      clock(),
+    ).isEmpty,
+    DashBlock.advice => _advice().isEmpty,
+    _ => false,
+  };
+
+  List<DayAdvice> _advice() => dayAdvice(
+    pForecast: weatherController?.forecast ?? const [],
+    pArchive: weatherController?.readings ?? const [],
+    pNow: clock(),
+  );
+
   Widget _block(DashBlock pBlock, BuildContext pContext, AppLocalizations pTexts) {
     final vHouse = houseController?.house ?? const House();
 
     return switch (pBlock) {
+      DashBlock.today => DashboardTodayCard(
+        weather: weatherController,
+        sensors: controller.sensors,
+        house: vHouse,
+        clock: clock,
+      ),
       DashBlock.weather => DashboardOutsideCard(
         weather: weatherController,
         sensors: controller.sensors,
@@ -111,6 +150,13 @@ class DashboardScreen extends StatelessWidget {
         house: vHouse,
         now: clock(),
       ),
+      DashBlock.attention => DashboardAlertsBlock(
+        attention: true,
+        sensors: controller.sensors,
+        house: vHouse,
+        now: clock(),
+      ),
+      DashBlock.advice => DashboardAdviceBlock(advice: _advice()),
       DashBlock.heating => DashboardHeatingBlock(state: pelletController?.state),
       DashBlock.budget => DashboardBudgetBlock(data: budget?.data ?? const SiteBudgetData()),
       DashBlock.rooms => DashboardRoomsBlock(
@@ -154,6 +200,16 @@ class DashboardScreen extends StatelessWidget {
         onAllOff: onAllOff,
         onScene: onScene,
       ),
+      DashBlock.running => DashboardRunningBlock(
+        infos: deviceInfos?.call() ?? const [],
+        canAdjust: commands?.canSetpoint,
+        stepOf: commands?.stepOf,
+        onSetpoint: commands == null ? null : (pInfo, pValue) => commands!.setpoint(pInfo, pValue),
+        canTurnOn: commands == null
+            ? null
+            : (pInfo) => commands!.canPower(pInfo) && commands!.canSetpoint(pInfo),
+        onTurnOn: commands == null ? null : (pInfo, pValue) => commands!.turnOn(pInfo, pValue),
+      ),
       DashBlock.ac => DashboardAcBlock(
         units: acController?.units ?? const [],
         controls: acController?.controls ?? const {},
@@ -191,6 +247,7 @@ class DashboardScreen extends StatelessWidget {
           ?pelletController,
           ?acController,
           ?budget,
+          ?devicesLive,
           ?vPrefs,
         ]),
         builder: (pContext, _) {
@@ -202,10 +259,11 @@ class DashboardScreen extends StatelessWidget {
               if (vShown.isEmpty)
                 Text(vTexts.dashNothing, key: const Key('dash-nothing'))
               else
-                for (final vBlock in vShown) ...[
-                  _block(vBlock, pContext, vTexts),
-                  const SizedBox(height: 16),
-                ],
+                for (final vBlock in vShown)
+                  if (!_hidden(vBlock)) ...[
+                    _block(vBlock, pContext, vTexts),
+                    const SizedBox(height: 16),
+                  ],
               Align(
                 alignment: Alignment.centerLeft,
                 child: FilledButton.icon(

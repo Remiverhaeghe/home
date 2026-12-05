@@ -13,17 +13,16 @@ Tout doit marcher avec le téléphone seul : pas de NAS, pas de serveur, pas de 
 - [x] Lot 5 ter : plan appliqué en arrière-plan appli fermée, alertes dans la notification du service
 - [x] Lot 5 quater : notifications d'alerte avec son et bannière
 - [ ] Lot iOS : clés `Info.plist` (Bluetooth, réseau local, HTTP vers les clims), CI macOS sans signature, relevé limité à l'appli ouverte, installation sans compte payant
-- [ ] Lot 4 bis : modules BRP072C à clé (HTTPS), si c'est ton module
 
 ## Appareils à ajouter
 
 À chaque fois : un écran de commande, un état lu sur le réseau de la maison, et le lien avec la pièce.
 
 - [x] Velux à radio simple : relais Wi-Fi en parallèle des contacts de la télécommande (une passerelle KLF 200 ne sert qu'aux modèles io-homecontrol)
+- [x] Velux io-homecontrol sans passerelle : carte Arduino à optocoupleurs sur les touches de la télécommande, croquis dans `tool/arduino/velux_relais` (docs/relais.md)
 - [x] Porte de garage : relais Wi-Fi sur le contact sec du moteur, confirmation obligatoire à chaque commande (docs/relais.md)
 - [x] Poêle à pellets Ecoforest : état, marche et arrêt, consigne de température par le réseau de la maison (docs/poele-pellets.md)
 - [ ] Poêle à pellets : réglage de la puissance et libellés des étapes d'allumage et d'alarme, à relever sur le vrai poêle
-- [ ] Prises de courant connectées : marche/arrêt et consommation, marque à choisir
 - [x] Export du fichier d'échange pour Atelier, enregistré depuis le téléphone
 
 ## Écran mural
@@ -113,6 +112,8 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] U, rapports : rapport PDF d'un mois au choix, journal de chantier en PDF ; reportés : dépense de chauffage dans le rapport et rapport de saison (les heures de marche se calculent sur des jours glissants, pas sur un mois donné : à refaire dans le calcul d'abord)
 - [x] V, chantier : chronologie unique de la maison avec notes et séchage, rappel de séchage dans le carnet d'entretien, fiche de pièce en PDF ; la photo sur une note attend ton accord pour la dépendance
 - [x] W, qualité : test de structure commun aux PDF, liste de vérifications sur appareil pour le natif Android ; non faits : seuils de conseil réglables (frost et humidité le sont déjà par capteur, les autres seuils n'ont pas encore servi à Rémi) et ouverture de tous les écrans du menu en test (les parcours existants couvrent les écrans principaux)
+- [x] Pont vers le PC : « Envoyer au PC » et « Tout envoyer au PC » déposent le rapport, la sauvegarde, les fichiers d'échange et tous les journaux sur un ordinateur du réseau de la maison (`tool/recevoir_diagnostic.py`, docs/pont-pc.md) ; reste : la lecture du dossier par les autres applis
+- [x] Journal de marche gardé 400 jours (une saison de chauffe entière) : bilans de saison, mensuel et annuel complets
 - [x] X, calcul sur plage : heures et coût sur une plage de dates, dépense de chauffage dans le rapport du mois (mois entier compris dans les 90 jours gardés), bilan des saisons en PDF à partir des saisons gardées
 - [x] Y, prévisions en arrière-plan : prévisions rangées dans un fichier, conseils de demain dans le bilan du soir (gel annoncé compris) ; seuils de la fenêtre ouverte réglables reportés tant que l'alerte ne gêne pas
 - [x] Z, chantier : courbe des jours dans la fiche de pièce en PDF, budget de chantier par pièce (dépenses saisies à la main, total par pièce, repris dans la fiche PDF et dans la sauvegarde) ; reportés : rappel de sauvegarde, santé de l'appli, raccourci d'une pièce épinglée
@@ -188,6 +189,20 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Lieux, contrôle : les pièces des capteurs et du plan absentes de la liste sont proposées à l'ajout d'un toucher
 - [x] Accueil, plan en miniature : un bloc montre le plan coloré par température et ouvre le plan complet
 - [x] Accueil, actions rapides : Départ ou Retour, Tout éteindre et scènes des pièces d'un toucher
-- [ ] Accueil, suite : ce qui est en marche (clims et poêle réglables), ce qui demande ton attention (alertes, piles, capteurs muets)
+- [x] Accueil, « En marche » : clims et poêle allumés, avec leur consigne réglable en − / +
+- [x] Accueil, « À surveiller » : alertes et capteurs muets, les plus graves d'abord, le bloc disparaît quand tout va bien
+- [x] Menu allégé : il ne garde que les réglages, les données et sauvegardes et l'appli ; les analyses sont en tête de l'onglet Appareils, les écrans de la maison en tête de l'onglet Maison, la recherche trouve toujours tout
+- [x] Journaux : un seul écran (menu, réglages, À propos y mènent) avec un onglet par journal : erreurs et rapport de problème, réglages, détail, commandes, alertes
+- [x] Relevé interrompu : une ligne par épisode avec la cause probable, ligne de reprise, notification après 2 h (lot A, relevé Bluetooth fiable ; reste : afficher la pile et notifier quand elle est faible, une fois le décodage confirmé sur les lignes d'annonce du TP357S)
+- [x] Accueil : « Allumer à 21 °C » d'un geste pour les clims éteintes, sous le bloc « En marche » (lot B, clims et Onecta ; reste : actions dans la notification, préchauffage selon la météo, durée de marche et coût, écart sonde et capteur)
+- [x] Accueil : écart entre la sonde d'une clim et le capteur de sa pièce, sous le bloc « En marche » (lot B)
+- [x] Accueil : bloc « Conseils du jour » (lot C, accueil et plan ; reste : scène à heure fixe, scène par étage, tablette murale)
+- [x] Accueil : scènes d'étage, une scène du même nom dans plusieurs pièces d'un étage se joue d'un geste (lot C ; reste : scène à heure fixe, tablette murale)
+- [x] Scènes à heure fixe : une heure sur la scène de pièce, jouée une fois par jour par l'appli ou le service, rattrapée jusqu'à 2 h (lot C ; reste : tablette murale)
+- [x] Tablette murale : bandeau « En marche » avec les clims et le poêle allumés (lot C ; le plan sur la tablette reste à faire)
+- [x] Notifications du matin, du soir, du lundi, conseils de demain et rappel de sauvegarde en français et en anglais (`notice_texts.dart`) ; reste : alertes, relevé interrompu et autres notifications
+- [x] Unités dans les notifications du matin, du soir et du lundi (lot D ; reste : rapports PDF, lecteur d'écran de la tablette murale, découpage de house_plan.dart ; sensors_screen.dart est découpé, le menu vit dans sensors_menu.dart)
+- [x] Lecteur d'écran : pastilles d'appareils du plan lues avec nom, état et consigne (lot D ; le reste de l'écran du plan et la tablette murale restent à faire)
+- [ ] Accueil, piles faibles dans « À surveiller » : attend la lecture de la batterie des capteurs
 - [x] Plan, scènes par pièce : nom, marche avec consigne ou arrêt, jouées d'un toucher, rangées dans `plan-maison.json`
 - [x] Plan, couleur d'humidité : le bouton de couleur fait aussi voir l'humidité moyenne de chaque pièce

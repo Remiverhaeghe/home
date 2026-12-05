@@ -44,6 +44,7 @@ enum _Export { bilan, week, month, year }
 class RoomsScreen extends StatelessWidget {
   const RoomsScreen({
     super.key,
+    this.top,
     required this.sensors,
     required this.house,
     this.weather,
@@ -61,6 +62,8 @@ class RoomsScreen extends StatelessWidget {
     this.clock = DateTime.now,
   });
 
+  /// Entrées rangées en tête de la liste (écrans de la maison venus du menu).
+  final Widget? top;
   final SensorsController sensors;
   final HouseController house;
   final WeatherController? weather;
@@ -251,6 +254,7 @@ class RoomsScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              ?top,
               if (vAdvice.isNotEmpty) ...[
                 Text(vTexts.adviceTitle, style: Theme.of(pContext).textTheme.titleMedium),
                 for (final vItem in vAdvice)

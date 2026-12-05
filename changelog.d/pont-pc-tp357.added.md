@@ -1,0 +1,1 @@
+Pont vers le PC : l'écran de diagnostic d'un TP357 dépose toutes les trames brutes de l'historique sur l'ordinateur (« Envoyer les trames au PC »), pour décoder la pile et les dates sans copier les lignes à la main.

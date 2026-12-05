@@ -228,7 +228,7 @@ class _LiveScreenState extends State<LiveScreen> {
                         value: _followedInBackground.any((pDevice) => pDevice.id == vFollowed.id),
                         onChanged: (pOn) => _setBackground(vFollowed, pOn: pOn),
                       ),
-                    if (hasTp357History(vFollowed.name))
+                    if (isTp357Name(vFollowed.name))
                       TextButton(
                         onPressed: () => Navigator.push<void>(
                           pContext,
@@ -237,6 +237,7 @@ class _LiveScreenState extends State<LiveScreen> {
                               link: widget.link,
                               device: vFollowed,
                               detail: widget.detail,
+                              files: widget.files,
                             ),
                           ),
                         ),

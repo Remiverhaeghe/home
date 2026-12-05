@@ -60,12 +60,16 @@ class DashboardOutsideCard extends StatelessWidget {
     required this.sensors,
     required this.house,
     required this.now,
+    this.bare = false,
   });
 
   final WeatherController? weather;
   final List<Sensor> sensors;
   final House house;
   final DateTime now;
+
+  /// Sans cadre : la carte « Aujourd'hui » la range avec le saint et le soleil.
+  final bool bare;
 
   @override
   Widget build(BuildContext pContext) {
@@ -87,39 +91,36 @@ class DashboardOutsideCard extends StatelessWidget {
             pInHumidity: vInside.humidity,
           );
 
-    return Card(
-      key: const Key('dash-outside'),
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            DashboardTitle(
-              icon: vNow == null ? Icons.thermostat : skyIcon(vNow.sky, pDay: vNow.isDay),
-              iconKey: const Key('dash-outside-icon'),
-              text: vTexts.dashOutsideTitle,
-            ),
-            const SizedBox(height: 8),
-            if (vWeather == null || !vWeather.enabled)
-              Text(vTexts.dashWeatherOff)
-            else if (vTemp == null || vHumidity == null)
-              Text(vTexts.weatherNone)
-            else ...[
-              Text('${vUnits.temp(vTemp)} · ${vHumidity.round()} %', style: vTheme.headlineMedium),
-              if (vNow != null)
-                Text(
-                  [
-                    skyLabel(vTexts, vNow.sky),
-                    if (vNow.apparent != null) vTexts.dashFeels(vUnits.temp(vNow.apparent!)),
-                  ].join(' · '),
-                  key: const Key('dash-outside-sky'),
-                ),
-              if (vNow != null) ..._details(vTexts, vUnits, vNow),
-              if (vGap != null) ..._gap(vTexts, vUnits, vGap),
-            ],
+    return dashCard(
+      pKey: const Key('dash-outside'),
+      pBare: bare,
+      pChild: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DashboardTitle(
+            icon: vNow == null ? Icons.thermostat : skyIcon(vNow.sky, pDay: vNow.isDay),
+            iconKey: const Key('dash-outside-icon'),
+            text: vTexts.dashOutsideTitle,
+          ),
+          const SizedBox(height: 8),
+          if (vWeather == null || !vWeather.enabled)
+            Text(vTexts.dashWeatherOff)
+          else if (vTemp == null || vHumidity == null)
+            Text(vTexts.weatherNone)
+          else ...[
+            Text('${vUnits.temp(vTemp)} · ${vHumidity.round()} %', style: vTheme.headlineMedium),
+            if (vNow != null)
+              Text(
+                [
+                  skyLabel(vTexts, vNow.sky),
+                  if (vNow.apparent != null) vTexts.dashFeels(vUnits.temp(vNow.apparent!)),
+                ].join(' · '),
+                key: const Key('dash-outside-sky'),
+              ),
+            if (vNow != null) ..._details(vTexts, vUnits, vNow),
+            if (vGap != null) ..._gap(vTexts, vUnits, vGap),
           ],
-        ),
+        ],
       ),
     );
   }

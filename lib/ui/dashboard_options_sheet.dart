@@ -5,11 +5,14 @@ import '../logic/dashboard_prefs.dart';
 import '../state/dashboard_prefs_controller.dart';
 
 String dashBlockLabel(AppLocalizations pTexts, DashBlock pBlock) => switch (pBlock) {
+  DashBlock.today => pTexts.dashBlockToday,
   DashBlock.weather => pTexts.dashBlockWeather,
   DashBlock.sun => pTexts.dashBlockSun,
   DashBlock.saint => pTexts.dashBlockSaint,
   DashBlock.house => pTexts.dashBlockHouse,
   DashBlock.alerts => pTexts.dashBlockAlerts,
+  DashBlock.attention => pTexts.dashBlockAttention,
+  DashBlock.advice => pTexts.dashBlockAdvice,
   DashBlock.heating => pTexts.dashBlockHeating,
   DashBlock.budget => pTexts.dashBlockBudget,
   DashBlock.rooms => pTexts.dashBlockRooms,
@@ -19,6 +22,7 @@ String dashBlockLabel(AppLocalizations pTexts, DashBlock pBlock) => switch (pBlo
   DashBlock.cold => pTexts.dashBlockCold,
   DashBlock.plan => pTexts.dashBlockPlan,
   DashBlock.quick => pTexts.dashBlockQuick,
+  DashBlock.running => pTexts.dashBlockRunning,
 };
 
 String startScreenLabel(AppLocalizations pTexts, StartScreen pScreen) => switch (pScreen) {

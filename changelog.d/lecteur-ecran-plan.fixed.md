@@ -1,0 +1,1 @@
+- Plan de la maison : chaque pastille d'appareil est lue par un lecteur d'écran avec son nom, son type, son état, sa mesure et sa consigne, au lieu d'une icône muette.

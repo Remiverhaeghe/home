@@ -648,8 +648,160 @@ Décision : l'onglet Capteurs devient Appareils : les entrées vers les clims, l
 Contexte : Départ, Retour et Tout éteindre existaient sur l'écran Pilotage et sur le plan, pas à l'accueil.
 Décision : un bloc d'accueil les reprend. Départ et Retour passent par des fonctions partagées (`leaveHome`, `backHome`, aussi appelées par l'écran Pilotage) ; Tout éteindre et les scènes passent par `PlanCommands`, donc budget Onecta, lecture seule et verrou d'appui restent respectés. Chaque bouton n'apparaît que si de quoi l'exécuter est branché.
 Écarté : copier la section des scénarios du Pilotage (deux écrans à garder identiques) ; Velux et garage dans les actions rapides (un appui sans état ne se rejoue pas à l'aveugle).
+
+## 2026-12-04 : « En marche » remplace le bloc Climatisations dans l'accueil de départ
+
+Contexte : le bloc Climatisations listait toutes les clims, allumées ou non, sans rien permettre de régler, et ne disait rien du poêle.
+Décision : un bloc `running` ne montre que ce qui chauffe (clims LAN, Onecta, poêle) avec la pièce et la consigne, réglable en − / + par `PlanCommands.setpoint` (pas de l'appareil, bornes des scènes, budget Onecta et lecture seule respectés). Le bloc Climatisations reste au choix dans le réglage.
+Écarté : régler aussi l'allumage depuis ce bloc (Tout éteindre existe déjà dans les actions rapides) ; un second jeu de commandes propre à l'accueil.
+
+## 2026-12-04 : « À surveiller » prend la place des alertes dans l'accueil de départ
+
+Contexte : le bloc Alertes occupait une carte entière pour écrire « aucune alerte » la plupart du temps.
+Décision : un bloc `attention` reprend les mêmes alertes, les plus graves d'abord (gel, puis humidité et capteur muet, puis conseils), repérées par une pastille, et disparaît quand il n'y en a pas. Le bloc Alertes reste au choix. Les piles faibles n'y sont pas : l'appli ne lit pas encore la batterie des capteurs.
+Écarté : afficher les piles d'après une valeur supposée ; faire disparaître aussi le bloc Alertes (qui garde son message d'absence pour qui le veut).
+
+## 2026-12-04 : le menu garde l'essentiel, le reste vit dans son onglet
+
+Contexte : le menu empilait cinq familles d'écrans ; trouver où régler une pièce ou lire une analyse demandait de le parcourir.
+Décision : avec les onglets, le menu ne garde que les réglages, les données et sauvegardes et l'appli (visite, essai, à propos). Prévisions, comparaison, chronologie et entretien des capteurs sont en tête de l'onglet Appareils ; les écrans de la maison (maison, lieux, plan, calendrier, journal du chantier) en tête de l'onglet Maison. La recherche continue de tout trouver. Sans onglets (écran des capteurs seul), le menu garde toutes ses familles.
+Écarté : un second menu « Plus » (même défaut, un cran plus loin) ; supprimer des écrans.
+
+## 2026-12-04 : les journaux ont un seul écran
+
+Contexte : le journal des erreurs et le rapport vivaient dans À propos, les journaux de réglages et détaillé dans Réglages, les commandes dans la chronologie, les alertes sous les heures calmes ; le rapport de problème reprend déjà les erreurs et le détail, d'où des fichiers qui se recoupent.
+Décision : un écran Journaux à onglets (erreurs avec le rapport, réglages, détail, commandes, alertes), ouvert depuis le menu, Réglages et À propos. Chaque onglet réutilise la vue existante, un onglet sans source n'apparaît pas. La chronologie de la maison garde son écran, sans l'onglet des commandes.
+Écarté : fusionner les fichiers exportés (le rapport en est déjà la somme) ; retirer l'accès par les heures calmes (l'historique des alertes y garde son lien).
 ## 2026-12-04 : le ciel du schéma du soleil a ses propres couleurs
 
 Contexte : le schéma du lever et du coucher reprenait les couleurs du thème (trait gris, disque de la teinte d'accent), peu parlant.
 Décision : le schéma dessine un ciel aux couleurs fixes, identiques en thème clair et sombre (bleu le jour, orangé près du lever et du coucher, bleu nuit avec étoiles et lune), un soleil avec halo et rayons et un sol. Les heures et la durée du jour restent en texte sous le dessin, lisible par un lecteur d'écran.
 Écarté : des couleurs du thème (le ciel ne se lit plus comme un ciel) ; une image fixe (ne suit pas l'heure).
+
+## 2026-12-04 : un relevé interrompu est un épisode, pas N capteurs en erreur
+
+Contexte : quand le Bluetooth ou le service s'arrête, chaque capteur suivi écrivait sa propre ligne au troisième tour manqué puis toutes les heures ; le journal se remplissait de lignes identiques sans dire pourquoi, et rien ne prévenait.
+Décision : si tous les capteurs suivis sont muets au même tour, le service compte un épisode (début au dernier relevé réussi), écrit une ligne au troisième tour puis toutes les heures avec la durée et la cause probable déduite de l'état du Bluetooth et de l'exemption d'économie de batterie, une ligne à la reprise, et notifie après 2 h puis toutes les 6 h. Si seuls certains capteurs sont muets, une seule ligne les liste. La cause est une probabilité, pas un diagnostic : le texte dit « probable ».
+Écarté : une notification dès le premier tour manqué (bruit pour un capteur hors de portée une minute) ; garder une ligne par capteur (illisible).
+
+## 2026-12-04 : allumer une clim depuis l'accueil se fait à 21 °C
+
+Contexte : le bloc « En marche » règle la consigne des appareils allumés, mais allumer une clim demandait d'ouvrir son écran, puis régler la consigne.
+Décision : sous le bloc, une ligne par clim éteinte (locale ou Onecta) avec « Allumer à 21 °C » : mise en marche puis consigne par les mêmes commandes que le plan, donc budget Onecta et pauses inclus. La consigne de 21 °C est celle des scènes « chaud » du plan, pas un réglage de plus. Le poêle n'y figure pas : son allumage est lent et passe par son écran.
+Écarté : un sélecteur de température dans le bloc (plus de gestes que d'écran de clim) ; reprendre la dernière consigne de la clim (souvent froide, hors saison).
+
+## 2026-12-04 : l'écart de sonde est une information, pas une alerte
+
+Contexte : la sonde d'une clim est près du plafond ; elle lit souvent plus chaud que la pièce et la clim coupe avant que la pièce ne soit à la consigne.
+Décision : le bloc « En marche » écrit l'écart sous une clim allumée quand il atteint 3 °C (valeur de départ, `probeGapThreshold`), en comparant la sonde à la moyenne des capteurs de la même pièce (celle de la clim, par son capteur lié). Pas de notification : l'écart est constant et ne se corrige pas d'un geste.
+Écarté : une alerte (bruit permanent pour une clim mal placée) ; corriger la consigne automatiquement (le réglage d'un décalage revient à l'utilisateur).
+
+## 2026-12-04 : les conseils du jour sont calculés, pas écrits, par la logique
+
+Contexte : le bilan du soir écrit déjà des phrases de conseil en français dans la logique (`tomorrowAdvice`), pratique pour une notification mais pas traduisible pour l'écran.
+Décision : l'accueil a son propre calcul, `dayAdvice`, qui renvoie des conseils structurés (genre, jour, valeur) que l'écran met en phrases traduites et dans l'unité choisie. Il reprend les fonctions de l'écran des prévisions (`frostAhead`, `hotDaysAhead`, `preheatAdvice`), donc les mêmes seuils. Le bloc disparaît sans conseil. Il n'est pas ajouté aux accueils déjà personnalisés : les blocs sont rangés par nom, l'utilisateur l'active dans le réglage.
+Écarté : réutiliser `tomorrowAdvice` (phrases en français figées, demain seulement) ; l'imposer en tête à tout le monde (un accueil réglé à la main ne bouge pas).
+
+## 2026-12-04 : une scène d'étage, c'est le nom commun des scènes de pièce
+
+Contexte : les scènes se rangent par pièce ; éteindre ou régler tout un étage demande de les lancer une à une.
+Décision : quand au moins deux pièces d'un même étage ont une scène du même nom (sans tenir compte de la casse), l'accueil propose « Étage N · nom », qui joue la scène de chacune de ces pièces avec ses propres réglages (consigne comprise). Pas de nouveau réglage, pas de nouveau fichier : le plan existant suffit.
+Écarté : des scènes d'étage stockées à part (une seconde liste à tenir à jour avec celle des pièces) ; imposer les mêmes réglages à toutes les pièces (une chambre et une cuisine n'ont pas la même consigne).
+
+## 2026-12-04 : une scène à heure fixe se rattrape deux heures, pas plus
+
+Contexte : le plan n'avait que des scènes lancées à la main ; allumer une clim avant le lever demandait de s'en souvenir. Le service de relevé passe toutes les 5 minutes (parfois moins souvent selon l'économie de batterie) et le téléphone peut être éteint.
+Décision : la scène reçoit une heure facultative (minutes depuis minuit) et se joue une fois par jour dès cette heure, par l'appli ouverte ou, appli fermée, par le service. Le jour de la dernière exécution de chaque scène est noté dans `scenes-heure.json` avant qu'elle soit jouée : une commande qui échoue n'est pas rejouée en boucle. Elle se rattrape jusqu'à 2 h après l'heure ; au-delà elle est sautée pour la journée.
+Écarté : des jours de semaine par scène (le calendrier du plan couvre déjà les jours de repos, à relier plus tard) ; rejouer jusqu'à réussite (allumer une clim à 14 h pour une scène de 6 h 30 surprend).
+
+## 2026-12-04 : la tablette murale montre ce qui chauffe, pas le plan
+
+Contexte : la tablette montrait une tuile par pièce avec les clims locales ; le poêle et les clims Onecta n'y apparaissaient pas, on ne voyait donc pas tout ce qui chauffe.
+Décision : un bandeau en bas liste les appareils allumés (clims locales, Onecta, poêle) avec leur consigne, calculé par `runningHeaters` comme l'accueil. Le plan de la maison n'est pas affiché sur la tablette : l'écran est déjà plein avec les tuiles et leurs gros boutons, et le plan demande de la précision de toucher que le mur ne donne pas.
+Écarté : embarquer l'écran du plan (trop dense en paysage pour une lecture à distance) ; des commandes dans le bandeau (les tuiles gardent les gros boutons).
+
+## 2026-12-04 : les notifications relisent l'apparence dans son fichier
+
+Contexte : le résumé du matin et les bilans écrivaient toujours « °C » et l'heure sur 24 h, même quand l'utilisateur avait choisi °F ou 12 h. Le service de relevé n'a pas de contexte d'écran, donc pas d'`UnitsScope`.
+Décision : les fonctions de texte (`buildDaySummary`, `buildEveningSummary`, `buildWeeklySummary`, `tomorrowAdvice`) prennent des `Units` facultatives (°C et 24 h par défaut, comme avant) ; les exécutants du service les construisent avec `backgroundUnits`, qui relit `apparence.json`. Le texte des notifications reste en français : seuls les chiffres suivent les unités et la langue des nombres.
+Écarté : dupliquer la conversion dans chaque fonction (c'est `Units` qui en est responsable) ; traduire les phrases ici (une phrase écrite en logique ne se traduit pas sans refaire ces fonctions, voir le lot « anglais complet »).
+
+## 2026-12-04 : on retire les lots que l'utilisateur n'utilise pas
+
+Contexte : la feuille de route gardait le lot des modules Daikin BRP072C à clé, les prises connectées et des lignes sur la latence Onecta, pour du matériel que le propriétaire n'a pas.
+Décision : ces lignes sont retirées. Le diagnostic des modules à clé (code 403 et réponse du module) reste, il ne coûte rien.
+Écarté : garder les lots « au cas où » (une feuille de route chargée de choses sans utilité cache les vraies priorités).
+
+## 2026-12-04 : palier de pile décodé dans le journal, avant tout affichage
+
+Contexte : le TP357S n'expose pas le service de pile standard ; les outils libres (ESPHome, Theengs) lisent un palier dans les données du fabricant de l'annonce, pour le TP357 d'origine.
+Décision : `parseAdvertisementBattery` lit les deux bits de poids faible de l'octet 4 (faible, moyen, plein) et la ligne d'annonce du journal détaillé l'écrit à côté des octets bruts. Rien n'est affiché ni notifié tant que le décodage n'est pas confirmé sur un TP357S réel. Le diagnostic des trames brutes est ouvert au TP357S, pour décoder son historique d'après des trames réelles.
+Écarté : afficher un niveau de pile non vérifié (une fausse alerte « pile faible » est pire que pas d'alerte) ; écrire un décodage d'historique TP357S sans trame.
+
+## 2026-12-04 : Velux io-homecontrol par une carte Arduino, pas par la passerelle KLF 200
+
+Contexte : les Velux ne se pilotent que par leurs télécommandes. La passerelle KLF 200 est arrêtée, son protocole binaire n'a pas pu être vérifié et rien ne permet de le tester ici.
+Décision : une carte Wi-Fi à optocoupleurs appuie sur les touches de la télécommande. Le croquis imite l'interface HTTP d'un Shelly 1 d'ancienne génération, que Home sait déjà piloter : aucun code d'appli à écrire, aucune confirmation de position.
+Écarté : un lien KLF 200 écrit sans la spécification ni la passerelle ; le cloud Velux Active (rien sur Internet) ; un relais mécanique sur la télécommande (alimentée en 3 V, l'optocoupleur isole mieux).
+
+## 2026-12-04 : la CI garde les dépendances Gradle et refait une tentative
+
+Contexte : la construction de l'APK a échoué une fois sur un « 429 Too Many Requests » de Maven Central, sans rapport avec le code.
+Décision : cache des dépendances Gradle (clé sur `pubspec.lock` et `build.gradle.kts`) et une seconde tentative de la construction après 30 s.
+Écarté : relancer à la main à chaque refus (le propriétaire ne fait que relire et fusionner) ; plus de deux tentatives (un vrai défaut de construction doit rester visible vite).
+
+## 2026-12-04 : les phrases de notification vivent en Dart pur, par langue
+
+Contexte : le service de relevé n'a pas de contexte d'écran, donc pas d'`AppLocalizations` ; les notifications restaient en français même avec l'appli en anglais.
+Décision : `notice_texts.dart` porte les phrases en deux classes (`FrenchNoticeTexts`, `EnglishNoticeTexts`) choisies par `NoticeTexts.of(langue)`, la langue venant des `Units` que le service construit déjà d'après `apparence.json`. Les fonctions de bilan gardent leur signature, le français reste la langue de départ.
+Écarté : charger les fichiers ARB dans le service (il faudrait initialiser Flutter hors de l'écran) ; passer des données structurées jusqu'à l'affichage (plus de code pour le même résultat).
+
+## 2026-12-04 : lecteur d'écran sur l'arc du soleil et la vue isométrique
+
+Contexte : l'arc du soleil et la vue du plan en perspective sont des dessins : un lecteur d'écran n'y trouve ni texte ni pièce à toucher.
+Décision : l'arc est exclu de l'arbre d'accessibilité (le lever, le coucher et la durée du jour sont déjà écrits dessous). La vue isométrique devient un seul élément, avec son nom, son aide et une action par pièce dans le menu des actions de l'élément.
+Écarté : décrire l'arc en phrases (redondant avec les textes voisins) ; une zone tactile invisible par pièce (le dessin se redimensionne, les zones se décaleraient).
+
+## 2026-12-04 : un ciel animé sur la carte du soleil, coupé par « réduire les animations »
+
+Contexte : l'arc du lever et du coucher était figé. Le jour, des nuages et des rayons qui tournent ; la nuit, des étoiles qui scintillent et une étoile filante de temps en temps.
+Décision : un seul `AnimationController` de 40 s, qui répète, fait varier le peintre (nuages, scintillement, trois étoiles filantes par tour, rayons) sans reconstruire de widget (`repaint:` du peintre, dans un `RepaintBoundary`). L'animation s'arrête quand le téléphone demande de réduire les animations ; un réglage global `skyAnimationEnabled` la coupe dans les tests, où une animation sans fin empêche `pumpAndSettle` de finir (`test/flutter_test_config.dart`).
+Écarté : une animation à intervalle de minuterie (réveille le processeur sans l'accord du moteur de rendu) ; un réglage propre à l'appli pour la couper (le réglage du système suffit, à ajouter si la consommation gêne).
+
+## 2026-12-04 : le journal de marche garde 400 jours
+
+Contexte : le journal de marche des clims et du poêle ne gardait que 90 jours, si bien que le bilan de saison était partiel, que le bilan mensuel manquait pour les mois plus anciens et que le bilan annuel ne chiffrait que quelques mois.
+Décision : `keptRunDays` passe de 90 à 400, un peu plus d'une année, pour couvrir une saison de chauffe entière (du 1er octobre) avec de quoi la comparer à la précédente. Le format des fichiers ne change pas (des minutes par jour) : seule la purge est plus lente, quelques centaines d'entrées par appareil. Les saisons gardées dans `saisons.json` restent la mémoire longue.
+Écarté : un journal sans limite (le fichier grossirait sans fin et se relit à chaque lecture de clim) ; garder les 90 jours et reconstituer le reste (les heures de marche passées ne se retrouvent nulle part).
+Limite : les mois d'avant la mise à jour n'ont toujours que ce qui avait été gardé ; l'historique se reconstitue peu à peu.
+
+## 2026-12-05 : un pont vers le PC par le Wi-Fi de la maison, sans appli de synchronisation
+
+Contexte : le propriétaire envoie à la main les journaux et rapports pour qu'on les décode (trames du TP357S, relevés interrompus). Aucun dossier n'est synchronisé entre son téléphone et son PC, et il ne veut pas installer d'appli pour ça.
+Décision : « Envoyer au PC » dépose le rapport de problème en HTTP sur un petit récepteur Python (`tool/recevoir_diagnostic.py`, bibliothèque standard seule) lancé sur le PC. Adresse limitée au réseau privé (`isPrivateAddress`), jeton dans l'en-tête, taille limitée, nom de fichier nettoyé, un dossier par appli pour que le récepteur serve aux autres applis. Nouvelle exception réseau ajoutée à `CLAUDE.md`, avec le jeton dans `pont-pc.json` (privé, hors sauvegarde).
+Écarté : Syncthing ou un cloud (une appli de plus à installer et à régler ; le dossier d'échange existant reste possible pour qui en a un) ; HTTPS avec certificat (un certificat auto-signé à faire accepter par le téléphone pour un rapport sans mesures ni clés, sur le Wi-Fi de la maison) ; une appli de bureau complète (à envisager si le décodage des trames en direct le demande).
+Limite : le PC doit être allumé et sur le même réseau ; le trafic part en clair.
+
+## 2026-12-05 : « Tout envoyer au PC » : le même pont, tous les fichiers utiles au dépannage
+
+Contexte : envoyer à la main le rapport, la sauvegarde et les journaux restait pénible, et le diagnostic repose sur de vraies données.
+Décision : un second bouton dépose en une fois le rapport, la sauvegarde, le fichier d'échange des capteurs, les dimensions des pièces et les journaux présents, sous des noms datés. Taille maximale portée à 25 Mo par fichier (une sauvegarde pèse plusieurs Mo). Les secrets (`onecta.json`, `pont-pc.json`) n'entrent dans aucune liste, un test le vérifie.
+Écarté : un envoi automatique ou périodique (rien ne part sans geste de l'utilisateur) ; une archive zip (le récepteur et les autres applis lisent les fichiers tels quels).
+
+## 2026-12-05 : les trames brutes du TP357 partent par le pont, en un fichier texte
+
+Contexte : la pile du TP357S et la date des relevés d'historique ne se décodent qu'avec de vraies trames, et copier 300 lignes à la main est pénible (l'écran n'en affiche que 300 sur plusieurs milliers).
+Décision : un bouton dépose toutes les trames reçues (jusqu'à 20 000) dans un fichier texte avec un en-tête, via le même pont. L'accès au réglage du pont est mutualisé (`readyPcBridge`).
+Écarté : un format binaire (illisible à l'œil) ; une copie de l'historique décodé (le décodage est justement ce qu'on veut vérifier).
+
+## 2026-12-05 : le menu de l'écran des capteurs sort dans une extension
+
+Contexte : `sensors_screen.dart` atteignait 976 lignes, à un ajout de la limite de 1000, et chaque lot y touchait.
+Décision : le menu (`menuGroups`, `menuHub`, `menuTiles`, `openHousePlan`) devient une extension `SensorsMenu` de `SensorsScreen` dans `sensors_menu.dart`, réexportée par `sensors_screen.dart` pour que les imports existants ne changent pas. `open`, `importCsv` et `openRoomLink` deviennent publics, l'extension ne voyant pas les membres privés d'une autre bibliothèque.
+Écarté : `part` / `part of` (couple deux fichiers par un lien que l'analyse comprend mal) ; une classe de menu séparée qui recopierait les vingt champs de l'écran.
+
+## 2026-12-05 : une carte « Aujourd'hui » et des tuiles dans Appareils
+
+Contexte : le saint du jour et le soleil étaient tout en bas de l'accueil, loin de la météo ; l'onglet Appareils montrait la liste des capteurs d'emblée alors que Pièces et Menu proposent des tuiles.
+Décision : un bloc `today` range les trois cartes existantes dans une seule, grâce à un paramètre `bare` (sans cadre, clé conservée pour les tests). Il remplace météo, soleil et saint dans l'accueil de départ, et dans un accueil déjà réglé qui montre les trois (le plus proche de ce que Rémi demandait). Appareils devient une page de tuiles, la liste des capteurs passe derrière la tuile « Capteurs ».
+Écarté : réordonner seulement les trois cartes (elles restent trois cadres) ; replier la liste des capteurs sous une rubrique (un tap de plus pour le même résultat).

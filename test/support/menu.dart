@@ -9,20 +9,55 @@ Future<void> openMenu(WidgetTester pTester) async {
   await pTester.pumpAndSettle();
 }
 
-/// Ouvre le menu depuis l'écran des capteurs et touche une tuile.
-Future<void> openMenuEntry(WidgetTester pTester, String pLabel) async {
+/// Cherche l'entrée [pLabel] : dans le menu, sinon en tête de l'onglet Appareils ou Maison, où les
+/// familles sorties du menu ont leur place. Renvoie le bouton à toucher, ou null.
+Future<Finder?> _findEntry(WidgetTester pTester, String pLabel) async {
   await openMenu(pTester);
-  final vEntry = find.byKey(Key('menu-$pLabel'));
-  await pTester.ensureVisible(vEntry);
+  final vInMenu = find.byKey(Key('menu-$pLabel'));
+  if (vInMenu.evaluate().isNotEmpty) {
+    return vInMenu;
+  }
+  for (final vTab in ['tab-sensors', 'tab-rooms']) {
+    final vTabButton = find.byKey(Key(vTab));
+    if (vTabButton.evaluate().isEmpty) {
+      continue;
+    }
+    await pTester.tap(vTabButton);
+    await pTester.pumpAndSettle();
+    final vTile = find.byKey(Key('menu-tile-$pLabel'));
+    if (vTile.evaluate().isNotEmpty) {
+      return vTile;
+    }
+    final vText = find.widgetWithText(ListTile, pLabel);
+    if (vText.evaluate().isNotEmpty) {
+      return vText.first;
+    }
+  }
+
+  return null;
+}
+
+/// Ouvre l'écran d'une entrée du menu, ou de l'onglet où elle se trouve.
+Future<void> openMenuEntry(WidgetTester pTester, String pLabel) async {
+  // « Les pièces » est l'onglet Maison lui-même
+  if (pLabel == 'Les pièces' && find.byKey(const Key('tab-rooms')).evaluate().isNotEmpty) {
+    await pTester.tap(find.byKey(const Key('tab-rooms')));
+    await pTester.pumpAndSettle();
+
+    return;
+  }
+  final vEntry = await _findEntry(pTester, pLabel);
+  expect(vEntry, isNotNull, reason: 'entrée « $pLabel » introuvable');
+  await pTester.ensureVisible(vEntry!);
   await pTester.pumpAndSettle();
   await pTester.tap(vEntry);
   await pTester.pumpAndSettle();
 }
 
-/// Ouvre le menu et dit si une tuile y figure ; le menu est refermé ensuite.
+/// Dit si une entrée figure au menu ou dans l'onglet qui l'a reprise ; on revient ensuite aux
+/// appareils.
 Future<bool> menuHas(WidgetTester pTester, String pLabel) async {
-  await openMenu(pTester);
-  final vFound = find.byKey(Key('menu-$pLabel')).evaluate().isNotEmpty;
+  final vFound = await _findEntry(pTester, pLabel) != null;
   final vTab = find.byKey(const Key('tab-sensors'));
   if (vTab.evaluate().isNotEmpty) {
     await pTester.tap(vTab);

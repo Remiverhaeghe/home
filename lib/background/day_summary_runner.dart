@@ -7,6 +7,7 @@ import '../storage/background_files.dart';
 import '../storage/file_sensor_store.dart';
 import '../storage/house_store.dart';
 import 'alert_notifier.dart';
+import 'background_units.dart';
 
 /// Envoie le résumé du matin quand il est voulu, que l'heure est passée et qu'il n'est pas encore
 /// parti aujourd'hui. Les capteurs sont ceux du fichier de l'appli plus les relevés en attente.
@@ -30,7 +31,10 @@ Future<bool> sendDaySummaryIfDue({
     await vFiles.peekPending(),
   );
   final vHouse = await FileHouseStore(File('${pFolder.path}/maison.json')).load();
-  final vSummary = buildDaySummary(roomStatuses(vSensors, vHouse));
+  final vSummary = buildDaySummary(
+    roomStatuses(vSensors, vHouse),
+    pUnits: await backgroundUnits(pFolder),
+  );
   if (vSummary == null) {
     return false;
   }

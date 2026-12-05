@@ -15,6 +15,7 @@ class AlertHistoryScreen extends StatefulWidget {
     super.key,
     required this.files,
     this.saveFile,
+    this.embedded = false,
     this.clock = DateTime.now,
   });
 
@@ -23,6 +24,9 @@ class AlertHistoryScreen extends StatefulWidget {
   /// Enregistre un fichier choisi par l'utilisateur ; sans lui, pas d'export.
   final Future<bool> Function(String pFileName, Uint8List pBytes)? saveFile;
   final DateTime Function() clock;
+
+  /// Vrai quand l'écran est un onglet d'un écran hôte : sans barre à lui.
+  final bool embedded;
 
   @override
   State<AlertHistoryScreen> createState() => _AlertHistoryScreenState();
@@ -37,28 +41,40 @@ class _AlertHistoryScreenState extends State<AlertHistoryScreen> {
     final vLocale = Localizations.localeOf(pContext).toString();
     final vDate = DateFormat.MMMd(vLocale).add_Hm();
 
+    Future<void> exportCsv() async {
+      final vMessenger = ScaffoldMessenger.of(pContext);
+      final vSaved = await widget.saveFile!(
+        'home-alertes.csv',
+        Uint8List.fromList(utf8.encode(alertHistoryCsv(await _entries))),
+      );
+      if (vSaved) {
+        vMessenger.showSnackBar(SnackBar(content: Text(vTexts.exportCsvSaved)));
+      }
+    }
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(vTexts.alertHistoryTitle),
-        actions: [
-          if (widget.saveFile != null)
-            IconButton(
+      appBar: widget.embedded
+          ? null
+          : AppBar(
+              title: Text(vTexts.alertHistoryTitle),
+              actions: [
+                if (widget.saveFile != null)
+                  IconButton(
+                    key: const Key('alerts-csv'),
+                    tooltip: vTexts.alertHistoryCsv,
+                    icon: const Icon(Icons.table_view_outlined),
+                    onPressed: exportCsv,
+                  ),
+              ],
+            ),
+      floatingActionButton: widget.embedded && widget.saveFile != null
+          ? FloatingActionButton.small(
               key: const Key('alerts-csv'),
               tooltip: vTexts.alertHistoryCsv,
-              icon: const Icon(Icons.table_view_outlined),
-              onPressed: () async {
-                final vMessenger = ScaffoldMessenger.of(pContext);
-                final vSaved = await widget.saveFile!(
-                  'home-alertes.csv',
-                  Uint8List.fromList(utf8.encode(alertHistoryCsv(await _entries))),
-                );
-                if (vSaved) {
-                  vMessenger.showSnackBar(SnackBar(content: Text(vTexts.exportCsvSaved)));
-                }
-              },
-            ),
-        ],
-      ),
+              onPressed: exportCsv,
+              child: const Icon(Icons.table_view_outlined),
+            )
+          : null,
       body: FutureBuilder<List<AlertEntry>>(
         future: _entries,
         builder: (pContext, pSnapshot) {

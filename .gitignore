@@ -65,3 +65,6 @@ test/captures/png/
 
 # Cache Python des outils
 __pycache__/
+
+# Secrets du boîtier Arduino
+tool/arduino/**/secrets.h

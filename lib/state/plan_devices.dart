@@ -49,6 +49,7 @@ List<PlanDeviceInfo> planDeviceInfos({
         ref: vUnit.host,
         name: vUnit.name,
         on: vControls[vUnit.host]?.power,
+        temp: ac?.statusOf(vUnit.host)?.state?.sensors.indoorTemp,
         target: vControls[vUnit.host]?.setpointDegrees,
         room: vUnit.sensorName == null ? null : _roomOf(house, vUnit.sensorName!),
       ),
@@ -128,6 +129,16 @@ class PlanCommands {
     _ => false,
   };
 
+  /// Allume l'appareil puis règle sa consigne, d'un seul geste. Faux si l'allumage échoue ; la
+  /// consigne refusée après un allumage réussi échoue aussi, pour que l'écran le dise.
+  Future<bool> turnOn(PlanDeviceInfo pInfo, double pValue) async {
+    if (!await power(pInfo, on: true)) {
+      return false;
+    }
+
+    return await setpoint(pInfo, pValue);
+  }
+
   Future<PressResult> press(PlanDeviceInfo pInfo) => relays!.press(_button(pInfo)!);
 
   /// Allume ou éteint chaque appareil de la liste, l'un après l'autre (le budget Onecta et les
@@ -176,6 +187,22 @@ Future<int> runScene(PlanCommands pCommands, List<PlanDeviceInfo> pInfos, PlanSc
   }
 
   return rFailed;
+}
+
+/// Joue une scène sur les appareils posés dans la pièce [pRoom] du plan.
+Future<int> runRoomScene(
+  PlanCommands pCommands,
+  HousePlan pPlan,
+  List<PlanDeviceInfo> pInfos,
+  String pRoom,
+  PlanScene pScene,
+) {
+  final vInRoom = [
+    for (final vDevice in pPlan.devicesIn(pRoom))
+      if (infoOf(pInfos, vDevice) != null) infoOf(pInfos, vDevice)!,
+  ];
+
+  return runScene(pCommands, vInRoom, pScene);
 }
 
 /// Tout ce dont le plan a besoin des autres écrans : la liste des appareils, ce qui la fait changer

@@ -32,6 +32,7 @@ class SettingsScreen extends StatelessWidget {
     this.settingsJournal,
     this.access,
     this.windowRules,
+    this.logs,
   });
 
   final Future<bool> Function(String pFileName, Uint8List pBytes) saveFile;
@@ -44,6 +45,9 @@ class SettingsScreen extends StatelessWidget {
 
   /// Seuils de détection d'une fenêtre ouverte ; sans lui, la section n'apparaît pas.
   final WindowRulesController? windowRules;
+
+  /// Écran des journaux ; quand il est fourni, les journaux n'ont qu'une entrée ici.
+  final WidgetBuilder? logs;
 
   @override
   Widget build(BuildContext pContext) {
@@ -72,6 +76,7 @@ class SettingsScreen extends StatelessWidget {
                     files: files,
                     probes: probes,
                     showSettings: false,
+                    logs: logs,
                   ),
                 ),
               ),
@@ -91,18 +96,31 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 24),
             AboutAccessSection(access: vAccess),
           ],
-          if (settingsJournal case final SettingsJournal vJournal) ...[
-            const SizedBox(height: 24),
-            AboutSettingsSection(journal: vJournal),
-          ],
-          if (detail case final DetailLog vDetail) ...[
-            const SizedBox(height: 24),
-            AboutDetailSection(detail: vDetail, saveFile: saveFile),
+          if (logs case final WidgetBuilder vLogs)
+            ListTile(
+              key: const Key('settings-logs'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.receipt_long_outlined),
+              title: Text(vTexts.logsOpen),
+              subtitle: Text(vTexts.logsHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(pContext).push(MaterialPageRoute<void>(builder: vLogs)),
+            )
+          else ...[
+            if (settingsJournal case final SettingsJournal vJournal) ...[
+              const SizedBox(height: 24),
+              AboutSettingsSection(journal: vJournal),
+            ],
+            if (detail case final DetailLog vDetail) ...[
+              const SizedBox(height: 24),
+              AboutDetailSection(detail: vDetail, saveFile: saveFile),
+            ],
           ],
           if (files == null &&
               access == null &&
               settingsJournal == null &&
               detail == null &&
+              logs == null &&
               windowRules == null)
             Text(vTexts.settingsEmpty, key: const Key('settings-empty')),
         ],

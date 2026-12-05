@@ -1,7 +1,9 @@
 /// Résumé du matin : ce qui mérite un coup d'œil dans la maison, en deux ou trois phrases.
 library;
 
+import 'notice_texts.dart';
 import 'rooms.dart';
+import 'units.dart';
 
 /// Heure à partir de laquelle le résumé du jour peut partir.
 const summaryHour = 8;
@@ -13,27 +15,24 @@ class DaySummary {
   final String body;
 }
 
-String _number(double pValue) => pValue.toStringAsFixed(1).replaceAll('.', ',');
-
 /// Résumé des pièces rangées, null quand aucune pièce n'a de relevé. Dit la pièce la plus fraîche,
 /// la plus humide et combien de pièces sont hors de leur plage d'humidité.
-DaySummary? buildDaySummary(List<RoomStatus> pRooms) {
+DaySummary? buildDaySummary(List<RoomStatus> pRooms, {Units? pUnits}) {
+  final vUnits = pUnits ?? Units();
   if (pRooms.isEmpty) {
     return null;
   }
   final vColdest = pRooms.reduce((pA, pB) => pA.temp <= pB.temp ? pA : pB);
   final vWettest = pRooms.reduce((pA, pB) => pA.humidity >= pB.humidity ? pA : pB);
   final vOut = pRooms.where((pRoom) => pRoom.state != HumidityState.fine).length;
+  final vTexts = NoticeTexts.of(vUnits.locale);
   final vLines = [
-    'Pièce la plus fraîche : ${vColdest.room} (${_number(vColdest.temp)} °C).',
-    'Pièce la plus humide : ${vWettest.room} (${vWettest.humidity.round()} %).',
-    if (vOut == 0)
-      'Humidité correcte partout.'
-    else
-      '$vOut ${vOut == 1 ? 'pièce' : 'pièces'} hors de la plage d\'humidité.',
+    vTexts.coldestRoom(vColdest.room, vUnits.temp(vColdest.temp)),
+    vTexts.wettestRoom(vWettest.room, '${vWettest.humidity.round()} %'),
+    if (vOut == 0) vTexts.humidityFine else vTexts.roomsOutOfRange(vOut),
   ];
 
-  return DaySummary(title: 'Résumé de la maison', body: vLines.join(' '));
+  return DaySummary(title: vTexts.summaryTitle, body: vLines.join(' '));
 }
 
 /// Vrai quand le résumé doit partir : l'heure est passée et il n'est pas encore parti aujourd'hui.

@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -20,6 +19,7 @@ import 'about_mode_section.dart';
 import 'about_recovery_section.dart';
 import 'about_report_section.dart';
 import 'about_settings_section.dart';
+import 'error_log_view.dart';
 
 /// À propos : version de l'appli et journal des erreurs, que l'on peut enregistrer dans un fichier
 /// pour le joindre à un signalement. Rien n'est envoyé nulle part.
@@ -34,6 +34,7 @@ class AboutScreen extends StatefulWidget {
     this.settingsJournal,
     this.access,
     this.showSettings = true,
+    this.logs,
     this.loadChangelog = _bundledChangelog,
   });
 
@@ -57,6 +58,9 @@ class AboutScreen extends StatefulWidget {
   /// Réglages (service, échange, accès, journaux) montrés ici ; faux quand l'onglet Réglages les porte.
   final bool showSettings;
 
+  /// Écran des journaux ; quand il est fourni, À propos n'en porte plus qu'une entrée vers lui.
+  final WidgetBuilder? logs;
+
   /// Lit le CHANGELOG livré avec l'appli ; remplacé dans les tests.
   final Future<String> Function() loadChangelog;
 
@@ -68,7 +72,6 @@ class AboutScreen extends StatefulWidget {
 }
 
 class _AboutScreenState extends State<AboutScreen> {
-  late Future<String> _text = widget.log.read();
   late final Future<ReleaseNotes> _notes = _readNotes();
 
   Future<ReleaseNotes> _readNotes() async {
@@ -79,107 +82,70 @@ class _AboutScreenState extends State<AboutScreen> {
     }
   }
 
-  Future<void> _save(String pText) async {
-    final vTexts = AppLocalizations.of(context);
-    final vMessenger = ScaffoldMessenger.of(context);
-    final vSaved = await widget.saveFile(
-      'home-journal.txt',
-      Uint8List.fromList(utf8.encode(withVersionHeader(pText))),
-    );
-    if (vSaved) {
-      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.aboutSaved)));
-    }
-  }
-
-  Future<void> _clear() async {
-    await widget.log.clear();
-    setState(() {
-      _text = widget.log.read();
-    });
-  }
-
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
 
     return Scaffold(
       appBar: AppBar(title: Text(vTexts.aboutTitle)),
-      body: FutureBuilder<String>(
-        future: _text,
-        builder: (pContext, pSnapshot) {
-          final vText = pSnapshot.data ?? '';
-
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Text(
-                vTexts.aboutVersion(appVersion),
-                style: Theme.of(pContext).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 4),
-              Text(vTexts.aboutPrivacy),
-              const SizedBox(height: 16),
-              FutureBuilder<ReleaseNotes>(
-                future: _notes,
-                builder: (pContext, pNotes) => _NotesSection(notes: pNotes.data),
-              ),
-              Text(vTexts.aboutLogTitle, style: Theme.of(pContext).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              if (vText.isEmpty)
-                Text(vTexts.aboutLogEmpty)
-              else ...[
-                SelectableText(
-                  vText,
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    FilledButton.icon(
-                      onPressed: () => _save(vText),
-                      icon: const Icon(Icons.ios_share),
-                      label: Text(vTexts.aboutSave),
-                    ),
-                    OutlinedButton(onPressed: _clear, child: Text(vTexts.aboutClear)),
-                  ],
-                ),
-              ],
-              if (widget.files case final BackgroundFiles vFiles) ...[
-                if (widget.showSettings) ...[
-                  const SizedBox(height: 24),
-                  AboutModeSection(files: vFiles, detail: widget.detail),
-                  AboutRecoverySection(files: vFiles),
-                  const SizedBox(height: 24),
-                  AboutExchangeSection(files: vFiles, detail: widget.detail),
-                ],
-                const SizedBox(height: 24),
-                AboutReportSection(
-                  files: vFiles,
-                  log: widget.log,
-                  saveFile: widget.saveFile,
-                  detail: widget.detail,
-                  probes: widget.probes,
-                ),
-              ],
-              if (widget.showSettings)
-                if (widget.access case final AccessControls vAccess) ...[
-                  const SizedBox(height: 24),
-                  AboutAccessSection(access: vAccess),
-                ],
-              if (widget.showSettings)
-                if (widget.settingsJournal case final SettingsJournal vJournal) ...[
-                  const SizedBox(height: 24),
-                  AboutSettingsSection(journal: vJournal),
-                ],
-              if (widget.showSettings)
-                if (widget.detail case final DetailLog vDetail) ...[
-                  const SizedBox(height: 24),
-                  AboutDetailSection(detail: vDetail, saveFile: widget.saveFile),
-                ],
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(vTexts.aboutVersion(appVersion), style: Theme.of(pContext).textTheme.titleMedium),
+          const SizedBox(height: 4),
+          Text(vTexts.aboutPrivacy),
+          const SizedBox(height: 16),
+          FutureBuilder<ReleaseNotes>(
+            future: _notes,
+            builder: (pContext, pNotes) => _NotesSection(notes: pNotes.data),
+          ),
+          if (widget.logs case final WidgetBuilder vLogs)
+            ListTile(
+              key: const Key('about-logs'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.receipt_long_outlined),
+              title: Text(vTexts.logsOpen),
+              subtitle: Text(vTexts.logsHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(pContext).push(MaterialPageRoute<void>(builder: vLogs)),
+            )
+          else
+            ErrorLogView(log: widget.log, saveFile: widget.saveFile),
+          if (widget.files case final BackgroundFiles vFiles) ...[
+            if (widget.showSettings) ...[
+              const SizedBox(height: 24),
+              AboutModeSection(files: vFiles, detail: widget.detail),
+              AboutRecoverySection(files: vFiles),
+              const SizedBox(height: 24),
+              AboutExchangeSection(files: vFiles, detail: widget.detail),
             ],
-          );
-        },
+            if (widget.logs == null) ...[
+              const SizedBox(height: 24),
+              AboutReportSection(
+                files: vFiles,
+                log: widget.log,
+                saveFile: widget.saveFile,
+                detail: widget.detail,
+                probes: widget.probes,
+              ),
+            ],
+          ],
+          if (widget.showSettings)
+            if (widget.access case final AccessControls vAccess) ...[
+              const SizedBox(height: 24),
+              AboutAccessSection(access: vAccess),
+            ],
+          if (widget.showSettings && widget.logs == null)
+            if (widget.settingsJournal case final SettingsJournal vJournal) ...[
+              const SizedBox(height: 24),
+              AboutSettingsSection(journal: vJournal),
+            ],
+          if (widget.showSettings && widget.logs == null)
+            if (widget.detail case final DetailLog vDetail) ...[
+              const SizedBox(height: 24),
+              AboutDetailSection(detail: vDetail, saveFile: widget.saveFile),
+            ],
+        ],
       ),
     );
   }

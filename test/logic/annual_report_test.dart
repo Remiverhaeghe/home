@@ -87,10 +87,9 @@ void main() {
       pNow: DateTime(2026, 12, 20),
     );
 
-    // Octobre (sans marche) et novembre sont entiers dans les 90 jours gardés ; décembre n'est pas
-    // fini et septembre commence avant les jours gardés
+    // Janvier à novembre sont entiers dans les 400 jours gardés ; décembre n'est pas fini
     expect(vHeating, isNotNull);
-    expect(vHeating!.months, 2);
+    expect(vHeating!.months, 11);
     expect(vHeating.stove, closeTo(20 * 1.2 / 15 * 6, 0.001));
     expect(vHeating.total, vHeating.stove);
     expect(

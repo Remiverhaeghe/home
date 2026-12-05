@@ -8,8 +8,9 @@ import 'dart:convert';
 /// pas ce que le poêle a fait.
 const maxRunGap = Duration(minutes: 15);
 
-/// Nombre de jours gardés.
-const keptRunDays = 90;
+/// Nombre de jours gardés : plus d'une année, pour qu'une saison de chauffe entière, du 1er octobre à
+/// la fin d'août, reste couverte et qu'on la compare à la précédente.
+const keptRunDays = 400;
 
 /// Au-dessous de ce nombre de jours d'autonomie, le stock est dit bas.
 const lowStockDays = 3;

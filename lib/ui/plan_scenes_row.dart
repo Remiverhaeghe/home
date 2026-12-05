@@ -62,9 +62,11 @@ class PlanScenesRow extends StatelessWidget {
                 key: Key('plan-scene-${vScene.name}'),
                 avatar: Icon(vScene.on ? Icons.power_settings_new : Icons.power_off_outlined),
                 label: Text(
-                  vScene.setpoint == null
-                      ? vScene.name
-                      : '${vScene.name} ${vUnits.temp(vScene.setpoint!)}',
+                  [
+                    vScene.name,
+                    if (vScene.setpoint != null) vUnits.temp(vScene.setpoint!),
+                    ?vScene.atLabel,
+                  ].join(' '),
                 ),
                 deleteButtonTooltipMessage: vTexts.housePlanSceneDelete,
                 onPressed: () => _run(pContext, vScene),
@@ -95,6 +97,7 @@ class _SceneDialogState extends State<_SceneDialog> {
   final _name = TextEditingController();
   var _on = true;
   var _setpoint = 21.0;
+  int? _at;
 
   @override
   void dispose() {
@@ -105,6 +108,16 @@ class _SceneDialogState extends State<_SceneDialog> {
   void _step(double pDelta) => setState(
     () => _setpoint = (_setpoint + pDelta).clamp(sceneSetpointMin, sceneSetpointMax).toDouble(),
   );
+
+  Future<void> _pickTime() async {
+    final vPicked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: (_at ?? 7 * 60) ~/ 60, minute: (_at ?? 7 * 60) % 60),
+    );
+    if (vPicked != null) {
+      setState(() => _at = vPicked.hour * 60 + vPicked.minute);
+    }
+  }
 
   @override
   Widget build(BuildContext pContext) {
@@ -145,6 +158,26 @@ class _SceneDialogState extends State<_SceneDialog> {
                 ),
               ],
             ),
+          ListTile(
+            key: const Key('scene-at'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(vTexts.housePlanSceneAt),
+            subtitle: Text(
+              _at == null
+                  ? vTexts.housePlanSceneAtNone
+                  : '${(_at! ~/ 60).toString().padLeft(2, '0')}:'
+                        '${(_at! % 60).toString().padLeft(2, '0')}',
+            ),
+            trailing: _at == null
+                ? null
+                : IconButton(
+                    key: const Key('scene-at-clear'),
+                    tooltip: vTexts.housePlanSceneAtClear,
+                    icon: const Icon(Icons.close),
+                    onPressed: () => setState(() => _at = null),
+                  ),
+            onTap: _pickTime,
+          ),
         ],
       ),
       actions: [
@@ -155,7 +188,7 @@ class _SceneDialogState extends State<_SceneDialog> {
               ? null
               : () => Navigator.pop(
                   pContext,
-                  PlanScene(name: _name.text, on: _on, setpoint: _on ? _setpoint : null),
+                  PlanScene(name: _name.text, on: _on, setpoint: _on ? _setpoint : null, at: _at),
                 ),
           child: Text(vTexts.save),
         ),

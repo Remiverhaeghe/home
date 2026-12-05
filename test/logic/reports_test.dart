@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/logic/reports.dart';
+import 'package:home/logic/units.dart';
 
 void main() {
   final vNow = DateTime(2026, 12, 7, 20, 30);
@@ -92,5 +93,37 @@ void main() {
     expect(weeklyDue(vMonday, pLastSent: null), isTrue);
     expect(weeklyDue(DateTime(2026, 12, 8, 9), pLastSent: null), isFalse);
     expect(weeklyDue(vMonday, pLastSent: DateTime(2026, 12, 7, 8, 5)), isFalse);
+  });
+
+  group('unités choisies', () {
+    final vFahrenheit = Units(temperature: TemperatureUnit.fahrenheit, clock12h: true);
+
+    test('le bilan du soir parle en °F et en 12 h', () {
+      final vSensors = [
+        Sensor(name: 'Salon', readings: [at(DateTime(2026, 12, 7, 18, 30), 21.5, 48)]),
+      ];
+
+      final vSummary = buildEveningSummary(vSensors, vHouse, vNow, pUnits: vFahrenheit)!;
+
+      expect(vSummary.body, contains('70,7 °F à'));
+      expect(vSummary.body, contains('6:30 PM'));
+      expect(vSummary.body, isNot(contains('°C')));
+    });
+
+    test('le bilan de la semaine convertit la moyenne et l\'écart', () {
+      final vSensors = [
+        Sensor(
+          name: 'Salon',
+          readings: [
+            at(vNow.subtract(const Duration(days: 2)), 21),
+            at(vNow.subtract(const Duration(days: 10)), 19),
+          ],
+        ),
+      ];
+
+      final vSummary = buildWeeklySummary(vSensors, vHouse, vNow, pUnits: vFahrenheit)!;
+
+      expect(vSummary.body, contains('Température moyenne : 69,8 °F (+3,6 °F par rapport'));
+    });
   });
 }

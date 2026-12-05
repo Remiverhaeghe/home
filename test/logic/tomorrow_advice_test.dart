@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/logic/tomorrow_advice.dart';
+import 'package:home/logic/units.dart';
 
 final _now = DateTime(2026, 12, 7, 20, 30);
 
@@ -55,5 +56,16 @@ void main() {
 
     expect(vLines.single, contains('chauffer'));
     expect(vLines.single, contains('min plus tôt'));
+  });
+
+  test('le gel annoncé s\'écrit dans l\'unité choisie', () {
+    final vLines = tomorrowAdvice(
+      pForecast: _day(DateTime(2026, 12, 8), -5),
+      pArchive: const [],
+      pNow: _now,
+      pUnits: Units(temperature: TemperatureUnit.fahrenheit),
+    );
+
+    expect(vLines, ['gel annoncé (23,0 °F au plus bas)']);
   });
 }
