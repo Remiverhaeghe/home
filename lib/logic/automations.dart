@@ -77,6 +77,7 @@ class AutoRule {
     this.setpoint,
     this.minGap = defaultMinGap,
     this.conditions = const [],
+    this.anyCondition = false,
   });
 
   final String name;
@@ -95,6 +96,10 @@ class AutoRule {
   /// Conditions en plus du seuil du capteur de la clim, toutes à remplir.
   final List<AutoCondition> conditions;
 
+  /// Vrai quand une seule des [conditions] suffit (« ou »), faux quand il les faut toutes (« et »).
+  /// Le seuil du capteur de la clim reste toujours à remplir.
+  final bool anyCondition;
+
   /// Clé qui range le dernier déclenchement de la règle.
   String get key => '$acHost|$name';
 
@@ -103,6 +108,19 @@ class AutoRule {
     final vValue = metric == AutoMetric.humidity ? pReading.humidity : pReading.temp;
 
     return side == AutoSide.above ? vValue > threshold : vValue < threshold;
+  }
+
+  /// Vrai quand les conditions en plus sont remplies : toutes, ou une seule avec [anyCondition].
+  /// Sans condition, rien n'est exigé.
+  bool conditionsHold({
+    required List<Sensor> pSensors,
+    required bool? pStoveOn,
+    required DateTime pNow,
+  }) {
+    bool holds(AutoCondition pCondition) =>
+        pCondition.holds(pSensors: pSensors, pStoveOn: pStoveOn, pNow: pNow);
+
+    return conditions.isEmpty || (anyCondition ? conditions.any(holds) : conditions.every(holds));
   }
 
   /// Réglages à envoyer pour appliquer l'action, null quand l'appareil est déjà dans cet état.
@@ -172,9 +190,7 @@ List<AutoDecision> evaluateRules({
     if (!vRule.isMet(vReading)) {
       continue;
     }
-    if (!vRule.conditions.every(
-      (pCondition) => pCondition.holds(pSensors: pSensors, pStoveOn: pStoveOn, pNow: pNow),
-    )) {
+    if (!vRule.conditionsHold(pSensors: pSensors, pStoveOn: pStoveOn, pNow: pNow)) {
       continue;
     }
     final vTarget = vRule.targetFor(vControl);
@@ -244,6 +260,7 @@ AutoRule? _parseRule(Map<String, dynamic> pEntry) {
     setpoint: vSetpoint is num ? vSetpoint.toDouble() : null,
     minGap: vGap is int && vGap >= 0 ? Duration(minutes: vGap) : defaultMinGap,
     conditions: _parseConditions(pEntry['conditions']),
+    anyCondition: pEntry['anyCondition'] == true,
   );
 }
 
@@ -298,6 +315,7 @@ String autoRulesJson(List<AutoRule> pRules) => const JsonEncoder.withIndent('  '
         'action': vRule.action.name,
         if (vRule.setpoint != null) 'setpoint': vRule.setpoint,
         'minGapMinutes': vRule.minGap.inMinutes,
+        if (vRule.conditions.isNotEmpty && vRule.anyCondition) 'anyCondition': true,
         if (vRule.conditions.isNotEmpty)
           'conditions': [
             for (final vCondition in vRule.conditions)

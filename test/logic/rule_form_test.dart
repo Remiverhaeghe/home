@@ -153,5 +153,29 @@ void main() {
 
       expect(vBuilt.rule!.conditions.single.kind, AutoConditionKind.stoveOn);
     });
+
+    test('« ou » ne compte qu\'avec au moins deux conditions', () {
+      AutoRule? build(List<AutoCondition> pConditions) => buildRule(
+        pName: '',
+        pAcHost: 'h',
+        pMetric: AutoMetric.temperature,
+        pSide: AutoSide.above,
+        pThreshold: '20',
+        pAction: AutoActionKind.powerOff,
+        pSetpoint: '',
+        pExisting: const [],
+        pConditions: pConditions,
+        pAnyCondition: true,
+      ).rule;
+
+      expect(build(const [AutoCondition.stove(pOn: true)])!.anyCondition, isFalse);
+      expect(
+        build(const [
+          AutoCondition.stove(pOn: true),
+          AutoCondition.stove(pOn: false),
+        ])!.anyCondition,
+        isTrue,
+      );
+    });
   });
 }

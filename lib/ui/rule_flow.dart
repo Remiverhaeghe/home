@@ -4,7 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/automations.dart';
 import 'rule_labels.dart';
 
-/// Une règle en logigramme : les conditions l'une sous l'autre, reliées par « et », puis l'action.
+/// Une règle en logigramme : les conditions l'une sous l'autre, reliées par « et », ou par « ou » entre les conditions en plus quand une seule suffit, puis l'action.
 class RuleFlow extends StatelessWidget {
   const RuleFlow({super.key, required this.rule, required this.unitName, required this.number});
 
@@ -30,7 +30,8 @@ class RuleFlow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var vIndex = 0; vIndex < vConditions.length; vIndex++) ...[
-          if (vIndex > 0) _Link(text: vTexts.ruleFlowAnd),
+          if (vIndex > 0)
+            _Link(text: rule.anyCondition && vIndex > 1 ? vTexts.ruleFlowOr : vTexts.ruleFlowAnd),
           _Box(text: vConditions[vIndex], color: vScheme.secondaryContainer),
         ],
         const _Link(),

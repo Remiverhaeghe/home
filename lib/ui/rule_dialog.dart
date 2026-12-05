@@ -40,6 +40,7 @@ class RuleDialogState extends State<RuleDialog> {
   var _action = AutoActionKind.powerOff;
   RuleProblem? _problem;
   final _conditions = <AutoCondition>[];
+  var _anyCondition = false;
   final _condThreshold = TextEditingController();
   var _addingSensor = false;
   String? _condSensor;
@@ -67,6 +68,7 @@ class RuleDialogState extends State<RuleDialog> {
       pSetpoint: _setpoint.text,
       pExisting: widget.existing,
       pConditions: List.of(_conditions),
+      pAnyCondition: _anyCondition,
     );
     if (vBuilt.rule != null) {
       Navigator.pop(context, vBuilt.rule);
@@ -110,6 +112,24 @@ class RuleDialogState extends State<RuleDialog> {
               icon: const Icon(Icons.close),
               onPressed: () => setState(() => _conditions.removeAt(vIndex)),
             ),
+          ),
+        if (_conditions.length > 1)
+          Wrap(
+            spacing: 8,
+            children: [
+              ChoiceChip(
+                key: const Key('cond-mode-all'),
+                label: Text(pTexts.ruleCondModeAll),
+                selected: !_anyCondition,
+                onSelected: (_) => setState(() => _anyCondition = false),
+              ),
+              ChoiceChip(
+                key: const Key('cond-mode-any'),
+                label: Text(pTexts.ruleCondModeAny),
+                selected: _anyCondition,
+                onSelected: (_) => setState(() => _anyCondition = true),
+              ),
+            ],
           ),
         Wrap(
           spacing: 8,
