@@ -60,7 +60,8 @@ class RuleFlowDiagram extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var vIndex = 0; vIndex < conditions.length; vIndex++) ...[
-          if (vIndex > 0) _Link(text: anyCondition && vIndex > 1 ? vTexts.ruleFlowOr : vTexts.ruleFlowAnd),
+          if (vIndex > 0)
+            _Link(text: anyCondition && vIndex > 1 ? vTexts.ruleFlowOr : vTexts.ruleFlowAnd),
           _Box(
             text: conditions[vIndex],
             color: vScheme.secondaryContainer,
