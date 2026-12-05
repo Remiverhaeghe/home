@@ -64,11 +64,13 @@ class ProbesSection extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: ExpansionTile(
+        key: const Key('probes-tile'),
+        tilePadding: EdgeInsets.zero,
+        title: Text(vTexts.probesTitle, style: Theme.of(pContext).textTheme.titleMedium),
+        subtitle: Text(vTexts.probesHint, style: Theme.of(pContext).textTheme.bodySmall),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(vTexts.probesTitle, style: Theme.of(pContext).textTheme.titleMedium),
-          Text(vTexts.probesHint, style: Theme.of(pContext).textTheme.bodySmall),
           for (final vEntry in names.entries)
             Builder(
               builder: (pContext) {

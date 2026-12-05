@@ -1,0 +1,1 @@
+- Écran des pièces : la liste des sondes du poêle et des clims se range dans un bloc replié.
