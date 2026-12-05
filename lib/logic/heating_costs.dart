@@ -160,6 +160,8 @@ class AcRuns {
     this.offPeak,
     this.offPeakPrice,
     this.bills = const {},
+    this.provider,
+    this.monthlyFee,
   });
 
   final Map<String, RunLog> logs;
@@ -181,6 +183,12 @@ class AcRuns {
   final OffPeak? offPeak;
   final double? offPeakPrice;
 
+  /// Fournisseur d'électricité de la maison, texte libre, null tant qu'il n'est pas donné.
+  final String? provider;
+
+  /// Abonnement mensuel en euros, une seule fois pour toute la maison, null sans abonnement donné.
+  final double? monthlyFee;
+
   RunLog logOf(String pHost) => logs[pHost] ?? const RunLog();
 
   /// Range une lecture de l'état de la clim [pHost].
@@ -196,6 +204,8 @@ class AcRuns {
         offPeak: offPeak,
         offPeakPrice: offPeakPrice,
         bills: bills,
+        provider: provider,
+        monthlyFee: monthlyFee,
       );
 
   /// Range la facture réelle d'un mois ; un montant nul ou négatif la retire.
@@ -215,6 +225,8 @@ class AcRuns {
       offPeak: offPeak,
       offPeakPrice: offPeakPrice,
       bills: vBills,
+      provider: provider,
+      monthlyFee: monthlyFee,
     );
   }
 
@@ -224,6 +236,8 @@ class AcRuns {
     required double? pMonthlyBudget,
     OffPeak? pOffPeak,
     double? pOffPeakPrice,
+    String? pProvider,
+    double? pMonthlyFee,
   }) => AcRuns(
     logs: logs,
     kwByHost: pKwByHost,
@@ -232,6 +246,8 @@ class AcRuns {
     offPeak: pOffPeak != null && pOffPeak.isValid ? pOffPeak : null,
     offPeakPrice: pOffPeakPrice,
     bills: bills,
+    provider: pProvider != null && pProvider.trim().isNotEmpty ? pProvider.trim() : null,
+    monthlyFee: pMonthlyFee != null && pMonthlyFee > 0 ? pMonthlyFee : null,
   );
 
   /// Énergie estimée de la clim [pHost] sur [pDays] jours, null sans puissance donnée.
@@ -319,6 +335,8 @@ String acRunsJson(AcRuns pRuns) => jsonEncode({
     'creuses': {'debut': pRuns.offPeak!.startHour, 'fin': pRuns.offPeak!.endHour},
   if (pRuns.offPeakPrice != null) 'prixCreuxKwh': pRuns.offPeakPrice,
   if (pRuns.bills.isNotEmpty) 'factures': pRuns.bills,
+  if (pRuns.provider != null) 'fournisseur': pRuns.provider,
+  if (pRuns.monthlyFee != null) 'abonnementMensuel': pRuns.monthlyFee,
 });
 
 /// Lit le fichier ; absent ou abîmé, il redonne un journal vide.
@@ -335,6 +353,8 @@ AcRuns parseAcRuns(String pJson) {
     final vCheap = vRoot['creuses'];
     final vCheapPrice = vRoot['prixCreuxKwh'];
     final vBills = vRoot['factures'];
+    final vProvider = vRoot['fournisseur'];
+    final vFee = vRoot['abonnementMensuel'];
     final vWindow = vCheap is Map<String, dynamic> && vCheap['debut'] is int && vCheap['fin'] is int
         ? OffPeak(startHour: vCheap['debut'] as int, endHour: vCheap['fin'] as int)
         : null;
@@ -360,6 +380,8 @@ AcRuns parseAcRuns(String pJson) {
             if (vEntry.value is num && (vEntry.value as num) > 0)
               vEntry.key: (vEntry.value as num).toDouble(),
       },
+      provider: vProvider is String && vProvider.trim().isNotEmpty ? vProvider.trim() : null,
+      monthlyFee: vFee is num && vFee > 0 ? vFee.toDouble() : null,
     );
   } on FormatException {
     return const AcRuns();

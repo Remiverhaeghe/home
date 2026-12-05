@@ -1,0 +1,1 @@
+Tarif de la maison : la boîte « Prix, puissances et budget » commence par un encart « Électricité de la maison » (fournisseur, abonnement mensuel, puis prix du kWh et heures creuses). Ces réglages valent pour toute la maison, une seule fois, et l'abonnement est retiré d'une facture avant de la comparer à l'estimation des clims.

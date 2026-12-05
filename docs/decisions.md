@@ -811,3 +811,9 @@ Décision : un bloc `today` range les trois cartes existantes dans une seule, gr
 Contexte : une ligne ne désignait un capteur que par son identifiant court, et Rémi ne savait jamais de quel capteur il s'agissait. Le journal évitait les noms de pièce pour ne rien dire de la maison.
 Décision : `FileDetailLog` ajoute « · pièce, étage » après le nom d'un capteur, et le nom et la pièce d'une clim après son adresse masquée. Il lit `maison.json` et `climatisations.json` du même dossier (le service d'arrière-plan n'a pas d'autre accès), au plus une fois par minute. Les adresses restent masquées. Le journal ne sort que par un geste de l'utilisateur (partage, pont PC).
 Écarté : écrire le lieu dans chaque appel (une trentaine de sites, certains en arrière-plan sans la maison) ; du JSON dans le journal (illisible à l'œil).
+
+## 2026-12-05 : un seul tarif pour la maison
+
+Contexte : Rémi pensait devoir saisir le prix du kWh pièce par pièce, alors qu'il a un seul abonnement. Dans le code le prix était déjà unique (`AcRuns`), mais noyé parmi les puissances par clim, sans fournisseur ni abonnement.
+Décision : un encart « Électricité de la maison » en tête de la boîte de réglages (fournisseur, abonnement mensuel, prix du kWh, heures creuses). Les nouveaux champs vivent dans `AcRuns` et son fichier, pas dans un second magasin. L'abonnement est retiré d'une facture avant la comparaison (`billEnergy`), car les heures de marche ne l'expliquent pas. Rien n'est lu chez le fournisseur : tarifs saisis, hors ligne.
+Écarté : récupérer les tarifs chez le fournisseur (accès réseau de plus, tarifs propres à chaque contrat) ; un second fichier de tarif (deux sources pour le même prix).
