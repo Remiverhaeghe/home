@@ -15,7 +15,11 @@ void main() {
   const vPlan = HousePlan(
     rooms: [
       PlanRoom(name: 'Salon', floor: 0, zones: [PlanZone(x: 0, y: 0, width: 6000, depth: 4000)]),
-      PlanRoom(name: 'Chambre', floor: 0, zones: [PlanZone(x: 6000, y: 0, width: 4000, depth: 4000)]),
+      PlanRoom(
+        name: 'Chambre',
+        floor: 0,
+        zones: [PlanZone(x: 6000, y: 0, width: 4000, depth: 4000)],
+      ),
     ],
     devices: [
       PlacedDevice(kind: PlanDeviceKind.sensor, ref: 'a', floor: 0, x: 3000, y: 2000),
@@ -30,8 +34,14 @@ void main() {
   );
   final vNow = DateTime(2026, 12, 5, 18);
   final vSensors = [
-    Sensor(name: 'a', readings: [Reading(at: vNow, temp: 22, humidity: 50)]),
-    Sensor(name: 'b', readings: [Reading(at: vNow, temp: 16.5, humidity: 55)]),
+    Sensor(
+      name: 'a',
+      readings: [Reading(at: vNow, temp: 22, humidity: 50)],
+    ),
+    Sensor(
+      name: 'b',
+      readings: [Reading(at: vNow, temp: 16.5, humidity: 55)],
+    ),
   ];
 
   testWidgets('la carte montre les pièces, la légende et la phrase des courbes', (pTester) async {
@@ -100,12 +110,7 @@ void main() {
         Scaffold(
           body: ListView(
             children: [
-              DashboardPlanBlock(
-                plan: vController,
-                sensors: vSensors,
-                house: vHouse,
-                onOpen: null,
-              ),
+              DashboardPlanBlock(plan: vController, sensors: vSensors, house: vHouse, onOpen: null),
             ],
           ),
         ),

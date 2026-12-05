@@ -80,7 +80,8 @@ class HeatField {
     for (final vSource in sources) {
       final vDx = (pX - vSource.x).toDouble();
       final vDy = (pY - vSource.y).toDouble();
-      rTemp += vSource.boost * exp(-(vDx * vDx + vDy * vDy) / (2 * vSource.radius * vSource.radius));
+      rTemp +=
+          vSource.boost * exp(-(vDx * vDx + vDy * vDy) / (2 * vSource.radius * vSource.radius));
     }
 
     return rTemp;
@@ -133,7 +134,10 @@ HeatGrid heatGrid(
   final vValues = Float64List(cols * vRows);
   for (var vRow = 0; vRow < vRows; vRow++) {
     for (var vCol = 0; vCol < cols; vCol++) {
-      final vTemp = pField.at((left + (vCol + 0.5) * vCell).round(), (top + (vRow + 0.5) * vCell).round());
+      final vTemp = pField.at(
+        (left + (vCol + 0.5) * vCell).round(),
+        (top + (vRow + 0.5) * vCell).round(),
+      );
       vValues[vRow * cols + vCol] = vTemp ?? double.nan;
     }
   }

@@ -186,7 +186,10 @@ class _HeatPainter extends CustomPainter {
           continue;
         }
         vPaint.color = Color(heatRampColor(vValue));
-        pCanvas.drawRect(Rect.fromLTWH(vCol * vCell, vRow * vCell, vCell + 0.6, vCell + 0.6), vPaint);
+        pCanvas.drawRect(
+          Rect.fromLTWH(vCol * vCell, vRow * vCell, vCell + 0.6, vCell + 0.6),
+          vPaint,
+        );
       }
     }
     for (final vContour in contours) {
