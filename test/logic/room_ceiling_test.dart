@@ -56,8 +56,12 @@ void main() {
       expect(normalizedCeiling(const RoomCeiling(high: 0.1)), isNull);
       expect(normalizedCeiling(const RoomCeiling(high: 9)), isNull);
       expect(normalizedCeiling(const RoomCeiling(high: 2.5))!.isSloped, isFalse);
-      final vLow = normalizedCeiling(const RoomCeiling(high: 2.5, low: 0.1, lowSide: CeilingSide.top));
-      final vSame = normalizedCeiling(const RoomCeiling(high: 2.5, low: 3, lowSide: CeilingSide.top));
+      final vLow = normalizedCeiling(
+        const RoomCeiling(high: 2.5, low: 0.1, lowSide: CeilingSide.top),
+      );
+      final vSame = normalizedCeiling(
+        const RoomCeiling(high: 2.5, low: 3, lowSide: CeilingSide.top),
+      );
 
       expect(vLow!.isSloped, isFalse);
       expect(vSame!.isSloped, isFalse);
