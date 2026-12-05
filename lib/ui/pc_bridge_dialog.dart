@@ -24,8 +24,11 @@ class _PcBridgeDialogState extends State<_PcBridgeDialog> {
   late final _port = TextEditingController(text: '${widget.current.port}');
   late final _token = TextEditingController(text: widget.current.token);
 
-  PcBridge get _value =>
-      PcBridge(host: _host.text.trim(), port: int.tryParse(_port.text.trim()) ?? 0, token: _token.text.trim());
+  PcBridge get _value => PcBridge(
+    host: _host.text.trim(),
+    port: int.tryParse(_port.text.trim()) ?? 0,
+    token: _token.text.trim(),
+  );
 
   @override
   void dispose() {

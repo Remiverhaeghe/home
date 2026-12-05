@@ -27,12 +27,9 @@ class PcBridge {
       PcBridge(host: host ?? this.host, port: port ?? this.port, token: token ?? this.token);
 }
 
-String pcBridgeJson(PcBridge pBridge) => const JsonEncoder.withIndent('  ').convert({
-  'version': 1,
-  'host': pBridge.host,
-  'port': pBridge.port,
-  'token': pBridge.token,
-});
+String pcBridgeJson(PcBridge pBridge) => const JsonEncoder.withIndent(
+  '  ',
+).convert({'version': 1, 'host': pBridge.host, 'port': pBridge.port, 'token': pBridge.token});
 
 /// Relit le fichier ; un fichier abîmé redonne un pont vide.
 PcBridge parsePcBridge(String pText) {
