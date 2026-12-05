@@ -7,7 +7,6 @@ import '../logic/units.dart';
 import '../state/ac_controller.dart';
 import '../state/plan_controller.dart';
 import '../state/sensors_controller.dart';
-import 'icon_badge.dart';
 import 'units_scope.dart';
 
 /// « Prête à quelle heure ? » : pour une pièce, une température et une heure choisies, l'heure où
@@ -96,7 +95,7 @@ class _HeatReadyCardState extends State<HeatReadyCard> {
           children: [
             Row(
               children: [
-                const IconBadge(icon: Icons.alarm, color: DeviceTones.plan),
+                const Icon(Icons.alarm),
                 const SizedBox(width: 12),
                 Expanded(child: Text(vTexts.heatReadyTitle, style: vTheme.titleMedium)),
               ],
