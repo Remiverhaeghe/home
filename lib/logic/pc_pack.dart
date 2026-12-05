@@ -80,9 +80,7 @@ String framesDump({
     ..writeln('trames : ${pFrames.length}')
     ..writeln('date : ${pNow.toIso8601String()}');
   for (final vFrame in pFrames) {
-    vBuffer.writeln(
-      vFrame.map((pByte) => pByte.toRadixString(16).padLeft(2, '0')).join(' '),
-    );
+    vBuffer.writeln(vFrame.map((pByte) => pByte.toRadixString(16).padLeft(2, '0')).join(' '));
   }
 
   return vBuffer.toString();
