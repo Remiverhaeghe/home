@@ -36,6 +36,9 @@ void main() {
     await pTester.tap(find.byKey(const Key('search-hit-Salon')));
     await pTester.pumpAndSettle();
 
+    // Fiche haute : le bouton des analyses doit être construit et entièrement à l'écran.
+    pTester.view.physicalSize = const Size(1080, 4200);
+    await pTester.pumpAndSettle();
     await pTester.scrollUntilVisible(find.text('Plus d\'analyses'), 300);
     await pTester.tap(find.text('Plus d\'analyses'));
     await pTester.pumpAndSettle();
