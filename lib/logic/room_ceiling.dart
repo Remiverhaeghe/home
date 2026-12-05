@@ -66,7 +66,7 @@ Map<String, Object> ceilingJson(RoomCeiling pCeiling) => {
   if (pCeiling.isSloped) 'lowSide': pCeiling.lowSide!.name,
 };
 
-RoomCeiling? parseCeiling(Object? pRaw) {
+RoomCeiling? ceilingFromJson(Object? pRaw) {
   if (pRaw is! Map<String, dynamic>) {
     return null;
   }

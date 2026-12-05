@@ -802,7 +802,7 @@ HousePlan parseHousePlan(String pText) {
               floor: vFloor,
               zones: vZones,
               scenes: parseScenes(vRaw['scenes']),
-              ceiling: parseCeiling(vRaw['ceiling']),
+              ceiling: ceilingFromJson(vRaw['ceiling']),
             ),
           ],
         );
