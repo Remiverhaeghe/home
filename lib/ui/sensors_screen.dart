@@ -442,100 +442,107 @@ class SensorsScreen extends StatelessWidget {
         icon: const Icon(Icons.file_open_outlined),
         label: Text(vTexts.importFile),
       ),
-      body: ListenableBuilder(
-        listenable: Listenable.merge([controller, ?houseController, ?listPrefs]),
-        builder: (pContext, _) {
-          final vSensors = controller.sensors;
-          if (vSensors.isEmpty) {
-            final vEmpty = Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Text(vTexts.sensorsEmpty, textAlign: TextAlign.center),
-              ),
-            );
-
-            return devicesTop == null ? vEmpty : ListView(children: [devicesTop!, vEmpty]);
-          }
-          final vHouse = houseController?.house ?? const House();
-          final vPrefs = listPrefs?.prefs ?? const ListPrefs();
-          final vNow = DateTime.now();
-          final vSections = listSections(vSensors, vHouse, vPrefs, vNow);
-          final vFresh = vSensors.where((pS) => isFreshSensor(pS, vHouse, vNow)).length;
-          final vTitled = vHouse.places.isNotEmpty;
-          final vItems = <Widget>[
-            ?devicesTop,
-            if (vPrefs.indicators.isNotEmpty)
-              HomeIndicatorsStrip(
-                values: indicatorValues(
-                  vPrefs.indicators,
-                  vSensors,
-                  vHouse,
-                  vNow,
-                  pForecast: weatherController?.forecast ?? const [],
-                ),
-              ),
-            if (listPrefs != null && vFresh > 0 && vPrefs.filter != ListFilter.fresh)
-              FreshSensorsCard(count: vFresh, onShow: () => listPrefs!.setFilter(ListFilter.fresh)),
-            if (vSections.isEmpty)
-              Column(
-                key: const Key('list-empty-filter'),
-                children: [
-                  Text(vTexts.listFilterEmpty, textAlign: TextAlign.center),
-                  TextButton(
-                    key: const Key('list-clear-filter'),
-                    onPressed: () => listPrefs?.setFilter(ListFilter.all),
-                    child: Text(vTexts.listFilterClear),
-                  ),
-                ],
-              ),
-            for (final vSection in vSections) ...[
-              if (!vSection.flat && (vTitled || vSection.favorites))
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    _sectionTitle(vTexts, vSection),
-                    style: Theme.of(pContext).textTheme.titleSmall,
-                  ),
-                ),
-              AdaptiveCards(
-                children: [
-                  for (final vSensor in vSection.sensors)
-                    SensorCard(
-                      sensor: vSensor,
-                      place: _roomOnly(vHouse.placeOf(vSensor.name), vSensor.name),
-                      favorite: vPrefs.favorites.contains(vSensor.name),
-                      onFavorite: listPrefs == null
-                          ? null
-                          : () => listPrefs!.toggleFavorite(vSensor.name),
-                      onTap: () => _openSensor(pContext, vSensor, vSensors, vHouse),
+      // Onglet Appareils : des tuiles, comme Pièces et Menu ; la liste des capteurs est derrière la
+      // tuile « Capteurs » (écran sans [devicesTop]).
+      body: devicesTop != null
+          ? ListView(padding: const EdgeInsets.only(bottom: 96), children: [devicesTop!])
+          : ListenableBuilder(
+              listenable: Listenable.merge([controller, ?houseController, ?listPrefs]),
+              builder: (pContext, _) {
+                final vSensors = controller.sensors;
+                if (vSensors.isEmpty) {
+                  final vEmpty = Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Text(vTexts.sensorsEmpty, textAlign: TextAlign.center),
                     ),
-                ],
-              ),
-            ],
-          ];
+                  );
 
-          final vList = RefreshIndicator(
-            onRefresh: () => _refresh(pContext),
-            child: ListView.separated(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-              itemCount: vItems.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 12),
-              itemBuilder: (_, pIndex) => vItems[pIndex],
+                  return devicesTop == null ? vEmpty : ListView(children: [devicesTop!, vEmpty]);
+                }
+                final vHouse = houseController?.house ?? const House();
+                final vPrefs = listPrefs?.prefs ?? const ListPrefs();
+                final vNow = DateTime.now();
+                final vSections = listSections(vSensors, vHouse, vPrefs, vNow);
+                final vFresh = vSensors.where((pS) => isFreshSensor(pS, vHouse, vNow)).length;
+                final vTitled = vHouse.places.isNotEmpty;
+                final vItems = <Widget>[
+                  ?devicesTop,
+                  if (vPrefs.indicators.isNotEmpty)
+                    HomeIndicatorsStrip(
+                      values: indicatorValues(
+                        vPrefs.indicators,
+                        vSensors,
+                        vHouse,
+                        vNow,
+                        pForecast: weatherController?.forecast ?? const [],
+                      ),
+                    ),
+                  if (listPrefs != null && vFresh > 0 && vPrefs.filter != ListFilter.fresh)
+                    FreshSensorsCard(
+                      count: vFresh,
+                      onShow: () => listPrefs!.setFilter(ListFilter.fresh),
+                    ),
+                  if (vSections.isEmpty)
+                    Column(
+                      key: const Key('list-empty-filter'),
+                      children: [
+                        Text(vTexts.listFilterEmpty, textAlign: TextAlign.center),
+                        TextButton(
+                          key: const Key('list-clear-filter'),
+                          onPressed: () => listPrefs?.setFilter(ListFilter.all),
+                          child: Text(vTexts.listFilterClear),
+                        ),
+                      ],
+                    ),
+                  for (final vSection in vSections) ...[
+                    if (!vSection.flat && (vTitled || vSection.favorites))
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          _sectionTitle(vTexts, vSection),
+                          style: Theme.of(pContext).textTheme.titleSmall,
+                        ),
+                      ),
+                    AdaptiveCards(
+                      children: [
+                        for (final vSensor in vSection.sensors)
+                          SensorCard(
+                            sensor: vSensor,
+                            place: _roomOnly(vHouse.placeOf(vSensor.name), vSensor.name),
+                            favorite: vPrefs.favorites.contains(vSensor.name),
+                            onFavorite: listPrefs == null
+                                ? null
+                                : () => listPrefs!.toggleFavorite(vSensor.name),
+                            onTap: () => _openSensor(pContext, vSensor, vSensors, vHouse),
+                          ),
+                      ],
+                    ),
+                  ],
+                ];
+
+                final vList = RefreshIndicator(
+                  onRefresh: () => _refresh(pContext),
+                  child: ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                    itemCount: vItems.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (_, pIndex) => vItems[pIndex],
+                  ),
+                );
+                if (seenNews == null) {
+                  return vList;
+                }
+
+                return Column(
+                  children: [
+                    WhatsNewCard(store: seenNews!),
+                    Expanded(child: vList),
+                  ],
+                );
+              },
             ),
-          );
-          if (seenNews == null) {
-            return vList;
-          }
-
-          return Column(
-            children: [
-              WhatsNewCard(store: seenNews!),
-              Expanded(child: vList),
-            ],
-          );
-        },
-      ),
     );
   }
 }

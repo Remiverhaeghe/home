@@ -84,6 +84,7 @@
   "dashStartTitle": "Écran de démarrage",
   "dashMoveUp": "Monter",
   "dashMoveDown": "Descendre",
+  "dashBlockToday": "Aujourd'hui (saint, météo, soleil)",
   "dashBlockWeather": "Météo",
   "dashBlockSun": "Lever et coucher du soleil",
   "dashBlockSaint": "Saint et fêtes du jour",

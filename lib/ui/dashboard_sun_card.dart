@@ -22,10 +22,18 @@ bool skyAnimationEnabled = true;
 const skyLoop = Duration(seconds: 40);
 
 class DashboardSunCard extends StatefulWidget {
-  const DashboardSunCard({super.key, required this.location, this.clock = DateTime.now});
+  const DashboardSunCard({
+    super.key,
+    required this.location,
+    this.clock = DateTime.now,
+    this.bare = false,
+  });
 
   final HouseLocation? location;
   final DateTime Function() clock;
+
+  /// Sans cadre : la carte « Aujourd'hui » la range avec le saint et la météo.
+  final bool bare;
 
   @override
   State<DashboardSunCard> createState() => _DashboardSunCardState();
@@ -74,63 +82,57 @@ class _DashboardSunCardState extends State<DashboardSunCard> with SingleTickerPr
         : sunTimes(vLocation.latitude, vLocation.longitude, _now);
     final vHour = DateFormat.Hm(Localizations.localeOf(pContext).toString());
 
-    return Card(
-      key: const Key('dash-sun'),
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            DashboardTitle(
-              icon: vTimes == null || (_now.isAfter(vTimes.sunrise) && _now.isBefore(vTimes.sunset))
-                  ? Icons.wb_sunny
-                  : Icons.nightlight_round,
-              iconKey: const Key('dash-sun-icon'),
-              text: vTexts.dashSunTitle,
-            ),
-            const SizedBox(height: 8),
-            if (vLocation == null)
-              Text(vTexts.dashSunNoLocation, key: const Key('dash-sun-nolocation'))
-            else if (vTimes == null)
-              Text(vTexts.dashSunNone)
-            else ...[
-              SizedBox(
-                height: 110,
-                // Schéma décoratif : le lever, le coucher et la durée du jour sont écrits dessous
-                child: ExcludeSemantics(
-                  child: RepaintBoundary(
-                    child: CustomPaint(
-                      key: const Key('dash-sun-arc'),
-                      size: Size.infinite,
-                      painter: _SunArcPainter(
-                        progress: sunProgress(vTimes, _now),
-                        before: _now.isBefore(vTimes.sunrise),
-                        sky: _sky,
-                      ),
+    return dashCard(
+      pKey: const Key('dash-sun'),
+      pBare: widget.bare,
+      pChild: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DashboardTitle(
+            icon: vTimes == null || (_now.isAfter(vTimes.sunrise) && _now.isBefore(vTimes.sunset))
+                ? Icons.wb_sunny
+                : Icons.nightlight_round,
+            iconKey: const Key('dash-sun-icon'),
+            text: vTexts.dashSunTitle,
+          ),
+          const SizedBox(height: 8),
+          if (vLocation == null)
+            Text(vTexts.dashSunNoLocation, key: const Key('dash-sun-nolocation'))
+          else if (vTimes == null)
+            Text(vTexts.dashSunNone)
+          else ...[
+            SizedBox(
+              height: 110,
+              // Schéma décoratif : le lever, le coucher et la durée du jour sont écrits dessous
+              child: ExcludeSemantics(
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    key: const Key('dash-sun-arc'),
+                    size: Size.infinite,
+                    painter: _SunArcPainter(
+                      progress: sunProgress(vTimes, _now),
+                      before: _now.isBefore(vTimes.sunrise),
+                      sky: _sky,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                spacing: 16,
-                children: [
-                  Text(
-                    vTexts.dashSunrise(vHour.format(vTimes.sunrise)),
-                    key: const Key('dash-rise'),
-                  ),
-                  Text(vTexts.dashSunset(vHour.format(vTimes.sunset)), key: const Key('dash-set')),
-                ],
-              ),
-              Text(
-                vTexts.dashDayLength(dayLength(vTimes).inHours, dayLength(vTimes).inMinutes % 60),
-                style: vTheme.textTheme.bodySmall,
-              ),
-            ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 16,
+              children: [
+                Text(vTexts.dashSunrise(vHour.format(vTimes.sunrise)), key: const Key('dash-rise')),
+                Text(vTexts.dashSunset(vHour.format(vTimes.sunset)), key: const Key('dash-set')),
+              ],
+            ),
+            Text(
+              vTexts.dashDayLength(dayLength(vTimes).inHours, dayLength(vTimes).inMinutes % 60),
+              style: vTheme.textTheme.bodySmall,
+            ),
           ],
-        ),
+        ],
       ),
     );
   }

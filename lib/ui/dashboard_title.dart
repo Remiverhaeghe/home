@@ -21,3 +21,17 @@ class DashboardTitle extends StatelessWidget {
     );
   }
 }
+
+/// Carte d'un bloc de l'accueil. [pBare] la rend sans cadre ni marge, pour la ranger dans la carte
+/// « Aujourd'hui » : la clé reste sur le contenu, les tests et les liens la retrouvent.
+Widget dashCard({required Key pKey, required bool pBare, required Widget pChild}) {
+  if (pBare) {
+    return KeyedSubtree(key: pKey, child: pChild);
+  }
+
+  return Card(
+    key: pKey,
+    margin: EdgeInsets.zero,
+    child: Padding(padding: const EdgeInsets.all(16), child: pChild),
+  );
+}

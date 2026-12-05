@@ -33,6 +33,7 @@ import 'dashboard_quick_block.dart';
 import 'dashboard_running_block.dart';
 import 'dashboard_saint_card.dart';
 import 'dashboard_sun_card.dart';
+import 'dashboard_today_card.dart';
 import 'home_indicators_strip.dart';
 import 'units_scope.dart';
 import 'dashboard_title.dart';
@@ -124,6 +125,12 @@ class DashboardScreen extends StatelessWidget {
     final vHouse = houseController?.house ?? const House();
 
     return switch (pBlock) {
+      DashBlock.today => DashboardTodayCard(
+        weather: weatherController,
+        sensors: controller.sensors,
+        house: vHouse,
+        clock: clock,
+      ),
       DashBlock.weather => DashboardOutsideCard(
         weather: weatherController,
         sensors: controller.sensors,

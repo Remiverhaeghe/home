@@ -1,0 +1,1 @@
+Accueil : une carte « Aujourd'hui » réunit la date et le saint du jour, la météo dehors, et le lever et le coucher du soleil avec le ciel animé, au lieu de trois cartes en bas de page. Un accueil qui montrait déjà les trois à part la reçoit à la place de la météo.
