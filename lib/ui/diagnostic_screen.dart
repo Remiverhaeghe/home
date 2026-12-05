@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 import '../ble/tp357_link.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/history_capture.dart';
-import '../logic/pc_bridge.dart';
 import '../logic/pc_pack.dart';
 import '../logic/tp357.dart';
 import '../net/pc_link.dart';
