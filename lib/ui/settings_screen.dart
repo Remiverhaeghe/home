@@ -16,6 +16,8 @@ import 'about_exchange_section.dart';
 import 'about_mode_section.dart';
 import 'about_recovery_section.dart';
 import 'about_screen.dart';
+import 'entry_card.dart';
+import 'theme.dart';
 import 'about_settings_section.dart';
 import 'window_rules_section.dart';
 
@@ -60,13 +62,12 @@ class SettingsScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           if (vLog != null)
-            ListTile(
+            EntryCard(
               key: const Key('settings-about'),
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.info_outline),
-              title: Text(vTexts.aboutOpen),
-              subtitle: Text(vTexts.settingsAboutHint),
-              trailing: const Icon(Icons.chevron_right),
+              icon: Icons.info_outline,
+              color: HomeColors.of(pContext).humidity,
+              title: vTexts.aboutOpen,
+              subtitle: vTexts.settingsAboutHint,
               onTap: () => Navigator.of(pContext).push(
                 MaterialPageRoute<void>(
                   builder: (_) => AboutScreen(
@@ -97,13 +98,12 @@ class SettingsScreen extends StatelessWidget {
             AboutAccessSection(access: vAccess),
           ],
           if (logs case final WidgetBuilder vLogs)
-            ListTile(
+            EntryCard(
               key: const Key('settings-logs'),
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.receipt_long_outlined),
-              title: Text(vTexts.logsOpen),
-              subtitle: Text(vTexts.logsHint),
-              trailing: const Icon(Icons.chevron_right),
+              icon: Icons.receipt_long_outlined,
+              color: HomeColors.of(pContext).warning,
+              title: vTexts.logsOpen,
+              subtitle: vTexts.logsHint,
               onTap: () => Navigator.of(pContext).push(MaterialPageRoute<void>(builder: vLogs)),
             )
           else ...[
