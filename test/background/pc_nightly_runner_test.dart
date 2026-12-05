@@ -18,10 +18,9 @@ void main() {
   });
   tearDown(() => vFolder.deleteSync(recursive: true));
 
-  Future<void> bridge({bool pNightly = true, String pToken = 'jeton-secret'}) =>
-      FilePcBridgeStore(File('${vFolder.path}/pont-pc.json')).save(
-        PcBridge(host: '192.168.1.20', port: 8765, token: pToken, nightly: pNightly),
-      );
+  Future<void> bridge({bool pNightly = true, String pToken = 'jeton-secret'}) => FilePcBridgeStore(
+    File('${vFolder.path}/pont-pc.json'),
+  ).save(PcBridge(host: '192.168.1.20', port: 8765, token: pToken, nightly: pNightly));
 
   test('sans envoi de nuit choisi ou sans pont valide, rien ne part', () async {
     final vLink = FakePcLink();
@@ -47,7 +46,10 @@ void main() {
     expect(vNames.any((pN) => pN.startsWith('home-rapport')), isFalse);
     expect(vLink.sent.expand((pS) => pS.$3).toList().length, greaterThan(0));
     // Le jeton ne fait pas partie du dépôt
-    expect(String.fromCharCodes(vLink.sent.expand((pS) => pS.$3).toList()), isNot(contains('jeton-secret')));
+    expect(
+      String.fromCharCodes(vLink.sent.expand((pS) => pS.$3).toList()),
+      isNot(contains('jeton-secret')),
+    );
 
     final vAgain = await sendNightlyIfDue(
       pFolder: vFolder,

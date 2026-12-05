@@ -40,9 +40,11 @@ class PcBridge {
   );
 }
 
-String pcBridgeJson(PcBridge pBridge) => const JsonEncoder.withIndent(
-  '  ',
-).convert({'version': 1, 'host': pBridge.host, 'port': pBridge.port, 'token': pBridge.token,
+String pcBridgeJson(PcBridge pBridge) => const JsonEncoder.withIndent('  ').convert({
+  'version': 1,
+  'host': pBridge.host,
+  'port': pBridge.port,
+  'token': pBridge.token,
   if (pBridge.nightly) 'nightly': true,
 });
 
@@ -83,6 +85,8 @@ const nightlyHour = 3;
 bool nightlyDue(DateTime pNow, DateTime? pLastSent) =>
     pNow.hour >= nightlyHour &&
     (pLastSent == null ||
-        DateTime(pLastSent.year, pLastSent.month, pLastSent.day).isBefore(
-          DateTime(pNow.year, pNow.month, pNow.day),
-        ));
+        DateTime(
+          pLastSent.year,
+          pLastSent.month,
+          pLastSent.day,
+        ).isBefore(DateTime(pNow.year, pNow.month, pNow.day)));
