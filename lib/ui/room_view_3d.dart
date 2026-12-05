@@ -228,8 +228,7 @@ class _Room3dPainter extends CustomPainter {
       return;
     }
     // Du côté de l'œil, le mur est un simple liseré : on garde le sol visible.
-    double depthAt(Pt3 pPoint) =>
-        camera.project(pPoint, pCenter, radius: pRadius, scale: 1).depth;
+    double depthAt(Pt3 pPoint) => camera.project(pPoint, pCenter, radius: pRadius, scale: 1).depth;
     final vFacing =
         depthAt(Pt3(pWall.midX + pWall.outX * 100.0, pWall.midY + pWall.outY * 100.0, 0)) <
         depthAt(Pt3(pWall.midX.toDouble(), pWall.midY.toDouble(), 0));

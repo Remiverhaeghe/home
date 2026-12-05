@@ -18,7 +18,11 @@ void main() {
   const vPlan = HousePlan(
     rooms: [
       vSalon,
-      PlanRoom(name: 'Chambre', floor: 0, zones: [PlanZone(x: 6000, y: 0, width: 3000, depth: 4000)]),
+      PlanRoom(
+        name: 'Chambre',
+        floor: 0,
+        zones: [PlanZone(x: 6000, y: 0, width: 3000, depth: 4000)],
+      ),
     ],
   );
   const vField = HeatField(
