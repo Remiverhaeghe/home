@@ -22,6 +22,7 @@ void main() {
     List<AcUnit> pUnits = const [AcUnit(name: 'Salle de bain', host: '10.0.0.2')],
     List<AutoRule> pRules = const [],
     List<String> pSensorNames = const [],
+    List<AcUnit> pCloud = const [],
   }) async {
     pTester.view.physicalSize = const Size(800, 1800);
     pTester.view.devicePixelRatio = 1;
@@ -32,7 +33,7 @@ void main() {
     vPlan = PlanController(vStore, vAc, SensorsController(MemorySensorStore()));
     await vPlan.load();
     await pTester.pumpWidget(
-      localized(RulesScreen(plan: vPlan, ac: vAc, sensorNames: pSensorNames)),
+      localized(RulesScreen(plan: vPlan, ac: vAc, sensorNames: pSensorNames, cloudUnits: pCloud)),
     );
   }
 
@@ -219,5 +220,32 @@ void main() {
     await pTester.pump();
 
     expect(find.byTooltip('Retirer la condition'), findsNothing);
+  });
+
+  testWidgets('une clim du compte Daikin se règle en température seulement', (pTester) async {
+    await open(
+      pTester,
+      pCloud: const [AcUnit(name: 'Salon canapé', host: 'onecta:abc')],
+    );
+
+    await pTester.tap(find.text('Ajouter une règle'));
+    await pTester.pumpAndSettle();
+    // La première clim de la liste est celle du réseau : on choisit celle du compte Daikin
+    await pTester.tap(find.byType(DropdownButton<String>));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.text('Salon canapé').last);
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Humidité'), findsNothing);
+    expect(find.textContaining('ne donnent pas l\'humidité'), findsOneWidget);
+
+    await pTester.enterText(find.widgetWithText(TextField, 'Seuil'), '24');
+    await pTester.tap(find.text('Enregistrer'));
+    await pTester.pumpAndSettle();
+
+    final vRule = vStore.saved.rules.single;
+    expect(vRule.acHost, 'onecta:abc');
+    expect(vRule.metric, AutoMetric.temperature);
+    expect(find.textContaining('Salon canapé : Température au-dessus de 24'), findsOneWidget);
   });
 }
