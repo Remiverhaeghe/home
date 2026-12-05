@@ -1309,6 +1309,7 @@
   "quietRoomsHint": "Courbe presque plate depuis plusieurs jours : la pièce est peut-être inoccupée ou fermée. Si personne n'y va, tu peux la chauffer moins.",
   "quietRoomsLine": "{room} : {temp} d'écart par jour, {humidity} points d'humidité (sur {days} jours)",
   "@quietRoomsLine": {"placeholders": {"room": {"type": "String"}, "temp": {"type": "String"}, "humidity": {"type": "String"}, "days": {"type": "int"}}},
+  "roomsExchangeTitle": "Échanges avec Atelier",
   "atelierTitle": "Dimensions pour Atelier",
   "atelierHint": "Range un fichier avec la surface et la hauteur de chaque pièce, en millimètres, que ton appli de travaux peut lire. Rien n'est envoyé.",
   "atelierExport": "Enregistrer le fichier",

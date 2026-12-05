@@ -1,0 +1,1 @@
+- Écran des pièces : les échanges avec Atelier (dimensions, dépenses du chantier) se rangent dans un bloc « Échanges avec Atelier » replié.

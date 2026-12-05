@@ -348,14 +348,23 @@ class RoomsScreen extends StatelessWidget {
                   ),
                 ),
               RoomsQuietSection(sensors: sensors.sensors, house: house.house, now: clock()),
-              if (saveFile != null) RoomsAtelierSection(house: house.house, saveFile: saveFile!),
-              if (saveFile != null && budget != null && pickFile != null)
-                RoomsChantierSection(
-                  budget: budget!,
-                  saveFile: saveFile!,
-                  pickFile: pickFile!,
-                  clock: clock,
-                  ac: ac,
+              if (saveFile != null)
+                ExpansionTile(
+                  key: const Key('rooms-exchange'),
+                  tilePadding: EdgeInsets.zero,
+                  title: Text(vTexts.roomsExchangeTitle, style: Theme.of(pContext).textTheme.titleMedium),
+                  expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    RoomsAtelierSection(house: house.house, saveFile: saveFile!),
+                    if (budget != null && pickFile != null)
+                      RoomsChantierSection(
+                        budget: budget!,
+                        saveFile: saveFile!,
+                        pickFile: pickFile!,
+                        clock: clock,
+                        ac: ac,
+                      ),
+                  ],
                 ),
               RoomsAnalysisSection(
                 sensors: sensors.sensors,
