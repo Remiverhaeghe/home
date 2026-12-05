@@ -255,6 +255,7 @@ class _HeatingDialogState extends State<_HeatingDialog> {
   late final _fee = TextEditingController(text: _text(widget.ac.runs.monthlyFee));
   late int? _offFrom = widget.ac.runs.offPeak?.startHour;
   late int? _offTo = widget.ac.runs.offPeak?.endHour;
+  bool _hoursFilled = false;
   late final _kw = {
     for (final vUnit in widget.ac.reportUnits)
       vUnit.host: TextEditingController(text: _text(widget.ac.runs.kwByHost[vUnit.host])),
@@ -268,6 +269,12 @@ class _HeatingDialogState extends State<_HeatingDialog> {
     _fee.text = _text(pTariff.monthlyFee);
     _price.text = _text(pTariff.pricePerKwh);
     _offPrice.text = _text(pTariff.offPeakPrice);
+    // Les heures creuses suivent le forfait : celles de l'option, ou aucune pour la Base
+    setState(() {
+      _offFrom = pTariff.offPeakFrom;
+      _offTo = pTariff.offPeakTo;
+      _hoursFilled = pTariff.offPeakFrom != null;
+    });
   }
 
   static double? _parse(String pText) {
@@ -367,6 +374,15 @@ class _HeatingDialogState extends State<_HeatingDialog> {
               value: _offTo,
               onChanged: (pHour) => setState(() => _offTo = pHour),
             ),
+            if (_hoursFilled)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  vTexts.heatingOffHoursHint(_offFrom!, _offTo!),
+                  key: const Key('off-peak-hint'),
+                  style: Theme.of(pContext).textTheme.bodySmall,
+                ),
+              ),
             TextField(
               controller: _budget,
               keyboardType: vKeyboard,

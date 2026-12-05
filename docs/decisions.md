@@ -919,3 +919,9 @@ Décision : la liste vit dans un bloc replié « Sondes du poêle et des clims �
 Contexte : l'écran Climatisations et l'écran Onecta montraient deux cartes différentes (modes, « Allumer à », capteur lié, températures), et les clims dont le module refuse l'accès local n'existent que dans le compte.
 Décision : `ClimCard` ne connaît pas l'origine de la clim ; `AcCard` et `OnectaClimCard` lui passent l'état et les commandes. Les réglages du compte passent dans une feuille ouverte par l'icône du nuage, `OnectaScreen` disparaît. Le capteur de pièce d'une clim du compte est gardé dans `onecta.json` (`sensorLinks`) et le plan le préfère à la sonde de la clim quand il a une mesure. Le retrait n'existe que pour les clims du réseau.
 Écarté : deux écrans qui se ressemblent (les écarts reviennent à chaque évolution) ; retirer une clim du compte d'ici (elle reviendrait à la lecture suivante).
+
+## 2026-12-05 : heures creuses remplies avec le forfait
+
+Contexte : la décision du même jour sur les valeurs de départ laissait les heures creuses vides, « elles dépendent du contrat ». Rémi les connaît d'avance et veut qu'elles suivent le forfait choisi.
+Décision : l'option Heures creuses de `regulatedTariffs` porte une plage de départ (22 h à 6 h, la plage courante) ; la choisir remplit début et fin, l'option Base les vide. Une ligne sous les deux champs dit que la plage est celle d'usage et qu'elle se corrige selon le compteur. Cette décision remplace celle du même jour sur ce point.
+Écarté : plusieurs plages (le modèle `OffPeak` n'en a qu'une) ; lire les heures chez le fournisseur (un accès réseau de plus).
