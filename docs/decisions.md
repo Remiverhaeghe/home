@@ -835,6 +835,11 @@ Contexte : chaque ligne de pièce alignait étage, « la plus fraîche », « la
 Décision : une pastille d'état à gauche (couleur et icône, pour ne pas reposer sur la couleur seule), deux icônes à côté du nom avec le texte en infobulle et pour le lecteur d'écran, et la plage visée seulement quand l'humidité en sort. Les cartes de conseils gardent leurs phrases, qui portent une action.
 Écarté : supprimer le texte sans l'infobulle (perte pour le lecteur d'écran) ; refondre tout l'écran d'un coup (les sections du bas, plan, sondes, analyses, se reprennent une à une).
 
+## 2026-12-05 : les échanges avec Atelier passent dans un bloc replié
+
+Contexte : l'écran des pièces finissait par deux blocs d'export et d'import (dimensions, dépenses du chantier) que Rémi utilise rarement, au même niveau que l'état des pièces.
+Décision : les deux sections vivent dans un bloc « Échanges avec Atelier » replié, visible seulement quand l'enregistrement de fichiers est possible. La liste des sondes garde sa place : elle sert à les ranger et ses fiches se testent une à une.
+Écarté : replier la liste des sondes (chaque ligne ouvre une fiche, la cacher coûte un geste de plus à chaque visite) ; une page à part (un écran de plus pour deux boutons).
 ## 2026-12-05 : l'analyse d'un capteur garde l'essentiel en haut
 
 Contexte : la fiche d'un capteur empilait une douzaine de sections (analyses, périodes, notes, courbe, pourquoi froid, tendances, journée type, an dernier, comparaison), pour un défilement très long.
