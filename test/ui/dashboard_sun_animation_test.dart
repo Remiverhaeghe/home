@@ -43,7 +43,10 @@ void main() {
   for (final (vName, vConditions) in [
     ('pluie', const OutdoorNow(sky: SkyKind.rain, isDay: true, temp: 8, humidity: 90, rainMm: 2)),
     ('neige et gel', const OutdoorNow(sky: SkyKind.snow, isDay: true, temp: -2, humidity: 90)),
-    ('orage et vent', const OutdoorNow(sky: SkyKind.thunder, isDay: true, temp: 18, humidity: 80, windKmh: 50)),
+    (
+      'orage et vent',
+      const OutdoorNow(sky: SkyKind.thunder, isDay: true, temp: 18, humidity: 80, windKmh: 50),
+    ),
     ('brouillard', const OutdoorNow(sky: SkyKind.fog, isDay: true, temp: 6, humidity: 99)),
     ('ciel couvert', const OutdoorNow(sky: SkyKind.cloudy, isDay: true, temp: 12, humidity: 70)),
   ]) {

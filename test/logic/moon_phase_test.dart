@@ -40,7 +40,11 @@ void main() {
   });
 
   test('l\'âge reste dans la lunaison, y compris avant la date de référence', () {
-    for (final vAt in [DateTime.utc(1990, 5, 5), DateTime.utc(2000, 1, 6), DateTime.utc(2040, 7, 1)]) {
+    for (final vAt in [
+      DateTime.utc(1990, 5, 5),
+      DateTime.utc(2000, 1, 6),
+      DateTime.utc(2040, 7, 1),
+    ]) {
       final vPhase = moonPhase(vAt);
 
       expect(vPhase.age, inInclusiveRange(0, synodicMonth));

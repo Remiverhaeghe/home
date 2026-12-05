@@ -29,7 +29,9 @@ class DashboardForecastDays extends StatelessWidget {
         children: [
           Icon(pIcon, size: 13, color: pColor),
           const SizedBox(width: 3),
-          Flexible(child: Text(pText, style: vTheme.bodySmall, overflow: TextOverflow.ellipsis)),
+          Flexible(
+            child: Text(pText, style: vTheme.bodySmall, overflow: TextOverflow.ellipsis),
+          ),
         ],
       ),
     );
@@ -70,7 +72,9 @@ class DashboardForecastDays extends StatelessWidget {
                     if (vForecast.tempMin != null)
                       Text(
                         vUnits.tempCompact(vForecast.tempMin!),
-                        style: vTheme.bodySmall?.copyWith(color: vTheme.bodySmall?.color?.withValues(alpha: 0.7)),
+                        style: vTheme.bodySmall?.copyWith(
+                          color: vTheme.bodySmall?.color?.withValues(alpha: 0.7),
+                        ),
                       ),
                     if ((vForecast.snowCm ?? 0) >= 0.1)
                       line(

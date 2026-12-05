@@ -75,7 +75,10 @@ void main() {
     expect(skyEffectsOf(_now(SkyKind.fog)).fog, isTrue);
     expect(skyEffectsOf(_now(SkyKind.cloudy)).overcast, isTrue);
     expect(skyEffectsOf(_now(SkyKind.partly)).overcast, isFalse);
-    expect(skyEffectsOf(_now(SkyKind.rain)).light, lessThan(skyEffectsOf(_now(SkyKind.cloudy)).light));
+    expect(
+      skyEffectsOf(_now(SkyKind.rain)).light,
+      lessThan(skyEffectsOf(_now(SkyKind.cloudy)).light),
+    );
   });
 
   test('deux ciels identiques sont égaux', () {

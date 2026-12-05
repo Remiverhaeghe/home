@@ -36,4 +36,3 @@ String skyLabel(AppLocalizations pTexts, SkyKind pSky) => switch (pSky) {
   SkyKind.snow => pTexts.dashSkySnow,
   SkyKind.thunder => pTexts.dashSkyThunder,
 };
-
