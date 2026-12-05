@@ -99,6 +99,20 @@ class OnectaController extends ChangeNotifier {
     await _save(_data.copyWith(quickSetpoint: vSnapped));
   }
 
+  /// Capteurs choisis pour les clims du compte, par clé de clim.
+  Map<String, String> get sensorLinks => Map.unmodifiable(_data.sensorLinks);
+
+  /// Relie une clim du compte au capteur de sa pièce, ou la délie avec null.
+  Future<void> linkSensor(OnectaClim pClim, String? pSensorName) async {
+    final vLinks = Map.of(_data.sensorLinks);
+    if (pSensorName == null) {
+      vLinks.remove(pClim.key);
+    } else {
+      vLinks[pClim.key] = pSensorName;
+    }
+    await _save(_data.copyWith(sensorLinks: vLinks));
+  }
+
   Future<void> setPollMinutes(int pMinutes) async {
     if (OnectaData.pollChoices.contains(pMinutes)) {
       await _save(_data.copyWith(pollMinutes: pMinutes));
@@ -131,6 +145,7 @@ class OnectaController extends ChangeNotifier {
       OnectaData(
         credentials: OnectaCredentials(clientId: vId, clientSecret: vSecret),
         budget: _data.budget,
+        sensorLinks: _data.sensorLinks,
       ),
     );
     await detail?.note('onecta', 'identifiants enregistrés');
@@ -443,6 +458,7 @@ class OnectaController extends ChangeNotifier {
         budget: _data.budget,
         pollMinutes: _data.pollMinutes,
         quickSetpoint: _data.quickSetpoint,
+        sensorLinks: _data.sensorLinks,
       ),
     );
   }

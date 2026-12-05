@@ -2,12 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/onecta.dart';
 import 'package:home/logic/onecta_account.dart';
+import 'package:home/logic/reading.dart';
 import 'package:home/net/onecta_link.dart';
+import 'package:home/state/ac_controller.dart';
 import 'package:home/state/onecta_controller.dart';
+import 'package:home/state/sensors_controller.dart';
+import 'package:home/storage/ac_store.dart';
 import 'package:home/storage/onecta_store.dart';
-import 'package:home/ui/onecta_screen.dart';
-import 'package:home/ui/onecta_setpoint_row.dart';
+import 'package:home/storage/sensor_store.dart';
+import 'package:home/ui/ac_screen.dart';
+import 'package:home/ui/debounced_setpoint.dart';
 
+import '../support/fake_daikin.dart';
 import '../support/localized.dart';
 
 class _Link implements OnectaLink {
@@ -43,6 +49,15 @@ class _Link implements OnectaLink {
       sent.add(pCommand.characteristic);
 }
 
+OnectaData _connected() => OnectaData(
+  credentials: const OnectaCredentials(clientId: 'i', clientSecret: 's'),
+  tokens: OnectaTokens(
+    access: 'a',
+    refresh: 'r',
+    expiresAt: DateTime.now().add(const Duration(hours: 1)),
+  ),
+);
+
 void main() {
   late OnectaController vController;
   late _Link vLink;
@@ -55,10 +70,23 @@ void main() {
     vLink = _Link();
     vController = OnectaController(MemoryOnectaStore(pData), vLink);
     await vController.load();
+    final vAc = AcController(MemoryAcStore(), FakeDaikinLink());
+    await vAc.load();
+    final vSensors = SensorsController(
+      MemorySensorStore([
+        Sensor(
+          name: 'TP357 (1A2B)',
+          readings: [Reading(at: DateTime(2026, 12, 1, 8), temp: 21.5, humidity: 48)],
+        ),
+      ]),
+    );
+    await vSensors.load();
     await pTester.pumpWidget(
       localized(
-        OnectaScreen(
-          controller: vController,
+        AcScreen(
+          controller: vAc,
+          sensors: vSensors,
+          onecta: vController,
           openBrowser: (pUri) async {
             vOpened = pUri;
 
@@ -70,8 +98,14 @@ void main() {
     await pTester.pumpAndSettle();
   }
 
+  Future<void> openAccount(WidgetTester pTester) async {
+    await pTester.tap(find.byKey(const Key('ac-account')));
+    await pTester.pumpAndSettle();
+  }
+
   testWidgets('saisie des identifiants puis connexion dans le navigateur', (pTester) async {
     await show(pTester);
+    await openAccount(pTester);
     expect(find.byKey(const Key('onecta-connect')), findsNothing);
     await pTester.tap(find.byKey(const Key('onecta-credentials')));
     await pTester.pumpAndSettle();
@@ -88,100 +122,80 @@ void main() {
     expect(find.textContaining('navigateur'), findsOneWidget);
   });
 
-  testWidgets('compte connecté : climatisation, commande et compteur', (pTester) async {
-    await show(
-      pTester,
-      pData: OnectaData(
-        credentials: const OnectaCredentials(clientId: 'i', clientSecret: 's'),
-        tokens: OnectaTokens(
-          access: 'a',
-          refresh: 'r',
-          expiresAt: DateTime.now().add(const Duration(hours: 1)),
-        ),
-      ),
-    );
+  testWidgets('compte connecté : la clim a la carte commune, la commande et le compteur', (
+    pTester,
+  ) async {
+    await show(pTester, pData: _connected());
     expect(find.text('Salon'), findsOneWidget);
-    expect(find.text('Consigne 20 °C'), findsOneWidget);
-    await pTester.tap(find.byKey(const Key('onecta-more-d/c')));
+    expect(find.text('Consigne 20,0 °C'), findsOneWidget);
+    expect(find.text('Température mesurée 19,5 °C'), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('clim-more-d/c')));
     await pTester.pump();
     expect(find.text('Consigne 20,5 °C'), findsOneWidget);
     expect(vLink.sent, isEmpty);
     await pTester.pump(onectaSetpointDelay);
     await pTester.pumpAndSettle();
-    await pTester.tap(find.byKey(const Key('onecta-power-d/c')));
+    await pTester.tap(find.byKey(const Key('clim-power-d/c')));
     await pTester.pumpAndSettle();
     expect(vLink.sent, ['temperatureControl', 'onOffMode']);
+    await openAccount(pTester);
     expect(find.textContaining('sur 200'), findsOneWidget);
     await pTester.tap(find.byKey(const Key('onecta-logout')));
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('onecta-connect')), findsOneWidget);
   });
 
+  testWidgets('les cinq modes sont proposés et changent le mode du compte', (pTester) async {
+    await show(pTester, pData: _connected());
+
+    for (final vName in ['auto', 'cool', 'heat', 'dry', 'fan']) {
+      expect(find.byKey(Key('clim-mode-$vName-d/c')), findsOneWidget);
+    }
+    await pTester.tap(find.byKey(const Key('clim-mode-cool-d/c')));
+    await pTester.pumpAndSettle();
+
+    expect(vLink.sent, ['operationMode']);
+    expect(vController.clims.single.mode, OnectaMode.cooling);
+  });
+
   testWidgets('plusieurs appuis sur + ne font qu\'un appel, envoyé après le délai', (
     pTester,
   ) async {
-    await show(
-      pTester,
-      pData: OnectaData(
-        credentials: const OnectaCredentials(clientId: 'i', clientSecret: 's'),
-        tokens: OnectaTokens(
-          access: 'a',
-          refresh: 'r',
-          expiresAt: DateTime.now().add(const Duration(hours: 1)),
-        ),
-      ),
-    );
+    await show(pTester, pData: _connected());
     for (var vTap = 0; vTap < 4; vTap++) {
-      await pTester.tap(find.byKey(const Key('onecta-more-d/c')));
+      await pTester.tap(find.byKey(const Key('clim-more-d/c')));
       await pTester.pump(const Duration(milliseconds: 300));
     }
 
-    expect(find.text('Consigne 22 °C'), findsOneWidget);
+    expect(find.text('Consigne 22,0 °C'), findsOneWidget);
     expect(vLink.sent, isEmpty);
 
     await pTester.pump(onectaSetpointDelay);
     await pTester.pumpAndSettle();
 
     expect(vLink.sent, ['temperatureControl']);
-    expect(find.text('Consigne 22 °C'), findsOneWidget);
+    expect(find.text('Consigne 22,0 °C'), findsOneWidget);
   });
 
   testWidgets('« Allumer à 21 °C » envoie la marche et la consigne, pas le mode déjà bon', (
     pTester,
   ) async {
-    await show(
-      pTester,
-      pData: OnectaData(
-        credentials: const OnectaCredentials(clientId: 'i', clientSecret: 's'),
-        tokens: OnectaTokens(
-          access: 'a',
-          refresh: 'r',
-          expiresAt: DateTime.now().add(const Duration(hours: 1)),
-        ),
-      ),
-    );
+    await show(pTester, pData: _connected());
 
-    await pTester.tap(find.byKey(const Key('onecta-quick-d/c')));
+    await pTester.tap(find.byKey(const Key('clim-quick-d/c')));
     await pTester.pumpAndSettle();
 
     expect(vLink.sent, ['onOffMode', 'temperatureControl']);
-    expect(find.byKey(const Key('onecta-quick-d/c')), findsNothing);
-    expect(find.text('Consigne 21 °C'), findsNWidgets(2));
+    expect(find.byKey(const Key('clim-quick-d/c')), findsNothing);
+    expect(find.text('Consigne 21,0 °C'), findsOneWidget);
   });
 
-  testWidgets('la consigne du bouton se règle et change la consigne envoyée', (pTester) async {
-    await show(
-      pTester,
-      pData: OnectaData(
-        credentials: const OnectaCredentials(clientId: 'i', clientSecret: 's'),
-        tokens: OnectaTokens(
-          access: 'a',
-          refresh: 'r',
-          expiresAt: DateTime.now().add(const Duration(hours: 1)),
-        ),
-      ),
-    );
+  testWidgets('la consigne du bouton se règle dans le compte et change la consigne envoyée', (
+    pTester,
+  ) async {
+    await show(pTester, pData: _connected());
 
+    await openAccount(pTester);
     await pTester.ensureVisible(find.byKey(const Key('onecta-quick-more')));
     await pTester.tap(find.byKey(const Key('onecta-quick-more')));
     await pTester.tap(find.byKey(const Key('onecta-quick-more')));
@@ -189,8 +203,23 @@ void main() {
     expect(vController.quickSetpoint, 22);
     expect(find.textContaining('Allumer à 22'), findsOneWidget);
 
-    await pTester.tap(find.byKey(const Key('onecta-quick-d/c')));
+    await pTester.tapAt(const Offset(5, 5));
     await pTester.pumpAndSettle();
-    expect(find.text('Consigne 22 °C'), findsNWidgets(2));
+    await pTester.tap(find.byKey(const Key('clim-quick-d/c')));
+    await pTester.pumpAndSettle();
+    expect(find.text('Consigne 22,0 °C'), findsOneWidget);
+  });
+
+  testWidgets('le capteur de la pièce se choisit aussi pour une clim du compte', (pTester) async {
+    await show(pTester, pData: _connected());
+    expect(vController.sensorLinks, isEmpty);
+
+    await pTester.tap(find.byKey(const Key('clim-sensor-d/c')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byType(DropdownMenuItem<String?>).last);
+    await pTester.pumpAndSettle();
+
+    expect(vController.sensorLinks, {'d/c': 'TP357 (1A2B)'});
+    expect(find.textContaining('au capteur'), findsOneWidget);
   });
 }

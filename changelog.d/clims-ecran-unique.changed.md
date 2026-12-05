@@ -1,1 +1,1 @@
-- Climatisations : un seul écran pour les clims du réseau de la maison et celles du compte Daikin Onecta ; « Ajouter » propose par adresse ou avec le compte. L'entrée « Compte Daikin Onecta » du menu Chauffage est retirée.
+- Climatisations : les clims du compte Daikin Onecta ont la même carte que celles du réseau (marche, cinq modes, consigne, « Allumer à … », températures, capteur de la pièce) ; les réglages du compte sont dans la feuille du nuage et l'écran Onecta disparaît.

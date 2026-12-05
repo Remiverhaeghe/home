@@ -913,3 +913,9 @@ Décision : dès qu'une condition est ajoutée, la boîte de saisie montre le lo
 Contexte : l'écran des pièces gardait la liste des sondes du poêle et des clims dépliée en bas de page, alors qu'on n'y revient que pour en ranger une.
 Décision : la liste vit dans un bloc replié « Sondes du poêle et des clims » (la phrase d'aide reste en sous-titre). Une sonde se range ou s'ouvre en dépliant le bloc, puis d'un toucher comme avant. Cette décision remplace celle du même jour qui la laissait dépliée.
 Écarté : un bloc par sonde (même geste en plus pour rien) ; une page à part (un écran de plus).
+
+## 2026-12-05 : une seule carte pour les clims du réseau et du compte
+
+Contexte : l'écran Climatisations et l'écran Onecta montraient deux cartes différentes (modes, « Allumer à », capteur lié, températures), et les clims dont le module refuse l'accès local n'existent que dans le compte.
+Décision : `ClimCard` ne connaît pas l'origine de la clim ; `AcCard` et `OnectaClimCard` lui passent l'état et les commandes. Les réglages du compte passent dans une feuille ouverte par l'icône du nuage, `OnectaScreen` disparaît. Le capteur de pièce d'une clim du compte est gardé dans `onecta.json` (`sensorLinks`) et le plan le préfère à la sonde de la clim quand il a une mesure. Le retrait n'existe que pour les clims du réseau.
+Écarté : deux écrans qui se ressemblent (les écarts reviennent à chaque évolution) ; retirer une clim du compte d'ici (elle reviendrait à la lecture suivante).
