@@ -230,6 +230,11 @@ void main() {
 
     await pTester.tap(find.text('Ajouter une règle'));
     await pTester.pumpAndSettle();
+    // La première clim de la liste est celle du réseau : on choisit celle du compte Daikin
+    await pTester.tap(find.byType(DropdownButton<String>));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.text('Salon canapé').last);
+    await pTester.pumpAndSettle();
 
     expect(find.text('Humidité'), findsNothing);
     expect(find.textContaining('ne donnent pas l\'humidité'), findsOneWidget);
