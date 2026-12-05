@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Entrée de menu en carte : pastille d'icône colorée, titre, sous-titre et chevron. [key] est
-/// posée sur la ligne touchable, celle que les tests et l'accessibilité visent.
+/// Entrée de menu en carte : pastille d'icône colorée, titre, sous-titre et chevron. Toucher la
+/// carte touche la ligne : [key] se pose sur la carte, une seule fois.
 class EntryCard extends StatelessWidget {
   const EntryCard({
     super.key,
@@ -22,7 +22,6 @@ class EntryCard extends StatelessWidget {
   Widget build(BuildContext pContext) => Card(
     clipBehavior: Clip.antiAlias,
     child: ListTile(
-      key: key,
       leading: Container(
         width: 40,
         height: 40,
