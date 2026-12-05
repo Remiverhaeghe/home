@@ -416,6 +416,8 @@ class PlanController extends ChangeNotifier {
       pOffPeak: _ac.runs.offPeak,
       pStoveRunning: stoveRunning,
       pStoveColdBelow: stoveColdBelow,
+      pRules: rules,
+      pSensors: _sensors.sensors,
     );
     var rSent = 0;
     for (final vAction in vActions) {

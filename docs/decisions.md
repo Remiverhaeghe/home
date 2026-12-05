@@ -812,6 +812,11 @@ Contexte : une ligne ne désignait un capteur que par son identifiant court, et 
 Décision : `FileDetailLog` ajoute « · pièce, étage » après le nom d'un capteur, et le nom et la pièce d'une clim après son adresse masquée. Il lit `maison.json` et `climatisations.json` du même dossier (le service d'arrière-plan n'a pas d'autre accès), au plus une fois par minute. Les adresses restent masquées. Le journal ne sort que par un geste de l'utilisateur (partage, pont PC).
 Écarté : écrire le lieu dans chaque appel (une trentaine de sites, certains en arrière-plan sans la maison) ; du JSON dans le journal (illisible à l'œil).
 
+## 2026-12-05 : écarts dans une pièce et confort sur 7 jours en pastilles et barres
+
+Contexte : Rémi trouvait ces deux encarts trop bavards : une phrase par capteur et par pièce, plus des conseils en clair sous chaque liste.
+Décision : une carte par pièce pour les écarts (écart en pastille, sources en pastilles, doutes d'emplacement en icône d'alerte) et une barre avec un pourcentage par pièce pour le confort. Les phrases d'explication restent, en infobulle et pour le lecteur d'écran. Le classement garde l'ordre de `comfortRanking` ; le rang numéroté disparaît, la position dans la liste le porte.
+Écarté : supprimer les explications (le doute d'emplacement perdrait son sens) ; un graphique pour les écarts (deux à trois valeurs par pièce, des pastilles se lisent plus vite).
 ## 2026-12-05 : un seul tarif pour la maison
 
 Contexte : Rémi pensait devoir saisir le prix du kWh pièce par pièce, alors qu'il a un seul abonnement. Dans le code le prix était déjà unique (`AcRuns`), mais noyé parmi les puissances par clim, sans fournisseur ni abonnement.
@@ -835,3 +840,8 @@ Décision : une pastille d'état à gauche (couleur et icône, pour ne pas repos
 Contexte : Rémi n'avait rien dans l'onglet « Commandes » des journaux, alors que ses clims sont toutes pilotées par Onecta. Seuls `AcController`, `PelletController` et `RelayController` recevaient le journal des commandes ; `OnectaController` ne l'avait pas.
 Décision : `OnectaController` reçoit le même `CommandLog` (premier plan et service d'arrière-plan) et note chaque commande acceptée par Daikin, avec le nom de la clim (pas d'adresse : il n'y en a pas) et l'origine, geste ou plan. Les refus et les échecs n'y entrent toujours pas, comme pour les autres sources. `commandes_natives.jsonl`, qui n'a rien à voir (la boîte aux lettres du widget et de la tuile, vidée à chaque lecture), reste souvent absente : c'est normal.
 Écarté : un second historique pour le cloud (deux onglets pour la même chose) ; noter aussi les refus (l'historique garde ce qui a eu lieu, le journal détaillé garde les échecs).
+## 2026-12-05 : les règles de seuil valent aussi pour les clims Onecta
+
+Contexte : les journaux de Rémi montrent cinq clims trouvées par la recherche locale (BRP069B41, micrologiciel 4_2_303) dont l'API locale est fermée (403, `/dsiot/multireq` aussi). Seul Onecta les pilote. Mais le plan du cloud appelait `evaluatePlan` avec `pRules: const []` et l'écran des règles ne listait que les clims locales : deux familles de clims, pas les mêmes fonctions.
+Décision : `evaluateOnectaPlan` reçoit les règles et les capteurs de la maison (pour les conditions) ; l'écran des règles liste aussi les clims du compte. Pas d'humidité côté cloud : ces règles se limitent à la température, et une règle d'humidité sur une clim du cloud est ignorée (sa mesure synthétique vaut 0 et ferait partir toute règle « sous »). La clé de l'étiquette du module n'est pas utilisée : sur ce modèle l'API locale est en HTTP sans clé, et le refus vient plutôt du micrologiciel.
+Écarté : coder une authentification par clé sans pouvoir la tester sur le module ; relier une clim locale à son équivalent Onecta par le nom (une table de correspondance de plus pour un gain que les règles par le compte couvrent déjà).

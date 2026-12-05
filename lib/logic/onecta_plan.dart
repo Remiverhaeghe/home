@@ -3,6 +3,7 @@
 /// celles du réseau de la maison, puis la décision est ramenée en commandes Onecta.
 library;
 
+import 'automations.dart';
 import 'boost.dart';
 import 'daikin.dart';
 import 'ac_units.dart';
@@ -69,6 +70,8 @@ List<OnectaPlanAction> evaluateOnectaPlan({
   OffPeak? pOffPeak,
   bool pStoveRunning = false,
   double pStoveColdBelow = defaultStoveColdBelow,
+  List<AutoRule> pRules = const [],
+  List<Sensor> pSensors = const [],
 }) {
   final vHosts = {for (final vRoom in pRooms) vRoom.acHost};
   final vUnits = <AcUnit>[];
@@ -101,13 +104,19 @@ List<OnectaPlanAction> evaluateOnectaPlan({
       fanDirection: '0',
     );
   }
+  // Le cloud ne donne pas l'humidité de la pièce : une règle d'humidité sur une clim du cloud ne
+  // se déclenche jamais (sa mesure vaudrait 0 et ferait partir toute règle « sous »)
+  final vRules = [
+    for (final vRule in pRules)
+      if (vByHost.containsKey(vRule.acHost) && vRule.metric == AutoMetric.temperature) vRule,
+  ];
   final vResult = evaluatePlan(
     pRooms: pRooms,
-    pRules: const [],
+    pRules: vRules,
     pVacation: pVacation,
     pCalendar: pCalendar,
     pUnits: vUnits,
-    pSensors: vSensors,
+    pSensors: [...vSensors, ...pSensors],
     pControls: vControls,
     pNow: pNow,
     pOutdoors: {
