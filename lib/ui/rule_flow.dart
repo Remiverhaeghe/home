@@ -15,7 +15,6 @@ class RuleFlow extends StatelessWidget {
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
-    final vScheme = Theme.of(pContext).colorScheme;
     final vConditions = [
       vTexts.ruleFlowOwn(
         ruleMetricName(vTexts, rule.metric),
