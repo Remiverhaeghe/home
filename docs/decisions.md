@@ -1010,6 +1010,11 @@ Décision : `RoomViews` montre sur le même écran la vue de dessus (le champ de
 Contexte : le poêle et les clims chauffaient le champ de l'accueil mais pas celui de l'onglet Maison.
 Décision : `HouseHeatSection` reçoit l'état des appareils et calcule les foyers comme l'accueil, mais seulement à « Maintenant ». Sur une heure passée, l'appli ne garde pas l'état du poêle ni des clims à ce moment-là : le rejeu montre les capteurs seuls plutôt qu'une bosse qui n'existait peut-être pas.
 Écarté : rejouer les foyers d'après le journal des sondes (couvre le poêle et les clims en partie, pas les relevés d'état de chaque clim).
+## 2026-12-05 : accueil teinté et plage de températures dans le bandeau
+
+Contexte : le bandeau d'état de l'accueil donnait les alertes, les clims et le poêle, pas la température des pièces, et le fond de l'accueil était le même quel que soit l'état de la maison.
+Décision : `HomeStatus` porte la pièce la plus fraîche, la plus chaude et la moyenne ; le bandeau les montre en « 17,0 °C à 22,5 °C ». `home_tone.dart` en tire une teinte : alerte (rouge) avant tout, puis fraîche sous 18,5 °C de moyenne (bleu), chaude à partir de 23 °C (ambre), sinon rien. Le fond mélange la teinte à 8 % en clair et 14 % en sombre pour rester lisible. L'ordre des blocs reste celui que tu as choisi : la météo reste où elle est, le bandeau se place où le réglage de l'accueil le met.
+Écarté : « ce qui est ouvert » (les boutons Velux et garage sont des appuis, l'appli ne connaît pas leur état ; l'inventer serait faux) ; une teinte par pièce (le plan s'en charge) ; changer l'ordre des blocs de départ.
 ## 2026-12-05 : foyers dans la fiche de la pièce
 
 Contexte : la fiche d'une pièce montrait le champ sans le poêle ni les clims, alors que l'accueil et l'onglet Maison les montraient.
