@@ -834,3 +834,9 @@ Décision : `AutoRule` reçoit une liste `conditions` (autre capteur avec seuil,
 Contexte : chaque ligne de pièce alignait étage, « la plus fraîche », « la plus humide » et la plage d'humidité visée, soit trois à quatre fragments de texte pour une information le plus souvent « tout va bien ».
 Décision : une pastille d'état à gauche (couleur et icône, pour ne pas reposer sur la couleur seule), deux icônes à côté du nom avec le texte en infobulle et pour le lecteur d'écran, et la plage visée seulement quand l'humidité en sort. Les cartes de conseils gardent leurs phrases, qui portent une action.
 Écarté : supprimer le texte sans l'infobulle (perte pour le lecteur d'écran) ; refondre tout l'écran d'un coup (les sections du bas, plan, sondes, analyses, se reprennent une à une).
+
+## 2026-12-05 : valeurs de départ du tarif réglementé
+
+Contexte : le prix du kWh et l'abonnement partent vides, donc le coût du chauffage reste à zéro tant que Rémi ne les cherche pas sur sa facture.
+Décision : deux boutons dans les réglages (Tarif Bleu Base 6 kVA, Heures creuses 6 kVA) remplissent fournisseur, abonnement et prix, avec la date du barème (1er août 2026, 0,2001 € le kWh en Base, 0,2142 € et 0,1589 € en heures creuses, 15,86 € par mois, relevés sur la grille EDF et recoupés avec une seconde source). Ce sont des valeurs de départ : chaque champ reste modifiable et rien n'est enregistré avant « Enregistrer ». Les plages d'heures creuses ne sont pas remplies, elles dépendent du contrat.
+Écarté : récupérer les prix en ligne (un accès réseau de plus pour deux nombres qui changent une fois par an) ; choisir la puissance dans une liste (la facture reste la référence, on corrige l'abonnement à la main).
