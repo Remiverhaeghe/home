@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-
 import '../background/alert_notifier.dart';
+import '../l10n/gen/app_localizations.dart';
 import '../background/background_control.dart';
 import '../ble/tp357_link.dart';
 import '../ble/xiaomi_link.dart';
-import '../l10n/gen/app_localizations.dart';
 import '../storage/probe_store.dart';
 import '../logic/climate_exchange.dart';
 import '../logic/reading.dart';
@@ -21,7 +20,6 @@ import '../state/appearance_controller.dart';
 import '../state/house_controller.dart';
 import '../state/house_plan_controller.dart';
 import '../state/place_list_controller.dart';
-import '../state/plan_devices.dart';
 import '../logic/sensor_list.dart';
 import '../state/command_log.dart';
 import '../state/list_prefs_controller.dart';
@@ -38,35 +36,13 @@ import '../state/weather_controller.dart';
 import '../state/relay_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
-import 'about_screen.dart';
-export 'file_pickers.dart';
 import 'file_pickers.dart';
-import 'menu_screens.dart';
-import 'calendar_screen.dart';
-import 'ac_screen.dart';
 import 'live_screen.dart';
-import 'plan_screen.dart';
-import 'appearance_screen.dart';
-import 'backup_screen.dart';
-import 'compare_screen.dart';
 import 'adaptive_cards.dart';
-import 'forecast_screen.dart';
-import 'site_journal_screen.dart';
 import 'help_button.dart';
 import 'home_indicators_strip.dart';
-import 'menu_entry.dart';
-import 'menu_hub_screen.dart';
 import 'search_screen.dart';
-import 'tabbed_screen.dart';
-import 'tour_screen.dart';
-import 'house_plan_screen.dart';
-import 'place_list_screen.dart';
 import 'house_screen.dart';
-import 'pellet_screen.dart';
-import 'relay_screen.dart';
-import 'reminders_screen.dart';
-import 'self_test_checks.dart';
-import 'self_test_screen.dart';
 import 'fresh_sensors_card.dart';
 import 'list_options_sheet.dart';
 import 'sensor_card.dart';
@@ -75,7 +51,10 @@ import 'room_link_listener.dart';
 import 'room_sheet_screen.dart';
 import 'sensor_detail_screen.dart';
 import 'wall_display.dart';
-import 'wall_screen.dart';
+
+export 'file_pickers.dart';
+export 'sensors_menu.dart';
+import 'sensors_menu.dart';
 
 /// Écran unique du premier lot : un capteur par carte, avec le dernier relevé.
 class SensorsScreen extends StatelessWidget {
@@ -243,7 +222,7 @@ class SensorsScreen extends StatelessWidget {
   }
 
   /// Importe un export CSV de l'appli ThermoPro dans un capteur au choix ou dans un nouveau.
-  Future<void> _importCsv(BuildContext pContext) async {
+  Future<void> importCsv(BuildContext pContext) async {
     final vTexts = AppLocalizations.of(pContext);
     final vMessenger = ScaffoldMessenger.of(pContext);
     final vFiles = await pickCsv();
@@ -312,7 +291,7 @@ class SensorsScreen extends StatelessWidget {
     );
   }
 
-  void _open(BuildContext pContext, WidgetBuilder pBuilder) =>
+  void open(BuildContext pContext, WidgetBuilder pBuilder) =>
       Navigator.push<void>(pContext, MaterialPageRoute(builder: pBuilder));
 
   /// Ouvre la fiche d'un capteur, avec ce qu'elle sait de la maison.
@@ -352,7 +331,7 @@ class SensorsScreen extends StatelessWidget {
     final vSensors = controller.sensors;
     final vNavigator = Navigator.of(pContext);
     final vScreens = [
-      for (final vGroup in _menuGroups(pContext, vTexts))
+      for (final vGroup in menuGroups(pContext, vTexts))
         for (final vEntry in vGroup.entries)
           if (vEntry.enabled)
             SearchItem(
@@ -376,396 +355,18 @@ class SensorsScreen extends StatelessWidget {
           },
         ),
     ];
-    _open(pContext, (_) => SearchScreen(sensors: vItems, screens: vScreens));
-  }
-
-  /// Les écrans du menu « Plus », par familles ; la recherche les reprend.
-  List<MenuGroup> _menuGroups(BuildContext pContext, AppLocalizations pTexts) {
-    final vGroups = <MenuGroup>[
-      MenuGroup(pTexts.menuGroupHouse, [
-        if (houseController != null)
-          MenuEntry(
-            Icons.meeting_room_outlined,
-            pTexts.roomsOpen,
-            () => _open(pContext, (_) => roomsMenuScreen(this)),
-          ),
-        if (houseController != null)
-          MenuEntry(
-            Icons.home_work_outlined,
-            pTexts.houseOpen,
-            () => _open(
-              pContext,
-              (_) => HouseScreen(controller: houseController!, weather: weatherController),
-            ),
-          ),
-        if (placeList != null)
-          MenuEntry(
-            Icons.label_outline,
-            pTexts.placeListOpen,
-            () => _open(
-              pContext,
-              (_) =>
-                  PlaceListScreen(controller: placeList!, house: houseController, plan: housePlan),
-            ),
-          ),
-        if (housePlan != null)
-          MenuEntry(Icons.map_outlined, pTexts.housePlanOpen, () => openHousePlan(pContext)),
-        if (planController != null)
-          MenuEntry(
-            Icons.calendar_month_outlined,
-            pTexts.calendarOpen,
-            () => _open(pContext, (_) => CalendarScreen(plan: planController!)),
-          ),
-        if (notes != null)
-          MenuEntry(
-            Icons.construction_outlined,
-            pTexts.siteJournalOpen,
-            () => _open(
-              pContext,
-              (_) => SiteJournalScreen(notes: notes!, drying: drying, saveFile: saveFile),
-            ),
-          ),
-        if (controller.sensors.isNotEmpty)
-          MenuEntry(
-            Icons.build_outlined,
-            pTexts.careOpen,
-            () => _open(
-              pContext,
-              (_) => careMenuScreen(
-                texts: pTexts,
-                sensors: controller,
-                saveFile: saveFile,
-                house: houseController,
-                files: files,
-                background: background,
-                link: link,
-                detail: detailLog,
-              ),
-            ),
-          ),
-      ]),
-      MenuGroup(pTexts.menuGroupHeating, [
-        if (acController != null && planController != null)
-          MenuEntry(
-            Icons.tune,
-            pTexts.planOpen,
-            () => _open(
-              pContext,
-              (_) => PlanScreen(
-                plan: planController!,
-                ac: acController!,
-                sensors: controller,
-                pellet: pelletController,
-                files: files,
-                relays: relayController,
-                house: houseController,
-                notifier: notifier,
-                saveFile: saveFile,
-              ),
-            ),
-          ),
-        if (acController != null)
-          MenuEntry(
-            Icons.ac_unit,
-            pTexts.acOpen,
-            () => _open(
-              pContext,
-              (_) => AcScreen(
-                controller: acController!,
-                sensors: controller,
-                onecta: onectaController,
-              ),
-            ),
-          ),
-        if (pelletController != null)
-          MenuEntry(
-            Icons.local_fire_department_outlined,
-            pTexts.pelletOpen,
-            () => _open(pContext, (_) => PelletScreen(controller: pelletController!)),
-          ),
-        if (relayController != null)
-          MenuEntry(
-            Icons.garage_outlined,
-            pTexts.garageVeluxOpen,
-            () => _open(
-              pContext,
-              (_) => TabbedScreen(
-                title: pTexts.garageVeluxOpen,
-                tabs: [
-                  (
-                    pTexts.garageTitle,
-                    RelayScreen.garage(controller: relayController!, embedded: true),
-                  ),
-                  (
-                    pTexts.veluxTitle,
-                    RelayScreen.velux(controller: relayController!, embedded: true),
-                  ),
-                ],
-              ),
-            ),
-          ),
-      ]),
-      MenuGroup(pTexts.menuGroupAnalysis, [
-        if (weatherController != null)
-          MenuEntry(
-            Icons.wb_twilight_outlined,
-            pTexts.forecastOpen,
-            () => _open(
-              pContext,
-              (_) => ForecastScreen(
-                weather: weatherController!,
-                sensors: controller.sensors,
-                ac: acController,
-                pellet: pelletController,
-              ),
-            ),
-          ),
-        if (controller.sensors.length > 1)
-          MenuEntry(
-            Icons.compare_arrows,
-            pTexts.compareOpen,
-            () => _open(pContext, (_) => CompareScreen(controller: controller)),
-          ),
-        if (files != null)
-          MenuEntry(
-            Icons.timeline,
-            pTexts.timelineOpen,
-            () => _open(
-              pContext,
-              (_) => timelineMenuScreen(
-                files: files!,
-                detail: detailLog,
-                notes: notes,
-                drying: drying,
-                ac: acController,
-                pellet: pelletController,
-              ),
-            ),
-          ),
-      ]),
-      MenuGroup(pTexts.menuGroupData, [
-        MenuEntry(
-          Icons.ios_share,
-          pTexts.exportFile,
-          () => exportForAtelier(pContext, this),
-          enabled: controller.sensors.isNotEmpty,
-        ),
-        MenuEntry(Icons.history, pTexts.csvOpen, () => _importCsv(pContext)),
-        if (backupFiles != null && onRestored != null)
-          MenuEntry(
-            Icons.backup_outlined,
-            pTexts.backupOpen,
-            () => _open(
-              pContext,
-              (_) => BackupScreen(
-                files: backupFiles!,
-                pickFile: pickFile,
-                saveFile: saveFile,
-                onRestored: onRestored!,
-                background: files,
-              ),
-            ),
-          ),
-      ]),
-      MenuGroup(pTexts.menuGroupTools, [
-        if (acController != null)
-          MenuEntry(
-            Icons.tablet_android,
-            pTexts.wallOpen,
-            () => _open(
-              pContext,
-              (_) => WallScreen(
-                sensors: controller,
-                ac: acController!,
-                display: wallDisplay ?? PlatformWallDisplay(),
-                live: Listenable.merge([?onectaController, ?pelletController]),
-                running: () => planDeviceInfos(
-                  sensors: controller.sensors,
-                  ac: acController,
-                  onecta: onectaController,
-                  pellet: pelletController,
-                  house: houseController?.house ?? const House(),
-                ),
-              ),
-            ),
-          ),
-        if (appearance != null)
-          MenuEntry(
-            Icons.palette_outlined,
-            pTexts.appearanceOpen,
-            () => _open(pContext, (_) => AppearanceScreen(controller: appearance!)),
-          ),
-        if (files != null)
-          MenuEntry(
-            Icons.checklist,
-            pTexts.remindersOpen,
-            () => _open(pContext, (_) => RemindersScreen(files: files!)),
-          ),
-        MenuEntry(
-          Icons.tour_outlined,
-          pTexts.tourOpen,
-          () => _open(pContext, (_) => const TourScreen()),
-        ),
-        if (files != null)
-          MenuEntry(
-            Icons.fact_check_outlined,
-            pTexts.selfTestOpen,
-            () => _open(
-              pContext,
-              (_) => SelfTestScreen(
-                detail: detailLog,
-                checks: buildSelfTestChecks(
-                  pTexts,
-                  background: background,
-                  files: files,
-                  link: link ?? BleTp357Link(),
-                  ac: acController,
-                  pellet: pelletController,
-                  relays: relayController,
-                ),
-              ),
-            ),
-          ),
-        if (errorLog != null)
-          MenuEntry(
-            Icons.receipt_long_outlined,
-            pTexts.logsOpen,
-            () => _open(pContext, (_) => logsMenuScreen(this)),
-          ),
-        if (errorLog != null)
-          MenuEntry(
-            Icons.info_outline,
-            pTexts.aboutOpen,
-            () => _open(
-              pContext,
-              (_) => AboutScreen(
-                log: errorLog!,
-                saveFile: saveFile,
-                detail: detailLog,
-                files: files,
-                probes: probeStore,
-                settingsJournal: settingsJournal,
-                access: access,
-                logs: (_) => logsMenuScreen(this),
-              ),
-            ),
-          ),
-      ]),
-    ].where((pGroup) => pGroup.entries.isNotEmpty).toList();
-
-    return vGroups;
-  }
-
-  /// Page du menu : écrans et actions par famille, recherche, accès aux [settings] (sans eux, pas
-  /// de tuile). Avec [popOnTap], le menu se ferme au choix d'une tuile.
-  Widget menuHub(
-    BuildContext pContext, {
-    Widget? settings,
-    bool popOnTap = false,
-    bool essentials = false,
-  }) {
-    final vTexts = AppLocalizations.of(pContext);
-    MenuGroup close(MenuGroup pGroup) => !popOnTap
-        ? pGroup
-        : MenuGroup(pGroup.title, [
-            for (final vEntry in pGroup.entries)
-              MenuEntry(vEntry.icon, vEntry.label, () {
-                Navigator.of(pContext).pop();
-                vEntry.onTap();
-              }, enabled: vEntry.enabled),
-          ]);
-
-    return MenuHubScreen(
-      groups: [
-        if (settings != null)
-          MenuGroup(vTexts.menuGroupSettings, [
-            MenuEntry(Icons.settings, vTexts.navSettings, () => _open(pContext, (_) => settings)),
-          ]),
-        for (final vGroup in _menuGroups(pContext, vTexts))
-          if (_inMenu(vTexts, vGroup, essentials)) close(vGroup),
-      ],
-    );
-  }
-
-  /// Avec les onglets, le menu garde données et appli ; le reste vit dans son onglet ([menuTiles]).
-  bool _inMenu(AppLocalizations pTexts, MenuGroup pGroup, bool pEssentials) =>
-      !(pEssentials || devicesTop != null) ||
-      pGroup.title == pTexts.menuGroupData ||
-      pGroup.title == pTexts.menuGroupTools;
-
-  /// Entrées en tête d'un onglet : écrans de la maison pour [house], sinon entretien et analyses.
-  Widget menuTiles(BuildContext pContext, {required bool house}) {
-    final vTexts = AppLocalizations.of(pContext);
-    final vGroups = _menuGroups(pContext, vTexts);
-    final vEntries = [
-      for (final vGroup in vGroups)
-        if (house && vGroup.title == vTexts.menuGroupHouse)
-          ...vGroup.entries.where((pEntry) => pEntry.label != vTexts.roomsOpen)
-        else if (!house && vGroup.title == vTexts.menuGroupAnalysis)
-          ...vGroup.entries
-        else if (!house && vGroup.title == vTexts.menuGroupHouse)
-          ...vGroup.entries.where((pEntry) => pEntry.label == vTexts.careOpen),
-    ];
-
-    return Column(
-      children: [
-        for (final vEntry in vEntries)
-          ListTile(
-            key: Key('menu-tile-${vEntry.label}'),
-            leading: Icon(vEntry.icon),
-            title: Text(vEntry.label),
-            trailing: const Icon(Icons.chevron_right),
-            enabled: vEntry.enabled,
-            onTap: vEntry.onTap,
-          ),
-      ],
-    );
-  }
-
-  /// Ouvre le plan complet de la maison, avec l'état et les commandes des appareils posés.
-  void openHousePlan(BuildContext pContext) {
-    _open(
-      pContext,
-      (_) => HousePlanScreen(
-        controller: housePlan!,
-        house: houseController?.house ?? const House(),
-        saveFile: saveFile,
-        link: PlanDevicesLink(
-          live: Listenable.merge([
-            controller,
-            ?acController,
-            ?onectaController,
-            ?pelletController,
-            ?relayController,
-          ]),
-          infos: () => planDeviceInfos(
-            sensors: controller.sensors,
-            ac: acController,
-            onecta: onectaController,
-            pellet: pelletController,
-            relays: relayController,
-            house: houseController?.house ?? const House(),
-          ),
-          commands: PlanCommands(
-            ac: acController,
-            onecta: onectaController,
-            pellet: pelletController,
-            relays: relayController,
-          ),
-        ),
-      ),
-    );
+    open(pContext, (_) => SearchScreen(sensors: vItems, screens: vScreens));
   }
 
   /// Ouvre la fiche d'une pièce demandée par un lien ; une pièce inconnue ou une maison sans plan
   /// n'ouvre rien.
-  void _openRoomLink(BuildContext pContext, String pRoom) {
+  void openRoomLink(BuildContext pContext, String pRoom) {
     final vHouse = houseController;
     if (vHouse == null ||
         roomSheet(pRoom, controller.sensors, vHouse.house, const [], DateTime.now()) == null) {
       return;
     }
-    _open(
+    open(
       pContext,
       (_) => RoomSheetScreen(
         room: pRoom,
@@ -783,7 +384,7 @@ class SensorsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext pContext) =>
-      RoomLinkListener(links: roomLinks, onOpen: _openRoomLink, child: _scaffold(pContext));
+      RoomLinkListener(links: roomLinks, onOpen: openRoomLink, child: _scaffold(pContext));
 
   Widget _scaffold(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -798,7 +399,7 @@ class SensorsScreen extends StatelessWidget {
               key: const Key('sensors-menu'),
               tooltip: vTexts.navMenu,
               icon: const Icon(Icons.apps),
-              onPressed: () => _open(pContext, (_) => menuHub(pContext, popOnTap: true)),
+              onPressed: () => open(pContext, (_) => menuHub(pContext, popOnTap: true)),
             ),
           IconButton(
             tooltip: vTexts.searchOpen,
@@ -823,7 +424,7 @@ class SensorsScreen extends StatelessWidget {
           IconButton(
             tooltip: vTexts.liveOpen,
             icon: const Icon(Icons.bluetooth_searching),
-            onPressed: () => _open(
+            onPressed: () => open(
               pContext,
               (_) => LiveScreen(
                 link: link ?? BleTp357Link(),
