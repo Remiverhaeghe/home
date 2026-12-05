@@ -1,0 +1,1 @@
+- Réglages du chauffage : choisir le forfait Heures creuses remplit aussi le début et la fin des heures creuses (22 h à 6 h, à corriger selon le compteur) ; le forfait Base les vide.

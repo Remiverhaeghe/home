@@ -1919,6 +1919,8 @@
   "@heatingPreset": {"placeholders": {"name": {"type": "String"}}},
   "heatingPresetHint": "Valeurs de départ du barème d'{date}, à corriger d'après ta facture.",
   "@heatingPresetHint": {"placeholders": {"date": {"type": "String"}}},
+  "heatingOffHoursHint": "Heures creuses remplies avec la plage courante, de {from} h à {to} h : corrige-les si ton compteur en a d'autres.",
+  "@heatingOffHoursHint": {"placeholders": {"from": {"type": "int"}, "to": {"type": "int"}}},
   "heatingPrice": "Prix du kWh (€)",
   "heatingOffPrice": "Prix du kWh en heures creuses (€)",
   "heatingOffHelp": "Facultatif. Avec la plage d'heures creuses ci-dessous, le coût des clims compte ces heures à ce prix.",

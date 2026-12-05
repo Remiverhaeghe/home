@@ -1641,6 +1641,8 @@
   "@heatingPreset": {"placeholders": {"name": {"type": "String"}}},
   "heatingPresetHint": "Starting values from the {date} price list, to be corrected from your bill.",
   "@heatingPresetHint": {"placeholders": {"date": {"type": "String"}}},
+  "heatingOffHoursHint": "Off-peak hours filled with the usual window, {from}:00 to {to}:00: correct them if your meter has others.",
+  "@heatingOffHoursHint": {"placeholders": {"from": {"type": "int"}, "to": {"type": "int"}}},
   "heatingPrice": "Price per kWh (€)",
   "heatingOffPrice": "Off-peak kWh price (€)",
   "heatingOffHelp": "Optional. With the off-peak range below, air conditioner cost counts those hours at this price.",
