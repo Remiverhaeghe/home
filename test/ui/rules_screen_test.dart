@@ -238,6 +238,36 @@ void main() {
     expect(find.text('ou'), findsOneWidget);
   });
 
+  testWidgets('la règle se construit sur ses blocs, une condition se retire d\'une croix', (
+    pTester,
+  ) async {
+    await open(pTester, pSensorNames: const ['Poêle (9F)']);
+
+    await pTester.tap(find.text('Ajouter une règle'));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.text('Température'));
+    await pTester.enterText(find.widgetWithText(TextField, 'Seuil'), '21');
+
+    expect(find.byKey(const Key('rule-blocks')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('cond-stove-on')));
+    await pTester.pump();
+
+    expect(find.byKey(const Key('rule-blocks')), findsOneWidget);
+    expect(find.text('Température au-dessus de 21'), findsOneWidget);
+    expect(find.text('Le poêle marche'), findsOneWidget);
+
+    await pTester.enterText(find.widgetWithText(TextField, 'Seuil'), '23');
+    await pTester.pump();
+
+    expect(find.text('Température au-dessus de 23'), findsOneWidget);
+
+    await pTester.tap(find.byTooltip('Retirer la condition'));
+    await pTester.pump();
+
+    expect(find.byKey(const Key('rule-blocks')), findsNothing);
+  });
+
   testWidgets('une condition ajoutée se retire avant d\'enregistrer', (pTester) async {
     await open(pTester);
 

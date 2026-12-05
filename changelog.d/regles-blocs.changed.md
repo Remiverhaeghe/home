@@ -1,0 +1,1 @@
+- Règles de pilotage : la boîte de saisie montre le logigramme de la règle pendant qu'on la construit, avec une croix sur chaque condition en plus ; c'est le même schéma que celui de la liste.
