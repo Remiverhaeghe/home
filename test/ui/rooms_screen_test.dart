@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
 import 'package:home/logic/house_plan.dart';
+import 'package:home/logic/plan_devices.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/state/house_controller.dart';
 import 'package:home/state/house_plan_controller.dart';
@@ -12,6 +13,7 @@ import 'package:home/state/sensors_controller.dart';
 import 'package:home/storage/house_plan_store.dart';
 import 'package:home/storage/house_store.dart';
 import 'package:home/storage/sensor_store.dart';
+import 'package:home/ui/plan_heat_map.dart';
 import 'package:home/ui/rooms_screen.dart';
 
 import '../support/localized.dart';
@@ -295,5 +297,61 @@ void main() {
 
     await pTester.pumpWidget(localized(RoomsScreen(sensors: vSensors, house: vHouse)));
     expect(find.byKey(const Key('house-heat')), findsNothing);
+  });
+
+  testWidgets('la fiche ouverte depuis l\'onglet reçoit le plan et l\'état des appareils', (
+    pTester,
+  ) async {
+    final vSensors = SensorsController(MemorySensorStore([_sensor('a', 21, 45)]));
+    await vSensors.load();
+    final vHouse = HouseController(
+      MemoryHouseStore(const House(places: {'a': SensorPlace(room: 'Salon', floor: 0)})),
+    );
+    await vHouse.load();
+    final vPlan = HousePlanController(
+      MemoryHousePlanStore(
+        const HousePlan(
+          rooms: [
+            PlanRoom(
+              name: 'Salon',
+              floor: 0,
+              zones: [PlanZone(x: 0, y: 0, width: 4000, depth: 4000)],
+            ),
+          ],
+          devices: [
+            PlacedDevice(kind: PlanDeviceKind.sensor, ref: 'a', floor: 0, x: 1000, y: 1000),
+            PlacedDevice(kind: PlanDeviceKind.stove, ref: 'poele', floor: 0, x: 3000, y: 3000),
+          ],
+        ),
+      ),
+    );
+    await vPlan.load();
+    pTester.view.physicalSize = const Size(800, 4000);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+
+    await pTester.pumpWidget(
+      localized(
+        RoomsScreen(
+          sensors: vSensors,
+          house: vHouse,
+          plan: vPlan,
+          deviceInfos: () => const [
+            PlanDeviceInfo(kind: PlanDeviceKind.stove, ref: 'poele', name: 'Poêle', on: true),
+          ],
+          clock: () => DateTime(2026, 11, 28, 9),
+        ),
+      ),
+    );
+    await pTester.tap(find.byKey(const Key('room-Salon')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('room-views')), findsOneWidget);
+    // La carte de dessus de la fiche a reçu le poêle allumé comme foyer.
+    final vTop = find.descendant(
+      of: find.byKey(const Key('room-views')),
+      matching: find.byType(PlanHeatMap),
+    );
+    expect(pTester.widget<PlanHeatMap>(vTop).sources, hasLength(1));
   });
 }
