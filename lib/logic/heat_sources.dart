@@ -50,9 +50,7 @@ List<HeatSource> heatSourcesOf({
       }
       final vBoost = ((vTarget - vTemp) * climHeatShare).clamp(-climHeatLimit, climHeatLimit);
       if (vBoost.abs() >= climHeatMin) {
-        rSources.add(
-          HeatSource(x: vDevice.x, y: vDevice.y, boost: vBoost, radius: climHeatRadius),
-        );
+        rSources.add(HeatSource(x: vDevice.x, y: vDevice.y, boost: vBoost, radius: climHeatRadius));
       }
     }
   }
