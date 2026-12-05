@@ -628,6 +628,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
                     files: widget.files,
                     ac: widget.acController,
                     pellet: widget.pelletController,
+                    plan: widget.housePlan,
                     probeNames: {
                       for (final vUnit in widget.acController?.units ?? const <AcUnit>[])
                         acProbeId(vUnit.host): vUnit.name,
