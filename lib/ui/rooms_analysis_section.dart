@@ -70,10 +70,7 @@ class RoomsAnalysisSection extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
                   children: [
-                    SizedBox(
-                      width: 96,
-                      child: Text(vRoom.name, overflow: TextOverflow.ellipsis),
-                    ),
+                    SizedBox(width: 96, child: Text(vRoom.name, overflow: TextOverflow.ellipsis)),
                     Expanded(
                       child: LinearProgressIndicator(
                         value: vRoom.share.clamp(0, 1),
