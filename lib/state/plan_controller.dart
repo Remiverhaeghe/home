@@ -10,6 +10,7 @@ import '../logic/comfort.dart';
 import '../logic/daikin.dart';
 import '../logic/onecta_plan.dart';
 import '../logic/plan.dart';
+import '../logic/rule_check.dart';
 import '../logic/vacation.dart';
 import '../storage/plan_store.dart';
 import '../storage/probe_store.dart';
@@ -55,6 +56,30 @@ class PlanController extends ChangeNotifier {
 
   List<Room> get rooms => _settings.rooms;
   List<AutoRule> get rules => _settings.rules;
+
+  /// Dernière fois qu'une règle a envoyé une commande depuis l'ouverture de l'appli ; null sinon.
+  DateTime? lastRunOf(AutoRule pRule) => _lastRuns[pRule.key];
+
+  /// Essai à blanc d'une règle d'après les dernières mesures et l'état connu des clims.
+  RuleCheck checkRule(AutoRule pRule, DateTime pNow) {
+    final vControls = <String, DaikinControl>{};
+    for (final vUnit in _ac.units) {
+      final vState = _ac.statusOf(vUnit.host)?.state;
+      if (vState != null) {
+        vControls[vUnit.host] = vState.control;
+      }
+    }
+
+    return runRuleCheck(
+      pRule: pRule,
+      pUnits: _ac.units,
+      pSensors: _sensors.sensors,
+      pControls: vControls,
+      pNow: pNow,
+      pLastRun: _lastRuns[pRule.key],
+      pStoveOn: stoveRunning,
+    );
+  }
 
   /// Sous cette température, la clim peut chauffer en plus du poêle.
   double get stoveColdBelow => _settings.stoveColdBelow;
@@ -418,6 +443,7 @@ class PlanController extends ChangeNotifier {
       pStoveColdBelow: stoveColdBelow,
       pRules: rules,
       pSensors: _sensors.sensors,
+      pSensorLinks: pOnecta.sensorLinks,
     );
     var rSent = 0;
     for (final vAction in vActions) {

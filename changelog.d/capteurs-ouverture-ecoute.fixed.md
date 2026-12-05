@@ -1,0 +1,2 @@
+- Relevé en arrière-plan : l'écoute des annonces des capteurs ne revenait plus vide (les autorisations Bluetooth déjà accordées ne sont plus redemandées sans écran).
+- À l'ouverture de l'appli, plus de connexion aux capteurs quand chacun a une mesure de moins de 10 minutes : la connexion juste après un relevé réussi faisait échouer la moitié des capteurs.

@@ -23,11 +23,13 @@ class _PcBridgeDialogState extends State<_PcBridgeDialog> {
   late final _host = TextEditingController(text: widget.current.host);
   late final _port = TextEditingController(text: '${widget.current.port}');
   late final _token = TextEditingController(text: widget.current.token);
+  late var _nightly = widget.current.nightly;
 
   PcBridge get _value => PcBridge(
     host: _host.text.trim(),
     port: int.tryParse(_port.text.trim()) ?? 0,
     token: _token.text.trim(),
+    nightly: _nightly,
   );
 
   @override
@@ -71,6 +73,14 @@ class _PcBridgeDialogState extends State<_PcBridgeDialog> {
                 controller: _token,
                 obscureText: true,
                 decoration: InputDecoration(labelText: vTexts.pcBridgeToken),
+              ),
+              SwitchListTile(
+                key: const Key('pc-nightly'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(vTexts.pcBridgeNightly),
+                subtitle: Text(vTexts.pcBridgeNightlyHint),
+                value: _nightly,
+                onChanged: (pOn) => setState(() => _nightly = pOn),
               ),
               if (!_value.isValid && _host.text.isNotEmpty)
                 Padding(
