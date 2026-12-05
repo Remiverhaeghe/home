@@ -877,6 +877,11 @@ Contexte : les journaux de Rémi montrent cinq clims trouvées par la recherche 
 Décision : `evaluateOnectaPlan` reçoit les règles et les capteurs de la maison (pour les conditions) ; l'écran des règles liste aussi les clims du compte. Pas d'humidité côté cloud : ces règles se limitent à la température, et une règle d'humidité sur une clim du cloud est ignorée (sa mesure synthétique vaut 0 et ferait partir toute règle « sous »). La clé de l'étiquette du module n'est pas utilisée : sur ce modèle l'API locale est en HTTP sans clé, et le refus vient plutôt du micrologiciel.
 Écarté : coder une authentification par clé sans pouvoir la tester sur le module ; relier une clim locale à son équivalent Onecta par le nom (une table de correspondance de plus pour un gain que les règles par le compte couvrent déjà).
 
+## 2026-12-05 : la règle se construit sur son logigramme
+
+Contexte : la boîte de saisie listait les conditions en texte, et le logigramme n'existait qu'en lecture dans la liste des règles : on construisait d'un côté, on lisait de l'autre.
+Décision : dès qu'une condition est ajoutée, la boîte de saisie montre le logigramme en cours de construction (condition du capteur de la clim, conditions en plus, action), avec « et » ou « ou » selon le choix, une croix sur chaque condition en plus et le seuil qui suit ce qu'on tape. C'est le même composant que la lecture (`RuleFlowDiagram`).
+Écarté : des blocs glissés et déposés librement (peu sûrs au doigt sur téléphone, et une règle reste « seuil de la clim, conditions, action » : il n'y a pas d'ordre à inventer) ; des groupes imbriqués avec parenthèses (voir la décision sur le « ou »).
 ## 2026-12-05 : la liste des sondes se replie
 
 Contexte : l'écran des pièces gardait la liste des sondes du poêle et des clims dépliée en bas de page, alors qu'on n'y revient que pour en ranger une.
