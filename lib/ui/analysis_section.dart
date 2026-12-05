@@ -5,6 +5,8 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/analysis.dart';
 import '../logic/reading.dart';
 import '../logic/weather.dart';
+import 'analysis_blocks.dart';
+import 'theme.dart';
 import 'units_scope.dart';
 
 /// Jours de relevés pris en compte dans les analyses.
@@ -23,7 +25,6 @@ class AnalysisSection extends StatelessWidget {
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
-    final vTheme = Theme.of(pContext).textTheme;
     final vLocale = Localizations.localeOf(pContext).toString();
     final vNumber = NumberFormat('0.#', vLocale);
     final vDate = DateFormat.MMMd(vLocale).add_Hm();
@@ -39,41 +40,61 @@ class AnalysisSection extends StatelessWidget {
     final vOutdoor = compareWithOutdoor(vRecent, outdoor);
     final vDamping = vOutdoor?.damping;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final vColors = HomeColors.of(pContext);
+
+    return AnalysisCard(
+      icon: Icons.insights,
+      color: vColors.good,
+      title: vTexts.analysisTitle(analysisDays),
       children: [
-        const SizedBox(height: 24),
-        Text(vTexts.analysisTitle(analysisDays), style: vTheme.titleMedium),
-        const SizedBox(height: 8),
-        Text(
-          vTexts.analysisComfort(
+        InfoLine(
+          icon: Icons.check_circle_outline,
+          color: vColors.good,
+          text: vTexts.analysisComfort(
             vNumber.format(vComfort.comfortHours.round()),
             vNumber.format(vComfort.totalHours.round()),
             (vComfort.share * 100).round(),
           ),
         ),
-        Text(vTexts.analysisAbsolute(vNumber.format(absoluteHumidity(vLast.temp, vLast.humidity)))),
-        Text(switch (vMold.level) {
-          MoldLevel.low => vTexts.analysisMoldLow,
-          MoldLevel.watch => vTexts.analysisMoldWatch(vNumber.format(vMold.longestHours.round())),
-          MoldLevel.high => vTexts.analysisMoldHigh(vNumber.format(vMold.longestHours.round())),
-        }),
+        InfoLine(
+          icon: Icons.water_drop_outlined,
+          color: vColors.humidity,
+          text: vTexts.analysisAbsolute(
+            vNumber.format(absoluteHumidity(vLast.temp, vLast.humidity)),
+          ),
+        ),
+        InfoLine(
+          icon: vMold.level == MoldLevel.low ? Icons.shield_outlined : Icons.warning_amber,
+          color: vMold.level == MoldLevel.low ? vColors.good : vColors.warning,
+          text: switch (vMold.level) {
+            MoldLevel.low => vTexts.analysisMoldLow,
+            MoldLevel.watch => vTexts.analysisMoldWatch(vNumber.format(vMold.longestHours.round())),
+            MoldLevel.high => vTexts.analysisMoldHigh(vNumber.format(vMold.longestHours.round())),
+          },
+        ),
         if (vOutdoor != null)
-          Text(
-            vTexts.analysisOutdoor(
+          InfoLine(
+            icon: Icons.thermostat,
+            color: vColors.temperature,
+            text: vTexts.analysisOutdoor(
               UnitsScope.of(pContext).delta(vOutdoor.meanDelta),
               vOutdoor.hours,
             ),
           ),
-        if (vDamping != null) Text(vTexts.analysisDamping((vDamping * 100).round())),
+        if (vDamping != null)
+          InfoLine(icon: Icons.waves, text: vTexts.analysisDamping((vDamping * 100).round())),
         if (vAnomalies.isEmpty)
-          Text(vTexts.analysisNoAnomaly)
+          InfoLine(icon: Icons.check, text: vTexts.analysisNoAnomaly)
         else
           for (final vAnomaly in vAnomalies.take(3))
-            Text(switch (vAnomaly.kind) {
-              AnomalyKind.stuck => vTexts.analysisStuck(vDate.format(vAnomaly.at)),
-              AnomalyKind.jump => vTexts.analysisJump(vDate.format(vAnomaly.at)),
-            }),
+            InfoLine(
+              icon: Icons.error_outline,
+              color: vColors.warning,
+              text: switch (vAnomaly.kind) {
+                AnomalyKind.stuck => vTexts.analysisStuck(vDate.format(vAnomaly.at)),
+                AnomalyKind.jump => vTexts.analysisJump(vDate.format(vAnomaly.at)),
+              },
+            ),
       ],
     );
   }

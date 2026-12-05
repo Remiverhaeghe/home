@@ -930,6 +930,11 @@ Contexte : l'écran Climatisations et l'écran Onecta montraient deux cartes dif
 Décision : `ClimCard` ne connaît pas l'origine de la clim ; `AcCard` et `OnectaClimCard` lui passent l'état et les commandes. Les réglages du compte passent dans une feuille ouverte par l'icône du nuage, `OnectaScreen` disparaît. Le capteur de pièce d'une clim du compte est gardé dans `onecta.json` (`sensorLinks`) et le plan le préfère à la sonde de la clim quand il a une mesure. Le retrait n'existe que pour les clims du réseau.
 Écarté : deux écrans qui se ressemblent (les écarts reviennent à chaque évolution) ; retirer une clim du compte d'ici (elle reviendrait à la lecture suivante).
 
+## 2026-12-05 : analyses du capteur en cartes à icônes
+
+Contexte : sur la fiche d'un capteur, les analyses (confort, humidité absolue, moisissure, anomalies, tendances) étaient des lignes de texte nues, difficiles à parcourir.
+Décision : `AnalysisCard` (pastille d'icône colorée, titre, lignes) et `InfoLine` (petite icône devant chaque ligne) portent les trois sections principales : analyses, tendances et tendances dans le temps. Une couleur par grandeur (ambre température, bleu humidité, vert confort, orangé alerte). Les textes et les clés des lignes ne changent pas, les tests existants les lisent toujours.
+Écarté : une carte par ligne (trop de cadres) ; des couleurs propres à chaque section (rien à retenir).
 ## 2026-12-05 : courbe détaillée pour l'analyse
 
 Contexte : la fiche d'un capteur ne montrait que les moyennes par jour sur 14 jours, sans heure ni minimum ou maximum, impossible d'y lire un pic de la nuit ou un trou de relevés.
