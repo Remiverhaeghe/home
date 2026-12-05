@@ -105,7 +105,10 @@ class SensorCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
@@ -122,6 +125,7 @@ class SensorCard extends StatelessWidget {
                                 ),
                               ),
                             ],
+                            ),
                           ),
                           Text(
                             vTexts.dewPointValue(vUnits.temp(dewPoint(vLast.temp, vLast.humidity))),
@@ -133,7 +137,10 @@ class SensorCard extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Row(
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(Icons.water_drop, size: 20, color: vColors.humidity),
@@ -146,6 +153,7 @@ class SensorCard extends StatelessWidget {
                               ),
                             ),
                           ],
+                          ),
                         ),
                         const SizedBox(height: 6),
                         HumidityBar(humidity: vLast.humidity, width: 120),

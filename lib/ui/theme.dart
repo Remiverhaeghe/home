@@ -149,7 +149,6 @@ ThemeData buildTheme({Brightness pBrightness = Brightness.dark, bool pContrast =
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      showDragHandle: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -159,9 +158,7 @@ ThemeData buildTheme({Brightness pBrightness = Brightness.dark, bool pContrast =
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
-    inputDecorationTheme: InputDecorationTheme(
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-    ),
+
     extensions: [vDark ? HomeColors.slate : HomeColors.paper],
   );
 }
