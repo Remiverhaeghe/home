@@ -879,6 +879,6 @@ Décision : `evaluateOnectaPlan` reçoit les règles et les capteurs de la maiso
 
 ## 2026-12-05 : essai à blanc et dernière commande d'une règle
 
-Contexte : une règle qui ne agit pas ne dit pas pourquoi (seuil, condition, délai, mesure trop vieille, clim déjà réglée) ; il fallait deviner.
+Contexte : une règle qui n'agit pas ne dit pas pourquoi (seuil, condition, délai, mesure trop vieille, clim déjà réglée) ; il fallait deviner.
 Décision : sous chaque règle, « Tester maintenant » rejoue les contrôles de `evaluateRules` dans le même ordre (`runRuleCheck`, sans rien envoyer) et affiche le premier qui retient la règle, ou « Se déclencherait maintenant ». La dernière commande de la règle s'affiche aussi, mais seulement depuis l'ouverture de l'appli (le plan garde ces dates en mémoire).
 Écarté : écrire les dates de déclenchement sur disque (un fichier de plus à tenir pour un détail que l'onglet « Commandes » garde déjà) ; un essai qui envoie vraiment la commande (le but est de ne rien toucher).
