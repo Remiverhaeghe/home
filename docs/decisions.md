@@ -930,6 +930,11 @@ Contexte : l'écran Climatisations et l'écran Onecta montraient deux cartes dif
 Décision : `ClimCard` ne connaît pas l'origine de la clim ; `AcCard` et `OnectaClimCard` lui passent l'état et les commandes. Les réglages du compte passent dans une feuille ouverte par l'icône du nuage, `OnectaScreen` disparaît. Le capteur de pièce d'une clim du compte est gardé dans `onecta.json` (`sensorLinks`) et le plan le préfère à la sonde de la clim quand il a une mesure. Le retrait n'existe que pour les clims du réseau.
 Écarté : deux écrans qui se ressemblent (les écarts reviennent à chaque évolution) ; retirer une clim du compte d'ici (elle reviendrait à la lecture suivante).
 
+## 2026-12-05 : comparaison de périodes et frise de la maison
+
+Contexte : suite de l'embellissement. La comparaison de périodes était du texte nu, la frise de la maison alignait des icônes grises.
+Décision : la comparaison de périodes passe en `AnalysisCard` (périodes A et B avec une icône chacune, écart en gras) ; dans la frise, l'icône de chaque événement est dans une pastille teintée selon son genre : orangé pour les alertes, ambre pour les commandes, bleu pour les modes, vert pour le reste. Textes, clés et filtres inchangés.
+Écarté : une couleur par type d'événement précis (cinq genres suffisent à parcourir la liste).
 ## 2026-12-05 : analyses des pièces et comparaison de saisons
 
 Contexte : la suite de l'embellissement (écrans d'analyses) ; l'analyse des pièces de l'onglet Analyses et la comparaison de saisons restaient des lignes de texte nues.
