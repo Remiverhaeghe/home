@@ -107,3 +107,37 @@ bool outageNotifyDue(Duration pFor, DateTime? pLastNotified, DateTime pNow) =>
       'Aucun capteur ne répond. Cause probable : ${readCauseText(pCause)}. '
       'Le relevé reprendra tout seul dès que possible.',
 );
+
+/// Capteurs sans relevé réussi depuis au moins [outageNotifyAfter] alors que le relevé tourne : un
+/// capteur isolé muet, souvent sa pile ou sa portée. Du plus ancien au plus récent.
+List<({String name, Duration silent})> silentSensors(
+  ReadHealth pHealth,
+  Iterable<String> pFollowed,
+  DateTime pNow,
+) {
+  final rSilent = <({String name, Duration silent})>[];
+  for (final vName in pFollowed) {
+    final vLastOk = pHealth.of(vName).lastOk;
+    if (vLastOk != null && pNow.difference(vLastOk) >= outageNotifyAfter) {
+      rSilent.add((name: vName, silent: pNow.difference(vLastOk)));
+    }
+  }
+  rSilent.sort((pA, pB) => pB.silent.compareTo(pA.silent));
+
+  return rSilent;
+}
+
+/// Titre et texte de la notification pour des capteurs isolés muets. Le texte distingue ce que le
+/// relevé sait : les autres capteurs répondent, donc le Bluetooth du téléphone marche.
+({String title, String body}) silentSensorsNotice(List<({String name, Duration silent})> pSilent) {
+  final vList = pSilent.map((pS) => '${pS.name} (${outageDuration(pS.silent)})').join(', ');
+
+  return (
+    title: pSilent.length == 1
+        ? 'Un capteur ne répond plus'
+        : '${pSilent.length} capteurs ne répondent plus',
+    body:
+        '$vList. Les autres capteurs répondent : vérifie la pile du capteur muet, '
+        'ou rapproche-le du téléphone.',
+  );
+}

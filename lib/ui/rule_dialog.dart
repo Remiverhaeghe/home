@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/ac_units.dart';
 import '../logic/automations.dart';
 import '../logic/rule_form.dart';
+import 'rule_flow.dart';
 import 'rule_labels.dart';
 
 /// Boîte de saisie d'une règle : clim, seuil du capteur de la clim, conditions en plus, action.
@@ -102,17 +103,28 @@ class RuleDialogState extends State<RuleDialog> {
       children: [
         const SizedBox(height: 12),
         Text(pTexts.ruleConditionsTitle, style: Theme.of(pContext).textTheme.titleSmall),
-        for (var vIndex = 0; vIndex < _conditions.length; vIndex++)
-          ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            title: Text(ruleConditionText(pTexts, _conditions[vIndex], vNumber.format)),
-            trailing: IconButton(
-              tooltip: pTexts.ruleCondRemove,
-              icon: const Icon(Icons.close),
-              onPressed: () => setState(() => _conditions.removeAt(vIndex)),
+        if (_conditions.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          RuleFlowDiagram(
+            key: const Key('rule-blocks'),
+            conditions: [
+              pTexts.ruleFlowOwn(
+                ruleMetricName(pTexts, _metric),
+                ruleSideName(pTexts, _side),
+                _threshold.text.trim().isEmpty ? '…' : _threshold.text.trim(),
+              ),
+              for (final vCondition in _conditions)
+                ruleConditionText(pTexts, vCondition, vNumber.format),
+            ],
+            anyCondition: _anyCondition,
+            actionText: pTexts.ruleFlowAction(
+              widget.units.firstWhere((pUnit) => pUnit.host == _host).name,
+              ruleActionName(pTexts, _action),
             ),
+            onRemove: (pIndex) => setState(() => _conditions.removeAt(pIndex)),
           ),
+          const SizedBox(height: 8),
+        ],
         if (_conditions.length > 1)
           Wrap(
             spacing: 8,
@@ -270,6 +282,7 @@ class RuleDialogState extends State<RuleDialog> {
             ),
             TextField(
               controller: _threshold,
+              onChanged: (_) => setState(() {}),
               keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
               decoration: InputDecoration(labelText: vTexts.ruleThresholdLabel),
             ),
