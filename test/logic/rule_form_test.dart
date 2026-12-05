@@ -170,7 +170,10 @@ void main() {
 
       expect(build(const [AutoCondition.stove(pOn: true)])!.anyCondition, isFalse);
       expect(
-        build(const [AutoCondition.stove(pOn: true), AutoCondition.stove(pOn: false)])!.anyCondition,
+        build(const [
+          AutoCondition.stove(pOn: true),
+          AutoCondition.stove(pOn: false),
+        ])!.anyCondition,
         isTrue,
       );
     });
