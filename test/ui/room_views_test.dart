@@ -115,7 +115,7 @@ void main() {
       Column(
         children: [
           RoomViews(plan: vPlan, room: 'Cave', sensors: vSensors, house: vHouse),
-          RoomViews(plan: vPlan, room: 'Salon', sensors: const [], house: vHouse),
+          const RoomViews(plan: vPlan, room: 'Salon', sensors: [], house: vHouse),
         ],
       ),
     );
