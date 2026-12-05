@@ -9,7 +9,12 @@ import '../state/plan_controller.dart';
 /// Sous une règle : sa dernière commande et un essai à blanc qui dit si elle se déclencherait
 /// maintenant, et sinon ce qui la retient.
 class RuleCheckRow extends StatefulWidget {
-  const RuleCheckRow({super.key, required this.plan, required this.rule, this.clock = DateTime.now});
+  const RuleCheckRow({
+    super.key,
+    required this.plan,
+    required this.rule,
+    this.clock = DateTime.now,
+  });
 
   final PlanController plan;
   final AutoRule rule;
@@ -52,11 +57,13 @@ class _RuleCheckRowState extends State<RuleCheckRow> {
         ),
         TextButton.icon(
           key: Key('rule-test-${widget.rule.key}'),
-          onPressed: () => setState(() => _check = widget.plan.checkRule(widget.rule, widget.clock())),
+          onPressed: () =>
+              setState(() => _check = widget.plan.checkRule(widget.rule, widget.clock())),
           icon: const Icon(Icons.fact_check_outlined),
           label: Text(vTexts.ruleTest),
         ),
-        if (_check != null) Text(_verdictText(vTexts, _check!), key: Key('rule-verdict-${widget.rule.key}')),
+        if (_check != null)
+          Text(_verdictText(vTexts, _check!), key: Key('rule-verdict-${widget.rule.key}')),
       ],
     );
   }

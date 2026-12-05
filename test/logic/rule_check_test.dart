@@ -25,8 +25,10 @@ void main() {
     fanDirection: '0',
   );
 
-  Sensor sensor(double pTemp, {Duration pAge = const Duration(minutes: 5)}) =>
-      Sensor(name: 'S1', readings: [Reading(at: vNow.subtract(pAge), temp: pTemp, humidity: 50)]);
+  Sensor sensor(double pTemp, {Duration pAge = const Duration(minutes: 5)}) => Sensor(
+    name: 'S1',
+    readings: [Reading(at: vNow.subtract(pAge), temp: pTemp, humidity: 50)],
+  );
 
   RuleVerdict verdict({
     List<AcUnit> pUnits = const [vUnit],
@@ -50,15 +52,17 @@ void main() {
   });
 
   test('chaque obstacle donne son verdict, dans l\'ordre des contrôles', () {
-    expect(verdict(pUnits: const [AcUnit(name: 'Salon', host: '10.0.0.2')]), RuleVerdict.noSensor);
+    expect(
+      verdict(
+        pUnits: const [AcUnit(name: 'Salon', host: '10.0.0.2')],
+      ),
+      RuleVerdict.noSensor,
+    );
     expect(verdict(pControls: {}), RuleVerdict.noState);
     expect(verdict(pSensors: const []), RuleVerdict.noReading);
     expect(verdict(pSensors: [sensor(26, pAge: const Duration(hours: 5))]), RuleVerdict.readingOld);
     expect(verdict(pSensors: [sensor(20)]), RuleVerdict.thresholdNotMet);
-    expect(
-      verdict(pControls: {'10.0.0.2': vOn.copyWith(power: false)}),
-      RuleVerdict.alreadyDone,
-    );
+    expect(verdict(pControls: {'10.0.0.2': vOn.copyWith(power: false)}), RuleVerdict.alreadyDone);
   });
 
   test('le délai minimal dit combien de temps il reste', () {
