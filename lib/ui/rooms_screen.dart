@@ -400,6 +400,9 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext pContext) => Padding(
     padding: const EdgeInsets.only(left: 6),
-    child: Tooltip(message: label, child: Icon(icon, size: 16, semanticLabel: label)),
+    child: Tooltip(
+      message: label,
+      child: Icon(icon, size: 16, semanticLabel: label),
+    ),
   );
 }
