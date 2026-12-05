@@ -184,6 +184,15 @@ class SensorsController extends ChangeNotifier {
 
   DateTime? _lastRefresh;
 
+  /// Vrai quand chaque capteur suivi a une mesure plus récente que [pWithin] : rien à relire.
+  bool hasFreshReadings(DateTime pNow, Duration pWithin) =>
+      sensors.isNotEmpty &&
+      sensors.every((pSensor) {
+        final vLast = pSensor.last?.at;
+
+        return vLast != null && pNow.difference(vLast) < pWithin;
+      });
+
   /// Dernière actualisation par Bluetooth, null avant la première.
   DateTime? get lastRefresh => _lastRefresh;
 
@@ -199,6 +208,13 @@ class SensorsController extends ChangeNotifier {
   }) async {
     final vLast = _lastRefresh;
     if (vLast != null && pNow.difference(vLast) < pStale) {
+      return null;
+    }
+    // Le relevé en arrière-plan vient de lire les capteurs : se connecter tout de suite après les
+    // fait échouer (un capteur n'accepte qu'une connexion et met du temps à se libérer)
+    if (hasFreshReadings(pNow, pStale)) {
+      await pDetail?.note('actualisation', 'ouverture de l\'appli : mesures récentes, pas de connexion');
+
       return null;
     }
     _lastRefresh = pNow;
