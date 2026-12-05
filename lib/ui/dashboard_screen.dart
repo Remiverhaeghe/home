@@ -9,6 +9,7 @@ import '../logic/house.dart';
 import '../logic/plan_devices.dart';
 import '../logic/plan_scenes.dart';
 import '../logic/home_status.dart';
+import '../logic/home_tone.dart';
 import '../logic/house_trend.dart';
 import '../logic/reading.dart';
 import '../logic/room_link.dart';
@@ -37,6 +38,7 @@ import 'dashboard_today_card.dart';
 import 'home_indicators_strip.dart';
 import 'units_scope.dart';
 import 'dashboard_title.dart';
+import 'home_tint.dart';
 
 /// Indicateurs montrés à l'accueil : le moyen, les extrêmes et l'humidité.
 const dashboardIndicators = [
@@ -115,6 +117,19 @@ class DashboardScreen extends StatelessWidget {
     _ => false,
   };
 
+  /// État de la maison : alertes, clims, poêle, plage de températures. Le bandeau l'affiche et le
+  /// fond de l'accueil s'en teinte.
+  HomeStatus _status() => homeStatus(
+    pSensors: controller.sensors,
+    pHouse: houseController?.house ?? const House(),
+    pNow: clock(),
+    pClimsOn: [
+      for (final vControl in (acController?.controls ?? const {}).values)
+        if (vControl?.power ?? false) vControl,
+    ].length,
+    pStoveOn: pelletController?.state?.isOn,
+  );
+
   List<DayAdvice> _advice() => dayAdvice(
     pForecast: weatherController?.forecast ?? const [],
     pArchive: weatherController?.readings ?? const [],
@@ -169,18 +184,7 @@ class DashboardScreen extends StatelessWidget {
         links: roomLinks,
       ),
       DashBlock.curves => DashboardCurvesBlock(sensors: controller.sensors, house: vHouse),
-      DashBlock.status => DashboardStatusStrip(
-        status: homeStatus(
-          pSensors: controller.sensors,
-          pHouse: vHouse,
-          pNow: clock(),
-          pClimsOn: [
-            for (final vControl in (acController?.controls ?? const {}).values)
-              if (vControl?.power ?? false) vControl,
-          ].length,
-          pStoveOn: pelletController?.state?.isOn,
-        ),
-      ),
+      DashBlock.status => DashboardStatusStrip(status: _status()),
       DashBlock.cold => DashboardColdBlock(
         rooms: coldRooms(
           pSensors: controller.sensors,
@@ -258,7 +262,10 @@ class DashboardScreen extends StatelessWidget {
         builder: (pContext, _) {
           final vShown = vPrefs?.prefs.shown ?? const DashboardPrefs().shown;
 
-          return ListView(
+          return ColoredBox(
+            key: const Key('dash-background'),
+            color: homeBackground(Theme.of(pContext).colorScheme, homeTone(_status())),
+            child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
               if (vShown.isEmpty)
@@ -279,6 +286,7 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ),
             ],
+            ),
           );
         },
       ),

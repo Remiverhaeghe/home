@@ -2,6 +2,8 @@
 /// les derniers relevés, les alertes en cours et les réglages lus des appareils.
 library;
 
+import 'dart:math' show max, min;
+
 import 'alerts.dart';
 import 'house.dart';
 import 'house_trend.dart';
@@ -18,6 +20,9 @@ class HomeStatus {
     required this.climsOn,
     required this.stoveOn,
     required this.trend,
+    this.lowest,
+    this.highest,
+    this.mean,
   });
 
   final int alerts;
@@ -28,6 +33,11 @@ class HomeStatus {
 
   /// Semaine passée, null sans relevé d'intérieur.
   final PeriodChange? trend;
+
+  /// Pièce la plus fraîche, la plus chaude et moyenne des pièces, en °C ; null sans relevé.
+  final double? lowest;
+  final double? highest;
+  final double? mean;
 
   /// Vrai quand rien n'est à dire : le bandeau se tait.
   bool get isEmpty => alerts == 0 && climsOn == 0 && stoveOn != true && trend == null;
@@ -52,11 +62,16 @@ HomeStatus homeStatus({
     pRooms: sensorRooms(pHouse),
   );
 
+  final vTemps = [for (final vRoom in roomStatuses(pSensors, pHouse)) vRoom.temp];
+
   return HomeStatus(
     alerts: vAlerts.length,
     climsOn: pClimsOn,
     stoveOn: pStoveOn,
     trend: houseWeekTrend(pSensors, pHouse, pNow),
+    lowest: vTemps.isEmpty ? null : vTemps.reduce(min),
+    highest: vTemps.isEmpty ? null : vTemps.reduce(max),
+    mean: vTemps.isEmpty ? null : vTemps.reduce((pA, pB) => pA + pB) / vTemps.length,
   );
 }
 

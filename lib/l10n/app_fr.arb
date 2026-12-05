@@ -146,6 +146,8 @@
   "dashStatusClims": "{count, plural, one{1 clim allumée} other{{count} clims allumées}}",
   "@dashStatusClims": {"placeholders": {"count": {"type": "int"}}},
   "dashStatusStove": "Poêle allumé",
+  "dashStatusRange": "{low} à {high}",
+  "@dashStatusRange": {"placeholders": {"low": {"type": "String"}, "high": {"type": "String"}}},
   "dashStatusTrend": "{delta} sur la semaine d'avant",
   "@dashStatusTrend": {"placeholders": {"delta": {"type": "String"}}},
   "dashColdTitle": "Pièces froides",
