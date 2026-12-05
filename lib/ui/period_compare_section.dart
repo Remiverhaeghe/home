@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/period_compare.dart';
 import '../logic/reading.dart';
+import 'analysis_blocks.dart';
+import 'theme.dart';
 import 'units_scope.dart';
 
 /// Deux périodes au choix d'un capteur, côte à côte : moyennes, extrêmes et écart. Deux raccourcis
@@ -72,12 +74,13 @@ class _PeriodCompareSectionState extends State<PeriodCompareSection> {
       vNumber.format(pStats.humidityMean),
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final vColors = HomeColors.of(pContext);
+
+    return AnalysisCard(
+      icon: Icons.compare,
+      color: vColors.humidity,
+      title: vTexts.periodCompareTitle,
       children: [
-        const SizedBox(height: 16),
-        Text(vTexts.periodCompareTitle, style: vTheme.titleMedium),
-        const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           children: [
@@ -119,8 +122,18 @@ class _PeriodCompareSectionState extends State<PeriodCompareSection> {
         else if (vCompare == null)
           Text(vTexts.periodCompareNone, key: const Key('compare-none'))
         else ...[
-          Text(line('A', vCompare.a), key: const Key('compare-a')),
-          Text(line('B', vCompare.b), key: const Key('compare-b')),
+          InfoLine(
+            icon: Icons.looks_one_outlined,
+            color: vColors.temperature,
+            textKey: const Key('compare-a'),
+            text: line('A', vCompare.a),
+          ),
+          InfoLine(
+            icon: Icons.looks_two_outlined,
+            color: vColors.humidity,
+            textKey: const Key('compare-b'),
+            text: line('B', vCompare.b),
+          ),
           Text(
             vTexts.periodCompareChange(
               vUnits.delta(vCompare.tempChange),
