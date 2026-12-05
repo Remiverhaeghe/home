@@ -1,0 +1,1 @@
+- Fiche d'un capteur : analyses, tendances et tendances dans le temps en cartes à pastille d'icône, une petite icône devant chaque ligne, couleurs de l'accueil.

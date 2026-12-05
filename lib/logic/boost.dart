@@ -4,7 +4,7 @@ library;
 
 import 'dart:convert';
 
-enum BoostKind { shower, bath, laundry, guest, sick, night, wake }
+enum BoostKind { shower, bath, laundry, guest, sick, night, wake, goal }
 
 /// Vrai pour une salle de bain ou une salle d'eau, d'après son nom (accents et casse ignorés) :
 /// c'est là seulement que douche, bain et lessive ont un sens.
@@ -37,6 +37,8 @@ List<BoostKind> boostKindsFor(String pRoom) => isBathroom(pRoom)
   // Un enfant malade garde la chambre chaude, nuit comprise : une journée entière par défaut
   BoostKind.sick => (temp: 22.0, minutes: 1440),
   BoostKind.wake => (temp: 20.0, minutes: 75),
+  // Un objectif de pièce porte sa propre température et son heure : voir ready_goal.dart
+  BoostKind.goal => (temp: 21.0, minutes: 60),
   // La nuit a sa propre température par pièce et dure jusqu'au matin : voir scenarios.dart
   BoostKind.night => (temp: 17.0, minutes: 480),
 };

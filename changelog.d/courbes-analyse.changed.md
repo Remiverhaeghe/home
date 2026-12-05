@@ -1,0 +1,1 @@
+- Fiche d'un capteur : courbe détaillée pour l'analyse (24 h, 7 jours, 30 jours ou tout), bande du minimum au maximum, trous de relevés laissés vides, température extérieure en pointillés, valeur lue au toucher, extrêmes et moyennes de la période.
