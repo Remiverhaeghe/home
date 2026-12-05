@@ -73,6 +73,21 @@ void main() {
     });
   });
 
+  testWidgets('les analyses secondaires se rangent dans un bloc à déplier', (pTester) async {
+    await pTester.pumpWidget(localized(SensorDetailScreen(sensor: _manyDays(5))));
+
+    expect(find.byKey(const Key('sensor-more')), findsOneWidget);
+    expect(find.text('Plus d\'analyses'), findsOneWidget);
+
+    await pTester.tap(find.text('Plus d\'analyses'));
+    await pTester.pumpAndSettle();
+
+    expect(find.byType(ExpansionTile), findsOneWidget);
+    // Les extrêmes restent visibles hors du bloc : température et humidité côte à côte
+    expect(find.text('18,0 °C à 20,0 °C'), findsOneWidget);
+    expect(find.text('40,0 % à 44,0 %'), findsOneWidget);
+  });
+
   testWidgets('le détail montre les courbes, les extrêmes et le nombre de relevés', (
     pTester,
   ) async {

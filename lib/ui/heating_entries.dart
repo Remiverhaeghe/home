@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../background/alert_notifier.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../logic/ac_units.dart';
+import '../logic/onecta.dart';
+import '../logic/onecta_plan.dart';
 import '../state/ac_controller.dart';
 import '../state/house_controller.dart';
 import '../state/onecta_controller.dart';
@@ -96,6 +99,10 @@ class HeatingEntries extends StatelessWidget {
                   house: house,
                   notifier: notifier,
                   saveFile: saveFile,
+                  cloudUnits: [
+                    for (final vClim in onecta?.clims ?? const <OnectaClim>[])
+                      AcUnit(name: vClim.name, host: onectaHostOf(vClim)),
+                  ],
                 ),
               ),
             ),

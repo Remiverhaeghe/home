@@ -2,12 +2,14 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../logic/command_history.dart';
 import '../logic/onecta.dart';
 import '../logic/onecta_account.dart';
 import '../net/onecta_link.dart';
 import '../storage/detail_log.dart';
 import '../storage/onecta_store.dart';
 import 'access_controls.dart';
+import 'command_log.dart';
 
 /// Compte Daikin Onecta : connexion, état des climatisations lu dans le cloud et commandes. Daikin
 /// limite à 200 requêtes par jour : l'état n'est relu qu'à la demande, au plus toutes les 15
@@ -22,6 +24,7 @@ class OnectaController extends ChangeNotifier {
     this.readOnly,
     this.onRead,
     this.onState,
+    this.commands,
   }) : _clock = clock ?? DateTime.now,
        _random = random ?? Random.secure();
 
@@ -31,6 +34,10 @@ class OnectaController extends ChangeNotifier {
   final Random _random;
   final DetailLog? detail;
   final ReadOnlyController? readOnly;
+
+  /// Historique des commandes : chaque commande acceptée par Daikin y est notée, comme celles des
+  /// clims du réseau, du poêle et des relais.
+  final CommandLog? commands;
 
   /// Appelé après chaque lecture réussie, avec les unités lues (pour ranger leurs sondes).
   final Future<void> Function(List<OnectaClim> pClims, DateTime pAt)? onRead;
@@ -278,8 +285,10 @@ class OnectaController extends ChangeNotifier {
   Future<bool> _command(
     OnectaClim pClim,
     OnectaCommand? pCommand,
-    OnectaClim Function(OnectaClim) pAfter,
-  ) async {
+    OnectaClim Function(OnectaClim) pAfter, {
+    required String pText,
+    CommandSource pSource = CommandSource.manual,
+  }) async {
     if (pCommand == null || !connected || (readOnly?.on ?? false)) {
       return false;
     }
@@ -311,6 +320,7 @@ class OnectaController extends ChangeNotifier {
         'onecta',
         '${pClim.name} : ${pCommand.characteristic} envoyé, requêtes du jour : $usedToday sur ${OnectaBudget.limit}',
       );
+      await commands?.add(CommandKind.ac, 'clim ${pClim.name} : $pText', pSource: pSource);
       await onState?.call(_clims, _clock());
 
       return true;
@@ -325,13 +335,35 @@ class OnectaController extends ChangeNotifier {
     }
   }
 
-  Future<bool> setPower(OnectaClim pClim, {required bool pOn}) =>
-      _command(pClim, onectaPower(pOn: pOn), (pNext) => pNext.copyWith(on: pOn));
+  Future<bool> setPower(
+    OnectaClim pClim, {
+    required bool pOn,
+    CommandSource pSource = CommandSource.manual,
+  }) => _command(
+    pClim,
+    onectaPower(pOn: pOn),
+    (pNext) => pNext.copyWith(on: pOn),
+    pText: pOn ? 'marche' : 'arrêt',
+    pSource: pSource,
+  );
 
-  Future<bool> setMode(OnectaClim pClim, OnectaMode pMode) =>
-      _command(pClim, onectaModeCommand(pMode), (pNext) => pNext.copyWith(mode: pMode));
+  Future<bool> setMode(
+    OnectaClim pClim,
+    OnectaMode pMode, {
+    CommandSource pSource = CommandSource.manual,
+  }) => _command(
+    pClim,
+    onectaModeCommand(pMode),
+    (pNext) => pNext.copyWith(mode: pMode),
+    pText: 'mode ${onectaModeText(pMode)}',
+    pSource: pSource,
+  );
 
-  Future<bool> setSetpoint(OnectaClim pClim, double pValue) {
+  Future<bool> setSetpoint(
+    OnectaClim pClim,
+    double pValue, {
+    CommandSource pSource = CommandSource.manual,
+  }) {
     final vMode = pClim.mode;
     if (vMode == null) {
       return Future.value(false);
@@ -341,29 +373,37 @@ class OnectaController extends ChangeNotifier {
       pClim,
       onectaSetpointCommand(pClim, vMode, pValue),
       (pNext) => pNext.copyWith(setpoint: snapSetpoint(pClim, pValue)),
+      pText: 'consigne ${snapSetpoint(pClim, pValue).toStringAsFixed(1).replaceAll('.', ',')} °C',
+      pSource: pSource,
     );
   }
 
   /// Met la clim dans l'état voulu en n'envoyant que ce qui change : marche, mode puis consigne,
   /// chacune seulement si elle diffère déjà de l'état connu. Renvoie le nombre de commandes
   /// envoyées, ou null si l'une a été refusée (les suivantes ne partent pas).
-  Future<int?> apply(OnectaClim pClim, {bool? pOn, OnectaMode? pMode, double? pSetpoint}) async {
+  Future<int?> apply(
+    OnectaClim pClim, {
+    bool? pOn,
+    OnectaMode? pMode,
+    double? pSetpoint,
+    CommandSource pSource = CommandSource.manual,
+  }) async {
     var vSent = 0;
     OnectaClim now() => _clims.firstWhere((pItem) => pItem.key == pClim.key, orElse: () => pClim);
     if (pOn != null && now().on != pOn) {
-      if (!await setPower(now(), pOn: pOn)) {
+      if (!await setPower(now(), pOn: pOn, pSource: pSource)) {
         return null;
       }
       vSent++;
     }
     if (pMode != null && now().mode != pMode) {
-      if (!await setMode(now(), pMode)) {
+      if (!await setMode(now(), pMode, pSource: pSource)) {
         return null;
       }
       vSent++;
     }
     if (pSetpoint != null && now().setpoint != snapSetpoint(now(), pSetpoint)) {
-      if (!await setSetpoint(now(), pSetpoint)) {
+      if (!await setSetpoint(now(), pSetpoint, pSource: pSource)) {
         return null;
       }
       vSent++;

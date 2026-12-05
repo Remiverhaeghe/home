@@ -143,6 +143,7 @@ Future<void> main() async {
     FileOnectaStore(File('${vFolder.path}/onecta.json')),
     HttpOnectaLink(detail: vDetail),
     detail: vDetail,
+    commands: vCommands,
     readOnly: vReadOnly,
     onRead: (pClims, pAt) async {
       await recordOnectaProbes(
