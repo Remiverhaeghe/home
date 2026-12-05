@@ -70,4 +70,20 @@ void main() {
     final vBackup = vFiles.firstWhere((pFile) => pFile.name.startsWith('home-sauvegarde'));
     expect(vBackup.text, isNot(contains('secret')));
   });
+
+  test('le fichier des trames garde un en-tête et une ligne par trame', () {
+    final vText = framesDump(
+      pDevice: 'TP357S',
+      pPeriod: 'week',
+      pFrames: [
+        [0xA6, 0x0F],
+        [0x01],
+      ],
+      pNow: vNow,
+    );
+
+    expect(vText.split('\n').take(3), ['capteur : TP357S', 'période : week', 'trames : 2']);
+    expect(vText, contains('\na6 0f\n01\n'));
+    expect(framesFileName('week', vNow), 'home-tp357-week-20261207-140509.txt');
+  });
 }

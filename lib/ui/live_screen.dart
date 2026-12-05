@@ -237,6 +237,7 @@ class _LiveScreenState extends State<LiveScreen> {
                               link: widget.link,
                               device: vFollowed,
                               detail: widget.detail,
+                              files: widget.files,
                             ),
                           ),
                         ),

@@ -214,6 +214,7 @@
   "diagnosticLogged": "Résumé écrit dans le journal détaillé.",
   "diagnosticCopy": "Copier les trames",
   "diagnosticCopied": "Trames copiées",
+  "diagnosticSendPc": "Envoyer les trames au PC",
   "diagnosticCount": "{count, plural, =0{Aucune trame reçue} =1{1 trame reçue} other{{count} trames reçues}}",
   "@liveFollowing": {"placeholders": {"name": {"type": "String"}}},
   "@diagnosticCount": {"placeholders": {"count": {"type": "int"}}},

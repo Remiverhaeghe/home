@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,18 +8,40 @@ import 'package:flutter/services.dart';
 import '../ble/tp357_link.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/history_capture.dart';
+import '../logic/pc_bridge.dart';
+import '../logic/pc_pack.dart';
 import '../logic/tp357.dart';
+import '../net/pc_link.dart';
+import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
+import '../storage/pc_bridge_store.dart';
+import 'pc_bridge_access.dart';
 
 /// Trames brutes de l'historique d'un capteur, pour vérifier le décodage avec l'appli du fabricant.
 class DiagnosticScreen extends StatefulWidget {
-  const DiagnosticScreen({super.key, required this.link, required this.device, this.detail});
+  const DiagnosticScreen({
+    super.key,
+    required this.link,
+    required this.device,
+    this.detail,
+    this.files,
+    this.bridge,
+    this.pcLink,
+    this.clock = DateTime.now,
+  });
 
   final Tp357Link link;
   final Tp357Device device;
 
   /// Journal détaillé : reçoit un résumé de chaque demande d'historique.
   final DetailLog? detail;
+
+  /// Dossier de l'appli, où vit le réglage du pont vers le PC ; sans lui (ni [bridge]), le bouton
+  /// d'envoi n'apparaît pas.
+  final BackgroundFiles? files;
+  final PcBridgeStore? bridge;
+  final PcLink? pcLink;
+  final DateTime Function() clock;
 
   @override
   State<DiagnosticScreen> createState() => _DiagnosticScreenState();
@@ -37,6 +61,12 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
   var _period = HistoryPeriod.day;
   StreamSubscription<List<int>>? _frames;
   bool _failed = false;
+
+  PcBridgeStore? get _bridgeStore =>
+      widget.bridge ??
+      (widget.files == null
+          ? null
+          : FilePcBridgeStore(File('${widget.files!.folder.path}/pont-pc.json')));
 
   @override
   void dispose() {
@@ -77,6 +107,37 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
       await widget.detail?.note('historique', vLine);
     }
     vMessenger.showSnackBar(SnackBar(content: Text(vTexts.diagnosticLogged)));
+  }
+
+  /// Dépose toutes les trames reçues (pas seulement les 300 affichées) sur le PC.
+  Future<void> _sendToPc(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vStore = _bridgeStore;
+    if (vStore == null) {
+      return;
+    }
+    final vBridge = await readyPcBridge(pContext, vStore);
+    if (vBridge == null) {
+      return;
+    }
+    final vNow = widget.clock();
+    final vText = framesDump(
+      pDevice: widget.device.name,
+      pPeriod: _period.name,
+      pFrames: _all,
+      pNow: vNow,
+    );
+    try {
+      await (widget.pcLink ?? HttpPcLink(detail: widget.detail)).send(
+        vBridge,
+        framesFileName(_period.name, vNow),
+        utf8.encode(vText),
+      );
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.pcBridgeSent)));
+    } on PcLinkException catch (pError) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.pcBridgeFailed(pError.reason))));
+    }
   }
 
   Future<void> _copy(BuildContext pContext) async {
@@ -120,6 +181,12 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
           Text(vTexts.diagnosticCount(_count)),
           if (_lines.isNotEmpty)
             TextButton(onPressed: () => _copy(pContext), child: Text(vTexts.diagnosticCopy)),
+          if (_lines.isNotEmpty && _bridgeStore != null)
+            TextButton(
+              key: const Key('diagnostic-send-pc'),
+              onPressed: () => _sendToPc(pContext),
+              child: Text(vTexts.diagnosticSendPc),
+            ),
           if (_lines.isNotEmpty && widget.detail != null)
             TextButton(
               key: const Key('diagnostic-log'),

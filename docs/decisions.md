@@ -787,3 +787,9 @@ Limite : le PC doit être allumé et sur le même réseau ; le trafic part en cl
 Contexte : envoyer à la main le rapport, la sauvegarde et les journaux restait pénible, et le diagnostic repose sur de vraies données.
 Décision : un second bouton dépose en une fois le rapport, la sauvegarde, le fichier d'échange des capteurs, les dimensions des pièces et les journaux présents, sous des noms datés. Taille maximale portée à 25 Mo par fichier (une sauvegarde pèse plusieurs Mo). Les secrets (`onecta.json`, `pont-pc.json`) n'entrent dans aucune liste, un test le vérifie.
 Écarté : un envoi automatique ou périodique (rien ne part sans geste de l'utilisateur) ; une archive zip (le récepteur et les autres applis lisent les fichiers tels quels).
+
+## 2026-12-05 : les trames brutes du TP357 partent par le pont, en un fichier texte
+
+Contexte : la pile du TP357S et la date des relevés d'historique ne se décodent qu'avec de vraies trames, et copier 300 lignes à la main est pénible (l'écran n'en affiche que 300 sur plusieurs milliers).
+Décision : un bouton dépose toutes les trames reçues (jusqu'à 20 000) dans un fichier texte avec un en-tête, via le même pont. L'accès au réglage du pont est mutualisé (`readyPcBridge`).
+Écarté : un format binaire (illisible à l'œil) ; une copie de l'historique décodé (le décodage est justement ce qu'on veut vérifier).

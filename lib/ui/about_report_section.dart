@@ -19,6 +19,7 @@ import '../storage/house_store.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/pc_pack_files.dart';
 import '../storage/probe_store.dart';
+import 'pc_bridge_access.dart';
 import 'pc_bridge_dialog.dart';
 
 /// Rapport de problème : rassemble version, réglages, santé du relevé, erreurs et journal détaillé
@@ -90,28 +91,10 @@ class _AboutReportSectionState extends State<AboutReportSection> {
     }
   }
 
-  /// Pont prêt à servir : celui du réglage, ou celui que l'on saisit à l'instant. Null si on renonce.
-  Future<PcBridge?> _readyBridge() async {
-    final vBridge = await _bridge.load();
-    if (vBridge.isValid) {
-      return vBridge;
-    }
-    if (!mounted) {
-      return null;
-    }
-    final vNew = await askPcBridge(context, vBridge);
-    if (vNew == null) {
-      return null;
-    }
-    await _bridge.save(vNew);
-
-    return vNew;
-  }
-
   Future<void> _sendToPc() async {
     final vTexts = AppLocalizations.of(context);
     final vMessenger = ScaffoldMessenger.of(context);
-    final vBridge = await _readyBridge();
+    final vBridge = await readyPcBridge(context, _bridge);
     if (vBridge == null) {
       return;
     }
@@ -129,7 +112,7 @@ class _AboutReportSectionState extends State<AboutReportSection> {
   Future<void> _sendAll() async {
     final vTexts = AppLocalizations.of(context);
     final vMessenger = ScaffoldMessenger.of(context);
-    final vBridge = await _readyBridge();
+    final vBridge = await readyPcBridge(context, _bridge);
     if (vBridge == null) {
       return;
     }

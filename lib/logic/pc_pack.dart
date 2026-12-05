@@ -65,3 +65,33 @@ String _ext(String pName) {
 
   return vDot < 0 ? '' : pName.substring(vDot);
 }
+
+/// Fichier texte des trames brutes d'un capteur : un en-tête (capteur, période, nombre de trames,
+/// date) puis une ligne hexadécimale par trame, de quoi décoder la pile ou l'historique sur le PC.
+String framesDump({
+  required String pDevice,
+  required String pPeriod,
+  required List<List<int>> pFrames,
+  required DateTime pNow,
+}) {
+  final vBuffer = StringBuffer()
+    ..writeln('capteur : $pDevice')
+    ..writeln('période : $pPeriod')
+    ..writeln('trames : ${pFrames.length}')
+    ..writeln('date : ${pNow.toIso8601String()}');
+  for (final vFrame in pFrames) {
+    vBuffer.writeln(
+      vFrame.map((pByte) => pByte.toRadixString(16).padLeft(2, '0')).join(' '),
+    );
+  }
+
+  return vBuffer.toString();
+}
+
+/// Nom du fichier des trames : `home-tp357-<période>-aaaammjj-hhmmss.txt`.
+String framesFileName(String pPeriod, DateTime pAt) {
+  String two(int pValue) => pValue.toString().padLeft(2, '0');
+
+  return 'home-tp357-$pPeriod-${pAt.year}${two(pAt.month)}${two(pAt.day)}-'
+      '${two(pAt.hour)}${two(pAt.minute)}${two(pAt.second)}.txt';
+}
