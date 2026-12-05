@@ -327,6 +327,8 @@ class RoomsScreen extends StatelessWidget {
                           pinRoom: pinRoom,
                           files: files,
                           saveFile: saveFile,
+                          plan: plan,
+                          deviceInfos: deviceInfos,
                           clock: clock,
                         ),
                       ),

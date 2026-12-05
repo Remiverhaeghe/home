@@ -16,6 +16,7 @@ class PlanHeatMap extends StatelessWidget {
     required this.points,
     required this.temps,
     this.sources = const [],
+    this.focus,
     this.onTap,
   });
 
@@ -26,6 +27,9 @@ class PlanHeatMap extends StatelessWidget {
   /// Température de chaque pièce, par nom, pour les textes.
   final Map<String, double> temps;
   final List<HeatSource> sources;
+
+  /// Nom d'une pièce à montrer seule : le dessin se resserre sur elle, les autres s'estompent.
+  final String? focus;
   final VoidCallback? onTap;
 
   /// Hauteur au plus du dessin, en pixels.
@@ -36,7 +40,8 @@ class PlanHeatMap extends StatelessWidget {
 
   @override
   Widget build(BuildContext pContext) {
-    final vRooms = plan.roomsOn(floor);
+    final vAll = plan.roomsOn(floor);
+    final vRooms = focus == null ? vAll : [...vAll.where((pRoom) => pRoom.name == focus)];
     if (vRooms.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -91,6 +96,11 @@ class PlanHeatMap extends StatelessWidget {
                               zones: [
                                 for (final vRoom in vRooms)
                                   for (final vZone in vRoom.zones) vZone,
+                              ],
+                              dimmed: [
+                                for (final vRoom in vAll)
+                                  if (focus != null && vRoom.name != focus)
+                                    for (final vZone in vRoom.zones) vZone,
                               ],
                               scale: vScale,
                               left: vLeft,
@@ -163,6 +173,7 @@ class _HeatPainter extends CustomPainter {
     required this.grid,
     required this.contours,
     required this.zones,
+    required this.dimmed,
     required this.scale,
     required this.left,
     required this.top,
@@ -171,6 +182,9 @@ class _HeatPainter extends CustomPainter {
   final HeatGrid grid;
   final List<HeatContour> contours;
   final List<PlanZone> zones;
+
+  /// Zones des pièces estompées quand une seule pièce est mise en avant.
+  final List<PlanZone> dimmed;
   final double scale;
   final int left;
   final int top;
@@ -199,6 +213,18 @@ class _HeatPainter extends CustomPainter {
         vPaint,
       );
     }
+    final vVeil = Paint()..color = const Color(0xCC0A0F16);
+    for (final vZone in dimmed) {
+      pCanvas.drawRect(
+        Rect.fromLTWH(
+          (vZone.x - left) * scale,
+          (vZone.y - top) * scale,
+          vZone.width * scale,
+          vZone.depth * scale,
+        ),
+        vVeil,
+      );
+    }
     final vWall = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
@@ -218,5 +244,8 @@ class _HeatPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_HeatPainter pOld) =>
-      pOld.grid != grid || pOld.contours != contours || pOld.scale != scale;
+      pOld.grid != grid ||
+      pOld.contours != contours ||
+      pOld.scale != scale ||
+      pOld.dimmed != dimmed;
 }
