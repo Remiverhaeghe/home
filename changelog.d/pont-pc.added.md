@@ -1,0 +1,1 @@
+Pont vers le PC : le bouton « Envoyer au PC » du rapport de problème le dépose par le Wi-Fi de la maison dans un dossier de l'ordinateur (récepteur `tool/recevoir_diagnostic.py`, sans dépendance). Voir docs/pont-pc.md.
