@@ -92,6 +92,17 @@ class RoomsScreen extends StatelessWidget {
   final AcController? ac;
   final PelletController? pellet;
 
+  /// L'étage seul quand l'humidité est bonne ; la plage visée s'ajoute quand elle ne l'est pas.
+  Widget? _tileSubtitle(AppLocalizations pTexts, RoomStatus pRoom) {
+    final vParts = [
+      if (pRoom.floor != null) floorName(pTexts, pRoom.floor!),
+      if (pRoom.state != HumidityState.fine)
+        pTexts.roomsRange(pRoom.range.min.round(), pRoom.range.max.round()),
+    ];
+
+    return vParts.isEmpty ? null : Text(vParts.join(' · '));
+  }
+
   Future<void> _export(BuildContext pContext) async {
     final vTexts = AppLocalizations.of(pContext);
     final vMessenger = ScaffoldMessenger.of(pContext);
@@ -307,15 +318,25 @@ class RoomsScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    title: Text(vRoom.room),
-                    subtitle: Text(
-                      [
-                        if (vRoom.floor != null) floorName(vTexts, vRoom.floor!),
-                        if (vRooms.length > 1 && vIndex == 0) vTexts.roomsColdest,
-                        if (vRoom == vHumidest) vTexts.roomsHumidest,
-                        vTexts.roomsRange(vRoom.range.min.round(), vRoom.range.max.round()),
-                      ].join(' · '),
+                    leading: _HumidityDot(state: vRoom.state),
+                    title: Row(
+                      children: [
+                        Flexible(child: Text(vRoom.room, overflow: TextOverflow.ellipsis)),
+                        if (vRooms.length > 1 && vIndex == 0)
+                          _Badge(
+                            key: Key('coldest-${vRoom.room}'),
+                            icon: Icons.ac_unit,
+                            label: vTexts.roomsColdest,
+                          ),
+                        if (vRoom == vHumidest)
+                          _Badge(
+                            key: Key('humidest-${vRoom.room}'),
+                            icon: Icons.water_drop_outlined,
+                            label: vTexts.roomsHumidest,
+                          ),
+                      ],
                     ),
+                    subtitle: _tileSubtitle(vTexts, vRoom),
                     trailing: Text(
                       vTexts.roomsReading(vUnits.temp(vRoom.temp), vNumber.format(vRoom.humidity)),
                       style: TextStyle(
@@ -348,4 +369,40 @@ class RoomsScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Pastille d'état de l'humidité d'une pièce : verte si elle est bonne, ambre trop sèche, bleue trop
+/// humide. La couleur ne porte pas seule le sens : l'icône change aussi.
+class _HumidityDot extends StatelessWidget {
+  const _HumidityDot({required this.state});
+
+  final HumidityState state;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final (icon, color) = switch (state) {
+      HumidityState.fine => (Icons.check_circle_outline, Colors.green),
+      HumidityState.dry => (Icons.wb_sunny_outlined, Colors.amber),
+      HumidityState.humid => (Icons.water_drop, Colors.blue),
+    };
+
+    return Icon(icon, color: color);
+  }
+}
+
+/// Petite icône à côté du nom, avec son texte en infobulle et pour le lecteur d'écran.
+class _Badge extends StatelessWidget {
+  const _Badge({super.key, required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext pContext) => Padding(
+    padding: const EdgeInsets.only(left: 6),
+    child: Tooltip(
+      message: label,
+      child: Icon(icon, size: 16, semanticLabel: label),
+    ),
+  );
 }

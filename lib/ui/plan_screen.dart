@@ -268,7 +268,11 @@ class PlanScreen extends StatelessWidget {
                   onPressed: () => Navigator.push<void>(
                     pContext,
                     MaterialPageRoute(
-                      builder: (_) => RulesScreen(plan: plan, ac: ac),
+                      builder: (_) => RulesScreen(
+                        plan: plan,
+                        ac: ac,
+                        sensorNames: [for (final vSensor in sensors.sensors) vSensor.name],
+                      ),
                     ),
                   ),
                   icon: const Icon(Icons.rule),

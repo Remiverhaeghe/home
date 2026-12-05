@@ -42,6 +42,17 @@ double? acMonthCost(AcRuns pRuns, Iterable<String> pHosts, int pYear, int pMonth
   return vSeen ? vTotal : null;
 }
 
+/// Part d'une facture qui est de la consommation : la facture moins l'abonnement, que les heures de
+/// marche n'expliquent pas. Null sans facture ou quand l'abonnement la dépasse.
+double? billEnergy(double? pBill, double? pFee) {
+  if (pBill == null) {
+    return null;
+  }
+  final vEnergy = pBill - (pFee ?? 0);
+
+  return vEnergy > 0 ? vEnergy : null;
+}
+
 /// Estimation et facture d'un mois.
 class BillCheck {
   const BillCheck({required this.estimated, required this.real});

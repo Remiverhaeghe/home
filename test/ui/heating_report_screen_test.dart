@@ -145,13 +145,17 @@ void main() {
     await pTester.tap(find.text('Prix, puissances et budget'));
     await pTester.pumpAndSettle();
     final vFields = find.byType(TextField);
-    await pTester.enterText(vFields.at(0), '0,25');
-    await pTester.enterText(vFields.at(1), '0,15');
-    await pTester.enterText(vFields.at(2), '80');
-    await pTester.enterText(vFields.at(3), '1,4');
+    await pTester.enterText(find.byKey(const Key('tariff-provider')), 'Fournisseur Test');
+    await pTester.enterText(find.byKey(const Key('tariff-fee')), '14,5');
+    await pTester.enterText(vFields.at(2), '0,25');
+    await pTester.enterText(vFields.at(3), '0,15');
+    await pTester.enterText(vFields.at(4), '80');
+    await pTester.enterText(vFields.at(5), '1,4');
     await pTester.tap(find.text('Enregistrer'));
     await pTester.pumpAndSettle();
 
+    expect(vRunsStore.saved.provider, 'Fournisseur Test');
+    expect(vRunsStore.saved.monthlyFee, 14.5);
     expect(vRunsStore.saved.pricePerKwh, 0.25);
     expect(vRunsStore.saved.offPeakPrice, 0.15);
     expect(vRunsStore.saved.monthlyBudget, 80);

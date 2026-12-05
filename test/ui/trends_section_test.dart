@@ -90,6 +90,9 @@ void main() {
       ),
     );
 
+    await pTester.tap(find.byKey(const Key('rooms-analysis')));
+    await pTester.pumpAndSettle();
+
     expect(find.byKey(const Key('ranking-Salon')), findsOneWidget);
     expect(find.text('1. Salon : 100 % du temps dans la plage de confort'), findsOneWidget);
     expect(find.byKey(const Key('dew-Cave')), findsOneWidget);
@@ -137,6 +140,10 @@ void main() {
         ),
       ),
     );
+
+    expect(find.text('Un risque de buée ou de moisissure est à surveiller.'), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('rooms-analysis')));
+    await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('mold-Bain')), findsOneWidget);
     expect(find.textContaining(' h à 70 %'), findsOneWidget);

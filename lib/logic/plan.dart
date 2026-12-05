@@ -230,6 +230,7 @@ PlanResult evaluatePlan({
       pControls: pControls,
       pNow: pNow,
       pLastRuns: pLastRuns,
+      pStoveOn: pStoveRunning,
     )) {
       final vHost = vDecision.rule.acHost;
       if (vHandled.add(vHost)) {
