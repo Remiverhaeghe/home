@@ -177,8 +177,9 @@ void main() {
     );
 
     await pTester.tap(find.byKey(const Key('report-send-all-pc')));
-    for (var vTry = 0; vTry < 30 && vLink.sent.length < 3; vTry++) {
-      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+    // Une quarantaine de lectures de fichiers à la suite : chacune demande un tour de boucle
+    for (var vTry = 0; vTry < 400 && vLink.sent.length < 3; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
       await pTester.pump();
     }
 
