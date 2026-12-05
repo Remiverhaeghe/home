@@ -48,6 +48,7 @@ Home sur un écran dans la pièce principale, avec une vue 3D de la maison et la
 - [x] Capteurs de température du poêle et des clims utilisés comme relevés de pièce : chaque capteur garde sa place dans la pièce (position, ex. près du poêle, au plafond, au sol) pour une analyse plus fine (écarts dans la pièce, stratification, effet du poêle)
 
 - [x] Objectifs de pièce « prête à l'heure » (écran Pilotage) ; reste : clims du cloud, bouton « Programmer » depuis la carte du bilan chauffage
+- [x] Heure de lancement du chauffage pour une température et une heure choisies (carte du bilan chauffage) ; reste à y faire entrer la température extérieure
 
 ## Évolutions 247 à 326 (huit lots)
 
@@ -127,6 +128,8 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] AG, natif Android : raccourci d'une pièce épinglé sur l'écran d'accueil (bouton sur la fiche, activité native `PinRoomActivity`, lien `home:///piece/<nom>` lu au démarrage et appli ouverte) ; la CI compile l'APK, l'essai sur téléphone reste dans `docs/verification-android.md`
 - [x] AH, échange avec Atelier : dépenses de chantier exportées et reprises par un fichier `chantier-depenses` (identifiants stables, pas de doublon, pas d'écho) ; le côté Atelier est dans son dépôt
 - [x] AI, accueil et réglages : barre du bas (Accueil, Capteurs, Réglages), page d'accueil avec la météo et les chiffres de la maison, onglet Réglages séparé de « À propos »
+- [ ] Embellir tous les écrans, même langage que l'accueil : thème et capteurs (fait), puis chauffage et clims, analyses et rapports, réglages et à propos
+- [x] Accueil, météo vivante : prévisions de trois jours en icônes (pluie, neige, vent), neige du jour, ciel animé selon la météo (pluie, neige, brouillard, orage, gel, vent), soleil et lune sans arc, phase de la lune
 - [x] AJ, accueil réglable : blocs montrés ou cachés et réordonnés (météo, soleil avec schéma, saint et fêtes du jour, chiffres de la maison)
 - [x] AK, accueil plus riche : alertes en cours, poêle, budget du chantier, raccourcis des pièces (blocs à ajouter dans le réglage de l'accueil)
 - [x] AL, seuils de fenêtre réglables (chute, délai, durée ; `fenetres.json`, lus aussi en arrière-plan)
