@@ -17,7 +17,13 @@ String _body({int pDays = 4}) => jsonEncode({
     'snowfall': 0.6,
   },
   'daily': {
-    'time': ['2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09'].take(pDays).toList(),
+    'time': [
+      '2026-12-05',
+      '2026-12-06',
+      '2026-12-07',
+      '2026-12-08',
+      '2026-12-09',
+    ].take(pDays).toList(),
     'weather_code': [73, 61, 3, 0, 95].take(pDays).toList(),
     'temperature_2m_max': [2.0, 5.5, 7.0, 9.0, 11.0].take(pDays).toList(),
     'temperature_2m_min': [-3.0, 0.5, 2.0, 4.0, 6.0].take(pDays).toList(),
@@ -30,7 +36,9 @@ String _body({int pDays = 4}) => jsonEncode({
 
 void main() {
   test('la demande ajoute la neige et trois jours à venir, avec les seules coordonnées', () {
-    final vUri = conditionsUri(const HouseLocation(label: 'Maison', latitude: 48.8, longitude: 2.3));
+    final vUri = conditionsUri(
+      const HouseLocation(label: 'Maison', latitude: 48.8, longitude: 2.3),
+    );
 
     expect(vUri.queryParameters['current'], contains('snowfall'));
     expect(vUri.queryParameters['daily'], contains('snowfall_sum'));

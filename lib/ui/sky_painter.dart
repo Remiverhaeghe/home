@@ -31,7 +31,10 @@ import '../logic/sky_effect.dart';
         ? (const Color(0xFF151C2B), const Color(0xFF3A4456))
         : (const Color(0xFF7F8B97), const Color(0xFFC3CBD3));
     final vAmount = pEffects.sky == SkyKind.cloudy ? 0.6 : 0.85;
-    vColors = (Color.lerp(vColors.$1, vGrey.$1, vAmount)!, Color.lerp(vColors.$2, vGrey.$2, vAmount)!);
+    vColors = (
+      Color.lerp(vColors.$1, vGrey.$1, vAmount)!,
+      Color.lerp(vColors.$2, vGrey.$2, vAmount)!,
+    );
   }
   if (pEffects.frost) {
     const vIce = Color(0xFFD6EBFF);
@@ -185,7 +188,8 @@ class SkyPainter extends CustomPainter {
       for (var vIndex = 0; vIndex < _stars.length; vIndex++) {
         final vAt = _stars[vIndex];
         // Huit scintillements par tour, décalés d'une étoile à l'autre
-        final vAlpha = (0.65 + 0.3 * math.sin(2 * math.pi * (pPhase * 8 + vIndex * 0.37))) * vVisible;
+        final vAlpha =
+            (0.65 + 0.3 * math.sin(2 * math.pi * (pPhase * 8 + vIndex * 0.37))) * vVisible;
         pCanvas.drawCircle(
           Offset(vAt.dx * pSize.width, vAt.dy * pSize.height),
           1.3,
@@ -301,11 +305,7 @@ class SkyPainter extends CustomPainter {
       final vCycles = 18 + (_hash(vIndex, 2) * 8).floor();
       final vY = ((pPhase * vCycles + _hash(vIndex, 3)) % 1) * vFall - 10;
       final vX = _hash(vIndex, 1) * pSize.width;
-      pCanvas.drawLine(
-        Offset(vX, vY),
-        Offset(vX - vSlant, vY + 6 + 5 * _hash(vIndex, 4)),
-        vPaint,
-      );
+      pCanvas.drawLine(Offset(vX, vY), Offset(vX - vSlant, vY + 6 + 5 * _hash(vIndex, 4)), vPaint);
     }
   }
 
