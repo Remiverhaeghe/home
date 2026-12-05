@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../logic/command_history.dart';
 import '../logic/alerts.dart';
 import '../logic/automations.dart';
 import '../logic/boost.dart';
@@ -423,6 +424,7 @@ class PlanController extends ChangeNotifier {
         pOn: vAction.power,
         pMode: vAction.mode,
         pSetpoint: vAction.setpoint,
+        pSource: CommandSource.plan,
       );
       if (vCount != null) {
         rSent += vCount;
