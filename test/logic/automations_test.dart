@@ -334,7 +334,7 @@ void main() {
           threshold: 22,
         ),
       ];
-      final vRule = AutoRule(
+      const vRule = AutoRule(
         name: 'Salon',
         acHost: '192.168.1.20',
         metric: AutoMetric.temperature,
@@ -352,7 +352,7 @@ void main() {
       // Aucune des deux ne tient
       expect(run(vRule, pStoveOn: false, pSensors: [_sensor()]), isEmpty);
       // Le seuil de la clim ne se contourne pas
-      final vCold = AutoRule(
+      const vCold = AutoRule(
         name: 'Salon',
         acHost: '192.168.1.20',
         metric: AutoMetric.temperature,

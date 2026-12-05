@@ -114,7 +114,7 @@ class AutoRule {
   /// Sans condition, rien n'est exigé.
   bool conditionsHold({
     required List<Sensor> pSensors,
-    required bool pStoveOn,
+    required bool? pStoveOn,
     required DateTime pNow,
   }) {
     bool holds(AutoCondition pCondition) =>
