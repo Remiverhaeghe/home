@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/automations.dart';
 import 'package:home/logic/heating_costs.dart';
+import 'package:home/logic/reading.dart';
 import 'package:home/logic/onecta.dart';
 import 'package:home/logic/onecta_plan.dart';
 import 'package:home/logic/comfort.dart';
@@ -92,5 +94,85 @@ void main() {
     );
 
     expect(vActions, hasLength(1));
+  });
+
+  group('règles de seuil sur une clim du cloud', () {
+    // Éco à 25 °C et mesure autour de 25 °C : le confort ne décide rien, seule la règle peut agir
+    final vCalmRoom = Room(acHost: _host, targets: const RoomTargets(eco: 25));
+    final vCool = AutoRule(
+      name: 'Trop chaud',
+      acHost: _host,
+      metric: AutoMetric.temperature,
+      side: AutoSide.above,
+      threshold: 25,
+      action: AutoActionKind.cool,
+    );
+
+    List<OnectaPlanAction> withRules(
+      List<AutoRule> pRules, {
+      double pTemp = 25.3,
+      List<Sensor> pSensors = const [],
+    }) => evaluateOnectaPlan(
+      pRooms: [vCalmRoom],
+      pClims: [_clim()],
+      pProbes: _probes(pTemp),
+      pNow: _now,
+      pRules: pRules,
+      pSensors: pSensors,
+    );
+
+    test('la règle de température met la clim du cloud en froid', () {
+      final vActions = withRules([vCool]);
+
+      expect(vActions, hasLength(1));
+      expect(vActions.single.power, isTrue);
+      expect(vActions.single.mode, OnectaMode.cooling);
+      expect(vActions.single.reason, PlanReason.rule);
+      expect(withRules([vCool], pTemp: 24.8), isEmpty);
+    });
+
+    test('une règle d\'humidité ne s\'applique pas : le cloud n\'a pas cette mesure', () {
+      final vHumidity = AutoRule(
+        name: 'Sec',
+        acHost: _host,
+        metric: AutoMetric.humidity,
+        side: AutoSide.below,
+        threshold: 30,
+        action: AutoActionKind.cool,
+      );
+
+      expect(withRules([vHumidity]), isEmpty);
+    });
+
+    test('une condition sur un autre capteur est lue dans les capteurs donnés', () {
+      final vConditional = AutoRule(
+        name: 'Poêle chaud',
+        acHost: _host,
+        metric: AutoMetric.temperature,
+        side: AutoSide.above,
+        threshold: 25,
+        action: AutoActionKind.cool,
+        conditions: const [
+          AutoCondition.sensor(
+            sensorName: 'Poêle (9F)',
+            metric: AutoMetric.temperature,
+            side: AutoSide.above,
+            threshold: 22,
+          ),
+        ],
+      );
+      final vWarm = Sensor(
+        name: 'Poêle (9F)',
+        readings: [Reading(at: _now.subtract(const Duration(minutes: 5)), temp: 25, humidity: 40)],
+      );
+      final vCold = Sensor(
+        name: 'Poêle (9F)',
+        readings: [Reading(at: _now.subtract(const Duration(minutes: 5)), temp: 18, humidity: 40)],
+      );
+
+      expect(withRules([vConditional], pSensors: [vWarm]), hasLength(1));
+      expect(withRules([vConditional], pSensors: [vCold]), isEmpty);
+      expect(withRules([vConditional]), isEmpty);
+    });
   });
 }
