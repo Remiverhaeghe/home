@@ -227,3 +227,14 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Pilotage : règles à conditions combinées (pièce, capteur de la pièce, capteur clim, état du poêle, heure) : « si le poêle marche et que le TP357 dépasse 21 °C, alors la clim s'arrête » (fait : état du poêle et autre capteur, « et » seulement ; clims du compte Daikin comprises, en température)
 - [x] Pilotage : les règles se lisent en logigramme (conditions, et/ou, action), construit à l'écran avec des blocs (fait : logigramme en lecture et « ou » entre les conditions en plus ; la construction par blocs reste à faire)
 - [ ] Maison : moins de texte, plus de pictogrammes, de pastilles et de chiffres ; écrans à reprendre à relever avec Rémi (fait : lignes des pièces, écarts dans une pièce, confort sur 7 jours, analyses repliées, échanges avec Atelier repliés, fiche d'un capteur condensée ; reste : liste des sondes)
+
+## Maison vivante (5 décembre 2026)
+
+- [x] Accueil : le plan en petit devient un champ de chaleur dès deux capteurs posés sur l'étage (courbes tous les demi-degrés, murs qui coupent le champ)
+- [ ] Champ de chaleur : brancher l'état du poêle (bosse locale) et des clims qui soufflent
+- [ ] Onglet Maison : le champ de chaleur en vue principale, étage au choix, curseur d'heure qui rejoue la journée d'après les relevés
+- [ ] Pièce : vue de dessus et vue de côté (coupe sous le rampant, hauteur, mezzanine) sur un même écran, et vue 3D en perspective qu'on fait tourner, dessinées à la main sans bibliothèque
+- [ ] Pièce : cadran de 24 h (heures creuses, soleil, objectif « prête à 19 h ») et frise de la journée de toutes les pièces
+- [ ] Accueil : fond teinté selon l'état de la maison et bandeau de synthèse (plage de températures, ce qui chauffe, ce qui est ouvert) sous la météo
+- [ ] Plan : alertes dessinées sur la pièce concernée (fenêtre ouverte, gel, Velux ouvert sous la pluie)
+- [ ] Tablette murale : plan et frise en grand, atténuation de nuit
