@@ -117,7 +117,7 @@ void main() {
 
     await pTester.tap(find.text('Salon'));
     await pTester.pumpAndSettle();
-    await pTester.ensureVisible(find.text('Plus d\'analyses'));
+    await pTester.scrollUntilVisible(find.text('Plus d\'analyses'), 300);
     await pTester.tap(find.text('Plus d\'analyses'));
     await pTester.pumpAndSettle();
     await pTester.ensureVisible(find.text('Tendances'));
@@ -169,7 +169,7 @@ void main() {
 
     await pTester.tap(find.text('Cellier'));
     await pTester.pumpAndSettle();
-    await pTester.ensureVisible(find.text('Plus d\'analyses'));
+    await pTester.scrollUntilVisible(find.text('Plus d\'analyses'), 300);
     await pTester.tap(find.text('Plus d\'analyses'));
     await pTester.pumpAndSettle();
     await pTester.ensureVisible(find.text('Pourquoi il fait froid ici ?'));

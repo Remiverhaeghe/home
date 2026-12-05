@@ -1,0 +1,1 @@
+- Analyse des pièces : sous-sections à icône colorée, barres du classement selon le niveau de confort, icônes de risque et de tendance. Comparaison de saisons en carte avec flèche d'écart.

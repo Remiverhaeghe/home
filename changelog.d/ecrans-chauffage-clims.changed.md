@@ -1,0 +1,2 @@
+- Logigramme des règles : icônes par bloc (mesure, condition, action), liens « et » / « ou » plus lisibles.
+- Entrées Climatisations, Poêle et Pilotage en cartes à pastille d'icône colorée.

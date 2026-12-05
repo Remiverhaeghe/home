@@ -6,6 +6,7 @@ import '../logic/air_health.dart';
 import '../logic/house.dart';
 import '../logic/reading.dart';
 import '../logic/trends.dart';
+import 'theme.dart';
 import 'units_scope.dart';
 
 /// Analyses qui comparent les pièces : classement de confort sur 7 jours, marge au point de rosée
@@ -41,6 +42,7 @@ class RoomsAnalysisSection extends StatelessWidget {
     final vTexts = AppLocalizations.of(pContext);
     final vUnits = UnitsScope.of(pContext);
     final vTheme = Theme.of(pContext).textTheme;
+    final vColors = HomeColors.of(pContext);
     final vNumber = NumberFormat('0', Localizations.localeOf(pContext).toString());
 
     final vRisk = vDew.any((pRoom) => pRoom.risk) || vMold.any((pRoom) => pRoom.risk);
@@ -66,6 +68,8 @@ class RoomsAnalysisSection extends StatelessWidget {
           if (vRanking.isNotEmpty) ...[
             Row(
               children: [
+                Icon(Icons.emoji_events_outlined, size: 20, color: vColors.good),
+                const SizedBox(width: 8),
                 Text(vTexts.roomsRankingTitle, style: vTheme.titleMedium),
                 const SizedBox(width: 6),
                 Tooltip(
@@ -89,6 +93,11 @@ class RoomsAnalysisSection extends StatelessWidget {
                     Expanded(
                       child: LinearProgressIndicator(
                         value: vRoom.share.clamp(0, 1),
+                        color: vRoom.share >= 0.7
+                            ? vColors.good
+                            : vRoom.share >= 0.4
+                            ? vColors.temperature
+                            : vColors.warning,
                         minHeight: 8,
                         borderRadius: BorderRadius.circular(4),
                       ),
@@ -106,38 +115,47 @@ class RoomsAnalysisSection extends StatelessWidget {
           ],
           if (vDew.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Text(vTexts.roomsDewTitle, style: vTheme.titleMedium),
+            _head(Icons.water_drop_outlined, vColors.humidity, vTexts.roomsDewTitle, vTheme),
             for (final vRoom in vDew)
-              Text(
+              _line(
+                pContext,
+                vRoom.risk ? Icons.warning_amber : Icons.check_circle_outline,
+                vRoom.risk ? Theme.of(pContext).colorScheme.error : vColors.good,
                 vRoom.risk
                     ? vTexts.roomsDewRisk(vRoom.name, vUnits.temp(vRoom.dew))
                     : vTexts.roomsDewLine(vRoom.name, vUnits.temp(vRoom.dew)),
-                key: Key('dew-${vRoom.name}'),
-                style: vRoom.risk ? TextStyle(color: Theme.of(pContext).colorScheme.error) : null,
+                Key('dew-${vRoom.name}'),
+                pRisk: vRoom.risk,
               ),
           ],
           if (vMold.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Text(vTexts.roomsMoldTitle, style: vTheme.titleMedium),
+            _head(Icons.blur_on, vColors.warning, vTexts.roomsMoldTitle, vTheme),
             for (final vRoom in vMold)
-              Text(
+              _line(
+                pContext,
+                vRoom.risk ? Icons.warning_amber : Icons.check_circle_outline,
+                vRoom.risk ? Theme.of(pContext).colorScheme.error : vColors.good,
                 vTexts.roomsMoldLine(vRoom.name, vNumber.format(vRoom.hours)),
-                key: Key('mold-${vRoom.name}'),
-                style: vRoom.risk ? TextStyle(color: Theme.of(pContext).colorScheme.error) : null,
+                Key('mold-${vRoom.name}'),
+                pRisk: vRoom.risk,
               ),
             Text(vTexts.roomsMoldHint, style: vTheme.bodySmall),
           ],
           if (vTrends.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Text(vTexts.roomsTrendTitle, style: vTheme.titleMedium),
+            _head(Icons.trending_up, vColors.temperature, vTexts.roomsTrendTitle, vTheme),
             for (final vTrend in vTrends)
-              Text(
+              _line(
+                pContext,
+                vTrend.points >= 0 ? Icons.arrow_upward : Icons.arrow_downward,
+                vTrend.points >= 0 ? vColors.good : vColors.warning,
                 vTexts.roomsTrendLine(
                   vTrend.name,
                   (vTrend.thisWeek * 100).round(),
                   vTrend.points >= 0 ? '+${vTrend.points}' : '${vTrend.points}',
                 ),
-                key: Key('trend-${vTrend.name}'),
+                Key('trend-${vTrend.name}'),
               ),
           ],
           if (vDegreeDays != null) ...[
@@ -152,4 +170,41 @@ class RoomsAnalysisSection extends StatelessWidget {
       ),
     );
   }
+
+  static Widget _head(IconData pIcon, Color pColor, String pText, TextTheme pTheme) => Row(
+    children: [
+      Icon(pIcon, size: 20, color: pColor),
+      const SizedBox(width: 8),
+      Expanded(child: Text(pText, style: pTheme.titleMedium)),
+    ],
+  );
+
+  /// Une ligne par pièce, avec une icône colorée et le texte en rouge quand il y a risque.
+  static Widget _line(
+    BuildContext pContext,
+    IconData pIcon,
+    Color pColor,
+    String pText,
+    Key pKey, {
+    bool pRisk = false,
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 3),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(pIcon, size: 16, color: pColor),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            pText,
+            key: pKey,
+            style: pRisk ? TextStyle(color: Theme.of(pContext).colorScheme.error) : null,
+          ),
+        ),
+      ],
+    ),
+  );
 }

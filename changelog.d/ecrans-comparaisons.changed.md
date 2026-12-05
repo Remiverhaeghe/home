@@ -1,0 +1,1 @@
+- Comparaison de périodes en carte à icônes ; frise de la maison : icône de chaque événement dans une pastille colorée selon son genre.

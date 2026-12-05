@@ -11,6 +11,7 @@ import '../state/notes_controller.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import 'screen_frame.dart';
+import 'theme.dart';
 
 /// Chronologie de la maison : alertes, commandes envoyées, étapes du poêle et rôle de l'appareil
 /// sur une seule liste, le plus récent en haut, avec un filtre par sorte d'événement.
@@ -136,7 +137,7 @@ class _HouseTimelineScreenState extends State<HouseTimelineScreen> {
                   ),
                 ListTile(
                   dense: true,
-                  leading: Icon(_icon(vShown[vIndex])),
+                  leading: _badge(pContext, vShown[vIndex]),
                   title: Text(_title(vTexts, vShown[vIndex])),
                   trailing: Text(DateFormat.Hm(vLocale).format(vShown[vIndex].at)),
                 ),
@@ -147,6 +148,24 @@ class _HouseTimelineScreenState extends State<HouseTimelineScreen> {
           );
         },
       ),
+    );
+  }
+
+  /// Icône dans une pastille teintée selon le genre d'événement.
+  Widget _badge(BuildContext pContext, TimelineEvent pEvent) {
+    final vColors = HomeColors.of(pContext);
+    final vColor = switch (pEvent.kind) {
+      TimelineKind.alert => vColors.warning,
+      TimelineKind.command => vColors.temperature,
+      TimelineKind.mode => vColors.humidity,
+      _ => vColors.good,
+    };
+
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(color: vColor.withValues(alpha: 0.18), shape: BoxShape.circle),
+      child: Icon(_icon(pEvent), size: 20, color: vColor),
     );
   }
 

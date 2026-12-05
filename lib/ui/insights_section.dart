@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/insights.dart';
 import '../logic/reading.dart';
+import 'analysis_blocks.dart';
+import 'theme.dart';
 import 'units_scope.dart';
 
 /// Tendances d'un capteur : semaine, mois et année comparés aux périodes d'avant, temps de
@@ -28,16 +30,18 @@ class InsightsSection extends StatelessWidget {
     final vCooling = coolingRate(readings);
     final vHours = extremeHours(readings)!;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final vColors = HomeColors.of(pContext);
+
+    return AnalysisCard(
+      icon: Icons.trending_up,
+      color: vColors.temperature,
+      title: vTexts.insightsTitle,
       children: [
-        const SizedBox(height: 24),
-        Text(vTexts.insightsTitle, style: Theme.of(pContext).textTheme.titleMedium),
-        const SizedBox(height: 8),
         for (final vChange in periodChanges(readings, vNow))
           if (vChange.temp != null)
-            Text(
-              vTexts.insightsPeriod(
+            InfoLine(
+              icon: Icons.date_range,
+              text: vTexts.insightsPeriod(
                 switch (vChange.days) {
                   7 => vTexts.insightsWeek,
                   30 => vTexts.insightsMonth,
@@ -49,14 +53,29 @@ class InsightsSection extends StatelessWidget {
                     : vTexts.insightsDelta(vUnits.delta(vChange.delta!)),
               ),
             ),
-        Text(
-          vHeating == null
+        InfoLine(
+          icon: Icons.local_fire_department_outlined,
+          color: vColors.temperature,
+          text: vHeating == null
               ? vTexts.insightsHeatingNone
               : vTexts.insightsHeating(vHeating.median.inMinutes, vHeating.count),
         ),
-        if (vCooling != null) Text(vTexts.insightsCooling(vUnits.delta(-vCooling))),
-        Text(vTexts.insightsColdest(vHours.coldestHour, vUnits.temp(vHours.coldestTemp))),
-        Text(vTexts.insightsDampest(vHours.dampestHour, vNumber.format(vHours.dampestHumidity))),
+        if (vCooling != null)
+          InfoLine(
+            icon: Icons.ac_unit,
+            color: vColors.humidity,
+            text: vTexts.insightsCooling(vUnits.delta(-vCooling)),
+          ),
+        InfoLine(
+          icon: Icons.nightlight_outlined,
+          color: vColors.humidity,
+          text: vTexts.insightsColdest(vHours.coldestHour, vUnits.temp(vHours.coldestTemp)),
+        ),
+        InfoLine(
+          icon: Icons.water_drop_outlined,
+          color: vColors.humidity,
+          text: vTexts.insightsDampest(vHours.dampestHour, vNumber.format(vHours.dampestHumidity)),
+        ),
       ],
     );
   }
