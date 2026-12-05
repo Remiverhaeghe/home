@@ -75,6 +75,39 @@ void main() {
     );
   });
 
+  test('le capteur choisi pour la clim décide à la place de la sonde, même sans sonde', () {
+    final vSensor = Sensor(
+      name: 'TP357 (1A2B)',
+      readings: [Reading(at: _now.subtract(const Duration(minutes: 10)), temp: 15, humidity: 50)],
+    );
+    final vActions = evaluateOnectaPlan(
+      pRooms: [_room],
+      pClims: [_clim()],
+      pProbes: const ProbeLog(),
+      pNow: _now,
+      pSensors: [vSensor],
+      pSensorLinks: {_clim().key: 'TP357 (1A2B)'},
+    );
+
+    expect(vActions, hasLength(1));
+    expect(vActions.single.power, isTrue);
+    expect(vActions.single.reason, PlanReason.comfort);
+  });
+
+  test('un capteur choisi sans mesure laisse la sonde de la clim décider', () {
+    final vEmpty = Sensor(name: 'TP357 (1A2B)', readings: const []);
+    final vActions = evaluateOnectaPlan(
+      pRooms: [_room],
+      pClims: [_clim()],
+      pProbes: _probes(15),
+      pNow: _now,
+      pSensors: [vEmpty],
+      pSensorLinks: {_clim().key: 'TP357 (1A2B)'},
+    );
+
+    expect(vActions, hasLength(1));
+  });
+
   test('en absence, le plan garde le hors-gel', () {
     final vVacation = VacationMode(from: DateTime(2026, 12, 1), until: DateTime(2026, 12, 20));
     final vActions = _plan(pVacation: vVacation, pProbes: _probes(4));

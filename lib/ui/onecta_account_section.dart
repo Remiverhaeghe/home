@@ -4,47 +4,51 @@ import 'package:url_launcher/url_launcher.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/onecta_account.dart';
 import '../state/onecta_controller.dart';
-import 'onecta_clim_tile.dart';
 import 'onecta_credentials_dialog.dart';
 import 'units_scope.dart';
 
-/// Compte Daikin Onecta : saisie des identifiants, connexion dans le navigateur, puis les
-/// climatisations du compte.
-class OnectaScreen extends StatefulWidget {
-  const OnectaScreen({super.key, required this.controller, this.openBrowser});
+/// Ouvre les réglages du compte Daikin Onecta dans une feuille de l'écran Climatisations.
+Future<void> showOnectaAccount(
+  BuildContext pContext,
+  OnectaController pController, {
+  Future<bool> Function(Uri pUri)? pOpenBrowser,
+}) => showModalBottomSheet<void>(
+  context: pContext,
+  isScrollControlled: true,
+  builder: (_) => SafeArea(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: OnectaAccountSection(controller: pController, openBrowser: pOpenBrowser),
+    ),
+  ),
+);
+
+/// Compte Daikin Onecta : identifiants, connexion dans le navigateur, état de la relève, consigne
+/// du bouton « Allumer à » et déconnexion. Les clims du compte sont sur l'écran Climatisations.
+class OnectaAccountSection extends StatelessWidget {
+  const OnectaAccountSection({super.key, required this.controller, this.openBrowser});
 
   final OnectaController controller;
 
   /// Ouvre une adresse dans le navigateur ; remplacé dans les tests.
   final Future<bool> Function(Uri pUri)? openBrowser;
 
-  @override
-  State<OnectaScreen> createState() => _OnectaScreenState();
-}
-
-class _OnectaScreenState extends State<OnectaScreen> {
-  @override
-  void initState() {
-    super.initState();
-    widget.controller.refreshClims();
-  }
-
-  Future<void> _edit() async {
-    final vResult = await askOnectaCredentials(context, pId: widget.controller.clientId ?? '');
+  Future<void> _edit(BuildContext pContext) async {
+    final vResult = await askOnectaCredentials(pContext, pId: controller.clientId ?? '');
     if (vResult != null) {
-      await widget.controller.saveCredentials(vResult.id, vResult.secret);
+      await controller.saveCredentials(vResult.id, vResult.secret);
     }
   }
 
-  Future<void> _connect() async {
-    final vTexts = AppLocalizations.of(context);
-    final vMessenger = ScaffoldMessenger.of(context);
-    final vUri = await widget.controller.beginLogin();
+  Future<void> _connect(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vUri = await controller.beginLogin();
     if (vUri == null) {
       return;
     }
     final vOpened =
-        await (widget.openBrowser ??
+        await (openBrowser ??
             (pUri) => launchUrl(pUri, mode: LaunchMode.externalApplication))(vUri);
     if (!vOpened) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.onectaOpenFailed)));
@@ -54,15 +58,15 @@ class _OnectaScreenState extends State<OnectaScreen> {
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
-    final vController = widget.controller;
+    final vController = controller;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(vTexts.onectaOpen)),
-      body: ListenableBuilder(
-        listenable: vController,
-        builder: (pContext, _) => ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
+    return ListenableBuilder(
+      listenable: vController,
+      builder: (pContext, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+            Text(vTexts.onectaOpen, style: Theme.of(pContext).textTheme.titleLarge),
+            const SizedBox(height: 8),
             Text(vTexts.onectaIntro),
             const SizedBox(height: 12),
             ListTile(
@@ -71,7 +75,7 @@ class _OnectaScreenState extends State<OnectaScreen> {
               leading: const Icon(Icons.key),
               title: Text(vTexts.onectaCredentialsEdit),
               subtitle: vController.clientId == null ? null : Text(vController.clientId!),
-              onTap: _edit,
+              onTap: () => _edit(pContext),
             ),
             if (vController.hasCredentials)
               ListTile(
@@ -96,18 +100,11 @@ class _OnectaScreenState extends State<OnectaScreen> {
             if (vController.hasCredentials && !vController.connected)
               FilledButton(
                 key: const Key('onecta-connect'),
-                onPressed: _connect,
+                onPressed: () => _connect(pContext),
                 child: Text(vTexts.onectaConnect),
               ),
             if (vController.connected) ...[
               if (vController.busy) const LinearProgressIndicator(),
-              if (vController.clims.isEmpty && !vController.busy)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(vTexts.onectaNoClims),
-                ),
-              for (final vClim in vController.clims)
-                OnectaClimTile(clim: vClim, controller: vController),
               Text(vTexts.onectaUsed(vController.usedToday, OnectaBudget.limit)),
               if (vController.lastPoll != null)
                 Text(
@@ -199,8 +196,7 @@ class _OnectaScreenState extends State<OnectaScreen> {
                 onPressed: vController.forget,
                 child: Text(vTexts.onectaForget),
               ),
-          ],
-        ),
+        ],
       ),
     );
   }

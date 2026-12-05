@@ -5,7 +5,6 @@ import '../logic/house_plan.dart' show PlanDeviceKind;
 import '../logic/plan_devices.dart';
 import '../state/plan_devices.dart';
 import 'debounced_setpoint.dart';
-import 'onecta_setpoint_row.dart' show onectaSetpointDelay;
 import 'units_scope.dart';
 
 /// Commandes d'un groupe d'appareils (une pièce ou une zone) : tout éteindre, tout allumer et une

@@ -5,6 +5,10 @@ import 'package:flutter/material.dart';
 /// Délai sans appui avant l'envoi d'une consigne.
 const setpointDelay = Duration(milliseconds: 1500);
 
+/// Délai des clims du compte Onecta : les appuis rapprochés ne font qu'un appel, ce qui épargne le
+/// quota de requêtes du compte.
+const onectaSetpointDelay = Duration(seconds: 2);
+
 /// Consigne à boutons − et + : la valeur change tout de suite à l'écran, l'envoi n'a lieu qu'une
 /// fois les appuis terminés (ou en quittant l'écran), pour un seul réglage par série d'appuis.
 class DebouncedSetpoint extends StatefulWidget {

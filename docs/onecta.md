@@ -6,7 +6,7 @@ Pour les modules qui refusent l'accès local (403, micrologiciel récent), Home 
 
 1. Sur le portail développeur de Daikin Europe, créer une application avec l'adresse de redirection `fr.remiverhaeghe.home://oauth`.
 2. Noter l'identifiant client et le secret client. Si le secret a été partagé, en générer un nouveau.
-3. Dans Home : Chauffage, Climatisations, Ajouter, Avec mon compte Daikin Onecta, Identifiants. Saisir les deux valeurs, puis Se connecter : le navigateur s'ouvre sur la page de Daikin, et Home reprend la main au retour.
+3. Dans Home : Chauffage, Climatisations, icône du nuage (ou Ajouter, Avec mon compte Daikin Onecta), Identifiants. Saisir les deux valeurs, puis Se connecter : le navigateur s'ouvre sur la page de Daikin, et Home reprend la main au retour.
 
 ## Où vont les données
 
@@ -30,3 +30,7 @@ Appli fermée, le service d'arrière-plan relit le compte toutes les deux heures
 ## Heures de marche et coût
 
 Les clims Onecta sont comptées dans le rapport de chauffage comme les clims locales : puissance moyenne et prix du kWh se saisissent dans les réglages du rapport. Home ne lit le cloud qu'à l'ouverture de l'écran et après une commande ; la marche entre deux relevés « allumée » est comptée jusqu'à trois heures d'écart. C'est une estimation, plus fiable quand les commandes passent par Home.
+
+## Même écran que les clims du réseau
+
+Les clims du compte s'affichent sous celles du réseau de la maison, avec la même carte : marche, les cinq modes, consigne, « Allumer à … », températures, et choix du capteur de la pièce. Le capteur choisi pour une clim du compte est gardé dans `onecta.json` et sert au plan à la place de la sonde propre de la clim. Une clim du compte ne se retire pas de la liste : on se déconnecte ou on oublie le compte, dans la feuille du nuage (identifiants, connexion, écart de lecture, consigne du bouton, requêtes du jour).

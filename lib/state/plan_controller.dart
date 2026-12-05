@@ -418,6 +418,7 @@ class PlanController extends ChangeNotifier {
       pStoveColdBelow: stoveColdBelow,
       pRules: rules,
       pSensors: _sensors.sensors,
+      pSensorLinks: pOnecta.sensorLinks,
     );
     var rSent = 0;
     for (final vAction in vActions) {

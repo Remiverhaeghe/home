@@ -359,7 +359,7 @@ void main() {
       await openWithAccount(pTester, pConnected: true);
 
       expect(find.text('Salon'), findsOneWidget);
-      expect(find.text('Compte Daikin Onecta'), findsNWidgets(2));
+      expect(find.text('Compte Daikin Onecta'), findsOneWidget);
       expect(find.text('Chambre cloud'), findsOneWidget);
     });
 
@@ -370,7 +370,7 @@ void main() {
       await pTester.ensureVisible(find.byKey(const Key('ac-cloud-manage')));
       await pTester.tap(find.byKey(const Key('ac-cloud-manage')));
       await pTester.pumpAndSettle();
-      expect(find.byKey(const Key('onecta-connect')), findsOneWidget);
+      expect(find.byKey(const Key('onecta-credentials')), findsOneWidget);
     });
 
     testWidgets('« Ajouter » propose l\'adresse ou le compte', (pTester) async {
