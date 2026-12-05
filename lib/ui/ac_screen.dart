@@ -6,7 +6,6 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/ac_units.dart';
 import '../logic/daikin.dart';
 import '../logic/onecta.dart';
-import '../logic/onecta_account.dart';
 import '../state/ac_controller.dart';
 import '../state/onecta_controller.dart';
 import '../state/sensors_controller.dart';
