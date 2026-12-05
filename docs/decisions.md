@@ -1000,3 +1000,8 @@ Décision : `heat_sources.dart` tire les foyers de l'état des appareils posés 
 Contexte : l'onglet Maison s'ouvrait sur des cases d'une seule teinte par pièce ; le champ de chaleur n'était que sur l'accueil, à l'instant présent.
 Décision : `HouseHeatSection` ouvre l'onglet avec le champ d'un étage (pastilles d'étage) et un curseur de 49 positions, une demi-heure d'écart sur 24 h, la dernière étant « Maintenant ». `heat_replay.dart` rend les capteurs tels qu'ils étaient à l'heure choisie : relevés jusqu'à elle, et un capteur sans relevé de moins de 3 h avant elle est écarté, pour ne pas inventer une température. Sans aucun point, une phrase remplace la carte. Le curseur ne touche à aucun fichier : tout vient des relevés déjà gardés.
 Écarté : un onglet de plus dans la barre du bas (l'onglet Maison existe déjà) ; garder le dernier relevé connu de chaque capteur quel que soit son âge (la carte afficherait une chaleur qui n'existait plus).
+## 2026-12-05 : foyers dans l'onglet Maison
+
+Contexte : le poêle et les clims chauffaient le champ de l'accueil mais pas celui de l'onglet Maison.
+Décision : `HouseHeatSection` reçoit l'état des appareils et calcule les foyers comme l'accueil, mais seulement à « Maintenant ». Sur une heure passée, l'appli ne garde pas l'état du poêle ni des clims à ce moment-là : le rejeu montre les capteurs seuls plutôt qu'une bosse qui n'existait peut-être pas.
+Écarté : rejouer les foyers d'après le journal des sondes (couvre le poêle et les clims en partie, pas les relevés d'état de chaque clim).
