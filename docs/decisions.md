@@ -835,6 +835,11 @@ Contexte : chaque ligne de pièce alignait étage, « la plus fraîche », « la
 Décision : une pastille d'état à gauche (couleur et icône, pour ne pas reposer sur la couleur seule), deux icônes à côté du nom avec le texte en infobulle et pour le lecteur d'écran, et la plage visée seulement quand l'humidité en sort. Les cartes de conseils gardent leurs phrases, qui portent une action.
 Écarté : supprimer le texte sans l'infobulle (perte pour le lecteur d'écran) ; refondre tout l'écran d'un coup (les sections du bas, plan, sondes, analyses, se reprennent une à une).
 
+## 2026-12-05 : l'analyse d'un capteur garde l'essentiel en haut
+
+Contexte : la fiche d'un capteur empilait une douzaine de sections (analyses, périodes, notes, courbe, pourquoi froid, tendances, journée type, an dernier, comparaison), pour un défilement très long.
+Décision : en haut restent le nombre de relevés, l'analyse sur trente jours, les périodes, les notes et la courbe avec ses extrêmes, température et humidité côte à côte. « Pourquoi froid », conseils, air, tendances, journée type, an dernier et comparaison de périodes passent dans un bloc « Plus d'analyses », replié au départ.
+Écarté : retirer des sections (elles servent) ; un onglet par thème (un écran de plus à maintenir pour des blocs de quelques lignes).
 ## 2026-12-05 : capteurs muets, délai plus long et annonces écoutées
 
 Contexte : 35 à 50 % des relevés d'un TP357S manquent, souvent après 19 à 20 s d'attente, et la pile n'est lisible par aucun canal standard. La lecture se fait par une connexion à chaque tour.

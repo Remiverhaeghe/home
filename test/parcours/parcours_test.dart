@@ -36,6 +36,10 @@ void main() {
     await pTester.tap(find.byKey(const Key('search-hit-Salon')));
     await pTester.pumpAndSettle();
 
+    await pTester.ensureVisible(find.text('Plus d\'analyses'));
+    await pTester.tap(find.text('Plus d\'analyses'));
+    await pTester.pumpAndSettle();
+
     expect(find.text('Tendances'), findsWidgets);
 
     await goBack(pTester);
