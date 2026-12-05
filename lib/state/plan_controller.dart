@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../logic/command_history.dart';
 import '../logic/alerts.dart';
 import '../logic/automations.dart';
 import '../logic/boost.dart';
@@ -415,6 +416,8 @@ class PlanController extends ChangeNotifier {
       pOffPeak: _ac.runs.offPeak,
       pStoveRunning: stoveRunning,
       pStoveColdBelow: stoveColdBelow,
+      pRules: rules,
+      pSensors: _sensors.sensors,
     );
     var rSent = 0;
     for (final vAction in vActions) {
@@ -423,6 +426,7 @@ class PlanController extends ChangeNotifier {
         pOn: vAction.power,
         pMode: vAction.mode,
         pSetpoint: vAction.setpoint,
+        pSource: CommandSource.plan,
       );
       if (vCount != null) {
         rSent += vCount;

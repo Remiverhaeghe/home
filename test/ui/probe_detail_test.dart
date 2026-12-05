@@ -160,7 +160,7 @@ void main() {
     expect(find.byKey(const Key('spots-misplaced-Bas')), findsOneWidget);
     expect(find.byKey(const Key('spots-misplaced-Poêle')), findsNothing);
     expect(find.byKey(const Key('strat-Salon')), findsOneWidget);
-    expect(find.textContaining('Brasser l\'air'), findsOneWidget);
+    expect(find.byKey(const Key('strat-advice')), findsOneWidget);
   });
 
   testWidgets('la période de la courbe se choisit : 24 h garde le dernier jour', (pTester) async {

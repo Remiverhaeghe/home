@@ -69,7 +69,11 @@ class PlanScreen extends StatelessWidget {
     this.house,
     this.notifier,
     this.saveFile,
+    this.cloudUnits = const [],
   });
+
+  /// Clims du compte Daikin, proposées aussi dans les règles de seuil (température seulement).
+  final List<AcUnit> cloudUnits;
 
   /// Poêle, pour le bilan du chauffage.
   final PelletController? pellet;
@@ -272,6 +276,7 @@ class PlanScreen extends StatelessWidget {
                         plan: plan,
                         ac: ac,
                         sensorNames: [for (final vSensor in sensors.sensors) vSensor.name],
+                        cloudUnits: cloudUnits,
                       ),
                     ),
                   ),
