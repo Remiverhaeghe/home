@@ -6,11 +6,7 @@ void main() {
   // Deux pièces côte à côte, chacune de 4 m sur 4 m.
   const vPlan = HousePlan(
     rooms: [
-      PlanRoom(
-        name: 'Salon',
-        floor: 0,
-        zones: [PlanZone(x: 0, y: 0, width: 4000, depth: 4000)],
-      ),
+      PlanRoom(name: 'Salon', floor: 0, zones: [PlanZone(x: 0, y: 0, width: 4000, depth: 4000)]),
       PlanRoom(
         name: 'Chambre',
         floor: 0,

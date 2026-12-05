@@ -41,7 +41,12 @@ HeatPoints heatPointsOf({
     }
     final vZone = vRoom.zones.first;
     rPoints.add(
-      HeatPoint(x: vZone.x + vZone.width ~/ 2, y: vZone.y + vZone.depth ~/ 2, temp: vTemp, room: vRoom.name),
+      HeatPoint(
+        x: vZone.x + vZone.width ~/ 2,
+        y: vZone.y + vZone.depth ~/ 2,
+        temp: vTemp,
+        room: vRoom.name,
+      ),
     );
   }
 
