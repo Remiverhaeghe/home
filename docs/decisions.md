@@ -1005,3 +1005,8 @@ Décision : `HouseHeatSection` ouvre l'onglet avec le champ d'un étage (pastill
 Contexte : la fiche d'une pièce donnait des chiffres (moment, semaine, dimensions) mais aucun dessin de la pièce.
 Décision : `RoomViews` montre sur le même écran la vue de dessus (le champ de chaleur resserré sur la pièce, voisines estompées) et la vue de côté. `heat_slice.dart` prend le champ du plan sur une ligne à mi-profondeur de la première zone, et y ajoute un étagement vertical de 0,3 °C par mètre de plafond, centré sur la valeur du champ : la moyenne reste celle des capteurs, le haut est plus chaud. La hauteur vient de la fiche, sinon 2,5 m, et la page le dit. L'écart sol-plafond est annoncé comme estimé, pas mesuré.
 Écarté : placer des capteurs à une hauteur (le modèle n'a pas de hauteur de capteur) ; dessiner les rampants et la mezzanine (pas saisis dans le modèle, à ajouter avant de les montrer) ; deux écrans séparés.
+## 2026-12-05 : foyers dans l'onglet Maison
+
+Contexte : le poêle et les clims chauffaient le champ de l'accueil mais pas celui de l'onglet Maison.
+Décision : `HouseHeatSection` reçoit l'état des appareils et calcule les foyers comme l'accueil, mais seulement à « Maintenant ». Sur une heure passée, l'appli ne garde pas l'état du poêle ni des clims à ce moment-là : le rejeu montre les capteurs seuls plutôt qu'une bosse qui n'existait peut-être pas.
+Écarté : rejouer les foyers d'après le journal des sondes (couvre le poêle et les clims en partie, pas les relevés d'état de chaque clim).

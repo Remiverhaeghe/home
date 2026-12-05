@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/heat_field.dart' show HeatSource;
 import '../logic/heat_points.dart';
 import '../logic/heat_replay.dart';
+import '../logic/heat_sources.dart';
+import '../logic/plan_devices.dart';
 import '../logic/house.dart';
 import '../logic/reading.dart';
 import '../state/house_plan_controller.dart';
@@ -19,12 +22,17 @@ class HouseHeatSection extends StatefulWidget {
     required this.plan,
     required this.sensors,
     required this.house,
+    this.infos,
     this.clock = DateTime.now,
   });
 
   final HousePlanController plan;
   final List<Sensor> sensors;
   final House house;
+
+  /// État des appareils posés ; le poêle et les clims allumés chauffent le champ de l'instant
+  /// présent. Le passé n'en garde pas la trace : le rejeu n'en montre pas.
+  final List<PlanDeviceInfo> Function()? infos;
   final DateTime Function() clock;
 
   @override
@@ -61,6 +69,11 @@ class _HouseHeatSectionState extends State<HouseHeatSection> {
           house: widget.house,
         );
 
+        final vTemps = planRoomTemps(vSensors, widget.house);
+        final vSources = vIsNow && widget.infos != null
+            ? heatSourcesOf(plan: vPlan, floor: vFloor, infos: widget.infos!(), roomTemps: vTemps)
+            : const <HeatSource>[];
+
         return Padding(
           key: const Key('house-heat'),
           padding: const EdgeInsets.only(bottom: 16),
@@ -89,7 +102,8 @@ class _HouseHeatSectionState extends State<HouseHeatSection> {
                   plan: vPlan,
                   floor: vFloor,
                   points: vHeat.points,
-                  temps: planRoomTemps(vSensors, widget.house),
+                  temps: vTemps,
+                  sources: vSources,
                 ),
               Slider(
                 key: const Key('house-heat-slider'),

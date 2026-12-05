@@ -22,6 +22,7 @@ import '../state/sensors_controller.dart';
 import '../state/weather_controller.dart';
 import '../storage/probe_store.dart';
 import 'floor_plan_section.dart';
+import '../logic/plan_devices.dart';
 import 'house_heat_section.dart';
 import '../state/house_plan_controller.dart';
 import 'house_screen.dart';
@@ -62,6 +63,7 @@ class RoomsScreen extends StatelessWidget {
     this.ac,
     this.pellet,
     this.plan,
+    this.deviceInfos,
     this.clock = DateTime.now,
   });
 
@@ -97,6 +99,9 @@ class RoomsScreen extends StatelessWidget {
 
   /// Plan de la maison, pour le champ de chaleur en tête de l'onglet ; sans lui, pas de champ.
   final HousePlanController? plan;
+
+  /// État des appareils posés sur le plan, pour les foyers du champ de chaleur.
+  final List<PlanDeviceInfo> Function()? deviceInfos;
 
   /// L'étage seul quand l'humidité est bonne ; la plage visée s'ajoute quand elle ne l'est pas.
   Widget? _tileSubtitle(AppLocalizations pTexts, RoomStatus pRoom) {
@@ -296,6 +301,7 @@ class RoomsScreen extends StatelessWidget {
                   plan: plan!,
                   sensors: sensors.sensors,
                   house: house.house,
+                  infos: deviceInfos,
                   clock: clock,
                 ),
               RoomsHeatMap(rooms: vRooms),
