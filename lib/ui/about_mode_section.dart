@@ -4,6 +4,8 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/home_mode.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
+import 'analysis_blocks.dart';
+import 'theme.dart';
 
 /// Rôle de l'appareil : normal, ou relais s'il reste à la maison pour relever les capteurs et, plus
 /// tard, envoyer les mesures au serveur de la maison (pas encore disponible).
@@ -37,10 +39,11 @@ class _AboutModeSectionState extends State<AboutModeSection> {
       builder: (pContext, pSnapshot) {
         final vMode = pSnapshot.data ?? HomeMode.normal;
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        return AnalysisCard(
+          icon: Icons.devices,
+          color: HomeColors.of(pContext).humidity,
+          title: vTexts.modeTitle,
           children: [
-            Text(vTexts.modeTitle, style: Theme.of(pContext).textTheme.titleMedium),
             const SizedBox(height: 8),
             SegmentedButton<HomeMode>(
               key: const Key('mode-appareil'),

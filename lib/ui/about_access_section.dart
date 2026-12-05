@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/app_lock.dart';
 import '../state/access_controls.dart';
+import 'analysis_blocks.dart';
+import 'theme.dart';
 
 /// Accès à l'appli : code à quatre chiffres au moins, et lecture seule.
 class AboutAccessSection extends StatefulWidget {
@@ -85,10 +87,11 @@ class _AboutAccessSectionState extends State<AboutAccessSection> {
       builder: (pContext, _) {
         final vEnabled = widget.access.lock.enabled;
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        return AnalysisCard(
+          icon: Icons.lock_outline,
+          color: HomeColors.of(pContext).warning,
+          title: vTexts.accessTitle,
           children: [
-            Text(vTexts.accessTitle, style: Theme.of(pContext).textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(vTexts.accessHint),
             SwitchListTile(

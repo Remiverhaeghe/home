@@ -5,6 +5,8 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/journal_filter.dart';
 import '../logic/settings_kind.dart';
 import '../storage/settings_journal.dart';
+import 'analysis_blocks.dart';
+import 'theme.dart';
 
 /// Nombre de lignes montrées ; le fichier en garde davantage.
 const shownSettingsLines = 20;
@@ -34,10 +36,11 @@ class _AboutSettingsSectionState extends State<AboutSettingsSection> {
     final vTexts = AppLocalizations.of(pContext);
     final vFormat = DateFormat.yMd(Localizations.localeOf(pContext).toString()).add_Hm();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return AnalysisCard(
+      icon: Icons.history,
+      color: HomeColors.of(pContext).temperature,
+      title: vTexts.aboutSettingsTitle,
       children: [
-        Text(vTexts.aboutSettingsTitle, style: Theme.of(pContext).textTheme.titleMedium),
         const SizedBox(height: 8),
         Text(vTexts.aboutSettingsHelp),
         const SizedBox(height: 8),
