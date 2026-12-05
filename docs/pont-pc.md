@@ -40,6 +40,13 @@ Le dépôt s'arrête au premier refus.
 Depuis l'écran de diagnostic d'un TP357, « Envoyer les trames au PC » dépose toutes les trames brutes reçues (pas seulement les 300 affichées) dans `home-tp357-<période>-aaaammjj-hhmmss.txt` : un en-tête (capteur, période, nombre, date) puis une ligne hexadécimale par trame, de quoi décoder la pile ou l'historique sur le PC. Les identifiants du cloud Daikin (`onecta.json`) et le jeton du
 pont (`pont-pc.json`) ne partent jamais : ils ne figurent dans aucune de ces listes.
 
+## Résumer les dépôts
+
+`python3 tool/resumer_depots.py ~/diagnostics/home` lit le dernier fichier de chaque genre et
+affiche : relevés par capteur (nombre, premier et dernier jour), contenu de la sauvegarde, fin des
+journaux, et pour les trames du TP357 leur nombre par octet d'opération. Tests :
+`cd tool && python3 -m unittest test_resumer_depots`.
+
 ## Ce qui est protégé
 
 - Home n'envoie qu'à une adresse du réseau privé (`isPrivateAddress`), jamais à Internet.
