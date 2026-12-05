@@ -117,6 +117,9 @@ void main() {
 
     await pTester.tap(find.text('Salon'));
     await pTester.pumpAndSettle();
+    await pTester.ensureVisible(find.text('Plus d\'analyses'));
+    await pTester.tap(find.text('Plus d\'analyses'));
+    await pTester.pumpAndSettle();
     await pTester.ensureVisible(find.text('Tendances'));
     await pTester.pumpAndSettle();
 
@@ -165,6 +168,9 @@ void main() {
     await _openApp(pTester, pNow: DateTime(2026, 11, 28, 22, 30), pList: true);
 
     await pTester.tap(find.text('Cellier'));
+    await pTester.pumpAndSettle();
+    await pTester.ensureVisible(find.text('Plus d\'analyses'));
+    await pTester.tap(find.text('Plus d\'analyses'));
     await pTester.pumpAndSettle();
     await pTester.ensureVisible(find.text('Pourquoi il fait froid ici ?'));
     await pTester.pumpAndSettle();
