@@ -14,6 +14,7 @@ class RuleDialog extends StatefulWidget {
     required this.units,
     required this.existing,
     this.sensorNames = const [],
+    this.cloudHosts = const {},
   });
 
   final List<AcUnit> units;
@@ -21,6 +22,9 @@ class RuleDialog extends StatefulWidget {
 
   /// Capteurs proposés pour une condition en plus.
   final List<String> sensorNames;
+
+  /// Adresses des clims du compte Daikin : pas d'humidité, donc la température seulement.
+  final Set<String> cloudHosts;
 
   @override
   State<RuleDialog> createState() => RuleDialogState();
@@ -211,20 +215,28 @@ class RuleDialogState extends State<RuleDialog> {
                   for (final vUnit in widget.units)
                     DropdownMenuItem(value: vUnit.host, child: Text(vUnit.name)),
                 ],
-                onChanged: (pHost) => setState(() => _host = pHost ?? _host),
+                onChanged: (pHost) => setState(() {
+                  _host = pHost ?? _host;
+                  if (widget.cloudHosts.contains(_host)) {
+                    _metric = AutoMetric.temperature;
+                  }
+                }),
               ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               children: [
                 for (final vMetric in AutoMetric.values)
-                  ChoiceChip(
-                    label: Text(ruleMetricName(vTexts, vMetric)),
-                    selected: _metric == vMetric,
-                    onSelected: (_) => setState(() => _metric = vMetric),
-                  ),
+                  if (vMetric == AutoMetric.temperature || !widget.cloudHosts.contains(_host))
+                    ChoiceChip(
+                      label: Text(ruleMetricName(vTexts, vMetric)),
+                      selected: _metric == vMetric,
+                      onSelected: (_) => setState(() => _metric = vMetric),
+                    ),
               ],
             ),
+            if (widget.cloudHosts.contains(_host))
+              Text(vTexts.ruleCloudHint, style: Theme.of(pContext).textTheme.bodySmall),
             Wrap(
               spacing: 8,
               children: [

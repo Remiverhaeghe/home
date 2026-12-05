@@ -840,3 +840,29 @@ Décision : une pastille d'état à gauche (couleur et icône, pour ne pas repos
 Contexte : l'écran des pièces finissait par deux blocs d'export et d'import (dimensions, dépenses du chantier) que Rémi utilise rarement, au même niveau que l'état des pièces.
 Décision : les deux sections vivent dans un bloc « Échanges avec Atelier » replié, visible seulement quand l'enregistrement de fichiers est possible. La liste des sondes garde sa place : elle sert à les ranger et ses fiches se testent une à une.
 Écarté : replier la liste des sondes (chaque ligne ouvre une fiche, la cacher coûte un geste de plus à chaque visite) ; une page à part (un écran de plus pour deux boutons).
+## 2026-12-05 : l'analyse d'un capteur garde l'essentiel en haut
+
+Contexte : la fiche d'un capteur empilait une douzaine de sections (analyses, périodes, notes, courbe, pourquoi froid, tendances, journée type, an dernier, comparaison), pour un défilement très long.
+Décision : en haut restent le nombre de relevés, l'analyse sur trente jours, les périodes, les notes et la courbe avec ses extrêmes, température et humidité côte à côte. « Pourquoi froid », conseils, air, tendances, journée type, an dernier et comparaison de périodes passent dans un bloc « Plus d'analyses », replié au départ.
+Écarté : retirer des sections (elles servent) ; un onglet par thème (un écran de plus à maintenir pour des blocs de quelques lignes).
+## 2026-12-05 : capteurs muets, délai plus long et annonces écoutées
+
+Contexte : 35 à 50 % des relevés d'un TP357S manquent, souvent après 19 à 20 s d'attente, et la pile n'est lisible par aucun canal standard. La lecture se fait par une connexion à chaque tour.
+Décision : la lecture manuelle attend 35 s (au lieu de 20, l'arrière-plan attendait déjà 30 s). Le service d'arrière-plan écoute 5 s les annonces au premier tour, puis tous les 12 tours, et note leur contenu brut dans le journal détaillé (rubrique « annonces »).
+Écarté : lire la mesure dans les annonces tout de suite (rien ne prouve qu'elles la contiennent ; on décode après avoir vu des octets réels) ; relancer le Bluetooth à chaque échec (coupe les connexions en cours).
+
+## 2026-12-05 : pas de redémarrage automatique du Bluetooth
+
+Contexte : une panne commune de 50 minutes (tous les capteurs muets, reprise au redémarrage de l'appli) a fait envisager de relancer le Bluetooth après plusieurs tours manqués.
+Décision : Android 13 et plus interdit à une appli de couper le Bluetooth, on ne le tente donc pas. À la place, un tour où tous les capteurs ont échoué déclenche tout de suite l'écoute des annonces au tour suivant, ce qui distingue un Bluetooth sourd (aucun capteur entendu) de capteurs qui n'acceptent pas la connexion ; la notification d'interruption existante reste le moyen de prévenir. L'effort réduit d'un capteur muet attend 35 s au lieu de 20 s : un capteur lent ne pouvait plus revenir.
+Écarté : relancer l'adaptateur (refusé par le système) ; relancer le service d'arrière-plan (ne libère pas la pile Bluetooth).
+## 2026-12-05 : les commandes Onecta entrent dans l'historique des commandes
+
+Contexte : Rémi n'avait rien dans l'onglet « Commandes » des journaux, alors que ses clims sont toutes pilotées par Onecta. Seuls `AcController`, `PelletController` et `RelayController` recevaient le journal des commandes ; `OnectaController` ne l'avait pas.
+Décision : `OnectaController` reçoit le même `CommandLog` (premier plan et service d'arrière-plan) et note chaque commande acceptée par Daikin, avec le nom de la clim (pas d'adresse : il n'y en a pas) et l'origine, geste ou plan. Les refus et les échecs n'y entrent toujours pas, comme pour les autres sources. `commandes_natives.jsonl`, qui n'a rien à voir (la boîte aux lettres du widget et de la tuile, vidée à chaque lecture), reste souvent absente : c'est normal.
+Écarté : un second historique pour le cloud (deux onglets pour la même chose) ; noter aussi les refus (l'historique garde ce qui a eu lieu, le journal détaillé garde les échecs).
+## 2026-12-05 : les règles de seuil valent aussi pour les clims Onecta
+
+Contexte : les journaux de Rémi montrent cinq clims trouvées par la recherche locale (BRP069B41, micrologiciel 4_2_303) dont l'API locale est fermée (403, `/dsiot/multireq` aussi). Seul Onecta les pilote. Mais le plan du cloud appelait `evaluatePlan` avec `pRules: const []` et l'écran des règles ne listait que les clims locales : deux familles de clims, pas les mêmes fonctions.
+Décision : `evaluateOnectaPlan` reçoit les règles et les capteurs de la maison (pour les conditions) ; l'écran des règles liste aussi les clims du compte. Pas d'humidité côté cloud : ces règles se limitent à la température, et une règle d'humidité sur une clim du cloud est ignorée (sa mesure synthétique vaut 0 et ferait partir toute règle « sous »). La clé de l'étiquette du module n'est pas utilisée : sur ce modèle l'API locale est en HTTP sans clé, et le refus vient plutôt du micrologiciel.
+Écarté : coder une authentification par clé sans pouvoir la tester sur le module ; relier une clim locale à son équivalent Onecta par le nom (une table de correspondance de plus pour un gain que les règles par le compte couvrent déjà).

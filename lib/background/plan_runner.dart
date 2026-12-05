@@ -67,6 +67,7 @@ class PlanRunner {
         FileOnectaStore(File('${pFolder.path}/onecta.json')),
         pOnectaLink,
         detail: FileDetailLog(pFolder),
+        commands: vCommands,
         onRead: (pClims, pAt) async {
           await recordOnectaProbes(
             pStore: FileProbeStore(File('${pFolder.path}/sondes.json')),

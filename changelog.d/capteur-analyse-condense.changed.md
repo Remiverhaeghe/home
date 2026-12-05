@@ -1,0 +1,1 @@
+- Fiche d'un capteur : température et humidité côte à côte sous la courbe, et les analyses secondaires (pourquoi froid, conseils, air, tendances, journée type, an dernier, comparaison) rangées dans un bloc « Plus d'analyses » replié.
