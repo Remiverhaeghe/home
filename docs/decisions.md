@@ -930,6 +930,11 @@ Contexte : l'écran Climatisations et l'écran Onecta montraient deux cartes dif
 Décision : `ClimCard` ne connaît pas l'origine de la clim ; `AcCard` et `OnectaClimCard` lui passent l'état et les commandes. Les réglages du compte passent dans une feuille ouverte par l'icône du nuage, `OnectaScreen` disparaît. Le capteur de pièce d'une clim du compte est gardé dans `onecta.json` (`sensorLinks`) et le plan le préfère à la sonde de la clim quand il a une mesure. Le retrait n'existe que pour les clims du réseau.
 Écarté : deux écrans qui se ressemblent (les écarts reviennent à chaque évolution) ; retirer une clim du compte d'ici (elle reviendrait à la lecture suivante).
 
+## 2026-12-05 : réglages et À propos en cartes
+
+Contexte : Réglages et À propos alignaient des lignes sans cadre ni repère visuel, très loin de l'accueil.
+Décision : `EntryCard` (carte, pastille d'icône colorée, titre, sous-titre, chevron) remplace les lignes d'entrée de Réglages (À propos, journaux) et d'À propos (journaux). L'en-tête d'À propos devient une carte avec l'icône de la maison, la version et la confidentialité ; les nouveautés prennent une puce ronde à la place du caractère « • ». La clé de l'entrée reste sur la ligne touchable, les tests existants la visent toujours. Les sections internes (mode, accès, journal des réglages) gardent leur forme.
+Écarté : refaire chaque section interne dans ce lot (chacune a ses tests et ses champs) ; un menu en grille (moins lisible avec des sous-titres).
 ## 2026-12-05 : analyses du capteur en cartes à icônes
 
 Contexte : sur la fiche d'un capteur, les analyses (confort, humidité absolue, moisissure, anomalies, tendances) étaient des lignes de texte nues, difficiles à parcourir.

@@ -47,6 +47,7 @@ Home sur un écran dans la pièce principale, avec une vue 3D de la maison et la
 - [ ] Relais (Velux, garage) mis en position sûre pendant l'absence : à décider commande par commande
 - [x] Capteurs de température du poêle et des clims utilisés comme relevés de pièce : chaque capteur garde sa place dans la pièce (position, ex. près du poêle, au plafond, au sol) pour une analyse plus fine (écarts dans la pièce, stratification, effet du poêle)
 
+- [x] Embellir Réglages et À propos (entrées en cartes) ; reste : les sections internes (mode, accès, sauvegarde, pont PC)
 - [x] Embellir les écrans d'analyses (fiche du capteur) ; reste : rapports, comparaisons, santé de la maison
 - [x] Courbe détaillée du capteur ; reste : zoom au pincement, courbes de plusieurs pièces superposées
 - [x] Objectifs de pièce « prête à l'heure » (écran Pilotage) ; reste : clims du cloud, bouton « Programmer » depuis la carte du bilan chauffage
