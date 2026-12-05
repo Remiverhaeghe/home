@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/house.dart';
 import '../logic/heat_points.dart';
+import '../logic/heat_sources.dart';
+import '../logic/plan_devices.dart';
 import '../logic/house_plan.dart';
 import '../logic/reading.dart';
 import '../logic/rooms.dart';
@@ -27,6 +29,7 @@ class DashboardPlanBlock extends StatefulWidget {
     required this.sensors,
     required this.house,
     required this.onOpen,
+    this.infos = const [],
   });
 
   final HousePlanController? plan;
@@ -35,6 +38,9 @@ class DashboardPlanBlock extends StatefulWidget {
 
   /// Ouvre le plan complet.
   final void Function(BuildContext pContext)? onOpen;
+
+  /// État des appareils posés : le poêle allumé et les clims qui soufflent colorent le champ.
+  final List<PlanDeviceInfo> infos;
 
   @override
   State<DashboardPlanBlock> createState() => _DashboardPlanBlockState();
@@ -106,6 +112,7 @@ class _DashboardPlanBlockState extends State<DashboardPlanBlock> {
       floor: pFloor,
       points: vHeat.points,
       temps: vTemps,
+      sources: heatSourcesOf(plan: pPlan, floor: pFloor, infos: widget.infos, roomTemps: vTemps),
       onTap: vTap,
     );
   }
