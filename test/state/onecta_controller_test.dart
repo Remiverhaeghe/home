@@ -3,11 +3,14 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/command_history.dart';
 import 'package:home/logic/onecta.dart';
 import 'package:home/logic/onecta_account.dart';
 import 'package:home/net/onecta_link.dart';
 import 'package:home/state/access_controls.dart';
+import 'package:home/state/command_log.dart';
 import 'package:home/state/onecta_controller.dart';
+import 'package:home/storage/command_store.dart';
 import 'package:home/storage/detail_log.dart';
 import 'package:home/storage/lock_store.dart';
 import 'package:home/storage/onecta_store.dart';
@@ -343,6 +346,53 @@ void main() {
       expect(await vController.setPower(vController.clims.single, pOn: true), isFalse);
       expect(vLink.sent, isEmpty);
     });
+  });
+
+  test('chaque commande acceptée entre dans l\'historique des commandes', () async {
+    final vLog = CommandLog(MemoryCommandStore());
+    vController = OnectaController(
+      vStore,
+      vLink,
+      clock: () => vNow,
+      random: Random(1),
+      commands: vLog,
+    );
+    await connect();
+    final vClim = vController.clims.single;
+    await vController.setPower(vClim, pOn: true);
+    await vController.setMode(vController.clims.single, OnectaMode.cooling);
+    await vController.setSetpoint(vController.clims.single, 22.3, pSource: CommandSource.plan);
+
+    // La plus récente d'abord
+    expect(vLog.history.map((pEntry) => pEntry.text), [
+      'clim ${vClim.name} : consigne 22,5 °C',
+      'clim ${vClim.name} : mode froid',
+      'clim ${vClim.name} : marche',
+    ]);
+    expect(vLog.history.every((pEntry) => pEntry.kind == CommandKind.ac), isTrue);
+    expect(vLog.history.first.source, CommandSource.plan);
+    expect(vLog.history.last.source, CommandSource.manual);
+  });
+
+  test('une commande refusée avant l\'envoi n\'entre pas dans l\'historique', () async {
+    final vLog = CommandLog(MemoryCommandStore());
+    vController = OnectaController(
+      vStore,
+      vLink,
+      clock: () => vNow,
+      random: Random(1),
+      commands: vLog,
+    );
+    await connect();
+    await vStore.save(
+      vStore.saved.copyWith(
+        budget: OnectaBudget(day: OnectaBudget.dayKey(vNow), used: OnectaBudget.commandStop),
+      ),
+    );
+    await vController.load();
+    await vController.setPower(vController.clims.single, pOn: true);
+
+    expect(vLog.history, isEmpty);
   });
 
   test('chaque lecture réussie est signalée avec les unités lues', () async {

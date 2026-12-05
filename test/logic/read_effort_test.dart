@@ -15,7 +15,7 @@ void main() {
     for (final vMisses in [3, 12, 132]) {
       final vEffort = readEffort(vMisses);
       expect(vEffort.tries, 1);
-      expect(vEffort.wait, const Duration(seconds: 20));
+      expect(vEffort.wait, const Duration(seconds: 35));
       expect(vEffort.quickRetry, isFalse);
     }
   });

@@ -49,6 +49,16 @@ class ReadingsTaskHandler extends TaskHandler {
   static const _quickRetryWait = Duration(seconds: 15);
   static const _quickRetryBudget = Duration(minutes: 3);
 
+  /// Écoute des annonces des capteurs, pour le journal détaillé : au premier tour puis tous les
+  /// [_listenEvery] tours, pour ne pas allonger chaque tour de quelques secondes.
+  static const _listenEvery = 12;
+  static const _listenFor = Duration(seconds: 5);
+  var _roundsSinceListen = _listenEvery;
+
+  /// Le tour précédent n'a lu aucun capteur : l'écoute de contrôle part sans attendre, pour savoir
+  /// si le Bluetooth entend encore les capteurs (panne du téléphone) ou non (capteurs muets).
+  var _lastRoundAllMissed = false;
+
   final _link = BleTp357Link();
   var _busy = false;
   DateTime? _lastRound;
@@ -327,6 +337,26 @@ class ReadingsTaskHandler extends TaskHandler {
     }
   }
 
+  /// Écoute les annonces des capteurs et en note le contenu brut : c'est ce qui dira si la mesure ou
+  /// la pile y figurent, donc si une lecture sans connexion est possible.
+  Future<void> _listen(DetailLog pDetail, int pExpected) async {
+    if (_roundsSinceListen < _listenEvery && !_lastRoundAllMissed) {
+      _roundsSinceListen++;
+      return;
+    }
+    _roundsSinceListen = 1;
+    _link.onTrace = (pStep) => unawaited(pDetail.note('annonces', pStep));
+    try {
+      final vSeen = await collectWithin(_link.scan(), _listenFor, pMax: pExpected);
+      await pDetail.note(
+        'annonces',
+        '${vSeen.length} capteur(s) entendu(s) sur $pExpected suivi(s)',
+      );
+    } on Object catch (pCaught) {
+      await pDetail.note('annonces', 'écoute impossible : ${pCaught.runtimeType}');
+    }
+  }
+
   Future<void> _round() async {
     // Un tour long ne doit pas se superposer au suivant
     if (_busy) {
@@ -358,6 +388,7 @@ class ReadingsTaskHandler extends TaskHandler {
         'tour',
         'début, ${vDevices.length} capteur(s) suivi(s), Bluetooth : $vRadio',
       );
+      await _listen(vDetail, vDevices.length);
       final vMissed = <int>[];
       for (var vRank = 0; vRank < vDevices.length; vRank++) {
         // Un capteur muet depuis plusieurs tours n'a droit qu'à un essai court
@@ -398,6 +429,7 @@ class ReadingsTaskHandler extends TaskHandler {
       for (final vRank in vMissed) {
         await _giveUp(vFiles, vDevices[vRank]);
       }
+      _lastRoundAllMissed = vDevices.isNotEmpty && vMissed.length == vDevices.length;
       await _logMisses(vFolder, vFiles, vDevices, vMissed, DateTime.now());
       await _plan(vFolder, vDetail);
       await _summary(vFolder, vDetail);

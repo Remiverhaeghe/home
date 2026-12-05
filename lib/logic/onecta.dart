@@ -265,3 +265,12 @@ double snapSetpoint(OnectaClim pClim, double pValue) {
 String onectaCommandPath(OnectaClim pClim, OnectaCommand pCommand) =>
     '/gateway-devices/${Uri.encodeComponent(pClim.deviceId)}/management-points/'
     '${Uri.encodeComponent(pClim.embeddedId)}/characteristics/${pCommand.characteristic}';
+
+/// Nom français d'un mode, pour l'historique des commandes.
+String onectaModeText(OnectaMode pMode) => switch (pMode) {
+  OnectaMode.heating => 'chaud',
+  OnectaMode.cooling => 'froid',
+  OnectaMode.auto => 'automatique',
+  OnectaMode.dry => 'sec',
+  OnectaMode.fanOnly => 'ventilation',
+};
