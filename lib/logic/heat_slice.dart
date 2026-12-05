@@ -67,7 +67,8 @@ HeatSlice heatSlice(
   for (var vCol = 0; vCol < cols; vCol++) {
     final vX = pRoom.left + ((vCol + 0.5) * vWidth / cols).round();
     final vBase = pField.at(vX, vLine);
-    final vInside = vBase != null && pField.plan.roomAt(pField.floor, vX, vLine)?.name == pRoom.name;
+    final vInside =
+        vBase != null && pField.plan.roomAt(pField.floor, vX, vLine)?.name == pRoom.name;
     for (var vRow = 0; vRow < rows; vRow++) {
       // 0 au sol, 1 au plafond : le haut est plus chaud, la moyenne reste celle du champ.
       final vLevel = 1 - (vRow + 0.5) / rows;

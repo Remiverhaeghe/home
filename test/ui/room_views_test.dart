@@ -40,8 +40,14 @@ void main() {
   );
   final vNow = DateTime(2026, 12, 5, 18);
   final vSensors = [
-    Sensor(name: 'a', readings: [Reading(at: vNow, temp: 21, humidity: 50)]),
-    Sensor(name: 'b', readings: [Reading(at: vNow, temp: 16.5, humidity: 55)]),
+    Sensor(
+      name: 'a',
+      readings: [Reading(at: vNow, temp: 21, humidity: 50)],
+    ),
+    Sensor(
+      name: 'b',
+      readings: [Reading(at: vNow, temp: 16.5, humidity: 55)],
+    ),
   ];
 
   Future<void> show(WidgetTester pTester, Widget pChild) async {

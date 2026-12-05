@@ -51,12 +51,7 @@ class RoomViews extends StatelessWidget {
     final vTexts = AppLocalizations.of(pContext);
     final vTheme = Theme.of(pContext).textTheme;
     final vTemps = planRoomTemps(sensors, house);
-    final vSources = heatSourcesOf(
-      plan: plan,
-      floor: vRoom.floor,
-      infos: infos,
-      roomTemps: vTemps,
-    );
+    final vSources = heatSourcesOf(plan: plan, floor: vRoom.floor, infos: infos, roomTemps: vTemps);
     final vField = HeatField(
       plan: plan,
       floor: vRoom.floor,
@@ -177,12 +172,7 @@ class _SlicePainter extends CustomPainter {
         }
         vPaint.color = Color(heatRampColor(vValue));
         pCanvas.drawRect(
-          Rect.fromLTWH(
-            vCol * vCellWidth,
-            vRow * vCellHeight,
-            vCellWidth + 0.6,
-            vCellHeight + 0.6,
-          ),
+          Rect.fromLTWH(vCol * vCellWidth, vRow * vCellHeight, vCellWidth + 0.6, vCellHeight + 0.6),
           vPaint,
         );
       }

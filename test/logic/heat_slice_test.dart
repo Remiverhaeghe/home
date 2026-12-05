@@ -34,15 +34,18 @@ void main() {
     expect(vSlice.valueAt(0, 0), isNotNull);
   });
 
-  test('l\'air chaud monte : le plafond est plus chaud que le sol, la moyenne reste celle du champ', () {
-    final vSlice = heatSlice(field(), vSalon, ceiling: 2.5, cols: 10, rows: 10);
-    final vCeiling = vSlice.valueAt(5, 0)!;
-    final vFloor = vSlice.valueAt(5, 9)!;
+  test(
+    'l\'air chaud monte : le plafond est plus chaud que le sol, la moyenne reste celle du champ',
+    () {
+      final vSlice = heatSlice(field(), vSalon, ceiling: 2.5, cols: 10, rows: 10);
+      final vCeiling = vSlice.valueAt(5, 0)!;
+      final vFloor = vSlice.valueAt(5, 9)!;
 
-    expect(vCeiling, greaterThan(vFloor));
-    expect(vCeiling - vFloor, closeTo(heatStratPerMeter * 2.5 * 0.9, 0.001));
-    expect((vCeiling + vFloor) / 2, closeTo(field().at(3300, 2000)!, 0.05));
-  });
+      expect(vCeiling, greaterThan(vFloor));
+      expect(vCeiling - vFloor, closeTo(heatStratPerMeter * 2.5 * 0.9, 0.001));
+      expect((vCeiling + vFloor) / 2, closeTo(field().at(3300, 2000)!, 0.05));
+    },
+  );
 
   test('sans hauteur donnée, la coupe prend la hauteur supposée', () {
     final vSlice = heatSlice(field(), vSalon);
