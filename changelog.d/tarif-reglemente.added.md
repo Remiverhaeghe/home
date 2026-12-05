@@ -1,0 +1,1 @@
+- Réglages de chauffage : deux boutons remplissent le fournisseur, l'abonnement et le prix du kWh avec le Tarif Bleu EDF de 6 kVA (Base ou Heures creuses, barème d'août 2026), à corriger d'après la facture.
