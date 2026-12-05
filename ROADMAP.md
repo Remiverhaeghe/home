@@ -47,6 +47,8 @@ Home sur un écran dans la pièce principale, avec une vue 3D de la maison et la
 - [ ] Relais (Velux, garage) mis en position sûre pendant l'absence : à décider commande par commande
 - [x] Capteurs de température du poêle et des clims utilisés comme relevés de pièce : chaque capteur garde sa place dans la pièce (position, ex. près du poêle, au plafond, au sol) pour une analyse plus fine (écarts dans la pièce, stratification, effet du poêle)
 
+- [x] Courbe détaillée du capteur ; reste : zoom au pincement, courbes de plusieurs pièces superposées
+
 ## Évolutions 247 à 326 (huit lots)
 
 - [x] Lots 1 à 5 : sondes et mesures, chauffage et énergie, alertes et fiabilité, analyses croisées, confort et automatismes
