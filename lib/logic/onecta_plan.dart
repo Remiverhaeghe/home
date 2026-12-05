@@ -72,6 +72,7 @@ List<OnectaPlanAction> evaluateOnectaPlan({
   double pStoveColdBelow = defaultStoveColdBelow,
   List<AutoRule> pRules = const [],
   List<Sensor> pSensors = const [],
+  Map<String, String> pSensorLinks = const {},
 }) {
   final vHosts = {for (final vRoom in pRooms) vRoom.acHost};
   final vUnits = <AcUnit>[];
@@ -80,12 +81,23 @@ List<OnectaPlanAction> evaluateOnectaPlan({
   final vByHost = <String, OnectaClim>{};
   for (final vClim in pClims) {
     final vHost = onectaHostOf(vClim);
+    final vLink = pSensorLinks[vClim.key];
+    final vLinked = vLink == null
+        ? null
+        : pSensors.where((pSensor) => pSensor.name == vLink).firstOrNull;
     final vTemp = pProbes.lastOf(vHost);
-    if (!vClim.online || !vHosts.contains(vHost) || vTemp == null) {
+    if (!vClim.online || !vHosts.contains(vHost) || (vTemp == null && vLinked?.last == null)) {
       continue;
     }
     vByHost[vHost] = vClim;
-    vUnits.add(AcUnit(name: vClim.name, host: vHost, sensorName: vHost));
+    // Le capteur choisi pour la clim passe avant la sonde propre de la clim
+    vUnits.add(
+      AcUnit(
+        name: vClim.name,
+        host: vHost,
+        sensorName: vLinked?.last == null ? vHost : vLinked!.name,
+      ),
+    );
     vSensors.add(
       Sensor(
         name: vHost,
