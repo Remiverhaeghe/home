@@ -919,3 +919,9 @@ Décision : la liste vit dans un bloc replié « Sondes du poêle et des clims �
 Contexte : l'écran Climatisations et l'écran Onecta montraient deux cartes différentes (modes, « Allumer à », capteur lié, températures), et les clims dont le module refuse l'accès local n'existent que dans le compte.
 Décision : `ClimCard` ne connaît pas l'origine de la clim ; `AcCard` et `OnectaClimCard` lui passent l'état et les commandes. Les réglages du compte passent dans une feuille ouverte par l'icône du nuage, `OnectaScreen` disparaît. Le capteur de pièce d'une clim du compte est gardé dans `onecta.json` (`sensorLinks`) et le plan le préfère à la sonde de la clim quand il a une mesure. Le retrait n'existe que pour les clims du réseau.
 Écarté : deux écrans qui se ressemblent (les écarts reviennent à chaque évolution) ; retirer une clim du compte d'ici (elle reviendrait à la lecture suivante).
+
+## 2026-12-05 : heure de lancement du chauffage pour une cible choisie
+
+Contexte : `heatingStart` ne répond que pour la prochaine plage de confort, avec un temps médian pour gagner 3 °C. On ne pouvait pas demander « 20 °C dans le salon à 6 h 30 ».
+Décision : `heat_up.dart` relève les montées de chaque pièce (point bas au point haut, sans trou de relevés, au moins 1 °C en 20 min et 0,5 °C/h pour écarter le soleil). L'avance est le gain divisé par la vitesse médiane des montées parties d'une température voisine qui ont atteint la cible, arrondie aux 5 min, plafonnée à 6 h. Moins de deux montées utiles : aucune heure, avec la raison (pas assez de montées, cible jamais atteinte). La carte « Prête à quelle heure ? » du bilan chauffage donne l'heure ; la température extérieure n'entre pas dans le calcul.
+Écarté : une vitesse unique par pièce (la montée ralentit près du plafond de la pièce) ; une extrapolation au-delà de ce que la pièce a atteint (invention).
