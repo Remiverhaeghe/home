@@ -25,16 +25,16 @@ class DashboardSaintCard extends StatelessWidget {
       pKey: const Key('dash-saint'),
       pBare: bare,
       pChild: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(vDate, style: vTheme.bodySmall),
-            const SizedBox(height: 4),
-            DashboardTitle(icon: Icons.cake_outlined, text: vTexts.dashSaintTitle),
-            Text(saintOfDay(day), key: const Key('dash-saint-name'), style: vTheme.headlineSmall),
-            for (final vFeast in vFeasts)
-              Text(vFeast, key: Key('dash-feast-$vFeast'), style: vTheme.bodyLarge),
-          ],
-        ),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(vDate, style: vTheme.bodySmall),
+          const SizedBox(height: 4),
+          DashboardTitle(icon: Icons.cake_outlined, text: vTexts.dashSaintTitle),
+          Text(saintOfDay(day), key: const Key('dash-saint-name'), style: vTheme.headlineSmall),
+          for (final vFeast in vFeasts)
+            Text(vFeast, key: Key('dash-feast-$vFeast'), style: vTheme.bodyLarge),
+        ],
+      ),
     );
   }
 }

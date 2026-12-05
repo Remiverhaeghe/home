@@ -86,57 +86,54 @@ class _DashboardSunCardState extends State<DashboardSunCard> with SingleTickerPr
       pKey: const Key('dash-sun'),
       pBare: widget.bare,
       pChild: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            DashboardTitle(
-              icon: vTimes == null || (_now.isAfter(vTimes.sunrise) && _now.isBefore(vTimes.sunset))
-                  ? Icons.wb_sunny
-                  : Icons.nightlight_round,
-              iconKey: const Key('dash-sun-icon'),
-              text: vTexts.dashSunTitle,
-            ),
-            const SizedBox(height: 8),
-            if (vLocation == null)
-              Text(vTexts.dashSunNoLocation, key: const Key('dash-sun-nolocation'))
-            else if (vTimes == null)
-              Text(vTexts.dashSunNone)
-            else ...[
-              SizedBox(
-                height: 110,
-                // Schéma décoratif : le lever, le coucher et la durée du jour sont écrits dessous
-                child: ExcludeSemantics(
-                  child: RepaintBoundary(
-                    child: CustomPaint(
-                      key: const Key('dash-sun-arc'),
-                      size: Size.infinite,
-                      painter: _SunArcPainter(
-                        progress: sunProgress(vTimes, _now),
-                        before: _now.isBefore(vTimes.sunrise),
-                        sky: _sky,
-                      ),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DashboardTitle(
+            icon: vTimes == null || (_now.isAfter(vTimes.sunrise) && _now.isBefore(vTimes.sunset))
+                ? Icons.wb_sunny
+                : Icons.nightlight_round,
+            iconKey: const Key('dash-sun-icon'),
+            text: vTexts.dashSunTitle,
+          ),
+          const SizedBox(height: 8),
+          if (vLocation == null)
+            Text(vTexts.dashSunNoLocation, key: const Key('dash-sun-nolocation'))
+          else if (vTimes == null)
+            Text(vTexts.dashSunNone)
+          else ...[
+            SizedBox(
+              height: 110,
+              // Schéma décoratif : le lever, le coucher et la durée du jour sont écrits dessous
+              child: ExcludeSemantics(
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    key: const Key('dash-sun-arc'),
+                    size: Size.infinite,
+                    painter: _SunArcPainter(
+                      progress: sunProgress(vTimes, _now),
+                      before: _now.isBefore(vTimes.sunrise),
+                      sky: _sky,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                spacing: 16,
-                children: [
-                  Text(
-                    vTexts.dashSunrise(vHour.format(vTimes.sunrise)),
-                    key: const Key('dash-rise'),
-                  ),
-                  Text(vTexts.dashSunset(vHour.format(vTimes.sunset)), key: const Key('dash-set')),
-                ],
-              ),
-              Text(
-                vTexts.dashDayLength(dayLength(vTimes).inHours, dayLength(vTimes).inMinutes % 60),
-                style: vTheme.textTheme.bodySmall,
-              ),
-            ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 16,
+              children: [
+                Text(vTexts.dashSunrise(vHour.format(vTimes.sunrise)), key: const Key('dash-rise')),
+                Text(vTexts.dashSunset(vHour.format(vTimes.sunset)), key: const Key('dash-set')),
+              ],
+            ),
+            Text(
+              vTexts.dashDayLength(dayLength(vTimes).inHours, dayLength(vTimes).inMinutes % 60),
+              style: vTheme.textTheme.bodySmall,
+            ),
           ],
-        ),
+        ],
+      ),
     );
   }
 }

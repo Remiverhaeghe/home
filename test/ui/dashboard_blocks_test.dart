@@ -118,7 +118,9 @@ void main() {
     expect(find.byKey(const Key('dash-feast-Pâques')), findsOneWidget);
   });
 
-  testWidgets('l\'accueil réunit saint, météo et soleil dans la carte Aujourd\'hui', (pTester) async {
+  testWidgets('l\'accueil réunit saint, météo et soleil dans la carte Aujourd\'hui', (
+    pTester,
+  ) async {
     pTester.view.physicalSize = const Size(1080, 6000);
     pTester.view.devicePixelRatio = 3;
     addTearDown(pTester.view.reset);

@@ -95,33 +95,33 @@ class DashboardOutsideCard extends StatelessWidget {
       pKey: const Key('dash-outside'),
       pBare: bare,
       pChild: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            DashboardTitle(
-              icon: vNow == null ? Icons.thermostat : skyIcon(vNow.sky, pDay: vNow.isDay),
-              iconKey: const Key('dash-outside-icon'),
-              text: vTexts.dashOutsideTitle,
-            ),
-            const SizedBox(height: 8),
-            if (vWeather == null || !vWeather.enabled)
-              Text(vTexts.dashWeatherOff)
-            else if (vTemp == null || vHumidity == null)
-              Text(vTexts.weatherNone)
-            else ...[
-              Text('${vUnits.temp(vTemp)} · ${vHumidity.round()} %', style: vTheme.headlineMedium),
-              if (vNow != null)
-                Text(
-                  [
-                    skyLabel(vTexts, vNow.sky),
-                    if (vNow.apparent != null) vTexts.dashFeels(vUnits.temp(vNow.apparent!)),
-                  ].join(' · '),
-                  key: const Key('dash-outside-sky'),
-                ),
-              if (vNow != null) ..._details(vTexts, vUnits, vNow),
-              if (vGap != null) ..._gap(vTexts, vUnits, vGap),
-            ],
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DashboardTitle(
+            icon: vNow == null ? Icons.thermostat : skyIcon(vNow.sky, pDay: vNow.isDay),
+            iconKey: const Key('dash-outside-icon'),
+            text: vTexts.dashOutsideTitle,
+          ),
+          const SizedBox(height: 8),
+          if (vWeather == null || !vWeather.enabled)
+            Text(vTexts.dashWeatherOff)
+          else if (vTemp == null || vHumidity == null)
+            Text(vTexts.weatherNone)
+          else ...[
+            Text('${vUnits.temp(vTemp)} · ${vHumidity.round()} %', style: vTheme.headlineMedium),
+            if (vNow != null)
+              Text(
+                [
+                  skyLabel(vTexts, vNow.sky),
+                  if (vNow.apparent != null) vTexts.dashFeels(vUnits.temp(vNow.apparent!)),
+                ].join(' · '),
+                key: const Key('dash-outside-sky'),
+              ),
+            if (vNow != null) ..._details(vTexts, vUnits, vNow),
+            if (vGap != null) ..._gap(vTexts, vUnits, vGap),
           ],
-        ),
+        ],
+      ),
     );
   }
 
