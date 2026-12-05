@@ -76,6 +76,7 @@ class PlanHeatMap extends StatelessWidget {
                 onTap: onTap,
                 child: Semantics(
                   label: vTexts.dashPlanHeatLabel,
+                  excludeSemantics: true,
                   child: SizedBox(
                     width: vWidth * vScale,
                     height: vDepth * vScale,
