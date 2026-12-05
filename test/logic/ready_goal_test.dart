@@ -81,7 +81,7 @@ void main() {
         host: _host,
         temp: 20,
         minute: 30,
-        weekdays: const {1, 2, 3, 4, 5, 6, 7},
+        weekdays: {1, 2, 3, 4, 5, 6, 7},
       );
       final vBoosts = _at7(_at(7, 23, 45), vGoal, const []);
       expect(vBoosts, hasLength(1));
