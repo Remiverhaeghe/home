@@ -793,3 +793,9 @@ Décision : un second bouton dépose en une fois le rapport, la sauvegarde, le f
 Contexte : la pile du TP357S et la date des relevés d'historique ne se décodent qu'avec de vraies trames, et copier 300 lignes à la main est pénible (l'écran n'en affiche que 300 sur plusieurs milliers).
 Décision : un bouton dépose toutes les trames reçues (jusqu'à 20 000) dans un fichier texte avec un en-tête, via le même pont. L'accès au réglage du pont est mutualisé (`readyPcBridge`).
 Écarté : un format binaire (illisible à l'œil) ; une copie de l'historique décodé (le décodage est justement ce qu'on veut vérifier).
+
+## 2026-12-05 : le menu de l'écran des capteurs sort dans une extension
+
+Contexte : `sensors_screen.dart` atteignait 976 lignes, à un ajout de la limite de 1000, et chaque lot y touchait.
+Décision : le menu (`menuGroups`, `menuHub`, `menuTiles`, `openHousePlan`) devient une extension `SensorsMenu` de `SensorsScreen` dans `sensors_menu.dart`, réexportée par `sensors_screen.dart` pour que les imports existants ne changent pas. `open`, `importCsv` et `openRoomLink` deviennent publics, l'extension ne voyant pas les membres privés d'une autre bibliothèque.
+Écarté : `part` / `part of` (couple deux fichiers par un lien que l'analyse comprend mal) ; une classe de menu séparée qui recopierait les vingt champs de l'écran.
