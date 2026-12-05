@@ -116,6 +116,11 @@ class RuleDialogState extends State<RuleDialog> {
               for (final vCondition in _conditions)
                 ruleConditionText(pTexts, vCondition, vNumber.format),
             ],
+            conditionIcons: [
+              ruleMetricIcon(_metric),
+              for (final vCondition in _conditions) ruleConditionIcon(vCondition),
+            ],
+            actionIcon: ruleActionIcon(_action),
             anyCondition: _anyCondition,
             actionText: pTexts.ruleFlowAction(
               widget.units.firstWhere((pUnit) => pUnit.host == _host).name,

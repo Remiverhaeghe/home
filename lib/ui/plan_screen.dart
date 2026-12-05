@@ -27,6 +27,7 @@ import 'help_button.dart';
 import 'heating_report_screen.dart';
 import 'plan_humidity_section.dart';
 import 'plan_room_card.dart';
+import 'goals_section.dart';
 import 'plan_scenarios_section.dart';
 import 'plan_stove_cold_section.dart';
 import 'plan_reports_section.dart';
@@ -234,6 +235,14 @@ class PlanScreen extends StatelessWidget {
                 rooms: {for (final vUnit in ac.reportUnits) vUnit.host: vUnit.name},
                 sensors: sensors.sensors,
               ),
+              if (ac.reportUnits.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                GoalsSection(
+                  plan: plan,
+                  rooms: {for (final vUnit in ac.reportUnits) vUnit.host: vUnit.name},
+                  clock: clock,
+                ),
+              ],
               const SizedBox(height: 24),
               if (ac.reportUnits.isEmpty)
                 Text(vTexts.planNoUnits)

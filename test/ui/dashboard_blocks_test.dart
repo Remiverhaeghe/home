@@ -72,7 +72,7 @@ void main() {
     addTearDown(pTester.view.reset);
     await open(pTester, pLocation: vParis);
 
-    expect(find.byKey(const Key('dash-sun-arc')), findsOneWidget);
+    expect(find.byKey(const Key('dash-sun-sky')), findsOneWidget);
     expect(find.byKey(const Key('dash-rise')), findsOneWidget);
     expect(find.byKey(const Key('dash-set')), findsOneWidget);
     expect(find.text('Saturnin'), findsOneWidget);
@@ -106,7 +106,7 @@ void main() {
     await open(pTester);
 
     expect(find.byKey(const Key('dash-sun-nolocation')), findsOneWidget);
-    expect(find.byKey(const Key('dash-sun-arc')), findsNothing);
+    expect(find.byKey(const Key('dash-sun-sky')), findsNothing);
   });
 
   testWidgets('un jour de fête, la fête s\'ajoute au saint', (pTester) async {

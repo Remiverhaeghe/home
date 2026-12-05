@@ -137,7 +137,11 @@ class DashboardScreen extends StatelessWidget {
         house: vHouse,
         now: clock(),
       ),
-      DashBlock.sun => DashboardSunCard(location: vHouse.location, clock: clock),
+      DashBlock.sun => DashboardSunCard(
+        location: vHouse.location,
+        clock: clock,
+        conditions: weatherController?.conditions,
+      ),
       DashBlock.saint => DashboardSaintCard(day: clock()),
       DashBlock.house => _HouseBlock(
         sensors: controller.sensors,

@@ -16,6 +16,7 @@ String boostKindName(AppLocalizations pTexts, BoostKind pKind) => switch (pKind)
   BoostKind.sick => pTexts.boostSick,
   BoostKind.night => pTexts.planScenarioNight,
   BoostKind.wake => pTexts.planScenarioWake,
+  BoostKind.goal => pTexts.planGoalBoost,
 };
 
 /// Coup de chaud d'une pièce : usage, température et durée. Renvoie le choix, ou null si on
