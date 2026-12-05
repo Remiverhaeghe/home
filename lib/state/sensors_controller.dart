@@ -212,7 +212,7 @@ class SensorsController extends ChangeNotifier {
   Future<int> refreshFromBluetooth(
     Tp357Link pLink, {
     Duration pScan = const Duration(seconds: 6),
-    Duration pWait = const Duration(seconds: 20),
+    Duration pWait = const Duration(seconds: 35),
     DetailLog? pDetail,
     int? pExpected,
   }) async {

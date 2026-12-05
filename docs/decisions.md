@@ -829,3 +829,9 @@ Décision : `AutoRule` reçoit une liste `conditions` (autre capteur avec seuil,
 Contexte : chaque ligne de pièce alignait étage, « la plus fraîche », « la plus humide » et la plage d'humidité visée, soit trois à quatre fragments de texte pour une information le plus souvent « tout va bien ».
 Décision : une pastille d'état à gauche (couleur et icône, pour ne pas reposer sur la couleur seule), deux icônes à côté du nom avec le texte en infobulle et pour le lecteur d'écran, et la plage visée seulement quand l'humidité en sort. Les cartes de conseils gardent leurs phrases, qui portent une action.
 Écarté : supprimer le texte sans l'infobulle (perte pour le lecteur d'écran) ; refondre tout l'écran d'un coup (les sections du bas, plan, sondes, analyses, se reprennent une à une).
+
+## 2026-12-05 : capteurs muets, délai plus long et annonces écoutées
+
+Contexte : 35 à 50 % des relevés d'un TP357S manquent, souvent après 19 à 20 s d'attente, et la pile n'est lisible par aucun canal standard. La lecture se fait par une connexion à chaque tour.
+Décision : la lecture manuelle attend 35 s (au lieu de 20, l'arrière-plan attendait déjà 30 s). Le service d'arrière-plan écoute 5 s les annonces au premier tour, puis tous les 12 tours, et note leur contenu brut dans le journal détaillé (rubrique « annonces »).
+Écarté : lire la mesure dans les annonces tout de suite (rien ne prouve qu'elles la contiennent ; on décode après avoir vu des octets réels) ; relancer le Bluetooth à chaque échec (coupe les connexions en cours).

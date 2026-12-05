@@ -1,0 +1,2 @@
+- Lecture manuelle des capteurs : attente de 35 s par capteur au lieu de 20 s, pour moins de capteurs muets.
+- Relevé en arrière-plan : écoute des annonces Bluetooth (premier tour, puis tous les 12 tours) et contenu brut noté dans le journal détaillé, pour savoir si la mesure ou la pile s'y trouvent.
