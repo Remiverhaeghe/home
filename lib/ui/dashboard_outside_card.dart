@@ -8,30 +8,11 @@ import '../logic/reading.dart';
 import '../logic/units.dart';
 import '../state/weather_controller.dart';
 import 'dashboard_title.dart';
+import 'dashboard_forecast_days.dart';
+import 'sky_icons.dart';
 import 'units_scope.dart';
 
-/// Icône du ciel ; la nuit, un ciel dégagé devient une lune.
-IconData skyIcon(SkyKind pSky, {required bool pDay}) => switch (pSky) {
-  SkyKind.clear => pDay ? Icons.wb_sunny : Icons.nightlight_round,
-  SkyKind.partly => pDay ? Icons.wb_cloudy : Icons.cloud_queue,
-  SkyKind.cloudy => Icons.cloud,
-  SkyKind.fog => Icons.foggy,
-  SkyKind.drizzle => Icons.grain,
-  SkyKind.rain => Icons.water_drop,
-  SkyKind.snow => Icons.cloudy_snowing,
-  SkyKind.thunder => Icons.thunderstorm,
-};
-
-String skyLabel(AppLocalizations pTexts, SkyKind pSky) => switch (pSky) {
-  SkyKind.clear => pTexts.dashSkyClear,
-  SkyKind.partly => pTexts.dashSkyPartly,
-  SkyKind.cloudy => pTexts.dashSkyCloudy,
-  SkyKind.fog => pTexts.dashSkyFog,
-  SkyKind.drizzle => pTexts.dashSkyDrizzle,
-  SkyKind.rain => pTexts.dashSkyRain,
-  SkyKind.snow => pTexts.dashSkySnow,
-  SkyKind.thunder => pTexts.dashSkyThunder,
-};
+export 'sky_icons.dart';
 
 /// Moyenne des pièces dont le relevé est récent ; le dehors n'y entre pas.
 ({double temp, double humidity})? insideMean(List<Sensor> pSensors, House pHouse, DateTime pNow) {
@@ -99,6 +80,7 @@ class DashboardOutsideCard extends StatelessWidget {
         children: [
           DashboardTitle(
             icon: vNow == null ? Icons.thermostat : skyIcon(vNow.sky, pDay: vNow.isDay),
+            iconColor: vNow == null ? null : skyColor(vNow.sky, pDay: vNow.isDay),
             iconKey: const Key('dash-outside-icon'),
             text: vTexts.dashOutsideTitle,
           ),
@@ -118,6 +100,7 @@ class DashboardOutsideCard extends StatelessWidget {
                 key: const Key('dash-outside-sky'),
               ),
             if (vNow != null) ..._details(vTexts, vUnits, vNow),
+            if (vNow != null && vNow.days.isNotEmpty) DashboardForecastDays(days: vNow.days),
             if (vGap != null) ..._gap(vTexts, vUnits, vGap),
           ],
         ],
@@ -127,27 +110,35 @@ class DashboardOutsideCard extends StatelessWidget {
 
   List<Widget> _details(AppLocalizations pTexts, Units pUnits, OutdoorNow pNow) {
     final vRain = _rainText(pTexts, pNow);
-    final vLines = [
+    final vSnow = pNow.snowSumCm ?? pNow.snowCm;
+    final vLines = <(IconData, String, Color?)>[
       if (pNow.tempMin != null && pNow.tempMax != null)
-        (Icons.swap_vert, pTexts.dashRange(pUnits.temp(pNow.tempMin!), pUnits.temp(pNow.tempMax!))),
+        (
+          Icons.swap_vert,
+          pTexts.dashRange(pUnits.temp(pNow.tempMin!), pUnits.temp(pNow.tempMax!)),
+          const Color(0xFFFF8A65),
+        ),
       if (pNow.windKmh != null)
         (
           Icons.air,
           pNow.windDegrees == null
               ? pTexts.dashWind(pNow.windKmh!.round())
               : pTexts.dashWindFrom(pNow.windKmh!.round(), compassPoint(pNow.windDegrees!)),
+          const Color(0xFF90A4AE),
         ),
-      ?(vRain == null ? null : (Icons.umbrella, vRain)),
+      ?(vRain == null ? null : (Icons.umbrella, vRain, const Color(0xFF42A5F5))),
+      if (vSnow != null && vSnow >= 0.1)
+        (Icons.ac_unit, pTexts.dashSnow(vSnow.toStringAsFixed(1)), const Color(0xFF81D4FA)),
     ];
 
     return [
       const SizedBox(height: 8),
-      for (final (vIcon, vText) in vLines)
+      for (final (vIcon, vText, vColor) in vLines)
         Padding(
           padding: const EdgeInsets.only(top: 2),
           child: Row(
             children: [
-              Icon(vIcon, size: 16),
+              Icon(vIcon, size: 16, color: vColor),
               const SizedBox(width: 6),
               Expanded(child: Text(vText)),
             ],

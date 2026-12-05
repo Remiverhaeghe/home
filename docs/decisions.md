@@ -892,3 +892,9 @@ Décision : dès qu'une condition est ajoutée, la boîte de saisie montre le lo
 Contexte : l'écran des pièces gardait la liste des sondes du poêle et des clims dépliée en bas de page, alors qu'on n'y revient que pour en ranger une.
 Décision : la liste vit dans un bloc replié « Sondes du poêle et des clims » (la phrase d'aide reste en sous-titre). Une sonde se range ou s'ouvre en dépliant le bloc, puis d'un toucher comme avant. Cette décision remplace celle du même jour qui la laissait dépliée.
 Écarté : un bloc par sonde (même geste en plus pour rien) ; une page à part (un écran de plus).
+
+## 2026-12-05 : le ciel de l'accueil suit la météo, sans arc
+
+Contexte : le bloc « Soleil » montrait toujours le même ciel et un demi-cercle pointillé ; la météo du moment et des jours à venir n'avait ni neige ni icônes de prévision.
+Décision : la requête des conditions ajoute la neige (`snowfall`, `snowfall_sum`), le code météo et le vent maximal par jour, et trois jours à venir (`forecast_days` 4) : toujours une seule requête, les seules coordonnées de la maison. `skyEffectsOf` (Dart pur) décide des effets (pluie, neige, brouillard, orage, gel à 1 °C et moins, vent à 30 km/h et plus) ; `SkyPainter` les dessine avec des positions calculées d'après l'indice de chaque goutte ou flocon (pas de tirage au sort, boucles à nombre entier de tours). Le soleil suit un chemin invisible, la lune se dessine d'après sa phase (`moon_phase.dart`, lunaison moyenne de 29,53 jours depuis la nouvelle lune du 6 janvier 2000, juste à quelques heures près).
+Écarté : une image ou une bibliothèque d'animation (poids, et rien ne se règle à la main) ; l'éphéméride exacte de la lune (une table de plusieurs centaines de lignes pour une précision qu'un dessin de 110 pixels n'affiche pas).

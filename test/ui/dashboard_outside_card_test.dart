@@ -104,6 +104,63 @@ void main() {
     expect(find.byKey(const Key('dash-outside-sky')), findsNothing);
   });
 
+  testWidgets('neige et jours à venir : icônes, extrêmes, pluie, neige et vent', (pTester) async {
+    await _show(
+      pTester,
+      await _weather(
+        pNow: OutdoorNow(
+          sky: SkyKind.snow,
+          isDay: true,
+          temp: -1,
+          humidity: 90,
+          snowSumCm: 4.5,
+          days: [
+            DayForecast(
+              date: DateTime(2026, 12, 4),
+              sky: SkyKind.rain,
+              tempMin: 1,
+              tempMax: 6,
+              rainChance: 80,
+              rainMm: 6.2,
+              windMaxKmh: 55,
+            ),
+            DayForecast(
+              date: DateTime(2026, 12, 5),
+              sky: SkyKind.snow,
+              tempMin: -3,
+              tempMax: 1,
+              snowCm: 3.2,
+            ),
+            DayForecast(date: DateTime(2026, 12, 6), sky: SkyKind.clear, tempMin: 0, tempMax: 4),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.text('Neige : 4.5 cm'), findsOneWidget);
+    expect(find.byIcon(Icons.ac_unit), findsNWidgets(2));
+    expect(find.byKey(const Key('dash-forecast-days')), findsOneWidget);
+    expect(find.byKey(const Key('dash-forecast-2026-12-04')), findsOneWidget);
+    expect(find.text('80 % · 6.2 mm'), findsOneWidget);
+    expect(find.text('3.2 cm'), findsOneWidget);
+    expect(find.text('55 km/h'), findsOneWidget);
+    expect(find.byIcon(Icons.thunderstorm), findsNothing);
+    // Un jour sans pluie ni neige n'a pas de ligne d'eau
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('dash-forecast-2026-12-06')),
+        matching: find.byIcon(Icons.water_drop),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('sans jours à venir, pas de bloc de prévisions', (pTester) async {
+    await _show(pTester, await _weather(pNow: rainy));
+
+    expect(find.byKey(const Key('dash-forecast-days')), findsNothing);
+  });
+
   testWidgets('pas de pluie prévue', (pTester) async {
     await _show(
       pTester,

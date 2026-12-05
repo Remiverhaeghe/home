@@ -1,0 +1,1 @@
+- Accueil : prévisions de trois jours en icônes colorées (extrêmes, pluie, neige, vent fort), neige du jour dans la météo, ciel du bloc « Soleil » animé selon la météo (pluie, neige, brouillard, orage, gel, vent), soleil et lune sans arc de cercle, lune dessinée avec sa phase et la part éclairée écrite dessous.

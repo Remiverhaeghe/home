@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
+import 'package:home/logic/outdoor_now.dart';
 import 'package:home/ui/dashboard_sun_card.dart';
 
 import '../support/localized.dart';
@@ -8,11 +9,11 @@ import '../support/localized.dart';
 void main() {
   const vParis = HouseLocation(label: 'Paris', latitude: 48.85, longitude: 2.35);
 
-  Widget card(DateTime pNow, {bool reduceMotion = false}) => localized(
+  Widget card(DateTime pNow, {bool reduceMotion = false, OutdoorNow? pConditions}) => localized(
     MediaQuery(
       data: MediaQueryData(disableAnimations: reduceMotion),
       child: Scaffold(
-        body: DashboardSunCard(location: vParis, clock: () => pNow),
+        body: DashboardSunCard(location: vParis, clock: () => pNow, conditions: pConditions),
       ),
     ),
   );
@@ -39,11 +40,45 @@ void main() {
     });
   }
 
+  for (final (vName, vConditions) in [
+    ('pluie', const OutdoorNow(sky: SkyKind.rain, isDay: true, temp: 8, humidity: 90, rainMm: 2)),
+    ('neige et gel', const OutdoorNow(sky: SkyKind.snow, isDay: true, temp: -2, humidity: 90)),
+    ('orage et vent', const OutdoorNow(sky: SkyKind.thunder, isDay: true, temp: 18, humidity: 80, windKmh: 50)),
+    ('brouillard', const OutdoorNow(sky: SkyKind.fog, isDay: true, temp: 6, humidity: 99)),
+    ('ciel couvert', const OutdoorNow(sky: SkyKind.cloudy, isDay: true, temp: 12, humidity: 70)),
+  ]) {
+    for (final (vWhen, vNow) in [
+      ('le jour', DateTime(2026, 11, 29, 12)),
+      ('la nuit', DateTime(2026, 11, 29, 23)),
+    ]) {
+      testWidgets('$vName $vWhen : le ciel se dessine sur tout le tour', (pTester) async {
+        await pTester.pumpWidget(card(vNow, pConditions: vConditions));
+
+        // Dont les deux instants d'éclair de l'orage
+        for (final vSeconds in [0, 5, 7, 16, 23, 30, 39]) {
+          await pTester.pump(Duration(seconds: vSeconds == 0 ? 0 : 1) * vSeconds);
+          expect(pTester.takeException(), isNull);
+        }
+        await pTester.pumpWidget(const SizedBox());
+      });
+    }
+  }
+
+  testWidgets('la lune du soir donne sa phase et la part éclairée', (pTester) async {
+    await pTester.pumpWidget(card(DateTime(2026, 1, 3, 23)));
+    await pTester.pump();
+
+    expect(find.byKey(const Key('dash-moon')), findsOneWidget);
+    expect(find.textContaining('pleine lune'), findsOneWidget);
+    expect(find.textContaining('% éclairée'), findsOneWidget);
+    await pTester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('avec « réduire les animations », le ciel reste fixe', (pTester) async {
     await pTester.pumpWidget(card(DateTime(2026, 11, 29, 12), reduceMotion: true));
     await pTester.pump(const Duration(seconds: 1));
 
     expect(pTester.binding.hasScheduledFrame, isFalse);
-    expect(find.byKey(const Key('dash-sun-arc')), findsOneWidget);
+    expect(find.byKey(const Key('dash-sun-sky')), findsOneWidget);
   });
 }
