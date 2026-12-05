@@ -877,6 +877,11 @@ Contexte : les journaux de Rémi montrent cinq clims trouvées par la recherche 
 Décision : `evaluateOnectaPlan` reçoit les règles et les capteurs de la maison (pour les conditions) ; l'écran des règles liste aussi les clims du compte. Pas d'humidité côté cloud : ces règles se limitent à la température, et une règle d'humidité sur une clim du cloud est ignorée (sa mesure synthétique vaut 0 et ferait partir toute règle « sous »). La clé de l'étiquette du module n'est pas utilisée : sur ce modèle l'API locale est en HTTP sans clé, et le refus vient plutôt du micrologiciel.
 Écarté : coder une authentification par clé sans pouvoir la tester sur le module ; relier une clim locale à son équivalent Onecta par le nom (une table de correspondance de plus pour un gain que les règles par le compte couvrent déjà).
 
+## 2026-12-05 : écoute des annonces et ouverture de l'appli, deux défauts vus dans le journal
+
+Contexte : le journal détaillé du 5 décembre montre deux choses. L'écoute des annonces du service d'arrière-plan entend 0 capteur sur 4 alors que la recherche de l'appli, ouverte, en trouve 4 en 5 s : `request()` des autorisations Bluetooth ne rend rien d'utile sans écran. Et l'actualisation à l'ouverture de l'appli se connecte aux capteurs dans la minute qui suit un relevé réussi : deux capteurs sur quatre échouent après 35 s, alors qu'ils venaient de répondre (un capteur n'accepte qu'une connexion et met du temps à se libérer).
+Décision : les autorisations déjà accordées ne sont plus redemandées (la recherche du service d'arrière-plan fonctionne alors), et l'ouverture de l'appli ne se connecte pas quand chaque capteur a une mesure de moins de 10 minutes, le relevé venant de les lire.
+Écarté : allonger encore l'attente (35 s suffisent pour qui répond, le problème est le conflit) ; couper le relevé en arrière-plan à l'ouverture (il ne se relancerait pas toujours).
 ## 2026-12-05 : une carte « tout marche ? » en tête de l'état du relevé
 
 Contexte : l'état du relevé détaille chaque capteur, mais il faut tout lire pour savoir si l'ensemble va bien.

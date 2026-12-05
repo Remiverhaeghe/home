@@ -32,6 +32,12 @@ class BleTp357Link implements Tp357Link {
   String get status => _aBle.status.name;
 
   Future<bool> _allowed() async {
+    // Déjà accordées : on ne redemande pas. Le service d'arrière-plan n'a pas d'écran pour la boîte
+    // de demande, et `request()` y rendait un refus : la recherche revenait vide alors que
+    // l'appli, ouverte, trouvait les quatre capteurs en 5 s.
+    if (await Permission.bluetoothScan.isGranted && await Permission.bluetoothConnect.isGranted) {
+      return true;
+    }
     final vStatus = await [
       Permission.bluetoothScan,
       Permission.bluetoothConnect,
