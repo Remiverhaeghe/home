@@ -16,6 +16,7 @@ import '../state/relay_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
 import 'ac_screen.dart';
+import 'icon_badge.dart';
 import 'pellet_screen.dart';
 import 'plan_screen.dart';
 
@@ -54,37 +55,46 @@ class HeatingEntries extends StatelessWidget {
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
 
+    // Chaque entrée est une carte à pastille d'icône colorée
+    Widget card(Widget pTile) => Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: Card(clipBehavior: Clip.antiAlias, child: pTile),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
           child: Text(vTexts.heatingTitle, style: Theme.of(pContext).textTheme.titleSmall),
         ),
         ...[
           if (ac != null)
-            ListTile(
+            card(ListTile(
               key: const Key('heating-ac'),
-              leading: const Icon(Icons.ac_unit),
+              leading: const IconBadge(icon: Icons.ac_unit, color: DeviceTones.ac),
               title: Text(vTexts.acOpen),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => _open(
                 pContext,
                 (_) => AcScreen(controller: ac!, sensors: sensors, onecta: onecta),
               ),
-            ),
+            )),
           if (pellet != null)
-            ListTile(
+            card(ListTile(
               key: const Key('heating-pellet'),
-              leading: const Icon(Icons.local_fire_department_outlined),
+              leading: const IconBadge(
+                icon: Icons.local_fire_department,
+                color: DeviceTones.stove,
+              ),
               title: Text(vTexts.pelletOpen),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => _open(pContext, (_) => PelletScreen(controller: pellet!)),
-            ),
+            )),
           if (ac != null && plan != null)
-            ListTile(
+            card(ListTile(
               key: const Key('heating-plan'),
-              leading: const Icon(Icons.tune),
+              leading: const IconBadge(icon: Icons.tune, color: DeviceTones.plan),
               title: Text(vTexts.planOpen),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => _open(
@@ -105,7 +115,7 @@ class HeatingEntries extends StatelessWidget {
                   ],
                 ),
               ),
-            ),
+            )),
         ],
       ],
     );
