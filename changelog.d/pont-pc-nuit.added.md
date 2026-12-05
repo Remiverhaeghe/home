@@ -1,0 +1,1 @@
+- Pont PC : un interrupteur « Envoi automatique chaque nuit » dépose la sauvegarde et les journaux sur le PC une fois par jour, à partir de 3 h, en arrière-plan.

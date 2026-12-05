@@ -877,6 +877,12 @@ Contexte : les journaux de Rémi montrent cinq clims trouvées par la recherche 
 Décision : `evaluateOnectaPlan` reçoit les règles et les capteurs de la maison (pour les conditions) ; l'écran des règles liste aussi les clims du compte. Pas d'humidité côté cloud : ces règles se limitent à la température, et une règle d'humidité sur une clim du cloud est ignorée (sa mesure synthétique vaut 0 et ferait partir toute règle « sous »). La clé de l'étiquette du module n'est pas utilisée : sur ce modèle l'API locale est en HTTP sans clé, et le refus vient plutôt du micrologiciel.
 Écarté : coder une authentification par clé sans pouvoir la tester sur le module ; relier une clim locale à son équivalent Onecta par le nom (une table de correspondance de plus pour un gain que les règles par le compte couvrent déjà).
 
+## 2026-12-05 : envoi de nuit vers le PC
+
+Contexte : « Tout envoyer au PC » demande un geste, donc la sauvegarde n'arrive sur le PC que si Rémi y pense.
+Décision : un interrupteur « Envoi automatique chaque nuit » dans le réglage du pont. Le service de relevé dépose alors la sauvegarde et les journaux une fois par jour, à partir de 3 h, par le même lien que l'envoi manuel (réseau de la maison seulement, jeton jamais envoyé ni journalisé). Le jour n'est marqué (`pont-pc-envoi-nuit.txt`) qu'après un dépôt réussi : un PC éteint fait réessayer au tour suivant, et la ligne du journal détaillé (rubrique « pont ») dit pourquoi. Pas de rapport de problème dans l'envoi de nuit : il se construit à l'écran.
+Écarté : un envoi à heure fixe par une alarme du système (une autorisation de plus) ; envoyer à chaque tour (trop de bruit sur le réseau et dans le dossier du PC).
+
 ## 2026-12-05 : une notification pour un capteur isolé muet
 
 Contexte : le relevé prévenait seulement quand tous les capteurs étaient muets (cause probable côté téléphone). Un seul capteur muet n'apparaissait que dans le journal, que personne ne lit sur le moment.
