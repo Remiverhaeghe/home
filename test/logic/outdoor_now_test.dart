@@ -49,7 +49,7 @@ void main() {
     );
     expect(vUri.host, 'api.open-meteo.com');
     expect(vUri.queryParameters.keys, containsAll(['latitude', 'longitude', 'current', 'daily']));
-    expect(vUri.queryParameters.length, 6);
+    expect(vUri.queryParameters.length, 7);
   });
 
   test('réponse complète', () {

@@ -155,6 +155,72 @@ void main() {
     );
   });
 
+  testWidgets('un jour à venir s\'ouvre heure par heure, une ligne toutes les trois heures', (
+    pTester,
+  ) async {
+    await _show(
+      pTester,
+      await _weather(
+        pNow: OutdoorNow(
+          sky: SkyKind.clear,
+          isDay: true,
+          temp: 3,
+          humidity: 60,
+          days: [
+            DayForecast(
+              date: DateTime(2026, 12, 4),
+              sky: SkyKind.rain,
+              hours: [
+                for (var vHour = 0; vHour < 24; vHour++)
+                  HourForecast(
+                    at: DateTime(2026, 12, 4, vHour),
+                    sky: vHour == 6 ? SkyKind.snow : SkyKind.rain,
+                    temp: 2,
+                    rainChance: 70,
+                    rainMm: 0.4,
+                    snowCm: vHour == 6 ? 0.5 : 0,
+                    windKmh: vHour == 9 ? 45 : 5,
+                  ),
+              ],
+            ),
+            DayForecast(date: DateTime(2026, 12, 5), sky: SkyKind.clear),
+          ],
+        ),
+      ),
+    );
+
+    await pTester.tap(find.byKey(const Key('dash-forecast-tap-2026-12-04')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('dash-day-hours')), findsOneWidget);
+    for (final vHour in [0, 3, 6, 9, 12, 15, 18, 21]) {
+      expect(find.byKey(Key('dash-hour-$vHour')), findsOneWidget);
+    }
+    expect(find.byKey(const Key('dash-hour-4')), findsNothing);
+    expect(find.text('45 km/h'), findsOneWidget);
+    expect(find.text('0.5 cm'), findsOneWidget);
+  });
+
+  testWidgets('un jour sans détail horaire le dit', (pTester) async {
+    await _show(
+      pTester,
+      await _weather(
+        pNow: OutdoorNow(
+          sky: SkyKind.clear,
+          isDay: true,
+          temp: 3,
+          humidity: 60,
+          days: [DayForecast(date: DateTime(2026, 12, 4), sky: SkyKind.clear)],
+        ),
+      ),
+    );
+
+    await pTester.tap(find.byKey(const Key('dash-forecast-tap-2026-12-04')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Pas de détail horaire pour ce jour.'), findsOneWidget);
+  });
+
   testWidgets('sans jours à venir, pas de bloc de prévisions', (pTester) async {
     await _show(pTester, await _weather(pNow: rainy));
 

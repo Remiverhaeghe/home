@@ -40,6 +40,27 @@ SkyKind skyOf(int pCode) {
   return SkyKind.cloudy;
 }
 
+/// Une heure d'un jour à venir.
+class HourForecast {
+  const HourForecast({
+    required this.at,
+    required this.sky,
+    this.temp,
+    this.rainChance,
+    this.rainMm,
+    this.snowCm,
+    this.windKmh,
+  });
+
+  final DateTime at;
+  final SkyKind sky;
+  final double? temp;
+  final double? rainChance;
+  final double? rainMm;
+  final double? snowCm;
+  final double? windKmh;
+}
+
 /// Un jour à venir : ciel, extrêmes, pluie, neige et vent.
 class DayForecast {
   const DayForecast({
@@ -51,6 +72,7 @@ class DayForecast {
     this.rainMm,
     this.snowCm,
     this.windMaxKmh,
+    this.hours = const [],
   });
 
   final DateTime date;
@@ -65,6 +87,9 @@ class DayForecast {
   /// Neige prévue, en centimètres.
   final double? snowCm;
   final double? windMaxKmh;
+
+  /// Heure par heure, de minuit à 23 h ; vide si le service ne l'a pas donné.
+  final List<HourForecast> hours;
 }
 
 /// Jours à venir gardés après aujourd'hui.
@@ -137,6 +162,9 @@ Uri conditionsUri(HouseLocation pLocation) => Uri(
     'daily':
         'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,'
         'precipitation_probability_max,snowfall_sum,wind_speed_10m_max',
+    'hourly':
+        'temperature_2m,weather_code,precipitation_probability,precipitation,snowfall,'
+        'wind_speed_10m',
     'forecast_days': '${forecastDaysAhead + 1}',
     'timezone': 'auto',
   },
@@ -149,8 +177,42 @@ double? _first(Object? pList) => pList is List && pList.isNotEmpty ? _number(pLi
 double? _at(Object? pList, int pIndex) =>
     pList is List && pIndex < pList.length ? _number(pList[pIndex]) : null;
 
-/// Les jours après aujourd'hui, d'après les tableaux « daily » ; un jour sans date est ignoré.
-List<DayForecast> _days(Map<String, dynamic> pDaily) {
+/// Les heures du jour [pDate] d'après les tableaux « hourly » ; vide sans tableau d'heures.
+List<HourForecast> _hours(Map<String, dynamic> pHourly, DateTime pDate) {
+  final vTimes = pHourly['time'];
+  if (vTimes is! List) {
+    return const [];
+  }
+  final rHours = <HourForecast>[];
+  for (var vIndex = 0; vIndex < vTimes.length; vIndex++) {
+    final vText = vTimes[vIndex];
+    final vAt = vText is String ? DateTime.tryParse(vText) : null;
+    if (vAt == null ||
+        vAt.year != pDate.year ||
+        vAt.month != pDate.month ||
+        vAt.day != pDate.day) {
+      continue;
+    }
+    final vCode = _at(pHourly['weather_code'], vIndex);
+    rHours.add(
+      HourForecast(
+        at: vAt,
+        sky: vCode == null ? SkyKind.cloudy : skyOf(vCode.round()),
+        temp: _at(pHourly['temperature_2m'], vIndex),
+        rainChance: _at(pHourly['precipitation_probability'], vIndex),
+        rainMm: _at(pHourly['precipitation'], vIndex),
+        snowCm: _at(pHourly['snowfall'], vIndex),
+        windKmh: _at(pHourly['wind_speed_10m'], vIndex),
+      ),
+    );
+  }
+
+  return rHours;
+}
+
+/// Les jours après aujourd'hui, d'après les tableaux « daily » (et « hourly » pour les heures) ;
+/// un jour sans date est ignoré.
+List<DayForecast> _days(Map<String, dynamic> pDaily, Map<String, dynamic> pHourly) {
   final vDates = pDaily['time'];
   if (vDates is! List) {
     return const [];
@@ -173,6 +235,7 @@ List<DayForecast> _days(Map<String, dynamic> pDaily) {
         rainMm: _at(pDaily['precipitation_sum'], vIndex),
         snowCm: _at(pDaily['snowfall_sum'], vIndex),
         windMaxKmh: _at(pDaily['wind_speed_10m_max'], vIndex),
+        hours: _hours(pHourly, vDate),
       ),
     );
   }
@@ -203,6 +266,7 @@ OutdoorNow? parseConditions(String pBody) {
   final vDaily = vRoot['daily'];
   final vDay = vDaily is Map<String, dynamic> ? vDaily : const <String, dynamic>{};
   final vCode = _number(vCurrent['weather_code']);
+  final vHourly = vRoot['hourly'];
 
   return OutdoorNow(
     sky: vCode == null ? SkyKind.cloudy : skyOf(vCode.round()),
@@ -219,7 +283,7 @@ OutdoorNow? parseConditions(String pBody) {
     rainSumMm: _first(vDay['precipitation_sum']),
     snowCm: _number(vCurrent['snowfall']),
     snowSumCm: _first(vDay['snowfall_sum']),
-    days: _days(vDay),
+    days: _days(vDay, vHourly is Map<String, dynamic> ? vHourly : const <String, dynamic>{}),
   );
 }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
 import 'package:home/logic/outdoor_now.dart';
+import 'package:home/logic/sun_times.dart';
 import 'package:home/ui/dashboard_sun_card.dart';
 
 import '../support/localized.dart';
@@ -66,6 +67,50 @@ void main() {
       });
     }
   }
+
+  group('aube et crépuscule', () {
+    final vTimes = SunTimes(sunrise: DateTime(2026, 11, 29, 8), sunset: DateTime(2026, 11, 29, 17));
+
+    test('rien en plein jour ni en pleine nuit', () {
+      expect(twilightOf(vTimes, DateTime(2026, 11, 29, 12)), 0);
+      expect(twilightOf(vTimes, DateTime(2026, 11, 29, 2)), 0);
+      expect(twilightOf(vTimes, DateTime(2026, 11, 29, 23)), 0);
+    });
+
+    test('au plus fort au lever et au coucher, puis il décroît sur quarante minutes', () {
+      expect(twilightOf(vTimes, DateTime(2026, 11, 29, 8)), 1);
+      expect(twilightOf(vTimes, DateTime(2026, 11, 29, 7, 40)), closeTo(0.5, 0.01));
+      expect(twilightOf(vTimes, DateTime(2026, 11, 29, 6, 59)), 0);
+      expect(twilightOf(vTimes, DateTime(2026, 11, 29, 17, 20)), closeTo(0.5, 0.01));
+    });
+  });
+
+  for (final vNow in [DateTime(2026, 11, 29, 7, 50), DateTime(2026, 11, 29, 17, 40), DateTime(2026, 11, 29, 8, 20)]) {
+    testWidgets('au ciel de ${vNow.hour} h ${vNow.minute}, la lueur de l\'horizon se dessine', (
+      pTester,
+    ) async {
+      await pTester.pumpWidget(card(vNow));
+      await pTester.pump();
+
+      expect(pTester.takeException(), isNull);
+      expect(find.byKey(const Key('dash-sun-sky')), findsOneWidget);
+      await pTester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('la prochaine pleine lune est écrite, sauf le soir de la pleine lune', (pTester) async {
+    await pTester.pumpWidget(card(DateTime(2026, 1, 18, 23)));
+    await pTester.pump();
+
+    expect(find.byKey(const Key('dash-moon-next')), findsOneWidget);
+    expect(find.textContaining('Prochaine pleine lune'), findsOneWidget);
+
+    await pTester.pumpWidget(card(DateTime(2026, 1, 3, 23)));
+    await pTester.pump();
+
+    expect(find.byKey(const Key('dash-moon-next')), findsNothing);
+    await pTester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('la lune du soir donne sa phase et la part éclairée', (pTester) async {
     await pTester.pumpWidget(card(DateTime(2026, 1, 3, 23)));

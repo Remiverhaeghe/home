@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/outdoor_now.dart';
+import 'dashboard_day_hours.dart';
 import 'sky_icons.dart';
 import 'units_scope.dart';
 
@@ -54,7 +55,11 @@ class DashboardForecastDays extends StatelessWidget {
           children: [
             for (final vForecast in days)
               Expanded(
-                child: Column(
+                child: InkWell(
+                  key: Key('dash-forecast-tap-${DateFormat('yyyy-MM-dd').format(vForecast.date)}'),
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => showDayHours(pContext, vForecast),
+                  child: Column(
                   key: Key('dash-forecast-${DateFormat('yyyy-MM-dd').format(vForecast.date)}'),
                   children: [
                     Text(vDay.format(vForecast.date), style: vTheme.labelLarge),
@@ -99,6 +104,7 @@ class DashboardForecastDays extends StatelessWidget {
                         vTexts.dashDayWind(vForecast.windMaxKmh!.round()),
                       ),
                   ],
+                  ),
                 ),
               ),
           ],

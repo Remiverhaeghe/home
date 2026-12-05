@@ -22,8 +22,15 @@ import '../logic/sky_effect.dart';
 
 /// Couleurs du ciel avec la météo : gris quand le ciel est couvert (plus sombre en orage), pâle et
 /// bleuté par temps de gel.
-(Color, Color) weatherSkyColors(double? pProgress, SkyEffects pEffects) {
+(Color, Color) weatherSkyColors(double? pProgress, SkyEffects pEffects, {double pTwilight = 0}) {
   var vColors = skyColors(pProgress);
+  if (pProgress == null && pTwilight > 0) {
+    // Aube et crépuscule : la nuit se teinte de violet en haut et d'orange à l'horizon
+    vColors = (
+      Color.lerp(vColors.$1, const Color(0xFF4A3470), pTwilight * 0.7)!,
+      Color.lerp(vColors.$2, const Color(0xFFE8825A), pTwilight * 0.9)!,
+    );
+  }
   if (pEffects.overcast) {
     final vGrey = pEffects.thunder
         ? (const Color(0xFF3F4852), const Color(0xFF6B7683))
@@ -62,6 +69,7 @@ class SkyPainter extends CustomPainter {
     required this.sky,
     required this.effects,
     required this.moon,
+    this.twilight = 0,
   }) : super(repaint: sky);
 
   /// Avancement du soleil du lever (0) au coucher (1) ; null la nuit.
@@ -73,8 +81,12 @@ class SkyPainter extends CustomPainter {
   final SkyEffects effects;
   final MoonPhase moon;
 
+  /// De 0 à 1 dans la demi-heure qui précède le lever et suit le coucher ; 0 en plein jour et en pleine nuit.
+  final double twilight;
+
   @override
   bool shouldRepaint(SkyPainter pOld) =>
+      pOld.twilight != twilight ||
       pOld.progress != progress ||
       pOld.before != before ||
       pOld.sky != sky ||
@@ -115,7 +127,7 @@ class SkyPainter extends CustomPainter {
 
   @override
   void paint(Canvas pCanvas, Size pSize) {
-    final vColors = weatherSkyColors(progress, effects);
+    final vColors = weatherSkyColors(progress, effects, pTwilight: twilight);
     final vRect = Offset.zero & pSize;
     final vNight = progress == null;
     final vPhase = sky.value;
@@ -134,12 +146,17 @@ class SkyPainter extends CustomPainter {
     if (vNight) {
       _starField(pCanvas, pSize, vPhase);
     }
+    _horizonGlow(pCanvas, pSize);
     // Le soleil et la lune passent derrière les nuages : voilés quand le ciel est couvert
-    pCanvas.saveLayer(vRect, Paint()..color = Colors.white.withValues(alpha: effects.light));
+    pCanvas.saveLayer(
+      vRect,
+      Paint()..color = Colors.white.withValues(alpha: effects.light * (vNight ? 1 - 0.5 * twilight : 1)),
+    );
     if (vNight) {
       _moon(pCanvas, Offset(pSize.width * (before ? 0.78 : 0.22), pSize.height * 0.34), vColors.$1);
     } else {
-      _sun(pCanvas, _sunAt(pSize, progress!));
+      final vEdge = progress! < 0.5 ? progress! : 1 - progress!;
+      _sun(pCanvas, _sunAt(pSize, progress!), (1 - vEdge / 0.18).clamp(0.0, 1.0));
     }
     pCanvas.restore();
     _cloudLayer(pCanvas, pSize, vPhase, vNight);
@@ -176,6 +193,31 @@ class SkyPainter extends CustomPainter {
       ..restore();
   }
 
+  /// Lueur orangée à l'horizon, du côté où le soleil se lève ou se couche : près du lever et du
+  /// coucher, et dans la demi-heure d'aube et de crépuscule.
+  void _horizonGlow(Canvas pCanvas, Size pSize) {
+    final vProgress = progress;
+    final vEdge = vProgress == null ? 1.0 : (vProgress < 0.5 ? vProgress : 1 - vProgress);
+    final vStrength = math.max(vProgress == null ? 0.0 : 1 - vEdge / 0.18, twilight).clamp(0.0, 1.0);
+    if (vStrength <= 0) {
+      return;
+    }
+    final vRising = vProgress == null ? before : vProgress < 0.5;
+    final vCenter = Offset(pSize.width * (vRising ? 0.14 : 0.86), pSize.height - 14);
+    final vRadius = pSize.width * 0.6;
+    pCanvas.drawCircle(
+      vCenter,
+      vRadius,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            const Color(0xFFFF8A50).withValues(alpha: 0.55 * vStrength * effects.light),
+            const Color(0xFFFF8A50).withValues(alpha: 0),
+          ],
+        ).createShader(Rect.fromCircle(center: vCenter, radius: vRadius)),
+    );
+  }
+
   /// Le soleil monte du lever au zénith puis descend, sans trait : un chemin en arc, invisible.
   Offset _sunAt(Size pSize, double pProgress) => Offset(
     pSize.width * (0.14 + 0.72 * pProgress),
@@ -183,7 +225,7 @@ class SkyPainter extends CustomPainter {
   );
 
   void _starField(Canvas pCanvas, Size pSize, double pPhase) {
-    final vVisible = effects.light < 0.5 ? 0.0 : effects.light;
+    final vVisible = (effects.light < 0.5 ? 0.0 : effects.light) * (1 - twilight);
     if (vVisible > 0) {
       for (var vIndex = 0; vIndex < _stars.length; vIndex++) {
         final vAt = _stars[vIndex];
@@ -390,20 +432,24 @@ class SkyPainter extends CustomPainter {
     }
   }
 
-  void _sun(Canvas pCanvas, Offset pAt) {
+  /// [pWarm] va de 0 (en plein jour) à 1 (au ras de l'horizon) : le soleil rougit et grossit.
+  void _sun(Canvas pCanvas, Offset pAt, double pWarm) {
+    final vGlow = Color.lerp(const Color(0xFFFFC83D), const Color(0xFFFF7043), pWarm)!;
+    final vScale = 1 + 0.35 * pWarm;
     pCanvas
       ..drawCircle(
         pAt,
-        26,
+        26 * vScale,
         Paint()
           ..shader = RadialGradient(
-            colors: [
-              const Color(0xFFFFC83D).withValues(alpha: 0.55),
-              const Color(0xFFFFC83D).withValues(alpha: 0),
-            ],
-          ).createShader(Rect.fromCircle(center: pAt, radius: 26)),
+            colors: [vGlow.withValues(alpha: 0.55), vGlow.withValues(alpha: 0)],
+          ).createShader(Rect.fromCircle(center: pAt, radius: 26 * vScale)),
       )
-      ..drawCircle(pAt, 10, Paint()..color = const Color(0xFFFFD54F));
+      ..drawCircle(
+        pAt,
+        10 * vScale,
+        Paint()..color = Color.lerp(const Color(0xFFFFD54F), const Color(0xFFFF8A50), pWarm)!,
+      );
     final vRay = Paint()
       ..color = const Color(0xFFFFE082)
       ..strokeWidth = 2

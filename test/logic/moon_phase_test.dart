@@ -54,4 +54,20 @@ void main() {
       expect(vPhase.fraction, inInclusiveRange(0, 1));
     }
   });
+
+  test('la prochaine pleine lune est dans le futur, à moins d\'une lunaison', () {
+    for (final vAt in [DateTime.utc(2026, 1, 18), DateTime.utc(2026, 1, 3, 12), DateTime.utc(2026, 12, 5)]) {
+      final vNext = nextFullMoon(vAt);
+
+      expect(vNext.isAfter(vAt), isTrue);
+      expect(vNext.difference(vAt).inDays, lessThanOrEqualTo(30));
+      expect(moonPhase(vNext).fraction, greaterThan(0.99));
+    }
+  });
+
+  test('de la nouvelle lune à la pleine lune : une demi-lunaison', () {
+    final vNew = DateTime.utc(2026, 1, 18, 20);
+
+    expect(nextFullMoon(vNew).difference(vNew).inHours, closeTo(synodicMonth * 12, 20));
+  });
 }

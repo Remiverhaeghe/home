@@ -82,7 +82,7 @@ class _DashboardSunCardState extends State<DashboardSunCard> with SingleTickerPr
   }
 
   /// La phase de la lune et la part du disque éclairée.
-  Widget _moonLine(AppLocalizations pTexts, ThemeData pTheme) {
+  Widget _moonLine(AppLocalizations pTexts, ThemeData pTheme, String pLocale) {
     final vMoon = moonPhase(_now);
 
     return Row(
@@ -91,9 +91,20 @@ class _DashboardSunCardState extends State<DashboardSunCard> with SingleTickerPr
         const Icon(Icons.nightlight_outlined, size: 16),
         const SizedBox(width: 6),
         Expanded(
-          child: Text(
-            pTexts.dashMoon(moonPhaseLabel(pTexts, vMoon.name), (vMoon.fraction * 100).round()),
-            style: pTheme.textTheme.bodySmall,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                pTexts.dashMoon(moonPhaseLabel(pTexts, vMoon.name), (vMoon.fraction * 100).round()),
+                style: pTheme.textTheme.bodySmall,
+              ),
+              if (vMoon.name != MoonPhaseName.fullMoon)
+                Text(
+                  pTexts.dashMoonNext(DateFormat.MMMEd(pLocale).format(nextFullMoon(_now))),
+                  key: const Key('dash-moon-next'),
+                  style: pTheme.textTheme.bodySmall,
+                ),
+            ],
           ),
         ),
       ],
@@ -143,6 +154,7 @@ class _DashboardSunCardState extends State<DashboardSunCard> with SingleTickerPr
                       sky: _sky,
                       effects: skyEffectsOf(widget.conditions),
                       moon: moonPhase(_now),
+                      twilight: twilightOf(vTimes, _now),
                     ),
                   ),
                 ),
@@ -162,7 +174,7 @@ class _DashboardSunCardState extends State<DashboardSunCard> with SingleTickerPr
               style: vTheme.textTheme.bodySmall,
             ),
             const SizedBox(height: 4),
-            _moonLine(vTexts, vTheme),
+            _moonLine(vTexts, vTheme, Localizations.localeOf(pContext).toString()),
           ],
         ],
       ),
@@ -180,3 +192,21 @@ String moonPhaseLabel(AppLocalizations pTexts, MoonPhaseName pName) => switch (p
   MoonPhaseName.lastQuarter => pTexts.dashMoonLastQuarter,
   MoonPhaseName.waningCrescent => pTexts.dashMoonWaningCrescent,
 };
+
+/// Durée de l'aube et du crépuscule.
+const twilightSpan = Duration(minutes: 40);
+
+/// 0 en plein jour et en pleine nuit, puis jusqu'à 1 au lever et au coucher du soleil, en
+/// redescendant sur [twilightSpan] : le ciel passe du bleu nuit au violet et à l'orange.
+double twilightOf(SunTimes pTimes, DateTime pNow) {
+  final vGap = pNow.isBefore(pTimes.sunrise)
+      ? pTimes.sunrise.difference(pNow)
+      : pNow.isAfter(pTimes.sunset)
+      ? pNow.difference(pTimes.sunset)
+      : null;
+  if (vGap == null) {
+    return 0;
+  }
+
+  return (1 - vGap.inSeconds / twilightSpan.inSeconds).clamp(0.0, 1.0);
+}
