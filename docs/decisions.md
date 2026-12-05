@@ -774,3 +774,10 @@ Contexte : le journal de marche des clims et du poêle ne gardait que 90 jours, 
 Décision : `keptRunDays` passe de 90 à 400, un peu plus d'une année, pour couvrir une saison de chauffe entière (du 1er octobre) avec de quoi la comparer à la précédente. Le format des fichiers ne change pas (des minutes par jour) : seule la purge est plus lente, quelques centaines d'entrées par appareil. Les saisons gardées dans `saisons.json` restent la mémoire longue.
 Écarté : un journal sans limite (le fichier grossirait sans fin et se relit à chaque lecture de clim) ; garder les 90 jours et reconstituer le reste (les heures de marche passées ne se retrouvent nulle part).
 Limite : les mois d'avant la mise à jour n'ont toujours que ce qui avait été gardé ; l'historique se reconstitue peu à peu.
+
+## 2026-12-05 : un pont vers le PC par le Wi-Fi de la maison, sans appli de synchronisation
+
+Contexte : le propriétaire envoie à la main les journaux et rapports pour qu'on les décode (trames du TP357S, relevés interrompus). Aucun dossier n'est synchronisé entre son téléphone et son PC, et il ne veut pas installer d'appli pour ça.
+Décision : « Envoyer au PC » dépose le rapport de problème en HTTP sur un petit récepteur Python (`tool/recevoir_diagnostic.py`, bibliothèque standard seule) lancé sur le PC. Adresse limitée au réseau privé (`isPrivateAddress`), jeton dans l'en-tête, taille limitée, nom de fichier nettoyé, un dossier par appli pour que le récepteur serve aux autres applis. Nouvelle exception réseau ajoutée à `CLAUDE.md`, avec le jeton dans `pont-pc.json` (privé, hors sauvegarde).
+Écarté : Syncthing ou un cloud (une appli de plus à installer et à régler ; le dossier d'échange existant reste possible pour qui en a un) ; HTTPS avec certificat (un certificat auto-signé à faire accepter par le téléphone pour un rapport sans mesures ni clés, sur le Wi-Fi de la maison) ; une appli de bureau complète (à envisager si le décodage des trames en direct le demande).
+Limite : le PC doit être allumé et sur le même réseau ; le trafic part en clair.

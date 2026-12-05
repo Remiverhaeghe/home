@@ -1,0 +1,61 @@
+/// Pont vers un ordinateur du réseau de la maison : l'adresse, le port et le jeton du petit
+/// récepteur (`tool/recevoir_diagnostic.py`) auquel Home dépose le rapport de problème.
+library;
+
+import 'dart:convert';
+
+import 'daikin.dart';
+
+/// Port que le récepteur écoute par défaut.
+const defaultBridgePort = 8765;
+
+/// Taille maximale d'un dépôt ; le récepteur la refuse aussi.
+const maxBridgeBytes = 2 * 1024 * 1024;
+
+class PcBridge {
+  const PcBridge({this.host = '', this.port = defaultBridgePort, this.token = ''});
+
+  final String host;
+  final int port;
+  final String token;
+
+  /// Prêt à servir : une adresse du réseau de la maison, un port valide et un jeton.
+  bool get isValid =>
+      isPrivateAddress(host.trim()) && port >= 1024 && port <= 65535 && token.trim().length >= 8;
+
+  PcBridge copyWith({String? host, int? port, String? token}) =>
+      PcBridge(host: host ?? this.host, port: port ?? this.port, token: token ?? this.token);
+}
+
+String pcBridgeJson(PcBridge pBridge) => const JsonEncoder.withIndent(
+  '  ',
+).convert({'version': 1, 'host': pBridge.host, 'port': pBridge.port, 'token': pBridge.token});
+
+/// Relit le fichier ; un fichier abîmé redonne un pont vide.
+PcBridge parsePcBridge(String pText) {
+  try {
+    final vDecoded = jsonDecode(pText);
+    if (vDecoded is! Map<String, Object?>) {
+      return const PcBridge();
+    }
+    final vHost = vDecoded['host'];
+    final vPort = vDecoded['port'];
+    final vToken = vDecoded['token'];
+
+    return PcBridge(
+      host: vHost is String ? vHost : '',
+      port: vPort is int ? vPort : defaultBridgePort,
+      token: vToken is String ? vToken : '',
+    );
+  } on FormatException {
+    return const PcBridge();
+  }
+}
+
+/// Nom du fichier déposé : `home-rapport-aaaammjj-hhmmss.txt`, jamais deux fois le même.
+String bridgeFileName(DateTime pAt) {
+  String two(int pValue) => pValue.toString().padLeft(2, '0');
+
+  return 'home-rapport-${pAt.year}${two(pAt.month)}${two(pAt.day)}-'
+      '${two(pAt.hour)}${two(pAt.minute)}${two(pAt.second)}.txt';
+}
