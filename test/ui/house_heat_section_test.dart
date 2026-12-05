@@ -115,7 +115,9 @@ void main() {
     expect(find.byKey(const Key('house-heat-empty')), findsOneWidget);
   });
 
-  testWidgets('le poêle allumé chauffe le champ de maintenant, pas celui du passé', (pTester) async {
+  testWidgets('le poêle allumé chauffe le champ de maintenant, pas celui du passé', (
+    pTester,
+  ) async {
     final vWithStove = HousePlan(
       rooms: vPlan.rooms,
       devices: [

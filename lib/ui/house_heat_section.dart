@@ -71,12 +71,7 @@ class _HouseHeatSectionState extends State<HouseHeatSection> {
 
         final vTemps = planRoomTemps(vSensors, widget.house);
         final vSources = vIsNow && widget.infos != null
-            ? heatSourcesOf(
-                plan: vPlan,
-                floor: vFloor,
-                infos: widget.infos!(),
-                roomTemps: vTemps,
-              )
+            ? heatSourcesOf(plan: vPlan, floor: vFloor, infos: widget.infos!(), roomTemps: vTemps)
             : const <HeatSource>[];
 
         return Padding(
