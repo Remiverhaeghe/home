@@ -36,7 +36,7 @@ void main() {
     await pTester.tap(find.byKey(const Key('search-hit-Salon')));
     await pTester.pumpAndSettle();
 
-    await pTester.ensureVisible(find.text('Plus d\'analyses'));
+    await pTester.scrollUntilVisible(find.text('Plus d\'analyses'), 300);
     await pTester.tap(find.text('Plus d\'analyses'));
     await pTester.pumpAndSettle();
 
