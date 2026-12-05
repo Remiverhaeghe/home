@@ -870,6 +870,8 @@
   "periodMonth": "30 jours",
   "periodAll": "Tout",
   "trendsGridTitle": "Température moyenne par heure et par jour",
+  "roomsAnalysisTitle": "Analyses",
+  "roomsAnalysisRisk": "Un risque de buée ou de moisissure est à surveiller.",
   "roomsRankingTitle": "Confort sur 7 jours",
   "roomsRankingLine": "{rank}. {room} : {share} % du temps dans la plage de confort",
   "@roomsRankingLine": {"placeholders": {"rank": {"type": "int"}, "room": {"type": "String"}, "share": {"type": "int"}}},
