@@ -23,6 +23,13 @@ Sensor _manyDays(int pDays) => Sensor(
   ],
 );
 
+/// Écran haut : la courbe détaillée occupe le haut de la liste, le reste se construit sans défiler.
+void _tall(WidgetTester pTester) {
+  pTester.view.physicalSize = const Size(800, 3200);
+  pTester.view.devicePixelRatio = 1;
+  addTearDown(pTester.view.reset);
+}
+
 void main() {
   group('échelle de la courbe', () {
     test('de 0 au minimum à 1 au maximum, au milieu si tout est égal', () {
@@ -74,6 +81,7 @@ void main() {
   });
 
   testWidgets('les analyses secondaires se rangent dans un bloc à déplier', (pTester) async {
+    _tall(pTester);
     await pTester.pumpWidget(localized(SensorDetailScreen(sensor: _manyDays(5))));
 
     expect(find.byKey(const Key('sensor-more')), findsOneWidget);
@@ -91,6 +99,7 @@ void main() {
   testWidgets('le détail montre les courbes, les extrêmes et le nombre de relevés', (
     pTester,
   ) async {
+    _tall(pTester);
     await pTester.pumpWidget(localized(SensorDetailScreen(sensor: _manyDays(5))));
 
     expect(find.text('Salon'), findsOneWidget);
@@ -115,6 +124,7 @@ void main() {
   });
 
   testWidgets('seuls les quatorze derniers jours sont montrés', (pTester) async {
+    _tall(pTester);
     await pTester.pumpWidget(localized(SensorDetailScreen(sensor: _manyDays(20))));
 
     expect(
@@ -142,6 +152,7 @@ void main() {
   testWidgets('toucher la carte d\'un capteur ouvre son détail', (pTester) async {
     final vController = SensorsController(MemorySensorStore([_manyDays(5)]));
     await vController.load();
+    _tall(pTester);
     await pTester.pumpWidget(localized(SensorsScreen(controller: vController)));
 
     await pTester.tap(find.text('Salon'));

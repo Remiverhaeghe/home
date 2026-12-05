@@ -59,6 +59,7 @@ import 'storage/house_plan_store.dart';
 import 'storage/place_list_store.dart';
 import 'storage/house_store.dart';
 import 'storage/label_store.dart';
+import 'storage/goal_store.dart';
 import 'storage/plan_store.dart';
 import 'storage/command_store.dart';
 import 'storage/dashboard_prefs_store.dart';
@@ -120,7 +121,13 @@ Future<void> main() async {
   final vSettingsJournal = FileSettingsJournal(vFolder);
   final vLock = AppLockController(FileLockStore(vFolder));
   await vLock.load();
-  final vPlan = PlanController(FilePlanStore(vFolder), vAc, vController, journal: vSettingsJournal);
+  final vPlan = PlanController(
+    FilePlanStore(vFolder),
+    vAc,
+    vController,
+    journal: vSettingsJournal,
+    goalStore: FileGoalStore(vFolder),
+  );
   await vPlan.load();
   final vRelays = RelayController(
     FileRelayStore(File('${vFolder.path}/relais.json')),

@@ -914,6 +914,16 @@ Contexte : l'écran des pièces gardait la liste des sondes du poêle et des cli
 Décision : la liste vit dans un bloc replié « Sondes du poêle et des clims » (la phrase d'aide reste en sous-titre). Une sonde se range ou s'ouvre en dépliant le bloc, puis d'un toucher comme avant. Cette décision remplace celle du même jour qui la laissait dépliée.
 Écarté : un bloc par sonde (même geste en plus pour rien) ; une page à part (un écran de plus).
 
+## 2026-12-05 : un même langage visuel sur tous les écrans
+
+Contexte : l'accueil a reçu des icônes colorées et du mouvement ; les autres écrans gardaient des cartes plates et des feuilles sans repère. Choix de Rémi : le même langage partout, groupe d'écrans par groupe d'écrans (capteurs et pièces, chauffage et clims, analyses et rapports, réglages).
+Décision : le thème porte l'essentiel (cartes à 20 px avec un filet léger en sombre, chips, boîtes de dialogue et feuilles arrondies avec poignée, messages flottants, champs à 14 px) pour que chaque écran en profite sans retouche ; chaque groupe ajoute ensuite ses icônes colorées et ses liserés. `temperatureTone` donne la teinte d'une température (bleu au froid, vert vers 20 °C, ambre puis orangé au chaud) : même repère pour le liseré d'une carte et son icône.
+Écarté : une refonte écran par écran sans thème commun (chaque écran aurait dérivé) ; un nouveau jeu de couleurs (l'ambre et le bleu sont déjà ceux de l'appli).
+## 2026-12-05 : le ciel de l'accueil suit la météo, sans arc
+
+Contexte : le bloc « Soleil » montrait toujours le même ciel et un demi-cercle pointillé ; la météo du moment et des jours à venir n'avait ni neige ni icônes de prévision.
+Décision : la requête des conditions ajoute la neige (`snowfall`, `snowfall_sum`), le code météo et le vent maximal par jour, et trois jours à venir (`forecast_days` 4) : toujours une seule requête, les seules coordonnées de la maison. `skyEffectsOf` (Dart pur) décide des effets (pluie, neige, brouillard, orage, gel à 1 °C et moins, vent à 30 km/h et plus) ; `SkyPainter` les dessine avec des positions calculées d'après l'indice de chaque goutte ou flocon (pas de tirage au sort, boucles à nombre entier de tours). Le soleil suit un chemin invisible, la lune se dessine d'après sa phase (`moon_phase.dart`, lunaison moyenne de 29,53 jours depuis la nouvelle lune du 6 janvier 2000, juste à quelques heures près).
+Écarté : une image ou une bibliothèque d'animation (poids, et rien ne se règle à la main) ; l'éphéméride exacte de la lune (une table de plusieurs centaines de lignes pour une précision qu'un dessin de 110 pixels n'affiche pas).
 ## 2026-12-05 : une seule carte pour les clims du réseau et du compte
 
 Contexte : l'écran Climatisations et l'écran Onecta montraient deux cartes différentes (modes, « Allumer à », capteur lié, températures), et les clims dont le module refuse l'accès local n'existent que dans le compte.
@@ -925,3 +935,53 @@ Décision : `ClimCard` ne connaît pas l'origine de la clim ; `AcCard` et `Onect
 Contexte : l'écran « Tout marche ? » alignait des icônes grises, et la santé de la sauvegarde n'était que du texte.
 Décision : la carte de synthèse et chaque capteur portent leur icône dans une pastille teintée selon l'état (vert, ambre, rouge pour une liaison perdue). Les lignes de la sauvegarde (dernière sauvegarde, retard, fichiers illisibles) ont une icône et la couleur de leur état. Textes, clés et seuils inchangés.
 Écarté : changer les seuils de qualité de liaison (une présentation, pas une règle).
+## 2026-12-05 : sections de Réglages en cartes
+
+Contexte : dernière étape de l'embellissement. Les sections de Réglages (rôle de l'appareil, accès, journal des réglages) étaient un titre suivi de contrôles sur le fond de l'écran.
+Décision : ces trois sections prennent `AnalysisCard` : une pastille d'icône colorée (bleu pour le rôle, orangé pour l'accès, ambre pour le journal), le titre, puis les mêmes contrôles. Aucun contrôle, texte ni clé ne change.
+Écarté : toucher aux sections de sauvegarde, de pont PC et de rapport (leurs états asynchrones et leurs tests demandent un lot à part).
+## 2026-12-05 : comparaison de périodes et frise de la maison
+
+Contexte : suite de l'embellissement. La comparaison de périodes était du texte nu, la frise de la maison alignait des icônes grises.
+Décision : la comparaison de périodes passe en `AnalysisCard` (périodes A et B avec une icône chacune, écart en gras) ; dans la frise, l'icône de chaque événement est dans une pastille teintée selon son genre : orangé pour les alertes, ambre pour les commandes, bleu pour les modes, vert pour le reste. Textes, clés et filtres inchangés.
+Écarté : une couleur par type d'événement précis (cinq genres suffisent à parcourir la liste).
+## 2026-12-05 : analyses des pièces et comparaison de saisons
+
+Contexte : la suite de l'embellissement (écrans d'analyses) ; l'analyse des pièces de l'onglet Analyses et la comparaison de saisons restaient des lignes de texte nues.
+Décision : dans l'analyse des pièces, chaque sous-section (classement, rosée, moisissure, tendances) a une icône colorée, les barres du classement sont vertes, ambrées ou orangées selon la part de confort (70 % et 40 %), les lignes de rosée, de moisissure et de tendance ont une icône qui dit le risque ou le sens de l'évolution. La comparaison de saisons passe en `AnalysisCard`, avec une flèche vers le haut, vers le bas ou un trait pour l'écart. Textes et clés inchangés.
+Écarté : changer les seuils du classement (une présentation, pas une règle).
+## 2026-12-05 : réglages et À propos en cartes
+
+Contexte : Réglages et À propos alignaient des lignes sans cadre ni repère visuel, très loin de l'accueil.
+Décision : `EntryCard` (carte, pastille d'icône colorée, titre, sous-titre, chevron) remplace les lignes d'entrée de Réglages (À propos, journaux) et d'À propos (journaux). L'en-tête d'À propos devient une carte avec l'icône de la maison, la version et la confidentialité ; les nouveautés prennent une puce ronde à la place du caractère « • ». La clé de l'entrée reste sur la ligne touchable, les tests existants la visent toujours. Les sections internes (mode, accès, journal des réglages) gardent leur forme.
+Écarté : refaire chaque section interne dans ce lot (chacune a ses tests et ses champs) ; un menu en grille (moins lisible avec des sous-titres).
+## 2026-12-05 : analyses du capteur en cartes à icônes
+
+Contexte : sur la fiche d'un capteur, les analyses (confort, humidité absolue, moisissure, anomalies, tendances) étaient des lignes de texte nues, difficiles à parcourir.
+Décision : `AnalysisCard` (pastille d'icône colorée, titre, lignes) et `InfoLine` (petite icône devant chaque ligne) portent les trois sections principales : analyses, tendances et tendances dans le temps. Une couleur par grandeur (ambre température, bleu humidité, vert confort, orangé alerte). Les textes et les clés des lignes ne changent pas, les tests existants les lisent toujours.
+Écarté : une carte par ligne (trop de cadres) ; des couleurs propres à chaque section (rien à retenir).
+## 2026-12-05 : courbe détaillée pour l'analyse
+
+Contexte : la fiche d'un capteur ne montrait que les moyennes par jour sur 14 jours, sans heure ni minimum ou maximum, impossible d'y lire un pic de la nuit ou un trou de relevés.
+Décision : `ReadingsChart` s'ajoute au-dessus des moyennes par jour. Durée au choix (24 h, 7 jours, 30 jours, tout), la fenêtre finissant au dernier relevé. `chart_series.dart` regroupe les relevés en 96 paquets au plus (moyenne, minimum, maximum) ; un trou de plus de deux heures, ou de trois paquets, interrompt la courbe au lieu d'être relié. Bande du minimum au maximum derrière la température, humidité sur son axe de droite, température extérieure en pointillés sur le même axe que la température quand la météo existe. Le toucher donne l'instant, la température et l'humidité du paquet le plus proche ; le bilan donne extrêmes avec leur heure et moyennes sur toute la fenêtre, calculés sur les relevés et non sur les paquets.
+Écarté : remplacer les moyennes par jour (leurs tests et leur usage restent) ; relier les trous (invente des valeurs) ; un zoom au pincement (les durées couvrent le besoin, un geste de plus à découvrir).
+## 2026-12-05 : objectifs de pièce, « prête à l'heure »
+
+Contexte : le planning ne donne qu'une température par profil, et les coups de chaud (douche, bain) se lancent à la main. Rémi veut dire « le salon à 21 °C pour 7 h », « la salle de bain à 24 °C pour 19 h », sans formulaire lourd.
+Décision : un objectif (`ReadyGoal`) = pièce, température, heure, jours (une fois, en semaine, week-end, tous les jours). Il ne devient pas un coup de chaud rangé : `goalBoosts` en calcule un à chaque passage du plan, de l'heure de départ (heure voulue moins le temps de montée mesuré depuis la température actuelle, `heatEstimate`) à une heure après l'heure voulue. L'avance suit donc la pièce : une pièce déjà tiède part plus tard. Sans montée mesurée, avance par défaut d'une heure, dite à l'écran. Un coup de chaud lancé à la main passe avant. Rangés dans `objectifs-pieces.json` (`GoalStore`), lus aussi par le service d'arrière-plan. La feuille d'ajout propose matin et soir d'un toucher (24 °C pour une salle de bain) et montre l'heure de départ avant d'enregistrer.
+Écarté : ajouter le champ à `PlanSettings` (une dizaine de constructeurs à toucher, risque d'en perdre en route) ; une durée de maintien réglable (une heure suffit, un champ de moins) ; les clims du cloud, dont la pièce n'a pas de relevés rapprochés.
+## 2026-12-05 : heures creuses remplies avec le forfait
+
+Contexte : la décision du même jour sur les valeurs de départ laissait les heures creuses vides, « elles dépendent du contrat ». Rémi les connaît d'avance et veut qu'elles suivent le forfait choisi.
+Décision : l'option Heures creuses de `regulatedTariffs` porte une plage de départ (22 h à 6 h, la plage courante) ; la choisir remplit début et fin, l'option Base les vide. Une ligne sous les deux champs dit que la plage est celle d'usage et qu'elle se corrige selon le compteur. Cette décision remplace celle du même jour sur ce point.
+Écarté : plusieurs plages (le modèle `OffPeak` n'en a qu'une) ; lire les heures chez le fournisseur (un accès réseau de plus).
+## 2026-12-05 : heure de lancement du chauffage pour une cible choisie
+
+Contexte : `heatingStart` ne répond que pour la prochaine plage de confort, avec un temps médian pour gagner 3 °C. On ne pouvait pas demander « 20 °C dans le salon à 6 h 30 ».
+Décision : `heat_up.dart` relève les montées de chaque pièce (point bas au point haut, sans trou de relevés, au moins 1 °C en 20 min et 0,5 °C/h pour écarter le soleil). L'avance est le gain divisé par la vitesse médiane des montées parties d'une température voisine qui ont atteint la cible, arrondie aux 5 min, plafonnée à 6 h. Moins de deux montées utiles : aucune heure, avec la raison (pas assez de montées, cible jamais atteinte). La carte « Prête à quelle heure ? » du bilan chauffage donne l'heure ; la température extérieure n'entre pas dans le calcul.
+Écarté : une vitesse unique par pièce (la montée ralentit près du plafond de la pièce) ; une extrapolation au-delà de ce que la pièce a atteint (invention).
+## 2026-12-05 : logigramme à icônes et entrées de chauffage en cartes
+
+Contexte : le logigramme d'une règle était trois rectangles gris reliés par des flèches, et les entrées Climatisations, Poêle et Pilotage de l'onglet Appareils de simples lignes.
+Décision : chaque bloc du logigramme porte une pastille d'icône teintée (mesure, condition, action) et un liseré de sa couleur, les liens montrent « et » / « ou » dans une pastille sur un trait vertical. `IconBadge` et `DeviceTones` (`icon_badge.dart`) servent aussi aux entrées de chauffage, rangées en cartes : bleu pour les clims, orangé pour le poêle, ambre pour le pilotage.
+Écarté : des icônes sans pastille (illisibles sur fond clair) ; une couleur par règle (aucun sens à retenir).

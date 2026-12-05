@@ -19,6 +19,8 @@ import 'about_mode_section.dart';
 import 'about_recovery_section.dart';
 import 'about_report_section.dart';
 import 'about_settings_section.dart';
+import 'entry_card.dart';
+import 'theme.dart';
 import 'error_log_view.dart';
 
 /// À propos : version de l'appli et journal des erreurs, que l'on peut enregistrer dans un fichier
@@ -91,22 +93,51 @@ class _AboutScreenState extends State<AboutScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(vTexts.aboutVersion(appVersion), style: Theme.of(pContext).textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text(vTexts.aboutPrivacy),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: HomeColors.of(pContext).temperature.withValues(alpha: 0.18),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(Icons.home, color: HomeColors.of(pContext).temperature),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          vTexts.aboutVersion(appVersion),
+                          style: Theme.of(pContext).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(vTexts.aboutPrivacy),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 16),
           FutureBuilder<ReleaseNotes>(
             future: _notes,
             builder: (pContext, pNotes) => _NotesSection(notes: pNotes.data),
           ),
           if (widget.logs case final WidgetBuilder vLogs)
-            ListTile(
+            EntryCard(
               key: const Key('about-logs'),
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.receipt_long_outlined),
-              title: Text(vTexts.logsOpen),
-              subtitle: Text(vTexts.logsHint),
-              trailing: const Icon(Icons.chevron_right),
+              icon: Icons.receipt_long_outlined,
+              color: HomeColors.of(pContext).warning,
+              title: vTexts.logsOpen,
+              subtitle: vTexts.logsHint,
               onTap: () => Navigator.of(pContext).push(MaterialPageRoute<void>(builder: vLogs)),
             )
           else
@@ -187,7 +218,14 @@ class _NotesSection extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('• '),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6, right: 8),
+                      child: Icon(
+                        Icons.circle,
+                        size: 6,
+                        color: Theme.of(pContext).colorScheme.primary,
+                      ),
+                    ),
                     Expanded(child: Text(vLine)),
                   ],
                 ),

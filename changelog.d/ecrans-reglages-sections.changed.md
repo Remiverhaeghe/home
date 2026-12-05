@@ -1,0 +1,1 @@
+- Réglages : rôle de l'appareil, accès et journal des réglages en cartes à pastille d'icône colorée.

@@ -16,6 +16,7 @@ import 'insights_section.dart';
 import 'last_year_section.dart';
 import 'notes_section.dart';
 import 'period_compare_section.dart';
+import 'readings_chart.dart';
 import 'periods_section.dart';
 import 'theme.dart';
 import 'trends_section.dart';
@@ -157,6 +158,10 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
               house: widget.house,
             ),
           const SizedBox(height: 16),
+          Text(vTexts.chartDetailTitle, style: vTheme.titleMedium),
+          const SizedBox(height: 12),
+          ReadingsChart(readings: sensor.readings, outdoor: widget.outdoor),
+          const SizedBox(height: 24),
           Text(vTexts.detailChartTitle, style: vTheme.titleMedium),
           const SizedBox(height: 12),
           if (vDays.length < 2)
