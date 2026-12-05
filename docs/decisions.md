@@ -829,3 +829,9 @@ Décision : `AutoRule` reçoit une liste `conditions` (autre capteur avec seuil,
 Contexte : chaque ligne de pièce alignait étage, « la plus fraîche », « la plus humide » et la plage d'humidité visée, soit trois à quatre fragments de texte pour une information le plus souvent « tout va bien ».
 Décision : une pastille d'état à gauche (couleur et icône, pour ne pas reposer sur la couleur seule), deux icônes à côté du nom avec le texte en infobulle et pour le lecteur d'écran, et la plage visée seulement quand l'humidité en sort. Les cartes de conseils gardent leurs phrases, qui portent une action.
 Écarté : supprimer le texte sans l'infobulle (perte pour le lecteur d'écran) ; refondre tout l'écran d'un coup (les sections du bas, plan, sondes, analyses, se reprennent une à une).
+
+## 2026-12-05 : les règles de seuil valent aussi pour les clims Onecta
+
+Contexte : les journaux de Rémi montrent cinq clims trouvées par la recherche locale (BRP069B41, micrologiciel 4_2_303) dont l'API locale est fermée (403, `/dsiot/multireq` aussi). Seul Onecta les pilote. Mais le plan du cloud appelait `evaluatePlan` avec `pRules: const []` et l'écran des règles ne listait que les clims locales : deux familles de clims, pas les mêmes fonctions.
+Décision : `evaluateOnectaPlan` reçoit les règles et les capteurs de la maison (pour les conditions) ; l'écran des règles liste aussi les clims du compte. Pas d'humidité côté cloud : ces règles se limitent à la température, et une règle d'humidité sur une clim du cloud est ignorée (sa mesure synthétique vaut 0 et ferait partir toute règle « sous »). La clé de l'étiquette du module n'est pas utilisée : sur ce modèle l'API locale est en HTTP sans clé, et le refus vient plutôt du micrologiciel.
+Écarté : coder une authentification par clé sans pouvoir la tester sur le module ; relier une clim locale à son équivalent Onecta par le nom (une table de correspondance de plus pour un gain que les règles par le compte couvrent déjà).

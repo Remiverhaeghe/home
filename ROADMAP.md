@@ -206,3 +206,14 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [ ] Accueil, piles faibles dans « À surveiller » : attend la lecture de la batterie des capteurs
 - [x] Plan, scènes par pièce : nom, marche avec consigne ou arrêt, jouées d'un toucher, rangées dans `plan-maison.json`
 - [x] Plan, couleur d'humidité : le bouton de couleur fait aussi voir l'humidité moyenne de chaque pièce
+
+## Évolutions du 5 décembre 2026 (clims, pilotage, tarif, journaux)
+
+- [x] Journaux : chaque ligne qui parle d'un capteur ou d'une clim donne aussi sa pièce, son étage et le nom de l'appareil (« Salon, rez-de-chaussée, TP357S (1A2B) »), pour savoir de quoi il s'agit sans chercher
+- [x] Tarif de l'électricité de la maison, saisi une seule fois : fournisseur, option base ou heures creuses, plages d'heures creuses, prix du kWh creux et plein, abonnement ; les pièces le reprennent, le prix par pièce reste un réglage de remplacement (fait : fournisseur, abonnement, prix du kWh et heures creuses en un encart ; les pièces le reprennent déjà)
+- [ ] Tarif : valeurs de départ pour les tarifs réglementés (datées, hors ligne), l'utilisateur les confirme ; pas de lecture chez le fournisseur sans interface publique stable
+- [ ] Climatisations : tout passe par l'écran « Climatisations » (découverte, état, commandes, mesures) ; le cloud Onecta ne sert plus qu'à compléter les mesures (consommation) d'une clim déjà trouvée en local, et se désactive sans perdre la clim (fait : règles de seuil pour les clims du compte Daikin ; les modules en micrologiciel 4_2_303 refusent l'API locale, voir la décision du 5 décembre)
+- [ ] Climatisations : diagnostic des accès d'une clim trouvée (adaptateur, version, réponses de chaque adresse testée) dans le journal détaillé, pour voir ce qui manque entre « trouvée » et « pilotable » ; à partir des journaux déposés par le pont PC
+- [x] Pilotage : règles à conditions combinées (pièce, capteur de la pièce, capteur clim, état du poêle, heure) : « si le poêle marche et que le TP357 dépasse 21 °C, alors la clim s'arrête » (fait : état du poêle et autre capteur, « et » seulement ; clims du compte Daikin comprises, en température)
+- [x] Pilotage : les règles se lisent en logigramme (conditions, et/ou, action), construit à l'écran avec des blocs (fait : logigramme en lecture ; « ou » et construction par blocs restent à faire)
+- [ ] Maison : moins de texte, plus de pictogrammes, de pastilles et de chiffres ; écrans à reprendre à relever avec Rémi (fait : lignes des pièces, écarts dans une pièce, confort sur 7 jours, analyses repliées ; reste : sections chantier, atelier et sondes)
