@@ -12,12 +12,7 @@ import 'rule_labels.dart';
 /// Règles de seuil : quand l'humidité ou la température du capteur passe un seuil, la clim reçoit
 /// une action.
 class RulesScreen extends StatelessWidget {
-  const RulesScreen({
-    super.key,
-    required this.plan,
-    required this.ac,
-    this.sensorNames = const [],
-  });
+  const RulesScreen({super.key, required this.plan, required this.ac, this.sensorNames = const []});
 
   final PlanController plan;
   final AcController ac;

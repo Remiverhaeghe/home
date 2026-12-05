@@ -31,7 +31,9 @@ void main() {
     vStore = MemoryPlanStore(PlanSettings(rules: pRules));
     vPlan = PlanController(vStore, vAc, SensorsController(MemorySensorStore()));
     await vPlan.load();
-    await pTester.pumpWidget(localized(RulesScreen(plan: vPlan, ac: vAc, sensorNames: pSensorNames)));
+    await pTester.pumpWidget(
+      localized(RulesScreen(plan: vPlan, ac: vAc, sensorNames: pSensorNames)),
+    );
   }
 
   testWidgets('sans climatisation, l\'écran invite à en ajouter une', (pTester) async {

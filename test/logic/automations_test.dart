@@ -325,7 +325,10 @@ void main() {
     });
 
     test('poêle éteint, et capteur au-dessous du seuil', () {
-      expect(run(withConditions(const [AutoCondition.stove(pOn: false)]), pStoveOn: false), hasLength(1));
+      expect(
+        run(withConditions(const [AutoCondition.stove(pOn: false)]), pStoveOn: false),
+        hasLength(1),
+      );
       expect(run(withConditions(const [AutoCondition.stove(pOn: false)]), pStoveOn: true), isEmpty);
       final vBelow = withConditions(const [
         AutoCondition.sensor(
@@ -376,7 +379,15 @@ void main() {
           '"threshold":60,"action":"powerOff","conditions":[1,{"kind":"sensor"},{"kind":"stoveOff"}]}]}';
 
       expect(parseAutoRules(vBroken).single.conditions.single.kind, AutoConditionKind.stoveOff);
-      expect(parseAutoRules(vBroken.replaceAll(',"conditions":[1,{"kind":"sensor"},{"kind":"stoveOff"}]', ',"conditions":3')).single.conditions, isEmpty);
+      expect(
+        parseAutoRules(
+          vBroken.replaceAll(
+            ',"conditions":[1,{"kind":"sensor"},{"kind":"stoveOff"}]',
+            ',"conditions":3',
+          ),
+        ).single.conditions,
+        isEmpty,
+      );
     });
   });
 }

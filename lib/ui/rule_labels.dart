@@ -15,14 +15,17 @@ String ruleActionName(AppLocalizations pTexts, AutoActionKind pAction) => switch
 };
 
 /// Texte d'une condition en plus : l'état du poêle, ou la mesure d'un autre capteur.
-String ruleConditionText(AppLocalizations pTexts, AutoCondition pCondition, String Function(double) pNumber) =>
-    switch (pCondition.kind) {
-      AutoConditionKind.stoveOn => pTexts.ruleCondStoveOn,
-      AutoConditionKind.stoveOff => pTexts.ruleCondStoveOff,
-      AutoConditionKind.sensor => pTexts.ruleCondSensorLine(
-        pCondition.sensorName!,
-        ruleMetricName(pTexts, pCondition.metric!),
-        ruleSideName(pTexts, pCondition.side!),
-        pNumber(pCondition.threshold!),
-      ),
-    };
+String ruleConditionText(
+  AppLocalizations pTexts,
+  AutoCondition pCondition,
+  String Function(double) pNumber,
+) => switch (pCondition.kind) {
+  AutoConditionKind.stoveOn => pTexts.ruleCondStoveOn,
+  AutoConditionKind.stoveOff => pTexts.ruleCondStoveOff,
+  AutoConditionKind.sensor => pTexts.ruleCondSensorLine(
+    pCondition.sensorName!,
+    ruleMetricName(pTexts, pCondition.metric!),
+    ruleSideName(pTexts, pCondition.side!),
+    pNumber(pCondition.threshold!),
+  ),
+};

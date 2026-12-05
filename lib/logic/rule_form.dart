@@ -83,7 +83,10 @@ AutoCondition? buildSensorCondition({
 }) {
   final vThreshold = parseNumber(pThreshold);
   final vRange = pMetric == AutoMetric.humidity ? (0.0, 100.0) : (-30.0, 60.0);
-  if (pSensorName.isEmpty || vThreshold == null || vThreshold < vRange.$1 || vThreshold > vRange.$2) {
+  if (pSensorName.isEmpty ||
+      vThreshold == null ||
+      vThreshold < vRange.$1 ||
+      vThreshold > vRange.$2) {
     return null;
   }
 
