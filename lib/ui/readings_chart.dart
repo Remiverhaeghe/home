@@ -96,7 +96,17 @@ class _ReadingsChartState extends State<ReadingsChart> {
         if (vWindow == null || vPoints.length < 2)
           Text(vTexts.chartDetailNone, key: const Key('readings-chart-none'))
         else
-          ..._chart(pContext, vTexts, vUnits, vColors, vTheme, vLocale, vWindow, vPoints, vOutdoorPoints),
+          ..._chart(
+            pContext,
+            vTexts,
+            vUnits,
+            vColors,
+            vTheme,
+            vLocale,
+            vWindow,
+            vPoints,
+            vOutdoorPoints,
+          ),
       ],
     );
   }
@@ -166,10 +176,20 @@ class _ReadingsChartState extends State<ReadingsChart> {
           child: LayoutBuilder(
             builder: (pContext, pBox) => GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTapDown: (pDetails) =>
-                  _pick(pDetails.localPosition.dx, pBox.maxWidth, pWindow.from, pWindow.to, pPoints),
-              onHorizontalDragUpdate: (pDetails) =>
-                  _pick(pDetails.localPosition.dx, pBox.maxWidth, pWindow.from, pWindow.to, pPoints),
+              onTapDown: (pDetails) => _pick(
+                pDetails.localPosition.dx,
+                pBox.maxWidth,
+                pWindow.from,
+                pWindow.to,
+                pPoints,
+              ),
+              onHorizontalDragUpdate: (pDetails) => _pick(
+                pDetails.localPosition.dx,
+                pBox.maxWidth,
+                pWindow.from,
+                pWindow.to,
+                pPoints,
+              ),
               child: CustomPaint(
                 painter: ReadingsChartPainter(
                   points: pPoints,
@@ -320,20 +340,21 @@ class ReadingsChartPainter extends CustomPainter {
       if (vSegment.length < 2) {
         continue;
       }
-      final vBand = Path()..moveTo(_x(vSegment.first.at, pSize.width), yTemp(vSegment.first.tempMax));
+      final vBand = Path()
+        ..moveTo(_x(vSegment.first.at, pSize.width), yTemp(vSegment.first.tempMax));
       for (final vPoint in vSegment.skip(1)) {
         vBand.lineTo(_x(vPoint.at, pSize.width), yTemp(vPoint.tempMax));
       }
       for (final vPoint in vSegment.reversed) {
         vBand.lineTo(_x(vPoint.at, pSize.width), yTemp(vPoint.tempMin));
       }
-      pCanvas.drawPath(
-        vBand..close(),
-        Paint()..color = temperature.withValues(alpha: 0.18),
-      );
+      pCanvas.drawPath(vBand..close(), Paint()..color = temperature.withValues(alpha: 0.18));
     }
     for (final vSegment in segments(points)) {
-      pCanvas.drawPath(line(vSegment, (pPoint) => yHumidity(pPoint.humidity)), vStroke..color = humidity);
+      pCanvas.drawPath(
+        line(vSegment, (pPoint) => yHumidity(pPoint.humidity)),
+        vStroke..color = humidity,
+      );
     }
     for (final vSegment in segments(outdoor)) {
       _dashed(
@@ -346,7 +367,10 @@ class ReadingsChartPainter extends CustomPainter {
       );
     }
     for (final vSegment in segments(points)) {
-      pCanvas.drawPath(line(vSegment, (pPoint) => yTemp(pPoint.temp)), vStroke..color = temperature);
+      pCanvas.drawPath(
+        line(vSegment, (pPoint) => yTemp(pPoint.temp)),
+        vStroke..color = temperature,
+      );
     }
     // Point isolé entre deux trous : un rond, faute de ligne
     for (final vSegment in segments(points)) {

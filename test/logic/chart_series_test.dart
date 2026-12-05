@@ -63,11 +63,7 @@ void main() {
   group('chartStats', () {
     test('extrêmes avec leur instant, et moyennes', () {
       final vReadings = _series(2);
-      final vStats = chartStats(
-        vReadings,
-        pFrom: vReadings.first.at,
-        pTo: vReadings.last.at,
-      )!;
+      final vStats = chartStats(vReadings, pFrom: vReadings.first.at, pTo: vReadings.last.at)!;
       expect(vStats.tempMin, 18);
       expect(vStats.tempMinAt, vReadings.first.at);
       expect(vStats.tempMax, closeTo(18.11, 0.001));
