@@ -30,7 +30,13 @@ void main() {
     });
 
     test('un capteur sans relevé récent disparaît', () {
-      expect(sensorsAt([vSensor], vNow.subtract(const Duration(hours: 4))), isEmpty);
+      final vStale = Sensor(
+        name: 'b',
+        readings: [reading(vNow.subtract(const Duration(hours: 5)), 17)],
+      );
+
+      expect(sensorsAt([vStale], vNow), isEmpty);
+      expect(sensorsAt([vStale], vNow.subtract(const Duration(hours: 3))), hasLength(1));
     });
 
     test('un capteur qui n\'avait encore rien relevé disparaît', () {
