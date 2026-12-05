@@ -95,7 +95,7 @@ void main() {
   });
 
   test('un capteur choisi sans mesure laisse la sonde de la clim décider', () {
-    final vEmpty = Sensor(name: 'TP357 (1A2B)', readings: const []);
+    const vEmpty = Sensor(name: 'TP357 (1A2B)', readings: []);
     final vActions = evaluateOnectaPlan(
       pRooms: [_room],
       pClims: [_clim()],

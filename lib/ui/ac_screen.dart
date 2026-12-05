@@ -10,6 +10,7 @@ import '../state/ac_controller.dart';
 import '../state/onecta_controller.dart';
 import '../state/sensors_controller.dart';
 import 'clim_card.dart';
+import 'debounced_setpoint.dart';
 import 'onecta_account_section.dart';
 
 /// Climatisations Daikin de la maison : état, commandes, et lien avec le capteur de la pièce.
