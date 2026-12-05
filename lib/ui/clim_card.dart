@@ -71,7 +71,7 @@ class ClimCard extends StatelessWidget {
   final double? indoor;
   final double? outdoor;
   final String? linkedSensor;
-  
+
   /// Délai avant l'envoi de la consigne ; celui de [DebouncedSetpoint] par défaut.
   final Duration? delay;
 
@@ -210,7 +210,10 @@ class ClimCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              if (setpoint == null) Text(vTexts.acNoSetpoint) else _setpointRow(pContext, setpoint!),
+              if (setpoint == null)
+                Text(vTexts.acNoSetpoint)
+              else
+                _setpointRow(pContext, setpoint!),
               if (indoor != null) Text(vTexts.acIndoor(vUnits.temp(indoor!))),
               if (outdoor != null) Text(vTexts.acOutdoor(vUnits.temp(outdoor!))),
             ],
