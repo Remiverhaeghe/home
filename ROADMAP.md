@@ -206,3 +206,14 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [ ] Accueil, piles faibles dans « À surveiller » : attend la lecture de la batterie des capteurs
 - [x] Plan, scènes par pièce : nom, marche avec consigne ou arrêt, jouées d'un toucher, rangées dans `plan-maison.json`
 - [x] Plan, couleur d'humidité : le bouton de couleur fait aussi voir l'humidité moyenne de chaque pièce
+
+## Évolutions du 5 décembre 2026 (clims, pilotage, tarif, journaux)
+
+- [ ] Journaux : chaque ligne qui parle d'un capteur ou d'une clim donne aussi sa pièce, son étage et le nom de l'appareil (« Salon, rez-de-chaussée, TP357S (1A2B) »), pour savoir de quoi il s'agit sans chercher
+- [ ] Tarif de l'électricité de la maison, saisi une seule fois : fournisseur, option base ou heures creuses, plages d'heures creuses, prix du kWh creux et plein, abonnement ; les pièces le reprennent, le prix par pièce reste un réglage de remplacement
+- [ ] Tarif : valeurs de départ pour les tarifs réglementés (datées, hors ligne), l'utilisateur les confirme ; pas de lecture chez le fournisseur sans interface publique stable
+- [ ] Climatisations : tout passe par l'écran « Climatisations » (découverte, état, commandes, mesures) ; le cloud Onecta ne sert plus qu'à compléter les mesures (consommation) d'une clim déjà trouvée en local, et se désactive sans perdre la clim
+- [ ] Climatisations : diagnostic des accès d'une clim trouvée (adaptateur, version, réponses de chaque adresse testée) dans le journal détaillé, pour voir ce qui manque entre « trouvée » et « pilotable » ; à partir des journaux déposés par le pont PC
+- [ ] Pilotage : règles à conditions combinées (pièce, capteur de la pièce, capteur clim, état du poêle, heure) : « si le poêle marche et que le TP357 dépasse 21 °C, alors la clim s'arrête »
+- [ ] Pilotage : les règles se lisent en logigramme (conditions, et/ou, action), construit à l'écran avec des blocs
+- [ ] Maison : moins de texte, plus de pictogrammes, de pastilles et de chiffres ; écrans à reprendre à relever avec Rémi
