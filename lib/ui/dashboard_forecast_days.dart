@@ -65,7 +65,9 @@ class DashboardForecastDays extends StatelessWidget {
                 child: Row(
                   children: [
                     Icon(
-                      vWarning.kind == ForecastWarningKind.frost ? Icons.ac_unit : Icons.cloudy_snowing,
+                      vWarning.kind == ForecastWarningKind.frost
+                          ? Icons.ac_unit
+                          : Icons.cloudy_snowing,
                       size: 20,
                       color: const Color(0xFF4FC3F7),
                     ),

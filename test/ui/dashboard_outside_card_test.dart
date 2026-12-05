@@ -223,7 +223,9 @@ void main() {
     expect(find.text('Pas de détail horaire pour ce jour.'), findsOneWidget);
   });
 
-  testWidgets('gel et neige annoncés pour demain, un fond de brume par brouillard', (pTester) async {
+  testWidgets('gel et neige annoncés pour demain, un fond de brume par brouillard', (
+    pTester,
+  ) async {
     await _show(
       pTester,
       await _weather(

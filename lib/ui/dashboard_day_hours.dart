@@ -55,7 +55,11 @@ class DayHoursSheet extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             if (vTemps.length >= 2) ...[
-              Sparkline(values: vTemps, color: temperatureTone(vTemps.reduce((pA, pB) => pA + pB) / vTemps.length), height: 56),
+              Sparkline(
+                values: vTemps,
+                color: temperatureTone(vTemps.reduce((pA, pB) => pA + pB) / vTemps.length),
+                height: 56,
+              ),
               Text(
                 vTexts.dashHoursChart(
                   vUnits.tempCompact(vTemps.reduce(math.min)),
