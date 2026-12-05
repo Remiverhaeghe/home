@@ -60,6 +60,20 @@ void main() {
     return (vSensors, vHouse);
   }
 
+  testWidgets('la fiche montre le cadran des 24 dernières heures', (pTester) async {
+    final (vSensors, vHouse) = await build();
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(room: 'Salon', sensors: vSensors, house: vHouse, clock: () => vNow),
+      ),
+    );
+
+    expect(find.text('Les 24 dernières heures'), findsOneWidget);
+    expect(find.byKey(const Key('room-dial')), findsOneWidget);
+    expect(find.text('23,0 °C'), findsWidgets);
+  });
+
   testWidgets('la fiche montre le moment, la semaine et les dimensions', (pTester) async {
     final (vSensors, vHouse) = await build();
 
