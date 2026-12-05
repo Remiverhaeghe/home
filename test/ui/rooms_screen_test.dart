@@ -62,8 +62,12 @@ void main() {
 
     // Une tuile de la carte thermique, une case du plan et la ligne de la liste
     expect(find.text('Chambre'), findsNWidgets(3));
-    expect(find.textContaining('La plus fraîche'), findsOneWidget);
-    expect(find.textContaining('La plus humide'), findsOneWidget);
+    expect(find.byKey(const Key('coldest-Chambre')), findsOneWidget);
+    expect(find.byTooltip('La plus fraîche'), findsOneWidget);
+    expect(find.byKey(const Key('humidest-Chambre')), findsOneWidget);
+    expect(find.byTooltip('La plus humide'), findsOneWidget);
+    // Humidité bonne : pas de plage affichée ; trop humide : la plage visée s'ajoute
+    expect(find.textContaining('Humidité visée'), findsOneWidget);
     expect(find.text('16,0 °C · 72,0 %'), findsOneWidget);
     // Sans météo, la pièce humide n'a pas de conseil d'aération
     expect(find.text('Conseils'), findsNothing);

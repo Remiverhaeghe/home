@@ -70,6 +70,8 @@ class HeatingReportScreen extends StatelessWidget {
         pMonthlyBudget: vChoice.budget,
         pOffPeak: vChoice.offPeak,
         pOffPeakPrice: vChoice.offPeakPrice,
+        pProvider: vChoice.provider,
+        pMonthlyFee: vChoice.monthlyFee,
       );
     }
   }
@@ -228,6 +230,8 @@ typedef _HeatingChoice = ({
   double? budget,
   OffPeak? offPeak,
   double? offPeakPrice,
+  String? provider,
+  double? monthlyFee,
 });
 
 /// Saisie de la puissance de chaque clim, du prix du kWh et du budget mensuel. Les champs vivent
@@ -245,6 +249,8 @@ class _HeatingDialogState extends State<_HeatingDialog> {
   late final _price = TextEditingController(text: _text(widget.ac.runs.pricePerKwh));
   late final _budget = TextEditingController(text: _text(widget.ac.runs.monthlyBudget));
   late final _offPrice = TextEditingController(text: _text(widget.ac.runs.offPeakPrice));
+  late final _provider = TextEditingController(text: widget.ac.runs.provider ?? '');
+  late final _fee = TextEditingController(text: _text(widget.ac.runs.monthlyFee));
   late int? _offFrom = widget.ac.runs.offPeak?.startHour;
   late int? _offTo = widget.ac.runs.offPeak?.endHour;
   late final _kw = {
@@ -265,6 +271,8 @@ class _HeatingDialogState extends State<_HeatingDialog> {
     _price.dispose();
     _budget.dispose();
     _offPrice.dispose();
+    _provider.dispose();
+    _fee.dispose();
     for (final vController in _kw.values) {
       vController.dispose();
     }
@@ -282,6 +290,25 @@ class _HeatingDialogState extends State<_HeatingDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(vTexts.heatingHomeTariff, style: Theme.of(pContext).textTheme.titleSmall),
+            ),
+            TextField(
+              key: const Key('tariff-provider'),
+              controller: _provider,
+              decoration: InputDecoration(labelText: vTexts.heatingProvider),
+            ),
+            TextField(
+              key: const Key('tariff-fee'),
+              controller: _fee,
+              keyboardType: vKeyboard,
+              decoration: InputDecoration(
+                labelText: vTexts.heatingFee,
+                helperText: vTexts.heatingFeeHelp,
+                helperMaxLines: 3,
+              ),
+            ),
             TextField(
               controller: _price,
               keyboardType: vKeyboard,
@@ -341,6 +368,8 @@ class _HeatingDialogState extends State<_HeatingDialog> {
                 ? OffPeak(startHour: _offFrom!, endHour: _offTo!)
                 : null,
             offPeakPrice: _parse(_offPrice.text),
+            provider: _provider.text.trim().isEmpty ? null : _provider.text.trim(),
+            monthlyFee: _parse(_fee.text),
           )),
           child: Text(vTexts.save),
         ),

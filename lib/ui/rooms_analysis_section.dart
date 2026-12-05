@@ -43,10 +43,25 @@ class RoomsAnalysisSection extends StatelessWidget {
     final vTheme = Theme.of(pContext).textTheme;
     final vNumber = NumberFormat('0', Localizations.localeOf(pContext).toString());
 
+    final vRisk = vDew.any((pRoom) => pRoom.risk) || vMold.any((pRoom) => pRoom.risk);
+
     return Padding(
       padding: const EdgeInsets.only(top: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: ExpansionTile(
+        key: const Key('rooms-analysis'),
+        leading: Icon(
+          vRisk ? Icons.warning_amber_rounded : Icons.insights_outlined,
+          color: vRisk ? Theme.of(pContext).colorScheme.error : null,
+        ),
+        title: Text(vTexts.roomsAnalysisTitle),
+        subtitle: vRisk
+            ? Text(
+                vTexts.roomsAnalysisRisk,
+                style: TextStyle(color: Theme.of(pContext).colorScheme.error),
+              )
+            : null,
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        childrenPadding: const EdgeInsets.symmetric(horizontal: 16),
         children: [
           if (vRanking.isNotEmpty) ...[
             Row(

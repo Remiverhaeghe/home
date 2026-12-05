@@ -116,7 +116,7 @@ class _HeatingPlusSectionState extends State<HeatingPlusSection> {
     final vBillKey = monthKey(vLastMonth.year, vLastMonth.month);
     final vBillLabel = DateFormat.yMMMM(vLocale).format(vLastMonth);
     final vEstimated = acMonthCost(vAc.runs, vHosts, vLastMonth.year, vLastMonth.month);
-    final vReal = vAc.runs.bills[vBillKey];
+    final vReal = billEnergy(vAc.runs.bills[vBillKey], vAc.runs.monthlyFee);
     final vCheck = billCheck(pEstimated: vEstimated, pReal: vReal);
 
     final vSpent = vHosts.isEmpty ? null : vAc.runs.totalCost(vHosts, vNow.day, vNow);

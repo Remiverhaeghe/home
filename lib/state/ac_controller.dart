@@ -150,13 +150,16 @@ class AcController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Range la puissance de chaque clim (kW), le prix du kWh et le budget mensuel, tous facultatifs.
+  /// Range la puissance de chaque clim (kW), le tarif de la maison (prix du kWh, heures creuses,
+  /// fournisseur, abonnement) et le budget mensuel, tous facultatifs.
   Future<void> setHeating({
     required Map<String, double> pKwByHost,
     required double? pPricePerKwh,
     required double? pMonthlyBudget,
     OffPeak? pOffPeak,
     double? pOffPeakPrice,
+    String? pProvider,
+    double? pMonthlyFee,
   }) async {
     _runs = _runs.withSettings(
       pKwByHost: pKwByHost,
@@ -164,6 +167,8 @@ class AcController extends ChangeNotifier {
       pMonthlyBudget: pMonthlyBudget,
       pOffPeak: pOffPeak,
       pOffPeakPrice: pOffPeakPrice,
+      pProvider: pProvider,
+      pMonthlyFee: pMonthlyFee,
     );
     await _runsStore.save(_runs);
     notifyListeners();

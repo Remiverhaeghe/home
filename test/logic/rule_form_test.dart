@@ -105,4 +105,53 @@ void main() {
       expect(vOther.name, 'Bain');
     });
   });
+
+  group('conditions en plus', () {
+    test('un seuil valide donne une condition, un seuil faux aucune', () {
+      final vOk = buildSensorCondition(
+        pSensorName: 'Poêle (9F)',
+        pMetric: AutoMetric.temperature,
+        pSide: AutoSide.above,
+        pThreshold: '22,5',
+      );
+
+      expect(vOk?.threshold, 22.5);
+      for (final vBad in ['', 'abc', '61', '-31']) {
+        expect(
+          buildSensorCondition(
+            pSensorName: 'Poêle (9F)',
+            pMetric: AutoMetric.temperature,
+            pSide: AutoSide.above,
+            pThreshold: vBad,
+          ),
+          isNull,
+        );
+      }
+      expect(
+        buildSensorCondition(
+          pSensorName: '',
+          pMetric: AutoMetric.humidity,
+          pSide: AutoSide.below,
+          pThreshold: '50',
+        ),
+        isNull,
+      );
+    });
+
+    test('la règle construite garde ses conditions', () {
+      final vBuilt = buildRule(
+        pName: '',
+        pAcHost: 'h',
+        pMetric: AutoMetric.temperature,
+        pSide: AutoSide.above,
+        pThreshold: '20',
+        pAction: AutoActionKind.powerOff,
+        pSetpoint: '',
+        pExisting: const [],
+        pConditions: const [AutoCondition.stove(pOn: true)],
+      );
+
+      expect(vBuilt.rule!.conditions.single.kind, AutoConditionKind.stoveOn);
+    });
+  });
 }
