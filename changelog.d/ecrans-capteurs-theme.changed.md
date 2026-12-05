@@ -1,0 +1,1 @@
+- Écrans : cartes, chips, boîtes de dialogue, feuilles, messages et champs arrondis et plus doux dans toute l'appli ; carte d'un capteur avec un liseré et une icône de la teinte de sa température, icônes sur la température, l'humidité et le niveau de l'air.

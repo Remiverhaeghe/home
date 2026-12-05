@@ -1,0 +1,1 @@
+- Pilotage : objectifs « pièce prête à l'heure » (salon à 21 °C pour 7 h, salle de bain à 24 °C pour 19 h), une fois ou certains jours. La clim part avant l'heure d'après le temps de montée mesuré dans la pièce ; raccourcis matin et soir, heure de départ montrée avant d'enregistrer.
