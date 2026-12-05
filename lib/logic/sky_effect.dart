@@ -49,16 +49,16 @@ class SkyEffects {
   bool get active => rain || snow || fog || thunder || frost || wind;
 
   @override
-  bool operator ==(Object pOther) =>
-      pOther is SkyEffects &&
-      pOther.sky == sky &&
-      pOther.rain == rain &&
-      pOther.snow == snow &&
-      pOther.fog == fog &&
-      pOther.thunder == thunder &&
-      pOther.frost == frost &&
-      pOther.wind == wind &&
-      pOther.intensity == intensity;
+  bool operator ==(Object other) =>
+      other is SkyEffects &&
+      other.sky == sky &&
+      other.rain == rain &&
+      other.snow == snow &&
+      other.fog == fog &&
+      other.thunder == thunder &&
+      other.frost == frost &&
+      other.wind == wind &&
+      other.intensity == intensity;
 
   @override
   int get hashCode => Object.hash(sky, rain, snow, fog, thunder, frost, wind, intensity);

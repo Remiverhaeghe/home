@@ -25,7 +25,10 @@ void main() {
   });
 
   test('dernier quartier : la moitié, qui décroît', () {
-    final vPhase = moonPhase(DateTime.utc(2026, 1, 10, 15));
+    // Trois quarts de lunaison après la nouvelle lune de référence
+    final vPhase = moonPhase(
+      DateTime.utc(2000, 1, 6, 18, 14).add(Duration(hours: (synodicMonth * 0.75 * 24).round())),
+    );
 
     expect(vPhase.name, MoonPhaseName.lastQuarter);
     expect(vPhase.fraction, closeTo(0.5, 0.06));
