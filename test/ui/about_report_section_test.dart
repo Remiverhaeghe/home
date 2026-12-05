@@ -97,15 +97,15 @@ void main() {
     expect(utf8.decode(vLink.sent.single.$3), contains('tour début'));
     expect(find.text('Rapport déposé sur le PC.'), findsOneWidget);
 
+    // Un message en attente cache le suivant : on efface le premier avant le second envoi
+    ScaffoldMessenger.of(pTester.element(find.byType(Scaffold))).clearSnackBars();
+    await pTester.pump(const Duration(seconds: 1));
     vLink.failWith = 'jeton refusé par le récepteur';
     await pTester.tap(find.byKey(const Key('report-send-pc')));
     for (var vTry = 0; vTry < 20; vTry++) {
       await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
       await pTester.pump();
     }
-    // Le second message attend que le premier disparaisse
-    await pTester.pump(const Duration(seconds: 5));
-    await pTester.pump(const Duration(seconds: 1));
     expect(find.text('Dépôt impossible : jeton refusé par le récepteur.'), findsOneWidget);
   });
 
