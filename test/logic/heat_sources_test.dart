@@ -20,12 +20,8 @@ void main() {
   );
   const vTemps = {'Salon': 18.0, 'Étage': 18.0};
 
-  PlanDeviceInfo info(
-    PlanDeviceKind pKind,
-    String pRef, {
-    bool? on = true,
-    double? target,
-  }) => PlanDeviceInfo(kind: pKind, ref: pRef, name: pRef, on: on, target: target);
+  PlanDeviceInfo info(PlanDeviceKind pKind, String pRef, {bool? on = true, double? target}) =>
+      PlanDeviceInfo(kind: pKind, ref: pRef, name: pRef, on: on, target: target);
 
   List<HeatSource> sources(List<PlanDeviceInfo> pInfos, {int floor = 0}) =>
       heatSourcesOf(plan: vPlan, floor: floor, infos: pInfos, roomTemps: vTemps);
