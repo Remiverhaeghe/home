@@ -85,7 +85,11 @@ void main() {
     });
   });
 
-  for (final vNow in [DateTime(2026, 11, 29, 7, 50), DateTime(2026, 11, 29, 17, 40), DateTime(2026, 11, 29, 8, 20)]) {
+  for (final vNow in [
+    DateTime(2026, 11, 29, 7, 50),
+    DateTime(2026, 11, 29, 17, 40),
+    DateTime(2026, 11, 29, 8, 20),
+  ]) {
     testWidgets('au ciel de ${vNow.hour} h ${vNow.minute}, la lueur de l\'horizon se dessine', (
       pTester,
     ) async {
@@ -98,7 +102,9 @@ void main() {
     });
   }
 
-  testWidgets('la prochaine pleine lune est écrite, sauf le soir de la pleine lune', (pTester) async {
+  testWidgets('la prochaine pleine lune est écrite, sauf le soir de la pleine lune', (
+    pTester,
+  ) async {
     await pTester.pumpWidget(card(DateTime(2026, 1, 18, 23)));
     await pTester.pump();
 

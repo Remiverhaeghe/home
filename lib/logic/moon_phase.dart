@@ -53,9 +53,7 @@ MoonPhase moonPhase(DateTime pAt) {
 /// Prochaine pleine lune après [pFrom] (à quelques heures près, comme [moonPhase]).
 DateTime nextFullMoon(DateTime pFrom) {
   final vAge = moonPhase(pFrom).age;
-  final vDays = vAge < synodicMonth / 2
-      ? synodicMonth / 2 - vAge
-      : synodicMonth * 1.5 - vAge;
+  final vDays = vAge < synodicMonth / 2 ? synodicMonth / 2 - vAge : synodicMonth * 1.5 - vAge;
 
   return pFrom.add(Duration(minutes: (vDays * 24 * 60).round()));
 }

@@ -17,12 +17,7 @@ String _body({int pDays = 4}) => jsonEncode({
     'snowfall': 0.6,
   },
   'hourly': {
-    'time': [
-      '2026-12-05T23:00',
-      '2026-12-06T00:00',
-      '2026-12-06T03:00',
-      '2026-12-07T00:00',
-    ],
+    'time': ['2026-12-05T23:00', '2026-12-06T00:00', '2026-12-06T03:00', '2026-12-07T00:00'],
     'temperature_2m': [1.0, 2.5, 1.5, 3.0],
     'weather_code': [3, 61, 71, 0],
     'precipitation_probability': [10, 80, 60, 0],
@@ -127,7 +122,9 @@ void main() {
   });
 
   test('la demande ajoute les heures', () {
-    final vUri = conditionsUri(const HouseLocation(label: 'Maison', latitude: 48.8, longitude: 2.3));
+    final vUri = conditionsUri(
+      const HouseLocation(label: 'Maison', latitude: 48.8, longitude: 2.3),
+    );
 
     expect(vUri.queryParameters['hourly'], contains('precipitation_probability'));
     expect(vUri.queryParameters['hourly'], contains('snowfall'));
