@@ -266,26 +266,26 @@ class DashboardScreen extends StatelessWidget {
             key: const Key('dash-background'),
             color: homeBackground(Theme.of(pContext).colorScheme, homeTone(_status())),
             child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (vShown.isEmpty)
-                Text(vTexts.dashNothing, key: const Key('dash-nothing'))
-              else
-                for (final vBlock in vShown)
-                  if (!_hidden(vBlock)) ...[
-                    _block(vBlock, pContext, vTexts),
-                    const SizedBox(height: 16),
-                  ],
-              Align(
-                alignment: Alignment.centerLeft,
-                child: FilledButton.icon(
-                  key: const Key('dash-sensors'),
-                  onPressed: onShowSensors,
-                  icon: const Icon(Icons.thermostat),
-                  label: Text(vTexts.dashSeeSensors),
+              padding: const EdgeInsets.all(16),
+              children: [
+                if (vShown.isEmpty)
+                  Text(vTexts.dashNothing, key: const Key('dash-nothing'))
+                else
+                  for (final vBlock in vShown)
+                    if (!_hidden(vBlock)) ...[
+                      _block(vBlock, pContext, vTexts),
+                      const SizedBox(height: 16),
+                    ],
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton.icon(
+                    key: const Key('dash-sensors'),
+                    onPressed: onShowSensors,
+                    icon: const Icon(Icons.thermostat),
+                    label: Text(vTexts.dashSeeSensors),
+                  ),
                 ),
-              ),
-            ],
+              ],
             ),
           );
         },
