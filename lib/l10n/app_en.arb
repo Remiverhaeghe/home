@@ -1411,6 +1411,8 @@
   "pcBridgeHost": "PC address",
   "pcBridgePort": "Port",
   "pcBridgeToken": "Token",
+  "pcBridgeNightly": "Automatic nightly upload",
+  "pcBridgeNightlyHint": "Backup and logs are sent once a night, from 3 a.m., while the PC is on the home network.",
   "pcBridgeInvalid": "Needs a home network address, a port between 1024 and 65535 and a token of at least 8 characters.",
   "pcBridgeSave": "Save",
   "pcBridgeSent": "Report sent to the PC.",

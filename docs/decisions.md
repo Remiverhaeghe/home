@@ -882,6 +882,11 @@ Décision : `evaluateOnectaPlan` reçoit les règles et les capteurs de la maiso
 Contexte : une règle qui n'agit pas ne dit pas pourquoi (seuil, condition, délai, mesure trop vieille, clim déjà réglée) ; il fallait deviner.
 Décision : sous chaque règle, « Tester maintenant » rejoue les contrôles de `evaluateRules` dans le même ordre (`runRuleCheck`, sans rien envoyer) et affiche le premier qui retient la règle, ou « Se déclencherait maintenant ». La dernière commande de la règle s'affiche aussi, mais seulement depuis l'ouverture de l'appli (le plan garde ces dates en mémoire).
 Écarté : écrire les dates de déclenchement sur disque (un fichier de plus à tenir pour un détail que l'onglet « Commandes » garde déjà) ; un essai qui envoie vraiment la commande (le but est de ne rien toucher).
+## 2026-12-05 : envoi de nuit vers le PC
+
+Contexte : « Tout envoyer au PC » demande un geste, donc la sauvegarde n'arrive sur le PC que si Rémi y pense.
+Décision : un interrupteur « Envoi automatique chaque nuit » dans le réglage du pont. Le service de relevé dépose alors la sauvegarde et les journaux une fois par jour, à partir de 3 h, par le même lien que l'envoi manuel (réseau de la maison seulement, jeton jamais envoyé ni journalisé). Le jour n'est marqué (`pont-pc-envoi-nuit.txt`) qu'après un dépôt réussi : un PC éteint fait réessayer au tour suivant, et la ligne du journal détaillé (rubrique « pont ») dit pourquoi. Pas de rapport de problème dans l'envoi de nuit : il se construit à l'écran.
+Écarté : un envoi à heure fixe par une alarme du système (une autorisation de plus) ; envoyer à chaque tour (trop de bruit sur le réseau et dans le dossier du PC).
 
 ## 2026-12-05 : une notification pour un capteur isolé muet
 

@@ -1627,6 +1627,8 @@
   "pcBridgeHost": "Adresse du PC",
   "pcBridgePort": "Port",
   "pcBridgeToken": "Jeton",
+  "pcBridgeNightly": "Envoi automatique chaque nuit",
+  "pcBridgeNightlyHint": "Sauvegarde et journaux déposés une fois par nuit, à partir de 3 h, tant que le PC est allumé sur le réseau de la maison.",
   "pcBridgeInvalid": "Il faut une adresse du réseau de la maison, un port entre 1024 et 65535 et un jeton d'au moins 8 caractères.",
   "pcBridgeSave": "Enregistrer",
   "pcBridgeSent": "Rapport déposé sur le PC.",
