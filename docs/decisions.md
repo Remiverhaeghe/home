@@ -919,3 +919,9 @@ Décision : la liste vit dans un bloc replié « Sondes du poêle et des clims �
 Contexte : l'écran Climatisations et l'écran Onecta montraient deux cartes différentes (modes, « Allumer à », capteur lié, températures), et les clims dont le module refuse l'accès local n'existent que dans le compte.
 Décision : `ClimCard` ne connaît pas l'origine de la clim ; `AcCard` et `OnectaClimCard` lui passent l'état et les commandes. Les réglages du compte passent dans une feuille ouverte par l'icône du nuage, `OnectaScreen` disparaît. Le capteur de pièce d'une clim du compte est gardé dans `onecta.json` (`sensorLinks`) et le plan le préfère à la sonde de la clim quand il a une mesure. Le retrait n'existe que pour les clims du réseau.
 Écarté : deux écrans qui se ressemblent (les écarts reviennent à chaque évolution) ; retirer une clim du compte d'ici (elle reviendrait à la lecture suivante).
+
+## 2026-12-05 : santé des relevés et de la sauvegarde en couleurs
+
+Contexte : l'écran « Tout marche ? » alignait des icônes grises, et la santé de la sauvegarde n'était que du texte.
+Décision : la carte de synthèse et chaque capteur portent leur icône dans une pastille teintée selon l'état (vert, ambre, rouge pour une liaison perdue). Les lignes de la sauvegarde (dernière sauvegarde, retard, fichiers illisibles) ont une icône et la couleur de leur état. Textes, clés et seuils inchangés.
+Écarté : changer les seuils de qualité de liaison (une présentation, pas une règle).

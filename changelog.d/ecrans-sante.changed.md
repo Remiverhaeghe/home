@@ -1,0 +1,1 @@
+- Santé des relevés : synthèse et capteurs avec pastille d'icône colorée selon l'état. Santé de la sauvegarde : une icône et une couleur par ligne.
