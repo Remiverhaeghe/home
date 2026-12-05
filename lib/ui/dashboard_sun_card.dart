@@ -199,14 +199,10 @@ const twilightSpan = Duration(minutes: 40);
 /// 0 en plein jour et en pleine nuit, puis jusqu'à 1 au lever et au coucher du soleil, en
 /// redescendant sur [twilightSpan] : le ciel passe du bleu nuit au violet et à l'orange.
 double twilightOf(SunTimes pTimes, DateTime pNow) {
-  final vGap = pNow.isBefore(pTimes.sunrise)
-      ? pTimes.sunrise.difference(pNow)
-      : pNow.isAfter(pTimes.sunset)
-      ? pNow.difference(pTimes.sunset)
-      : null;
-  if (vGap == null) {
-    return 0;
-  }
+  // Écart au lever ou au coucher le plus proche, de part et d'autre
+  final vRise = pNow.difference(pTimes.sunrise).abs();
+  final vSet = pNow.difference(pTimes.sunset).abs();
+  final vGap = vRise < vSet ? vRise : vSet;
 
   return (1 - vGap.inSeconds / twilightSpan.inSeconds).clamp(0.0, 1.0);
 }

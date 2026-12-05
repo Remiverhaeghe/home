@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/moon_phase.dart';
 import 'package:home/logic/house.dart';
 import 'package:home/logic/outdoor_now.dart';
 import 'package:home/logic/sun_times.dart';
@@ -111,7 +112,8 @@ void main() {
     expect(find.byKey(const Key('dash-moon-next')), findsOneWidget);
     expect(find.textContaining('Prochaine pleine lune'), findsOneWidget);
 
-    await pTester.pumpWidget(card(DateTime(2026, 1, 3, 23)));
+    // Le modèle de la lune est la lunaison moyenne : le soir de pleine lune est celui qu'il date
+    await pTester.pumpWidget(card(nextFullMoon(DateTime(2026, 1, 1, 12))));
     await pTester.pump();
 
     expect(find.byKey(const Key('dash-moon-next')), findsNothing);
