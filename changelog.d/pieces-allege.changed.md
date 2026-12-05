@@ -1,1 +1,2 @@
 Les pièces : chaque ligne montre une pastille d'état de l'humidité (verte, ambre trop sèche, bleue trop humide, avec une icône différente), « la plus fraîche » et « la plus humide » deviennent de petites icônes à côté du nom (le texte reste en infobulle), et la plage d'humidité visée n'apparaît que lorsque la pièce en sort.
+Les analyses (classement de confort, point de rosée, moisissure, tendances, degrés-jours) sont repliées sous une seule ligne « Analyses » ; un risque de buée ou de moisissure la colore et le dit sans l'ouvrir.
