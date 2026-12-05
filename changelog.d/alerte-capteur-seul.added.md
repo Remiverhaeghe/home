@@ -1,0 +1,1 @@
+- Notification quand un capteur reste muet plus de deux heures alors que les autres répondent : elle nomme le capteur et la durée, et renvoie vers sa pile ou sa portée.

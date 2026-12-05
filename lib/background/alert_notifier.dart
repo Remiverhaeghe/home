@@ -135,6 +135,9 @@ const weeklyNotificationId = 3;
 /// Relevé interrompu depuis longtemps.
 const outageNotificationId = 4;
 
+/// Capteurs isolés muets, pendant que les autres répondent.
+const silentSensorNotificationId = 5;
+
 /// Numéro stable d'une alerte : la même alerte remplace sa notification.
 int notificationId(SensorAlert pAlert) => pAlert.key.hashCode & 0x7fffffff;
 
