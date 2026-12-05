@@ -261,6 +261,7 @@
   "backgroundNotificationText": "One reading every 5 minutes",
   "detailTitle": "{name}",
   "detailChartTitle": "Daily averages",
+  "detailMore": "More analyses",
   "detailNotEnough": "Not enough readings over several days yet.",
   "detailTemperature": "Temperature",
   "detailHumidity": "Humidity",

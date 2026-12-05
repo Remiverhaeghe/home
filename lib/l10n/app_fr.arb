@@ -286,6 +286,7 @@
   "detailTitle": "{name}",
   "@detailTitle": {"placeholders": {"name": {"type": "String"}}},
   "detailChartTitle": "Moyennes par jour",
+  "detailMore": "Plus d'analyses",
   "detailNotEnough": "Pas encore de relevés sur plusieurs jours.",
   "detailTemperature": "Température",
   "detailHumidity": "Humidité",
