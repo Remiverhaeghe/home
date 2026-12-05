@@ -15,6 +15,7 @@ import 'range_test_section.dart';
 import 'reading_gaps_section.dart';
 import 'response_times_section.dart';
 import 'screen_frame.dart';
+import 'theme.dart';
 
 /// Santé du relevé en arrière-plan : pour chaque capteur suivi, le dernier relevé, les tours
 /// manqués d'affilée et la part de tours réussis, et l'exemption de l'économie de batterie.
@@ -122,7 +123,7 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              if (vHealth.sensors.isNotEmpty) _summaryCard(vTexts, vHealth, vNow),
+              if (vHealth.sensors.isNotEmpty) _summaryCard(pContext, vTexts, vHealth, vNow),
               if (widget.link != null) ...[
                 RangeTestSection(files: widget.files, link: widget.link!),
                 const SizedBox(height: 8),
@@ -199,7 +200,10 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
                       title: Text(vEntry.key),
                       subtitle: Text(_lines(vTexts, vLocale, vEntry.value, vNow).join('\n')),
                       isThreeLine: true,
-                      leading: Icon(_qualityIcon(vEntry.value)),
+                      leading: _badge(
+                        _qualityIcon(vEntry.value),
+                        _qualityColor(pContext, vEntry.value),
+                      ),
                     ),
                   ),
             ],
@@ -210,7 +214,12 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
   }
 
   /// « Tout marche ? » en une carte : capteurs qui répondent et lectures réussies du jour.
-  Widget _summaryCard(AppLocalizations pTexts, ReadHealth pHealth, DateTime pNow) {
+  Widget _summaryCard(
+    BuildContext pContext,
+    AppLocalizations pTexts,
+    ReadHealth pHealth,
+    DateTime pNow,
+  ) {
     final vSummary = summarizeHealth(pHealth, pNow);
     final vRate = vSummary.todayRate;
     final vIcon = switch (vSummary.level) {
@@ -219,14 +228,39 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
       HealthLevel.bad => Icons.error_outline,
     };
 
+    final vColors = HomeColors.of(pContext);
+    final vColor = switch (vSummary.level) {
+      HealthLevel.ok => vColors.good,
+      HealthLevel.warn => vColors.warning,
+      HealthLevel.bad => Theme.of(pContext).colorScheme.error,
+    };
+
     return Card(
       key: const Key('health-summary'),
       child: ListTile(
-        leading: Icon(vIcon),
+        leading: _badge(vIcon, vColor),
         title: Text(pTexts.healthSensors(vSummary.answering, vSummary.total)),
         subtitle: vRate == null ? null : Text(pTexts.healthToday((vRate * 100).round())),
       ),
     );
+  }
+
+  /// Icône dans une pastille teintée.
+  Widget _badge(IconData pIcon, Color pColor) => Container(
+    width: 40,
+    height: 40,
+    decoration: BoxDecoration(color: pColor.withValues(alpha: 0.18), shape: BoxShape.circle),
+    child: Icon(pIcon, size: 22, color: pColor),
+  );
+
+  Color _qualityColor(BuildContext pContext, SensorHealth pHealth) {
+    final vColors = HomeColors.of(pContext);
+
+    return switch (linkQuality(pHealth, widget.clock())) {
+      LinkQuality.lost => Theme.of(pContext).colorScheme.error,
+      LinkQuality.fragile => vColors.warning,
+      _ => vColors.good,
+    };
   }
 
   IconData _qualityIcon(SensorHealth pHealth) => switch (linkQuality(pHealth, widget.clock())) {
