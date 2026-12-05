@@ -1,0 +1,280 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/ac_units.dart';
+import '../logic/automations.dart';
+import '../logic/rule_form.dart';
+import 'rule_labels.dart';
+
+/// Boîte de saisie d'une règle : clim, seuil du capteur de la clim, conditions en plus, action.
+class RuleDialog extends StatefulWidget {
+  const RuleDialog({
+    super.key,
+    required this.units,
+    required this.existing,
+    this.sensorNames = const [],
+  });
+
+  final List<AcUnit> units;
+  final List<AutoRule> existing;
+
+  /// Capteurs proposés pour une condition en plus.
+  final List<String> sensorNames;
+
+  @override
+  State<RuleDialog> createState() => RuleDialogState();
+}
+
+class RuleDialogState extends State<RuleDialog> {
+  final _name = TextEditingController();
+  final _threshold = TextEditingController();
+  final _setpoint = TextEditingController();
+  late String _host = widget.units.first.host;
+  var _metric = AutoMetric.humidity;
+  var _side = AutoSide.above;
+  var _action = AutoActionKind.powerOff;
+  RuleProblem? _problem;
+  final _conditions = <AutoCondition>[];
+  final _condThreshold = TextEditingController();
+  var _addingSensor = false;
+  String? _condSensor;
+  var _condMetric = AutoMetric.temperature;
+  var _condSide = AutoSide.above;
+  var _condBad = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _threshold.dispose();
+    _setpoint.dispose();
+    _condThreshold.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final vBuilt = buildRule(
+      pName: _name.text,
+      pAcHost: _host,
+      pMetric: _metric,
+      pSide: _side,
+      pThreshold: _threshold.text,
+      pAction: _action,
+      pSetpoint: _setpoint.text,
+      pExisting: widget.existing,
+      pConditions: List.of(_conditions),
+    );
+    if (vBuilt.rule != null) {
+      Navigator.pop(context, vBuilt.rule);
+    } else {
+      setState(() => _problem = vBuilt.problem);
+    }
+  }
+
+  void _addSensorCondition() {
+    final vCondition = buildSensorCondition(
+      pSensorName: _condSensor ?? widget.sensorNames.first,
+      pMetric: _condMetric,
+      pSide: _condSide,
+      pThreshold: _condThreshold.text,
+    );
+    setState(() {
+      _condBad = vCondition == null;
+      if (vCondition != null) {
+        _conditions.add(vCondition);
+        _addingSensor = false;
+        _condThreshold.clear();
+      }
+    });
+  }
+
+  Widget _conditionsSection(BuildContext pContext, AppLocalizations pTexts) {
+    final vNumber = NumberFormat('0.#', Localizations.localeOf(pContext).toString());
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 12),
+        Text(pTexts.ruleConditionsTitle, style: Theme.of(pContext).textTheme.titleSmall),
+        for (var vIndex = 0; vIndex < _conditions.length; vIndex++)
+          ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            title: Text(ruleConditionText(pTexts, _conditions[vIndex], vNumber.format)),
+            trailing: IconButton(
+              tooltip: pTexts.ruleCondRemove,
+              icon: const Icon(Icons.close),
+              onPressed: () => setState(() => _conditions.removeAt(vIndex)),
+            ),
+          ),
+        Wrap(
+          spacing: 8,
+          children: [
+            if (!_conditions.any((pC) => pC.kind != AutoConditionKind.sensor)) ...[
+              ActionChip(
+                key: const Key('cond-stove-on'),
+                label: Text(pTexts.ruleCondStoveOn),
+                onPressed: () =>
+                    setState(() => _conditions.add(const AutoCondition.stove(pOn: true))),
+              ),
+              ActionChip(
+                key: const Key('cond-stove-off'),
+                label: Text(pTexts.ruleCondStoveOff),
+                onPressed: () =>
+                    setState(() => _conditions.add(const AutoCondition.stove(pOn: false))),
+              ),
+            ],
+            if (widget.sensorNames.isNotEmpty)
+              ActionChip(
+                key: const Key('cond-sensor'),
+                label: Text(pTexts.ruleCondSensor),
+                onPressed: () => setState(() => _addingSensor = true),
+              ),
+          ],
+        ),
+        if (_addingSensor) ...[
+          DropdownButton<String>(
+            key: const Key('cond-sensor-pick'),
+            value: _condSensor ?? widget.sensorNames.first,
+            isExpanded: true,
+            items: [
+              for (final vName in widget.sensorNames)
+                DropdownMenuItem(value: vName, child: Text(vName)),
+            ],
+            onChanged: (pName) => setState(() => _condSensor = pName),
+          ),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final vMetric in AutoMetric.values)
+                ChoiceChip(
+                  label: Text(ruleMetricName(pTexts, vMetric)),
+                  selected: _condMetric == vMetric,
+                  onSelected: (_) => setState(() => _condMetric = vMetric),
+                ),
+              for (final vSide in AutoSide.values)
+                ChoiceChip(
+                  label: Text(ruleSideName(pTexts, vSide)),
+                  selected: _condSide == vSide,
+                  onSelected: (_) => setState(() => _condSide = vSide),
+                ),
+            ],
+          ),
+          TextField(
+            key: const Key('cond-threshold'),
+            controller: _condThreshold,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+            decoration: InputDecoration(labelText: pTexts.ruleThresholdLabel),
+          ),
+          if (_condBad)
+            Text(
+              pTexts.ruleCondProblem,
+              style: TextStyle(color: Theme.of(pContext).colorScheme.error),
+            ),
+          TextButton(
+            key: const Key('cond-add'),
+            onPressed: _addSensorCondition,
+            child: Text(pTexts.ruleCondAdd),
+          ),
+        ],
+      ],
+    );
+  }
+
+  String? _problemText(AppLocalizations pTexts) => switch (_problem) {
+    null => null,
+    RuleProblem.noThreshold => pTexts.ruleProblemThreshold,
+    RuleProblem.thresholdOutOfRange => pTexts.ruleProblemRange,
+    RuleProblem.badSetpoint => pTexts.ruleProblemSetpoint,
+  };
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return AlertDialog(
+      title: Text(vTexts.rulesAdd),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _name,
+              decoration: InputDecoration(labelText: vTexts.ruleNameLabel),
+            ),
+            if (widget.units.length > 1)
+              DropdownButton<String>(
+                value: _host,
+                isExpanded: true,
+                items: [
+                  for (final vUnit in widget.units)
+                    DropdownMenuItem(value: vUnit.host, child: Text(vUnit.name)),
+                ],
+                onChanged: (pHost) => setState(() => _host = pHost ?? _host),
+              ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final vMetric in AutoMetric.values)
+                  ChoiceChip(
+                    label: Text(ruleMetricName(vTexts, vMetric)),
+                    selected: _metric == vMetric,
+                    onSelected: (_) => setState(() => _metric = vMetric),
+                  ),
+              ],
+            ),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final vSide in AutoSide.values)
+                  ChoiceChip(
+                    label: Text(ruleSideName(vTexts, vSide)),
+                    selected: _side == vSide,
+                    onSelected: (_) => setState(() => _side = vSide),
+                  ),
+              ],
+            ),
+            TextField(
+              controller: _threshold,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+              decoration: InputDecoration(labelText: vTexts.ruleThresholdLabel),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final vAction in AutoActionKind.values)
+                  ChoiceChip(
+                    label: Text(ruleActionName(vTexts, vAction)),
+                    selected: _action == vAction,
+                    onSelected: (_) => setState(() => _action = vAction),
+                  ),
+              ],
+            ),
+            if (_action != AutoActionKind.powerOff)
+              TextField(
+                controller: _setpoint,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: vTexts.ruleSetpointLabel),
+              ),
+            _conditionsSection(pContext, vTexts),
+            if (_problemText(vTexts) case final String vMessage)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  vMessage,
+                  style: TextStyle(color: Theme.of(pContext).colorScheme.error),
+                ),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.scheduleCancel)),
+        FilledButton(onPressed: _save, child: Text(vTexts.scheduleSave)),
+      ],
+    );
+  }
+}

@@ -21,6 +21,7 @@ void main() {
     WidgetTester pTester, {
     List<AcUnit> pUnits = const [AcUnit(name: 'Salle de bain', host: '10.0.0.2')],
     List<AutoRule> pRules = const [],
+    List<String> pSensorNames = const [],
   }) async {
     pTester.view.physicalSize = const Size(800, 1800);
     pTester.view.devicePixelRatio = 1;
@@ -30,7 +31,7 @@ void main() {
     vStore = MemoryPlanStore(PlanSettings(rules: pRules));
     vPlan = PlanController(vStore, vAc, SensorsController(MemorySensorStore()));
     await vPlan.load();
-    await pTester.pumpWidget(localized(RulesScreen(plan: vPlan, ac: vAc)));
+    await pTester.pumpWidget(localized(RulesScreen(plan: vPlan, ac: vAc, sensorNames: pSensorNames)));
   }
 
   testWidgets('sans climatisation, l\'écran invite à en ajouter une', (pTester) async {
@@ -155,10 +156,66 @@ void main() {
 
     expect(vPlan.rules, hasLength(1));
 
+    await pTester.tap(find.text('Bain'));
+    await pTester.pumpAndSettle();
     await pTester.tap(find.byTooltip('Supprimer la règle'));
     await pTester.pump();
 
     expect(vStore.saved.rules, isEmpty);
     expect(find.textContaining('Aucune règle'), findsOneWidget);
+  });
+
+  testWidgets('une règle à conditions se saisit et se lit en logigramme', (pTester) async {
+    await open(pTester, pSensorNames: const ['Poêle (9F)']);
+
+    await pTester.tap(find.text('Ajouter une règle'));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.text('Température'));
+    await pTester.enterText(find.widgetWithText(TextField, 'Seuil'), '20');
+    await pTester.tap(find.byKey(const Key('cond-stove-on')));
+    await pTester.pump();
+    await pTester.tap(find.byKey(const Key('cond-sensor')));
+    await pTester.pump();
+    await pTester.enterText(find.byKey(const Key('cond-threshold')), '999');
+    await pTester.tap(find.byKey(const Key('cond-add')));
+    await pTester.pump();
+
+    expect(find.textContaining('seuil de la condition'), findsOneWidget);
+
+    await pTester.enterText(find.byKey(const Key('cond-threshold')), '22');
+    await pTester.tap(find.byKey(const Key('cond-add')));
+    await pTester.pump();
+    await pTester.tap(find.text('Enregistrer'));
+    await pTester.pumpAndSettle();
+
+    final vRule = vStore.saved.rules.single;
+    expect(vRule.conditions.map((pC) => pC.kind), [
+      AutoConditionKind.stoveOn,
+      AutoConditionKind.sensor,
+    ]);
+
+    await pTester.tap(find.text(vRule.name));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(Key('rule-flow-${vRule.key}')), findsOneWidget);
+    expect(find.text('Le poêle marche'), findsOneWidget);
+    expect(find.text('Poêle (9F) : Température au-dessus de 22'), findsOneWidget);
+    expect(find.text('et'), findsNWidgets(2));
+  });
+
+  testWidgets('une condition ajoutée se retire avant d\'enregistrer', (pTester) async {
+    await open(pTester);
+
+    await pTester.tap(find.text('Ajouter une règle'));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('cond-stove-off')));
+    await pTester.pump();
+
+    expect(find.text('Le poêle est éteint'), findsOneWidget);
+
+    await pTester.tap(find.byTooltip('Retirer la condition'));
+    await pTester.pump();
+
+    expect(find.text('Le poêle est éteint'), findsNothing);
   });
 }

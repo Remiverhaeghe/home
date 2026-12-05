@@ -30,6 +30,7 @@ RuleBuild buildRule({
   required AutoActionKind pAction,
   required String pSetpoint,
   required List<AutoRule> pExisting,
+  List<AutoCondition> pConditions = const [],
 }) {
   final vThreshold = parseNumber(pThreshold);
   if (vThreshold == null) {
@@ -67,7 +68,30 @@ RuleBuild buildRule({
       threshold: vThreshold,
       action: pAction,
       setpoint: vSetpoint,
+      conditions: pConditions,
     ),
+  );
+}
+
+/// Condition « autre capteur » d'après les champs de l'écran. Le seuil suit les mêmes bornes que
+/// celui de la règle ; null s'il est vide, illisible ou hors des bornes.
+AutoCondition? buildSensorCondition({
+  required String pSensorName,
+  required AutoMetric pMetric,
+  required AutoSide pSide,
+  required String pThreshold,
+}) {
+  final vThreshold = parseNumber(pThreshold);
+  final vRange = pMetric == AutoMetric.humidity ? (0.0, 100.0) : (-30.0, 60.0);
+  if (pSensorName.isEmpty || vThreshold == null || vThreshold < vRange.$1 || vThreshold > vRange.$2) {
+    return null;
+  }
+
+  return AutoCondition.sensor(
+    sensorName: pSensorName,
+    metric: pMetric,
+    side: pSide,
+    threshold: vThreshold,
   );
 }
 

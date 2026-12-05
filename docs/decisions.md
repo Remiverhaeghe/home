@@ -817,3 +817,9 @@ Décision : `FileDetailLog` ajoute « · pièce, étage » après le nom d'un ca
 Contexte : Rémi pensait devoir saisir le prix du kWh pièce par pièce, alors qu'il a un seul abonnement. Dans le code le prix était déjà unique (`AcRuns`), mais noyé parmi les puissances par clim, sans fournisseur ni abonnement.
 Décision : un encart « Électricité de la maison » en tête de la boîte de réglages (fournisseur, abonnement mensuel, prix du kWh, heures creuses). Les nouveaux champs vivent dans `AcRuns` et son fichier, pas dans un second magasin. L'abonnement est retiré d'une facture avant la comparaison (`billEnergy`), car les heures de marche ne l'expliquent pas. Rien n'est lu chez le fournisseur : tarifs saisis, hors ligne.
 Écarté : récupérer les tarifs chez le fournisseur (accès réseau de plus, tarifs propres à chaque contrat) ; un second fichier de tarif (deux sources pour le même prix).
+
+## 2026-12-05 : des conditions « et » sur les règles de pilotage
+
+Contexte : une règle ne regardait que le capteur de la clim. Rémi voulait lier une pièce, son capteur de clim, un autre capteur et l'état du poêle (si le poêle marche et que son capteur dépasse un seuil, couper la clim).
+Décision : `AutoRule` reçoit une liste `conditions` (autre capteur avec seuil, poêle en marche, poêle éteint), toutes à remplir. Une condition sans relevé récent ne tient pas : dans le doute, rien n'est commandé. La liste est facultative dans `automatismes.json`, les anciens fichiers se lisent donc tels quels. L'écran affiche chaque règle en logigramme. `evaluateRules` reçoit l'état du poêle de `evaluatePlan`.
+Écarté : « ou » et parenthèses (un éditeur de logique pour deux conditions, illisible sur téléphone) ; un second type de règle à côté (deux écrans, deux fichiers).
