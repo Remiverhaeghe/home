@@ -213,7 +213,10 @@ class SensorsController extends ChangeNotifier {
     // Le relevé en arrière-plan vient de lire les capteurs : se connecter tout de suite après les
     // fait échouer (un capteur n'accepte qu'une connexion et met du temps à se libérer)
     if (hasFreshReadings(pNow, pStale)) {
-      await pDetail?.note('actualisation', 'ouverture de l\'appli : mesures récentes, pas de connexion');
+      await pDetail?.note(
+        'actualisation',
+        'ouverture de l\'appli : mesures récentes, pas de connexion',
+      );
 
       return null;
     }
