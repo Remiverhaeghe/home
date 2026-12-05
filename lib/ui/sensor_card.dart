@@ -59,132 +59,134 @@ class SensorCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(sensor.title, style: vTheme.titleMedium),
-                        if (place != null) Text(place!, style: vTheme.bodySmall),
-                      ],
-                    ),
-                  ),
-                  if (vLevel != null)
-                    _LevelChip(
-                      label: _levelLabel(vTexts, vLevel),
-                      color: vLevelColor,
-                      icon: switch (vLevel) {
-                        HumidityLevel.dry => Icons.wb_sunny_outlined,
-                        HumidityLevel.good => Icons.check_circle_outline,
-                        HumidityLevel.humid => Icons.opacity,
-                      },
-                    ),
-                  if (onFavorite != null)
-                    IconButton(
-                      key: Key('favorite-${sensor.name}'),
-                      visualDensity: VisualDensity.compact,
-                      tooltip: favorite ? vTexts.favoriteRemove : vTexts.favoriteAdd,
-                      icon: Icon(favorite ? Icons.star : Icons.star_border),
-                      onPressed: onFavorite,
-                    ),
-                ],
-              ),
-              if (vLast == null) ...[
-                const SizedBox(height: 4),
-                Text(vTexts.noReading),
-              ] else ...[
-                const SizedBox(height: 12),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.thermostat,
-                                size: 28,
-                                color: temperatureTone(vLast.temp),
-                              ),
-                              const SizedBox(width: 2),
-                              Text(
-                                vTexts.temperatureValue(vUnits.temp(vLast.temp)),
-                                style: vTheme.displaySmall?.copyWith(
-                                  color: vColors.temperature,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                            ),
-                          ),
-                          Text(
-                            vTexts.dewPointValue(vUnits.temp(dewPoint(vLast.temp, vLast.humidity))),
-                            style: vTheme.bodySmall,
-                          ),
+                          Text(sensor.title, style: vTheme.titleMedium),
+                          if (place != null) Text(place!, style: vTheme.bodySmall),
                         ],
                       ),
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerRight,
-                          child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.water_drop, size: 20, color: vColors.humidity),
-                            const SizedBox(width: 2),
-                            Text(
-                              vTexts.humidityValue(vNumber.format(vLast.humidity)),
-                              style: vTheme.headlineSmall?.copyWith(
-                                color: vColors.humidity,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        HumidityBar(humidity: vLast.humidity, width: 120),
-                      ],
-                    ),
+                    if (vLevel != null)
+                      _LevelChip(
+                        label: _levelLabel(vTexts, vLevel),
+                        color: vLevelColor,
+                        icon: switch (vLevel) {
+                          HumidityLevel.dry => Icons.wb_sunny_outlined,
+                          HumidityLevel.good => Icons.check_circle_outline,
+                          HumidityLevel.humid => Icons.opacity,
+                        },
+                      ),
+                    if (onFavorite != null)
+                      IconButton(
+                        key: Key('favorite-${sensor.name}'),
+                        visualDensity: VisualDensity.compact,
+                        tooltip: favorite ? vTexts.favoriteRemove : vTexts.favoriteAdd,
+                        icon: Icon(favorite ? Icons.star : Icons.star_border),
+                        onPressed: onFavorite,
+                      ),
                   ],
                 ),
-                if (condensationRisk(vLast.temp, vLast.humidity)) ...[
-                  const SizedBox(height: 8),
+                if (vLast == null) ...[
+                  const SizedBox(height: 4),
+                  Text(vTexts.noReading),
+                ] else ...[
+                  const SizedBox(height: 12),
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Icon(Icons.water_drop_outlined, size: 16, color: vColors.warning),
-                      const SizedBox(width: 6),
                       Expanded(
-                        child: Text(
-                          vTexts.condensationAdvice,
-                          style: vTheme.bodySmall?.copyWith(color: vColors.warning),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.thermostat,
+                                    size: 28,
+                                    color: temperatureTone(vLast.temp),
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    vTexts.temperatureValue(vUnits.temp(vLast.temp)),
+                                    style: vTheme.displaySmall?.copyWith(
+                                      color: vColors.temperature,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              vTexts.dewPointValue(
+                                vUnits.temp(dewPoint(vLast.temp, vLast.humidity)),
+                              ),
+                              style: vTheme.bodySmall,
+                            ),
+                          ],
                         ),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.water_drop, size: 20, color: vColors.humidity),
+                                const SizedBox(width: 2),
+                                Text(
+                                  vTexts.humidityValue(vNumber.format(vLast.humidity)),
+                                  style: vTheme.headlineSmall?.copyWith(
+                                    color: vColors.humidity,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          HumidityBar(humidity: vLast.humidity, width: 120),
+                        ],
                       ),
                     ],
                   ),
+                  if (condensationRisk(vLast.temp, vLast.humidity)) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Icon(Icons.water_drop_outlined, size: 16, color: vColors.warning),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            vTexts.condensationAdvice,
+                            style: vTheme.bodySmall?.copyWith(color: vColors.warning),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  Sparkline(values: recentTemps(sensor.readings), color: vColors.temperature),
+                  const SizedBox(height: 4),
+                  Text(
+                    vTexts.lastReading(DateFormat.MMMd(vLocale).add_Hm().format(vLast.at)),
+                    style: vTheme.bodySmall,
+                  ),
                 ],
-                const SizedBox(height: 12),
-                Sparkline(values: recentTemps(sensor.readings), color: vColors.temperature),
-                const SizedBox(height: 4),
-                Text(
-                  vTexts.lastReading(DateFormat.MMMd(vLocale).add_Hm().format(vLast.at)),
-                  style: vTheme.bodySmall,
-                ),
               ],
-            ],
             ),
           ),
         ),
