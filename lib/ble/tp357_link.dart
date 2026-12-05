@@ -27,9 +27,19 @@ class BleTp357Link implements Tp357Link {
   /// détaillé : sans elle, un délai dépassé ne dit pas où la connexion s'est arrêtée.
   void Function(String pStep)? onTrace;
 
-  /// État du Bluetooth du téléphone (ready, poweredOff, unauthorized…), pour le journal : un
-  /// capteur « muet » n'est pas pareil qu'un Bluetooth coupé.
-  String get status => _aBle.status.name;
+  /// État du Bluetooth du téléphone (ready, poweredOff, unauthorized…), pour le journal et les
+  /// alertes : un capteur « muet » n'est pas pareil qu'un Bluetooth coupé. La bibliothèque ne tient
+  /// `status` à jour que si le flux d'état est écouté, ce que le service d'arrière-plan ne faisait
+  /// jamais (état « unknown » même Bluetooth coupé) : on lit donc la première valeur du flux.
+  Future<String> radioStatus() async {
+    try {
+      final vStatus = await _aBle.statusStream.first.timeout(const Duration(seconds: 2));
+
+      return vStatus.name;
+    } on Object {
+      return _aBle.status.name;
+    }
+  }
 
   Future<bool> _allowed() async {
     // Déjà accordées : on ne redemande pas. Le service d'arrière-plan n'a pas d'écran pour la boîte

@@ -232,7 +232,7 @@ class ReadingsTaskHandler extends TaskHandler {
         _outageRounds++;
         final vFor = pNow.difference(_outageSince!);
         final vCause = readCause(
-          pRadio: _link.status,
+          pRadio: await _link.radioStatus(),
           pExempt: await FlutterForegroundTask.isIgnoringBatteryOptimizations,
         );
         if (shouldLogOutage(_outageRounds)) {
@@ -240,7 +240,7 @@ class ReadingsTaskHandler extends TaskHandler {
             outageEntry(pNow, pFollowed: pDevices.length, pFor: vFor, pCause: vCause),
           );
         }
-        if (outageNotifyDue(vFor, _outageNotified, pNow)) {
+        if (outageNotifyDue(vFor, _outageNotified, pNow, pCause: vCause)) {
           final vNotice = outageNotice(vFor, vCause);
           await _notifier.showSummary(vNotice.title, vNotice.body, pId: outageNotificationId);
           _outageNotified = pNow;
@@ -427,7 +427,7 @@ class ReadingsTaskHandler extends TaskHandler {
       _lastRound = vStart;
       final vDetail = FileDetailLog(vFolder);
       final vDevices = await vFiles.loadFollowed();
-      final vRadio = _link.status;
+      final vRadio = await _link.radioStatus();
       await vDetail.note(
         'tour',
         'début, ${vDevices.length} capteur(s) suivi(s), Bluetooth : $vRadio',
