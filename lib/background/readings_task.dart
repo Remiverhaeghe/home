@@ -348,7 +348,10 @@ class ReadingsTaskHandler extends TaskHandler {
     _link.onTrace = (pStep) => unawaited(pDetail.note('annonces', pStep));
     try {
       final vSeen = await collectWithin(_link.scan(), _listenFor, pMax: pExpected);
-      await pDetail.note('annonces', '${vSeen.length} capteur(s) entendu(s) sur $pExpected suivi(s)');
+      await pDetail.note(
+        'annonces',
+        '${vSeen.length} capteur(s) entendu(s) sur $pExpected suivi(s)',
+      );
     } on Object catch (pCaught) {
       await pDetail.note('annonces', 'écoute impossible : ${pCaught.runtimeType}');
     }
