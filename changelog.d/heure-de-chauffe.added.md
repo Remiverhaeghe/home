@@ -1,0 +1,1 @@
+- Bilan chauffage : carte « Prête à quelle heure ? », l'heure où lancer le chauffage d'une pièce pour atteindre la température et l'heure choisies, d'après les montées déjà mesurées (rien d'inventé sans assez de relevés).

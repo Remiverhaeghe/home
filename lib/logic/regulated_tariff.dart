@@ -10,6 +10,8 @@ class RegulatedTariff {
     required this.pricePerKwh,
     required this.monthlyFee,
     this.offPeakPrice,
+    this.offPeakFrom,
+    this.offPeakTo,
   });
 
   final String name;
@@ -19,6 +21,11 @@ class RegulatedTariff {
 
   /// Prix du kWh en heures creuses, null pour l'option Base.
   final double? offPeakPrice;
+
+  /// Plage courante des heures creuses (début compris, fin exclue, peut passer minuit), null pour
+  /// l'option Base. Les heures exactes dépendent du compteur : c'est une valeur de départ.
+  final int? offPeakFrom;
+  final int? offPeakTo;
 
   /// Abonnement mensuel en euros.
   final double monthlyFee;
@@ -32,6 +39,8 @@ const regulatedTariffs = [
     name: 'EDF Tarif Bleu Heures creuses 6 kVA',
     pricePerKwh: 0.2142,
     offPeakPrice: 0.1589,
+    offPeakFrom: 22,
+    offPeakTo: 6,
     monthlyFee: 15.86,
   ),
 ];
