@@ -35,10 +35,12 @@ void main() {
       DashBlock.weather,
       DashBlock.house,
     ]);
-    expect(
-      parseDashboardPrefs('{"shown":["today","weather","sun","saint"]}').shown,
-      [DashBlock.today, DashBlock.weather, DashBlock.sun, DashBlock.saint],
-    );
+    expect(parseDashboardPrefs('{"shown":["today","weather","sun","saint"]}').shown, [
+      DashBlock.today,
+      DashBlock.weather,
+      DashBlock.sun,
+      DashBlock.saint,
+    ]);
   });
 
   test('l\'écran de démarrage se relit, un nom inconnu ramène à l\'accueil', () {
