@@ -67,6 +67,21 @@ void main() {
     expect(find.textContaining('Dernier relevé réussi'), findsOneWidget);
   });
 
+  testWidgets('une carte répond à « tout marche ? » avant le détail de chaque capteur', (
+    pTester,
+  ) async {
+    final vHealth = const ReadHealth()
+        .record('Salon', vNow.subtract(const Duration(minutes: 20)), pOk: true)
+        .record('Cave', vNow.subtract(const Duration(hours: 3)), pOk: true);
+    await open(pTester, pHealth: vHealth);
+
+    expect(find.byKey(const Key('health-summary')), findsOneWidget);
+    expect(find.text('Capteurs : 1 sur 2 ont répondu depuis moins d\'une heure'), findsOneWidget);
+    expect(find.textContaining('Lectures réussies aujourd\'hui : 100 %'), findsOneWidget);
+    // Envoi de nuit non activé : aucune ligne à son sujet
+    expect(find.textContaining('Envoi de nuit'), findsNothing);
+  });
+
   testWidgets('un capteur qui n\'a jamais répondu le dit', (pTester) async {
     await open(pTester, pHealth: const ReadHealth().record('Chambre', vNow, pOk: false));
 

@@ -1,0 +1,1 @@
+- État du relevé : une carte en tête dit combien de capteurs ont répondu depuis moins d'une heure, la part des lectures réussies aujourd'hui, et si l'envoi de nuit vers le PC est à jour.
