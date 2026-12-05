@@ -823,3 +823,9 @@ Décision : un encart « Électricité de la maison » en tête de la boîte de 
 Contexte : une règle ne regardait que le capteur de la clim. Rémi voulait lier une pièce, son capteur de clim, un autre capteur et l'état du poêle (si le poêle marche et que son capteur dépasse un seuil, couper la clim).
 Décision : `AutoRule` reçoit une liste `conditions` (autre capteur avec seuil, poêle en marche, poêle éteint), toutes à remplir. Une condition sans relevé récent ne tient pas : dans le doute, rien n'est commandé. La liste est facultative dans `automatismes.json`, les anciens fichiers se lisent donc tels quels. L'écran affiche chaque règle en logigramme. `evaluateRules` reçoit l'état du poêle de `evaluatePlan`.
 Écarté : « ou » et parenthèses (un éditeur de logique pour deux conditions, illisible sur téléphone) ; un second type de règle à côté (deux écrans, deux fichiers).
+
+## 2026-12-05 : l'écran « Les pièces » dit moins et montre plus
+
+Contexte : chaque ligne de pièce alignait étage, « la plus fraîche », « la plus humide » et la plage d'humidité visée, soit trois à quatre fragments de texte pour une information le plus souvent « tout va bien ».
+Décision : une pastille d'état à gauche (couleur et icône, pour ne pas reposer sur la couleur seule), deux icônes à côté du nom avec le texte en infobulle et pour le lecteur d'écran, et la plage visée seulement quand l'humidité en sort. Les cartes de conseils gardent leurs phrases, qui portent une action.
+Écarté : supprimer le texte sans l'infobulle (perte pour le lecteur d'écran) ; refondre tout l'écran d'un coup (les sections du bas, plan, sondes, analyses, se reprennent une à une).
