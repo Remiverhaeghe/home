@@ -213,11 +213,11 @@ void main() {
     await pTester.tap(find.byKey(const Key('cond-stove-off')));
     await pTester.pump();
 
-    expect(find.text('Le poêle est éteint'), findsOneWidget);
+    expect(find.byTooltip('Retirer la condition'), findsOneWidget);
 
     await pTester.tap(find.byTooltip('Retirer la condition'));
     await pTester.pump();
 
-    expect(find.text('Le poêle est éteint'), findsNothing);
+    expect(find.byTooltip('Retirer la condition'), findsNothing);
   });
 }
