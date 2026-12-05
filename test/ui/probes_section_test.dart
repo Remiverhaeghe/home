@@ -73,7 +73,7 @@ void main() {
     );
 
     expect(find.text('Écarts dans une même pièce'), findsOneWidget);
-    expect(find.text('Salon : 4,5 °C d\'écart'), findsOneWidget);
+    expect(find.text('Écart 4,5 °C'), findsOneWidget);
     expect(find.text('Salon (Au sol) : 19,5 °C'), findsOneWidget);
     expect(find.text('Poêle : 24,0 °C'), findsOneWidget);
   });
