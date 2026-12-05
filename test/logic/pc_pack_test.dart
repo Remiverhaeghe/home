@@ -28,7 +28,10 @@ void main() {
     final vFiles = pack(pData: {'capteurs.json': '{"version":1}', 'notes.json': '{}'});
     final vBackup = vFiles.firstWhere((pFile) => pFile.name == 'home-sauvegarde-20261207.json');
 
-    expect(parseBackup(vBackup.text).backup?.files.keys, containsAll(['capteurs.json', 'notes.json']));
+    expect(
+      parseBackup(vBackup.text).backup?.files.keys,
+      containsAll(['capteurs.json', 'notes.json']),
+    );
     expect(vFiles.map((pFile) => pFile.name), contains('home-capteurs-20261207.json'));
   });
 

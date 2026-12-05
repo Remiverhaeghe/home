@@ -49,7 +49,8 @@ List<PackFile> buildPack({
     // Les dimensions des pièces, que lit l'appli de travaux
     if (pRooms.isNotEmpty) PackFile('home-pieces-$vDay.json', pRooms),
     for (final vEntry in pLogs.entries)
-      if (vEntry.value.isNotEmpty) PackFile('${_stem(vEntry.key)}-$vDay${_ext(vEntry.key)}', vEntry.value),
+      if (vEntry.value.isNotEmpty)
+        PackFile('${_stem(vEntry.key)}-$vDay${_ext(vEntry.key)}', vEntry.value),
   ];
 }
 
