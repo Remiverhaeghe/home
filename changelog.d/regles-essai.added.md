@@ -1,0 +1,1 @@
+- Règles de pilotage : « Tester maintenant » dit si la règle se déclencherait, et sinon ce qui la retient (seuil, condition, délai, mesure trop ancienne, clim déjà réglée) ; la dernière commande de la règle s'affiche dessous.
