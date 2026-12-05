@@ -2,11 +2,20 @@ import 'package:flutter/material.dart';
 
 /// Titre d'un bloc de l'accueil, précédé d'une icône.
 class DashboardTitle extends StatelessWidget {
-  const DashboardTitle({super.key, required this.icon, required this.text, this.iconKey});
+  const DashboardTitle({
+    super.key,
+    required this.icon,
+    required this.text,
+    this.iconKey,
+    this.iconColor,
+  });
 
   final IconData icon;
   final String text;
   final Key? iconKey;
+
+  /// Couleur de l'icône ; la couleur principale du thème par défaut.
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext pContext) {
@@ -14,7 +23,7 @@ class DashboardTitle extends StatelessWidget {
 
     return Row(
       children: [
-        Icon(icon, key: iconKey, size: 22, color: vTheme.colorScheme.primary),
+        Icon(icon, key: iconKey, size: 22, color: iconColor ?? vTheme.colorScheme.primary),
         const SizedBox(width: 8),
         Expanded(child: Text(text, style: vTheme.textTheme.titleMedium)),
       ],

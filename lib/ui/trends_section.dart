@@ -4,7 +4,9 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/reading.dart';
 import '../logic/trends.dart';
+import 'analysis_blocks.dart';
 import 'probe_chart.dart';
+import 'theme.dart';
 import 'units_scope.dart';
 import 'week_heatmap.dart';
 
@@ -46,29 +48,42 @@ class TrendsSection extends StatelessWidget {
         vDays.format(DateTime(2024, 1, 1 + vIndex)).substring(0, 3),
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final vColors = HomeColors.of(pContext);
+
+    return AnalysisCard(
+      icon: Icons.timeline,
+      color: vColors.humidity,
+      title: vTexts.trendsTitle,
       children: [
-        const SizedBox(height: 24),
-        Text(vTexts.trendsTitle, style: vTheme.titleMedium),
-        const SizedBox(height: 8),
         if (vMonth != null)
-          Text(
-            vTexts.trendsMonth(vUnits.temp(vMonth.thisMonth), vUnits.delta(vMonth.delta)),
-            key: const Key('trends-month'),
+          InfoLine(
+            icon: Icons.calendar_month,
+            textKey: const Key('trends-month'),
+            text: vTexts.trendsMonth(vUnits.temp(vMonth.thisMonth), vUnits.delta(vMonth.delta)),
           ),
         if (vHabit != null)
-          Text(vTexts.trendsHabit(vHabit.hour, vHabit.count), key: const Key('trends-habit')),
+          InfoLine(
+            icon: Icons.schedule,
+            color: vColors.humidity,
+            textKey: const Key('trends-habit'),
+            text: vTexts.trendsHabit(vHabit.hour, vHabit.count),
+          ),
         if (vInertia != null)
-          Text(vTexts.trendsInertia(vInertia.inMinutes), key: const Key('trends-inertia')),
+          InfoLine(
+            icon: Icons.hourglass_bottom,
+            textKey: const Key('trends-inertia'),
+            text: vTexts.trendsInertia(vInertia.inMinutes),
+          ),
         if (vChange != null)
-          Text(
-            vTexts.trendsChange(switch (vChange.part) {
+          InfoLine(
+            icon: Icons.swap_vert,
+            color: vColors.warning,
+            textKey: const Key('trends-change'),
+            text: vTexts.trendsChange(switch (vChange.part) {
               DayPart.night => vTexts.trendsNight,
               DayPart.day => vTexts.trendsDay,
               DayPart.evening => vTexts.trendsEvening,
             }, vUnits.delta(vChange.delta)),
-            key: const Key('trends-change'),
           ),
         if (vDay.length >= 2 && vOutdoorDay.length >= 2) ...[
           const SizedBox(height: 12),

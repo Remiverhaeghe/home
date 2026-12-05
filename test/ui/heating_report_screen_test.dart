@@ -178,6 +178,28 @@ void main() {
     expect(vRunsStore.saved.monthlyFee, 16);
     expect(vRunsStore.saved.pricePerKwh, 0.2142);
     expect(vRunsStore.saved.offPeakPrice, 0.1589);
+    expect(vRunsStore.saved.offPeak?.startHour, 22);
+    expect(vRunsStore.saved.offPeak?.endHour, 6);
+  });
+
+  testWidgets('l\'option Base vide les heures creuses, l\'option heures creuses les remplit', (
+    pTester,
+  ) async {
+    final vAc = await controller();
+    await open(pTester, vAc);
+
+    await pTester.tap(find.text('Prix, puissances et budget'));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('tariff-preset-1')));
+    await pTester.pump();
+    expect(find.byKey(const Key('off-peak-hint')), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('tariff-preset-0')));
+    await pTester.pump();
+    expect(find.byKey(const Key('off-peak-hint')), findsNothing);
+    await pTester.tap(find.text('Enregistrer'));
+    await pTester.pumpAndSettle();
+
+    expect(vRunsStore.saved.offPeak, isNull);
   });
 
   testWidgets('annuler la saisie ne change rien', (pTester) async {

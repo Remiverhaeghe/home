@@ -1,0 +1,1 @@
+- Réglages et À propos : entrées en cartes à pastille d'icône colorée, en-tête d'À propos avec l'icône de la maison, puces rondes pour les nouveautés.

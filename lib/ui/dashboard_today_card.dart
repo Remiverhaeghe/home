@@ -42,7 +42,12 @@ class DashboardTodayCard extends StatelessWidget {
             bare: true,
           ),
           const Divider(height: 24),
-          DashboardSunCard(location: house.location, clock: clock, bare: true),
+          DashboardSunCard(
+            location: house.location,
+            clock: clock,
+            conditions: weather?.conditions,
+            bare: true,
+          ),
         ],
       ),
     ),
