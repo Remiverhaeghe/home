@@ -1,10 +1,7 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../background/background_control.dart';
-import '../background/pc_nightly_runner.dart';
 import '../ble/tp357_link.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/house_health.dart';
@@ -13,7 +10,6 @@ import '../logic/reading.dart';
 import '../logic/response_times.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
-import '../storage/pc_bridge_store.dart';
 import 'help_button.dart';
 import 'range_test_section.dart';
 import 'reading_gaps_section.dart';
@@ -58,7 +54,6 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
   late Future<ReadHealth> _health = widget.files.loadHealth();
   late Future<List<ResponseSample>> _responses = widget.files.loadResponses();
   late Future<String> _journal = widget.detail?.read() ?? Future.value('');
-  late Future<DateTime?> _nightlySent = _readNightly();
   late Future<bool>? _battery = widget.background?.isIgnoringBatteryOptimizations();
 
   int _interval = defaultReadInterval;
@@ -87,7 +82,6 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
       _responses = widget.files.loadResponses();
       _journal = widget.detail?.read() ?? Future.value('');
       _battery = widget.background?.isIgnoringBatteryOptimizations();
-      _nightlySent = _readNightly();
     });
   }
 
@@ -215,7 +209,7 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
     );
   }
 
-  /// « Tout marche ? » en une carte : capteurs qui répondent, lectures du jour, envoi de nuit.
+  /// « Tout marche ? » en une carte : capteurs qui répondent et lectures réussies du jour.
   Widget _summaryCard(AppLocalizations pTexts, ReadHealth pHealth, DateTime pNow) {
     final vSummary = summarizeHealth(pHealth, pNow);
     final vRate = vSummary.todayRate;
@@ -230,34 +224,9 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
       child: ListTile(
         leading: Icon(vIcon),
         title: Text(pTexts.healthSensors(vSummary.answering, vSummary.total)),
-        subtitle: FutureBuilder<DateTime?>(
-          future: _nightlySent,
-          builder: (pContext, pSent) => Text(
-            [
-              if (vRate != null) pTexts.healthToday((vRate * 100).round()),
-              if (pSent.connectionState == ConnectionState.done && pSent.data != null)
-                nightlyIsStale(pSent.data, pNow)
-                    ? pTexts.healthNightlyStale
-                    : pTexts.healthNightlyOk,
-            ].join('\n'),
-          ),
-        ),
+        subtitle: vRate == null ? null : Text(pTexts.healthToday((vRate * 100).round())),
       ),
     );
-  }
-
-  /// Jour du dernier envoi de nuit vers le PC, null quand l'envoi de nuit n'est pas activé.
-  Future<DateTime?> _readNightly() async {
-    final vBridge = await FilePcBridgeStore(
-      File('${widget.files.folder.path}/pont-pc.json'),
-    ).load();
-    if (!vBridge.nightly) {
-      return null;
-    }
-    final vMarker = File('${widget.files.folder.path}/$nightlyMarkerName');
-    final vText = vMarker.existsSync() ? vMarker.readAsStringSync().trim() : '';
-
-    return DateTime.tryParse(vText) ?? DateTime.fromMillisecondsSinceEpoch(0);
   }
 
   IconData _qualityIcon(SensorHealth pHealth) => switch (linkQuality(pHealth, widget.clock())) {
