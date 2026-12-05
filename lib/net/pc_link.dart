@@ -18,7 +18,7 @@ class PcLinkException implements Exception {
 
 /// Dépôt d'un fichier sur l'ordinateur de la maison ; remplacé par une fausse dans les tests.
 abstract interface class PcLink {
-  Future<void> send(PcBridge pBridge, String pFileName, List<int> pBytes);
+  Future<void> send(PcBridge pBridge, String pFileName, List<int> pBytes, {String pApp = 'home'});
 }
 
 /// HTTP sur le réseau de la maison, jamais ailleurs : l'adresse est vérifiée avant chaque envoi.
@@ -31,12 +31,17 @@ class HttpPcLink implements PcLink {
   static const _timeout = Duration(seconds: 8);
 
   @override
-  Future<void> send(PcBridge pBridge, String pFileName, List<int> pBytes) async {
+  Future<void> send(
+    PcBridge pBridge,
+    String pFileName,
+    List<int> pBytes, {
+    String pApp = 'home',
+  }) async {
     if (!pBridge.isValid) {
       throw const PcLinkException('adresse, port ou jeton non valide');
     }
     if (pBytes.length > maxBridgeBytes) {
-      throw const PcLinkException('rapport trop gros');
+      throw const PcLinkException('fichier trop gros');
     }
     final vTag = 'pont PC ${maskHost(pBridge.host.trim())}';
     await requestLocalNetwork();
@@ -47,7 +52,7 @@ class HttpPcLink implements PcLink {
         host: pBridge.host.trim(),
         port: pBridge.port,
         path: '/depot',
-        queryParameters: {'appli': 'home', 'nom': pFileName},
+        queryParameters: {'appli': pApp, 'nom': pFileName},
       );
       final vRequest = await vClient.postUrl(vUri).timeout(_timeout);
       vRequest.headers

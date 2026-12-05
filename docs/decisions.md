@@ -781,3 +781,9 @@ Contexte : le propriétaire envoie à la main les journaux et rapports pour qu'o
 Décision : « Envoyer au PC » dépose le rapport de problème en HTTP sur un petit récepteur Python (`tool/recevoir_diagnostic.py`, bibliothèque standard seule) lancé sur le PC. Adresse limitée au réseau privé (`isPrivateAddress`), jeton dans l'en-tête, taille limitée, nom de fichier nettoyé, un dossier par appli pour que le récepteur serve aux autres applis. Nouvelle exception réseau ajoutée à `CLAUDE.md`, avec le jeton dans `pont-pc.json` (privé, hors sauvegarde).
 Écarté : Syncthing ou un cloud (une appli de plus à installer et à régler ; le dossier d'échange existant reste possible pour qui en a un) ; HTTPS avec certificat (un certificat auto-signé à faire accepter par le téléphone pour un rapport sans mesures ni clés, sur le Wi-Fi de la maison) ; une appli de bureau complète (à envisager si le décodage des trames en direct le demande).
 Limite : le PC doit être allumé et sur le même réseau ; le trafic part en clair.
+
+## 2026-12-05 : « Tout envoyer au PC » : le même pont, tous les fichiers utiles au dépannage
+
+Contexte : envoyer à la main le rapport, la sauvegarde et les journaux restait pénible, et le diagnostic repose sur de vraies données.
+Décision : un second bouton dépose en une fois le rapport, la sauvegarde, le fichier d'échange des capteurs, les dimensions des pièces et les journaux présents, sous des noms datés. Taille maximale portée à 25 Mo par fichier (une sauvegarde pèse plusieurs Mo). Les secrets (`onecta.json`, `pont-pc.json`) n'entrent dans aucune liste, un test le vérifie.
+Écarté : un envoi automatique ou périodique (rien ne part sans geste de l'utilisateur) ; une archive zip (le récepteur et les autres applis lisent les fichiers tels quels).

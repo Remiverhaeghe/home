@@ -150,4 +150,44 @@ void main() {
     expect(vStore.saved.host, '192.168.1.20');
     expect(vLink.sent, hasLength(1));
   });
+
+  testWidgets('Tout envoyer dépose le rapport, la sauvegarde et les journaux présents', (
+    pTester,
+  ) async {
+    File('${vFolder.path}/journal-erreurs.txt').writeAsStringSync('boom');
+    File('${vFolder.path}/notes.json').writeAsStringSync('{}');
+    File('${vFolder.path}/pont-pc.json').writeAsStringSync('{"token":"secretsecret"}');
+    final vLink = FakePcLink();
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: AboutReportSection(
+            files: BackgroundFiles(vFolder),
+            log: MemoryErrorLogStore(),
+            detail: MemoryDetailLog()..text = 'tour début',
+            bridge: MemoryPcBridgeStore(
+              const PcBridge(host: '192.168.1.20', port: 8765, token: 'abcdefgh'),
+            ),
+            link: vLink,
+            clock: () => DateTime(2026, 12, 7, 14, 5, 9),
+            saveFile: (_, _) async => true,
+          ),
+        ),
+      ),
+    );
+
+    await pTester.tap(find.byKey(const Key('report-send-all-pc')));
+    // Une quarantaine de lectures de fichiers à la suite : chacune demande un tour de boucle
+    for (var vTry = 0; vTry < 400 && vLink.sent.length < 3; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await pTester.pump();
+    }
+
+    final vNames = vLink.sent.map((pSent) => pSent.$2).toList();
+    expect(vNames, contains('home-rapport-20261207-140509.txt'));
+    expect(vNames, contains('home-sauvegarde-20261207.json'));
+    expect(vNames, contains('journal-erreurs-20261207.txt'));
+    expect(vLink.sent.any((pSent) => utf8.decode(pSent.$3).contains('secretsecret')), isFalse);
+    expect(find.text('${vNames.length} fichiers déposés sur le PC.'), findsOneWidget);
+  });
 }

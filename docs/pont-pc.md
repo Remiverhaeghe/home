@@ -1,6 +1,6 @@
 # Pont vers le PC
 
-Le bouton « Envoyer au PC » du rapport de problème (À propos) dépose le rapport directement sur
+Les boutons « Envoyer au PC » et « Tout envoyer au PC » du rapport de problème (À propos) dépose le rapport directement sur
 un ordinateur du réseau de la maison, sans passer par un envoi manuel. Le même récepteur peut
 servir à d'autres applis : chacune se range dans un dossier à son nom.
 
@@ -23,11 +23,27 @@ pare-feu pour les réseaux privés au premier lancement.
 affichés par le récepteur, puis les garde (`pont-pc.json`, privé, hors sauvegarde et échanges).
 « Régler le PC » les change.
 
+## Tout envoyer
+
+« Tout envoyer au PC » dépose d'un coup, avec la date dans le nom pour ne rien écraser :
+
+- le rapport de problème ;
+- la sauvegarde complète (`home-sauvegarde-aaaammjj.json`, même format que la sauvegarde
+  manuelle : relevés, sondes, santé, pièces, relais, carnet, réglages) ;
+- le fichier d'échange des capteurs (`home-capteurs-…json`) et les dimensions des pièces
+  (`home-pieces-…json`) que lisent les autres applis ;
+- les journaux présents : erreurs, détail, réglages changés, historique des alertes, temps de
+  réponse, commandes natives.
+
+Le dépôt s'arrête au premier refus. Les identifiants du cloud Daikin (`onecta.json`) et le jeton du
+pont (`pont-pc.json`) ne partent jamais : ils ne figurent dans aucune de ces listes.
+
 ## Ce qui est protégé
 
 - Home n'envoie qu'à une adresse du réseau privé (`isPrivateAddress`), jamais à Internet.
 - Le récepteur refuse toute machine hors du réseau privé, exige le jeton (comparaison à temps
-  constant), limite la taille à 2 Mo et nettoie le nom du fichier : aucun chemin ne sort du dossier.
+  constant), limite chaque fichier à 25 Mo et nettoie le nom du fichier : aucun chemin ne sort du dossier.
 - Le jeton ne s'écrit ni dans le journal ni dans le rapport.
-- Le trafic part en clair (HTTP) sur le Wi-Fi de la maison : le rapport ne contient ni mesures, ni
-  adresses réseau, ni clés, mais c'est une raison de ne l'utiliser que sur un réseau de confiance.
+- Le trafic part en clair (HTTP) sur le Wi-Fi de la maison. Le rapport seul ne contient ni mesures
+  ni adresses réseau, mais « Tout envoyer » emporte la sauvegarde (mesures, adresses des relais et
+  des climatisations) : à ne faire que sur un réseau de confiance.

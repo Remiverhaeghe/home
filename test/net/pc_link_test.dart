@@ -12,13 +12,13 @@ void main() {
     );
   });
 
-  test('un rapport trop gros est refusé avant tout envoi', () {
+  test('un fichier trop gros est refusé avant tout envoi', () {
     const vBridge = PcBridge(host: '192.168.1.20', token: 'abcdefgh');
 
     expect(
       vLink.send(vBridge, 'a.txt', List.filled(maxBridgeBytes + 1, 0)),
       throwsA(
-        isA<PcLinkException>().having((pError) => pError.reason, 'raison', 'rapport trop gros'),
+        isA<PcLinkException>().having((pError) => pError.reason, 'raison', 'fichier trop gros'),
       ),
     );
   });
