@@ -101,7 +101,7 @@ void main() {
     test('aller-retour', () {
       final vGoals = [
         _goal(),
-        ReadyGoal(id: 2, host: _host, temp: 24, minute: 1140, date: '2026-12-08'),
+        const ReadyGoal(id: 2, host: _host, temp: 24, minute: 1140, date: '2026-12-08'),
       ];
       final vBack = parseGoals(goalsToJson(vGoals));
       expect(vBack, hasLength(2));
