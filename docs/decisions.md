@@ -835,6 +835,11 @@ Contexte : chaque ligne de pièce alignait étage, « la plus fraîche », « la
 Décision : une pastille d'état à gauche (couleur et icône, pour ne pas reposer sur la couleur seule), deux icônes à côté du nom avec le texte en infobulle et pour le lecteur d'écran, et la plage visée seulement quand l'humidité en sort. Les cartes de conseils gardent leurs phrases, qui portent une action.
 Écarté : supprimer le texte sans l'infobulle (perte pour le lecteur d'écran) ; refondre tout l'écran d'un coup (les sections du bas, plan, sondes, analyses, se reprennent une à une).
 
+## 2026-12-05 : les commandes Onecta entrent dans l'historique des commandes
+
+Contexte : Rémi n'avait rien dans l'onglet « Commandes » des journaux, alors que ses clims sont toutes pilotées par Onecta. Seuls `AcController`, `PelletController` et `RelayController` recevaient le journal des commandes ; `OnectaController` ne l'avait pas.
+Décision : `OnectaController` reçoit le même `CommandLog` (premier plan et service d'arrière-plan) et note chaque commande acceptée par Daikin, avec le nom de la clim (pas d'adresse : il n'y en a pas) et l'origine, geste ou plan. Les refus et les échecs n'y entrent toujours pas, comme pour les autres sources. `commandes_natives.jsonl`, qui n'a rien à voir (la boîte aux lettres du widget et de la tuile, vidée à chaque lecture), reste souvent absente : c'est normal.
+Écarté : un second historique pour le cloud (deux onglets pour la même chose) ; noter aussi les refus (l'historique garde ce qui a eu lieu, le journal détaillé garde les échecs).
 ## 2026-12-05 : les règles de seuil valent aussi pour les clims Onecta
 
 Contexte : les journaux de Rémi montrent cinq clims trouvées par la recherche locale (BRP069B41, micrologiciel 4_2_303) dont l'API locale est fermée (403, `/dsiot/multireq` aussi). Seul Onecta les pilote. Mais le plan du cloud appelait `evaluatePlan` avec `pRules: const []` et l'écran des règles ne listait que les clims locales : deux familles de clims, pas les mêmes fonctions.
