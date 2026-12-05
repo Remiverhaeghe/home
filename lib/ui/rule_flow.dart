@@ -31,9 +31,7 @@ class RuleFlow extends StatelessWidget {
       children: [
         for (var vIndex = 0; vIndex < vConditions.length; vIndex++) ...[
           if (vIndex > 0)
-            _Link(
-              text: rule.anyCondition && vIndex > 1 ? vTexts.ruleFlowOr : vTexts.ruleFlowAnd,
-            ),
+            _Link(text: rule.anyCondition && vIndex > 1 ? vTexts.ruleFlowOr : vTexts.ruleFlowAnd),
           _Box(text: vConditions[vIndex], color: vScheme.secondaryContainer),
         ],
         const _Link(),

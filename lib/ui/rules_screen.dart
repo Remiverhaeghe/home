@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/automations.dart';
+import '../logic/ac_units.dart';
 import '../state/ac_controller.dart';
 import '../state/plan_controller.dart';
 import 'rule_dialog.dart';
@@ -12,7 +13,13 @@ import 'rule_labels.dart';
 /// Règles de seuil : quand l'humidité ou la température du capteur passe un seuil, la clim reçoit
 /// une action.
 class RulesScreen extends StatelessWidget {
-  const RulesScreen({super.key, required this.plan, required this.ac, this.sensorNames = const []});
+  const RulesScreen({
+    super.key,
+    required this.plan,
+    required this.ac,
+    this.sensorNames = const [],
+    this.cloudUnits = const [],
+  });
 
   final PlanController plan;
   final AcController ac;
@@ -20,13 +27,23 @@ class RulesScreen extends StatelessWidget {
   /// Capteurs proposés pour une condition en plus.
   final List<String> sensorNames;
 
+  /// Clims du compte Daikin : leurs règles ne portent que sur la température.
+  final List<AcUnit> cloudUnits;
+
+  List<AcUnit> get _allUnits => [...ac.units, ...cloudUnits];
+
   String _unitName(AutoRule pRule) =>
-      ac.units.where((pUnit) => pUnit.host == pRule.acHost).firstOrNull?.name ?? pRule.acHost;
+      _allUnits.where((pUnit) => pUnit.host == pRule.acHost).firstOrNull?.name ?? pRule.acHost;
 
   Future<void> _add(BuildContext pContext) async {
     final vRule = await showDialog<AutoRule>(
       context: pContext,
-      builder: (_) => RuleDialog(units: ac.units, existing: plan.rules, sensorNames: sensorNames),
+      builder: (_) => RuleDialog(
+        units: _allUnits,
+        existing: plan.rules,
+        sensorNames: sensorNames,
+        cloudHosts: {for (final vUnit in cloudUnits) vUnit.host},
+      ),
     );
     if (vRule != null) {
       await plan.setRules([...plan.rules, vRule]);
@@ -40,7 +57,7 @@ class RulesScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(vTexts.rulesTitle)),
-      floatingActionButton: ac.units.isEmpty
+      floatingActionButton: _allUnits.isEmpty
           ? null
           : FloatingActionButton.extended(
               onPressed: () => _add(pContext),
@@ -50,7 +67,7 @@ class RulesScreen extends StatelessWidget {
       body: ListenableBuilder(
         listenable: plan,
         builder: (pContext, _) {
-          if (ac.units.isEmpty) {
+          if (_allUnits.isEmpty) {
             return Padding(padding: const EdgeInsets.all(16), child: Text(vTexts.planNoUnits));
           }
           if (plan.rules.isEmpty) {

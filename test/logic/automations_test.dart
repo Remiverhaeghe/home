@@ -365,7 +365,10 @@ void main() {
       expect(run(vCold, pStoveOn: true), isEmpty);
       // Le mode « ou » passe par le fichier
       expect(parseAutoRules(autoRulesJson([vRule])).single.anyCondition, isTrue);
-      expect(parseAutoRules(autoRulesJson([withConditions(vConditions)])).single.anyCondition, isFalse);
+      expect(
+        parseAutoRules(autoRulesJson([withConditions(vConditions)])).single.anyCondition,
+        isFalse,
+      );
     });
 
     test('poêle éteint, et capteur au-dessous du seuil', () {

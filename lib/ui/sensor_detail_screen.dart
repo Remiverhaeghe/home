@@ -163,45 +163,76 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
             Text(vTexts.detailNotEnough)
           else ...[
             DayChart(days: vDays, semanticLabel: vTexts.detailChartLabel(vDays.length)),
-            const SizedBox(height: 16),
-            Text(
-              vTexts.detailTemperature,
-              style: vTheme.titleSmall?.copyWith(color: vColors.temperature),
-            ),
-            Text(
-              vTexts.detailRange(
-                vTexts.temperatureValue(vUnits.temp(vTemps.reduce((pA, pB) => pA < pB ? pA : pB))),
-                vTexts.temperatureValue(vUnits.temp(vTemps.reduce((pA, pB) => pA > pB ? pA : pB))),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              vTexts.detailHumidity,
-              style: vTheme.titleSmall?.copyWith(color: vColors.humidity),
-            ),
-            Text(
-              vTexts.detailRange(
-                vTexts.humidityValue(
-                  vNumber.format(vHumidities.reduce((pA, pB) => pA < pB ? pA : pB)),
+            const SizedBox(height: 12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        vTexts.detailTemperature,
+                        style: vTheme.titleSmall?.copyWith(color: vColors.temperature),
+                      ),
+                      Text(
+                        vTexts.detailRange(
+                          vTexts.temperatureValue(
+                            vUnits.temp(vTemps.reduce((pA, pB) => pA < pB ? pA : pB)),
+                          ),
+                          vTexts.temperatureValue(
+                            vUnits.temp(vTemps.reduce((pA, pB) => pA > pB ? pA : pB)),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                vTexts.humidityValue(
-                  vNumber.format(vHumidities.reduce((pA, pB) => pA > pB ? pA : pB)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        vTexts.detailHumidity,
+                        style: vTheme.titleSmall?.copyWith(color: vColors.humidity),
+                      ),
+                      Text(
+                        vTexts.detailRange(
+                          vTexts.humidityValue(
+                            vNumber.format(vHumidities.reduce((pA, pB) => pA < pB ? pA : pB)),
+                          ),
+                          vTexts.humidityValue(
+                            vNumber.format(vHumidities.reduce((pA, pB) => pA > pB ? pA : pB)),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ],
-          WhyColdSection(
-            sensor: sensor,
-            others: widget.others,
-            outdoor: widget.outdoor,
-            now: widget.clock(),
+          // Les analyses secondaires se déplient : l'écran garde l'essentiel à portée du pouce
+          ExpansionTile(
+            key: const Key('sensor-more'),
+            tilePadding: EdgeInsets.zero,
+            title: Text(vTexts.detailMore, style: vTheme.titleMedium),
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              WhyColdSection(
+                sensor: sensor,
+                others: widget.others,
+                outdoor: widget.outdoor,
+                now: widget.clock(),
+              ),
+              InsightsSection(readings: sensor.readings),
+              AirMetricsSection(readings: sensor.readings, now: widget.clock()),
+              TrendsSection(readings: sensor.readings, outdoor: widget.outdoor),
+              TypicalDaySection(readings: sensor.readings, now: widget.clock()),
+              LastYearSection(readings: sensor.readings, now: widget.clock()),
+              PeriodCompareSection(readings: sensor.readings, now: widget.clock()),
+            ],
           ),
-          InsightsSection(readings: sensor.readings),
-          AirMetricsSection(readings: sensor.readings, now: widget.clock()),
-          TrendsSection(readings: sensor.readings, outdoor: widget.outdoor),
-          TypicalDaySection(readings: sensor.readings, now: widget.clock()),
-          LastYearSection(readings: sensor.readings, now: widget.clock()),
-          PeriodCompareSection(readings: sensor.readings, now: widget.clock()),
         ],
       ),
     );

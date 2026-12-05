@@ -1,0 +1,1 @@
+Pilotage : les règles de seuil et leurs conditions (poêle, autre capteur) s'appliquent aussi aux clims du compte Daikin Onecta et se choisissent dans le même écran « Règles de seuil ». Le cloud ne donne pas l'humidité de la pièce : pour ces clims, seule la température est proposée et une règle d'humidité n'est jamais appliquée.
