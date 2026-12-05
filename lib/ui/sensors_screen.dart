@@ -54,6 +54,7 @@ import 'wall_display.dart';
 
 export 'file_pickers.dart';
 export 'sensors_menu.dart';
+import 'sensors_menu.dart';
 
 /// Écran unique du premier lot : un capteur par carte, avec le dernier relevé.
 class SensorsScreen extends StatelessWidget {
