@@ -30,10 +30,37 @@ void main() {
     );
 
     expect(find.text('Sondes du poêle et des clims'), findsOneWidget);
+    await pTester.tap(find.text('Sondes du poêle et des clims'));
+    await pTester.pumpAndSettle();
     expect(find.text('Salon · Près d\'une source de chaleur'), findsOneWidget);
     expect(find.text('24,2 °C'), findsOneWidget);
     expect(find.text('Pièce non précisée'), findsOneWidget);
     expect(find.text('–'), findsOneWidget);
+  });
+
+  testWidgets('la liste des sondes est repliée et se déplie d\'un toucher', (pTester) async {
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: ProbesSection(
+              names: const {'poele': 'Poêle'},
+              log: const ProbeLog(),
+              house: const House(),
+              onPlace: (_, _) async {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('probes-tile')), findsOneWidget);
+    expect(find.byKey(const Key('probe-poele')), findsNothing);
+
+    await pTester.tap(find.text('Sondes du poêle et des clims'));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('probe-poele')), findsOneWidget);
   });
 
   testWidgets('sans sonde, rien', (pTester) async {
