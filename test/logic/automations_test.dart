@@ -283,4 +283,100 @@ void main() {
       }
     });
   });
+
+  group('conditions combinées', () {
+    final vOther = Sensor(
+      name: 'Poêle (9F)',
+      readings: [Reading(at: _now, temp: 24, humidity: 40)],
+    );
+    AutoRule withConditions(List<AutoCondition> pConditions) => AutoRule(
+      name: 'Salon',
+      acHost: '192.168.1.20',
+      metric: AutoMetric.temperature,
+      side: AutoSide.above,
+      threshold: 20,
+      action: AutoActionKind.powerOff,
+      conditions: pConditions,
+    );
+    List<AutoDecision> run(AutoRule pRule, {bool? pStoveOn, List<Sensor>? pSensors}) =>
+        evaluateRules(
+          pRules: [pRule],
+          pUnits: const [_unit],
+          pSensors: pSensors ?? [_sensor(), vOther],
+          pControls: {'192.168.1.20': _control()},
+          pNow: _now,
+          pStoveOn: pStoveOn,
+        );
+
+    test('toutes les conditions doivent tenir', () {
+      final vRule = withConditions(const [
+        AutoCondition.stove(pOn: true),
+        AutoCondition.sensor(
+          sensorName: 'Poêle (9F)',
+          metric: AutoMetric.temperature,
+          side: AutoSide.above,
+          threshold: 22,
+        ),
+      ]);
+
+      expect(run(vRule, pStoveOn: true), hasLength(1));
+      expect(run(vRule, pStoveOn: false), isEmpty);
+      expect(run(vRule), isEmpty);
+    });
+
+    test('poêle éteint, et capteur au-dessous du seuil', () {
+      expect(run(withConditions(const [AutoCondition.stove(pOn: false)]), pStoveOn: false), hasLength(1));
+      expect(run(withConditions(const [AutoCondition.stove(pOn: false)]), pStoveOn: true), isEmpty);
+      final vBelow = withConditions(const [
+        AutoCondition.sensor(
+          sensorName: 'Poêle (9F)',
+          metric: AutoMetric.temperature,
+          side: AutoSide.below,
+          threshold: 22,
+        ),
+      ]);
+
+      expect(run(vBelow), isEmpty);
+    });
+
+    test('un capteur absent ou trop vieux fait échouer la condition', () {
+      const vCondition = AutoCondition.sensor(
+        sensorName: 'Poêle (9F)',
+        metric: AutoMetric.humidity,
+        side: AutoSide.below,
+        threshold: 50,
+      );
+      final vOld = Sensor(
+        name: 'Poêle (9F)',
+        readings: [Reading(at: _now.subtract(const Duration(hours: 2)), temp: 24, humidity: 40)],
+      );
+
+      expect(run(withConditions(const [vCondition])), hasLength(1));
+      expect(run(withConditions(const [vCondition]), pSensors: [_sensor()]), isEmpty);
+      expect(run(withConditions(const [vCondition]), pSensors: [_sensor(), vOld]), isEmpty);
+    });
+
+    test('les conditions passent par le fichier, les entrées abîmées sont ignorées', () {
+      final vRule = withConditions(const [
+        AutoCondition.stove(pOn: true),
+        AutoCondition.sensor(
+          sensorName: 'Poêle (9F)',
+          metric: AutoMetric.humidity,
+          side: AutoSide.above,
+          threshold: 55,
+        ),
+      ]);
+      final vBack = parseAutoRules(autoRulesJson([vRule])).single.conditions;
+
+      expect(vBack.map((pC) => pC.kind), [AutoConditionKind.stoveOn, AutoConditionKind.sensor]);
+      expect(vBack.last.sensorName, 'Poêle (9F)');
+      expect(vBack.last.threshold, 55);
+      const vBroken =
+          '{"version":1,"rules":[{"name":"a","ac":"h","metric":"humidity","side":"above",'
+          '"threshold":60,"action":"powerOff","conditions":[1,{"kind":"sensor"},{"kind":"stoveOff"}]}]}';
+
+      expect(parseAutoRules(vBroken).single.conditions.single.kind, AutoConditionKind.stoveOff);
+      expect(parseAutoRules(vBroken.replaceAll(',"conditions":[1,{"kind":"sensor"},{"kind":"stoveOff"}]', ',"conditions":3')).single.conditions, isEmpty);
+    });
+  });
 }
