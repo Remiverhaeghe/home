@@ -107,4 +107,37 @@ void main() {
       expect(vNotice.body, contains('économie de batterie'));
     });
   });
+
+  group('capteurs isolés muets', () {
+    final vNow = DateTime(2026, 12, 5, 15);
+    final vHealth = const ReadHealth()
+        .record('Salon', DateTime(2026, 12, 5, 14, 50), pOk: true)
+        .record('Cave', DateTime(2026, 12, 5, 10), pOk: true)
+        .record('Cave', DateTime(2026, 12, 5, 14), pOk: false)
+        .record('Grenier', DateTime(2026, 12, 4, 15), pOk: true);
+
+    test(
+      'seuls les capteurs sans relevé depuis deux heures sont signalés, le plus ancien d\'abord',
+      () {
+        final vSilent = silentSensors(vHealth, ['Salon', 'Cave', 'Grenier', 'Jamais lu'], vNow);
+
+        expect(vSilent.map((pS) => pS.name), ['Grenier', 'Cave']);
+        expect(vSilent.last.silent, const Duration(hours: 5));
+      },
+    );
+
+    test('la notification nomme les capteurs et dit que les autres répondent', () {
+      final vOne = silentSensorsNotice([(name: 'Cave', silent: const Duration(hours: 5))]);
+      final vTwo = silentSensorsNotice([
+        (name: 'Grenier', silent: const Duration(days: 1)),
+        (name: 'Cave', silent: const Duration(hours: 5)),
+      ]);
+
+      expect(vOne.title, 'Un capteur ne répond plus');
+      expect(vOne.body, contains('Cave (5 h)'));
+      expect(vOne.body, contains('Les autres capteurs répondent'));
+      expect(vTwo.title, '2 capteurs ne répondent plus');
+      expect(vTwo.body, contains('Grenier (1 j), Cave (5 h)'));
+    });
+  });
 }

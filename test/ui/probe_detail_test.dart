@@ -127,6 +127,8 @@ void main() {
       ),
     );
 
+    await pTester.tap(find.text('Sondes du poêle et des clims'));
+    await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('probe-clim:h')));
     await pTester.pumpAndSettle();
 
