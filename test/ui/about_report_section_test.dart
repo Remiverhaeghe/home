@@ -107,6 +107,7 @@ void main() {
       await pTester.pump();
     }
     expect(find.text('Dépôt impossible : jeton refusé par le récepteur.'), findsOneWidget);
+    expect(vStore.saved.nightly, isTrue);
   });
 
   testWidgets('sans réglage, Envoyer au PC demande l\'adresse, le port et le jeton', (
@@ -140,6 +141,8 @@ void main() {
 
     await pTester.enterText(find.byKey(const Key('pc-host')), '192.168.1.20');
     await pTester.enterText(find.byKey(const Key('pc-token')), 'abcdefgh');
+    await pTester.pump();
+    await pTester.tap(find.byKey(const Key('pc-nightly')));
     await pTester.pump();
     await pTester.tap(find.byKey(const Key('pc-save')));
     for (var vTry = 0; vTry < 20 && vLink.sent.isEmpty; vTry++) {
