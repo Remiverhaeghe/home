@@ -76,7 +76,11 @@ class _AboutReportSectionState extends State<AboutReportSection> {
   }
 
   Future<void> _configure() async {
-    final vNew = await askPcBridge(context, await _bridge.load());
+    final vCurrent = await _bridge.load();
+    if (!mounted) {
+      return;
+    }
+    final vNew = await askPcBridge(context, vCurrent);
     if (vNew != null) {
       await _bridge.save(vNew);
     }

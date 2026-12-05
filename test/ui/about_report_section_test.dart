@@ -103,6 +103,9 @@ void main() {
       await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
       await pTester.pump();
     }
+    // Le second message attend que le premier disparaisse
+    await pTester.pump(const Duration(seconds: 5));
+    await pTester.pump(const Duration(seconds: 1));
     expect(find.text('Dépôt impossible : jeton refusé par le récepteur.'), findsOneWidget);
   });
 

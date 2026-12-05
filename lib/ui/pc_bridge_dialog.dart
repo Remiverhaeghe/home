@@ -42,12 +42,13 @@ class _PcBridgeDialogState extends State<_PcBridgeDialog> {
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
 
-    return AlertDialog(
-      title: Text(vTexts.pcBridgeTitle),
-      content: SingleChildScrollView(
-        child: ListenableBuilder(
-          listenable: Listenable.merge([_host, _port, _token]),
-          builder: (pContext, _) => Column(
+    // Tout le dialogue se reconstruit à chaque frappe : le bouton suit la validité du réglage
+    return ListenableBuilder(
+      listenable: Listenable.merge([_host, _port, _token]),
+      builder: (pContext, _) => AlertDialog(
+        title: Text(vTexts.pcBridgeTitle),
+        content: SingleChildScrollView(
+          child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -79,15 +80,15 @@ class _PcBridgeDialogState extends State<_PcBridgeDialog> {
             ],
           ),
         ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+          FilledButton(
+            key: const Key('pc-save'),
+            onPressed: _value.isValid ? () => Navigator.pop(pContext, _value) : null,
+            child: Text(vTexts.pcBridgeSave),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
-        FilledButton(
-          key: const Key('pc-save'),
-          onPressed: _value.isValid ? () => Navigator.pop(pContext, _value) : null,
-          child: Text(vTexts.pcBridgeSave),
-        ),
-      ],
     );
   }
 }
