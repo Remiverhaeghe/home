@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/heat_field.dart';
 import 'package:home/logic/heat_sources.dart';
 import 'package:home/logic/house_plan.dart';
 import 'package:home/logic/plan_devices.dart';
