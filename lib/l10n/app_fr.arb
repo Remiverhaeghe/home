@@ -138,6 +138,8 @@
   "@dashQuickFloorScene": {"placeholders": {"floor": {"type": "int"}, "name": {"type": "String"}}},
   "dashBlockPlan": "Plan de la maison",
   "dashPlanTitle": "Plan",
+  "dashPlanHeatLabel": "Carte de chaleur de l'étage",
+  "dashPlanHeatHint": "Une ligne fine tous les demi-degrés ; la chaleur s'arrête aux murs.",
   "dashStatusQuiet": "Rien à signaler : aucune alerte, pas de chauffage en marche.",
   "dashStatusAlerts": "{count, plural, one{1 alerte} other{{count} alertes}}",
   "@dashStatusAlerts": {"placeholders": {"count": {"type": "int"}}},

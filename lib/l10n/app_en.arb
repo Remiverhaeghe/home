@@ -136,6 +136,8 @@
   "@dashQuickFloorScene": {"placeholders": {"floor": {"type": "int"}, "name": {"type": "String"}}},
   "dashBlockPlan": "House plan",
   "dashPlanTitle": "Plan",
+  "dashPlanHeatLabel": "Heat map of the floor",
+  "dashPlanHeatHint": "One thin line every half degree; heat stops at the walls.",
   "dashStatusQuiet": "Nothing to report: no alert, no heating running.",
   "dashStatusAlerts": "{count, plural, one{1 alert} other{{count} alerts}}",
   "dashStatusClims": "{count, plural, one{1 A/C on} other{{count} A/Cs on}}",

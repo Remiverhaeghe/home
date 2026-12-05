@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/house.dart';
+import '../logic/heat_points.dart';
 import '../logic/house_plan.dart';
 import '../logic/reading.dart';
 import '../logic/rooms.dart';
 import '../state/house_plan_controller.dart';
 import 'dashboard_title.dart';
 import 'house_screen.dart' show floorName;
+import 'plan_heat_map.dart';
 import 'plan_heat.dart';
 import 'units_scope.dart';
 
@@ -77,15 +79,34 @@ class _DashboardPlanBlockState extends State<DashboardPlanBlock> {
                 ],
               ),
             const SizedBox(height: 8),
-            PlanMiniature(
-              plan: vPlan,
-              floor: vFloor,
-              temps: planRoomTemps(widget.sensors, widget.house),
-              onTap: widget.onOpen == null ? null : () => widget.onOpen!(pContext),
-            ),
+            _floorView(pContext, vPlan, vFloor),
           ],
         );
       },
+    );
+  }
+
+  /// Le champ de chaleur quand au moins deux capteurs sont posés sur l'étage, sinon le plan en
+  /// cases colorées.
+  Widget _floorView(BuildContext pContext, HousePlan pPlan, int pFloor) {
+    final vTemps = planRoomTemps(widget.sensors, widget.house);
+    final VoidCallback? vTap = widget.onOpen == null ? null : () => widget.onOpen!(pContext);
+    final vHeat = heatPointsOf(
+      plan: pPlan,
+      floor: pFloor,
+      sensors: widget.sensors,
+      house: widget.house,
+    );
+    if (vHeat.placed < 2) {
+      return PlanMiniature(plan: pPlan, floor: pFloor, temps: vTemps, onTap: vTap);
+    }
+
+    return PlanHeatMap(
+      plan: pPlan,
+      floor: pFloor,
+      points: vHeat.points,
+      temps: vTemps,
+      onTap: vTap,
     );
   }
 }
