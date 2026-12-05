@@ -28,22 +28,27 @@ class BackupHealthSection extends StatelessWidget {
 
     final vGood = HomeColors.of(pContext).good;
 
-    Widget line(IconData pIcon, Color pColor, String pText, Key pKey, {bool pWarn = false}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Icon(pIcon, size: 16, color: pColor),
+    Widget line(IconData pIcon, Color pColor, String pText, Key pKey, {bool pWarn = false}) =>
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(pIcon, size: 16, color: pColor),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  pText,
+                  key: pKey,
+                  style: pWarn ? TextStyle(color: vWarn) : null,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(pText, key: pKey, style: pWarn ? TextStyle(color: vWarn) : null),
-          ),
-        ],
-      ),
-    );
+        );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,7 +79,12 @@ class BackupHealthSection extends StatelessWidget {
         ],
         const SizedBox(height: 4),
         if (unreadable.isEmpty)
-          line(Icons.check_circle_outline, vGood, vTexts.backupHealthFilesOk, const Key('backup-health-ok'))
+          line(
+            Icons.check_circle_outline,
+            vGood,
+            vTexts.backupHealthFilesOk,
+            const Key('backup-health-ok'),
+          )
         else
           line(
             Icons.error_outline,
