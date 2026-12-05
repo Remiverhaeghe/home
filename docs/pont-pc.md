@@ -35,7 +35,9 @@ affichés par le récepteur, puis les garde (`pont-pc.json`, privé, hors sauveg
 - les journaux présents : erreurs, détail, réglages changés, historique des alertes, temps de
   réponse, commandes natives.
 
-Le dépôt s'arrête au premier refus. Les identifiants du cloud Daikin (`onecta.json`) et le jeton du
+Le dépôt s'arrête au premier refus.
+
+Depuis l'écran de diagnostic d'un TP357, « Envoyer les trames au PC » dépose toutes les trames brutes reçues (pas seulement les 300 affichées) dans `home-tp357-<période>-aaaammjj-hhmmss.txt` : un en-tête (capteur, période, nombre, date) puis une ligne hexadécimale par trame, de quoi décoder la pile ou l'historique sur le PC. Les identifiants du cloud Daikin (`onecta.json`) et le jeton du
 pont (`pont-pc.json`) ne partent jamais : ils ne figurent dans aucune de ces listes.
 
 ## Ce qui est protégé
