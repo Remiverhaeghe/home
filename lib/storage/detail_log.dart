@@ -1,7 +1,10 @@
 import 'dart:io';
 
+import '../logic/ac_units.dart';
 import '../logic/detail_log.dart';
 import '../logic/error_log.dart';
+import '../logic/house.dart';
+import '../logic/log_labels.dart';
 
 /// Journal détaillé, activable : l'appli écrit le fichier d'activation, le service d'arrière-plan
 /// le lit à chaque tour. Désactivé, [note] ne fait rien.
@@ -62,11 +65,13 @@ class MemoryDetailLog implements DetailLog {
 /// Fichiers `journal-detail.txt` et `journal-detail-actif` dans le dossier privé de l'appli.
 class FileDetailLog implements DetailLog {
   FileDetailLog(Directory pFolder, {DateTime Function()? pNow})
-    : _file = File('${pFolder.path}/journal-detail.txt'),
+    : _folder = pFolder,
+      _file = File('${pFolder.path}/journal-detail.txt'),
       _flag = File('${pFolder.path}/journal-detail-actif'),
       _initialised = File('${pFolder.path}/journal-detail-initialise'),
       _now = pNow ?? DateTime.now;
 
+  final Directory _folder;
   final File _file;
   final File _flag;
   final File _initialised;
@@ -108,13 +113,40 @@ class FileDetailLog implements DetailLog {
     return vWrite;
   }
 
+  LogLabels? _labels;
+  DateTime? _labelsAt;
+
+  /// Lieux des capteurs et des clims, relus au plus une fois par minute : le service d'arrière-plan
+  /// écrit dans le même dossier que l'appli et n'a pas d'autre accès à la maison.
+  Future<LogLabels> _labelsNow() async {
+    final vCached = _labels;
+    final vAt = _labelsAt;
+    if (vCached != null && vAt != null && _now().difference(vAt) < const Duration(minutes: 1)) {
+      return vCached;
+    }
+    try {
+      final vHouseFile = File('${_folder.path}/maison.json');
+      final vUnitsFile = File('${_folder.path}/climatisations.json');
+      _labels = buildLogLabels(
+        await vHouseFile.exists() ? parseHouse(await vHouseFile.readAsString()) : const House(),
+        await vUnitsFile.exists() ? parseAcUnits(await vUnitsFile.readAsString()) : const [],
+      );
+    } on Object {
+      _labels = const LogLabels();
+    }
+    _labelsAt = _now();
+
+    return _labels!;
+  }
+
   Future<void> _write(String pTopic, String pMessage) async {
     try {
       if (!await isOn()) {
         return;
       }
       final vOld = await read();
-      final vLine = detailEntry(_now(), pTopic, pMessage);
+      final vLabels = await _labelsNow();
+      final vLine = detailEntry(_now(), vLabels.decorate(pTopic), vLabels.decorate(pMessage));
       await _file.writeAsString(
         trimLog(appendDetail(vOld, vLine), pMax: maxDetailLines),
         flush: true,
