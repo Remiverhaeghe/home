@@ -778,6 +778,8 @@
   "periodMonth": "30 days",
   "periodAll": "All",
   "trendsGridTitle": "Average temperature by hour and day",
+  "roomsAnalysisTitle": "Analyses",
+  "roomsAnalysisRisk": "A risk of condensation or mould needs watching.",
   "roomsRankingTitle": "Comfort over 7 days",
   "roomsRankingLine": "{rank}. {room}: {share} % of the time in the comfort range",
   "roomsRankingHint": "Comfort range: 18 to 24 °C and 40 to 60 % humidity.",
