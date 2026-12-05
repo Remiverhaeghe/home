@@ -231,7 +231,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 ## Maison vivante (5 décembre 2026)
 
 - [x] Accueil : le plan en petit devient un champ de chaleur dès deux capteurs posés sur l'étage (courbes tous les demi-degrés, murs qui coupent le champ)
-- [ ] Champ de chaleur : brancher l'état du poêle (bosse locale) et des clims qui soufflent
+- [x] Champ de chaleur : brancher l'état du poêle (bosse locale) et des clims qui soufflent (accueil ; l'onglet Maison les reprend ensuite)
 - [ ] Onglet Maison : le champ de chaleur en vue principale, étage au choix, curseur d'heure qui rejoue la journée d'après les relevés
 - [ ] Pièce : vue de dessus et vue de côté (coupe sous le rampant, hauteur, mezzanine) sur un même écran, et vue 3D en perspective qu'on fait tourner, dessinées à la main sans bibliothèque
 - [ ] Pièce : cadran de 24 h (heures creuses, soleil, objectif « prête à 19 h ») et frise de la journée de toutes les pièces

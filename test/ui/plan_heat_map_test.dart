@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/heat_field.dart';
 import 'package:home/logic/house.dart';
 import 'package:home/logic/house_plan.dart';
+import 'package:home/logic/plan_devices.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/state/house_plan_controller.dart';
 import 'package:home/storage/house_plan_store.dart';
@@ -139,5 +140,49 @@ void main() {
 
     expect(find.byKey(const Key('heat-map')), findsNothing);
     expect(find.text('Salon\n22,0 °C'), findsOneWidget);
+  });
+
+  testWidgets('le poêle allumé devient un foyer du champ de l\'accueil', (pTester) async {
+    final vWithStove = HousePlan(
+      rooms: vPlan.rooms,
+      devices: [
+        ...vPlan.devices,
+        const PlacedDevice(kind: PlanDeviceKind.stove, ref: 'poele', floor: 0, x: 4000, y: 3000),
+      ],
+    );
+    final vController = HousePlanController(MemoryHousePlanStore(vWithStove));
+    await vController.load(seed: vHouse);
+
+    Future<int> sourcesWith(bool pOn) async {
+      await pTester.pumpWidget(
+        localized(
+          Scaffold(
+            body: ListView(
+              children: [
+                DashboardPlanBlock(
+                  plan: vController,
+                  sensors: vSensors,
+                  house: vHouse,
+                  onOpen: null,
+                  infos: [
+                    PlanDeviceInfo(
+                      kind: PlanDeviceKind.stove,
+                      ref: 'poele',
+                      name: 'Poêle',
+                      on: pOn,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      return pTester.widget<PlanHeatMap>(find.byType(PlanHeatMap)).sources.length;
+    }
+
+    expect(await sourcesWith(true), 1);
+    expect(await sourcesWith(false), 0);
   });
 }

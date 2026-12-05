@@ -195,6 +195,7 @@ class DashboardScreen extends StatelessWidget {
         sensors: controller.sensors,
         house: vHouse,
         onOpen: onOpenPlan,
+        infos: deviceInfos?.call() ?? const [],
       ),
       DashBlock.quick => DashboardQuickBlock(
         clock: clock,
