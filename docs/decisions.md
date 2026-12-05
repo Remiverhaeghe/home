@@ -1016,3 +1016,8 @@ Décision : `HouseHeatSection` reçoit l'état des appareils et calcule les foye
 Contexte : la coupe de côté supposait un plafond plat de 2,5 m, faux sous un toit en pente.
 Décision : `PlanRoom.ceiling` (`room_ceiling.dart`) garde la hauteur au plus haut et, pour un rampant, la hauteur au mur bas et le côté du plan où il se trouve. La hauteur varie linéairement entre les deux murs de la pièce. Elle se saisit dans la fiche de la pièce du plan et s'écrit dans le fichier du plan (clé `ceiling`, absente si rien n'est saisi). La coupe dessine un plafond en escalier et laisse sans valeur les cases au-dessus ; l'étagement de 0,3 °C/m suit la hauteur locale.
 Écarté : plusieurs pans ou mezzanine (un seul pan suffit pour les combles courants) ; deviner la pente d'après les capteurs.
+## 2026-12-05 : foyers dans la fiche de la pièce
+
+Contexte : la fiche d'une pièce montrait le champ sans le poêle ni les clims, alors que l'accueil et l'onglet Maison les montraient.
+Décision : l'onglet Maison passe l'état des appareils à la fiche qu'il ouvre ; les vues de dessus et de côté en tirent les mêmes foyers (`heat_sources.dart`). La fiche ouverte par un lien de pièce n'a pas cet état et montre les capteurs seuls.
+Écarté : faire remonter l'état des appareils jusqu'à chaque lien de pièce pour un seul foyer de plus.
