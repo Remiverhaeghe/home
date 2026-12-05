@@ -14,6 +14,7 @@ import '../state/plan_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/season_store.dart';
 import 'heating_cost_bars.dart';
+import 'heat_ready_card.dart';
 import 'heating_insights_section.dart';
 import 'heating_more_section.dart';
 import 'forecast_section.dart';
@@ -197,6 +198,8 @@ class HeatingReportScreen extends StatelessWidget {
                 ),
               if (plan != null && sensors != null && ac.units.isNotEmpty)
                 HeatingPlusSection(ac: ac, plan: plan!, sensors: sensors!, now: vNow),
+              if (plan != null && sensors != null && ac.units.isNotEmpty)
+                HeatReadyCard(ac: ac, plan: plan!, sensors: sensors!, now: vNow),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(onPressed: () => _edit(pContext), child: Text(vTexts.heatingSet)),

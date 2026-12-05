@@ -27,11 +27,35 @@ class RuleFlow extends StatelessWidget {
     return RuleFlowDiagram(
       key: Key('rule-flow-${rule.key}'),
       conditions: vConditions,
+      conditionIcons: [
+        ruleMetricIcon(rule.metric),
+        for (final vCondition in rule.conditions) ruleConditionIcon(vCondition),
+      ],
       anyCondition: rule.anyCondition,
       actionText: vTexts.ruleFlowAction(unitName, ruleActionName(vTexts, rule.action)),
+      actionIcon: ruleActionIcon(rule.action),
     );
   }
 }
+
+/// Icône de la mesure d'une condition.
+IconData ruleMetricIcon(AutoMetric pMetric) =>
+    pMetric == AutoMetric.temperature ? Icons.thermostat : Icons.water_drop;
+
+/// Icône d'une condition en plus : la mesure d'un autre capteur, ou le poêle.
+IconData ruleConditionIcon(AutoCondition pCondition) => switch (pCondition.kind) {
+  AutoConditionKind.sensor => ruleMetricIcon(pCondition.metric ?? AutoMetric.temperature),
+  AutoConditionKind.stoveOn => Icons.local_fire_department,
+  AutoConditionKind.stoveOff => Icons.local_fire_department_outlined,
+};
+
+/// Icône de l'action sur la clim.
+IconData ruleActionIcon(AutoActionKind pAction) => switch (pAction) {
+  AutoActionKind.powerOff => Icons.power_settings_new,
+  AutoActionKind.cool => Icons.ac_unit,
+  AutoActionKind.heat => Icons.whatshot,
+  AutoActionKind.auto => Icons.autorenew,
+};
 
 /// Le logigramme lui-même : une boîte par condition, reliées par « et » (ou « ou » entre les
 /// conditions en plus), puis la boîte de l'action. La première condition est celle du capteur de la
@@ -44,11 +68,17 @@ class RuleFlowDiagram extends StatelessWidget {
     required this.anyCondition,
     required this.actionText,
     this.onRemove,
+    this.conditionIcons,
+    this.actionIcon,
   });
 
   final List<String> conditions;
   final bool anyCondition;
   final String actionText;
+
+  /// Une icône par condition, dans le même ordre ; une icône neutre quand elle manque.
+  final List<IconData>? conditionIcons;
+  final IconData? actionIcon;
   final void Function(int pExtraIndex)? onRemove;
 
   @override
@@ -65,12 +95,22 @@ class RuleFlowDiagram extends StatelessWidget {
           _Box(
             text: conditions[vIndex],
             color: vScheme.secondaryContainer,
+            accent: vScheme.secondary,
+            icon: conditionIcons != null && vIndex < conditionIcons!.length
+                ? conditionIcons![vIndex]
+                : Icons.rule,
             onRemove: vIndex > 0 && onRemove != null ? () => onRemove!(vIndex - 1) : null,
             removeTooltip: vTexts.ruleCondRemove,
           ),
         ],
         const _Link(),
-        _Box(text: actionText, color: vScheme.primaryContainer, bold: true),
+        _Box(
+          text: actionText,
+          color: vScheme.primaryContainer,
+          accent: vScheme.primary,
+          icon: actionIcon ?? Icons.bolt,
+          bold: true,
+        ),
       ],
     );
   }
@@ -80,6 +120,8 @@ class _Box extends StatelessWidget {
   const _Box({
     required this.text,
     required this.color,
+    required this.accent,
+    required this.icon,
     this.bold = false,
     this.onRemove,
     this.removeTooltip,
@@ -87,22 +129,33 @@ class _Box extends StatelessWidget {
 
   final String text;
   final Color color;
+
+  /// Teinte de la pastille d'icône et du filet de la boîte.
+  final Color accent;
+  final IconData icon;
   final bool bold;
   final VoidCallback? onRemove;
   final String? removeTooltip;
 
   @override
   Widget build(BuildContext pContext) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(10)),
+    padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.55),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: accent.withValues(alpha: 0.35)),
+    ),
     child: Row(
       children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(color: accent.withValues(alpha: 0.22), shape: BoxShape.circle),
+          child: Icon(icon, size: 20, color: accent),
+        ),
+        const SizedBox(width: 10),
         Expanded(
-          child: Text(
-            text,
-            textAlign: TextAlign.center,
-            style: bold ? const TextStyle(fontWeight: FontWeight.w600) : null,
-          ),
+          child: Text(text, style: bold ? const TextStyle(fontWeight: FontWeight.w600) : null),
         ),
         if (onRemove != null)
           IconButton(
@@ -116,20 +169,35 @@ class _Box extends StatelessWidget {
   );
 }
 
+/// Trait qui relie deux boîtes, avec une flèche et, entre deux conditions, une pastille « et » ou
+/// « ou ».
 class _Link extends StatelessWidget {
   const _Link({this.text});
 
   final String? text;
 
   @override
-  Widget build(BuildContext pContext) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 2),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+  Widget build(BuildContext pContext) {
+    final vScheme = Theme.of(pContext).colorScheme;
+    final vLine = Container(width: 2, height: 8, color: vScheme.outlineVariant);
+
+    return Column(
       children: [
-        const Icon(Icons.arrow_downward, size: 16),
-        if (text != null) ...[const SizedBox(width: 4), Text(text!)],
+        vLine,
+        if (text != null)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: vScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+              child: Text(text!, style: Theme.of(pContext).textTheme.labelMedium),
+            ),
+          ),
+        if (text != null) vLine,
+        Icon(Icons.arrow_downward, size: 16, color: vScheme.outline),
       ],
-    ),
-  );
+    );
+  }
 }
