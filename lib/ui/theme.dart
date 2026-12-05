@@ -155,7 +155,6 @@ ThemeData buildTheme({Brightness pBrightness = Brightness.dark, bool pContrast =
       backgroundColor: vScheme.surfaceContainerHigh,
     ),
     snackBarTheme: SnackBarThemeData(
-      behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
 
