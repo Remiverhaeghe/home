@@ -37,9 +37,7 @@ class AnalysisCard extends StatelessWidget {
                   child: Icon(icon, size: 20, color: color),
                 ),
                 const SizedBox(width: 12),
-                Expanded(
-                  child: Text(title, style: Theme.of(pContext).textTheme.titleMedium),
-                ),
+                Expanded(child: Text(title, style: Theme.of(pContext).textTheme.titleMedium)),
               ],
             ),
             const SizedBox(height: 8),

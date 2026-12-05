@@ -68,9 +68,7 @@ class AnalysisSection extends StatelessWidget {
           color: vMold.level == MoldLevel.low ? vColors.good : vColors.warning,
           text: switch (vMold.level) {
             MoldLevel.low => vTexts.analysisMoldLow,
-            MoldLevel.watch => vTexts.analysisMoldWatch(
-              vNumber.format(vMold.longestHours.round()),
-            ),
+            MoldLevel.watch => vTexts.analysisMoldWatch(vNumber.format(vMold.longestHours.round())),
             MoldLevel.high => vTexts.analysisMoldHigh(vNumber.format(vMold.longestHours.round())),
           },
         ),
