@@ -107,7 +107,6 @@ void main() {
       await pTester.pump();
     }
     expect(find.text('Dépôt impossible : jeton refusé par le récepteur.'), findsOneWidget);
-    expect(vStore.saved.nightly, isTrue);
   });
 
   testWidgets('sans réglage, Envoyer au PC demande l\'adresse, le port et le jeton', (
@@ -151,6 +150,7 @@ void main() {
     }
 
     expect(vStore.saved.host, '192.168.1.20');
+    expect(vStore.saved.nightly, isTrue);
     expect(vLink.sent, hasLength(1));
   });
 
