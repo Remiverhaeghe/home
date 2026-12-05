@@ -66,7 +66,9 @@ LogLabels buildLogLabels(House pHouse, List<AcUnit> pUnits) {
     }
   }
   for (final vUnit in pUnits) {
-    final vSensorPlace = vUnit.sensorName == null ? '' : placeLabel(pHouse.placeOf(vUnit.sensorName!));
+    final vSensorPlace = vUnit.sensorName == null
+        ? ''
+        : placeLabel(pHouse.placeOf(vUnit.sensorName!));
     rEntries[maskHost(vUnit.host)] = [
       'clim ${vUnit.name}',
       if (vSensorPlace.isNotEmpty) vSensorPlace,
