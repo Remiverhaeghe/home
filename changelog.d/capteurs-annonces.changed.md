@@ -1,2 +1,4 @@
 - Lecture manuelle des capteurs : attente de 35 s par capteur au lieu de 20 s, pour moins de capteurs muets.
 - Relevé en arrière-plan : écoute des annonces Bluetooth (premier tour, puis tous les 12 tours) et contenu brut noté dans le journal détaillé, pour savoir si la mesure ou la pile s'y trouvent.
+- Un capteur muet depuis plusieurs tours est relu avec une attente de 35 s (20 s avant), pour qu'un capteur lent puisse revenir.
+- Quand aucun capteur n'a répondu pendant un tour, l'écoute des annonces part au tour suivant sans attendre, pour distinguer un Bluetooth sourd de capteurs muets.

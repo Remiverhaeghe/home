@@ -55,6 +55,10 @@ class ReadingsTaskHandler extends TaskHandler {
   static const _listenFor = Duration(seconds: 5);
   var _roundsSinceListen = _listenEvery;
 
+  /// Le tour précédent n'a lu aucun capteur : l'écoute de contrôle part sans attendre, pour savoir
+  /// si le Bluetooth entend encore les capteurs (panne du téléphone) ou non (capteurs muets).
+  var _lastRoundAllMissed = false;
+
   final _link = BleTp357Link();
   var _busy = false;
   DateTime? _lastRound;
@@ -336,7 +340,7 @@ class ReadingsTaskHandler extends TaskHandler {
   /// Écoute les annonces des capteurs et en note le contenu brut : c'est ce qui dira si la mesure ou
   /// la pile y figurent, donc si une lecture sans connexion est possible.
   Future<void> _listen(DetailLog pDetail, int pExpected) async {
-    if (_roundsSinceListen < _listenEvery) {
+    if (_roundsSinceListen < _listenEvery && !_lastRoundAllMissed) {
       _roundsSinceListen++;
       return;
     }
@@ -422,6 +426,7 @@ class ReadingsTaskHandler extends TaskHandler {
       for (final vRank in vMissed) {
         await _giveUp(vFiles, vDevices[vRank]);
       }
+      _lastRoundAllMissed = vDevices.isNotEmpty && vMissed.length == vDevices.length;
       await _logMisses(vFolder, vFiles, vDevices, vMissed, DateTime.now());
       await _plan(vFolder, vDetail);
       await _summary(vFolder, vDetail);
