@@ -70,6 +70,9 @@ class ReadingsTaskHandler extends TaskHandler {
   var _outageRounds = 0;
   DateTime? _outageNotified;
 
+  /// Dernière notification pour des capteurs isolés muets.
+  DateTime? _silentNotified;
+
   /// Note un événement du service lui-même, avant tout tour : sans elle, un service qui ne tourne
   /// jamais ne laisse aucune trace.
   Future<void> _note(String pMessage) async {
@@ -248,6 +251,7 @@ class ReadingsTaskHandler extends TaskHandler {
         _outageRounds = 0;
         _outageNotified = null;
       }
+      await _notifySilent(pFiles, pDevices, pNow);
       final vSilent = [
         for (final vRank in pMissed)
           if (shouldLogMiss(_misses[pDevices[vRank].id] ?? 0))
@@ -261,6 +265,29 @@ class ReadingsTaskHandler extends TaskHandler {
     } on Object {
       // Le journal ne doit jamais arrêter les relevés
     }
+  }
+
+  /// Prévient quand un ou plusieurs capteurs restent muets depuis des heures alors que d'autres
+  /// répondent : le Bluetooth marche, c'est le capteur (pile, portée) qu'il faut regarder.
+  Future<void> _notifySilent(
+    BackgroundFiles pFiles,
+    List<FollowedDevice> pDevices,
+    DateTime pNow,
+  ) async {
+    final vSilent = silentSensors(await pFiles.loadHealth(), [
+      for (final vDevice in pDevices) vDevice.name,
+    ], pNow);
+    if (vSilent.isEmpty) {
+      _silentNotified = null;
+
+      return;
+    }
+    if (_silentNotified != null && pNow.difference(_silentNotified!) < outageNotifyEvery) {
+      return;
+    }
+    final vNotice = silentSensorsNotice(vSilent);
+    await _notifier.showSummary(vNotice.title, vNotice.body, pId: silentSensorNotificationId);
+    _silentNotified = pNow;
   }
 
   /// Note le tour dans la santé du relevé ; un échec ici ne doit jamais arrêter les relevés.
