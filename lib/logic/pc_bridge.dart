@@ -9,8 +9,9 @@ import 'daikin.dart';
 /// Port que le récepteur écoute par défaut.
 const defaultBridgePort = 8765;
 
-/// Taille maximale d'un dépôt ; le récepteur la refuse aussi.
-const maxBridgeBytes = 2 * 1024 * 1024;
+/// Taille maximale d'un fichier déposé (une sauvegarde avec des mois de relevés pèse plusieurs Mo) ;
+/// le récepteur la refuse aussi.
+const maxBridgeBytes = 25 * 1024 * 1024;
 
 class PcBridge {
   const PcBridge({this.host = '', this.port = defaultBridgePort, this.token = ''});

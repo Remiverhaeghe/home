@@ -1,0 +1,1 @@
+« Tout envoyer au PC » : le pont dépose d'un coup le rapport, la sauvegarde, le fichier d'échange des capteurs, les dimensions des pièces et tous les journaux, sous des noms datés, sans jamais envoyer les identifiants du cloud ni le jeton du pont. Taille maximale d'un fichier portée à 25 Mo.

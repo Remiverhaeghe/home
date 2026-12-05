@@ -23,7 +23,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 PORT_PAR_DEFAUT = 8765
-TAILLE_MAX = 2 * 1024 * 1024
+TAILLE_MAX = 25 * 1024 * 1024
 NOM_SUR = re.compile(r"[^A-Za-z0-9._-]")
 
 

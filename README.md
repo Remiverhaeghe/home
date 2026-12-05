@@ -16,7 +16,7 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Journal détaillé : relevés, service d'arrière-plan et climatisations (permission du réseau local, chaque requête, recherche) sont notés, avec la version de l'APK en tête des exports (voir « À propos »).
 - Rôle de l'appareil dans « À propos » : normal, ou relais pour un appareil resté à la maison (en suspens, en attente d'un serveur à la maison ; voir `docs/decisions.md`).
 - Fiabilité et dépannage : temps de réponse des clims, du poêle et des relais, carte des trous de relevé sur 30 jours (trous en pointillés sur les courbes), « Tout tester » (service, batterie, réseau local, Bluetooth, clims, poêle), journal filtrable par sujet ou par mot, chronologie des alertes et des commandes.
-- Pont vers le PC : le rapport de problème se dépose par le Wi-Fi de la maison dans un dossier d'un ordinateur, sans envoi manuel (voir [docs/pont-pc.md](docs/pont-pc.md)).
+- Pont vers le PC : le rapport de problème, la sauvegarde, les fichiers d'échange et tous les journaux se déposent par le Wi-Fi de la maison dans un dossier d'un ordinateur, sans envoi manuel (voir [docs/pont-pc.md](docs/pont-pc.md)).
 - Écran de diagnostic de l'historique du capteur, qui affiche les trames brutes pour vérifier leur décodage (voir [docs/tp357.md](docs/tp357.md)).
 - Climatisations par le cloud Daikin Onecta (Chauffage, Climatisations, Ajouter, Avec mon compte Daikin Onecta) : pour les modules qui refusent l'accès local ; voir [docs/onecta.md](docs/onecta.md). Leur température de pièce est rangée avec les autres sondes.
 - Climatisations Daikin à module BRP069 : état, marche/arrêt, mode (auto, froid, chaud), consigne, et lien avec le capteur de la même pièce (voir [docs/daikin.md](docs/daikin.md)).

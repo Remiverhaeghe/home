@@ -7,7 +7,12 @@ class FakePcLink implements PcLink {
   String? failWith;
 
   @override
-  Future<void> send(PcBridge pBridge, String pFileName, List<int> pBytes) async {
+  Future<void> send(
+    PcBridge pBridge,
+    String pFileName,
+    List<int> pBytes, {
+    String pApp = 'home',
+  }) async {
     if (failWith != null) {
       throw PcLinkException(failWith!);
     }

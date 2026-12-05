@@ -6,14 +6,18 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/error_log.dart';
+import '../logic/atelier_link.dart';
 import '../logic/pc_bridge.dart';
+import '../logic/pc_pack.dart';
 import '../logic/probes.dart';
 import '../logic/problem_report.dart';
 import '../net/pc_link.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import '../storage/error_log_store.dart';
+import '../storage/house_store.dart';
 import '../storage/pc_bridge_store.dart';
+import '../storage/pc_pack_files.dart';
 import '../storage/probe_store.dart';
 import 'pc_bridge_dialog.dart';
 
@@ -86,25 +90,67 @@ class _AboutReportSectionState extends State<AboutReportSection> {
     }
   }
 
+  /// Pont prêt à servir : celui du réglage, ou celui que l'on saisit à l'instant. Null si on renonce.
+  Future<PcBridge?> _readyBridge() async {
+    final vBridge = await _bridge.load();
+    if (vBridge.isValid) {
+      return vBridge;
+    }
+    if (!mounted) {
+      return null;
+    }
+    final vNew = await askPcBridge(context, vBridge);
+    if (vNew == null) {
+      return null;
+    }
+    await _bridge.save(vNew);
+
+    return vNew;
+  }
+
   Future<void> _sendToPc() async {
     final vTexts = AppLocalizations.of(context);
     final vMessenger = ScaffoldMessenger.of(context);
-    var vBridge = await _bridge.load();
-    if (!vBridge.isValid) {
-      if (!mounted) {
-        return;
-      }
-      final vNew = await askPcBridge(context, vBridge);
-      if (vNew == null) {
-        return;
-      }
-      await _bridge.save(vNew);
-      vBridge = vNew;
+    final vBridge = await _readyBridge();
+    if (vBridge == null) {
+      return;
     }
     final vBytes = utf8.encode(await _report());
     try {
       await _link.send(vBridge, bridgeFileName(widget.clock()), vBytes);
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.pcBridgeSent)));
+    } on PcLinkException catch (pError) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.pcBridgeFailed(pError.reason))));
+    }
+  }
+
+  /// Rapport, sauvegarde, dimensions des pièces et tous les journaux, d'un seul geste. Le dépôt
+  /// s'arrête au premier refus : inutile d'insister si le PC ne répond pas.
+  Future<void> _sendAll() async {
+    final vTexts = AppLocalizations.of(context);
+    final vMessenger = ScaffoldMessenger.of(context);
+    final vBridge = await _readyBridge();
+    if (vBridge == null) {
+      return;
+    }
+    final vNow = widget.clock();
+    final vFolder = widget.files.folder;
+    final vHouse = await FileHouseStore(File('${vFolder.path}/maison.json')).load();
+    final vPack = buildPack(
+      pNow: vNow,
+      pReportName: bridgeFileName(vNow),
+      pReport: await _report(),
+      pData: await readPackData(vFolder),
+      pLogs: await readPackLogs(vFolder),
+      pRooms: atelierRooms(vHouse).isEmpty ? '' : atelierRoomsJson(vHouse),
+    );
+    var vDone = 0;
+    try {
+      for (final vFile in vPack) {
+        await _link.send(vBridge, vFile.name, utf8.encode(vFile.text));
+        vDone++;
+      }
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.pcBridgeAllSent(vDone))));
     } on PcLinkException catch (pError) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.pcBridgeFailed(pError.reason))));
     }
@@ -135,6 +181,12 @@ class _AboutReportSectionState extends State<AboutReportSection> {
               onPressed: _sendToPc,
               icon: const Icon(Icons.computer_outlined),
               label: Text(vTexts.pcBridgeSend),
+            ),
+            FilledButton.tonalIcon(
+              key: const Key('report-send-all-pc'),
+              onPressed: _sendAll,
+              icon: const Icon(Icons.drive_folder_upload_outlined),
+              label: Text(vTexts.pcBridgeSendAll),
             ),
             TextButton(
               key: const Key('report-pc-settings'),
