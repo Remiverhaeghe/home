@@ -31,6 +31,7 @@ RuleBuild buildRule({
   required String pSetpoint,
   required List<AutoRule> pExisting,
   List<AutoCondition> pConditions = const [],
+  bool pAnyCondition = false,
 }) {
   final vThreshold = parseNumber(pThreshold);
   if (vThreshold == null) {
@@ -69,6 +70,7 @@ RuleBuild buildRule({
       action: pAction,
       setpoint: vSetpoint,
       conditions: pConditions,
+      anyCondition: pAnyCondition && pConditions.length > 1,
     ),
   );
 }

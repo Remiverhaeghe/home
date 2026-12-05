@@ -205,6 +205,38 @@ void main() {
     expect(find.text('et'), findsNWidgets(2));
   });
 
+  testWidgets('une seule condition suffit quand on choisit « au moins une »', (pTester) async {
+    await open(pTester, pSensorNames: const ['Poêle (9F)']);
+
+    await pTester.tap(find.text('Ajouter une règle'));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.text('Température'));
+    await pTester.enterText(find.widgetWithText(TextField, 'Seuil'), '20');
+
+    expect(find.byKey(const Key('cond-mode-any')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('cond-stove-on')));
+    await pTester.pump();
+    await pTester.tap(find.byKey(const Key('cond-sensor')));
+    await pTester.pump();
+    await pTester.enterText(find.byKey(const Key('cond-threshold')), '22');
+    await pTester.tap(find.byKey(const Key('cond-add')));
+    await pTester.pump();
+    await pTester.tap(find.byKey(const Key('cond-mode-any')));
+    await pTester.pump();
+    await pTester.tap(find.text('Enregistrer'));
+    await pTester.pumpAndSettle();
+
+    final vRule = vStore.saved.rules.single;
+    expect(vRule.anyCondition, isTrue);
+
+    await pTester.tap(find.text(vRule.name));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('et'), findsOneWidget);
+    expect(find.text('ou'), findsOneWidget);
+  });
+
   testWidgets('une condition ajoutée se retire avant d\'enregistrer', (pTester) async {
     await open(pTester);
 

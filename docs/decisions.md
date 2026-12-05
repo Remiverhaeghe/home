@@ -834,3 +834,9 @@ Décision : `AutoRule` reçoit une liste `conditions` (autre capteur avec seuil,
 Contexte : chaque ligne de pièce alignait étage, « la plus fraîche », « la plus humide » et la plage d'humidité visée, soit trois à quatre fragments de texte pour une information le plus souvent « tout va bien ».
 Décision : une pastille d'état à gauche (couleur et icône, pour ne pas reposer sur la couleur seule), deux icônes à côté du nom avec le texte en infobulle et pour le lecteur d'écran, et la plage visée seulement quand l'humidité en sort. Les cartes de conseils gardent leurs phrases, qui portent une action.
 Écarté : supprimer le texte sans l'infobulle (perte pour le lecteur d'écran) ; refondre tout l'écran d'un coup (les sections du bas, plan, sondes, analyses, se reprennent une à une).
+
+## 2026-12-05 : « ou » entre les conditions en plus d'une règle
+
+Contexte : les conditions d'une règle se combinaient seulement par « et ». Rémi voulait couper la clim quand le poêle marche ou qu'un autre capteur dépasse un seuil.
+Décision : un réglage par règle, « Toutes les conditions » ou « Au moins une condition », visible dès qu'il y a deux conditions en plus. Le seuil du capteur de la clim reste toujours exigé : la règle se lit « seuil de la clim ET (condition 1 OU condition 2) ». Dans `automatismes.json`, `anyCondition: true` n'est écrit que pour ce cas, les anciens fichiers se lisent donc tels quels. Le logigramme met « ou » entre les conditions en plus.
+Écarté : des parenthèses et un éditeur de blocs libres (illisible sur téléphone, et rien de plus qu'un « et » de groupe n'est demandé aujourd'hui) ; un « ou » qui contourne le seuil de la clim (une règle ne se déclencherait plus sur la pièce qu'elle commande).

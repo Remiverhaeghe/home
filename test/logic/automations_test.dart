@@ -324,6 +324,50 @@ void main() {
       expect(run(vRule), isEmpty);
     });
 
+    test('avec « ou », une seule condition suffit, le seuil de la clim reste exigé', () {
+      const vConditions = [
+        AutoCondition.stove(pOn: true),
+        AutoCondition.sensor(
+          sensorName: 'Poêle (9F)',
+          metric: AutoMetric.temperature,
+          side: AutoSide.above,
+          threshold: 22,
+        ),
+      ];
+      final vRule = AutoRule(
+        name: 'Salon',
+        acHost: '192.168.1.20',
+        metric: AutoMetric.temperature,
+        side: AutoSide.above,
+        threshold: 20,
+        action: AutoActionKind.powerOff,
+        conditions: vConditions,
+        anyCondition: true,
+      );
+
+      // Poêle éteint, mais l'autre capteur est à 24 : la condition du capteur suffit
+      expect(run(vRule, pStoveOn: false), hasLength(1));
+      // Poêle en marche, capteur absent : celle du poêle suffit
+      expect(run(vRule, pStoveOn: true, pSensors: [_sensor()]), hasLength(1));
+      // Aucune des deux ne tient
+      expect(run(vRule, pStoveOn: false, pSensors: [_sensor()]), isEmpty);
+      // Le seuil de la clim ne se contourne pas
+      final vCold = AutoRule(
+        name: 'Salon',
+        acHost: '192.168.1.20',
+        metric: AutoMetric.temperature,
+        side: AutoSide.above,
+        threshold: 40,
+        action: AutoActionKind.powerOff,
+        conditions: vConditions,
+        anyCondition: true,
+      );
+      expect(run(vCold, pStoveOn: true), isEmpty);
+      // Le mode « ou » passe par le fichier
+      expect(parseAutoRules(autoRulesJson([vRule])).single.anyCondition, isTrue);
+      expect(parseAutoRules(autoRulesJson([withConditions(vConditions)])).single.anyCondition, isFalse);
+    });
+
     test('poêle éteint, et capteur au-dessous du seuil', () {
       expect(
         run(withConditions(const [AutoCondition.stove(pOn: false)]), pStoveOn: false),

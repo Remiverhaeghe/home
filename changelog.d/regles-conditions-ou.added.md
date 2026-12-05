@@ -1,0 +1,1 @@
+- Règles de pilotage : un choix « Toutes les conditions » ou « Au moins une condition » pour les conditions en plus, et un « ou » dans le logigramme.
