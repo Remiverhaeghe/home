@@ -116,12 +116,15 @@ void main() {
         .record('Cave', DateTime(2026, 12, 5, 14), pOk: false)
         .record('Grenier', DateTime(2026, 12, 4, 15), pOk: true);
 
-    test('seuls les capteurs sans relevé depuis deux heures sont signalés, le plus ancien d\'abord', () {
-      final vSilent = silentSensors(vHealth, ['Salon', 'Cave', 'Grenier', 'Jamais lu'], vNow);
+    test(
+      'seuls les capteurs sans relevé depuis deux heures sont signalés, le plus ancien d\'abord',
+      () {
+        final vSilent = silentSensors(vHealth, ['Salon', 'Cave', 'Grenier', 'Jamais lu'], vNow);
 
-      expect(vSilent.map((pS) => pS.name), ['Grenier', 'Cave']);
-      expect(vSilent.last.silent, const Duration(hours: 5));
-    });
+        expect(vSilent.map((pS) => pS.name), ['Grenier', 'Cave']);
+        expect(vSilent.last.silent, const Duration(hours: 5));
+      },
+    );
 
     test('la notification nomme les capteurs et dit que les autres répondent', () {
       final vOne = silentSensorsNotice([(name: 'Cave', silent: const Duration(hours: 5))]);

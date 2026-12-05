@@ -129,13 +129,13 @@ List<({String name, Duration silent})> silentSensors(
 
 /// Titre et texte de la notification pour des capteurs isolés muets. Le texte distingue ce que le
 /// relevé sait : les autres capteurs répondent, donc le Bluetooth du téléphone marche.
-({String title, String body}) silentSensorsNotice(
-  List<({String name, Duration silent})> pSilent,
-) {
+({String title, String body}) silentSensorsNotice(List<({String name, Duration silent})> pSilent) {
   final vList = pSilent.map((pS) => '${pS.name} (${outageDuration(pS.silent)})').join(', ');
 
   return (
-    title: pSilent.length == 1 ? 'Un capteur ne répond plus' : '${pSilent.length} capteurs ne répondent plus',
+    title: pSilent.length == 1
+        ? 'Un capteur ne répond plus'
+        : '${pSilent.length} capteurs ne répondent plus',
     body:
         '$vList. Les autres capteurs répondent : vérifie la pile du capteur muet, '
         'ou rapproche-le du téléphone.',
