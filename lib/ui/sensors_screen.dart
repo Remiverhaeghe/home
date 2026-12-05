@@ -378,6 +378,7 @@ class SensorsScreen extends StatelessWidget {
         pinRoom: pinRoom,
         files: files,
         saveFile: saveFile,
+        plan: housePlan,
       ),
     );
   }

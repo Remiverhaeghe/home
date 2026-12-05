@@ -1000,6 +1000,11 @@ Décision : `heat_sources.dart` tire les foyers de l'état des appareils posés 
 Contexte : l'onglet Maison s'ouvrait sur des cases d'une seule teinte par pièce ; le champ de chaleur n'était que sur l'accueil, à l'instant présent.
 Décision : `HouseHeatSection` ouvre l'onglet avec le champ d'un étage (pastilles d'étage) et un curseur de 49 positions, une demi-heure d'écart sur 24 h, la dernière étant « Maintenant ». `heat_replay.dart` rend les capteurs tels qu'ils étaient à l'heure choisie : relevés jusqu'à elle, et un capteur sans relevé de moins de 3 h avant elle est écarté, pour ne pas inventer une température. Sans aucun point, une phrase remplace la carte. Le curseur ne touche à aucun fichier : tout vient des relevés déjà gardés.
 Écarté : un onglet de plus dans la barre du bas (l'onglet Maison existe déjà) ; garder le dernier relevé connu de chaque capteur quel que soit son âge (la carte afficherait une chaleur qui n'existait plus).
+## 2026-12-05 : la pièce de dessus et de côté, coupe estimée
+
+Contexte : la fiche d'une pièce donnait des chiffres (moment, semaine, dimensions) mais aucun dessin de la pièce.
+Décision : `RoomViews` montre sur le même écran la vue de dessus (le champ de chaleur resserré sur la pièce, voisines estompées) et la vue de côté. `heat_slice.dart` prend le champ du plan sur une ligne à mi-profondeur de la première zone, et y ajoute un étagement vertical de 0,3 °C par mètre de plafond, centré sur la valeur du champ : la moyenne reste celle des capteurs, le haut est plus chaud. La hauteur vient de la fiche, sinon 2,5 m, et la page le dit. L'écart sol-plafond est annoncé comme estimé, pas mesuré.
+Écarté : placer des capteurs à une hauteur (le modèle n'a pas de hauteur de capteur) ; dessiner les rampants et la mezzanine (pas saisis dans le modèle, à ajouter avant de les montrer) ; deux écrans séparés.
 ## 2026-12-05 : foyers dans l'onglet Maison
 
 Contexte : le poêle et les clims chauffaient le champ de l'accueil mais pas celui de l'onglet Maison.

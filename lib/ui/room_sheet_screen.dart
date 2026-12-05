@@ -7,6 +7,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/climate_stats.dart';
 import '../logic/notes.dart';
 import '../logic/pdf_report.dart';
+import '../logic/plan_devices.dart';
 import '../logic/reading.dart';
 import '../logic/room_sheet.dart';
 import '../logic/site_budget.dart';
@@ -14,6 +15,7 @@ import '../state/drying_controller.dart';
 import '../state/site_budget_controller.dart';
 import '../storage/background_files.dart';
 import '../state/house_controller.dart';
+import '../state/house_plan_controller.dart';
 import '../state/notes_controller.dart';
 import '../state/sensors_controller.dart';
 import 'drying_section.dart';
@@ -23,6 +25,7 @@ import 'room_courses_section.dart';
 import 'site_budget_section.dart';
 import 'house_screen.dart' show floorName;
 import 'room_note_dialog.dart';
+import 'room_views.dart';
 import 'units_scope.dart';
 
 /// Fiche d'une pièce : mesure du moment, extrêmes de la semaine, dimensions, capteurs et notes.
@@ -38,6 +41,8 @@ class RoomSheetScreen extends StatelessWidget {
     this.pinRoom,
     this.files,
     this.saveFile,
+    this.plan,
+    this.deviceInfos,
     this.clock = DateTime.now,
   });
 
@@ -60,6 +65,12 @@ class RoomSheetScreen extends StatelessWidget {
 
   /// Enregistre un fichier ; sans lui, pas d'export PDF de la fiche.
   final Future<bool> Function(String pFileName, Uint8List pBytes)? saveFile;
+
+  /// Plan de la maison : avec lui, la fiche montre la pièce de dessus et de côté.
+  final HousePlanController? plan;
+
+  /// État des appareils posés, pour les foyers du champ de chaleur.
+  final List<PlanDeviceInfo> Function()? deviceInfos;
   final DateTime Function() clock;
 
   Future<void> _addNote(BuildContext pContext, String pRoom) async {
@@ -181,7 +192,7 @@ class RoomSheetScreen extends StatelessWidget {
         ],
       ),
       body: ListenableBuilder(
-        listenable: Listenable.merge([sensors, house, ?notes, ?budget]),
+        listenable: Listenable.merge([sensors, house, ?notes, ?budget, ?plan]),
         builder: (pContext, _) {
           final vSheet = roomSheet(
             room,
@@ -215,6 +226,17 @@ class RoomSheetScreen extends StatelessWidget {
                 key: const Key('sheet-now'),
               ),
               const SizedBox(height: 16),
+              if (plan != null) ...[
+                RoomViews(
+                  plan: plan!.plan,
+                  room: vSheet.room,
+                  sensors: sensors.sensors,
+                  house: house.house,
+                  infos: deviceInfos?.call() ?? const [],
+                  ceiling: vSheet.ceiling,
+                ),
+                const SizedBox(height: 16),
+              ],
               Text(vTexts.roomSheetWeek(vSheet.days), style: vTheme.titleMedium),
               Text(
                 vSheet.tempMin == null
