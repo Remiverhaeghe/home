@@ -22,7 +22,11 @@ final _now = DateTime(2026, 12, 7, 12);
 /// De 16 à 21 °C en 100 minutes, un relevé toutes les 5 minutes.
 List<Reading> _climb(DateTime pAt) => [
   for (var vStep = 0; vStep <= 20; vStep++)
-    Reading(at: pAt.add(Duration(minutes: 5 * vStep)), temp: 16 + 0.25 * vStep, humidity: 50),
+    Reading(
+      at: pAt.add(Duration(minutes: 5 * vStep)),
+      temp: 16 + 0.25 * vStep,
+      humidity: 50,
+    ),
 ];
 
 void main() {

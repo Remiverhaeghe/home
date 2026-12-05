@@ -151,7 +151,10 @@ class _HeatReadyCardState extends State<HeatReadyCard> {
               ),
             ),
             const SizedBox(height: 4),
-            Text(_result(vTexts, vUnits, vChosen.sensor, vTarget), key: const Key('heat-ready-result')),
+            Text(
+              _result(vTexts, vUnits, vChosen.sensor, vTarget),
+              key: const Key('heat-ready-result'),
+            ),
           ],
         ),
       ),
