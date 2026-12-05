@@ -187,10 +187,7 @@ List<HourForecast> _hours(Map<String, dynamic> pHourly, DateTime pDate) {
   for (var vIndex = 0; vIndex < vTimes.length; vIndex++) {
     final vText = vTimes[vIndex];
     final vAt = vText is String ? DateTime.tryParse(vText) : null;
-    if (vAt == null ||
-        vAt.year != pDate.year ||
-        vAt.month != pDate.month ||
-        vAt.day != pDate.day) {
+    if (vAt == null || vAt.year != pDate.year || vAt.month != pDate.month || vAt.day != pDate.day) {
       continue;
     }
     final vCode = _at(pHourly['weather_code'], vIndex);

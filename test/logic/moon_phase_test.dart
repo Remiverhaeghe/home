@@ -56,7 +56,11 @@ void main() {
   });
 
   test('la prochaine pleine lune est dans le futur, à moins d\'une lunaison', () {
-    for (final vAt in [DateTime.utc(2026, 1, 18), DateTime.utc(2026, 1, 3, 12), DateTime.utc(2026, 12, 5)]) {
+    for (final vAt in [
+      DateTime.utc(2026, 1, 18),
+      DateTime.utc(2026, 1, 3, 12),
+      DateTime.utc(2026, 12, 5),
+    ]) {
       final vNext = nextFullMoon(vAt);
 
       expect(vNext.isAfter(vAt), isTrue);

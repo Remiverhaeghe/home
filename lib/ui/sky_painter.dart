@@ -150,7 +150,8 @@ class SkyPainter extends CustomPainter {
     // Le soleil et la lune passent derrière les nuages : voilés quand le ciel est couvert
     pCanvas.saveLayer(
       vRect,
-      Paint()..color = Colors.white.withValues(alpha: effects.light * (vNight ? 1 - 0.5 * twilight : 1)),
+      Paint()
+        ..color = Colors.white.withValues(alpha: effects.light * (vNight ? 1 - 0.5 * twilight : 1)),
     );
     if (vNight) {
       _moon(pCanvas, Offset(pSize.width * (before ? 0.78 : 0.22), pSize.height * 0.34), vColors.$1);
@@ -198,7 +199,9 @@ class SkyPainter extends CustomPainter {
   void _horizonGlow(Canvas pCanvas, Size pSize) {
     final vProgress = progress;
     final vEdge = vProgress == null ? 1.0 : (vProgress < 0.5 ? vProgress : 1 - vProgress);
-    final vStrength = math.max(vProgress == null ? 0.0 : 1 - vEdge / 0.18, twilight).clamp(0.0, 1.0);
+    final vStrength = math
+        .max(vProgress == null ? 0.0 : 1 - vEdge / 0.18, twilight)
+        .clamp(0.0, 1.0);
     if (vStrength <= 0) {
       return;
     }

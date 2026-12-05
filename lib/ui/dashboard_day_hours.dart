@@ -57,7 +57,10 @@ class DayHoursSheet extends StatelessWidget {
                     children: [
                       SizedBox(
                         width: 44,
-                        child: Text(DateFormat.Hm(vLocale).format(vHour.at), style: vTheme.labelLarge),
+                        child: Text(
+                          DateFormat.Hm(vLocale).format(vHour.at),
+                          style: vTheme.labelLarge,
+                        ),
                       ),
                       Icon(
                         skyIcon(vHour.sky, pDay: vHour.at.hour >= 7 && vHour.at.hour < 20),
