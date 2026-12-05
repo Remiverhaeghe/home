@@ -33,7 +33,7 @@ void main() {
     await vSensors.load();
     vGoals = MemoryGoalStore();
     vPlan = PlanController(
-      MemoryPlanStore(PlanSettings(rooms: [const Room(acHost: _host)])),
+      MemoryPlanStore(const PlanSettings(rooms: [Room(acHost: _host)])),
       vAc,
       vSensors,
       goalStore: vGoals,

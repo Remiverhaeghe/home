@@ -6,7 +6,6 @@ import '../logic/ready_goal.dart';
 import '../logic/units.dart';
 import '../state/plan_controller.dart';
 import 'goal_sheet.dart';
-import 'icon_badge.dart';
 import 'units_scope.dart';
 
 /// « Pièce prête à l'heure » : les objectifs de température par pièce et par heure, et le geste
@@ -67,7 +66,7 @@ class GoalsSection extends StatelessWidget {
           children: [
             Row(
               children: [
-                const IconBadge(icon: Icons.alarm_on, color: DeviceTones.plan),
+                const Icon(Icons.alarm_on),
                 const SizedBox(width: 12),
                 Expanded(child: Text(vTexts.goalTitle, style: vTheme.titleMedium)),
               ],
