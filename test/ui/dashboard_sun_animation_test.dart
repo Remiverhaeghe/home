@@ -112,6 +112,8 @@ void main() {
     expect(find.byKey(const Key('dash-moon-next')), findsOneWidget);
     expect(find.textContaining('Prochaine pleine lune'), findsOneWidget);
 
+    // La carte garde l'heure de sa première construction : on la reconstruit
+    await pTester.pumpWidget(const SizedBox());
     // Le modèle de la lune est la lunaison moyenne : le soir de pleine lune est celui qu'il date
     await pTester.pumpWidget(card(nextFullMoon(DateTime(2026, 1, 1, 12))));
     await pTester.pump();
