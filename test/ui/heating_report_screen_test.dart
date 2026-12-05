@@ -162,6 +162,24 @@ void main() {
     expect(vRunsStore.saved.kwByHost, {_host: 1.4});
   });
 
+  testWidgets('un tarif réglementé remplit les champs, que l\'on corrige ensuite', (pTester) async {
+    final vAc = await controller();
+    await open(pTester, vAc);
+
+    await pTester.tap(find.text('Prix, puissances et budget'));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('tariff-preset-1')));
+    await pTester.pump();
+    await pTester.enterText(find.byKey(const Key('tariff-fee')), '16');
+    await pTester.tap(find.text('Enregistrer'));
+    await pTester.pumpAndSettle();
+
+    expect(vRunsStore.saved.provider, 'EDF Tarif Bleu Heures creuses 6 kVA');
+    expect(vRunsStore.saved.monthlyFee, 16);
+    expect(vRunsStore.saved.pricePerKwh, 0.2142);
+    expect(vRunsStore.saved.offPeakPrice, 0.1589);
+  });
+
   testWidgets('annuler la saisie ne change rien', (pTester) async {
     final vAc = await controller();
     await open(pTester, vAc);

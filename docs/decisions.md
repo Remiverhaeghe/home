@@ -840,6 +840,16 @@ Décision : une pastille d'état à gauche (couleur et icône, pour ne pas repos
 Contexte : les conditions d'une règle se combinaient seulement par « et ». Rémi voulait couper la clim quand le poêle marche ou qu'un autre capteur dépasse un seuil.
 Décision : un réglage par règle, « Toutes les conditions » ou « Au moins une condition », visible dès qu'il y a deux conditions en plus. Le seuil du capteur de la clim reste toujours exigé : la règle se lit « seuil de la clim ET (condition 1 OU condition 2) ». Dans `automatismes.json`, `anyCondition: true` n'est écrit que pour ce cas, les anciens fichiers se lisent donc tels quels. Le logigramme met « ou » entre les conditions en plus.
 Écarté : des parenthèses et un éditeur de blocs libres (illisible sur téléphone, et rien de plus qu'un « et » de groupe n'est demandé aujourd'hui) ; un « ou » qui contourne le seuil de la clim (une règle ne se déclencherait plus sur la pièce qu'elle commande).
+## 2026-12-05 : valeurs de départ du tarif réglementé
+
+Contexte : le prix du kWh et l'abonnement partent vides, donc le coût du chauffage reste à zéro tant que Rémi ne les cherche pas sur sa facture.
+Décision : deux boutons dans les réglages (Tarif Bleu Base 6 kVA, Heures creuses 6 kVA) remplissent fournisseur, abonnement et prix, avec la date du barème (1er août 2026, 0,2001 € le kWh en Base, 0,2142 € et 0,1589 € en heures creuses, 15,86 € par mois, relevés sur la grille EDF et recoupés avec une seconde source). Ce sont des valeurs de départ : chaque champ reste modifiable et rien n'est enregistré avant « Enregistrer ». Les plages d'heures creuses ne sont pas remplies, elles dépendent du contrat.
+Écarté : récupérer les prix en ligne (un accès réseau de plus pour deux nombres qui changent une fois par an) ; choisir la puissance dans une liste (la facture reste la référence, on corrige l'abonnement à la main).
+## 2026-12-05 : les échanges avec Atelier passent dans un bloc replié
+
+Contexte : l'écran des pièces finissait par deux blocs d'export et d'import (dimensions, dépenses du chantier) que Rémi utilise rarement, au même niveau que l'état des pièces.
+Décision : les deux sections vivent dans un bloc « Échanges avec Atelier » replié, visible seulement quand l'enregistrement de fichiers est possible. La liste des sondes garde sa place : elle sert à les ranger et ses fiches se testent une à une.
+Écarté : replier la liste des sondes (chaque ligne ouvre une fiche, la cacher coûte un geste de plus à chaque visite) ; une page à part (un écran de plus pour deux boutons).
 ## 2026-12-05 : l'analyse d'un capteur garde l'essentiel en haut
 
 Contexte : la fiche d'un capteur empilait une douzaine de sections (analyses, périodes, notes, courbe, pourquoi froid, tendances, journée type, an dernier, comparaison), pour un défilement très long.

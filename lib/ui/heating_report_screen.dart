@@ -1,10 +1,12 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/heating_costs.dart';
+import '../logic/regulated_tariff.dart';
 import '../state/ac_controller.dart';
 import '../state/house_controller.dart';
 import '../state/pellet_controller.dart';
@@ -260,6 +262,14 @@ class _HeatingDialogState extends State<_HeatingDialog> {
 
   static String _text(double? pValue) => pValue == null ? '' : '$pValue'.replaceAll('.', ',');
 
+  /// Remplit les champs avec un tarif réglementé ; l'utilisateur les corrige ensuite à sa guise.
+  void _fill(RegulatedTariff pTariff) {
+    _provider.text = pTariff.name;
+    _fee.text = _text(pTariff.monthlyFee);
+    _price.text = _text(pTariff.pricePerKwh);
+    _offPrice.text = _text(pTariff.offPeakPrice);
+  }
+
   static double? _parse(String pText) {
     final vValue = double.tryParse(pText.trim().replaceAll(',', '.'));
 
@@ -293,6 +303,27 @@ class _HeatingDialogState extends State<_HeatingDialog> {
             Align(
               alignment: Alignment.centerLeft,
               child: Text(vTexts.heatingHomeTariff, style: Theme.of(pContext).textTheme.titleSmall),
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Wrap(
+                spacing: 8,
+                children: [
+                  for (final (vIndex, vTariff) in regulatedTariffs.indexed)
+                    ActionChip(
+                      key: Key('tariff-preset-$vIndex'),
+                      label: Text(vTexts.heatingPreset(vTariff.name)),
+                      onPressed: () => _fill(vTariff),
+                    ),
+                ],
+              ),
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                vTexts.heatingPresetHint(regulatedTariffDate),
+                style: Theme.of(pContext).textTheme.bodySmall,
+              ),
             ),
             TextField(
               key: const Key('tariff-provider'),
