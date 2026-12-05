@@ -91,7 +91,8 @@ void main() {
     );
 
     expect(find.byKey(const Key('ranking-Salon')), findsOneWidget);
-    expect(find.text('1. Salon : 100 % du temps dans la plage de confort'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('ranking-Salon')), matching: find.text('100 %')), findsOneWidget);
+    expect(find.byKey(const Key('ranking-hint')), findsOneWidget);
     expect(find.byKey(const Key('dew-Cave')), findsOneWidget);
     expect(find.textContaining('de la buée est possible'), findsOneWidget);
     expect(find.byKey(const Key('degree-days')), findsOneWidget);

@@ -49,13 +49,48 @@ class RoomsAnalysisSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (vRanking.isNotEmpty) ...[
-            Text(vTexts.roomsRankingTitle, style: vTheme.titleMedium),
-            for (final (vIndex, vRoom) in vRanking.indexed)
-              Text(
-                vTexts.roomsRankingLine(vIndex + 1, vRoom.name, (vRoom.share * 100).round()),
+            Row(
+              children: [
+                Text(vTexts.roomsRankingTitle, style: vTheme.titleMedium),
+                const SizedBox(width: 6),
+                Tooltip(
+                  message: vTexts.roomsRankingHint,
+                  child: Icon(
+                    Icons.info_outline,
+                    key: const Key('ranking-hint'),
+                    size: 18,
+                    semanticLabel: vTexts.roomsRankingHint,
+                  ),
+                ),
+              ],
+            ),
+            for (final vRoom in vRanking)
+              Padding(
                 key: Key('ranking-${vRoom.name}'),
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 96,
+                      child: Text(vRoom.name, overflow: TextOverflow.ellipsis),
+                    ),
+                    Expanded(
+                      child: LinearProgressIndicator(
+                        value: vRoom.share.clamp(0, 1),
+                        minHeight: 8,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 52,
+                      child: Text(
+                        vTexts.roomsRankingShare((vRoom.share * 100).round()),
+                        textAlign: TextAlign.end,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            Text(vTexts.roomsRankingHint, style: vTheme.bodySmall),
           ],
           if (vDew.isNotEmpty) ...[
             const SizedBox(height: 12),

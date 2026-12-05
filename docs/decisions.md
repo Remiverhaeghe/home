@@ -811,3 +811,9 @@ Décision : un bloc `today` range les trois cartes existantes dans une seule, gr
 Contexte : une ligne ne désignait un capteur que par son identifiant court, et Rémi ne savait jamais de quel capteur il s'agissait. Le journal évitait les noms de pièce pour ne rien dire de la maison.
 Décision : `FileDetailLog` ajoute « · pièce, étage » après le nom d'un capteur, et le nom et la pièce d'une clim après son adresse masquée. Il lit `maison.json` et `climatisations.json` du même dossier (le service d'arrière-plan n'a pas d'autre accès), au plus une fois par minute. Les adresses restent masquées. Le journal ne sort que par un geste de l'utilisateur (partage, pont PC).
 Écarté : écrire le lieu dans chaque appel (une trentaine de sites, certains en arrière-plan sans la maison) ; du JSON dans le journal (illisible à l'œil).
+
+## 2026-12-05 : écarts dans une pièce et confort sur 7 jours en pastilles et barres
+
+Contexte : Rémi trouvait ces deux encarts trop bavards : une phrase par capteur et par pièce, plus des conseils en clair sous chaque liste.
+Décision : une carte par pièce pour les écarts (écart en pastille, sources en pastilles, doutes d'emplacement en icône d'alerte) et une barre avec un pourcentage par pièce pour le confort. Les phrases d'explication restent, en infobulle et pour le lecteur d'écran. Le classement garde l'ordre de `comfortRanking` ; le rang numéroté disparaît, la position dans la liste le porte.
+Écarté : supprimer les explications (le doute d'emplacement perdrait son sens) ; un graphique pour les écarts (deux à trois valeurs par pièce, des pastilles se lisent plus vite).
