@@ -155,10 +155,7 @@ class _Box extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(
-            text,
-            style: bold ? const TextStyle(fontWeight: FontWeight.w600) : null,
-          ),
+          child: Text(text, style: bold ? const TextStyle(fontWeight: FontWeight.w600) : null),
         ),
         if (onRemove != null)
           IconButton(

@@ -70,52 +70,58 @@ class HeatingEntries extends StatelessWidget {
         ),
         ...[
           if (ac != null)
-            card(ListTile(
-              key: const Key('heating-ac'),
-              leading: const IconBadge(icon: Icons.ac_unit, color: DeviceTones.ac),
-              title: Text(vTexts.acOpen),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _open(
-                pContext,
-                (_) => AcScreen(controller: ac!, sensors: sensors, onecta: onecta),
-              ),
-            )),
-          if (pellet != null)
-            card(ListTile(
-              key: const Key('heating-pellet'),
-              leading: const IconBadge(
-                icon: Icons.local_fire_department,
-                color: DeviceTones.stove,
-              ),
-              title: Text(vTexts.pelletOpen),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _open(pContext, (_) => PelletScreen(controller: pellet!)),
-            )),
-          if (ac != null && plan != null)
-            card(ListTile(
-              key: const Key('heating-plan'),
-              leading: const IconBadge(icon: Icons.tune, color: DeviceTones.plan),
-              title: Text(vTexts.planOpen),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _open(
-                pContext,
-                (_) => PlanScreen(
-                  plan: plan!,
-                  ac: ac!,
-                  sensors: sensors,
-                  pellet: pellet,
-                  files: files,
-                  relays: relays,
-                  house: house,
-                  notifier: notifier,
-                  saveFile: saveFile,
-                  cloudUnits: [
-                    for (final vClim in onecta?.clims ?? const <OnectaClim>[])
-                      AcUnit(name: vClim.name, host: onectaHostOf(vClim)),
-                  ],
+            card(
+              ListTile(
+                key: const Key('heating-ac'),
+                leading: const IconBadge(icon: Icons.ac_unit, color: DeviceTones.ac),
+                title: Text(vTexts.acOpen),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _open(
+                  pContext,
+                  (_) => AcScreen(controller: ac!, sensors: sensors, onecta: onecta),
                 ),
               ),
-            )),
+            ),
+          if (pellet != null)
+            card(
+              ListTile(
+                key: const Key('heating-pellet'),
+                leading: const IconBadge(
+                  icon: Icons.local_fire_department,
+                  color: DeviceTones.stove,
+                ),
+                title: Text(vTexts.pelletOpen),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _open(pContext, (_) => PelletScreen(controller: pellet!)),
+              ),
+            ),
+          if (ac != null && plan != null)
+            card(
+              ListTile(
+                key: const Key('heating-plan'),
+                leading: const IconBadge(icon: Icons.tune, color: DeviceTones.plan),
+                title: Text(vTexts.planOpen),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _open(
+                  pContext,
+                  (_) => PlanScreen(
+                    plan: plan!,
+                    ac: ac!,
+                    sensors: sensors,
+                    pellet: pellet,
+                    files: files,
+                    relays: relays,
+                    house: house,
+                    notifier: notifier,
+                    saveFile: saveFile,
+                    cloudUnits: [
+                      for (final vClim in onecta?.clims ?? const <OnectaClim>[])
+                        AcUnit(name: vClim.name, host: onectaHostOf(vClim)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
         ],
       ],
     );
