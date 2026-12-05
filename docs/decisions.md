@@ -1010,3 +1010,9 @@ Décision : `RoomViews` montre sur le même écran la vue de dessus (le champ de
 Contexte : le poêle et les clims chauffaient le champ de l'accueil mais pas celui de l'onglet Maison.
 Décision : `HouseHeatSection` reçoit l'état des appareils et calcule les foyers comme l'accueil, mais seulement à « Maintenant ». Sur une heure passée, l'appli ne garde pas l'état du poêle ni des clims à ce moment-là : le rejeu montre les capteurs seuls plutôt qu'une bosse qui n'existait peut-être pas.
 Écarté : rejouer les foyers d'après le journal des sondes (couvre le poêle et les clims en partie, pas les relevés d'état de chaque clim).
+
+## 2026-12-05 : plafond plat ou en rampant
+
+Contexte : la coupe de côté supposait un plafond plat de 2,5 m, faux sous un toit en pente.
+Décision : `PlanRoom.ceiling` (`room_ceiling.dart`) garde la hauteur au plus haut et, pour un rampant, la hauteur au mur bas et le côté du plan où il se trouve. La hauteur varie linéairement entre les deux murs de la pièce. Elle se saisit dans la fiche de la pièce du plan et s'écrit dans le fichier du plan (clé `ceiling`, absente si rien n'est saisi). La coupe dessine un plafond en escalier et laisse sans valeur les cases au-dessus ; l'étagement de 0,3 °C/m suit la hauteur locale.
+Écarté : plusieurs pans ou mezzanine (un seul pan suffit pour les combles courants) ; deviner la pente d'après les capteurs.

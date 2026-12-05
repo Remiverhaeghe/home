@@ -77,10 +77,10 @@ class RoomViews extends StatelessWidget {
         const SizedBox(height: 16),
         Text(vTexts.roomViewsSide, style: vTheme.titleMedium),
         const SizedBox(height: 8),
-        RoomSideView(slice: heatSlice(vField, vRoom, ceiling: ceiling)),
+        RoomSideView(slice: heatSlice(vField, vRoom, ceiling: ceiling, shape: vRoom.ceiling)),
         const SizedBox(height: 4),
         Text(vTexts.roomViewsSideHint, style: vTheme.labelSmall),
-        if (ceiling == null)
+        if (ceiling == null && vRoom.ceiling == null)
           Text(
             vTexts.roomViewsAssumed(vNumber.format(heatDefaultCeiling)),
             key: const Key('room-views-assumed'),
@@ -177,11 +177,24 @@ class _SlicePainter extends CustomPainter {
         );
       }
     }
-    final vWall = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = Colors.white.withValues(alpha: 0.75);
-    pCanvas.drawRect(Offset.zero & pSize, vWall);
+    // Contour : le sol, les deux murs et le plafond, qui suit le rampant colonne par colonne.
+    final vOutline = Path()..moveTo(0, pSize.height);
+    for (var vCol = 0; vCol < slice.cols; vCol++) {
+      final vTop = pSize.height * (1 - slice.columnHeights[vCol] / slice.height);
+      vOutline
+        ..lineTo(vCol * vCellWidth, vTop)
+        ..lineTo((vCol + 1) * vCellWidth, vTop);
+    }
+    vOutline
+      ..lineTo(pSize.width, pSize.height)
+      ..close();
+    pCanvas.drawPath(
+      vOutline,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = Colors.white.withValues(alpha: 0.75),
+    );
   }
 
   @override
