@@ -22,6 +22,8 @@ import '../state/sensors_controller.dart';
 import '../state/weather_controller.dart';
 import '../storage/probe_store.dart';
 import 'floor_plan_section.dart';
+import 'house_heat_section.dart';
+import '../state/house_plan_controller.dart';
 import 'house_screen.dart';
 import 'room_sheet_screen.dart';
 import 'rooms_atelier_section.dart';
@@ -59,6 +61,7 @@ class RoomsScreen extends StatelessWidget {
     this.files,
     this.ac,
     this.pellet,
+    this.plan,
     this.clock = DateTime.now,
   });
 
@@ -91,6 +94,9 @@ class RoomsScreen extends StatelessWidget {
   /// Clims et poêle : donnent la dépense de chauffage du rapport du mois quand les jours gardés le couvrent.
   final AcController? ac;
   final PelletController? pellet;
+
+  /// Plan de la maison, pour le champ de chaleur en tête de l'onglet ; sans lui, pas de champ.
+  final HousePlanController? plan;
 
   /// L'étage seul quand l'humidité est bonne ; la plage visée s'ajoute quand elle ne l'est pas.
   Widget? _tileSubtitle(AppLocalizations pTexts, RoomStatus pRoom) {
@@ -285,6 +291,13 @@ class RoomsScreen extends StatelessWidget {
                   ),
                 const SizedBox(height: 16),
               ],
+              if (plan != null)
+                HouseHeatSection(
+                  plan: plan!,
+                  sensors: sensors.sensors,
+                  house: house.house,
+                  clock: clock,
+                ),
               RoomsHeatMap(rooms: vRooms),
               FloorPlanSection(sensors: sensors.sensors, house: house.house),
               if (probeStore != null)
