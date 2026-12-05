@@ -220,6 +220,17 @@ void main() {
       expect(find.byType(SnackBar), findsNothing);
     });
 
+    testWidgets('les échanges avec Atelier se rangent dans un bloc replié', (pTester) async {
+      final (vSensors, vHouse) = await controllers();
+
+      await pTester.pumpWidget(
+        localized(RoomsScreen(sensors: vSensors, house: vHouse, saveFile: (_, _) async => true)),
+      );
+
+      expect(find.byKey(const Key('rooms-exchange')), findsOneWidget);
+      expect(find.text('Échanges avec Atelier'), findsOneWidget);
+    });
+
     testWidgets('sans pièce rangée, l\'entrée du bilan est inactive', (pTester) async {
       final vSensors = SensorsController(MemorySensorStore([_sensor('a', 21, 45)]));
       await vSensors.load();
