@@ -835,6 +835,17 @@ Contexte : chaque ligne de pièce alignait étage, « la plus fraîche », « la
 Décision : une pastille d'état à gauche (couleur et icône, pour ne pas reposer sur la couleur seule), deux icônes à côté du nom avec le texte en infobulle et pour le lecteur d'écran, et la plage visée seulement quand l'humidité en sort. Les cartes de conseils gardent leurs phrases, qui portent une action.
 Écarté : supprimer le texte sans l'infobulle (perte pour le lecteur d'écran) ; refondre tout l'écran d'un coup (les sections du bas, plan, sondes, analyses, se reprennent une à une).
 
+## 2026-12-05 : capteurs muets, délai plus long et annonces écoutées
+
+Contexte : 35 à 50 % des relevés d'un TP357S manquent, souvent après 19 à 20 s d'attente, et la pile n'est lisible par aucun canal standard. La lecture se fait par une connexion à chaque tour.
+Décision : la lecture manuelle attend 35 s (au lieu de 20, l'arrière-plan attendait déjà 30 s). Le service d'arrière-plan écoute 5 s les annonces au premier tour, puis tous les 12 tours, et note leur contenu brut dans le journal détaillé (rubrique « annonces »).
+Écarté : lire la mesure dans les annonces tout de suite (rien ne prouve qu'elles la contiennent ; on décode après avoir vu des octets réels) ; relancer le Bluetooth à chaque échec (coupe les connexions en cours).
+
+## 2026-12-05 : pas de redémarrage automatique du Bluetooth
+
+Contexte : une panne commune de 50 minutes (tous les capteurs muets, reprise au redémarrage de l'appli) a fait envisager de relancer le Bluetooth après plusieurs tours manqués.
+Décision : Android 13 et plus interdit à une appli de couper le Bluetooth, on ne le tente donc pas. À la place, un tour où tous les capteurs ont échoué déclenche tout de suite l'écoute des annonces au tour suivant, ce qui distingue un Bluetooth sourd (aucun capteur entendu) de capteurs qui n'acceptent pas la connexion ; la notification d'interruption existante reste le moyen de prévenir. L'effort réduit d'un capteur muet attend 35 s au lieu de 20 s : un capteur lent ne pouvait plus revenir.
+Écarté : relancer l'adaptateur (refusé par le système) ; relancer le service d'arrière-plan (ne libère pas la pile Bluetooth).
 ## 2026-12-05 : les commandes Onecta entrent dans l'historique des commandes
 
 Contexte : Rémi n'avait rien dans l'onglet « Commandes » des journaux, alors que ses clims sont toutes pilotées par Onecta. Seuls `AcController`, `PelletController` et `RelayController` recevaient le journal des commandes ; `OnectaController` ne l'avait pas.
