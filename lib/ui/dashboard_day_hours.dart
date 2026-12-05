@@ -7,7 +7,6 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/outdoor_now.dart';
 import 'sky_icons.dart';
 import 'sparkline.dart';
-import 'theme.dart';
 import 'units_scope.dart';
 
 /// Une heure sur [hoursStep] est montrée : huit lignes par jour tiennent sans défiler.
@@ -57,7 +56,7 @@ class DayHoursSheet extends StatelessWidget {
             if (vTemps.length >= 2) ...[
               Sparkline(
                 values: vTemps,
-                color: temperatureTone(vTemps.reduce((pA, pB) => pA + pB) / vTemps.length),
+                color: Theme.of(pContext).colorScheme.primary,
                 height: 56,
               ),
               Text(
