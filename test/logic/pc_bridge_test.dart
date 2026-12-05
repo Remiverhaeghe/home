@@ -27,4 +27,22 @@ void main() {
   test('le nom du fichier déposé porte la date et l\'heure', () {
     expect(bridgeFileName(DateTime(2026, 12, 5, 9, 4, 7)), 'home-rapport-20261205-090407.txt');
   });
+
+  test('l\'envoi de nuit se relit, et n\'est écrit que lorsqu\'il est choisi', () {
+    const vOn = PcBridge(host: '10.0.0.5', port: 9000, token: 'jeton-secret', nightly: true);
+
+    expect(parsePcBridge(pcBridgeJson(vOn)).nightly, isTrue);
+    expect(pcBridgeJson(vOn.copyWith(nightly: false)), isNot(contains('nightly')));
+    expect(parsePcBridge('{"host": "10.0.0.5", "nightly": "oui"}').nightly, isFalse);
+  });
+
+  test('l\'envoi de nuit part une fois par jour, à partir de 3 h', () {
+    final vLast = DateTime(2026, 12, 5, 3, 10);
+
+    expect(nightlyDue(DateTime(2026, 12, 5, 2, 59), null), isFalse);
+    expect(nightlyDue(DateTime(2026, 12, 5, 3), null), isTrue);
+    expect(nightlyDue(DateTime(2026, 12, 5, 20), vLast), isFalse);
+    expect(nightlyDue(DateTime(2026, 12, 6, 2), vLast), isFalse);
+    expect(nightlyDue(DateTime(2026, 12, 6, 3), vLast), isTrue);
+  });
 }

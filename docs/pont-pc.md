@@ -56,3 +56,7 @@ journaux, et pour les trames du TP357 leur nombre par octet d'opération. Tests 
 - Le trafic part en clair (HTTP) sur le Wi-Fi de la maison. Le rapport seul ne contient ni mesures
   ni adresses réseau, mais « Tout envoyer » emporte la sauvegarde (mesures, adresses des relais et
   des climatisations) : à ne faire que sur un réseau de confiance.
+
+## Envoi de nuit
+
+Dans le réglage du pont, « Envoi automatique chaque nuit » fait déposer la sauvegarde et les journaux une fois par jour, à partir de 3 h, par le service de relevé. Le PC doit être allumé et le récepteur lancé ; sinon le tour suivant réessaie, et le journal détaillé (rubrique « pont ») donne le motif. Les fichiers portent la date du jour et ne s'écrasent pas.

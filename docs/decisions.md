@@ -882,6 +882,21 @@ Décision : `evaluateOnectaPlan` reçoit les règles et les capteurs de la maiso
 Contexte : le journal détaillé du 5 décembre montre deux choses. L'écoute des annonces du service d'arrière-plan entend 0 capteur sur 4 alors que la recherche de l'appli, ouverte, en trouve 4 en 5 s : `request()` des autorisations Bluetooth ne rend rien d'utile sans écran. Et l'actualisation à l'ouverture de l'appli se connecte aux capteurs dans la minute qui suit un relevé réussi : deux capteurs sur quatre échouent après 35 s, alors qu'ils venaient de répondre (un capteur n'accepte qu'une connexion et met du temps à se libérer).
 Décision : les autorisations déjà accordées ne sont plus redemandées (la recherche du service d'arrière-plan fonctionne alors), et l'ouverture de l'appli ne se connecte pas quand chaque capteur a une mesure de moins de 10 minutes, le relevé venant de les lire.
 Écarté : allonger encore l'attente (35 s suffisent pour qui répond, le problème est le conflit) ; couper le relevé en arrière-plan à l'ouverture (il ne se relancerait pas toujours).
+## 2026-12-05 : une carte « tout marche ? » en tête de l'état du relevé
+
+Contexte : l'état du relevé détaille chaque capteur, mais il faut tout lire pour savoir si l'ensemble va bien.
+Décision : une carte en tête dit combien de capteurs ont répondu depuis moins d'une heure et la part des lectures réussies aujourd'hui. Son état (icône) vient de `summarizeHealth`. Les clims, le cloud Onecta et l'envoi de nuit vers le PC n'y figurent pas encore : leurs états vivent dans d'autres contrôleurs que cet écran ne reçoit pas.
+Écarté : un nouvel écran « Santé » (un écran de plus à ouvrir pour la même réponse) ; y mettre clims et Onecta tout de suite (il faudrait passer deux contrôleurs à travers le menu d'entretien).
+## 2026-12-05 : essai à blanc et dernière commande d'une règle
+
+Contexte : une règle qui n'agit pas ne dit pas pourquoi (seuil, condition, délai, mesure trop vieille, clim déjà réglée) ; il fallait deviner.
+Décision : sous chaque règle, « Tester maintenant » rejoue les contrôles de `evaluateRules` dans le même ordre (`runRuleCheck`, sans rien envoyer) et affiche le premier qui retient la règle, ou « Se déclencherait maintenant ». La dernière commande de la règle s'affiche aussi, mais seulement depuis l'ouverture de l'appli (le plan garde ces dates en mémoire).
+Écarté : écrire les dates de déclenchement sur disque (un fichier de plus à tenir pour un détail que l'onglet « Commandes » garde déjà) ; un essai qui envoie vraiment la commande (le but est de ne rien toucher).
+## 2026-12-05 : envoi de nuit vers le PC
+
+Contexte : « Tout envoyer au PC » demande un geste, donc la sauvegarde n'arrive sur le PC que si Rémi y pense.
+Décision : un interrupteur « Envoi automatique chaque nuit » dans le réglage du pont. Le service de relevé dépose alors la sauvegarde et les journaux une fois par jour, à partir de 3 h, par le même lien que l'envoi manuel (réseau de la maison seulement, jeton jamais envoyé ni journalisé). Le jour n'est marqué (`pont-pc-envoi-nuit.txt`) qu'après un dépôt réussi : un PC éteint fait réessayer au tour suivant, et la ligne du journal détaillé (rubrique « pont ») dit pourquoi. Pas de rapport de problème dans l'envoi de nuit : il se construit à l'écran.
+Écarté : un envoi à heure fixe par une alarme du système (une autorisation de plus) ; envoyer à chaque tour (trop de bruit sur le réseau et dans le dossier du PC).
 
 ## 2026-12-05 : une notification pour un capteur isolé muet
 

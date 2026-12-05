@@ -7,6 +7,7 @@ import '../logic/ac_units.dart';
 import '../state/ac_controller.dart';
 import '../state/plan_controller.dart';
 import 'rule_dialog.dart';
+import 'rule_check_row.dart';
 import 'rule_flow.dart';
 import 'rule_labels.dart';
 
@@ -92,6 +93,7 @@ class RulesScreen extends StatelessWidget {
                   childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   children: [
                     RuleFlow(rule: vRule, unitName: _unitName(vRule), number: vNumber.format),
+                    RuleCheckRow(plan: plan, rule: vRule),
                     Align(
                       alignment: Alignment.centerRight,
                       child: IconButton(

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../background/background_control.dart';
 import '../ble/tp357_link.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../logic/house_health.dart';
 import '../logic/read_health.dart';
 import '../logic/reading.dart';
 import '../logic/response_times.dart';
@@ -121,6 +122,7 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              if (vHealth.sensors.isNotEmpty) _summaryCard(vTexts, vHealth, vNow),
               if (widget.link != null) ...[
                 RangeTestSection(files: widget.files, link: widget.link!),
                 const SizedBox(height: 8),
@@ -203,6 +205,26 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+
+  /// « Tout marche ? » en une carte : capteurs qui répondent et lectures réussies du jour.
+  Widget _summaryCard(AppLocalizations pTexts, ReadHealth pHealth, DateTime pNow) {
+    final vSummary = summarizeHealth(pHealth, pNow);
+    final vRate = vSummary.todayRate;
+    final vIcon = switch (vSummary.level) {
+      HealthLevel.ok => Icons.check_circle_outline,
+      HealthLevel.warn => Icons.warning_amber_outlined,
+      HealthLevel.bad => Icons.error_outline,
+    };
+
+    return Card(
+      key: const Key('health-summary'),
+      child: ListTile(
+        leading: Icon(vIcon),
+        title: Text(pTexts.healthSensors(vSummary.answering, vSummary.total)),
+        subtitle: vRate == null ? null : Text(pTexts.healthToday((vRate * 100).round())),
       ),
     );
   }

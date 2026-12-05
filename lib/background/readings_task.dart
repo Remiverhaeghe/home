@@ -15,6 +15,7 @@ import '../logic/read_outage.dart';
 import '../logic/reading.dart';
 import '../net/daikin_link.dart';
 import '../net/onecta_link.dart';
+import '../net/pc_link.dart';
 import '../net/pellet_link.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
@@ -27,6 +28,7 @@ import 'archive_runner.dart';
 import 'day_summary_runner.dart';
 import 'exchange_runner.dart';
 import 'notification_actions.dart';
+import 'pc_nightly_runner.dart';
 import 'plan_runner.dart';
 import 'reports_runner.dart';
 import 'widget_writer.dart';
@@ -364,6 +366,21 @@ class ReadingsTaskHandler extends TaskHandler {
     }
   }
 
+  /// Dépose la sauvegarde et les journaux sur le PC une fois par nuit, si le pont l'autorise. Un
+  /// échec ne doit pas arrêter le relevé.
+  Future<void> _nightly(Directory pFolder, DetailLog pDetail) async {
+    try {
+      await sendNightlyIfDue(
+        pFolder: pFolder,
+        pNow: DateTime.now(),
+        pLink: HttpPcLink(detail: pDetail),
+        pNote: (pLine) => unawaited(pDetail.note('pont', pLine)),
+      );
+    } on Object catch (pCaught) {
+      await pDetail.note('pont', 'échec : ${pCaught.runtimeType}');
+    }
+  }
+
   /// Écoute les annonces des capteurs et en note le contenu brut : c'est ce qui dira si la mesure ou
   /// la pile y figurent, donc si une lecture sans connexion est possible.
   Future<void> _listen(DetailLog pDetail, int pExpected) async {
@@ -462,6 +479,7 @@ class ReadingsTaskHandler extends TaskHandler {
       await _summary(vFolder, vDetail);
       await _archive(vFolder, vDetail);
       await _exchange(vFolder, vDetail);
+      await _nightly(vFolder, vDetail);
       await _reports(vFolder, vDetail);
       await _widget(vFolder, vDetail);
       await vDetail.note('tour', 'fin après ${DateTime.now().difference(vStart).inSeconds} s');

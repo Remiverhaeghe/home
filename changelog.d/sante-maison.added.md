@@ -1,0 +1,1 @@
+- État du relevé : une carte en tête dit combien de capteurs ont répondu depuis moins d'une heure et la part des lectures réussies aujourd'hui.
