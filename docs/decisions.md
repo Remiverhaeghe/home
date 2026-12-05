@@ -877,6 +877,27 @@ Contexte : les journaux de Rémi montrent cinq clims trouvées par la recherche 
 Décision : `evaluateOnectaPlan` reçoit les règles et les capteurs de la maison (pour les conditions) ; l'écran des règles liste aussi les clims du compte. Pas d'humidité côté cloud : ces règles se limitent à la température, et une règle d'humidité sur une clim du cloud est ignorée (sa mesure synthétique vaut 0 et ferait partir toute règle « sous »). La clé de l'étiquette du module n'est pas utilisée : sur ce modèle l'API locale est en HTTP sans clé, et le refus vient plutôt du micrologiciel.
 Écarté : coder une authentification par clé sans pouvoir la tester sur le module ; relier une clim locale à son équivalent Onecta par le nom (une table de correspondance de plus pour un gain que les règles par le compte couvrent déjà).
 
+## 2026-12-05 : écoute des annonces et ouverture de l'appli, deux défauts vus dans le journal
+
+Contexte : le journal détaillé du 5 décembre montre deux choses. L'écoute des annonces du service d'arrière-plan entend 0 capteur sur 4 alors que la recherche de l'appli, ouverte, en trouve 4 en 5 s : `request()` des autorisations Bluetooth ne rend rien d'utile sans écran. Et l'actualisation à l'ouverture de l'appli se connecte aux capteurs dans la minute qui suit un relevé réussi : deux capteurs sur quatre échouent après 35 s, alors qu'ils venaient de répondre (un capteur n'accepte qu'une connexion et met du temps à se libérer).
+Décision : les autorisations déjà accordées ne sont plus redemandées (la recherche du service d'arrière-plan fonctionne alors), et l'ouverture de l'appli ne se connecte pas quand chaque capteur a une mesure de moins de 10 minutes, le relevé venant de les lire.
+Écarté : allonger encore l'attente (35 s suffisent pour qui répond, le problème est le conflit) ; couper le relevé en arrière-plan à l'ouverture (il ne se relancerait pas toujours).
+## 2026-12-05 : une carte « tout marche ? » en tête de l'état du relevé
+
+Contexte : l'état du relevé détaille chaque capteur, mais il faut tout lire pour savoir si l'ensemble va bien.
+Décision : une carte en tête dit combien de capteurs ont répondu depuis moins d'une heure et la part des lectures réussies aujourd'hui. Son état (icône) vient de `summarizeHealth`. Les clims, le cloud Onecta et l'envoi de nuit vers le PC n'y figurent pas encore : leurs états vivent dans d'autres contrôleurs que cet écran ne reçoit pas.
+Écarté : un nouvel écran « Santé » (un écran de plus à ouvrir pour la même réponse) ; y mettre clims et Onecta tout de suite (il faudrait passer deux contrôleurs à travers le menu d'entretien).
+## 2026-12-05 : essai à blanc et dernière commande d'une règle
+
+Contexte : une règle qui n'agit pas ne dit pas pourquoi (seuil, condition, délai, mesure trop vieille, clim déjà réglée) ; il fallait deviner.
+Décision : sous chaque règle, « Tester maintenant » rejoue les contrôles de `evaluateRules` dans le même ordre (`runRuleCheck`, sans rien envoyer) et affiche le premier qui retient la règle, ou « Se déclencherait maintenant ». La dernière commande de la règle s'affiche aussi, mais seulement depuis l'ouverture de l'appli (le plan garde ces dates en mémoire).
+Écarté : écrire les dates de déclenchement sur disque (un fichier de plus à tenir pour un détail que l'onglet « Commandes » garde déjà) ; un essai qui envoie vraiment la commande (le but est de ne rien toucher).
+## 2026-12-05 : envoi de nuit vers le PC
+
+Contexte : « Tout envoyer au PC » demande un geste, donc la sauvegarde n'arrive sur le PC que si Rémi y pense.
+Décision : un interrupteur « Envoi automatique chaque nuit » dans le réglage du pont. Le service de relevé dépose alors la sauvegarde et les journaux une fois par jour, à partir de 3 h, par le même lien que l'envoi manuel (réseau de la maison seulement, jeton jamais envoyé ni journalisé). Le jour n'est marqué (`pont-pc-envoi-nuit.txt`) qu'après un dépôt réussi : un PC éteint fait réessayer au tour suivant, et la ligne du journal détaillé (rubrique « pont ») dit pourquoi. Pas de rapport de problème dans l'envoi de nuit : il se construit à l'écran.
+Écarté : un envoi à heure fixe par une alarme du système (une autorisation de plus) ; envoyer à chaque tour (trop de bruit sur le réseau et dans le dossier du PC).
+
 ## 2026-12-05 : une notification pour un capteur isolé muet
 
 Contexte : le relevé prévenait seulement quand tous les capteurs étaient muets (cause probable côté téléphone). Un seul capteur muet n'apparaissait que dans le journal, que personne ne lit sur le moment.
@@ -898,3 +919,8 @@ Décision : la liste vit dans un bloc replié « Sondes du poêle et des clims �
 Contexte : l'accueil a reçu des icônes colorées et du mouvement ; les autres écrans gardaient des cartes plates et des feuilles sans repère. Choix de Rémi : le même langage partout, groupe d'écrans par groupe d'écrans (capteurs et pièces, chauffage et clims, analyses et rapports, réglages).
 Décision : le thème porte l'essentiel (cartes à 20 px avec un filet léger en sombre, chips, boîtes de dialogue et feuilles arrondies avec poignée, messages flottants, champs à 14 px) pour que chaque écran en profite sans retouche ; chaque groupe ajoute ensuite ses icônes colorées et ses liserés. `temperatureTone` donne la teinte d'une température (bleu au froid, vert vers 20 °C, ambre puis orangé au chaud) : même repère pour le liseré d'une carte et son icône.
 Écarté : une refonte écran par écran sans thème commun (chaque écran aurait dérivé) ; un nouveau jeu de couleurs (l'ambre et le bleu sont déjà ceux de l'appli).
+## 2026-12-05 : une seule carte pour les clims du réseau et du compte
+
+Contexte : l'écran Climatisations et l'écran Onecta montraient deux cartes différentes (modes, « Allumer à », capteur lié, températures), et les clims dont le module refuse l'accès local n'existent que dans le compte.
+Décision : `ClimCard` ne connaît pas l'origine de la clim ; `AcCard` et `OnectaClimCard` lui passent l'état et les commandes. Les réglages du compte passent dans une feuille ouverte par l'icône du nuage, `OnectaScreen` disparaît. Le capteur de pièce d'une clim du compte est gardé dans `onecta.json` (`sensorLinks`) et le plan le préfère à la sonde de la clim quand il a une mesure. Le retrait n'existe que pour les clims du réseau.
+Écarté : deux écrans qui se ressemblent (les écarts reviennent à chaque évolution) ; retirer une clim du compte d'ici (elle reviendrait à la lecture suivante).

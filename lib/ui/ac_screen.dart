@@ -1,23 +1,27 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/ac_units.dart';
 import '../logic/daikin.dart';
+import '../logic/onecta.dart';
 import '../state/ac_controller.dart';
 import '../state/onecta_controller.dart';
 import '../state/sensors_controller.dart';
+import 'clim_card.dart';
 import 'debounced_setpoint.dart';
-import 'onecta_clim_tile.dart';
-import 'onecta_screen.dart';
-import 'theme.dart';
-import 'units_scope.dart';
+import 'onecta_account_section.dart';
 
 /// Climatisations Daikin de la maison : état, commandes, et lien avec le capteur de la pièce.
 class AcScreen extends StatefulWidget {
-  const AcScreen({super.key, required this.controller, required this.sensors, this.onecta});
+  const AcScreen({
+    super.key,
+    required this.controller,
+    required this.sensors,
+    this.onecta,
+    this.openBrowser,
+  });
 
   final AcController controller;
   final SensorsController sensors;
@@ -25,6 +29,9 @@ class AcScreen extends StatefulWidget {
   /// Compte Daikin Onecta : ses clims s'affichent à la suite de celles du réseau de la maison, et
   /// « Ajouter » propose de le connecter.
   final OnectaController? onecta;
+
+  /// Ouvre une adresse dans le navigateur pour la connexion au compte ; remplacé dans les tests.
+  final Future<bool> Function(Uri pUri)? openBrowser;
 
   @override
   State<AcScreen> createState() => _AcScreenState();
@@ -57,9 +64,8 @@ class _AcScreenState extends State<AcScreen> {
     }
   }
 
-  Future<void> _openOnecta() => Navigator.of(
-    context,
-  ).push<void>(MaterialPageRoute(builder: (_) => OnectaScreen(controller: widget.onecta!)));
+  Future<void> _openOnecta() =>
+      showOnectaAccount(context, widget.onecta!, pOpenBrowser: widget.openBrowser);
 
   /// Ajouter une clim : par son adresse sur le réseau de la maison, ou par le compte Daikin.
   Future<void> _addChoice() async {
@@ -98,7 +104,7 @@ class _AcScreenState extends State<AcScreen> {
     await (vByAccount ? _openOnecta() : _askAddress());
   }
 
-  /// Clims du compte Onecta, à la suite de celles du réseau de la maison.
+  /// Clims du compte Onecta, à la suite de celles du réseau de la maison, avec les mêmes cartes.
   List<Widget> _cloud(AppLocalizations pTexts) {
     final vOnecta = widget.onecta!;
 
@@ -106,20 +112,23 @@ class _AcScreenState extends State<AcScreen> {
       const SizedBox(height: 8),
       Text(pTexts.acCloudTitle, style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 4),
-      if (!vOnecta.connected)
-        Text(pTexts.acCloudHint)
-      else if (vOnecta.clims.isEmpty)
-        Text(pTexts.onectaNoClims),
-      for (final vClim in vOnecta.clims) OnectaClimTile(clim: vClim, controller: vOnecta),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton.icon(
-          key: const Key('ac-cloud-manage'),
-          onPressed: _openOnecta,
-          icon: const Icon(Icons.cloud_outlined),
-          label: Text(pTexts.onectaOpen),
+      if (!vOnecta.connected) ...[
+        Text(pTexts.acCloudHint),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            key: const Key('ac-cloud-manage'),
+            onPressed: _openOnecta,
+            icon: const Icon(Icons.cloud_outlined),
+            label: Text(pTexts.onectaOpen),
+          ),
         ),
-      ),
+      ] else if (vOnecta.clims.isEmpty)
+        Text(pTexts.onectaNoClims),
+      for (final vClim in vOnecta.clims) ...[
+        OnectaClimCard(clim: vClim, controller: vOnecta, sensors: widget.sensors),
+        const SizedBox(height: 12),
+      ],
     ];
   }
 
@@ -176,6 +185,13 @@ class _AcScreenState extends State<AcScreen> {
       appBar: AppBar(
         title: Text(vTexts.acTitle),
         actions: [
+          if (widget.onecta != null)
+            IconButton(
+              key: const Key('ac-account'),
+              tooltip: vTexts.onectaOpen,
+              icon: const Icon(Icons.cloud_outlined),
+              onPressed: _openOnecta,
+            ),
           IconButton(
             tooltip: vTexts.acRefresh,
             icon: const Icon(Icons.refresh),
@@ -218,7 +234,12 @@ class _AcScreenState extends State<AcScreen> {
             children: [
               if (vUnits.isEmpty) Text(vTexts.acEmpty),
               for (final vUnit in vUnits) ...[
-                AcCard(unit: vUnit, controller: widget.controller, sensors: widget.sensors),
+                AcCard(
+                  unit: vUnit,
+                  controller: widget.controller,
+                  sensors: widget.sensors,
+                  quickSetpoint: widget.onecta?.quickSetpoint ?? onectaQuickSetpoint,
+                ),
                 const SizedBox(height: 12),
               ],
               if (widget.onecta != null) ..._cloud(vTexts),
@@ -320,171 +341,144 @@ class _AddDialogState extends State<_AddDialog> {
   }
 }
 
-/// Carte d'une climatisation.
+ClimMode? _climMode(DaikinMode? pMode) => switch (pMode) {
+  DaikinMode.auto => ClimMode.auto,
+  DaikinMode.cool => ClimMode.cool,
+  DaikinMode.heat => ClimMode.heat,
+  DaikinMode.dry => ClimMode.dry,
+  DaikinMode.fan => ClimMode.fan,
+  null => null,
+};
+
+DaikinMode _daikinMode(ClimMode pMode) => switch (pMode) {
+  ClimMode.auto => DaikinMode.auto,
+  ClimMode.cool => DaikinMode.cool,
+  ClimMode.heat => DaikinMode.heat,
+  ClimMode.dry => DaikinMode.dry,
+  ClimMode.fan => DaikinMode.fan,
+};
+
+/// Une climatisation du réseau de la maison, dans la carte commune.
 class AcCard extends StatelessWidget {
-  const AcCard({super.key, required this.unit, required this.controller, required this.sensors});
+  const AcCard({
+    super.key,
+    required this.unit,
+    required this.controller,
+    required this.sensors,
+    required this.quickSetpoint,
+  });
 
   final AcUnit unit;
   final AcController controller;
   final SensorsController sensors;
+  final double quickSetpoint;
 
-  Future<void> _command(BuildContext pContext, Future<bool> Function() pSend) async {
-    final vTexts = AppLocalizations.of(pContext);
-    final vOk = await pSend();
-    if (!vOk && pContext.mounted) {
-      ScaffoldMessenger.of(pContext).showSnackBar(SnackBar(content: Text(vTexts.acCommandFailed)));
+  /// Marche, puis le mode (froid et auto gardés, sinon chaud), puis la consigne du bouton.
+  Future<bool> _quickOn(DaikinMode? pMode) async {
+    if (!await controller.setPower(unit.host, pOn: true)) {
+      return false;
     }
-  }
-
-  Future<void> _confirmRemove(BuildContext pContext) async {
-    final vTexts = AppLocalizations.of(pContext);
-    final vOk = await showDialog<bool>(
-      context: pContext,
-      builder: (pDialog) => AlertDialog(
-        content: Text(vTexts.acRemoveConfirm(unit.name)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(pDialog, false), child: Text(vTexts.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(pDialog, true), child: Text(vTexts.acRemove)),
-        ],
-      ),
-    );
-    if (vOk ?? false) {
-      await controller.remove(unit.host);
+    final vMode = pMode == DaikinMode.cool || pMode == DaikinMode.auto ? pMode! : DaikinMode.heat;
+    if (pMode != vMode && !await controller.setMode(unit.host, vMode)) {
+      return false;
     }
-  }
 
-  static String _modeLabel(AppLocalizations pTexts, DaikinMode pMode) => switch (pMode) {
-    DaikinMode.auto => pTexts.acModeAuto,
-    DaikinMode.cool => pTexts.acModeCool,
-    DaikinMode.heat => pTexts.acModeHeat,
-    DaikinMode.dry => pTexts.acModeDry,
-    DaikinMode.fan => pTexts.acModeFan,
-  };
+    return controller.setSetpoint(unit.host, quickSetpoint);
+  }
 
   @override
   Widget build(BuildContext pContext) {
-    final vTexts = AppLocalizations.of(pContext);
-    final vTheme = Theme.of(pContext).textTheme;
-    final vColors = HomeColors.of(pContext);
-    final vNumber = NumberFormat('0.0', Localizations.localeOf(pContext).toString());
-    final vUnits = UnitsScope.of(pContext);
     final vStatus = controller.statusOf(unit.host);
     final vState = vStatus?.state;
     final vControl = vState?.control;
-    final vSensorList = sensors.sensors;
-    final vLinked = sensors.sensors.where((pSensor) => pSensor.name == unit.sensorName).firstOrNull;
-    final vReading = vLinked?.last;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(child: Text(unit.name, style: vTheme.titleMedium)),
-                IconButton(
-                  tooltip: vTexts.acRemove,
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () => _confirmRemove(pContext),
-                ),
-              ],
-            ),
-            if (vStatus == null)
-              const LinearProgressIndicator()
-            else if (vControl == null)
-              Text(vTexts.acUnreachable, style: TextStyle(color: vColors.warning))
-            else ...[
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(vTexts.acPower),
-                value: vControl.power,
-                onChanged: (pOn) =>
-                    _command(pContext, () => controller.setPower(unit.host, pOn: pOn)),
-              ),
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final vMode in [DaikinMode.auto, DaikinMode.cool, DaikinMode.heat])
-                    ChoiceChip(
-                      label: Text(_modeLabel(vTexts, vMode)),
-                      selected: vControl.mode == vMode,
-                      onSelected: (_) =>
-                          _command(pContext, () => controller.setMode(unit.host, vMode)),
-                    ),
-                  if (vControl.mode == DaikinMode.dry || vControl.mode == DaikinMode.fan)
-                    ChoiceChip(
-                      label: Text(_modeLabel(vTexts, vControl.mode!)),
-                      selected: true,
-                      onSelected: null,
-                    ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              if (vControl.setpointDegrees == null)
-                Text(vTexts.acNoSetpoint)
-              else
-                DebouncedSetpoint(
-                  value: vControl.setpointDegrees!,
-                  onSend: (pValue) =>
-                      _command(pContext, () => controller.setSetpoint(unit.host, pValue)),
-                  builder: (pRow, pShown, pLower, pRaise) => Row(
-                    children: [
-                      IconButton(
-                        tooltip: vTexts.acLower,
-                        icon: const Icon(Icons.remove),
-                        onPressed: pLower,
-                      ),
-                      Flexible(
-                        child: Text(
-                          vTexts.acSetpoint(vUnits.temp(pShown)),
-                          style: vTheme.titleMedium?.copyWith(color: vColors.temperature),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: vTexts.acRaise,
-                        icon: const Icon(Icons.add),
-                        onPressed: pRaise,
-                      ),
-                    ],
-                  ),
-                ),
-              if (vState!.sensors.indoorTemp != null)
-                Text(vTexts.acIndoor(vUnits.temp(vState.sensors.indoorTemp!))),
-              if (vState.sensors.outdoorTemp != null)
-                Text(vTexts.acOutdoor(vUnits.temp(vState.sensors.outdoorTemp!))),
-            ],
-            const SizedBox(height: 8),
-            Text(vTexts.acSensor),
-            DropdownButton<String?>(
-              isExpanded: true,
-              value: vLinked?.name,
-              items: [
-                DropdownMenuItem<String?>(
-                  value: null,
-                  child: Text(vTexts.acSensorNone, overflow: TextOverflow.ellipsis),
-                ),
-                for (final vSensor in vSensorList)
-                  DropdownMenuItem<String?>(
-                    value: vSensor.name,
-                    child: Text(vSensor.title, overflow: TextOverflow.ellipsis),
-                  ),
-              ],
-              onChanged: (pName) => unawaited(controller.linkSensor(unit.host, pName)),
-            ),
-            if (vReading != null)
-              Text(
-                vTexts.acSensorReading(
-                  vUnits.temp(vReading.temp),
-                  vNumber.format(vReading.humidity),
-                ),
-                style: vTheme.bodySmall,
-              ),
-          ],
-        ),
-      ),
+    return ClimCard(
+      id: unit.host,
+      name: unit.name,
+      sensors: sensors.sensors,
+      quickSetpoint: quickSetpoint,
+      loading: vStatus == null,
+      problem: vStatus != null && vControl == null
+          ? AppLocalizations.of(pContext).acUnreachable
+          : null,
+      power: vControl?.power ?? false,
+      mode: _climMode(vControl?.mode),
+      setpoint: vControl?.setpointDegrees,
+      indoor: vState?.sensors.indoorTemp,
+      outdoor: vState?.sensors.outdoorTemp,
+      linkedSensor: unit.sensorName,
+      onPower: (pOn) => controller.setPower(unit.host, pOn: pOn),
+      onMode: (pMode) => controller.setMode(unit.host, _daikinMode(pMode)),
+      onSetpoint: (pValue) => controller.setSetpoint(unit.host, pValue),
+      onQuickOn: () => _quickOn(vControl?.mode),
+      onLink: (pName) => unawaited(controller.linkSensor(unit.host, pName)),
+      onRemove: () => controller.remove(unit.host),
     );
   }
+}
+
+ClimMode? _climModeOf(OnectaMode? pMode) => switch (pMode) {
+  OnectaMode.auto => ClimMode.auto,
+  OnectaMode.cooling => ClimMode.cool,
+  OnectaMode.heating => ClimMode.heat,
+  OnectaMode.dry => ClimMode.dry,
+  OnectaMode.fanOnly => ClimMode.fan,
+  null => null,
+};
+
+OnectaMode _onectaModeOf(ClimMode pMode) => switch (pMode) {
+  ClimMode.auto => OnectaMode.auto,
+  ClimMode.cool => OnectaMode.cooling,
+  ClimMode.heat => OnectaMode.heating,
+  ClimMode.dry => OnectaMode.dry,
+  ClimMode.fan => OnectaMode.fanOnly,
+};
+
+/// Une climatisation du compte Onecta, dans la même carte que celles du réseau de la maison.
+class OnectaClimCard extends StatelessWidget {
+  const OnectaClimCard({
+    super.key,
+    required this.clim,
+    required this.controller,
+    required this.sensors,
+  });
+
+  final OnectaClim clim;
+  final OnectaController controller;
+  final SensorsController sensors;
+
+  @override
+  Widget build(BuildContext pContext) => ClimCard(
+    id: clim.key,
+    name: clim.name,
+    sensors: sensors.sensors,
+    quickSetpoint: controller.quickSetpoint,
+    problem: clim.online ? null : AppLocalizations.of(pContext).onectaOffline,
+    power: clim.on,
+    mode: _climModeOf(clim.mode),
+    setpoint: clim.setpoint,
+    minSetpoint: clim.minSetpoint,
+    maxSetpoint: clim.maxSetpoint,
+    step: clim.step,
+    indoor: clim.roomTemp,
+    outdoor: clim.outdoorTemp,
+    linkedSensor: controller.sensorLinks[clim.key],
+    delay: onectaSetpointDelay,
+    onPower: (pOn) => controller.setPower(clim, pOn: pOn),
+    onMode: (pMode) => controller.setMode(clim, _onectaModeOf(pMode)),
+    onSetpoint: (pValue) => controller.setSetpoint(clim, pValue),
+    onQuickOn: () async =>
+        await controller.apply(
+          clim,
+          pOn: true,
+          pMode: switch (clim.mode) {
+            OnectaMode.cooling => OnectaMode.cooling,
+            OnectaMode.auto => OnectaMode.auto,
+            _ => OnectaMode.heating,
+          },
+          pSetpoint: controller.quickSetpoint,
+        ) !=
+        null,
+    onLink: (pName) => unawaited(controller.linkSensor(clim, pName)),
+  );
 }

@@ -130,6 +130,43 @@ void main() {
     expect(await vAgain, 0);
   });
 
+  test(
+    'à l\'ouverture, des mesures récentes évitent une connexion qui ferait échouer le relevé',
+    () async {
+      final vController = SensorsController(MemorySensorStore());
+      final vLink = FakeTp357Link();
+      final vDetail = MemoryDetailLog(on: true);
+      final vNow = DateTime(2026, 12, 5, 15, 40);
+      await vController.addLiveReading(
+        'TP357 (A1B2)',
+        Reading(at: vNow.subtract(const Duration(minutes: 3)), temp: 20, humidity: 50),
+      );
+      await vController.addLiveReading(
+        'TP357 (C3D4)',
+        Reading(at: vNow.subtract(const Duration(minutes: 8)), temp: 21, humidity: 48),
+      );
+
+      expect(await vController.refreshIfStale(vLink, vNow, pDetail: vDetail), isNull);
+      expect(vController.lastRefresh, isNull);
+      expect(vDetail.text, contains('mesures récentes, pas de connexion'));
+
+      // Un capteur sans mesure récente : la lecture a lieu
+      await vController.addLiveReading(
+        'TP357 (E5F6)',
+        Reading(at: vNow.subtract(const Duration(hours: 2)), temp: 19, humidity: 55),
+      );
+      final vRead = vController.refreshIfStale(
+        vLink,
+        vNow,
+        pScan: const Duration(milliseconds: 20),
+        pDetail: vDetail,
+      );
+
+      expect(await vRead, 0);
+      expect(vController.lastRefresh, vNow);
+    },
+  );
+
   test('les capteurs sont lus l\'un après l\'autre, pas en même temps', () async {
     final vController = SensorsController(MemorySensorStore());
     final vLink = FakeTp357Link();

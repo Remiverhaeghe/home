@@ -7,7 +7,6 @@ import '../state/house_plan_controller.dart';
 import '../state/plan_devices.dart';
 import '../state/relay_controller.dart' show PressResult;
 import 'debounced_setpoint.dart';
-import 'onecta_setpoint_row.dart' show onectaSetpointDelay;
 import 'plan_room_dialogs.dart';
 import 'units_scope.dart';
 import 'plan_device_marker.dart';

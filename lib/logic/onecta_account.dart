@@ -168,6 +168,7 @@ class OnectaData {
     this.lastPoll,
     this.pollMinutes = defaultPollMinutes,
     this.quickSetpoint = onectaQuickSetpoint,
+    this.sensorLinks = const {},
   });
 
   /// Écarts de lecture proposés, en minutes.
@@ -192,6 +193,10 @@ class OnectaData {
   /// Consigne du bouton « Allumer à … ».
   final double quickSetpoint;
 
+  /// Capteur de la pièce choisi pour une clim du compte (clé de la clim → nom du capteur) : le plan
+  /// s'en sert à la place de la sonde propre de la clim.
+  final Map<String, String> sensorLinks;
+
   OnectaData copyWith({
     OnectaCredentials? credentials,
     OnectaTokens? tokens,
@@ -204,6 +209,7 @@ class OnectaData {
     DateTime? lastPoll,
     int? pollMinutes,
     double? quickSetpoint,
+    Map<String, String>? sensorLinks,
     bool dropClims = false,
   }) => OnectaData(
     credentials: dropCredentials ? null : credentials ?? this.credentials,
@@ -214,6 +220,7 @@ class OnectaData {
     lastPoll: dropClims ? null : lastPoll ?? this.lastPoll,
     pollMinutes: pollMinutes ?? this.pollMinutes,
     quickSetpoint: quickSetpoint ?? this.quickSetpoint,
+    sensorLinks: sensorLinks ?? this.sensorLinks,
   );
 }
 
@@ -231,6 +238,7 @@ String onectaDataJson(OnectaData pData) => jsonEncode({
   'lastPoll': ?pData.lastPoll?.toIso8601String(),
   'pollMinutes': pData.pollMinutes,
   'quickSetpoint': pData.quickSetpoint,
+  if (pData.sensorLinks.isNotEmpty) 'sensorLinks': pData.sensorLinks,
 });
 
 /// Relit le fichier ; abîmé ou d'une autre version, il est vide.
@@ -292,6 +300,13 @@ OnectaData parseOnectaData(String pText) {
             (vRoot['quickSetpoint'] as num) <= quickSetpointMax
         ? (vRoot['quickSetpoint'] as num).toDouble()
         : onectaQuickSetpoint,
+    sensorLinks: vRoot['sensorLinks'] is Map
+        ? {
+            for (final vEntry in (vRoot['sensorLinks'] as Map).entries)
+              if (vEntry.key is String && vEntry.value is String)
+                vEntry.key as String: vEntry.value as String,
+          }
+        : const {},
   );
 }
 

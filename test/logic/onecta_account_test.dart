@@ -125,6 +125,19 @@ void main() {
       expect(vBack.budget.used, 4);
     });
 
+    test(
+      'les capteurs choisis pour les clims se relisent, un fichier sans eux donne une table vide',
+      () {
+        const vData = OnectaData(sensorLinks: {'d/e': 'TP357 (1A2B)'});
+
+        expect(parseOnectaData(onectaDataJson(vData)).sensorLinks, {'d/e': 'TP357 (1A2B)'});
+        expect(parseOnectaData(onectaDataJson(const OnectaData())).sensorLinks, isEmpty);
+        expect(parseOnectaData('{"version":1,"sensorLinks":{"a":1,"b":"S"}}').sensorLinks, {
+          'b': 'S',
+        });
+      },
+    );
+
     test('état gardé et écart de lecture', () {
       final vData = OnectaData(
         clims: const [

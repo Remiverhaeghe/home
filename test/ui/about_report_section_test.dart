@@ -141,6 +141,8 @@ void main() {
     await pTester.enterText(find.byKey(const Key('pc-host')), '192.168.1.20');
     await pTester.enterText(find.byKey(const Key('pc-token')), 'abcdefgh');
     await pTester.pump();
+    await pTester.tap(find.byKey(const Key('pc-nightly')));
+    await pTester.pump();
     await pTester.tap(find.byKey(const Key('pc-save')));
     for (var vTry = 0; vTry < 20 && vLink.sent.isEmpty; vTry++) {
       await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
@@ -148,6 +150,7 @@ void main() {
     }
 
     expect(vStore.saved.host, '192.168.1.20');
+    expect(vStore.saved.nightly, isTrue);
     expect(vLink.sent, hasLength(1));
   });
 
