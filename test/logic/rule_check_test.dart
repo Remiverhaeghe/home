@@ -16,7 +16,7 @@ void main() {
     threshold: 24,
     action: AutoActionKind.powerOff,
   );
-  final vOn = DaikinControl(
+  const vOn = DaikinControl(
     power: true,
     modeCode: '4',
     setpoint: '21.0',
