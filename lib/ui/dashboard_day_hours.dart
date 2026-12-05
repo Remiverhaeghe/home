@@ -1,9 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/outdoor_now.dart';
 import 'sky_icons.dart';
+import 'sparkline.dart';
+import 'theme.dart';
 import 'units_scope.dart';
 
 /// Une heure sur [hoursStep] est montrée : huit lignes par jour tiennent sans défiler.
@@ -28,6 +32,10 @@ class DayHoursSheet extends StatelessWidget {
     final vTheme = Theme.of(pContext).textTheme;
     final vUnits = UnitsScope.of(pContext);
     final vLocale = Localizations.localeOf(pContext).toString();
+    final vTemps = [
+      for (final vHour in day.hours)
+        if (vHour.temp != null) vHour.temp!,
+    ];
     final vHours = [
       for (final vHour in day.hours)
         if (vHour.at.hour % hoursStep == 0) vHour,
@@ -46,6 +54,18 @@ class DayHoursSheet extends StatelessWidget {
               style: vTheme.titleMedium,
             ),
             const SizedBox(height: 8),
+            if (vTemps.length >= 2) ...[
+              Sparkline(values: vTemps, color: temperatureTone(vTemps.reduce((pA, pB) => pA + pB) / vTemps.length), height: 56),
+              Text(
+                vTexts.dashHoursChart(
+                  vUnits.tempCompact(vTemps.reduce(math.min)),
+                  vUnits.tempCompact(vTemps.reduce(math.max)),
+                ),
+                key: const Key('dash-hours-chart'),
+                style: vTheme.bodySmall,
+              ),
+              const SizedBox(height: 8),
+            ],
             if (vHours.isEmpty)
               Text(vTexts.dashHoursNone)
             else

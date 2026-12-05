@@ -193,6 +193,8 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('dash-day-hours')), findsOneWidget);
+    expect(find.byKey(const Key('dash-hours-chart')), findsOneWidget);
+    expect(find.textContaining('Température sur la journée'), findsOneWidget);
     for (final vHour in [0, 3, 6, 9, 12, 15, 18, 21]) {
       expect(find.byKey(Key('dash-hour-$vHour')), findsOneWidget);
     }
@@ -219,6 +221,53 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.text('Pas de détail horaire pour ce jour.'), findsOneWidget);
+  });
+
+  testWidgets('gel et neige annoncés pour demain, un fond de brume par brouillard', (pTester) async {
+    await _show(
+      pTester,
+      await _weather(
+        pNow: OutdoorNow(
+          sky: SkyKind.fog,
+          isDay: true,
+          temp: 2,
+          humidity: 99,
+          days: [
+            DayForecast(
+              date: DateTime(2026, 12, 4),
+              sky: SkyKind.snow,
+              tempMin: -3,
+              tempMax: 1,
+              snowCm: 4,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('dash-warning-frost')), findsOneWidget);
+    expect(find.byKey(const Key('dash-warning-snow')), findsOneWidget);
+    expect(find.textContaining('Gel annoncé demain'), findsOneWidget);
+    expect(find.textContaining('Neige annoncée demain (4.0 cm)'), findsOneWidget);
+    expect(find.byKey(const Key('dash-outside-backdrop')), findsOneWidget);
+  });
+
+  testWidgets('par ciel clair, pas de fond ni d\'avertissement', (pTester) async {
+    await _show(
+      pTester,
+      await _weather(
+        pNow: OutdoorNow(
+          sky: SkyKind.clear,
+          isDay: true,
+          temp: 12,
+          humidity: 50,
+          days: [DayForecast(date: DateTime(2026, 12, 4), sky: SkyKind.clear, tempMin: 6)],
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('dash-outside-backdrop')), findsNothing);
+    expect(find.byKey(const Key('dash-warning-frost')), findsNothing);
   });
 
   testWidgets('sans jours à venir, pas de bloc de prévisions', (pTester) async {

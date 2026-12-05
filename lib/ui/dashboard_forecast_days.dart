@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/forecast_warnings.dart';
 import '../logic/outdoor_now.dart';
 import 'dashboard_day_hours.dart';
 import 'sky_icons.dart';
@@ -50,6 +51,38 @@ class DashboardForecastDays extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
+        for (final vWarning in forecastWarnings(days))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: DecoratedBox(
+              key: Key('dash-warning-${vWarning.kind.name}'),
+              decoration: BoxDecoration(
+                color: const Color(0xFF81D4FA).withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Row(
+                  children: [
+                    Icon(
+                      vWarning.kind == ForecastWarningKind.frost ? Icons.ac_unit : Icons.cloudy_snowing,
+                      size: 20,
+                      color: const Color(0xFF4FC3F7),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        vWarning.kind == ForecastWarningKind.frost
+                            ? vTexts.dashWarnFrost(vUnits.temp(vWarning.value))
+                            : vTexts.dashWarnSnow(vWarning.value.toStringAsFixed(1)),
+                        style: vTheme.bodyMedium,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

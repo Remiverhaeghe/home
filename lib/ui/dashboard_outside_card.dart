@@ -9,6 +9,8 @@ import '../logic/units.dart';
 import '../state/weather_controller.dart';
 import 'dashboard_title.dart';
 import 'dashboard_forecast_days.dart';
+import '../logic/sky_effect.dart';
+import 'outside_backdrop.dart';
 import 'sky_icons.dart';
 import 'units_scope.dart';
 
@@ -75,7 +77,9 @@ class DashboardOutsideCard extends StatelessWidget {
     return dashCard(
       pKey: const Key('dash-outside'),
       pBare: bare,
-      pChild: Column(
+      pChild: OutsideBackdrop(
+        effects: skyEffectsOf(vNow),
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           DashboardTitle(
@@ -104,6 +108,7 @@ class DashboardOutsideCard extends StatelessWidget {
             if (vGap != null) ..._gap(vTexts, vUnits, vGap),
           ],
         ],
+        ),
       ),
     );
   }
