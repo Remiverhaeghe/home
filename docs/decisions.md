@@ -1016,6 +1016,11 @@ Décision : `HouseHeatSection` reçoit l'état des appareils et calcule les foye
 Contexte : la coupe de côté supposait un plafond plat de 2,5 m, faux sous un toit en pente.
 Décision : `PlanRoom.ceiling` (`room_ceiling.dart`) garde la hauteur au plus haut et, pour un rampant, la hauteur au mur bas et le côté du plan où il se trouve. La hauteur varie linéairement entre les deux murs de la pièce. Elle se saisit dans la fiche de la pièce du plan et s'écrit dans le fichier du plan (clé `ceiling`, absente si rien n'est saisi). La coupe dessine un plafond en escalier et laisse sans valeur les cases au-dessus ; l'étagement de 0,3 °C/m suit la hauteur locale.
 Écarté : plusieurs pans ou mezzanine (un seul pan suffit pour les combles courants) ; deviner la pente d'après les capteurs.
+## 2026-12-05 : accueil teinté et plage de températures dans le bandeau
+
+Contexte : le bandeau d'état de l'accueil donnait les alertes, les clims et le poêle, pas la température des pièces, et le fond de l'accueil était le même quel que soit l'état de la maison.
+Décision : `HomeStatus` porte la pièce la plus fraîche, la plus chaude et la moyenne ; le bandeau les montre en « 17,0 °C à 22,5 °C ». `home_tone.dart` en tire une teinte : alerte (rouge) avant tout, puis fraîche sous 18,5 °C de moyenne (bleu), chaude à partir de 23 °C (ambre), sinon rien. Le fond mélange la teinte à 8 % en clair et 14 % en sombre pour rester lisible. L'ordre des blocs reste celui que tu as choisi : la météo reste où elle est, le bandeau se place où le réglage de l'accueil le met.
+Écarté : « ce qui est ouvert » (les boutons Velux et garage sont des appuis, l'appli ne connaît pas leur état ; l'inventer serait faux) ; une teinte par pièce (le plan s'en charge) ; changer l'ordre des blocs de départ.
 ## 2026-12-05 : foyers dans la fiche de la pièce
 
 Contexte : la fiche d'une pièce montrait le champ sans le poêle ni les clims, alors que l'accueil et l'onglet Maison les montraient.
