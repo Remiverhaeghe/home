@@ -77,7 +77,9 @@ class RoomViews extends StatelessWidget {
         const SizedBox(height: 16),
         Text(vTexts.roomViewsSide, style: vTheme.titleMedium),
         const SizedBox(height: 8),
-        RoomSideView(slice: heatSlice(vField, vRoom, ceiling: ceiling, shape: vRoom.ceiling)),
+        RoomSideView(
+          slice: heatSlice(vField, vRoom, ceiling: ceiling, shape: vRoom.ceiling),
+        ),
         const SizedBox(height: 4),
         Text(vTexts.roomViewsSideHint, style: vTheme.labelSmall),
         if (ceiling == null && vRoom.ceiling == null)

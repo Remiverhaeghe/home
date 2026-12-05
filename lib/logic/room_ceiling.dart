@@ -95,7 +95,9 @@ HousePlan setCeilingIn(HousePlan pPlan, String pRoom, RoomCeiling? pCeiling) {
   return pPlan.copyWith(
     rooms: [
       for (final vOther in pPlan.rooms)
-        vOther.name == pRoom ? vOther.copyWith(ceiling: vCeiling, clearCeiling: vCeiling == null) : vOther,
+        vOther.name == pRoom
+            ? vOther.copyWith(ceiling: vCeiling, clearCeiling: vCeiling == null)
+            : vOther,
     ],
   );
 }
