@@ -22,6 +22,8 @@ List<Sensor> sensorsAt(List<Sensor> pSensors, DateTime pAt, {Duration maxAge = h
 }
 
 /// Les heures proposées au curseur : de `pSteps` pas de `pStep` avant `pNow` jusqu'à `pNow`.
-List<DateTime> replayMoments(DateTime pNow, {int steps = 48, Duration step = const Duration(minutes: 30)}) => [
-  for (var vIndex = steps; vIndex >= 0; vIndex--) pNow.subtract(step * vIndex),
-];
+List<DateTime> replayMoments(
+  DateTime pNow, {
+  int steps = 48,
+  Duration step = const Duration(minutes: 30),
+}) => [for (var vIndex = steps; vIndex >= 0; vIndex--) pNow.subtract(step * vIndex)];

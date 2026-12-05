@@ -254,7 +254,9 @@ void main() {
     });
   });
 
-  testWidgets('avec un plan, le champ de chaleur ouvre l\'onglet ; sans plan, rien', (pTester) async {
+  testWidgets('avec un plan, le champ de chaleur ouvre l\'onglet ; sans plan, rien', (
+    pTester,
+  ) async {
     final vSensors = SensorsController(MemorySensorStore([_sensor('a', 21, 45)]));
     await vSensors.load();
     final vHouse = HouseController(
@@ -281,7 +283,12 @@ void main() {
 
     await pTester.pumpWidget(
       localized(
-        RoomsScreen(sensors: vSensors, house: vHouse, plan: vPlan, clock: () => DateTime(2026, 11, 28, 9)),
+        RoomsScreen(
+          sensors: vSensors,
+          house: vHouse,
+          plan: vPlan,
+          clock: () => DateTime(2026, 11, 28, 9),
+        ),
       ),
     );
     expect(find.byKey(const Key('house-heat')), findsOneWidget);

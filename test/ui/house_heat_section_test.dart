@@ -91,7 +91,9 @@ void main() {
     expect(find.textContaining('22,0'), findsNothing);
   });
 
-  testWidgets('sans relevé à l\'heure choisie, la carte laisse place à une phrase', (pTester) async {
+  testWidgets('sans relevé à l\'heure choisie, la carte laisse place à une phrase', (
+    pTester,
+  ) async {
     await open(pTester);
 
     final vSlider = pTester.widget<Slider>(find.byKey(const Key('house-heat-slider')));
