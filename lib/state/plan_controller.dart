@@ -10,8 +10,11 @@ import '../logic/comfort.dart';
 import '../logic/daikin.dart';
 import '../logic/onecta_plan.dart';
 import '../logic/plan.dart';
+import '../logic/ready_goal.dart';
+import '../logic/reading.dart';
 import '../logic/rule_check.dart';
 import '../logic/vacation.dart';
+import '../storage/goal_store.dart';
 import '../storage/plan_store.dart';
 import '../storage/probe_store.dart';
 import '../storage/settings_journal.dart';
@@ -22,8 +25,14 @@ import 'sensors_controller.dart';
 /// Pilotage de la maison : réglages des pièces, des règles et des vacances, et application du plan
 /// à chaque passage de [tick].
 class PlanController extends ChangeNotifier {
-  PlanController(this._store, this._ac, this._sensors, {SettingsJournal? journal})
-    : _journal = journal;
+  PlanController(
+    this._store,
+    this._ac,
+    this._sensors, {
+    SettingsJournal? journal,
+    GoalStore? goalStore,
+  }) : _journal = journal,
+       _goalStore = goalStore;
 
   /// Capteurs suivis en arrière-plan, seuls à pouvoir être signalés muets ; null avant la première
   /// lecture de la liste, tous sont alors surveillés.
@@ -44,6 +53,8 @@ class PlanController extends ChangeNotifier {
   final PlanStore _store;
   final AcController _ac;
   final SensorsController _sensors;
+  final GoalStore? _goalStore;
+  var _goals = <ReadyGoal>[];
 
   /// Journal des réglages changés ; null dans le service d'arrière-plan, qui ne règle rien.
   final SettingsJournal? _journal;
@@ -99,10 +110,43 @@ class PlanController extends ChangeNotifier {
 
   Room? roomOf(String pHost) => rooms.where((pRoom) => pRoom.acHost == pHost).firstOrNull;
 
+  /// Objectifs « pièce prête » : une température à une heure, une fois ou certains jours.
+  List<ReadyGoal> get goals => List.unmodifiable(_goals);
+
   Future<void> load() async {
     _settings = await _store.load();
+    _goals = await _goalStore?.load() ?? [];
     notifyListeners();
   }
+
+  Future<void> _saveGoals(List<ReadyGoal> pGoals) async {
+    _goals = pGoals;
+    await _goalStore?.save(pGoals);
+    notifyListeners();
+  }
+
+  /// Ajoute un objectif et range ceux, ponctuels, qui sont passés.
+  Future<void> addGoal(ReadyGoal pGoal, DateTime pNow) =>
+      _saveGoals([for (final vGoal in _goals) if (!vGoal.isOver(pNow)) vGoal, pGoal]);
+
+  Future<void> removeGoal(int pId) =>
+      _saveGoals([for (final vGoal in _goals) if (vGoal.id != pId) vGoal]);
+
+  /// Relevés de la pièce de la clim [pHost], vides sans capteur lié.
+  List<Reading> readingsOfHost(String pHost) {
+    final vUnit = _ac.units.where((pUnit) => pUnit.host == pHost).firstOrNull;
+    final vSensor = vUnit == null
+        ? null
+        : _sensors.sensors.where((pSensor) => pSensor.name == vUnit.sensorName).firstOrNull;
+
+    return vSensor?.readings ?? const [];
+  }
+
+  /// Coups de chaud en cours : les objectifs, puis ceux que l'on a lancés, qui l'emportent.
+  Map<String, Boost> _activeBoosts(DateTime pNow) => activeBoosts([
+    ...goalBoosts(pGoals: _goals, pReadingsOf: readingsOfHost, pNow: pNow),
+    ...boosts,
+  ], pNow);
 
   Future<void> _save(PlanSettings pSettings) async {
     final vChanges = settingChanges(_settings, pSettings);
@@ -361,7 +405,7 @@ class PlanController extends ChangeNotifier {
   );
 
   /// Coup de chaud en cours sur la clim [pHost] à l'instant [pNow], s'il y en a un.
-  Boost? boostOf(String pHost, DateTime pNow) => activeBoosts(boosts, pNow)[pHost];
+  Boost? boostOf(String pHost, DateTime pNow) => _activeBoosts(pNow)[pHost];
 
   /// Évalue le plan à l'instant [pNow], envoie les commandes et renvoie les alertes qui viennent
   /// d'apparaître. Les états des climatisations doivent être à jour (voir [AcController.refresh]).
@@ -393,7 +437,7 @@ class PlanController extends ChangeNotifier {
       pWindowSince: _windowSince,
       pStoveRunning: stoveRunning,
       pStoveColdBelow: stoveColdBelow,
-      pBoosts: activeBoosts(boosts, pNow),
+      pBoosts: _activeBoosts(pNow),
       pOffPeak: _ac.runs.offPeak,
     );
     for (final vHost in vResult.windowHosts) {
@@ -437,7 +481,7 @@ class PlanController extends ChangeNotifier {
       pVacation: vacation,
       pCalendar: calendar,
       pLastRuns: _lastRuns,
-      pBoosts: activeBoosts(boosts, pNow),
+      pBoosts: _activeBoosts(pNow),
       pOffPeak: _ac.runs.offPeak,
       pStoveRunning: stoveRunning,
       pStoveColdBelow: stoveColdBelow,

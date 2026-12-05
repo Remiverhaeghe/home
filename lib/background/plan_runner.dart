@@ -30,6 +30,7 @@ import '../storage/native_inbox.dart';
 import '../storage/onecta_store.dart';
 import '../storage/pellet_runs_store.dart';
 import '../storage/pellet_store.dart';
+import '../storage/goal_store.dart';
 import '../storage/plan_store.dart';
 import '../storage/probe_store.dart';
 import '../storage/scene_runs_store.dart';
@@ -61,7 +62,12 @@ class PlanRunner {
       detail: FileDetailLog(pFolder),
       commands: vCommands,
     );
-    _plan = PlanController(FilePlanStore(pFolder), _ac, _sensors);
+    _plan = PlanController(
+      FilePlanStore(pFolder),
+      _ac,
+      _sensors,
+      goalStore: FileGoalStore(pFolder),
+    );
     if (pOnectaLink != null) {
       _onecta = OnectaController(
         FileOnectaStore(File('${pFolder.path}/onecta.json')),
