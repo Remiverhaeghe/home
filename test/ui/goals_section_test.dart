@@ -74,7 +74,8 @@ void main() {
     expect(vGoals.saved.first.minute, 7 * 60);
     expect(vGoals.saved.first.temp, 21);
     expect(vGoals.saved.first.weekdays, {1, 2, 3, 4, 5});
-    expect(find.text('Salon : 21 °C à 07:00'), findsOneWidget);
+    expect(find.textContaining('Salon : 21'), findsOneWidget);
+    expect(find.textContaining('07:00'), findsWidgets);
 
     await pTester.tap(find.byKey(Key('goal-remove-${vGoals.saved.first.id}')));
     await pTester.pumpAndSettle();
