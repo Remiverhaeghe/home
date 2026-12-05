@@ -118,6 +118,19 @@ void main() {
     expect(find.byKey(const Key('dash-feast-Pâques')), findsOneWidget);
   });
 
+  testWidgets('l\'accueil réunit saint, météo et soleil dans la carte Aujourd\'hui', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 6000);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
+    await open(pTester, pLocation: vParis);
+
+    final vToday = find.byKey(const Key('dash-today'));
+    expect(vToday, findsOneWidget);
+    for (final vKey in ['dash-saint', 'dash-outside', 'dash-sun']) {
+      expect(find.descendant(of: vToday, matching: find.byKey(Key(vKey))), findsOneWidget);
+    }
+  });
+
   testWidgets('cacher un bloc le retire, tout cacher le dit', (pTester) async {
     pTester.view.physicalSize = const Size(1080, 6000);
     pTester.view.devicePixelRatio = 3;
@@ -126,12 +139,13 @@ void main() {
 
     await pTester.tap(find.byKey(const Key('dash-options')));
     await pTester.pumpAndSettle();
-    await pTester.tap(find.byKey(const Key('dash-option-saint')));
+    expect(find.byKey(const Key('dash-today')), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('dash-option-today')));
     await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('dash-today')), findsNothing);
     expect(find.byKey(const Key('dash-saint')), findsNothing);
-    expect(find.byKey(const Key('dash-sun')), findsOneWidget);
 
-    for (final vBlock in defaultDashBlocks.where((pBlock) => pBlock != DashBlock.saint)) {
+    for (final vBlock in defaultDashBlocks.where((pBlock) => pBlock != DashBlock.today)) {
       await pTester.tap(find.byKey(Key('dash-option-${vBlock.name}')));
       await pTester.pumpAndSettle();
     }

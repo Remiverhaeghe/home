@@ -22,10 +22,18 @@ bool skyAnimationEnabled = true;
 const skyLoop = Duration(seconds: 40);
 
 class DashboardSunCard extends StatefulWidget {
-  const DashboardSunCard({super.key, required this.location, this.clock = DateTime.now});
+  const DashboardSunCard({
+    super.key,
+    required this.location,
+    this.clock = DateTime.now,
+    this.bare = false,
+  });
 
   final HouseLocation? location;
   final DateTime Function() clock;
+
+  /// Sans cadre : la carte « Aujourd'hui » la range avec le saint et la météo.
+  final bool bare;
 
   @override
   State<DashboardSunCard> createState() => _DashboardSunCardState();
@@ -74,12 +82,10 @@ class _DashboardSunCardState extends State<DashboardSunCard> with SingleTickerPr
         : sunTimes(vLocation.latitude, vLocation.longitude, _now);
     final vHour = DateFormat.Hm(Localizations.localeOf(pContext).toString());
 
-    return Card(
-      key: const Key('dash-sun'),
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+    return dashCard(
+      pKey: const Key('dash-sun'),
+      pBare: widget.bare,
+      pChild: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             DashboardTitle(
@@ -131,7 +137,6 @@ class _DashboardSunCardState extends State<DashboardSunCard> with SingleTickerPr
             ],
           ],
         ),
-      ),
     );
   }
 }

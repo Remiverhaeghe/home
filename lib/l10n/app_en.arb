@@ -82,6 +82,7 @@
   "dashStartTitle": "Start screen",
   "dashMoveUp": "Move up",
   "dashMoveDown": "Move down",
+  "dashBlockToday": "Today (name day, weather, sun)",
   "dashBlockWeather": "Weather",
   "dashBlockSun": "Sunrise and sunset",
   "dashBlockSaint": "Saint and feasts of the day",

@@ -24,6 +24,23 @@ void main() {
     expect(parseDashboardPrefs('{"shown":[]}').shown, isEmpty);
   });
 
+  test('un accueil qui montrait météo, soleil et saint à part reçoit « Aujourd\'hui »', () {
+    final vOld = parseDashboardPrefs(
+      '{"shown":["status","weather","house","sun","saint","plan"]}',
+    ).shown;
+
+    expect(vOld, [DashBlock.status, DashBlock.today, DashBlock.house, DashBlock.plan]);
+    // Un seul des trois, ou « Aujourd\'hui » déjà là : rien ne change
+    expect(parseDashboardPrefs('{"shown":["weather","house"]}').shown, [
+      DashBlock.weather,
+      DashBlock.house,
+    ]);
+    expect(
+      parseDashboardPrefs('{"shown":["today","weather","sun","saint"]}').shown,
+      [DashBlock.today, DashBlock.weather, DashBlock.sun, DashBlock.saint],
+    );
+  });
+
   test('l\'écran de démarrage se relit, un nom inconnu ramène à l\'accueil', () {
     const vPrefs = DashboardPrefs(start: StartScreen.settings);
 
@@ -72,9 +89,9 @@ void main() {
       vWithoutSun.last,
     ]);
 
-    await vController.move(DashBlock.weather, -1);
+    await vController.move(DashBlock.today, -1);
     expect(vController.prefs.shown.first, DashBlock.status);
-    expect(vController.prefs.shown[1], DashBlock.weather);
+    expect(vController.prefs.shown[1], DashBlock.today);
     final vHouseBefore = vController.prefs.shown.indexOf(DashBlock.house);
     await vController.move(DashBlock.house, 1);
     expect(vController.prefs.shown.indexOf(DashBlock.house), vHouseBefore + 1);

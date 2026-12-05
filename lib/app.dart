@@ -678,6 +678,15 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               devicesTop: Builder(
                 builder: (pContext) => Column(
                   children: [
+                    ListTile(
+                      key: const Key('devices-sensors'),
+                      leading: const Icon(Icons.thermostat_outlined),
+                      title: Text(AppLocalizations.of(pContext).sensorsTitle),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(pContext).push(
+                        MaterialPageRoute<void>(builder: (_) => _sensorsScreen()),
+                      ),
+                    ),
                     if (widget.acController != null ||
                         widget.pelletController != null ||
                         widget.onectaController != null)

@@ -60,12 +60,16 @@ class DashboardOutsideCard extends StatelessWidget {
     required this.sensors,
     required this.house,
     required this.now,
+    this.bare = false,
   });
 
   final WeatherController? weather;
   final List<Sensor> sensors;
   final House house;
   final DateTime now;
+
+  /// Sans cadre : la carte « Aujourd'hui » la range avec le saint et le soleil.
+  final bool bare;
 
   @override
   Widget build(BuildContext pContext) {
@@ -87,12 +91,10 @@ class DashboardOutsideCard extends StatelessWidget {
             pInHumidity: vInside.humidity,
           );
 
-    return Card(
-      key: const Key('dash-outside'),
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+    return dashCard(
+      pKey: const Key('dash-outside'),
+      pBare: bare,
+      pChild: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             DashboardTitle(
@@ -120,7 +122,6 @@ class DashboardOutsideCard extends StatelessWidget {
             ],
           ],
         ),
-      ),
     );
   }
 

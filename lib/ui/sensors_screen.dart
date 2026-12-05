@@ -442,7 +442,11 @@ class SensorsScreen extends StatelessWidget {
         icon: const Icon(Icons.file_open_outlined),
         label: Text(vTexts.importFile),
       ),
-      body: ListenableBuilder(
+      // Onglet Appareils : des tuiles, comme Pièces et Menu ; la liste des capteurs est derrière la
+      // tuile « Capteurs » (écran sans [devicesTop]).
+      body: devicesTop != null
+          ? ListView(padding: const EdgeInsets.only(bottom: 96), children: [devicesTop!])
+          : ListenableBuilder(
         listenable: Listenable.merge([controller, ?houseController, ?listPrefs]),
         builder: (pContext, _) {
           final vSensors = controller.sensors;

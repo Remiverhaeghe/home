@@ -5,6 +5,7 @@ import '../logic/dashboard_prefs.dart';
 import '../state/dashboard_prefs_controller.dart';
 
 String dashBlockLabel(AppLocalizations pTexts, DashBlock pBlock) => switch (pBlock) {
+  DashBlock.today => pTexts.dashBlockToday,
   DashBlock.weather => pTexts.dashBlockWeather,
   DashBlock.sun => pTexts.dashBlockSun,
   DashBlock.saint => pTexts.dashBlockSaint,

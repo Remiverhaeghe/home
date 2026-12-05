@@ -799,3 +799,9 @@ Décision : un bouton dépose toutes les trames reçues (jusqu'à 20 000) dans u
 Contexte : `sensors_screen.dart` atteignait 976 lignes, à un ajout de la limite de 1000, et chaque lot y touchait.
 Décision : le menu (`menuGroups`, `menuHub`, `menuTiles`, `openHousePlan`) devient une extension `SensorsMenu` de `SensorsScreen` dans `sensors_menu.dart`, réexportée par `sensors_screen.dart` pour que les imports existants ne changent pas. `open`, `importCsv` et `openRoomLink` deviennent publics, l'extension ne voyant pas les membres privés d'une autre bibliothèque.
 Écarté : `part` / `part of` (couple deux fichiers par un lien que l'analyse comprend mal) ; une classe de menu séparée qui recopierait les vingt champs de l'écran.
+
+## 2026-12-05 : une carte « Aujourd'hui » et des tuiles dans Appareils
+
+Contexte : le saint du jour et le soleil étaient tout en bas de l'accueil, loin de la météo ; l'onglet Appareils montrait la liste des capteurs d'emblée alors que Pièces et Menu proposent des tuiles.
+Décision : un bloc `today` range les trois cartes existantes dans une seule, grâce à un paramètre `bare` (sans cadre, clé conservée pour les tests). Il remplace météo, soleil et saint dans l'accueil de départ, et dans un accueil déjà réglé qui montre les trois (le plus proche de ce que Rémi demandait). Appareils devient une page de tuiles, la liste des capteurs passe derrière la tuile « Capteurs ».
+Écarté : réordonner seulement les trois cartes (elles restent trois cadres) ; replier la liste des capteurs sous une rubrique (un tap de plus pour le même résultat).
