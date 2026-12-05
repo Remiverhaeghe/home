@@ -352,7 +352,10 @@ class RoomsScreen extends StatelessWidget {
                 ExpansionTile(
                   key: const Key('rooms-exchange'),
                   tilePadding: EdgeInsets.zero,
-                  title: Text(vTexts.roomsExchangeTitle, style: Theme.of(pContext).textTheme.titleMedium),
+                  title: Text(
+                    vTexts.roomsExchangeTitle,
+                    style: Theme.of(pContext).textTheme.titleMedium,
+                  ),
                   expandedCrossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     RoomsAtelierSection(house: house.house, saveFile: saveFile!),
