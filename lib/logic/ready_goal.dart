@@ -49,7 +49,8 @@ class ReadyGoal {
 
   bool get once => date != null;
 
-  bool appliesOn(DateTime pDay) => once ? date == goalDayKey(pDay) : weekdays.contains(pDay.weekday);
+  bool appliesOn(DateTime pDay) =>
+      once ? date == goalDayKey(pDay) : weekdays.contains(pDay.weekday);
 
   DateTime readyOn(DateTime pDay) => DateTime(pDay.year, pDay.month, pDay.day, 0, minute);
 
@@ -103,7 +104,13 @@ List<Boost> goalBoosts({
       final vEnd = vReady.add(goalHold);
       if (!pNow.isBefore(vStart) && pNow.isBefore(vEnd)) {
         rBoosts.add(
-          Boost(host: vGoal.host, kind: BoostKind.goal, temp: vGoal.temp, from: vStart, until: vEnd),
+          Boost(
+            host: vGoal.host,
+            kind: BoostKind.goal,
+            temp: vGoal.temp,
+            from: vStart,
+            until: vEnd,
+          ),
         );
         break;
       }

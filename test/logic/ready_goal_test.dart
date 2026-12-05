@@ -11,7 +11,11 @@ DateTime _at(int pDay, int pHour, [int pMinute = 0]) => DateTime(2026, 12, pDay,
 /// De 16 à 21 °C en 100 minutes (3 °C/h), un relevé toutes les 5 minutes.
 List<Reading> _climb(DateTime pAt) => [
   for (var vStep = 0; vStep <= 20; vStep++)
-    Reading(at: pAt.add(Duration(minutes: 5 * vStep)), temp: 16 + 0.25 * vStep, humidity: 50),
+    Reading(
+      at: pAt.add(Duration(minutes: 5 * vStep)),
+      temp: 16 + 0.25 * vStep,
+      humidity: 50,
+    ),
 ];
 
 List<Reading> _readings() => [
@@ -95,7 +99,10 @@ void main() {
 
   group('JSON', () {
     test('aller-retour', () {
-      final vGoals = [_goal(), ReadyGoal(id: 2, host: _host, temp: 24, minute: 1140, date: '2026-12-08')];
+      final vGoals = [
+        _goal(),
+        ReadyGoal(id: 2, host: _host, temp: 24, minute: 1140, date: '2026-12-08'),
+      ];
       final vBack = parseGoals(goalsToJson(vGoals));
       expect(vBack, hasLength(2));
       expect(vBack.first.weekdays, {1, 2, 3, 4, 5});

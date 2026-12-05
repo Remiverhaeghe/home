@@ -12,12 +12,7 @@ import 'units_scope.dart';
 /// « Pièce prête à l'heure » : les objectifs de température par pièce et par heure, et le geste
 /// pour en ajouter. La clim part seule, avant l'heure, d'après les montées mesurées.
 class GoalsSection extends StatelessWidget {
-  const GoalsSection({
-    super.key,
-    required this.plan,
-    required this.rooms,
-    required this.clock,
-  });
+  const GoalsSection({super.key, required this.plan, required this.rooms, required this.clock});
 
   final PlanController plan;
 
@@ -49,10 +44,8 @@ class GoalsSection extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext pContext) => ListenableBuilder(
-    listenable: plan,
-    builder: (pContext, _) => _content(pContext),
-  );
+  Widget build(BuildContext pContext) =>
+      ListenableBuilder(listenable: plan, builder: (pContext, _) => _content(pContext));
 
   Widget _content(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);

@@ -107,12 +107,7 @@ class _GoalSheetState extends State<GoalSheet> {
 
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          8,
-          16,
-          16 + MediaQuery.of(pContext).viewInsets.bottom,
-        ),
+        padding: EdgeInsets.fromLTRB(16, 8, 16, 16 + MediaQuery.of(pContext).viewInsets.bottom),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -190,10 +185,7 @@ class _GoalSheetState extends State<GoalSheet> {
               const SizedBox(height: 8),
               Text(
                 vLead.measured
-                    ? vTexts.goalStartMeasured(
-                        vUnits.time(vReady.subtract(vLead.lead)),
-                        vLead.runs,
-                      )
+                    ? vTexts.goalStartMeasured(vUnits.time(vReady.subtract(vLead.lead)), vLead.runs)
                     : vTexts.goalStartDefault(
                         vUnits.time(vReady.subtract(vLead.lead)),
                         vLead.lead.inMinutes,

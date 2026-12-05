@@ -126,11 +126,16 @@ class PlanController extends ChangeNotifier {
   }
 
   /// Ajoute un objectif et range ceux, ponctuels, qui sont passés.
-  Future<void> addGoal(ReadyGoal pGoal, DateTime pNow) =>
-      _saveGoals([for (final vGoal in _goals) if (!vGoal.isOver(pNow)) vGoal, pGoal]);
+  Future<void> addGoal(ReadyGoal pGoal, DateTime pNow) => _saveGoals([
+    for (final vGoal in _goals)
+      if (!vGoal.isOver(pNow)) vGoal,
+    pGoal,
+  ]);
 
-  Future<void> removeGoal(int pId) =>
-      _saveGoals([for (final vGoal in _goals) if (vGoal.id != pId) vGoal]);
+  Future<void> removeGoal(int pId) => _saveGoals([
+    for (final vGoal in _goals)
+      if (vGoal.id != pId) vGoal,
+  ]);
 
   /// Relevés de la pièce de la clim [pHost], vides sans capteur lié.
   List<Reading> readingsOfHost(String pHost) {
