@@ -76,7 +76,7 @@ void main() {
     });
 
     test('un objectif du lendemain part la veille si l\'avance passe minuit', () {
-      final vGoal = ReadyGoal(
+      const vGoal = ReadyGoal(
         id: 2,
         host: _host,
         temp: 20,

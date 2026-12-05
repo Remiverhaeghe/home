@@ -152,7 +152,7 @@ class _GoalSheetState extends State<GoalSheet> {
                   ),
                   Expanded(
                     child: Text(
-                      vTexts.heatReadyTarget(vUnits.temp(_temp)),
+                      vTexts.goalTemp(vUnits.temp(_temp)),
                       key: const Key('goal-temp'),
                       textAlign: TextAlign.center,
                     ),
@@ -167,7 +167,7 @@ class _GoalSheetState extends State<GoalSheet> {
               TextButton.icon(
                 key: const Key('goal-time'),
                 icon: const Icon(Icons.schedule),
-                label: Text(vTexts.heatReadyTime(_time.format(pContext))),
+                label: Text(vTexts.goalTime(_time.format(pContext))),
                 onPressed: _pickTime,
               ),
               Wrap(
