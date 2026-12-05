@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
 import 'package:home/logic/house_plan.dart';
+import 'package:home/logic/plan_devices.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/state/house_plan_controller.dart';
 import 'package:home/storage/house_plan_store.dart';
@@ -48,7 +49,7 @@ void main() {
     ),
   ];
 
-  Future<void> open(WidgetTester pTester) async {
+  Future<void> open(WidgetTester pTester, {List<PlanDeviceInfo> Function()? infos}) async {
     pTester.view.physicalSize = const Size(1080, 3000);
     pTester.view.devicePixelRatio = 3;
     addTearDown(pTester.view.reset);
@@ -62,6 +63,7 @@ void main() {
               plan: vController,
               sensors: vSensors,
               house: vHouse,
+              infos: infos,
               clock: () => vNow,
             ),
           ),
@@ -111,5 +113,46 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('house-heat-empty')), findsOneWidget);
+  });
+
+  testWidgets('le poêle allumé chauffe le champ de maintenant, pas celui du passé', (pTester) async {
+    final vWithStove = HousePlan(
+      rooms: vPlan.rooms,
+      devices: [
+        ...vPlan.devices,
+        const PlacedDevice(kind: PlanDeviceKind.stove, ref: 'poele', floor: 0, x: 4000, y: 3000),
+      ],
+    );
+    pTester.view.physicalSize = const Size(1080, 3000);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
+    final vController = HousePlanController(MemoryHousePlanStore(vWithStove));
+    await vController.load();
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: HouseHeatSection(
+              plan: vController,
+              sensors: vSensors,
+              house: vHouse,
+              infos: () => const [
+                PlanDeviceInfo(kind: PlanDeviceKind.stove, ref: 'poele', name: 'Poêle', on: true),
+              ],
+              clock: () => vNow,
+            ),
+          ),
+        ),
+      ),
+    );
+    await pTester.pumpAndSettle();
+
+    expect(pTester.widget<PlanHeatMap>(find.byType(PlanHeatMap)).sources, hasLength(1));
+
+    final vSlider = pTester.widget<Slider>(find.byKey(const Key('house-heat-slider')));
+    vSlider.onChanged!(vSlider.max - 4);
+    await pTester.pumpAndSettle();
+
+    expect(pTester.widget<PlanHeatMap>(find.byType(PlanHeatMap)).sources, isEmpty);
   });
 }
