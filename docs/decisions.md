@@ -880,5 +880,5 @@ Décision : `evaluateOnectaPlan` reçoit les règles et les capteurs de la maiso
 ## 2026-12-05 : une carte « tout marche ? » en tête de l'état du relevé
 
 Contexte : l'état du relevé détaille chaque capteur, mais il faut tout lire pour savoir si l'ensemble va bien.
-Décision : une carte en tête dit combien de capteurs ont répondu depuis moins d'une heure, la part des lectures réussies aujourd'hui et, quand l'envoi de nuit vers le PC est activé, s'il est à jour (rien depuis 36 h = en retard). Son état (icône) vient de `summarizeHealth`. Les clims et le cloud Onecta n'y figurent pas encore : leurs états vivent dans d'autres contrôleurs que cet écran ne reçoit pas.
+Décision : une carte en tête dit combien de capteurs ont répondu depuis moins d'une heure et la part des lectures réussies aujourd'hui. Son état (icône) vient de `summarizeHealth`. Les clims, le cloud Onecta et l'envoi de nuit vers le PC n'y figurent pas encore : leurs états vivent dans d'autres contrôleurs que cet écran ne reçoit pas.
 Écarté : un nouvel écran « Santé » (un écran de plus à ouvrir pour la même réponse) ; y mettre clims et Onecta tout de suite (il faudrait passer deux contrôleurs à travers le menu d'entretien).

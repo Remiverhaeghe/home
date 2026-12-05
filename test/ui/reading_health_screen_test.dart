@@ -78,8 +78,6 @@ void main() {
     expect(find.byKey(const Key('health-summary')), findsOneWidget);
     expect(find.text('Capteurs : 1 sur 2 ont répondu depuis moins d\'une heure'), findsOneWidget);
     expect(find.textContaining('Lectures réussies aujourd\'hui : 100 %'), findsOneWidget);
-    // Envoi de nuit non activé : aucune ligne à son sujet
-    expect(find.textContaining('Envoi de nuit'), findsNothing);
   });
 
   testWidgets('un capteur qui n\'a jamais répondu le dit', (pTester) async {

@@ -36,10 +36,4 @@ void main() {
     expect(vSummary.level, HealthLevel.ok);
     expect(vSummary.todayRate, isNull);
   });
-
-  test('l\'envoi de nuit est en retard au-delà de 36 h ou s\'il n\'est jamais parti', () {
-    expect(nightlyIsStale(null, vNow), isTrue);
-    expect(nightlyIsStale(vNow.subtract(const Duration(hours: 30)), vNow), isFalse);
-    expect(nightlyIsStale(vNow.subtract(const Duration(hours: 37)), vNow), isTrue);
-  });
 }

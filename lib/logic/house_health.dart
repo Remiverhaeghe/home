@@ -51,10 +51,3 @@ HealthSummary summarizeHealth(ReadHealth pHealth, DateTime pNow) {
     todayRate: vTotal == 0 ? null : vOk / vTotal,
   );
 }
-
-/// Dernier envoi de nuit vers le PC trop ancien : plus d'un jour et demi, alors qu'il devrait
-/// partir chaque nuit.
-const nightlyStale = Duration(hours: 36);
-
-bool nightlyIsStale(DateTime? pLastSent, DateTime pNow) =>
-    pLastSent == null || pNow.difference(pLastSent) > nightlyStale;
