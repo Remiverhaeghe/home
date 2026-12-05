@@ -1,0 +1,1 @@
+Journal détaillé : chaque ligne qui parle d'un capteur ou d'une clim donne aussi sa pièce et son étage (« TP357S (1A2B) · Salon, rez-de-chaussée », « 192.168.x.42 · clim Salon »), lus dans la maison et les clims enregistrées. Plus besoin de chercher de quel capteur il s'agit.

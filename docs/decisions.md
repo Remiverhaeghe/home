@@ -805,3 +805,9 @@ Décision : le menu (`menuGroups`, `menuHub`, `menuTiles`, `openHousePlan`) devi
 Contexte : le saint du jour et le soleil étaient tout en bas de l'accueil, loin de la météo ; l'onglet Appareils montrait la liste des capteurs d'emblée alors que Pièces et Menu proposent des tuiles.
 Décision : un bloc `today` range les trois cartes existantes dans une seule, grâce à un paramètre `bare` (sans cadre, clé conservée pour les tests). Il remplace météo, soleil et saint dans l'accueil de départ, et dans un accueil déjà réglé qui montre les trois (le plus proche de ce que Rémi demandait). Appareils devient une page de tuiles, la liste des capteurs passe derrière la tuile « Capteurs ».
 Écarté : réordonner seulement les trois cartes (elles restent trois cadres) ; replier la liste des capteurs sous une rubrique (un tap de plus pour le même résultat).
+
+## 2026-12-05 : le journal détaillé nomme la pièce et l'étage
+
+Contexte : une ligne ne désignait un capteur que par son identifiant court, et Rémi ne savait jamais de quel capteur il s'agissait. Le journal évitait les noms de pièce pour ne rien dire de la maison.
+Décision : `FileDetailLog` ajoute « · pièce, étage » après le nom d'un capteur, et le nom et la pièce d'une clim après son adresse masquée. Il lit `maison.json` et `climatisations.json` du même dossier (le service d'arrière-plan n'a pas d'autre accès), au plus une fois par minute. Les adresses restent masquées. Le journal ne sort que par un geste de l'utilisateur (partage, pont PC).
+Écarté : écrire le lieu dans chaque appel (une trentaine de sites, certains en arrière-plan sans la maison) ; du JSON dans le journal (illisible à l'œil).

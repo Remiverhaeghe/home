@@ -1,6 +1,6 @@
-/// Journal détaillé : ce que fait l'appli, ligne par ligne, quand on l'a activé. Sans nom de pièce
-/// ni adresse : un capteur y est désigné par son rang et son identifiant court (« TP357S (5D8A) »),
-/// celui que montre déjà le rapport.
+/// Journal détaillé : ce que fait l'appli, ligne par ligne, quand on l'a activé. Pas d'adresse
+/// complète : un capteur y est désigné par son identifiant court (« TP357S (5D8A) »), suivi de sa
+/// pièce et de son étage (`log_labels.dart`), une clim par son adresse masquée et son nom.
 library;
 
 import 'error_log.dart';
