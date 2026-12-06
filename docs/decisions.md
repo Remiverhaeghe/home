@@ -1026,3 +1026,9 @@ Décision : `HomeStatus` porte la pièce la plus fraîche, la plus chaude et la 
 Contexte : la fiche d'une pièce montrait le champ sans le poêle ni les clims, alors que l'accueil et l'onglet Maison les montraient.
 Décision : l'onglet Maison passe l'état des appareils à la fiche qu'il ouvre ; les vues de dessus et de côté en tirent les mêmes foyers (`heat_sources.dart`). La fiche ouverte par un lien de pièce n'a pas cet état et montre les capteurs seuls.
 Écarté : faire remonter l'état des appareils jusqu'à chaque lien de pièce pour un seul foyer de plus.
+
+## 2026-12-05 : la pièce en 3D sous la coupe
+
+Contexte : la vue 3D (`room_view_3d.dart`) existait sans être affichée.
+Décision : `RoomViews` la place sous la vue de côté, avec la même hauteur (fiche, sinon 2,5 m) et le même étagement de 0,3 °C par mètre, pour que les deux vues montrent la même estimation. On la fait tourner au doigt, un bouton la remet de face.
+Écarté : un écran séparé (la fiche montre déjà dessus, côté et 3D d'un coup d'œil).

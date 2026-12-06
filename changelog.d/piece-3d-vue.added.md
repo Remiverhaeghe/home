@@ -1,0 +1,1 @@
+- Fiche d'une pièce : vue 3D qu'on fait tourner, sous la vue de côté, avec la même hauteur et le même étagement de chaleur.
