@@ -69,7 +69,7 @@ void main() {
       await open(pTester);
 
       expect(find.text('Pièces'), findsOneWidget);
-      await pTester.tap(find.byKey(const Key('search-hit-Chambre')));
+      await pTester.tap(find.byKey(const Key('search-room-Chambre')));
       expect(vOpened, ['chambre']);
 
       await pTester.enterText(find.byKey(const Key('search-field')), 'chamb');

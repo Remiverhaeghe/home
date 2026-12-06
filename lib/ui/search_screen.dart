@@ -49,7 +49,12 @@ class _SearchScreenState extends State<SearchScreen> {
       if (searchMatches(_query, [vItem.title, ?vItem.subtitle, ...vItem.words])) vItem,
   ];
 
-  Widget _section(BuildContext pContext, String pTitle, List<SearchItem> pItems) => Column(
+  Widget _section(
+    BuildContext pContext,
+    String pTitle,
+    List<SearchItem> pItems, {
+    String pKey = 'search-hit',
+  }) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Padding(
@@ -58,7 +63,7 @@ class _SearchScreenState extends State<SearchScreen> {
       ),
       for (final vItem in pItems)
         ListTile(
-          key: Key('search-hit-${vItem.title}'),
+          key: Key('$pKey-${vItem.title}'),
           contentPadding: EdgeInsets.zero,
           leading: Icon(vItem.icon),
           title: Text(vItem.title),
@@ -89,7 +94,7 @@ class _SearchScreenState extends State<SearchScreen> {
         children: [
           if (vSensors.isEmpty && vScreens.isEmpty && vRooms.isEmpty)
             Text(vTexts.searchNone, key: const Key('search-none')),
-          if (vRooms.isNotEmpty) _section(pContext, vTexts.searchRooms, vRooms),
+          if (vRooms.isNotEmpty) _section(pContext, vTexts.searchRooms, vRooms, pKey: 'search-room'),
           if (vSensors.isNotEmpty) _section(pContext, vTexts.searchSensors, vSensors),
           if (vScreens.isNotEmpty) _section(pContext, vTexts.searchScreens, vScreens),
         ],
