@@ -24,6 +24,7 @@ class OnectaPlanAction {
     required this.setpoint,
     required this.reason,
     required this.lastRunKey,
+    this.roomTemp,
   });
 
   final OnectaClim clim;
@@ -32,6 +33,30 @@ class OnectaPlanAction {
   final double? setpoint;
   final PlanReason reason;
   final String lastRunKey;
+
+  /// Température de pièce sur laquelle le plan a décidé ; null quand on ne la connaît pas.
+  final double? roomTemp;
+
+  /// Ce qui est noté dans l'historique des commandes : pourquoi le plan a agi.
+  String get why => planWhyText(reason, roomTemp, setpoint);
+}
+
+String _degrees(double pValue) => pValue.toStringAsFixed(1).replaceAll('.', ',');
+
+/// Pourquoi le plan a envoyé une commande, en une phrase courte : la raison, la température de
+/// pièce lue et la cible. Sert à comprendre après coup un réglage qu'on n'a pas fait soi-même.
+String planWhyText(PlanReason pReason, double? pTemp, double? pTarget) {
+  final vLabel = switch (pReason) {
+    PlanReason.windowOpen => 'fenêtre ouverte',
+    PlanReason.vacation => 'mode vacances',
+    PlanReason.comfort => 'confort',
+    PlanReason.rule => 'règle',
+    PlanReason.stove => 'poêle allumé',
+  };
+  final vTemp = pTemp == null ? '' : ', pièce à ${_degrees(pTemp)} °C';
+  final vTarget = pTarget == null ? '' : ', cible ${_degrees(pTarget)} °C';
+
+  return 'plan : $vLabel$vTemp$vTarget';
 }
 
 /// Adresse d'une clim du cloud dans les pièces du plan : c'est son identifiant de sonde.
@@ -79,6 +104,7 @@ List<OnectaPlanAction> evaluateOnectaPlan({
   final vSensors = <Sensor>[];
   final vControls = <String, DaikinControl>{};
   final vByHost = <String, OnectaClim>{};
+  final vRoomTemps = <String, double>{};
   for (final vClim in pClims) {
     final vHost = onectaHostOf(vClim);
     final vLink = pSensorLinks[vClim.key];
@@ -90,6 +116,7 @@ List<OnectaPlanAction> evaluateOnectaPlan({
       continue;
     }
     vByHost[vHost] = vClim;
+    vRoomTemps[vHost] = vLinked?.last?.temp ?? vTemp!;
     // Le capteur choisi pour la clim passe avant la sonde propre de la clim
     vUnits.add(
       AcUnit(
@@ -155,6 +182,7 @@ List<OnectaPlanAction> evaluateOnectaPlan({
           setpoint: vCommand.control.power ? vCommand.control.setpointDegrees : null,
           reason: vCommand.reason,
           lastRunKey: vCommand.lastRunKey,
+          roomTemp: vRoomTemps[vCommand.host],
         ),
   ];
 }
