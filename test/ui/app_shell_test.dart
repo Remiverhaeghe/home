@@ -179,7 +179,6 @@ void main() {
   testWidgets('le menu range les écrans par famille et la recherche les filtre', (pTester) async {
     await open(pTester, pStart: 3);
 
-    expect(find.text('Analyses et conseils'), findsNothing);
     expect(find.byKey(const Key('menu-Réglages')), findsOneWidget);
     expect(find.byKey(const Key('menu-search')), findsOneWidget);
 
@@ -192,17 +191,19 @@ void main() {
     expect(find.byKey(const Key('menu-Réglages')), findsOneWidget);
   });
 
-  testWidgets('les analyses quittent le menu pour l\'onglet Appareils', (pTester) async {
+  testWidgets('les analyses et la maison sont au menu, les appareils dans leur onglet', (
+    pTester,
+  ) async {
     final vWeather = WeatherController(MemoryWeatherStore(enabled: true), FakeWeatherLink());
     await vWeather.load();
     await open(pTester, pWeather: vWeather, pStart: 3);
 
-    expect(find.byKey(const Key('menu-Prévisions et conseils')), findsNothing);
+    expect(find.byKey(const Key('menu-Prévisions et conseils')), findsOneWidget);
     expect(find.byKey(const Key('menu-Réglages')), findsOneWidget);
 
     await pTester.tap(find.byKey(const Key('tab-sensors')));
     await pTester.pumpAndSettle();
 
-    expect(find.byKey(const Key('menu-tile-Prévisions et conseils')), findsOneWidget);
+    expect(find.byKey(const Key('menu-tile-Prévisions et conseils')), findsNothing);
   });
 }

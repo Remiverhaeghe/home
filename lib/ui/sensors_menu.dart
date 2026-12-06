@@ -336,30 +336,41 @@ extension SensorsMenu on SensorsScreen {
           MenuGroup(vTexts.menuGroupSettings, [
             MenuEntry(Icons.settings, vTexts.navSettings, () => open(pContext, (_) => settings)),
           ]),
-        for (final vGroup in menuGroups(pContext, vTexts))
-          if (_inMenu(vTexts, vGroup, essentials)) close(vGroup),
+        for (final vGroup in _menuFor(vTexts, menuGroups(pContext, vTexts), essentials))
+          close(vGroup),
       ],
     );
   }
 
-  /// Avec les onglets, le menu garde données et appli ; le reste vit dans son onglet ([menuTiles]).
-  bool _inMenu(AppLocalizations pTexts, MenuGroup pGroup, bool pEssentials) =>
-      !(pEssentials || devicesTop != null) ||
-      pGroup.title == pTexts.menuGroupData ||
-      pGroup.title == pTexts.menuGroupTools;
+  /// Avec les onglets, le menu garde ce qu'on règle rarement : la maison (emplacements, calendrier,
+  /// chantier, entretien), les analyses, les données et l'appli. Ce qu'on utilise tous les jours
+  /// reste dans son onglet : les pièces et le plan dans Maison, les clims, le poêle et les relais
+  /// dans Appareils ([menuTiles]).
+  List<MenuGroup> _menuFor(AppLocalizations pTexts, List<MenuGroup> pGroups, bool pEssentials) {
+    if (!(pEssentials || devicesTop != null)) {
+      return pGroups;
+    }
+    final vInTabs = {pTexts.roomsOpen, pTexts.housePlanOpen};
 
-  /// Entrées en tête d'un onglet : écrans de la maison pour [house], sinon entretien et analyses.
+    return [
+      for (final vGroup in pGroups)
+        if (vGroup.title != pTexts.menuGroupHeating)
+          MenuGroup(vGroup.title, [
+            for (final vEntry in vGroup.entries)
+              if (!vInTabs.contains(vEntry.label)) vEntry,
+          ]),
+    ].where((pGroup) => pGroup.entries.isNotEmpty).toList();
+  }
+
+  /// Entrée en tête de l'onglet Maison : le plan de la maison. Les autres écrans de la maison sont
+  /// au menu.
   Widget menuTiles(BuildContext pContext, {required bool house}) {
     final vTexts = AppLocalizations.of(pContext);
-    final vGroups = menuGroups(pContext, vTexts);
     final vEntries = [
-      for (final vGroup in vGroups)
-        if (house && vGroup.title == vTexts.menuGroupHouse)
-          ...vGroup.entries.where((pEntry) => pEntry.label != vTexts.roomsOpen)
-        else if (!house && vGroup.title == vTexts.menuGroupAnalysis)
-          ...vGroup.entries
-        else if (!house && vGroup.title == vTexts.menuGroupHouse)
-          ...vGroup.entries.where((pEntry) => pEntry.label == vTexts.careOpen),
+      if (house)
+        for (final vGroup in menuGroups(pContext, vTexts))
+          if (vGroup.title == vTexts.menuGroupHouse)
+            ...vGroup.entries.where((pEntry) => pEntry.label == vTexts.housePlanOpen),
     ];
 
     return Column(

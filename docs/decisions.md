@@ -1053,3 +1053,23 @@ Décision : `RoomViews` la place sous la vue de côté, avec la même hauteur (f
 Contexte : l'essai complet affichait « Bluetooth : en échec, erreur : _Exception » : le type seul ne dit rien, alors que la bibliothèque Bluetooth y met « Bluetooth must be turned on ». Les journaux ne gardaient volontairement que le type, pour ne jamais écrire une adresse ou un jeton.
 Décision : `errorKind` garde le type, et ajoute le texte uniquement pour l'`Exception` simple, s'il est court et sans `/ : @ =` ni retour à la ligne (donc sans adresse, ni jeton, ni réponse de serveur).
 Écarté : afficher `toString()` de toute erreur (réponses de serveur, adresses).
+## 2026-12-06 : l'historique dit pourquoi le plan a agi
+
+Contexte : le 5 décembre, le plan a mis la clim du salon en froid sans que rien, dans l'historique, dise pourquoi ; il a fallu reconstituer la température lue et la cible à partir des sondes.
+Décision : chaque commande envoyée par le plan aux clims du cloud porte sa raison, la température de pièce lue et la cible : `clim Salon canapé : mode froid (plan : confort, pièce à 24,5 °C, cible 18,0 °C)`. Les gestes manuels n'ont pas ce suffixe.
+Écarté : un journal du plan séparé (un deuxième endroit où chercher, alors que l'historique des commandes est déjà l'écran qu'on ouvre).
+## 2026-12-06 : le menu garde ce qu'on règle rarement
+
+Contexte : avec quatre onglets, les écrans rares (emplacements, calendrier, chantier, entretien, analyses) étaient rangés en tête des onglets Appareils et Maison, mélangés à l'usage de tous les jours : on ne savait plus où chercher.
+Décision : chaque chose a un seul endroit. Le Menu réunit ce qu'on règle rarement : « Ma maison » (maison, emplacements, calendrier, chantier, entretien), analyses, données, appli. Appareils garde les capteurs, les clims, le poêle et les relais ; Maison garde les pièces et le plan.
+Écarté : garder des raccourcis en double dans les onglets (deux chemins pour le même écran, on ne sait plus lequel est le bon).
+## 2026-12-06 : accueil de départ en trois étages
+
+Contexte : l'accueil de départ commençait par une bande d'état puis les raccourcis, avant la météo ; les blocs de « ce qui tourne » et des pièces étaient dispersés. Rémi cherchait ce qu'il voulait.
+Décision : ordre de départ : météo (carte Aujourd'hui), chiffres de la maison, ce qui demande de l'attention ; puis ce qui est allumé, les raccourcis et les pièces ; puis conseils, chiffres détaillés, plan et pièces froides. La météo reste en tête. Un accueil déjà réglé n'est pas touché : « Réinitialiser » dans le réglage de l'accueil applique le nouvel ordre.
+Écarté : migrer d'office les accueils déjà réglés (on ne défait pas ce que l'utilisateur a choisi).
+## 2026-12-06 : une recherche accessible depuis l'accueil
+
+Contexte : la recherche des écrans, des capteurs et des pièces n'existait que dans l'onglet Capteurs et le Menu ; on cherchait un écran sans savoir où il était rangé. Google Home et Home Assistant gardent la recherche en permanence sous la main.
+Décision : une loupe dans la barre de l'accueil ouvre la même recherche que l'onglet Capteurs, avec en plus une famille « Pièces » qui ouvre la fiche de la pièce. Pas de nouvel écran de recherche.
+Écarté : une barre de recherche fixe dans les quatre onglets (elle prendrait de la place à chaque écran pour un usage ponctuel).

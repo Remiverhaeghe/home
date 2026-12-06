@@ -68,6 +68,7 @@ class DashboardScreen extends StatelessWidget {
     this.devicesLive,
     this.housePlan,
     this.onOpenPlan,
+    this.onSearch,
     this.roomLinks,
     this.prefs,
     this.clock = DateTime.now,
@@ -97,6 +98,9 @@ class DashboardScreen extends StatelessWidget {
 
   /// Ouvre le plan complet de la maison, depuis le bloc du plan.
   final void Function(BuildContext pContext)? onOpenPlan;
+
+  /// Ouvre la recherche (pièces, capteurs, écrans) ; sans elle, pas de loupe.
+  final void Function(BuildContext pContext)? onSearch;
 
   /// Pièce demandée depuis l'accueil, ouverte par l'écran des capteurs.
   final ValueNotifier<RoomRequest?>? roomLinks;
@@ -235,6 +239,13 @@ class DashboardScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(vTexts.dashTitle),
         actions: [
+          if (onSearch != null)
+            IconButton(
+              key: const Key('dash-search'),
+              tooltip: vTexts.searchHint,
+              icon: const Icon(Icons.search),
+              onPressed: () => onSearch!(pContext),
+            ),
           if (vPrefs != null)
             IconButton(
               key: const Key('dash-options'),
