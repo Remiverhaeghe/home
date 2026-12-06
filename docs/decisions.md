@@ -1103,6 +1103,11 @@ Décision : `accueil.json` reçoit une liste `favorites` de clés texte (`piece:
 Contexte : le garage et les Velux se commandent par impulsion, comme une télécommande ; le relais ne renvoie aucun état. Home ne savait pas dire si la porte était ouverte.
 Décision : `relay_state.dart` déduit la position des ordres envoyés depuis la dernière confirmation faite à la main. Un appui qui alterne inverse la position, sauf pendant la course de la porte (il l'arrête, position inconnue) ; ouvrir et fermer la fixent ; arrêter l'efface. La confiance passe à « douteux » après trois ordres sans confirmation ou après 24 h, parce qu'une télécommande a pu agir sans Home. Les positions vivent dans `relais-etat.json`, rattachées au boîtier et à la sortie, pas au nom.
 Écarté : afficher une position sans niveau de confiance (elle serait fausse dès le premier appui à la télécommande) ; un capteur d'ouverture obligatoire (pas de matériel pour l'instant, mais une confirmation par capteur pourra remplacer le bouton).
+## 2026-12-06 : la nuit signale les ouvertures, elle ne les ferme pas
+
+Contexte : le scénario Nuit règle déjà la température de chaque pièce ; il ne disait rien de la porte de garage ni des Velux, dont la position est estimée.
+Décision : `night_check.dart` range les ouvertures en fermée, ouverte ou incertaine d'après `RelayController.estimateOf`, une seule ligne par ouverture même avec plusieurs boutons. Au lancement de Nuit, une bannière liste ce qui n'est pas sûrement fermé. Une position fermée mais douteuse, inconnue ou en mouvement compte comme à vérifier.
+Écarté : fermer automatiquement (une position estimée ne justifie pas de manœuvrer une porte ou un Velux sans personne) ; une alerte de notification (le scénario est lancé à la main, la bannière suffit).
 ## 2026-12-06 : le soleil prévu se lit comme une estimation, jamais comme une commande
 
 Contexte : la fiche du salon annonce de la chaleur gratuite quand le soleil frappe la verrière ; il fallait un calcul réel, avec une hypothèse visible.

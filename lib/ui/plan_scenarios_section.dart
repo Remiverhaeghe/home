@@ -7,6 +7,7 @@ import '../logic/absence.dart';
 import '../logic/boost.dart';
 import '../logic/comfort.dart';
 import '../logic/reading.dart';
+import '../logic/night_check.dart';
 import '../logic/scenarios.dart';
 import '../logic/schedule_tools.dart';
 import '../state/pellet_controller.dart';
@@ -71,13 +72,33 @@ class ScenariosSection extends StatelessWidget {
 
   Future<void> _back() => backHome(plan, clock);
 
-  Future<void> _toggleNight() async {
-    if (isNightOn(plan.boosts, clock())) {
-      await plan.stopNight(clock());
-    } else {
+  Future<void> _toggleNight(BuildContext pContext) async {
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vTexts = AppLocalizations.of(pContext);
+    final vStarting = !isNightOn(plan.boosts, clock());
+    if (vStarting) {
       await plan.startNight(clock());
+    } else {
+      await plan.stopNight(clock());
     }
     await plan.tick(clock());
+    final vRelays = relays;
+    if (!vStarting || vRelays == null) {
+      return;
+    }
+    final vToCheck = toCheckBeforeNight(openingStatuses(vRelays.buttons, vRelays.estimateOf));
+    if (vToCheck.isEmpty) {
+      return;
+    }
+    final vList = vToCheck
+        .map(
+          (pStatus) => pStatus.state == OpeningState.open
+              ? vTexts.nightCheckOpen(pStatus.name)
+              : vTexts.nightCheckUnsure(pStatus.name),
+        )
+        .join(', ');
+    vMessenger.hideCurrentSnackBar();
+    vMessenger.showSnackBar(SnackBar(content: Text(vTexts.nightCheckTitle(vList))));
   }
 
   bool _wakeOn() =>
@@ -184,7 +205,7 @@ class ScenariosSection extends StatelessWidget {
               key: const Key('scenario-night'),
               label: Text(vTexts.planScenarioNight),
               selected: isNightOn(plan.boosts, clock()),
-              onSelected: (_) => _toggleNight(),
+              onSelected: (_) => _toggleNight(pContext),
             ),
             if (rooms.isNotEmpty)
               FilterChip(

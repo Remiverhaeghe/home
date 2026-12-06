@@ -5,6 +5,10 @@ import 'package:home/logic/comfort.dart';
 import 'package:home/logic/house_calendar.dart';
 import 'package:home/logic/plan.dart';
 import 'package:home/logic/pellet.dart';
+import 'package:home/logic/relay.dart';
+import 'package:home/logic/relay_state.dart';
+import 'package:home/state/relay_controller.dart';
+import 'package:home/storage/relay_store.dart';
 import 'package:home/state/ac_controller.dart';
 import 'package:home/state/pellet_controller.dart';
 import 'package:home/state/plan_controller.dart';
@@ -17,6 +21,7 @@ import 'package:home/ui/plan_scenarios_section.dart';
 
 import '../support/fake_daikin.dart';
 import '../support/fake_pellet.dart';
+import '../support/fake_relay.dart';
 import '../support/localized.dart';
 
 const _stove = PelletStove(name: 'Poêle', host: '192.168.1.60', serial: 'S', password: 'P');
@@ -28,7 +33,11 @@ void main() {
   late PelletController vPellet;
   DateTime? vPicked;
 
-  Future<void> open(WidgetTester pTester, {bool pWithStove = true}) async {
+  Future<void> open(
+    WidgetTester pTester, {
+    bool pWithStove = true,
+    RelayController? pRelays,
+  }) async {
     pTester.view.physicalSize = const Size(900, 1200);
     pTester.view.devicePixelRatio = 1;
     addTearDown(pTester.view.reset);
@@ -48,6 +57,7 @@ void main() {
               clock: () => vNow,
               pellet: vPellet,
               pickDay: (_) async => vPicked,
+              relays: pRelays,
             ),
           ),
         ),
@@ -141,5 +151,40 @@ void main() {
 
     expect(vPlan.boostOf('192.168.1.20', vNow), isNull);
     expect(pTester.widget<FilterChip>(find.byKey(const Key('scenario-night'))).selected, isFalse);
+  });
+
+  testWidgets('Nuit signale le garage ouvert et un Velux dont on ne sait rien', (pTester) async {
+    const vGarage = RelayButton(name: 'Garage', host: '192.168.1.40', kind: RelayKind.garage);
+    const vVelux = RelayButton(name: 'Velux salon', host: '192.168.1.41', kind: RelayKind.velux);
+    final vRelays = RelayController(
+      MemoryRelayStore([vGarage, vVelux]),
+      FakeRelayLink(),
+      clock: () => vNow,
+    );
+    await vRelays.load();
+    await vRelays.confirm(vGarage, RelayPosition.open);
+    await open(pTester, pRelays: vRelays);
+
+    await pTester.tap(find.byKey(const Key('scenario-night')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Avant de dormir : Garage ouvert, Velux salon à vérifier.'), findsOneWidget);
+  });
+
+  testWidgets('Nuit ne dit rien quand tout est fermé', (pTester) async {
+    const vGarage = RelayButton(name: 'Garage', host: '192.168.1.40', kind: RelayKind.garage);
+    final vRelays = RelayController(
+      MemoryRelayStore([vGarage]),
+      FakeRelayLink(),
+      clock: () => vNow,
+    );
+    await vRelays.load();
+    await vRelays.confirm(vGarage, RelayPosition.closed);
+    await open(pTester, pRelays: vRelays);
+
+    await pTester.tap(find.byKey(const Key('scenario-night')));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('Avant de dormir'), findsNothing);
   });
 }
