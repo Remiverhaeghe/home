@@ -559,4 +559,28 @@ void main() {
 
     expect(find.byKey(const Key('sheet-pdf')), findsNothing);
   });
+
+  testWidgets('la fiche montre les alertes de la pièce', (pTester) async {
+    final vSensors = SensorsController(
+      MemorySensorStore([
+        Sensor(
+          name: 'a',
+          readings: [Reading(at: vNow.subtract(const Duration(hours: 1)), temp: 2, humidity: 50)],
+        ),
+      ]),
+    );
+    await vSensors.load();
+    final vHouse = HouseController(
+      MemoryHouseStore(const House(places: {'a': SensorPlace(room: 'Cave', floor: -1)})),
+    );
+    await vHouse.load();
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(room: 'Cave', sensors: vSensors, house: vHouse, clock: () => vNow),
+      ),
+    );
+
+    expect(find.byKey(const Key('room-alert-a|frost')), findsOneWidget);
+  });
 }

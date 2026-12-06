@@ -354,4 +354,31 @@ void main() {
     );
     expect(pTester.widget<PlanHeatMap>(vTop).sources, hasLength(1));
   });
+
+  testWidgets('une alerte de gel s\'affiche sur la pièce concernée seulement', (pTester) async {
+    final vSensors = SensorsController(
+      MemorySensorStore([_sensor('a', 2, 50), _sensor('b', 21, 50)]),
+    );
+    await vSensors.load();
+    final vHouse = HouseController(
+      MemoryHouseStore(
+        const House(
+          places: {
+            'a': SensorPlace(room: 'Cave', floor: -1),
+            'b': SensorPlace(room: 'Salon', floor: 0),
+          },
+        ),
+      ),
+    );
+    await vHouse.load();
+
+    await pTester.pumpWidget(
+      localized(
+        RoomsScreen(sensors: vSensors, house: vHouse, clock: () => DateTime(2026, 11, 28, 9)),
+      ),
+    );
+
+    expect(find.byKey(const Key('room-alert-a|frost')), findsOneWidget);
+    expect(find.byKey(const Key('room-alert-b|frost')), findsNothing);
+  });
 }

@@ -1073,3 +1073,8 @@ Décision : ordre de départ : météo (carte Aujourd'hui), chiffres de la maiso
 Contexte : la recherche des écrans, des capteurs et des pièces n'existait que dans l'onglet Capteurs et le Menu ; on cherchait un écran sans savoir où il était rangé. Google Home et Home Assistant gardent la recherche en permanence sous la main.
 Décision : une loupe dans la barre de l'accueil ouvre la même recherche que l'onglet Capteurs, avec en plus une famille « Pièces » qui ouvre la fiche de la pièce. Pas de nouvel écran de recherche.
 Écarté : une barre de recherche fixe dans les quatre onglets (elle prendrait de la place à chaque écran pour un usage ponctuel).
+## 2026-12-06 : les alertes se lisent sur la pièce concernée
+
+Contexte : une alerte de gel ou de capteur muet n'était visible que dans le bloc de l'accueil ; en ouvrant la pièce, rien ne disait qu'il y avait un problème.
+Décision : `room_alerts.dart` range les alertes déjà calculées par `dashboardAlerts` selon la pièce de leur capteur ; la liste des pièces et la fiche les montrent. Aucun nouveau calcul d'alerte, aucune nouvelle notification : seul l'endroit d'affichage change.
+Écarté : des alertes propres à chaque pièce (deux sources de vérité) ; une pastille sur le dessin du plan (le plan n'a pas la place d'un message lisible, la pièce l'ouvre déjà).
