@@ -1,0 +1,1 @@
+- Fiche d'une pièce : la section « Appareils de la pièce » compte aussi les capteurs, avec leur température et leur humidité, à côté des clims, du poêle et des relais.

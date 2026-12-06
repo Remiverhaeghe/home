@@ -29,11 +29,14 @@ void main() {
   );
   const vSensor = PlanDeviceInfo(kind: PlanDeviceKind.sensor, ref: 'a', name: 'a', room: 'Salon');
 
-  test('les appareils posés passent d\'abord, puis ceux que l\'appli range dans la pièce', () {
-    final vResult = roomDevices(vPlan, [vClim, vOther, vSensor, vStove], 'Salon');
+  test(
+    'capteurs compris, les appareils posés passent d\'abord, puis ceux que l\'appli range dans la pièce',
+    () {
+      final vResult = roomDevices(vPlan, [vClim, vOther, vSensor, vStove], 'Salon');
 
-    expect(vResult.map((pInfo) => pInfo.ref), ['poele', 'c']);
-  });
+      expect(vResult.map((pInfo) => pInfo.ref), ['poele', 'a', 'c']);
+    },
+  );
 
   test('un appareil posé et rangé dans la pièce ne compte qu\'une fois', () {
     const vPlaced = PlanDeviceInfo(
