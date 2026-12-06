@@ -1290,6 +1290,7 @@
   "csvNotCsv": "This file is not an export from the ThermoPro app.",
   "csvEmpty": "No valid readings in this file.",
   "csvManyDone": "{files, plural, =0{No file imported} =1{1 file imported} other{{files} files imported}}, {count} readings; {ignored, plural, =0{no file ignored} =1{1 file ignored} other{{ignored} files ignored}}.",
+  "sensorsMore": "More options",
   "refreshOpen": "Refresh the sensors",
   "refreshDone": "{count, plural, =0{No sensors in range} =1{1 sensor updated} other{{count} sensors updated}}",
   "periodsTitle": "Measurement periods",

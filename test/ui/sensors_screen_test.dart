@@ -126,6 +126,9 @@ void main() {
 
     expect(find.byTooltip('Actualiser les capteurs'), findsOneWidget);
     expect(find.byTooltip('Capteurs à portée'), findsOneWidget);
+    // Aide et affichage de la liste sont derrière « Plus d'options » : le titre garde sa place
+    expect(find.byKey(const Key('help-sensors')), findsNothing);
+    expect(find.byKey(const Key('sensors-more')), findsOneWidget);
     expect(find.byTooltip('Importer un export ThermoPro'), findsNothing);
     expect(await menuHas(pTester, 'Importer un export ThermoPro'), isTrue);
   });

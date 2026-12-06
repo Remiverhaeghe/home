@@ -1,0 +1,1 @@
+- Fiche d'une pièce : les pièces voisines, estompées sur la vue de dessus, ne sont plus couvertes d'un aplat presque noir ; le voile suit le thème (clair ou sombre) et laisse deviner la chaleur.

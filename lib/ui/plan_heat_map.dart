@@ -105,6 +105,7 @@ class PlanHeatMap extends StatelessWidget {
                               scale: vScale,
                               left: vLeft,
                               top: vTop,
+                              veil: Theme.of(pContext).colorScheme.onSurface.withValues(alpha: 0.4),
                             ),
                           ),
                         ),
@@ -177,6 +178,7 @@ class _HeatPainter extends CustomPainter {
     required this.scale,
     required this.left,
     required this.top,
+    required this.veil,
   });
 
   final HeatGrid grid;
@@ -188,6 +190,10 @@ class _HeatPainter extends CustomPainter {
   final double scale;
   final int left;
   final int top;
+
+  /// Voile posé sur les pièces estompées : clair sur fond sombre, sombre sur fond clair, jamais un
+  /// aplat noir.
+  final Color veil;
 
   @override
   void paint(Canvas pCanvas, Size pSize) {
@@ -213,7 +219,7 @@ class _HeatPainter extends CustomPainter {
         vPaint,
       );
     }
-    final vVeil = Paint()..color = const Color(0xCC0A0F16);
+    final vVeil = Paint()..color = veil;
     for (final vZone in dimmed) {
       pCanvas.drawRect(
         Rect.fromLTWH(
@@ -247,5 +253,6 @@ class _HeatPainter extends CustomPainter {
       pOld.grid != grid ||
       pOld.contours != contours ||
       pOld.scale != scale ||
-      pOld.dimmed != dimmed;
+      pOld.dimmed != dimmed ||
+      pOld.veil != veil;
 }

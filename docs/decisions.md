@@ -1088,6 +1088,11 @@ Décision : `room_alerts.dart` range les alertes déjà calculées par `dashboar
 Contexte : pour régler la clim du salon, il fallait quitter la fiche du salon pour le plan ou l'onglet Appareils.
 Décision : `room_devices.dart` range les appareils d'une pièce (posés dessus sur le plan, puis ceux que l'appli y range déjà) ; `RoomDevicesSection` les montre avec `DeviceControls`, les mêmes commandes que la feuille d'un appareil du plan, extraites pour ne pas les écrire deux fois. Les commandes passent par `PlanCommands`, donc budget Onecta, lecture seule et pauses entre appuis s'appliquent comme ailleurs.
 Écarté : une copie des boutons dans la fiche (deux comportements à tenir à jour) ; un écran Appareils filtré par pièce (c'est justement le détour qu'on retire).
+## 2026-12-06 : la barre des capteurs garde trois actions
+
+Contexte : avec six icônes dans la barre, le titre de l'écran des capteurs était réduit à « C… » sur un téléphone étroit.
+Décision : la recherche, l'actualisation et le Bluetooth restent visibles, l'aide et l'affichage de la liste vont dans un menu « Plus d'options ». Sur la vue de dessus d'une pièce, le voile des pièces voisines vient de la couleur du texte du thème, à 40 %, au lieu d'un bleu presque noir fixe.
+Écarté : retirer l'aide (elle est utile aux premiers lancements) ; réduire la taille du titre (le texte resterait illisible à côté de six boutons).
 ## 2026-12-06 : les favoris vivent dans le fichier de l'accueil
 
 Contexte : épingler une clim ou une pièce sur l'accueil demandait un endroit où ranger la liste.
