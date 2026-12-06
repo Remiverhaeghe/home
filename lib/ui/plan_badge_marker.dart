@@ -8,8 +8,8 @@ import '../logic/plan_badges.dart';
 /// lu par le lecteur d'écran le disent aussi.
 Widget planBadgeMarker(
   BuildContext pContext,
-  PlanBadge pBadge,
-  {required String pRoom,
+  PlanBadge pBadge, {
+  required String pRoom,
   required double pLeft,
   required double pTop,
   required double pWidth,
@@ -34,7 +34,11 @@ Widget planBadgeMarker(
       label: vLabel,
       child: DecoratedBox(
         key: Key('plan-badge-$pRoom'),
-        decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: vColor)),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+          border: Border.all(color: vColor),
+        ),
         child: Icon(vIcon, size: 12, color: vColor),
       ),
     ),
