@@ -39,6 +39,9 @@ class OnectaController extends ChangeNotifier {
   /// clims du réseau, du poêle et des relais.
   final CommandLog? commands;
 
+  /// Pourquoi les commandes en cours partent (le plan l'explique), ajouté à l'historique.
+  String? _why;
+
   /// Appelé après chaque lecture réussie, avec les unités lues (pour ranger leurs sondes).
   final Future<void> Function(List<OnectaClim> pClims, DateTime pAt)? onRead;
 
@@ -335,7 +338,11 @@ class OnectaController extends ChangeNotifier {
         'onecta',
         '${pClim.name} : ${pCommand.characteristic} envoyé, requêtes du jour : $usedToday sur ${OnectaBudget.limit}',
       );
-      await commands?.add(CommandKind.ac, 'clim ${pClim.name} : $pText', pSource: pSource);
+      await commands?.add(
+        CommandKind.ac,
+        'clim ${pClim.name} : $pText${_why == null ? '' : ' ($_why)'}',
+        pSource: pSource,
+      );
       await onState?.call(_clims, _clock());
 
       return true;
@@ -402,7 +409,23 @@ class OnectaController extends ChangeNotifier {
     OnectaMode? pMode,
     double? pSetpoint,
     CommandSource pSource = CommandSource.manual,
+    String? pWhy,
   }) async {
+    _why = pWhy;
+    try {
+      return await _apply(pClim, pOn, pMode, pSetpoint, pSource);
+    } finally {
+      _why = null;
+    }
+  }
+
+  Future<int?> _apply(
+    OnectaClim pClim,
+    bool? pOn,
+    OnectaMode? pMode,
+    double? pSetpoint,
+    CommandSource pSource,
+  ) async {
     var vSent = 0;
     OnectaClim now() => _clims.firstWhere((pItem) => pItem.key == pClim.key, orElse: () => pClim);
     if (pOn != null && now().on != pOn) {

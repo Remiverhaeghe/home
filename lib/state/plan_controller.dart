@@ -509,6 +509,7 @@ class PlanController extends ChangeNotifier {
         pMode: vAction.mode,
         pSetpoint: vAction.setpoint,
         pSource: CommandSource.plan,
+        pWhy: vAction.why,
       );
       if (vCount != null) {
         rSent += vCount;

@@ -1,0 +1,1 @@
+- Historique des commandes : une commande envoyée par le plan à une clim du cloud dit pourquoi (raison, température de pièce lue, cible).

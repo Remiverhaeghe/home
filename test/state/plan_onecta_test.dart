@@ -156,6 +156,38 @@ void main() {
     },
   );
 
+  test('les commandes du plan notent pourquoi elles partent', () async {
+    final vHistory = MemoryCommandStore();
+    final vLogged = OnectaController(
+      MemoryOnectaStore(
+        OnectaData(
+          credentials: const OnectaCredentials(clientId: 'i', clientSecret: 's'),
+          tokens: OnectaTokens(
+            access: 'a',
+            refresh: 'r',
+            expiresAt: _now.add(const Duration(hours: 1)),
+          ),
+          clims: const [_clim],
+        ),
+      ),
+      vLink,
+      clock: () => _now,
+      commands: CommandLog(vHistory),
+    );
+    await vLogged.load();
+    await vPlan.setRoom(
+      Room(acHost: onectaProbeId(_clim.key), targets: const RoomTargets(eco: 20)),
+    );
+
+    await vPlan.tickOnecta(_now, vLogged, vProbes);
+
+    expect(vHistory.saved, isNotEmpty);
+    expect(
+      vHistory.saved.map((pEntry) => pEntry.text),
+      everyElement(contains('(plan : confort, pièce à 18,0 °C, cible 20,0 °C)')),
+    );
+  });
+
   test('compte non connecté : rien', () async {
     final vOff = OnectaController(MemoryOnectaStore(), vLink, clock: () => _now);
     await vOff.load();
