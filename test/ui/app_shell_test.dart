@@ -74,7 +74,7 @@ void main() {
     expect(find.textContaining('81 %'), findsOneWidget);
   });
 
-  testWidgets('les onglets mènent aux capteurs, aux réglages, et le bouton aux capteurs', (
+  testWidgets('les onglets mènent aux capteurs et aux réglages, l'accueil n'a plus de bouton vers les capteurs', (
     pTester,
   ) async {
     await open(pTester, pWithLog: true);
@@ -93,14 +93,7 @@ void main() {
     await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('tab-home')));
     await pTester.pumpAndSettle();
-    await pTester.scrollUntilVisible(
-      find.byKey(const Key('dash-sensors')),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await pTester.tap(find.byKey(const Key('dash-sensors')));
-    await pTester.pumpAndSettle();
-    expect(find.byTooltip('Rechercher'), findsOneWidget);
+    expect(find.byKey(const Key('dash-sensors')), findsNothing);
   });
 
   testWidgets('À propos s\'ouvre depuis les réglages', (pTester) async {

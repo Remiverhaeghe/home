@@ -74,7 +74,6 @@
   "@dashTrend": {"placeholders": {"temp": {"type": "String"}}},
   "dashTrendDelta": "Cette semaine : {temp} en moyenne dans la maison, {delta} sur la semaine d'avant",
   "@dashTrendDelta": {"placeholders": {"temp": {"type": "String"}, "delta": {"type": "String"}}},
-  "dashSeeSensors": "Voir les capteurs",
   "dashNothing": "Aucun bloc n'est montré. Touche le réglage en haut pour en choisir.",
   "dashSunTitle": "Soleil",
   "dashSunNoLocation": "Renseigne la position de la maison (fiche de la maison) pour voir le lever et le coucher du soleil.",
