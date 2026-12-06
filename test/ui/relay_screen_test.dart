@@ -167,4 +167,39 @@ void main() {
 
     expect(find.text('Ce qu\'il commande'), findsNothing);
   });
+
+  testWidgets('confirmer la position la montre, puis un appui la déduit', (pTester) async {
+    await open(pTester);
+
+    expect(find.text('Position inconnue'), findsNWidgets(2));
+
+    await pTester.tap(find.byKey(const Key('relay-confirm-closed-192.168.1.41/shellyGen2/0')));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('Fermé (confirmé) depuis'), findsOneWidget);
+
+    await pTester.tap(find.widgetWithText(FilledButton, 'Appuyer').last);
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('(estimé) depuis'), findsOneWidget);
+  });
+
+  testWidgets('l\u2019effet d\u2019un appui se choisit à l\u2019ajout', (pTester) async {
+    vStore.saved = [];
+    await open(pTester);
+
+    await pTester.tap(find.text('Ajouter un bouton'));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.widgetWithText(TextField, 'Nom du bouton'), 'Velux monter');
+    await pTester.enterText(find.widgetWithText(TextField, 'Adresse du boîtier'), '192.168.1.41');
+    await pTester.ensureVisible(find.byType(DropdownButtonFormField<RelayAction>));
+    await pTester.tap(find.byType(DropdownButtonFormField<RelayAction>));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.text('Ouvre').last);
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.text('Enregistrer'));
+    await pTester.pumpAndSettle();
+
+    expect(vController.buttons.single.action, RelayAction.open);
+  });
 }

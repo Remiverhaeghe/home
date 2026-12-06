@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/relay.dart';
+import 'package:home/logic/relay_state.dart';
 import 'package:home/state/relay_controller.dart';
 import 'package:home/storage/relay_store.dart';
 
@@ -104,5 +105,133 @@ void main() {
 
     expect(vController.buttons, isEmpty);
     expect(vStore.saved, isEmpty);
+  });
+
+  group('position estimée', () {
+    late MemoryRelayStateStore vStates;
+
+    setUp(() {
+      vStates = MemoryRelayStateStore();
+      vController = RelayController(vStore, vLink, clock: () => vNow, stateStore: vStates);
+    });
+
+    test('sans confirmation, la position est inconnue', () async {
+      await vController.press(vGarage);
+
+      expect(vController.estimateOf(vGarage).position, RelayPosition.unknown);
+    });
+
+    test('confirmé fermé puis un appui : ouvert, et le fichier le garde', () async {
+      await vController.confirm(vGarage, RelayPosition.closed);
+      vNow = vNow.add(const Duration(minutes: 5));
+      await vController.press(vGarage);
+
+      final vEstimate = vController.estimateOf(vGarage);
+
+      expect(vEstimate.position, RelayPosition.open);
+      expect(vEstimate.confidence, RelayConfidence.estimated);
+      expect(vStates.saved[vGarage.key]!.presses, hasLength(1));
+      expect(vStates.saved[vGarage.key]!.confirmed!.position, RelayPosition.closed);
+    });
+
+    test('un appui refusé ou en échec ne change pas la position', () async {
+      await vController.confirm(vGarage, RelayPosition.closed);
+      vLink.fail = true;
+      vNow = vNow.add(const Duration(minutes: 5));
+      await vController.press(vGarage);
+
+      expect(vController.estimateOf(vGarage).position, RelayPosition.closed);
+    });
+
+    test('load relit les positions enregistrées', () async {
+      vStates.saved = {
+        vGarage.key: RelayHistory(
+          confirmed: RelayConfirmation(position: RelayPosition.open, at: vNow),
+        ),
+      };
+
+      await vController.load();
+
+      expect(vController.estimateOf(vGarage).position, RelayPosition.open);
+      expect(vController.estimateOf(vGarage).confidence, RelayConfidence.confirmed);
+    });
+
+    test('retirer un bouton oublie sa position', () async {
+      await vController.add(vGarage);
+      await vController.confirm(vGarage, RelayPosition.closed);
+
+      await vController.remove(vController.buttons.single);
+
+      expect(vStates.saved, isEmpty);
+    });
+
+    test('deux boutons d\u2019une même ouverture partagent la position', () async {
+      const vUp = RelayButton(
+        name: 'Velux monter',
+        host: '192.168.1.41',
+        kind: RelayKind.velux,
+        action: RelayAction.open,
+        target: 'Velux salon',
+      );
+      const vDown = RelayButton(
+        name: 'Velux descendre',
+        host: '192.168.1.41',
+        channel: 1,
+        kind: RelayKind.velux,
+        action: RelayAction.close,
+        target: 'Velux salon',
+      );
+
+      await vController.press(vUp);
+
+      expect(vController.estimateOf(vDown).position, RelayPosition.open);
+
+      vNow = vNow.add(const Duration(minutes: 5));
+      await vController.press(vDown);
+
+      expect(vController.estimateOf(vUp).position, RelayPosition.closed);
+      expect(vStates.saved.keys, ['ouverture:Velux salon']);
+    });
+
+    test('retirer un des deux boutons garde la position de l\u2019ouverture', () async {
+      await vController.add(
+        const RelayButton(
+          name: 'Haut',
+          host: '192.168.1.41',
+          target: 'Velux',
+          action: RelayAction.open,
+        ),
+      );
+      await vController.add(
+        const RelayButton(
+          name: 'Bas',
+          host: '192.168.1.41',
+          channel: 1,
+          target: 'Velux',
+          action: RelayAction.close,
+        ),
+      );
+      await vController.press(vController.buttons.first);
+
+      await vController.remove(vController.buttons.last);
+
+      expect(vStates.saved.keys, ['ouverture:Velux']);
+    });
+
+    test('l\'action du bouton est gardée à l\'ajout et pilote la position', () async {
+      const vVelux = RelayButton(
+        name: 'Velux',
+        host: '192.168.1.41',
+        kind: RelayKind.velux,
+        action: RelayAction.open,
+      );
+      await vController.add(vVelux);
+
+      expect(vController.buttons.single.action, RelayAction.open);
+
+      await vController.press(vController.buttons.single);
+
+      expect(vController.estimateOf(vVelux).position, RelayPosition.open);
+    });
   });
 }

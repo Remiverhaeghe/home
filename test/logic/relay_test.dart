@@ -104,4 +104,50 @@ void main() {
       expect(vButtons.single.pulseSeconds, maxPulseSeconds);
     });
   });
+
+  group('action d\u2019un appui', () {
+    test('par défaut un appui alterne, et l\u2019identifiant ignore le nom', () {
+      const vA = RelayButton(name: 'A', host: '192.168.1.40', channel: 1);
+      const vB = RelayButton(name: 'B', host: '192.168.1.40', channel: 1);
+
+      expect(vA.action, RelayAction.toggle);
+      expect(vA.key, '192.168.1.40/shellyGen2/1');
+      expect(vA.key, vB.key);
+    });
+
+    test('l\u2019action fait l\u2019aller et retour du fichier', () {
+      final vBack = parseRelays(
+        relaysJson(const [
+          RelayButton(name: 'Monter', host: '192.168.1.41', action: RelayAction.open),
+          RelayButton(name: 'Arrêt', host: '192.168.1.41', channel: 1, action: RelayAction.stop),
+        ]),
+      );
+
+      expect(vBack.map((pButton) => pButton.action), [RelayAction.open, RelayAction.stop]);
+    });
+
+    test('l\u2019ouverture nommée donne la clé de position, avec aller et retour du fichier', () {
+      const vNamed = RelayButton(name: 'Haut', host: '192.168.1.41', target: ' Velux salon ');
+      const vPlain = RelayButton(name: 'Garage', host: '192.168.1.40', target: '  ');
+
+      expect(vNamed.stateKey, 'ouverture:Velux salon');
+      expect(vPlain.stateKey, vPlain.key);
+
+      final vBack = parseRelays(relaysJson(const [vNamed, vPlain]));
+
+      expect(vBack.first.target, 'Velux salon');
+      expect(vBack.last.target, isNull);
+    });
+
+    test('un fichier sans action ou avec une action inconnue alterne', () {
+      final vButtons = parseRelays(
+        '{"version": 1, "buttons": ['
+        '{"name": "Ancien", "host": "192.168.1.9"},'
+        '{"name": "Bizarre", "host": "192.168.1.9", "action": "x"}'
+        ']}',
+      );
+
+      expect(vButtons.map((pButton) => pButton.action), [RelayAction.toggle, RelayAction.toggle]);
+    });
+  });
 }

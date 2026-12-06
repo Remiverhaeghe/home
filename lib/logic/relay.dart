@@ -8,6 +8,10 @@ import 'daikin.dart' show isPrivateAddress;
 /// Ce que commande le bouton ; sert à l'icône et à la confirmation.
 enum RelayKind { garage, velux, other }
 
+/// Ce que fait un appui sur la commande d'origine : une touche qui alterne (porte de garage,
+/// télécommande à une touche), ou une touche dédiée à monter, descendre ou arrêter.
+enum RelayAction { toggle, open, close, stop }
+
 /// Boîtier Shelly qui reçoit l'ordre. Les deux générations parlent HTTP sur le réseau local.
 enum RelayModel { shellyGen2, shellyGen1 }
 
@@ -21,6 +25,8 @@ class RelayButton {
     this.model = RelayModel.shellyGen2,
     this.channel = 0,
     this.pulseSeconds = 1,
+    this.action = RelayAction.toggle,
+    this.target,
   });
 
   final String name;
@@ -31,6 +37,25 @@ class RelayButton {
   /// Numéro de la sortie sur le boîtier, à partir de 0.
   final int channel;
   final int pulseSeconds;
+
+  /// Effet d'un appui, pour estimer la position de la porte ou du Velux.
+  final RelayAction action;
+
+  /// Ouverture commandée (« Velux salon »), quand plusieurs boutons en pilotent une seule : un pour
+  /// monter, un pour descendre, un pour arrêter. Ils partagent alors la même position estimée.
+  final String? target;
+
+  /// Où se range la position estimée : celle de l'ouverture si elle est nommée, sinon celle du
+  /// bouton.
+  String get stateKey {
+    final vTarget = target?.trim() ?? '';
+
+    return vTarget.isEmpty ? key : 'ouverture:$vTarget';
+  }
+
+  /// Identifiant stable du bouton : le boîtier, son modèle et sa sortie. Les positions estimées
+  /// s'y rattachent, jamais au nom.
+  String get key => '$host/${model.name}/$channel';
 
   /// La porte de garage ne bouge jamais sans que l'on confirme.
   bool get needsConfirmation => kind == RelayKind.garage;
@@ -108,6 +133,8 @@ List<RelayButton> parseRelays(String pJson) {
             model: _byName(RelayModel.values, vEntry['model'], RelayModel.shellyGen2),
             channel: vChannel is int && vChannel >= 0 ? vChannel : 0,
             pulseSeconds: vPulse is int ? vPulse.clamp(1, maxPulseSeconds) : 1,
+            action: _byName(RelayAction.values, vEntry['action'], RelayAction.toggle),
+            target: vEntry['target'] is String ? (vEntry['target'] as String).trim() : null,
           ),
         );
       }
@@ -128,6 +155,9 @@ String relaysJson(List<RelayButton> pButtons) => const JsonEncoder.withIndent(' 
         'model': vButton.model.name,
         'channel': vButton.channel,
         'pulse': vButton.pulseSeconds,
+        'action': vButton.action.name,
+        if (vButton.target != null && vButton.target!.trim().isNotEmpty)
+          'target': vButton.target!.trim(),
       },
   ],
 });
