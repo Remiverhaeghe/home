@@ -4,6 +4,7 @@ import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../logic/tp357.dart';
+import '../logic/error_kind.dart';
 
 typedef Tp357Device = ({String id, String name});
 
@@ -145,7 +146,7 @@ class BleTp357Link implements Tp357Link {
                 await pOnReady(pDeviceId);
               },
               onError: (Object pError) {
-                onTrace?.call('connexion en erreur : ${pError.runtimeType}');
+                onTrace?.call('connexion en erreur : ${errorKind(pError)}');
                 rController.addError(pError);
               },
             );
