@@ -10,10 +10,13 @@ import '../logic/notes.dart';
 import '../logic/pdf_report.dart';
 import '../logic/plan_devices.dart';
 import '../logic/reading.dart';
+import '../logic/room_alerts.dart';
 import '../logic/room_day_dial.dart';
 import '../logic/room_devices.dart';
 import '../logic/room_sheet.dart';
 import '../logic/site_budget.dart';
+import '../logic/dashboard_prefs.dart';
+import '../state/dashboard_prefs_controller.dart';
 import '../state/drying_controller.dart';
 import '../state/site_budget_controller.dart';
 import '../storage/background_files.dart';
@@ -23,6 +26,8 @@ import '../state/notes_controller.dart';
 import '../state/plan_devices.dart';
 import '../state/sensors_controller.dart';
 import 'drying_section.dart';
+import 'dashboard_extra_blocks.dart' show dashboardAlerts;
+import 'room_alerts_view.dart';
 import 'room_cooling_section.dart';
 import 'room_devices_section.dart';
 import 'season_compare_section.dart';
@@ -51,6 +56,7 @@ class RoomSheetScreen extends StatelessWidget {
     this.deviceInfos,
     this.commands,
     this.live,
+    this.favorites,
     this.clock = DateTime.now,
   });
 
@@ -85,6 +91,9 @@ class RoomSheetScreen extends StatelessWidget {
 
   /// Ce qui change l'état des appareils (clims, poêle) : la fiche se redessine avec lui.
   final Listenable? live;
+
+  /// Favoris de l'accueil ; sans eux, la fiche n'a pas d'étoile.
+  final DashboardPrefsController? favorites;
   final DateTime Function() clock;
 
   Future<void> _addNote(BuildContext pContext, String pRoom) async {
@@ -189,6 +198,20 @@ class RoomSheetScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(vTexts.roomSheetTitle(room)),
         actions: [
+          if (favorites != null)
+            ListenableBuilder(
+              listenable: favorites!,
+              builder: (_, _) => IconButton(
+                key: const Key('sheet-favorite'),
+                tooltip: favorites!.isFavorite(roomFavorite(room))
+                    ? vTexts.favoriteUnpin
+                    : vTexts.favoritePin,
+                icon: Icon(
+                  favorites!.isFavorite(roomFavorite(room)) ? Icons.star : Icons.star_outline,
+                ),
+                onPressed: () => favorites!.toggleFavorite(roomFavorite(room)),
+              ),
+            ),
           if (pinRoom != null)
             IconButton(
               key: const Key('sheet-pin'),
@@ -206,7 +229,7 @@ class RoomSheetScreen extends StatelessWidget {
         ],
       ),
       body: ListenableBuilder(
-        listenable: Listenable.merge([sensors, house, ?notes, ?budget, ?plan, ?live]),
+        listenable: Listenable.merge([sensors, house, ?notes, ?budget, ?plan, ?live, ?favorites]),
         builder: (pContext, _) {
           final vSheet = roomSheet(
             room,
@@ -229,6 +252,14 @@ class RoomSheetScreen extends StatelessWidget {
             children: [
               if (vSheet.floor != null) Text(floorName(vTexts, vSheet.floor!)),
               const SizedBox(height: 8),
+              RoomAlertList(
+                alerts:
+                    alertsByRoom(
+                      dashboardAlerts(sensors.sensors, house.house, clock()),
+                      house.house,
+                    )[vSheet.room] ??
+                    const [],
+              ),
               if (commands != null)
                 RoomDevicesSection(
                   devices: roomDevices(
@@ -237,6 +268,7 @@ class RoomSheetScreen extends StatelessWidget {
                     vSheet.room,
                   ),
                   commands: commands!,
+                  favorites: favorites,
                 ),
               Text(vTexts.roomSheetNow, style: vTheme.titleMedium),
               Text(

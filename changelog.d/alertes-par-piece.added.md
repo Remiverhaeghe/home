@@ -1,0 +1,1 @@
+- Pièces : les alertes (gel, humidité, capteur muet, fenêtre ouverte, dérive…) s'affichent sur la pièce concernée, sous son nom dans la liste et en tête de sa fiche, avec la couleur de leur gravité. Le bloc d'alertes de l'accueil reste la vue d'ensemble.

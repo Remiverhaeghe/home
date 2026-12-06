@@ -369,6 +369,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     deviceInfos: _deviceInfos,
     commands: _commands(),
     live: _devicesLive(),
+    dashboardPrefs: widget.dashboardPrefs,
     devicesTop: devicesTop,
     controller: widget.controller,
     xiaomiLink: widget.xiaomiLink,
@@ -643,6 +644,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
                     deviceInfos: _deviceInfos,
                     commands: _commands(),
                     live: _devicesLive(),
+                    dashboardPrefs: widget.dashboardPrefs,
                     probeNames: {
                       for (final vUnit in widget.acController?.units ?? const <AcUnit>[])
                         acProbeId(vUnit.host): vUnit.name,
@@ -652,7 +654,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
                         stoveProbeId: widget.pelletController!.stove!.name,
                     },
                   ),
-            home: (pShowSensors) => DashboardScreen(
+            home: (_) => DashboardScreen(
               controller: widget.controller,
               houseController: widget.houseController,
               weatherController: widget.weatherController,
@@ -670,7 +672,6 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               onSearch: (pContext) => _sensorsScreen().search(pContext),
               roomLinks: _roomLinks,
               prefs: widget.dashboardPrefs,
-              onShowSensors: pShowSensors,
               clock: widget.clock,
             ),
             menu: Builder(

@@ -14,6 +14,7 @@ import '../state/access_controls.dart';
 import '../storage/error_log_store.dart';
 import '../state/ac_controller.dart';
 import '../state/plan_controller.dart';
+import '../state/dashboard_prefs_controller.dart';
 import '../state/plan_devices.dart';
 import '../logic/home_indicators.dart';
 import '../logic/house.dart';
@@ -86,6 +87,7 @@ class SensorsScreen extends StatelessWidget {
     this.deviceInfos,
     this.commands,
     this.live,
+    this.dashboardPrefs,
     this.placeList,
     this.weatherController,
     this.backupFiles,
@@ -155,6 +157,9 @@ class SensorsScreen extends StatelessWidget {
   final List<PlanDeviceInfo> Function()? deviceInfos;
   final PlanCommands? commands;
   final Listenable? live;
+
+  /// Accueil réglable : la fiche d'une pièce y épingle des favoris.
+  final DashboardPrefsController? dashboardPrefs;
   final PlaceListController? placeList;
   final WeatherController? weatherController;
 
@@ -408,6 +413,7 @@ class SensorsScreen extends StatelessWidget {
         deviceInfos: deviceInfos,
         commands: commands,
         live: live,
+        favorites: dashboardPrefs,
       ),
     );
   }

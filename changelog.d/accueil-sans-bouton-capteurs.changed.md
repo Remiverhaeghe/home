@@ -1,0 +1,1 @@
+- Accueil : le bouton « Voir les capteurs » en bas disparaît, l'onglet Appareils de la barre du bas fait le même chemin.

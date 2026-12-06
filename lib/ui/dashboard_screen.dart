@@ -30,6 +30,7 @@ import 'dashboard_options_sheet.dart';
 import 'dashboard_status_blocks.dart';
 import 'dashboard_outside_card.dart';
 import 'dashboard_plan_block.dart';
+import 'dashboard_favorites_block.dart';
 import 'dashboard_quick_block.dart';
 import 'dashboard_running_block.dart';
 import 'dashboard_saint_card.dart';
@@ -54,7 +55,6 @@ class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
     super.key,
     required this.controller,
-    required this.onShowSensors,
     this.houseController,
     this.weatherController,
     this.pelletController,
@@ -107,7 +107,6 @@ class DashboardScreen extends StatelessWidget {
 
   /// Choix des blocs ; sans lui, tous les blocs dans l'ordre de départ.
   final DashboardPrefsController? prefs;
-  final VoidCallback onShowSensors;
   final DateTime Function() clock;
 
   /// « À surveiller » disparaît quand aucune alerte n'est en cours, « Conseils » sans rien à conseiller.
@@ -118,6 +117,7 @@ class DashboardScreen extends StatelessWidget {
       clock(),
     ).isEmpty,
     DashBlock.advice => _advice().isEmpty,
+    DashBlock.favorites => prefs?.prefs.favorites.isEmpty ?? true,
     _ => false,
   };
 
@@ -205,6 +205,15 @@ class DashboardScreen extends StatelessWidget {
         onOpen: onOpenPlan,
         infos: deviceInfos?.call() ?? const [],
       ),
+      DashBlock.favorites => DashboardFavoritesBlock(
+        favorites: prefs?.prefs.favorites ?? const [],
+        infos: deviceInfos?.call() ?? const [],
+        commands: commands ?? const PlanCommands(),
+        sensors: controller.sensors,
+        house: vHouse,
+        now: clock(),
+        links: roomLinks,
+      ),
       DashBlock.quick => DashboardQuickBlock(
         clock: clock,
         plan: planController,
@@ -287,15 +296,6 @@ class DashboardScreen extends StatelessWidget {
                       _block(vBlock, pContext, vTexts),
                       const SizedBox(height: 16),
                     ],
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: FilledButton.icon(
-                    key: const Key('dash-sensors'),
-                    onPressed: onShowSensors,
-                    icon: const Icon(Icons.thermostat),
-                    label: Text(vTexts.dashSeeSensors),
-                  ),
-                ),
               ],
             ),
           );

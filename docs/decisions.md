@@ -1078,6 +1078,11 @@ Décision : ordre de départ : météo (carte Aujourd'hui), chiffres de la maiso
 Contexte : la recherche des écrans, des capteurs et des pièces n'existait que dans l'onglet Capteurs et le Menu ; on cherchait un écran sans savoir où il était rangé. Google Home et Home Assistant gardent la recherche en permanence sous la main.
 Décision : une loupe dans la barre de l'accueil ouvre la même recherche que l'onglet Capteurs, avec en plus une famille « Pièces » qui ouvre la fiche de la pièce. Pas de nouvel écran de recherche.
 Écarté : une barre de recherche fixe dans les quatre onglets (elle prendrait de la place à chaque écran pour un usage ponctuel).
+## 2026-12-06 : les alertes se lisent sur la pièce concernée
+
+Contexte : une alerte de gel ou de capteur muet n'était visible que dans le bloc de l'accueil ; en ouvrant la pièce, rien ne disait qu'il y avait un problème.
+Décision : `room_alerts.dart` range les alertes déjà calculées par `dashboardAlerts` selon la pièce de leur capteur ; la liste des pièces et la fiche les montrent. Aucun nouveau calcul d'alerte, aucune nouvelle notification : seul l'endroit d'affichage change.
+Écarté : des alertes propres à chaque pièce (deux sources de vérité) ; une pastille sur le dessin du plan (le plan n'a pas la place d'un message lisible, la pièce l'ouvre déjà).
 ## 2026-12-06 : la fiche d'une pièce porte les commandes de ses appareils
 
 Contexte : pour régler la clim du salon, il fallait quitter la fiche du salon pour le plan ou l'onglet Appareils.
@@ -1088,3 +1093,8 @@ Décision : `room_devices.dart` range les appareils d'une pièce (posés dessus 
 Contexte : avec six icônes dans la barre, le titre de l'écran des capteurs était réduit à « C… » sur un téléphone étroit.
 Décision : la recherche, l'actualisation et le Bluetooth restent visibles, l'aide et l'affichage de la liste vont dans un menu « Plus d'options ». Sur la vue de dessus d'une pièce, le voile des pièces voisines vient de la couleur du texte du thème, à 40 %, au lieu d'un bleu presque noir fixe.
 Écarté : retirer l'aide (elle est utile aux premiers lancements) ; réduire la taille du titre (le texte resterait illisible à côté de six boutons).
+## 2026-12-06 : les favoris vivent dans le fichier de l'accueil
+
+Contexte : épingler une clim ou une pièce sur l'accueil demandait un endroit où ranger la liste.
+Décision : `accueil.json` reçoit une liste `favorites` de clés texte (`piece:<nom>`, `appareil:<type>:<ref>`) ; un favori dont la source a disparu n'est pas montré, sans être effacé, pour qu'une clim déconnectée un soir retrouve sa place. Le bloc `favorites` apparaît au premier favori, après le bandeau d'état, car un accueil déjà personnalisé ne reçoit pas les nouveaux blocs de départ.
+Écarté : un fichier de plus (l'accueil est déjà relu et écrit de façon sûre) ; des favoris par clé numérique (une clé lisible se débogue dans le fichier).
