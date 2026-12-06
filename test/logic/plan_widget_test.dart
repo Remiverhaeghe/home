@@ -33,9 +33,14 @@ void main() {
   });
 
   test('le widget montre l\'étage qui a le plus de pièces relevées', () {
-    final vPlan = HousePlan(rooms: [room('Salon', 0, 0), room('Chambre', 1, 0), room('Bureau', 1, 3000)]);
+    final vPlan = HousePlan(
+      rooms: [room('Salon', 0, 0), room('Chambre', 1, 0), room('Bureau', 1, 3000)],
+    );
 
-    expect(planWidgetFloor(vPlan, [status('Salon', 20), status('Chambre', 18), status('Bureau', 19)]), 1);
+    expect(
+      planWidgetFloor(vPlan, [status('Salon', 20), status('Chambre', 18), status('Bureau', 19)]),
+      1,
+    );
     expect(planWidgetFloor(vPlan, [status('Salon', 20), status('Chambre', 18)]), 0);
   });
 
@@ -48,9 +53,13 @@ void main() {
   });
 
   test('le fichier donne les zones, la température et la couleur de chaque pièce', () {
-    final vPlan = HousePlan(rooms: [room('Salon', 0, 0), room('Cuisine', 0, 3000), room('Chambre', 1, 0)]);
+    final vPlan = HousePlan(
+      rooms: [room('Salon', 0, 0), room('Cuisine', 0, 3000), room('Chambre', 1, 0)],
+    );
 
-    final vJson = jsonDecode(planWidgetJson(vPlan, [status('Salon', 21.46), status('Chambre', 17)], vNow)!) as Map;
+    final vJson =
+        jsonDecode(planWidgetJson(vPlan, [status('Salon', 21.46), status('Chambre', 17)], vNow)!)
+            as Map;
     final vRooms = vJson['pieces'] as List;
 
     expect(vJson['etage'], 0);
