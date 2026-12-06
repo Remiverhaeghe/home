@@ -109,49 +109,52 @@ void main() {
     },
   );
 
-  test('une clim réglée à la main il y a moins de trois heures n\'est pas commandée par le plan', () async {
-    final vHistory = MemoryCommandStore([
-      CommandEntry(
-        at: _now.subtract(const Duration(minutes: 20)),
-        kind: CommandKind.ac,
-        text: 'clim Salon : arrêt',
-      ),
-    ]);
-    final vHeld = OnectaController(
-      MemoryOnectaStore(
-        OnectaData(
-          credentials: const OnectaCredentials(clientId: 'i', clientSecret: 's'),
-          tokens: OnectaTokens(
-            access: 'a',
-            refresh: 'r',
-            expiresAt: _now.add(const Duration(hours: 1)),
-          ),
-          clims: const [_clim],
+  test(
+    'une clim réglée à la main il y a moins de trois heures n\'est pas commandée par le plan',
+    () async {
+      final vHistory = MemoryCommandStore([
+        CommandEntry(
+          at: _now.subtract(const Duration(minutes: 20)),
+          kind: CommandKind.ac,
+          text: 'clim Salon : arrêt',
         ),
-      ),
-      vLink,
-      clock: () => _now,
-      commands: CommandLog(vHistory),
-    );
-    await vHeld.load();
-    await vPlan.setRoom(
-      Room(acHost: onectaProbeId(_clim.key), targets: const RoomTargets(eco: 20)),
-    );
+      ]);
+      final vHeld = OnectaController(
+        MemoryOnectaStore(
+          OnectaData(
+            credentials: const OnectaCredentials(clientId: 'i', clientSecret: 's'),
+            tokens: OnectaTokens(
+              access: 'a',
+              refresh: 'r',
+              expiresAt: _now.add(const Duration(hours: 1)),
+            ),
+            clims: const [_clim],
+          ),
+        ),
+        vLink,
+        clock: () => _now,
+        commands: CommandLog(vHistory),
+      );
+      await vHeld.load();
+      await vPlan.setRoom(
+        Room(acHost: onectaProbeId(_clim.key), targets: const RoomTargets(eco: 20)),
+      );
 
-    expect(await vPlan.tickOnecta(_now, vHeld, vProbes), 0);
-    expect(vLink.sent, isEmpty);
+      expect(await vPlan.tickOnecta(_now, vHeld, vProbes), 0);
+      expect(vLink.sent, isEmpty);
 
-    final vLater = _now.add(const Duration(hours: 3));
-    final vProbesLater = MemoryProbeStore(
-      ProbeLog({
-        onectaProbeId(_clim.key): [
-          ProbeReading(at: vLater.subtract(const Duration(minutes: 5)), temp: 18),
-        ],
-      }),
-    );
+      final vLater = _now.add(const Duration(hours: 3));
+      final vProbesLater = MemoryProbeStore(
+        ProbeLog({
+          onectaProbeId(_clim.key): [
+            ProbeReading(at: vLater.subtract(const Duration(minutes: 5)), temp: 18),
+          ],
+        }),
+      );
 
-    expect(await vPlan.tickOnecta(vLater, vHeld, vProbesLater), greaterThan(0));
-  });
+      expect(await vPlan.tickOnecta(vLater, vHeld, vProbesLater), greaterThan(0));
+    },
+  );
 
   test('compte non connecté : rien', () async {
     final vOff = OnectaController(MemoryOnectaStore(), vLink, clock: () => _now);

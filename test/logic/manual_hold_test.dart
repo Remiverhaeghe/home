@@ -22,9 +22,7 @@ void main() {
   });
 
   test('au bout de trois heures, le plan reprend la main', () {
-    final vHeld = manuallyHeldClims([
-      _entry(manualHold, 'clim Salon canapé : arrêt'),
-    ], _now);
+    final vHeld = manuallyHeldClims([_entry(manualHold, 'clim Salon canapé : arrêt')], _now);
 
     expect(vHeld, isEmpty);
   });

@@ -18,27 +18,23 @@ DaikinControl _control({required bool pPower, String pMode = '4'}) => DaikinCont
   fanDirection: '0',
 );
 
-PlanResult _plan(
-  double pTemp,
-  DaikinControl pControl, {
-  required bool pStove,
-  double? pOutdoor,
-}) => evaluatePlan(
-  pRooms: const [Room(acHost: _host, targets: RoomTargets(eco: 20, comfort: 20, night: 20))],
-  pRules: const [],
-  pVacation: null,
-  pUnits: const [_unit],
-  pSensors: [
-    Sensor(
-      name: 'TP357 (1A2B)',
-      readings: [Reading(at: _now, temp: pTemp, humidity: 50)],
-    ),
-  ],
-  pControls: {_host: pControl},
-  pNow: _now,
-  pStoveRunning: pStove,
-  pOutdoors: pOutdoor == null ? const {} : {_host: pOutdoor},
-);
+PlanResult _plan(double pTemp, DaikinControl pControl, {required bool pStove, double? pOutdoor}) =>
+    evaluatePlan(
+      pRooms: const [Room(acHost: _host, targets: RoomTargets(eco: 20, comfort: 20, night: 20))],
+      pRules: const [],
+      pVacation: null,
+      pUnits: const [_unit],
+      pSensors: [
+        Sensor(
+          name: 'TP357 (1A2B)',
+          readings: [Reading(at: _now, temp: pTemp, humidity: 50)],
+        ),
+      ],
+      pControls: {_host: pControl},
+      pNow: _now,
+      pStoveRunning: pStove,
+      pOutdoors: pOutdoor == null ? const {} : {_host: pOutdoor},
+    );
 
 void main() {
   test('poêle éteint : la clim chauffe comme avant', () {

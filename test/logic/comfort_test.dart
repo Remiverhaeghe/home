@@ -99,7 +99,10 @@ void main() {
       expect(comfortControl(pTarget: 21, pTemp: 20.5, pControl: _control()), isNull);
       expect(comfortControl(pTarget: 21, pTemp: 21.5, pControl: _control()), isNull);
       expect(comfortControl(pTarget: 21, pTemp: 20.4, pControl: _control()), isNotNull);
-      expect(comfortControl(pTarget: 21, pTemp: 21.6, pControl: _control(), pOutdoor: 25), isNotNull);
+      expect(
+        comfortControl(pTarget: 21, pTemp: 21.6, pControl: _control(), pOutdoor: 25),
+        isNotNull,
+      );
     });
 
     test('dehors chaud, pas de chauffage ; dehors froid, pas de froid', () {
