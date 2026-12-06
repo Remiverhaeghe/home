@@ -254,6 +254,8 @@ void main() {
 
     test('un Velux ouvert dont on veut la fermeture reçoit une impulsion', () async {
       await openedVelux();
+      // L'appui doit être postérieur à la confirmation pour compter dans l'estimation
+      vNow = vNow.add(const Duration(minutes: 10));
 
       final vAlerts = await vController.handleAway(pAway: true);
 
