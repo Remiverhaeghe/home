@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
+import 'package:home/logic/plan_badges.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/state/house_plan_controller.dart';
 import 'package:home/storage/house_plan_store.dart';
@@ -56,6 +57,57 @@ void main() {
 
     await pTester.tap(find.byKey(const Key('dash-plan-canvas')));
     expect(vOpened, 1);
+  });
+
+  testWidgets('une pastille d\'alerte se pose sur la pièce concernée, avec son texte', (
+    pTester,
+  ) async {
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: ListView(
+            children: [
+              DashboardPlanBlock(
+                plan: await controller(),
+                sensors: vSensors,
+                house: vHouse,
+                onOpen: null,
+                badges: const {'Salon': PlanBadge.frost},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('plan-badge-Salon')), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (pWidget) => pWidget is Semantics && pWidget.properties.label == 'Salon : risque de gel',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('sans alerte, aucune pastille', (pTester) async {
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: ListView(
+            children: [
+              DashboardPlanBlock(
+                plan: await controller(),
+                sensors: vSensors,
+                house: vHouse,
+                onOpen: null,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('plan-badge-Salon')), findsNothing);
   });
 
   testWidgets('les étages se choisissent par des puces', (pTester) async {

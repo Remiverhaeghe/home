@@ -1140,3 +1140,9 @@ Décision : il est retiré. `room_spots.dart` donne déjà l'écart sol/hauteur 
 Contexte : le widget natif ne peut pas réutiliser les widgets Flutter du plan ; il dessine une image avec `Canvas`.
 Décision : le relevé en arrière-plan écrit `plan-widget.json` (zones en mm, température, couleur ARGB) à côté de `widget.json` ; le Kotlin ne calcule rien, il met à l'échelle et dessine. Un étage à la fois : par défaut celui qui a le plus de pièces relevées, puis un toucher passe au suivant (le choix est gardé dans les préférences du widget). Sans plan ou sans relevé, le fichier est supprimé et le widget le dit.
 Écarté : copier l'échelle de couleurs en Kotlin (deux sources à garder d'accord ; un test vérifie que la copie Dart suit `plan_heat.dart`) ; un widget par étage ; un toucher sur une pièce précise (une image n'a pas de zones cliquables).
+
+## 2026-12-07 : pastilles d'alerte du plan, gel et fenêtre d'abord
+
+Contexte : les alertes se lisent dans une liste ; le plan montre la température mais pas où ça ne va pas.
+Décision : `planBadges` relie chaque alerte de gel ou de fenêtre à la pièce de son capteur et en garde la plus grave par pièce ; le plan de l'accueil (champ de chaleur et cases) les dessine avec une icône et un texte pour le lecteur d'écran, la couleur ne portant pas seule le sens.
+Écarté pour l'instant : « Velux ouvert sous la pluie » (l'état estimé d'un Velux n'est pas relié à une pièce, ni la pluie aux alertes) ; les pastilles sur la fiche d'une pièce et sur le plan complet.

@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/house.dart';
 import '../logic/heat_points.dart';
 import '../logic/heat_sources.dart';
+import '../logic/plan_badges.dart';
 import '../logic/plan_devices.dart';
 import '../logic/house_plan.dart';
 import '../logic/reading.dart';
@@ -11,6 +12,7 @@ import '../logic/rooms.dart';
 import '../state/house_plan_controller.dart';
 import 'dashboard_title.dart';
 import 'house_screen.dart' show floorName;
+import 'plan_badge_marker.dart';
 import 'plan_heat_map.dart';
 import 'plan_heat.dart';
 import 'units_scope.dart';
@@ -30,6 +32,7 @@ class DashboardPlanBlock extends StatefulWidget {
     required this.house,
     required this.onOpen,
     this.infos = const [],
+    this.badges = const {},
   });
 
   final HousePlanController? plan;
@@ -41,6 +44,9 @@ class DashboardPlanBlock extends StatefulWidget {
 
   /// État des appareils posés : le poêle allumé et les clims qui soufflent colorent le champ.
   final List<PlanDeviceInfo> infos;
+
+  /// Pastilles d'alerte par pièce (gel, fenêtre ouverte).
+  final Map<String, PlanBadge> badges;
 
   @override
   State<DashboardPlanBlock> createState() => _DashboardPlanBlockState();
@@ -104,7 +110,13 @@ class _DashboardPlanBlockState extends State<DashboardPlanBlock> {
       house: widget.house,
     );
     if (vHeat.placed < 2) {
-      return PlanMiniature(plan: pPlan, floor: pFloor, temps: vTemps, onTap: vTap);
+      return PlanMiniature(
+        plan: pPlan,
+        floor: pFloor,
+        temps: vTemps,
+        badges: widget.badges,
+        onTap: vTap,
+      );
     }
 
     return PlanHeatMap(
@@ -113,6 +125,7 @@ class _DashboardPlanBlockState extends State<DashboardPlanBlock> {
       points: vHeat.points,
       temps: vTemps,
       sources: heatSourcesOf(plan: pPlan, floor: pFloor, infos: widget.infos, roomTemps: vTemps),
+      badges: widget.badges,
       onTap: vTap,
     );
   }
@@ -126,12 +139,14 @@ class PlanMiniature extends StatelessWidget {
     required this.plan,
     required this.floor,
     required this.temps,
+    this.badges = const {},
     this.onTap,
   });
 
   final HousePlan plan;
   final int floor;
   final Map<String, double> temps;
+  final Map<String, PlanBadge> badges;
   final VoidCallback? onTap;
 
   /// Hauteur au plus du dessin, en pixels.
@@ -199,6 +214,16 @@ class PlanMiniature extends StatelessWidget {
                                 )
                               : null,
                         ),
+                      ),
+                  for (final vRoom in vRooms)
+                    if (badges[vRoom.name] != null)
+                      planBadgeMarker(
+                        pContext,
+                        badges[vRoom.name]!,
+                        pRoom: vRoom.name,
+                        pLeft: (vRoom.zones.first.x - vLeft) * vScale,
+                        pTop: (vRoom.zones.first.y - vTop) * vScale,
+                        pWidth: vRoom.zones.first.width * vScale,
                       ),
                 ],
               ),
