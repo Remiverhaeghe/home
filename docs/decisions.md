@@ -1104,3 +1104,8 @@ Décision : `accueil.json` reçoit une liste `favorites` de clés texte (`piece:
 Contexte : les captures sont régénérées à chaque push sur main, mais rien ne montrait qu'une branche changeait l'aspect d'un écran.
 Décision : sur les pull requests, le workflow compare octet à octet les captures régénérées à `docs/captures` et écrit la liste des écrans différents dans le résumé du job. Le job n'échoue pas : un changement voulu d'interface est normal.
 Écarté : des golden tests bloquants dans `flutter test` (les polices et le rendu varient d'une machine à l'autre, chaque changement d'interface obligerait à régénérer des dizaines d'images à la main).
+## 2026-12-06 : le soleil prévu se lit comme une estimation, jamais comme une commande
+
+Contexte : la fiche du salon annonce de la chaleur gratuite quand le soleil frappe la verrière ; il fallait un calcul réel, avec une hypothèse visible.
+Décision : `solar_gain.dart` additionne le rayonnement prévu des quatre prochaines heures (`shortwave_radiation`, demandé avec les conditions, même serveur et mêmes coordonnées) et le convertit en degrés avec un gain fixe de 0,12 ° par heure et par 100 W/m². Il en tire un conseil (baisser le chauffage, ne rien allumer, se protéger), jamais un ordre à un appareil.
+Écarté : apprendre le gain par pièce dès maintenant (il faut d'abord archiver le rayonnement à côté des relevés) ; commander la clim ou les Velux (une estimation ne justifie pas une action).
