@@ -22,12 +22,20 @@ class SearchItem {
   final VoidCallback onTap;
 }
 
-/// Recherche des capteurs et des écrans de l'appli.
+/// Recherche des pièces, des capteurs et des écrans de l'appli.
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key, required this.sensors, required this.screens});
+  const SearchScreen({
+    super.key,
+    required this.sensors,
+    required this.screens,
+    this.rooms = const [],
+  });
 
   final List<SearchItem> sensors;
   final List<SearchItem> screens;
+
+  /// Pièces de la maison, qui ouvrent leur fiche.
+  final List<SearchItem> rooms;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -65,6 +73,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final vTexts = AppLocalizations.of(pContext);
     final vSensors = _filter(widget.sensors);
     final vScreens = _filter(widget.screens);
+    final vRooms = _filter(widget.rooms);
 
     return Scaffold(
       appBar: AppBar(
@@ -78,8 +87,9 @@ class _SearchScreenState extends State<SearchScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (vSensors.isEmpty && vScreens.isEmpty)
+          if (vSensors.isEmpty && vScreens.isEmpty && vRooms.isEmpty)
             Text(vTexts.searchNone, key: const Key('search-none')),
+          if (vRooms.isNotEmpty) _section(pContext, vTexts.searchRooms, vRooms),
           if (vSensors.isNotEmpty) _section(pContext, vTexts.searchSensors, vSensors),
           if (vScreens.isNotEmpty) _section(pContext, vTexts.searchScreens, vScreens),
         ],

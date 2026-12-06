@@ -324,8 +324,8 @@ class SensorsScreen extends StatelessWidget {
         ),
       );
 
-  /// Ouvre la recherche : les capteurs (nom, nom donné, pièce) et les écrans du menu « Plus ».
-  void _search(BuildContext pContext) {
+  /// Ouvre la recherche : les pièces, les capteurs (nom, nom donné, pièce) et les écrans du menu.
+  void search(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
     final vHouse = houseController?.house ?? const House();
     final vSensors = controller.sensors;
@@ -355,7 +355,23 @@ class SensorsScreen extends StatelessWidget {
           },
         ),
     ];
-    open(pContext, (_) => SearchScreen(sensors: vItems, screens: vScreens));
+    final vRoomNames = {
+      for (final vSensor in vSensors)
+        if (vHouse.placeOf(vSensor.name).room.isNotEmpty && !vHouse.placeOf(vSensor.name).outdoor)
+          vHouse.placeOf(vSensor.name).room,
+    }.toList()..sort();
+    final vRooms = [
+      for (final vName in vRoomNames)
+        SearchItem(
+          title: vName,
+          icon: Icons.meeting_room_outlined,
+          onTap: () {
+            vNavigator.pop();
+            openRoomLink(pContext, vName);
+          },
+        ),
+    ];
+    open(pContext, (_) => SearchScreen(sensors: vItems, screens: vScreens, rooms: vRooms));
   }
 
   /// Ouvre la fiche d'une pièce demandée par un lien ; une pièce inconnue ou une maison sans plan
@@ -405,7 +421,7 @@ class SensorsScreen extends StatelessWidget {
           IconButton(
             tooltip: vTexts.searchOpen,
             icon: const Icon(Icons.search),
-            onPressed: () => _search(pContext),
+            onPressed: () => search(pContext),
           ),
           if (listPrefs != null)
             IconButton(

@@ -25,6 +25,7 @@ void main() {
               ),
               SearchItem(title: 'Cave', onTap: () => vOpened.add('cave')),
             ],
+            rooms: [SearchItem(title: 'Chambre', onTap: () => vOpened.add('chambre'))],
             screens: [
               SearchItem(
                 title: 'Bilan du chauffage',
@@ -62,6 +63,18 @@ void main() {
       await pTester.pump();
       expect(find.byKey(const Key('search-hit-Bilan du chauffage')), findsOneWidget);
       expect(find.text('Capteurs'), findsNothing);
+    });
+
+    testWidgets('les pièces sont une famille à part, et s\'ouvrent', (pTester) async {
+      await open(pTester);
+
+      expect(find.text('Pièces'), findsOneWidget);
+      await pTester.tap(find.byKey(const Key('search-hit-Chambre')));
+      expect(vOpened, ['chambre']);
+
+      await pTester.enterText(find.byKey(const Key('search-field')), 'chamb');
+      await pTester.pump();
+      expect(find.byKey(const Key('search-hit-Cave')), findsNothing);
     });
 
     testWidgets('toucher un résultat l\'ouvre ; sans résultat, le dit', (pTester) async {
