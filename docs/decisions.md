@@ -1047,3 +1047,9 @@ Décision : `room_day_dial.dart` moyenne, par heure d'horloge, les relevés de t
 Contexte : la vue 3D (`room_view_3d.dart`) existait sans être affichée.
 Décision : `RoomViews` la place sous la vue de côté, avec la même hauteur (fiche, sinon 2,5 m) et le même étagement de 0,3 °C par mètre, pour que les deux vues montrent la même estimation. On la fait tourner au doigt, un bouton la remet de face.
 Écarté : un écran séparé (la fiche montre déjà dessus, côté et 3D d'un coup d'œil).
+
+## 2026-12-06 : le menu garde ce qu'on règle rarement
+
+Contexte : avec quatre onglets, les écrans rares (emplacements, calendrier, chantier, entretien, analyses) étaient rangés en tête des onglets Appareils et Maison, mélangés à l'usage de tous les jours : on ne savait plus où chercher.
+Décision : chaque chose a un seul endroit. Le Menu réunit ce qu'on règle rarement : « Ma maison » (maison, emplacements, calendrier, chantier, entretien), analyses, données, appli. Appareils garde les capteurs, les clims, le poêle et les relais ; Maison garde les pièces et le plan.
+Écarté : garder des raccourcis en double dans les onglets (deux chemins pour le même écran, on ne sait plus lequel est le bon).
