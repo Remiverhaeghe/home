@@ -57,6 +57,20 @@ void main() {
       expect(vStatus.isEmpty, isFalse);
     });
 
+    test('la plus fraîche, la plus chaude et la moyenne des pièces', () {
+      final vStatus = homeStatus(
+        pSensors: [_steady('Salon', 21), _steady('Chambre', 17)],
+        pHouse: _house,
+        pNow: _now,
+      );
+
+      expect(vStatus.lowest, 17);
+      expect(vStatus.highest, 21);
+      expect(vStatus.mean, 19);
+      expect(homeStatus(pSensors: const [], pHouse: _house, pNow: _now).lowest, isNull);
+      expect(homeStatus(pSensors: const [], pHouse: _house, pNow: _now).mean, isNull);
+    });
+
     test('un gel compte parmi les alertes', () {
       final vStatus = homeStatus(pSensors: [_steady('Salon', -2)], pHouse: _house, pNow: _now);
 
