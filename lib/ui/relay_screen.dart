@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/relay.dart';
+import '../logic/relay_state.dart';
 import '../state/relay_controller.dart';
 import 'screen_frame.dart';
+import 'units_scope.dart';
 
 /// Un gros bouton par commande. La porte de garage demande toujours confirmation. Garage et Velux
 /// ont chacun leur écran ; sans filtre, l'écran montre tous les boutons.
@@ -176,23 +178,32 @@ class RelayScreen extends StatelessWidget {
               return Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(iconOf(vButton.kind), size: 32),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Text(vButton.name, style: Theme.of(pContext).textTheme.titleMedium),
+                      Row(
+                        children: [
+                          Icon(iconOf(vButton.kind), size: 32),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Text(
+                              vButton.name,
+                              style: Theme.of(pContext).textTheme.titleMedium,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: vTexts.relayRemove,
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () => _confirmRemove(pContext, vButton),
+                          ),
+                          FilledButton(
+                            style: FilledButton.styleFrom(minimumSize: const Size(96, 56)),
+                            onPressed: () => _press(pContext, vButton),
+                            child: Text(vTexts.relayPress),
+                          ),
+                        ],
                       ),
-                      IconButton(
-                        tooltip: vTexts.relayRemove,
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () => _confirmRemove(pContext, vButton),
-                      ),
-                      FilledButton(
-                        style: FilledButton.styleFrom(minimumSize: const Size(96, 56)),
-                        onPressed: () => _press(pContext, vButton),
-                        child: Text(vTexts.relayPress),
-                      ),
+                      _EstimateRow(controller: controller, button: vButton),
                     ],
                   ),
                 ),
@@ -200,6 +211,57 @@ class RelayScreen extends StatelessWidget {
             },
           );
         },
+      ),
+    );
+  }
+}
+
+/// Où en est la porte ou le Velux d'après les ordres envoyés, avec de quoi corriger l'estimation.
+class _EstimateRow extends StatelessWidget {
+  const _EstimateRow({required this.controller, required this.button});
+
+  final RelayController controller;
+  final RelayButton button;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vEstimate = controller.estimateOf(button);
+    final vState = vEstimate.moving
+        ? vTexts.relayStateMoving
+        : switch (vEstimate.position) {
+            RelayPosition.open => vTexts.relayStateOpen,
+            RelayPosition.closed => vTexts.relayStateClosed,
+            RelayPosition.unknown => vTexts.relayStateUnknown,
+          };
+    final vConfidence = switch (vEstimate.confidence) {
+      RelayConfidence.confirmed => vTexts.relayConfidenceConfirmed,
+      RelayConfidence.estimated => vTexts.relayConfidenceEstimated,
+      RelayConfidence.doubtful => vTexts.relayConfidenceDoubtful,
+    };
+    final vSince = vEstimate.since;
+    final vLine = vEstimate.position == RelayPosition.unknown || vSince == null
+        ? vTexts.relayStateUnknown
+        : vTexts.relayStateLine(vState, vConfidence, UnitsScope.of(pContext).time(vSince));
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        children: [
+          Text(vLine, key: Key('relay-state-${button.key}')),
+          TextButton(
+            key: Key('relay-confirm-open-${button.key}'),
+            onPressed: () => controller.confirm(button, RelayPosition.open),
+            child: Text(vTexts.relayConfirmIsOpen),
+          ),
+          TextButton(
+            key: Key('relay-confirm-closed-${button.key}'),
+            onPressed: () => controller.confirm(button, RelayPosition.closed),
+            child: Text(vTexts.relayConfirmIsClosed),
+          ),
+        ],
       ),
     );
   }
@@ -220,8 +282,10 @@ class _AddDialogState extends State<_AddDialog> {
   final _host = TextEditingController();
   final _channel = TextEditingController(text: '0');
   final _pulse = TextEditingController(text: '1');
+  final _target = TextEditingController();
   late var _kind = widget.kinds.first;
   var _model = RelayModel.shellyGen2;
+  var _action = RelayAction.toggle;
 
   @override
   void dispose() {
@@ -229,6 +293,7 @@ class _AddDialogState extends State<_AddDialog> {
     _host.dispose();
     _channel.dispose();
     _pulse.dispose();
+    _target.dispose();
     super.dispose();
   }
 
@@ -241,6 +306,13 @@ class _AddDialogState extends State<_AddDialog> {
   String _modelLabel(AppLocalizations pTexts, RelayModel pModel) => switch (pModel) {
     RelayModel.shellyGen2 => pTexts.relayModelGen2,
     RelayModel.shellyGen1 => pTexts.relayModelGen1,
+  };
+
+  String _actionLabel(AppLocalizations pTexts, RelayAction pAction) => switch (pAction) {
+    RelayAction.toggle => pTexts.relayActionToggle,
+    RelayAction.open => pTexts.relayActionOpen,
+    RelayAction.close => pTexts.relayActionClose,
+    RelayAction.stop => pTexts.relayActionStop,
   };
 
   @override
@@ -281,6 +353,23 @@ class _AddDialogState extends State<_AddDialog> {
               ],
               onChanged: (pModel) => setState(() => _model = pModel ?? _model),
             ),
+            DropdownButtonFormField<RelayAction>(
+              initialValue: _action,
+              decoration: InputDecoration(labelText: vTexts.relayAction),
+              items: [
+                for (final vAction in RelayAction.values)
+                  DropdownMenuItem(value: vAction, child: Text(_actionLabel(vTexts, vAction))),
+              ],
+              onChanged: (pAction) => setState(() => _action = pAction ?? _action),
+            ),
+            TextField(
+              controller: _target,
+              decoration: InputDecoration(
+                labelText: vTexts.relayTarget,
+                helperText: vTexts.relayTargetHelp,
+                helperMaxLines: 3,
+              ),
+            ),
             TextField(
               controller: _channel,
               keyboardType: TextInputType.number,
@@ -306,6 +395,8 @@ class _AddDialogState extends State<_AddDialog> {
               model: _model,
               channel: int.tryParse(_channel.text.trim()) ?? 0,
               pulseSeconds: int.tryParse(_pulse.text.trim()) ?? 1,
+              action: _action,
+              target: _target.text.trim().isEmpty ? null : _target.text.trim(),
             ),
           ),
           child: Text(vTexts.save),
