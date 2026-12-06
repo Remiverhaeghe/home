@@ -32,6 +32,7 @@ import 'pc_nightly_runner.dart';
 import 'plan_runner.dart';
 import 'reports_runner.dart';
 import 'widget_writer.dart';
+import '../logic/error_kind.dart';
 
 /// Point d'entrée du service, appelé dans son propre processus Dart.
 @pragma('vm:entry-point')
@@ -200,7 +201,7 @@ class ReadingsTaskHandler extends TaskHandler {
         _lastError[pDevice.id] = pCaught;
         await pDetail.note(
           'capteur $pRank ${pDevice.name}',
-          'essai ${vTry + 1} sans mesure : ${pCaught.runtimeType}',
+          'essai ${vTry + 1} sans mesure : ${errorKind(pCaught)}',
         );
       }
     }
