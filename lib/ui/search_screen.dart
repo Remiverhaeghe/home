@@ -94,7 +94,8 @@ class _SearchScreenState extends State<SearchScreen> {
         children: [
           if (vSensors.isEmpty && vScreens.isEmpty && vRooms.isEmpty)
             Text(vTexts.searchNone, key: const Key('search-none')),
-          if (vRooms.isNotEmpty) _section(pContext, vTexts.searchRooms, vRooms, pKey: 'search-room'),
+          if (vRooms.isNotEmpty)
+            _section(pContext, vTexts.searchRooms, vRooms, pKey: 'search-room'),
           if (vSensors.isNotEmpty) _section(pContext, vTexts.searchSensors, vSensors),
           if (vScreens.isNotEmpty) _section(pContext, vTexts.searchScreens, vScreens),
         ],
