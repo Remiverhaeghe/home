@@ -1,0 +1,1 @@
+- Scénario Nuit : au lancement, Home signale le garage ou un Velux ouvert, ou dont la position est incertaine, d'après la position estimée (« Avant de dormir : Garage ouvert, Velux salon à vérifier »). Il ne ferme rien tout seul.
