@@ -1,0 +1,1 @@
+- Accueil de départ en trois étages (état, ce qu'on fait tous les jours, détail) avec la météo en tête et les pièces en raccourci. « Réinitialiser » dans le réglage de l'accueil applique le nouvel ordre.

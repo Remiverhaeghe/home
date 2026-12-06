@@ -1,0 +1,1 @@
+- Accueil : une loupe ouvre la recherche (pièces, capteurs, écrans), au lieu de la trouver seulement dans l'onglet Capteurs ou le Menu.

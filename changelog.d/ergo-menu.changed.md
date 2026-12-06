@@ -1,0 +1,1 @@
+- Menu : tout ce qui se règle rarement y est réuni (Ma maison, analyses, données, appli). Les onglets Appareils et Maison ne gardent que l'usage de tous les jours.
