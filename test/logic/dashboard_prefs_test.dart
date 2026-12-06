@@ -91,7 +91,7 @@ void main() {
       vWithoutSun.last,
     ]);
 
-    await vController.move(DashBlock.today, -1);
+    await vController.move(DashBlock.status, -1);
     expect(vController.prefs.shown.first, DashBlock.status);
     expect(vController.prefs.shown[1], DashBlock.today);
     final vHouseBefore = vController.prefs.shown.indexOf(DashBlock.house);

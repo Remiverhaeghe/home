@@ -202,13 +202,13 @@ void main() {
 
     await pTester.tap(find.byKey(const Key('dash-options')));
     await pTester.pumpAndSettle();
-    await pTester.tap(find.byKey(const Key('dash-down-status')));
+    await pTester.tap(find.byKey(const Key('dash-down-today')));
     await pTester.pumpAndSettle();
 
-    expect(vPrefs.prefs.shown.first.name, 'quick');
+    expect(vPrefs.prefs.shown.first.name, 'status');
     await pTester.tap(find.byKey(const Key('dash-reset')));
     await pTester.pumpAndSettle();
-    expect(vPrefs.prefs.shown.first.name, 'status');
+    expect(vPrefs.prefs.shown.first.name, 'today');
   });
 
   testWidgets('l\'écran de démarrage se choisit dans le réglage de l\'accueil', (pTester) async {
