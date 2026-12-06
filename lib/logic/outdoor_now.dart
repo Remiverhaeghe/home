@@ -50,6 +50,7 @@ class HourForecast {
     this.rainMm,
     this.snowCm,
     this.windKmh,
+    this.radiation,
   });
 
   final DateTime at;
@@ -59,6 +60,9 @@ class HourForecast {
   final double? rainMm;
   final double? snowCm;
   final double? windKmh;
+
+  /// Rayonnement solaire reçu à plat, en W/m² ; inconnu si le service ne l'a pas donné.
+  final double? radiation;
 }
 
 /// Un jour à venir : ciel, extrêmes, pluie, neige et vent.
@@ -112,6 +116,7 @@ class OutdoorNow {
     this.rainSumMm,
     this.snowCm,
     this.snowSumCm,
+    this.todayHours = const [],
     this.days = const [],
   });
 
@@ -144,6 +149,9 @@ class OutdoorNow {
   /// Cumul de neige prévu pour la journée, en centimètres.
   final double? snowSumCm;
 
+  /// Les heures d'aujourd'hui, de minuit à 23 h ; vide si le service ne les a pas données.
+  final List<HourForecast> todayHours;
+
   /// Les jours suivants, du lendemain au plus à [forecastDaysAhead].
   final List<DayForecast> days;
 }
@@ -164,7 +172,7 @@ Uri conditionsUri(HouseLocation pLocation) => Uri(
         'precipitation_probability_max,snowfall_sum,wind_speed_10m_max',
     'hourly':
         'temperature_2m,weather_code,precipitation_probability,precipitation,snowfall,'
-        'wind_speed_10m',
+        'wind_speed_10m,shortwave_radiation',
     'forecast_days': '${forecastDaysAhead + 1}',
     'timezone': 'auto',
   },
@@ -200,6 +208,7 @@ List<HourForecast> _hours(Map<String, dynamic> pHourly, DateTime pDate) {
         rainMm: _at(pHourly['precipitation'], vIndex),
         snowCm: _at(pHourly['snowfall'], vIndex),
         windKmh: _at(pHourly['wind_speed_10m'], vIndex),
+        radiation: _at(pHourly['shortwave_radiation'], vIndex),
       ),
     );
   }
@@ -264,6 +273,11 @@ OutdoorNow? parseConditions(String pBody) {
   final vDay = vDaily is Map<String, dynamic> ? vDaily : const <String, dynamic>{};
   final vCode = _number(vCurrent['weather_code']);
   final vHourly = vRoot['hourly'];
+  final vHourlyMap = vHourly is Map<String, dynamic> ? vHourly : const <String, dynamic>{};
+  final vTodayText = vDay['time'] is List && (vDay['time'] as List).isNotEmpty
+      ? (vDay['time'] as List).first
+      : null;
+  final vToday = vTodayText is String ? DateTime.tryParse(vTodayText) : null;
 
   return OutdoorNow(
     sky: vCode == null ? SkyKind.cloudy : skyOf(vCode.round()),
@@ -280,7 +294,8 @@ OutdoorNow? parseConditions(String pBody) {
     rainSumMm: _first(vDay['precipitation_sum']),
     snowCm: _number(vCurrent['snowfall']),
     snowSumCm: _first(vDay['snowfall_sum']),
-    days: _days(vDay, vHourly is Map<String, dynamic> ? vHourly : const <String, dynamic>{}),
+    todayHours: vToday == null ? const [] : _hours(vHourlyMap, vToday),
+    days: _days(vDay, vHourlyMap),
   );
 }
 

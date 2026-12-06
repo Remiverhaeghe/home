@@ -1,0 +1,1 @@
+- Conseils : le soleil prévu des quatre prochaines heures est pris en compte. Selon la pièce, Home dit qu'il peut baisser le chauffage, qu'il est inutile d'allumer quoi que ce soit, ou qu'il vaut mieux se protéger du soleil. Le gain est une estimation (0,12 ° par heure et par 100 W/m²), sur le même serveur météo et avec les mêmes coordonnées seules.
