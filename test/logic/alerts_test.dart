@@ -370,4 +370,66 @@ void main() {
       expect(withoutRepeatedSilent([vOther, vFrost], vSince, vNow), [vOther, vFrost]);
     });
   });
+
+  group('regroupement des alertes de même cause', () {
+    SensorAlert silent(String pName) => SensorAlert(sensorName: pName, kind: AlertKind.silent);
+
+    test('trois capteurs muets deviennent une seule alerte', () {
+      final vGrouped = groupAlerts([silent('A'), silent('B'), silent('C')]);
+
+      expect(vGrouped, hasLength(1));
+      expect(vGrouped.single.kind, AlertKind.silent);
+      expect(vGrouped.single.count, 3);
+      expect(alertSummary(vGrouped), '3 capteurs muets');
+    });
+
+    test('deux capteurs muets restent deux alertes', () {
+      final vGrouped = groupAlerts([silent('A'), silent('B')]);
+
+      expect(vGrouped.map((pAlert) => pAlert.sensorName), ['A', 'B']);
+      expect(vGrouped.every((pAlert) => pAlert.count == 1), isTrue);
+    });
+
+    test('le gel et l\u2019humidité ne sont jamais réunis, et l\u2019ordre est gardé', () {
+      const vFrost = SensorAlert(sensorName: 'Cave', kind: AlertKind.frost, value: 1);
+      const vHumid = SensorAlert(sensorName: 'Bain', kind: AlertKind.humidity, value: 80);
+      final vGrouped = groupAlerts([
+        vFrost,
+        silent('A'),
+        vHumid,
+        silent('B'),
+        silent('C'),
+        silent('D'),
+      ]);
+
+      expect(vGrouped.map((pAlert) => pAlert.kind), [
+        AlertKind.frost,
+        AlertKind.silent,
+        AlertKind.humidity,
+      ]);
+      expect(vGrouped[1].count, 4);
+    });
+
+    test('chaque sorte est comptée à part, et des clims injoignables se réunissent', () {
+      const vStuck = [
+        SensorAlert(sensorName: 'A', kind: AlertKind.stuck),
+        SensorAlert(sensorName: 'B', kind: AlertKind.stuck),
+      ];
+      const vAcs = [
+        SensorAlert(sensorName: 'Salon', kind: AlertKind.acUnreachable),
+        SensorAlert(sensorName: 'Cuisine', kind: AlertKind.acUnreachable),
+        SensorAlert(sensorName: 'Chambre', kind: AlertKind.acUnreachable),
+      ];
+      final vGrouped = groupAlerts([...vStuck, ...vAcs, silent('X'), silent('Y')]);
+
+      expect(vGrouped, hasLength(5));
+      expect(vGrouped.where((pAlert) => pAlert.kind == AlertKind.acUnreachable).single.count, 3);
+      expect(alertSummary([vGrouped.last]), 'Capteur muet : Y');
+    });
+
+    test('le seuil est réglable et le nom donné suit l\u2019alerte', () {
+      expect(groupAlerts([silent('A'), silent('B')], pFrom: 2).single.count, 2);
+      expect(const SensorAlert(sensorName: 'A', kind: AlertKind.silent, count: 4).withLabel('x').count, 4);
+    });
+  });
 }

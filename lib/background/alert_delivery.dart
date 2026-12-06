@@ -27,7 +27,7 @@ Future<List<SensorAlert>> deliverAlerts({
   }
   await pFiles.saveAlertHistory(appendAlerts(await pFiles.loadAlertHistory(), vAlerts, pNow));
   final vLevels = await pFiles.alertLevels();
-  final rAudible = audibleAlerts(vAlerts, pNow, await pFiles.quietHours(), vLevels);
+  final rAudible = groupAlerts(audibleAlerts(vAlerts, pNow, await pFiles.quietHours(), vLevels));
   // Les notifications disent « Salon » plutôt que l'identifiant du capteur
   final vLabels = await FileLabelStore(File('${pFiles.folder.path}/noms-capteurs.json')).load();
   await pNotifier.show([

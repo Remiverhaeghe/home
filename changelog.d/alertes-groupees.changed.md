@@ -1,0 +1,1 @@
+- Alertes : trois capteurs muets ou figés, ou trois clims injoignables en même temps, donnent une seule notification (« 4 capteurs muets ») au lieu d'une par appareil, la cause étant le plus souvent unique (Bluetooth coupé, box éteinte). L'historique garde une ligne par capteur.

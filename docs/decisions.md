@@ -1098,3 +1098,8 @@ Décision : la recherche, l'actualisation et le Bluetooth restent visibles, l'ai
 Contexte : épingler une clim ou une pièce sur l'accueil demandait un endroit où ranger la liste.
 Décision : `accueil.json` reçoit une liste `favorites` de clés texte (`piece:<nom>`, `appareil:<type>:<ref>`) ; un favori dont la source a disparu n'est pas montré, sans être effacé, pour qu'une clim déconnectée un soir retrouve sa place. Le bloc `favorites` apparaît au premier favori, après le bandeau d'état, car un accueil déjà personnalisé ne reçoit pas les nouveaux blocs de départ.
 Écarté : un fichier de plus (l'accueil est déjà relu et écrit de façon sûre) ; des favoris par clé numérique (une clé lisible se débogue dans le fichier).
+## 2026-12-06 : une panne commune fait une notification, pas dix
+
+Contexte : couper le Bluetooth du téléphone rend tous les capteurs muets d'un coup ; chacun envoyait sa notification.
+Décision : `groupAlerts` réunit, à partir de trois, les capteurs muets, les capteurs figés et les clims injoignables en une alerte par sorte, juste avant la notification. L'historique et l'écran des pièces gardent une ligne par capteur, les heures calmes et les niveaux choisis s'appliquent avant le regroupement.
+Écarté : regrouper aussi le gel et l'humidité (chaque pièce demande sa propre action) ; un seuil réglable dans les réglages (pas de besoin avéré, le paramètre existe dans la fonction).

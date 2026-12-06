@@ -147,4 +147,21 @@ void main() {
     expect(vShown[1].key, vFrost.key);
     expect((await vFiles.loadAlertHistory()).map((pEntry) => pEntry.toString()), isNotEmpty);
   });
+
+  test('quatre capteurs muets d\u2019un coup : une seule notification, quatre lignes d\u2019historique', () async {
+    final vShown = await deliverAlerts(
+      pFiles: vFiles,
+      pNotifier: vNotifier,
+      pAlerts: [
+        for (final vName in ['A', 'B', 'C', 'D'])
+          SensorAlert(sensorName: vName, kind: AlertKind.silent),
+      ],
+      pNow: DateTime(2026, 11, 28, 14),
+    );
+
+    expect(vShown, hasLength(1));
+    expect(vShown.single.count, 4);
+    expect(vNotifier.shown.single, hasLength(1));
+    expect(await vFiles.loadAlertHistory(), hasLength(4));
+  });
 }
