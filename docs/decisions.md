@@ -1108,3 +1108,8 @@ Décision : `relay_state.dart` déduit la position des ordres envoyés depuis la
 Contexte : le scénario Nuit règle déjà la température de chaque pièce ; il ne disait rien de la porte de garage ni des Velux, dont la position est estimée.
 Décision : `night_check.dart` range les ouvertures en fermée, ouverte ou incertaine d'après `RelayController.estimateOf`, une seule ligne par ouverture même avec plusieurs boutons. Au lancement de Nuit, une bannière liste ce qui n'est pas sûrement fermé. Une position fermée mais douteuse, inconnue ou en mouvement compte comme à vérifier.
 Écarté : fermer automatiquement (une position estimée ne justifie pas de manœuvrer une porte ou un Velux sans personne) ; une alerte de notification (le scénario est lancé à la main, la bannière suffit).
+## 2026-12-06 : le soleil prévu se lit comme une estimation, jamais comme une commande
+
+Contexte : la fiche du salon annonce de la chaleur gratuite quand le soleil frappe la verrière ; il fallait un calcul réel, avec une hypothèse visible.
+Décision : `solar_gain.dart` additionne le rayonnement prévu des quatre prochaines heures (`shortwave_radiation`, demandé avec les conditions, même serveur et mêmes coordonnées) et le convertit en degrés avec un gain fixe de 0,12 ° par heure et par 100 W/m². Il en tire un conseil (baisser le chauffage, ne rien allumer, se protéger), jamais un ordre à un appareil.
+Écarté : apprendre le gain par pièce dès maintenant (il faut d'abord archiver le rayonnement à côté des relevés) ; commander la clim ou les Velux (une estimation ne justifie pas une action).
