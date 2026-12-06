@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/alerts.dart';
 import 'package:home/logic/relay.dart';
 import 'package:home/logic/relay_state.dart';
+import 'package:home/state/access_controls.dart';
 import 'package:home/state/relay_controller.dart';
+import 'package:home/storage/lock_store.dart';
 import 'package:home/storage/relay_store.dart';
 
 import '../support/fake_relay.dart';
@@ -232,6 +235,61 @@ void main() {
       await vController.press(vController.buttons.single);
 
       expect(vController.estimateOf(vVelux).position, RelayPosition.open);
+    });
+  });
+
+  group('pendant une absence', () {
+    const vVelux = RelayButton(
+      name: 'Velux salon',
+      host: '192.168.1.41',
+      kind: RelayKind.velux,
+      awayPolicy: RelayAwayPolicy.close,
+    );
+
+    Future<void> openedVelux() async {
+      vStore.saved = [vVelux];
+      await vController.load();
+      await vController.confirm(vVelux, RelayPosition.open);
+    }
+
+    test('un Velux ouvert dont on veut la fermeture reçoit une impulsion', () async {
+      await openedVelux();
+
+      final vAlerts = await vController.handleAway(pAway: true);
+
+      expect(vAlerts, isEmpty);
+      expect(vLink.pulses, hasLength(1));
+      expect(vController.estimateOf(vVelux).position, RelayPosition.closed);
+    });
+
+    test('hors absence, aucune impulsion', () async {
+      await openedVelux();
+
+      await vController.handleAway(pAway: false);
+
+      expect(vLink.pulses, isEmpty);
+    });
+
+    test('en lecture seule, rien ne part et l\'ouverture est signalée une seule fois', () async {
+      await openedVelux();
+      final vLock = ReadOnlyController(MemoryReadOnlyStore());
+      await vLock.set(pOn: true);
+      final vReadOnly = RelayController(
+        vStore,
+        vLink,
+        clock: () => vNow,
+        readOnly: vLock,
+      );
+      await vReadOnly.load();
+      await vReadOnly.confirm(vVelux, RelayPosition.open);
+
+      final vFirst = await vReadOnly.handleAway(pAway: true);
+      final vSecond = await vReadOnly.handleAway(pAway: true);
+
+      expect(vLink.pulses, isEmpty);
+      expect(vFirst.single.kind, AlertKind.relayOpenAway);
+      expect(vFirst.single.sensorName, 'Velux salon');
+      expect(vSecond, isEmpty);
     });
   });
 }

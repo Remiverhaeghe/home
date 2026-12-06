@@ -10,6 +10,7 @@ import 'l10n/gen/app_localizations.dart';
 import 'state/ac_controller.dart';
 import 'state/plan_controller.dart';
 import 'state/house_controller.dart';
+import 'logic/alerts.dart';
 import 'logic/house_plan.dart';
 import 'state/house_plan_controller.dart';
 import 'state/scene_scheduler.dart';
@@ -302,11 +303,17 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
       await widget.planController!.tickOnecta(vNow, vOnecta, vProbes);
     }
     await _runDueScenes(vNow);
+    final vRelayAlerts =
+        await widget.relayController?.handleAway(
+          pAway: widget.planController!.vacation?.isActiveAt(vNow) ?? false,
+        ) ??
+        const <SensorAlert>[];
+    final vAlerts = [...vFresh, ...vRelayAlerts];
     final vNotifier = widget.notifier;
     if (vFiles != null && vNotifier != null) {
-      await deliverAlerts(pFiles: vFiles, pNotifier: vNotifier, pAlerts: vFresh, pNow: vNow);
+      await deliverAlerts(pFiles: vFiles, pNotifier: vNotifier, pAlerts: vAlerts, pNow: vNow);
     } else {
-      await vNotifier?.show(vFresh);
+      await vNotifier?.show(vAlerts);
     }
   }
 

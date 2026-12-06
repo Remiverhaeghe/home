@@ -159,6 +159,7 @@ String alertTitle(SensorAlert pAlert) => switch (pAlert.kind) {
   AlertKind.drift => 'Capteur qui dérive',
   AlertKind.mold => 'Risque de moisissure',
   AlertKind.relayPhoneSilent => 'Téléphone relais muet',
+  AlertKind.relayOpenAway => 'Ouvert pendant l\'absence',
 };
 
 /// Canal Android de chaque niveau : le critique passe en tête, l'information reste discrète.

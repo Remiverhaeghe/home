@@ -1,0 +1,1 @@
+- Relais : chaque bouton a un réglage « Quand la maison est en absence » : ne rien faire (défaut), prévenir s'il est ouvert, ou le fermer s'il est ouvert. Un Velux ne se ferme que si sa position est connue, la porte de garage ne se ferme jamais seule.

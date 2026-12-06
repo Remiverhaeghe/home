@@ -67,3 +67,19 @@ donne donc un à trois boutons.
 - Un second appui sur le même bouton dans les 5 secondes est ignoré (double toucher).
 - Le boîtier ne doit pas être ouvert sur Internet : pas de redirection de port, pas de cloud inutile.
 - Home ne sait pas si la porte est ouverte ou fermée : un appui reste un appui.
+
+## Pendant une absence
+
+Chaque bouton a un réglage « Quand la maison est en absence », au choix de l'utilisateur :
+
+| Choix | Effet |
+|---|---|
+| Ne rien faire | Par défaut : Home ne touche à rien. |
+| Me prévenir s'il est ouvert | Une alerte « Ouvert pendant l'absence », une seule par absence et par ouverture. |
+| Le fermer s'il est ouvert | Une impulsion de fermeture, seulement si la position estimée est ouverte et sûre (confirmée ou estimée), si le bouton ferme (« fermer » ou bascule) et si ce n'est pas la porte de garage. |
+
+La porte de garage ne se ferme jamais seule : elle n'offre que « rien » et « prévenir ». Une position
+douteuse ne ferme jamais, la tâche devient un avertissement : une bascule enverrait peut-être
+l'ordre inverse. L'absence est celle du mode vacances ou du bouton « Absent ». Le contrôle se fait
+à chaque tour, appli ouverte comme en arrière-plan. La lecture seule empêche la fermeture : l'ouverture
+est alors signalée.

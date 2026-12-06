@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 
+import '../logic/alerts.dart';
 import '../logic/daikin.dart' show isPrivateAddress;
 import '../logic/house_timeline.dart';
 import '../logic/relay.dart';
+import '../logic/relay_away.dart';
 import '../logic/relay_state.dart';
 import '../net/relay_link.dart';
 import 'access_controls.dart';
@@ -50,6 +52,9 @@ class RelayController extends ChangeNotifier {
   List<RelayButton> _buttons = [];
   final _lastPress = <String, DateTime>{};
   var _histories = <String, RelayHistory>{};
+
+  /// Ouvertures déjà signalées pendant cette absence : une alerte par ouverture, pas une par tour.
+  final _awayAlerted = <String>{};
 
   List<RelayButton> get buttons => List.unmodifiable(_buttons);
 
@@ -171,5 +176,32 @@ class RelayController extends ChangeNotifier {
     await commands?.add(CommandKind.relay, 'relais « ${pButton.name} » : impulsion');
 
     return PressResult.sent;
+  }
+
+  /// Pendant une absence, ferme les ouvertures dont l'utilisateur a demandé la fermeture et signale
+  /// les autres, une seule fois chacune. Renvoie les alertes nouvelles. Hors absence, ne fait rien
+  /// et oublie ce qui a été signalé : la prochaine absence prévient de nouveau.
+  Future<List<SensorAlert>> handleAway({required bool pAway}) async {
+    final vTasks = relayAwayTasks(pButtons: _buttons, pEstimate: estimateOf, pAway: pAway);
+    final rAlerts = <SensorAlert>[];
+    final vOpen = <String>{};
+    for (final vTask in vTasks) {
+      final vKey = vTask.button.stateKey;
+      if (vTask.step == RelayAwayStep.close && await press(vTask.button) == PressResult.sent) {
+        try {
+          await detail?.note(eventTopic, 'relais « ${vTask.button.name} » : fermé pendant l\'absence');
+        } on Object {
+          // Le journal ne doit jamais bloquer un relais
+        }
+        continue;
+      }
+      vOpen.add(vKey);
+      if (_awayAlerted.add(vKey)) {
+        rAlerts.add(SensorAlert(sensorName: vTask.button.name, kind: AlertKind.relayOpenAway));
+      }
+    }
+    _awayAlerted.retainAll(vOpen);
+
+    return rAlerts;
   }
 }

@@ -150,4 +150,28 @@ void main() {
       expect(vButtons.map((pButton) => pButton.action), [RelayAction.toggle, RelayAction.toggle]);
     });
   });
+
+  test('la conduite pendant une absence se garde et se relit, « rien » par défaut', () {
+    const vButtons = [
+      RelayButton(name: 'Velux', host: '192.168.1.41', awayPolicy: RelayAwayPolicy.close),
+      RelayButton(name: 'Garage', host: '192.168.1.40', awayPolicy: RelayAwayPolicy.notify),
+      RelayButton(name: 'Portail', host: '192.168.1.42'),
+    ];
+
+    final vBack = parseRelays(relaysJson(vButtons));
+
+    expect(vBack.map((pButton) => pButton.awayPolicy), [
+      RelayAwayPolicy.close,
+      RelayAwayPolicy.notify,
+      RelayAwayPolicy.leave,
+    ]);
+    expect(relaysJson(vButtons), isNot(contains('"away": "leave"')));
+  });
+
+  test('une conduite inconnue dans le fichier revient à « rien »', () {
+    const vJson =
+        '{"version":1,"buttons":[{"name":"Velux","host":"192.168.1.41","away":"explode"}]}';
+
+    expect(parseRelays(vJson).single.awayPolicy, RelayAwayPolicy.leave);
+  });
 }

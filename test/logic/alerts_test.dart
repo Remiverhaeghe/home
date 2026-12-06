@@ -435,4 +435,11 @@ void main() {
       );
     });
   });
+
+  test('une ouverture restée ouverte pendant l\'absence est une alerte importante', () {
+    const vAlert = SensorAlert(sensorName: 'Velux salon', kind: AlertKind.relayOpenAway);
+
+    expect(alertSummary(const [vAlert]), 'Ouvert pendant l\'absence : Velux salon');
+    expect(alertLevel(AlertKind.relayOpenAway), AlertLevel.important);
+  });
 }

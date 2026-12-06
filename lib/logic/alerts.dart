@@ -43,6 +43,10 @@ enum AlertKind {
 
   /// Le téléphone relais, resté à la maison, ne dépose plus ses relevés dans le dossier d'échange.
   relayPhoneSilent,
+
+  /// Un Velux ou une porte reste ouvert pendant une absence, et l'utilisateur a demandé d'être
+  /// prévenu (ou la fermeture automatique n'a pas pu se faire).
+  relayOpenAway,
 }
 
 /// Gravité d'une alerte : elle décide du canal de notification et de ce qui passe la nuit.
@@ -58,7 +62,8 @@ AlertLevel defaultAlertLevel(AlertKind pKind) => switch (pKind) {
   AlertKind.stoveNoEffect ||
   AlertKind.acNoEffect ||
   AlertKind.acUnreachable ||
-  AlertKind.relayPhoneSilent => AlertLevel.important,
+  AlertKind.relayPhoneSilent ||
+  AlertKind.relayOpenAway => AlertLevel.important,
   AlertKind.ventilate ||
   AlertKind.maintenance ||
   AlertKind.airing ||
@@ -364,6 +369,7 @@ String alertSummary(List<SensorAlert> pAlerts, {Units? pUnits}) => pAlerts
         AlertKind.mold => 'Risque de moisissure : ${pAlert.display}',
         AlertKind.relayPhoneSilent =>
           'Téléphone relais muet depuis ${(pAlert.value ?? 0).round()} h',
+        AlertKind.relayOpenAway => 'Ouvert pendant l\'absence : ${pAlert.display}',
       },
     )
     .join(' · ');
