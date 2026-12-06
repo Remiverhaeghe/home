@@ -106,4 +106,37 @@ void main() {
       expect(folderProblem('introuvable', null), 'dossier inutilisable (introuvable)');
     });
   });
+
+  group('téléphone relais muet', () {
+    final vNow = DateTime(2026, 12, 6, 14);
+
+    test('aucun relevé jamais venu : pas d\u2019alerte', () {
+      expect(relayPhoneSilentAlert(null, vNow), isNull);
+    });
+
+    test('un relevé de moins de trois heures : pas d\u2019alerte', () {
+      expect(
+        relayPhoneSilentAlert(vNow.subtract(const Duration(hours: 2, minutes: 59)), vNow),
+        isNull,
+      );
+    });
+
+    test('trois heures de silence : alerte avec le nombre d\u2019heures', () {
+      final vAlert = relayPhoneSilentAlert(vNow.subtract(const Duration(hours: 3)), vNow)!;
+
+      expect(vAlert.kind, AlertKind.relayPhoneSilent);
+      expect(vAlert.value, 3);
+      expect(alertSummary([vAlert]), 'Téléphone relais muet depuis 3 h');
+      expect(defaultAlertLevel(AlertKind.relayPhoneSilent), AlertLevel.important);
+    });
+
+    test('un long silence donne ses heures entières', () {
+      final vAlert = relayPhoneSilentAlert(
+        vNow.subtract(const Duration(hours: 26, minutes: 40)),
+        vNow,
+      )!;
+
+      expect(vAlert.value, 26);
+    });
+  });
 }
