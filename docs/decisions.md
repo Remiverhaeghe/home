@@ -1098,6 +1098,12 @@ Décision : la recherche, l'actualisation et le Bluetooth restent visibles, l'ai
 Contexte : épingler une clim ou une pièce sur l'accueil demandait un endroit où ranger la liste.
 Décision : `accueil.json` reçoit une liste `favorites` de clés texte (`piece:<nom>`, `appareil:<type>:<ref>`) ; un favori dont la source a disparu n'est pas montré, sans être effacé, pour qu'une clim déconnectée un soir retrouve sa place. Le bloc `favorites` apparaît au premier favori, après le bandeau d'état, car un accueil déjà personnalisé ne reçoit pas les nouveaux blocs de départ.
 Écarté : un fichier de plus (l'accueil est déjà relu et écrit de façon sûre) ; des favoris par clé numérique (une clé lisible se débogue dans le fichier).
+
+## 2026-12-06 : dérive d'interface signalée, pas bloquée
+
+Contexte : les captures sont régénérées à chaque push sur main, mais rien ne montrait qu'une branche changeait l'aspect d'un écran.
+Décision : sur les pull requests, le workflow compare octet à octet les captures régénérées à `docs/captures` et écrit la liste des écrans différents dans le résumé du job. Le job n'échoue pas : un changement voulu d'interface est normal.
+Écarté : des golden tests bloquants dans `flutter test` (les polices et le rendu varient d'une machine à l'autre, chaque changement d'interface obligerait à régénérer des dizaines d'images à la main).
 ## 2026-12-06 : le téléphone de poche surveille le relais
 
 Contexte : hors de la maison, la seule source des relevés est le téléphone relais ; s'il s'éteint ou perd le Bluetooth, plus rien ne remonte et rien ne le dit.
@@ -1124,3 +1130,8 @@ Décision : `solar_gain.dart` additionne le rayonnement prévu des quatre procha
 Contexte : un calcul d'écart haut/bas avec hauteurs de capteurs en mètres avait été ajouté (`stratification.dart`), sans affichage.
 Décision : il est retiré. `room_spots.dart` donne déjà l'écart sol/hauteur par pièce, avec le conseil, à partir de la position du capteur (sol, hauteur d'homme, haut, près d'une source de chaleur) ; une saisie de hauteur en mètres ferait double emploi.
 Écarté : afficher l'écart du moment en plus de la moyenne sur 24 h (même information, moins stable).
+## 2026-12-07 : le widget du plan lit un fichier déjà colorié
+
+Contexte : le widget natif ne peut pas réutiliser les widgets Flutter du plan ; il dessine une image avec `Canvas`.
+Décision : le relevé en arrière-plan écrit `plan-widget.json` (zones en mm, température, couleur ARGB) à côté de `widget.json` ; le Kotlin ne calcule rien, il met à l'échelle et dessine. Un étage à la fois : par défaut celui qui a le plus de pièces relevées, puis un toucher passe au suivant (le choix est gardé dans les préférences du widget). Sans plan ou sans relevé, le fichier est supprimé et le widget le dit.
+Écarté : copier l'échelle de couleurs en Kotlin (deux sources à garder d'accord ; un test vérifie que la copie Dart suit `plan_heat.dart`) ; un widget par étage ; un toucher sur une pièce précise (une image n'a pas de zones cliquables).

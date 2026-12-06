@@ -7,4 +7,7 @@
     <string name="tile_away_label">Absent</string>
     <string name="room_widget_label">Température d\'une pièce</string>
     <string name="room_widget_curve">Courbe de température des dernières 24 heures</string>
+    <string name="plan_widget_label">Plan de la maison</string>
+    <string name="plan_widget_open">Home</string>
+    <string name="plan_widget_empty">Dessine le plan dans Home et active le suivi des capteurs</string>
 </resources>

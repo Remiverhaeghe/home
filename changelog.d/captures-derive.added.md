@@ -1,0 +1,1 @@
+- CI : le job « Captures d'écran » liste, dans le résumé de chaque pull request, les écrans dont le dessin change par rapport aux captures du dépôt (écran nouveau ou modifié). Ce n'est pas bloquant, mais une dérive d'interface involontaire se voit avant la fusion.
