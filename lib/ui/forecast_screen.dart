@@ -6,6 +6,7 @@ import '../logic/energy_insights.dart';
 import '../logic/forecast_advice.dart';
 import '../logic/month_forecast.dart';
 import '../logic/reading.dart';
+import '../logic/solar_gain.dart';
 import '../state/ac_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/weather_controller.dart';
@@ -138,6 +139,38 @@ class ForecastScreen extends StatelessWidget {
             ),
             'advice-cooling-${vSensor.name}',
           ),
+        );
+      }
+    }
+    final vConditions = weather.conditions;
+    if (vConditions != null) {
+      final vSunHours = [
+        ...vConditions.todayHours,
+        for (final vForecastDay in vConditions.days) ...vForecastDay.hours,
+      ];
+      final vHeating = pellet?.state?.isOn ?? false;
+      for (final vSensor in sensors) {
+        final vLast = vSensor.last;
+        final vSun = vLast == null
+            ? null
+            : sunGainAdvice(
+                pHours: vSunHours,
+                pNow: pNow,
+                pRoomTemp: vLast.temp,
+                pHeating: vHeating,
+              );
+        if (vSun == null) {
+          continue;
+        }
+        final vRise = vUnits.delta(vSun.expectedRise);
+        final vPeak = vSun.peakAt.hour;
+        final vUntil = vSun.until.hour;
+        rLines.add(
+          line(switch (vSun.action) {
+            SunAction.lowerHeating => pTexts.adviceSunLower(vSensor.title, vUntil, vPeak, vRise),
+            SunAction.keepOff => pTexts.adviceSunKeepOff(vSensor.title, vUntil, vPeak, vRise),
+            SunAction.shade => pTexts.adviceSunShade(vSensor.title, vUntil, vPeak, vRise),
+          }, 'advice-sun-${vSensor.name}'),
         );
       }
     }
