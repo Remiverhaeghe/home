@@ -583,9 +583,7 @@ void main() {
     await vHouse.load();
 
     await pTester.pumpWidget(
-      localized(
-        RoomSheetScreen(room: 'Cave', sensors: vSensors, house: vHouse, clock: () => vNow),
-      ),
+      localized(RoomSheetScreen(room: 'Cave', sensors: vSensors, house: vHouse, clock: () => vNow)),
     );
 
     expect(find.byKey(const Key('room-alert-a|frost')), findsOneWidget);
