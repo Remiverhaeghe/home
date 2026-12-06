@@ -43,32 +43,43 @@ int? planWidgetFloor(HousePlan pPlan, List<RoomStatus> pRooms) {
   return vFloors.reduce((pBest, pFloor) => vCounts[pFloor]! > vCounts[pBest]! ? pFloor : pBest);
 }
 
-/// Contenu de `plan-widget.json`, lu par le widget Android du plan : les pièces de l'étage choisi,
-/// avec leurs zones (en mm, repère de l'étage), leur température et la couleur déjà calculée. Le
-/// widget ne fait que dessiner. Renvoie null s'il n'y a rien à montrer.
+/// Contenu de `plan-widget.json`, lu par le widget Android du plan : chaque étage qui a une pièce
+/// relevée (`etages`), avec les pièces, leurs zones (en mm, repère de l'étage), leur température et
+/// la couleur déjà calculée. `defaut` est la place dans `etages` de l'étage montré tant que
+/// l'utilisateur n'en a pas choisi un d'un toucher. Le widget ne fait que dessiner. Renvoie null
+/// s'il n'y a rien à montrer.
 String? planWidgetJson(HousePlan pPlan, List<RoomStatus> pRooms, DateTime pNow) {
-  final vFloor = planWidgetFloor(pPlan, pRooms);
-  if (vFloor == null) {
+  final vDefault = planWidgetFloor(pPlan, pRooms);
+  if (vDefault == null) {
     return null;
   }
   final vByName = {for (final vRoom in pRooms) vRoom.room: vRoom};
-  final vShown = pPlan.roomsOn(vFloor);
+  final vFloors = [
+    for (final vFloor in pPlan.floors)
+      if (pPlan.roomsOn(vFloor).any((pRoom) => vByName.containsKey(pRoom.name))) vFloor,
+  ];
 
   return jsonEncode({
     'at': pNow.toIso8601String(),
-    'etage': vFloor,
-    'pieces': [
-      for (final vRoom in vShown)
+    'defaut': vFloors.indexOf(vDefault),
+    'etages': [
+      for (final vFloor in vFloors)
         {
-          'nom': vRoom.name,
-          'temp': vByName[vRoom.name] == null
-              ? null
-              : double.parse(vByName[vRoom.name]!.temp.toStringAsFixed(1)),
-          'couleur': vByName[vRoom.name] == null
-              ? planWidgetNoReading
-              : planWidgetColor(vByName[vRoom.name]!.temp),
-          'zones': [
-            for (final vZone in vRoom.zones) [vZone.x, vZone.y, vZone.width, vZone.depth],
+          'etage': vFloor,
+          'pieces': [
+            for (final vRoom in pPlan.roomsOn(vFloor))
+              {
+                'nom': vRoom.name,
+                'temp': vByName[vRoom.name] == null
+                    ? null
+                    : double.parse(vByName[vRoom.name]!.temp.toStringAsFixed(1)),
+                'couleur': vByName[vRoom.name] == null
+                    ? planWidgetNoReading
+                    : planWidgetColor(vByName[vRoom.name]!.temp),
+                'zones': [
+                  for (final vZone in vRoom.zones) [vZone.x, vZone.y, vZone.width, vZone.depth],
+                ],
+              },
           ],
         },
     ],

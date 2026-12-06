@@ -100,7 +100,9 @@ void main() {
     await writeHomeWidget(pFolder: vFolder, pNow: vNow);
     final vJson = jsonDecode(File('${vFolder.path}/plan-widget.json').readAsStringSync()) as Map;
 
-    expect((vJson['pieces'] as List).map((pRoom) => (pRoom as Map)['nom']), ['Salon']);
+    final vFloor = (vJson['etages'] as List).first as Map;
+
+    expect((vFloor['pieces'] as List).map((pRoom) => (pRoom as Map)['nom']), ['Salon']);
   });
 
   test('sans plan, le fichier du widget du plan est retiré', () async {

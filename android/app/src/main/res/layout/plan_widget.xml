@@ -20,4 +20,18 @@
         android:gravity="center"
         android:textColor="#FFB74D"
         android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/plan_open"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_gravity="bottom|end"
+        android:gravity="center"
+        android:minWidth="48dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:text="@string/plan_widget_open"
+        android:textColor="#FFB74D"
+        android:textSize="14sp"
+        android:textStyle="bold" />
 </FrameLayout>

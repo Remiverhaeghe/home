@@ -52,31 +52,56 @@ void main() {
     expect(planWidgetJson(const HousePlan(), [status('Salon', 20)], vNow), isNull);
   });
 
-  test('le fichier donne les zones, la température et la couleur de chaque pièce', () {
+  test('le fichier donne chaque étage relevé, avec zones, température et couleur', () {
     final vPlan = HousePlan(
-      rooms: [room('Salon', 0, 0), room('Cuisine', 0, 3000), room('Chambre', 1, 0)],
+      rooms: [
+        room('Salon', 0, 0),
+        room('Cuisine', 0, 3000),
+        room('Chambre', 1, 0),
+        room('Grenier', 2, 0),
+      ],
     );
 
     final vJson =
         jsonDecode(planWidgetJson(vPlan, [status('Salon', 21.46), status('Chambre', 17)], vNow)!)
             as Map;
-    final vRooms = vJson['pieces'] as List;
+    final vFloors = vJson['etages'] as List;
+    final vGround = (vFloors[0] as Map)['pieces'] as List;
 
-    expect(vJson['etage'], 0);
     expect(vJson['at'], vNow.toIso8601String());
-    expect(vRooms.map((pRoom) => (pRoom as Map)['nom']), ['Salon', 'Cuisine']);
-    expect((vRooms[0] as Map)['temp'], 21.5);
-    expect((vRooms[0] as Map)['couleur'], planWidgetColor(21.46));
-    expect((vRooms[0] as Map)['zones'], [
+    expect(vJson['defaut'], 0);
+    expect(vFloors.map((pFloor) => (pFloor as Map)['etage']), [0, 1]);
+    expect(vGround.map((pRoom) => (pRoom as Map)['nom']), ['Salon', 'Cuisine']);
+    expect((vGround[0] as Map)['temp'], 21.5);
+    expect((vGround[0] as Map)['couleur'], planWidgetColor(21.46));
+    expect((vGround[0] as Map)['zones'], [
       [0, 0, 3000, 4000],
     ]);
+  });
+
+  test('l\'étage par défaut est repéré dans la liste des étages', () {
+    final vPlan = HousePlan(
+      rooms: [room('Salon', 0, 0), room('Chambre', 1, 0), room('Bureau', 1, 3000)],
+    );
+
+    final vJson =
+        jsonDecode(
+              planWidgetJson(vPlan, [
+                status('Salon', 20),
+                status('Chambre', 18),
+                status('Bureau', 19),
+              ], vNow)!,
+            )
+            as Map;
+
+    expect(vJson['defaut'], 1);
   });
 
   test('une pièce sans relevé est grise et sans température', () {
     final vPlan = HousePlan(rooms: [room('Salon', 0, 0), room('Cuisine', 0, 3000)]);
 
     final vJson = jsonDecode(planWidgetJson(vPlan, [status('Salon', 20)], vNow)!) as Map;
-    final vKitchen = (vJson['pieces'] as List)[1] as Map;
+    final vKitchen = (((vJson['etages'] as List)[0] as Map)['pieces'] as List)[1] as Map;
 
     expect(vKitchen['temp'], isNull);
     expect(vKitchen['couleur'], planWidgetNoReading);
