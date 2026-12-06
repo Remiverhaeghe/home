@@ -108,11 +108,7 @@ class RoomsScreen extends StatelessWidget {
   final List<PlanDeviceInfo> Function()? deviceInfos;
 
   /// L'étage seul quand l'humidité est bonne ; la plage visée s'ajoute quand elle ne l'est pas.
-  Widget? _tileSubtitle(
-    AppLocalizations pTexts,
-    RoomStatus pRoom,
-    List<SensorAlert> pAlerts,
-  ) {
+  Widget? _tileSubtitle(AppLocalizations pTexts, RoomStatus pRoom, List<SensorAlert> pAlerts) {
     final vParts = [
       if (pRoom.floor != null) floorName(pTexts, pRoom.floor!),
       if (pRoom.state != HumidityState.fine)
