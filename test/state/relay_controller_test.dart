@@ -195,7 +195,12 @@ void main() {
 
     test('retirer un des deux boutons garde la position de l\u2019ouverture', () async {
       await vController.add(
-        const RelayButton(name: 'Haut', host: '192.168.1.41', target: 'Velux', action: RelayAction.open),
+        const RelayButton(
+          name: 'Haut',
+          host: '192.168.1.41',
+          target: 'Velux',
+          action: RelayAction.open,
+        ),
       );
       await vController.add(
         const RelayButton(

@@ -33,7 +33,11 @@ void main() {
   late PelletController vPellet;
   DateTime? vPicked;
 
-  Future<void> open(WidgetTester pTester, {bool pWithStove = true, RelayController? pRelays}) async {
+  Future<void> open(
+    WidgetTester pTester, {
+    bool pWithStove = true,
+    RelayController? pRelays,
+  }) async {
     pTester.view.physicalSize = const Size(900, 1200);
     pTester.view.devicePixelRatio = 1;
     addTearDown(pTester.view.reset);
@@ -164,10 +168,7 @@ void main() {
     await pTester.tap(find.byKey(const Key('scenario-night')));
     await pTester.pumpAndSettle();
 
-    expect(
-      find.text('Avant de dormir : Garage ouvert, Velux salon à vérifier.'),
-      findsOneWidget,
-    );
+    expect(find.text('Avant de dormir : Garage ouvert, Velux salon à vérifier.'), findsOneWidget);
   });
 
   testWidgets('Nuit ne dit rien quand tout est fermé', (pTester) async {
