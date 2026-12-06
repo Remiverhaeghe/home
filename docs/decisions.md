@@ -1118,3 +1118,9 @@ Décision : `relay_state.dart` déduit la position des ordres envoyés depuis la
 Contexte : la fiche du salon annonce de la chaleur gratuite quand le soleil frappe la verrière ; il fallait un calcul réel, avec une hypothèse visible.
 Décision : `solar_gain.dart` additionne le rayonnement prévu des quatre prochaines heures (`shortwave_radiation`, demandé avec les conditions, même serveur et mêmes coordonnées) et le convertit en degrés avec un gain fixe de 0,12 ° par heure et par 100 W/m². Il en tire un conseil (baisser le chauffage, ne rien allumer, se protéger), jamais un ordre à un appareil.
 Écarté : apprendre le gain par pièce dès maintenant (il faut d'abord archiver le rayonnement à côté des relevés) ; commander la clim ou les Velux (une estimation ne justifie pas une action).
+
+## 2026-12-07 : pas de second calcul d'air chaud en hauteur
+
+Contexte : un calcul d'écart haut/bas avec hauteurs de capteurs en mètres avait été ajouté (`stratification.dart`), sans affichage.
+Décision : il est retiré. `room_spots.dart` donne déjà l'écart sol/hauteur par pièce, avec le conseil, à partir de la position du capteur (sol, hauteur d'homme, haut, près d'une source de chaleur) ; une saisie de hauteur en mètres ferait double emploi.
+Écarté : afficher l'écart du moment en plus de la moyenne sur 24 h (même information, moins stable).
