@@ -1,8 +1,16 @@
 # Garage et Velux par relais Wi-Fi
 
-Home n'a pas de retour d'état sur ces équipements : il envoie un appui, comme le ferait la
-télécommande ou le bouton mural. Rien ne sort de la maison, l'adresse du boîtier doit être celle
-d'un réseau privé.
+Le boîtier ne renvoie aucun état : Home envoie un appui, comme le ferait la télécommande ou le
+bouton mural. Rien ne sort de la maison, l'adresse du boîtier doit être celle d'un réseau privé.
+
+## État estimé
+
+Home déduit la position de la porte ou du Velux de ses propres appuis : un appui sur un bouton
+« bascule » inverse la dernière position connue, « ouvrir » et « fermer » la fixent. La ligne
+d'état indique la position et la confiance : confirmée, estimée ou douteuse (trois appuis sans
+confirmation, ou plus de 24 h depuis la dernière). Les boutons « C'est ouvert » et « C'est fermé »
+corrigent l'estimation. Deux boutons directionnels d'un même Velux partagent une position grâce au
+champ « Ouverture commandée ». L'historique reste sur le téléphone (`relais-etat.json`).
 
 ## Matériel pris en charge
 

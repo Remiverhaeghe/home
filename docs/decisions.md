@@ -1104,6 +1104,21 @@ Décision : `accueil.json` reçoit une liste `favorites` de clés texte (`piece:
 Contexte : les captures sont régénérées à chaque push sur main, mais rien ne montrait qu'une branche changeait l'aspect d'un écran.
 Décision : sur les pull requests, le workflow compare octet à octet les captures régénérées à `docs/captures` et écrit la liste des écrans différents dans le résumé du job. Le job n'échoue pas : un changement voulu d'interface est normal.
 Écarté : des golden tests bloquants dans `flutter test` (les polices et le rendu varient d'une machine à l'autre, chaque changement d'interface obligerait à régénérer des dizaines d'images à la main).
+## 2026-12-06 : le téléphone de poche surveille le relais
+
+Contexte : hors de la maison, la seule source des relevés est le téléphone relais ; s'il s'éteint ou perd le Bluetooth, plus rien ne remonte et rien ne le dit.
+Décision : à chaque lecture du dossier d'échange, `relayPhoneSilentAlert` compare l'heure du relevé le plus récent venu du relais à l'heure courante ; au bout de trois heures, une alerte « Téléphone relais muet » est notée dans l'historique et notifiée, une fois par tranche de six heures comme les autres alertes. Sans aucun relevé jamais reçu, rien ne se déclenche (pas de relais installé).
+Écarté : une alerte déposée par le relais lui-même (s'il est éteint, il ne peut pas la déposer) ; un seuil plus court (les relevés arrivent toutes les dix minutes, mais la synchronisation du dossier prend parfois une heure).
+## 2026-12-06 : une panne commune fait une notification, pas dix
+
+Contexte : couper le Bluetooth du téléphone rend tous les capteurs muets d'un coup ; chacun envoyait sa notification.
+Décision : `groupAlerts` réunit, à partir de trois, les capteurs muets, les capteurs figés et les clims injoignables en une alerte par sorte, juste avant la notification. L'historique et l'écran des pièces gardent une ligne par capteur, les heures calmes et les niveaux choisis s'appliquent avant le regroupement.
+Écarté : regrouper aussi le gel et l'humidité (chaque pièce demande sa propre action) ; un seuil réglable dans les réglages (pas de besoin avéré, le paramètre existe dans la fonction).
+## 2026-12-06 : la position d'un garage ou d'un Velux est une estimation avec sa confiance
+
+Contexte : le garage et les Velux se commandent par impulsion, comme une télécommande ; le relais ne renvoie aucun état. Home ne savait pas dire si la porte était ouverte.
+Décision : `relay_state.dart` déduit la position des ordres envoyés depuis la dernière confirmation faite à la main. Un appui qui alterne inverse la position, sauf pendant la course de la porte (il l'arrête, position inconnue) ; ouvrir et fermer la fixent ; arrêter l'efface. La confiance passe à « douteux » après trois ordres sans confirmation ou après 24 h, parce qu'une télécommande a pu agir sans Home. Les positions vivent dans `relais-etat.json`, rattachées au boîtier et à la sortie, pas au nom.
+Écarté : afficher une position sans niveau de confiance (elle serait fausse dès le premier appui à la télécommande) ; un capteur d'ouverture obligatoire (pas de matériel pour l'instant, mais une confirmation par capteur pourra remplacer le bouton).
 ## 2026-12-06 : le soleil prévu se lit comme une estimation, jamais comme une commande
 
 Contexte : la fiche du salon annonce de la chaleur gratuite quand le soleil frappe la verrière ; il fallait un calcul réel, avec une hypothèse visible.
