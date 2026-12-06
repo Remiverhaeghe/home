@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:home/logic/dashboard_prefs.dart';
 import 'package:home/logic/house.dart';
 import 'package:home/logic/house_plan.dart';
 import 'package:home/logic/pellet.dart';
