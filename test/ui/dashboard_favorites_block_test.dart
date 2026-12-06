@@ -48,7 +48,10 @@ void main() {
         infos: const [vStove],
         commands: pCommands,
         sensors: [
-          Sensor(name: 'a', readings: [Reading(at: vNow, temp: 21.5, humidity: 50)]),
+          Sensor(
+            name: 'a',
+            readings: [Reading(at: vNow, temp: 21.5, humidity: 50)],
+          ),
         ],
         house: const House(places: {'a': SensorPlace(room: 'Salon', floor: 0)}),
         now: vNow,
@@ -62,7 +65,11 @@ void main() {
   ) async {
     final vLinks = ValueNotifier<RoomRequest?>(null);
     await pTester.pumpWidget(
-      block([deviceFavorite('stove', 'poele'), roomFavorite('Salon')], await commands(), pLinks: vLinks),
+      block(
+        [deviceFavorite('stove', 'poele'), roomFavorite('Salon')],
+        await commands(),
+        pLinks: vLinks,
+      ),
     );
 
     expect(find.byKey(const Key('dash-favorites')), findsOneWidget);

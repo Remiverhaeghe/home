@@ -59,7 +59,9 @@ class RoomDevicesSection extends StatelessWidget {
                           tooltip: favorites!.isFavorite(_key(vInfo))
                               ? vTexts.favoriteUnpin
                               : vTexts.favoritePin,
-                          icon: Icon(favorites!.isFavorite(_key(vInfo)) ? Icons.star : Icons.star_outline),
+                          icon: Icon(
+                            favorites!.isFavorite(_key(vInfo)) ? Icons.star : Icons.star_outline,
+                          ),
                           onPressed: () => favorites!.toggleFavorite(_key(vInfo)),
                         ),
                     ],

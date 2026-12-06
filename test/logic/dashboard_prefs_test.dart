@@ -129,10 +129,7 @@ void main() {
       'piece:Salon',
       'appareil:onecta:abc',
     ]);
-    expect(
-      parseDashboardPrefs('{"shown":[],"favorites":["a","a","",3]}').favorites,
-      ['a'],
-    );
+    expect(parseDashboardPrefs('{"shown":[],"favorites":["a","a","",3]}').favorites, ['a']);
     expect(parseDashboardPrefs('{"shown":[]}').favorites, isEmpty);
   });
 
