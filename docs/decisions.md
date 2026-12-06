@@ -1010,6 +1010,12 @@ Décision : `RoomViews` montre sur le même écran la vue de dessus (le champ de
 Contexte : le poêle et les clims chauffaient le champ de l'accueil mais pas celui de l'onglet Maison.
 Décision : `HouseHeatSection` reçoit l'état des appareils et calcule les foyers comme l'accueil, mais seulement à « Maintenant ». Sur une heure passée, l'appli ne garde pas l'état du poêle ni des clims à ce moment-là : le rejeu montre les capteurs seuls plutôt qu'une bosse qui n'existait peut-être pas.
 Écarté : rejouer les foyers d'après le journal des sondes (couvre le poêle et les clims en partie, pas les relevés d'état de chaque clim).
+
+## 2026-12-05 : plafond plat ou en rampant
+
+Contexte : la coupe de côté supposait un plafond plat de 2,5 m, faux sous un toit en pente.
+Décision : `PlanRoom.ceiling` (`room_ceiling.dart`) garde la hauteur au plus haut et, pour un rampant, la hauteur au mur bas et le côté du plan où il se trouve. La hauteur varie linéairement entre les deux murs de la pièce. Elle se saisit dans la fiche de la pièce du plan et s'écrit dans le fichier du plan (clé `ceiling`, absente si rien n'est saisi). La coupe dessine un plafond en escalier et laisse sans valeur les cases au-dessus ; l'étagement de 0,3 °C/m suit la hauteur locale.
+Écarté : plusieurs pans ou mezzanine (un seul pan suffit pour les combles courants) ; deviner la pente d'après les capteurs.
 ## 2026-12-05 : accueil teinté et plage de températures dans le bandeau
 
 Contexte : le bandeau d'état de l'accueil donnait les alertes, les clims et le poêle, pas la température des pièces, et le fond de l'accueil était le même quel que soit l'état de la maison.
@@ -1026,3 +1032,8 @@ Décision : l'onglet Maison passe l'état des appareils à la fiche qu'il ouvre 
 Contexte : la fiche d'une pièce donnait la courbe des jours et la journée type, mais rien pour lire d'un coup d'œil la dernière journée.
 Décision : `room_day_dial.dart` moyenne, par heure d'horloge, les relevés de tous les capteurs de la pièce sur les 24 heures avant « maintenant » ; `RoomDayDial` dessine 24 cases en anneau, minuit en haut, avec la rampe de couleurs du champ de chaleur, l'heure en cours cerclée, le plus bas et le plus haut au centre. Une heure sans relevé reste grise : rien n'est interpolé.
 Écarté : une frise rectiligne (la courbe existe déjà) ; prolonger sur 48 heures (deux relevés se superposeraient sur une même case).
+## 2026-12-05 : la pièce en 3D sous la coupe
+
+Contexte : la vue 3D (`room_view_3d.dart`) existait sans être affichée.
+Décision : `RoomViews` la place sous la vue de côté, avec la même hauteur (fiche, sinon 2,5 m) et le même étagement de 0,3 °C par mètre, pour que les deux vues montrent la même estimation. On la fait tourner au doigt, un bouton la remet de face.
+Écarté : un écran séparé (la fiche montre déjà dessus, côté et 3D d'un coup d'œil).

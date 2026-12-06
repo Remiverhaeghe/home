@@ -239,6 +239,8 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [ ] Pièce : vue 3D en perspective qu'on fait tourner, dessinée à la main sans bibliothèque ; rampants et mezzanine à saisir pour que la coupe les suive
 - [ ] Pièce : cadran de 24 h (fait : température par heure ; reste heures creuses, soleil, objectif « prête à 19 h ») et frise de la journée de toutes les pièces
 - [ ] Accueil : fond teinté selon l'état de la maison et bandeau de synthèse (plage de températures, ce qui chauffe, ce qui est ouvert) sous la météo
+- [x] Pièce : vue 3D en perspective qu'on fait tourner, dessinée à la main sans bibliothèque ; rampants et mezzanine à saisir pour que la coupe les suive
+- [ ] Pièce : vue 3D en perspective qu'on fait tourner, dessinée à la main sans bibliothèque (rampants faits dans la coupe ; mezzanine et murs 3D suivant le rampant restent à faire)
 - [ ] Pièce : cadran de 24 h (heures creuses, soleil, objectif « prête à 19 h ») et frise de la journée de toutes les pièces
 - [x] Accueil : fond teinté selon l'état de la maison et bandeau de synthèse (plage de températures, ce qui chauffe). « Ce qui est ouvert » attend un état des Velux et du garage, que leurs boutons ne donnent pas
 - [ ] Plan : alertes dessinées sur la pièce concernée (fenêtre ouverte, gel, Velux ouvert sous la pluie)

@@ -71,6 +71,8 @@ void main() {
     expect(find.text('Largeur 6,0 m'), findsOneWidget);
     expect(find.text('Hauteur 2,4 m'), findsOneWidget);
     expect(find.byKey(const Key('room-views-assumed')), findsNothing);
+    expect(find.text('Pièce en trois dimensions'), findsOneWidget);
+    expect(find.byKey(const Key('room-3d')), findsOneWidget);
   });
 
   testWidgets('la vue de dessus se resserre sur la pièce et laisse les voisines de côté', (
