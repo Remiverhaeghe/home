@@ -331,6 +331,14 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     relays: widget.relayController,
   );
 
+  Listenable _devicesLive() => Listenable.merge([
+    widget.controller,
+    ?widget.acController,
+    ?widget.onectaController,
+    ?widget.pelletController,
+    ?widget.relayController,
+  ]);
+
   List<PlanDeviceInfo> _deviceInfos() => planDeviceInfos(
     sensors: widget.controller.sensors,
     ac: widget.acController,
@@ -358,6 +366,9 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
   }
 
   SensorsScreen _sensorsScreen({Widget? devicesTop}) => SensorsScreen(
+    deviceInfos: _deviceInfos,
+    commands: _commands(),
+    live: _devicesLive(),
     devicesTop: devicesTop,
     controller: widget.controller,
     xiaomiLink: widget.xiaomiLink,
@@ -630,6 +641,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
                     pellet: widget.pelletController,
                     plan: widget.housePlan,
                     deviceInfos: _deviceInfos,
+                    commands: _commands(),
+                    live: _devicesLive(),
                     probeNames: {
                       for (final vUnit in widget.acController?.units ?? const <AcUnit>[])
                         acProbeId(vUnit.host): vUnit.name,

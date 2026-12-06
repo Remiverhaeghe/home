@@ -1311,6 +1311,7 @@
   "@roomViewsWidth": {"placeholders": {"width": {"type": "String"}}},
   "roomViewsHeight": "Hauteur {height} m",
   "@roomViewsHeight": {"placeholders": {"height": {"type": "String"}}},
+  "roomDevicesTitle": "Appareils de la pièce",
   "roomSheetNow": "En ce moment",
   "roomSheetPdf": "Exporter la fiche en PDF",
   "roomSheetPdfSaved": "Fiche enregistrée.",

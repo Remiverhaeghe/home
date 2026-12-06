@@ -5,6 +5,7 @@ import '../background/background_control.dart';
 import '../ble/tp357_link.dart';
 import '../ble/xiaomi_link.dart';
 import '../storage/probe_store.dart';
+import '../logic/plan_devices.dart';
 import '../logic/climate_exchange.dart';
 import '../logic/reading.dart';
 import '../storage/detail_log.dart';
@@ -13,6 +14,7 @@ import '../state/access_controls.dart';
 import '../storage/error_log_store.dart';
 import '../state/ac_controller.dart';
 import '../state/plan_controller.dart';
+import '../state/plan_devices.dart';
 import '../logic/home_indicators.dart';
 import '../logic/house.dart';
 import '../logic/thermopro_csv.dart';
@@ -81,6 +83,9 @@ class SensorsScreen extends StatelessWidget {
     this.notifier,
     this.houseController,
     this.housePlan,
+    this.deviceInfos,
+    this.commands,
+    this.live,
     this.placeList,
     this.weatherController,
     this.backupFiles,
@@ -145,6 +150,11 @@ class SensorsScreen extends StatelessWidget {
   final AlertNotifier? notifier;
   final HouseController? houseController;
   final HousePlanController? housePlan;
+
+  /// Appareils et commandes pour la fiche d'une pièce ouverte par un lien ou la recherche.
+  final List<PlanDeviceInfo> Function()? deviceInfos;
+  final PlanCommands? commands;
+  final Listenable? live;
   final PlaceListController? placeList;
   final WeatherController? weatherController;
 
@@ -395,6 +405,9 @@ class SensorsScreen extends StatelessWidget {
         files: files,
         saveFile: saveFile,
         plan: housePlan,
+        deviceInfos: deviceInfos,
+        commands: commands,
+        live: live,
       ),
     );
   }
