@@ -81,7 +81,12 @@ void main() {
     );
 
     expect(find.byKey(const Key('plan-badge-Salon')), findsOneWidget);
-    expect(find.bySemanticsLabel('Salon : risque de gel'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (pWidget) => pWidget is Semantics && pWidget.properties.label == 'Salon : risque de gel',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('sans alerte, aucune pastille', (pTester) async {
