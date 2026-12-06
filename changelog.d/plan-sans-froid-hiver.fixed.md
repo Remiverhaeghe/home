@@ -1,0 +1,1 @@
+- Plan de chauffe : plus de froid sans température extérieure connue au-dessus de 18 °C, pas de froid poêle allumé, et une clim réglée à la main depuis moins de 3 h n'est pas reprise par le plan.

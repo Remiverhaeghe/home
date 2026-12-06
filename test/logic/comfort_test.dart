@@ -88,6 +88,7 @@ void main() {
         pTarget: 21,
         pTemp: 23,
         pControl: _control(pPower: true, pMode: '4'),
+        pOutdoor: 25,
       )!;
 
       expect(vTarget.mode, DaikinMode.cool);
@@ -98,7 +99,7 @@ void main() {
       expect(comfortControl(pTarget: 21, pTemp: 20.5, pControl: _control()), isNull);
       expect(comfortControl(pTarget: 21, pTemp: 21.5, pControl: _control()), isNull);
       expect(comfortControl(pTarget: 21, pTemp: 20.4, pControl: _control()), isNotNull);
-      expect(comfortControl(pTarget: 21, pTemp: 21.6, pControl: _control()), isNotNull);
+      expect(comfortControl(pTarget: 21, pTemp: 21.6, pControl: _control(), pOutdoor: 25), isNotNull);
     });
 
     test('dehors chaud, pas de chauffage ; dehors froid, pas de froid', () {
@@ -112,6 +113,10 @@ void main() {
         comfortControl(pTarget: 21, pTemp: 23, pControl: _control(), pOutdoor: 18.1),
         isNotNull,
       );
+    });
+
+    test('sans température dehors connue, la clim ne refroidit jamais', () {
+      expect(comfortControl(pTarget: 18, pTemp: 24.5, pControl: _control()), isNull);
     });
 
     test('la clim en chauffe s\'arrête une fois la température atteinte', () {

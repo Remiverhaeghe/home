@@ -18,7 +18,12 @@ DaikinControl _control({required bool pPower, String pMode = '4'}) => DaikinCont
   fanDirection: '0',
 );
 
-PlanResult _plan(double pTemp, DaikinControl pControl, {required bool pStove}) => evaluatePlan(
+PlanResult _plan(
+  double pTemp,
+  DaikinControl pControl, {
+  required bool pStove,
+  double? pOutdoor,
+}) => evaluatePlan(
   pRooms: const [Room(acHost: _host, targets: RoomTargets(eco: 20, comfort: 20, night: 20))],
   pRules: const [],
   pVacation: null,
@@ -32,6 +37,7 @@ PlanResult _plan(double pTemp, DaikinControl pControl, {required bool pStove}) =
   pControls: {_host: pControl},
   pNow: _now,
   pStoveRunning: pStove,
+  pOutdoors: pOutdoor == null ? const {} : {_host: pOutdoor},
 );
 
 void main() {
@@ -68,10 +74,29 @@ void main() {
     expect(vResult.commands, isEmpty);
   });
 
-  test('poêle allumé : la clim qui refroidit n\'est pas touchée', () {
-    final vResult = _plan(26, _control(pPower: false, pMode: '3'), pStove: true);
+  test('poêle allumé : la clim ne se met pas à refroidir une pièce chauffée par le poêle', () {
+    final vResult = _plan(26, _control(pPower: false, pMode: '3'), pStove: true, pOutdoor: 25);
+
+    expect(vResult.commands, isEmpty);
+  });
+
+  test('poêle allumé et clim qui refroidissait : elle s\'arrête', () {
+    final vResult = _plan(26, _control(pPower: true, pMode: '3'), pStove: true, pOutdoor: 25);
+
+    expect(vResult.commands.single.reason, PlanReason.stove);
+    expect(vResult.commands.single.control.power, isFalse);
+  });
+
+  test('poêle éteint et dehors chaud : la clim refroidit', () {
+    final vResult = _plan(26, _control(pPower: false, pMode: '3'), pStove: false, pOutdoor: 25);
 
     expect(vResult.commands.single.control.mode, DaikinMode.cool);
+  });
+
+  test('pièce chaude en hiver sans température dehors : pas de froid', () {
+    final vResult = _plan(26, _control(pPower: false, pMode: '3'), pStove: false);
+
+    expect(vResult.commands, isEmpty);
   });
 
   test('le seuil de froid se règle', () {

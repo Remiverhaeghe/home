@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/command_history.dart';
 import 'package:home/logic/onecta.dart';
 import 'package:home/logic/onecta_account.dart';
 import 'package:home/logic/comfort.dart';
@@ -6,10 +7,12 @@ import 'package:home/logic/plan.dart';
 import 'package:home/logic/probes.dart';
 import 'package:home/net/onecta_link.dart';
 import 'package:home/state/ac_controller.dart';
+import 'package:home/state/command_log.dart';
 import 'package:home/state/onecta_controller.dart';
 import 'package:home/state/plan_controller.dart';
 import 'package:home/state/sensors_controller.dart';
 import 'package:home/storage/ac_store.dart';
+import 'package:home/storage/command_store.dart';
 import 'package:home/storage/onecta_store.dart';
 import 'package:home/storage/plan_store.dart';
 import 'package:home/storage/probe_store.dart';
@@ -105,6 +108,50 @@ void main() {
       expect(vLink.sent.length, vBefore);
     },
   );
+
+  test('une clim réglée à la main il y a moins de trois heures n\'est pas commandée par le plan', () async {
+    final vHistory = MemoryCommandStore([
+      CommandEntry(
+        at: _now.subtract(const Duration(minutes: 20)),
+        kind: CommandKind.ac,
+        text: 'clim Salon : arrêt',
+      ),
+    ]);
+    final vHeld = OnectaController(
+      MemoryOnectaStore(
+        OnectaData(
+          credentials: const OnectaCredentials(clientId: 'i', clientSecret: 's'),
+          tokens: OnectaTokens(
+            access: 'a',
+            refresh: 'r',
+            expiresAt: _now.add(const Duration(hours: 1)),
+          ),
+          clims: const [_clim],
+        ),
+      ),
+      vLink,
+      clock: () => _now,
+      commands: CommandLog(vHistory),
+    );
+    await vHeld.load();
+    await vPlan.setRoom(
+      Room(acHost: onectaProbeId(_clim.key), targets: const RoomTargets(eco: 20)),
+    );
+
+    expect(await vPlan.tickOnecta(_now, vHeld, vProbes), 0);
+    expect(vLink.sent, isEmpty);
+
+    final vLater = _now.add(const Duration(hours: 3));
+    final vProbesLater = MemoryProbeStore(
+      ProbeLog({
+        onectaProbeId(_clim.key): [
+          ProbeReading(at: vLater.subtract(const Duration(minutes: 5)), temp: 18),
+        ],
+      }),
+    );
+
+    expect(await vPlan.tickOnecta(vLater, vHeld, vProbesLater), greaterThan(0));
+  });
 
   test('compte non connecté : rien', () async {
     final vOff = OnectaController(MemoryOnectaStore(), vLink, clock: () => _now);
