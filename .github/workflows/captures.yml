@@ -51,6 +51,23 @@ jobs:
           export FLUTTER_ROOT="$(dirname "$(dirname "$(command -v flutter)")")"
           flutter test --tags captures --run-skipped --update-goldens test/captures
 
+      - name: Écrans modifiés par cette branche
+        if: github.event_name != 'push'
+        run: |
+          {
+            echo "### Écrans modifiés"
+            changed=0
+            for new in test/captures/png/*.png; do
+              name="$(basename "$new")"
+              if [ ! -f "docs/captures/$name" ]; then
+                echo "- $name : nouvel écran"; changed=1
+              elif ! cmp -s "$new" "docs/captures/$name"; then
+                echo "- $name : dessin différent de la version du dépôt"; changed=1
+              fi
+            done
+            [ "$changed" = 0 ] && echo "Aucun écran ne change."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Captures du README
         if: github.event_name == 'push'
         run: |

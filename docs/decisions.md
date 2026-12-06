@@ -1098,6 +1098,12 @@ Décision : la recherche, l'actualisation et le Bluetooth restent visibles, l'ai
 Contexte : épingler une clim ou une pièce sur l'accueil demandait un endroit où ranger la liste.
 Décision : `accueil.json` reçoit une liste `favorites` de clés texte (`piece:<nom>`, `appareil:<type>:<ref>`) ; un favori dont la source a disparu n'est pas montré, sans être effacé, pour qu'une clim déconnectée un soir retrouve sa place. Le bloc `favorites` apparaît au premier favori, après le bandeau d'état, car un accueil déjà personnalisé ne reçoit pas les nouveaux blocs de départ.
 Écarté : un fichier de plus (l'accueil est déjà relu et écrit de façon sûre) ; des favoris par clé numérique (une clé lisible se débogue dans le fichier).
+
+## 2026-12-06 : dérive d'interface signalée, pas bloquée
+
+Contexte : les captures sont régénérées à chaque push sur main, mais rien ne montrait qu'une branche changeait l'aspect d'un écran.
+Décision : sur les pull requests, le workflow compare octet à octet les captures régénérées à `docs/captures` et écrit la liste des écrans différents dans le résumé du job. Le job n'échoue pas : un changement voulu d'interface est normal.
+Écarté : des golden tests bloquants dans `flutter test` (les polices et le rendu varient d'une machine à l'autre, chaque changement d'interface obligerait à régénérer des dizaines d'images à la main).
 ## 2026-12-06 : le téléphone de poche surveille le relais
 
 Contexte : hors de la maison, la seule source des relevés est le téléphone relais ; s'il s'éteint ou perd le Bluetooth, plus rien ne remonte et rien ne le dit.
