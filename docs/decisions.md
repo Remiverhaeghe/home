@@ -1103,3 +1103,8 @@ Décision : `accueil.json` reçoit une liste `favorites` de clés texte (`piece:
 Contexte : hors de la maison, la seule source des relevés est le téléphone relais ; s'il s'éteint ou perd le Bluetooth, plus rien ne remonte et rien ne le dit.
 Décision : à chaque lecture du dossier d'échange, `relayPhoneSilentAlert` compare l'heure du relevé le plus récent venu du relais à l'heure courante ; au bout de trois heures, une alerte « Téléphone relais muet » est notée dans l'historique et notifiée, une fois par tranche de six heures comme les autres alertes. Sans aucun relevé jamais reçu, rien ne se déclenche (pas de relais installé).
 Écarté : une alerte déposée par le relais lui-même (s'il est éteint, il ne peut pas la déposer) ; un seuil plus court (les relevés arrivent toutes les dix minutes, mais la synchronisation du dossier prend parfois une heure).
+## 2026-12-06 : le soleil prévu se lit comme une estimation, jamais comme une commande
+
+Contexte : la fiche du salon annonce de la chaleur gratuite quand le soleil frappe la verrière ; il fallait un calcul réel, avec une hypothèse visible.
+Décision : `solar_gain.dart` additionne le rayonnement prévu des quatre prochaines heures (`shortwave_radiation`, demandé avec les conditions, même serveur et mêmes coordonnées) et le convertit en degrés avec un gain fixe de 0,12 ° par heure et par 100 W/m². Il en tire un conseil (baisser le chauffage, ne rien allumer, se protéger), jamais un ordre à un appareil.
+Écarté : apprendre le gain par pièce dès maintenant (il faut d'abord archiver le rayonnement à côté des relevés) ; commander la clim ou les Velux (une estimation ne justifie pas une action).
