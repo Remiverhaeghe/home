@@ -1138,6 +1138,7 @@
   "tourReadingBody": "Un service relève tes capteurs même appli fermée. L'écran de santé du relevé dit si tout tourne et comment réparer ce qui coince.",
   "searchOpen": "Rechercher",
   "searchHint": "Un capteur, une pièce, un écran",
+  "searchRooms": "Pièces",
   "searchSensors": "Capteurs",
   "searchScreens": "Écrans",
   "searchNone": "Rien ne correspond.",

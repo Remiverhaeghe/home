@@ -1053,3 +1053,13 @@ Décision : `RoomViews` la place sous la vue de côté, avec la même hauteur (f
 Contexte : avec quatre onglets, les écrans rares (emplacements, calendrier, chantier, entretien, analyses) étaient rangés en tête des onglets Appareils et Maison, mélangés à l'usage de tous les jours : on ne savait plus où chercher.
 Décision : chaque chose a un seul endroit. Le Menu réunit ce qu'on règle rarement : « Ma maison » (maison, emplacements, calendrier, chantier, entretien), analyses, données, appli. Appareils garde les capteurs, les clims, le poêle et les relais ; Maison garde les pièces et le plan.
 Écarté : garder des raccourcis en double dans les onglets (deux chemins pour le même écran, on ne sait plus lequel est le bon).
+## 2026-12-06 : accueil de départ en trois étages
+
+Contexte : l'accueil de départ commençait par une bande d'état puis les raccourcis, avant la météo ; les blocs de « ce qui tourne » et des pièces étaient dispersés. Rémi cherchait ce qu'il voulait.
+Décision : ordre de départ : météo (carte Aujourd'hui), chiffres de la maison, ce qui demande de l'attention ; puis ce qui est allumé, les raccourcis et les pièces ; puis conseils, chiffres détaillés, plan et pièces froides. La météo reste en tête. Un accueil déjà réglé n'est pas touché : « Réinitialiser » dans le réglage de l'accueil applique le nouvel ordre.
+Écarté : migrer d'office les accueils déjà réglés (on ne défait pas ce que l'utilisateur a choisi).
+## 2026-12-06 : une recherche accessible depuis l'accueil
+
+Contexte : la recherche des écrans, des capteurs et des pièces n'existait que dans l'onglet Capteurs et le Menu ; on cherchait un écran sans savoir où il était rangé. Google Home et Home Assistant gardent la recherche en permanence sous la main.
+Décision : une loupe dans la barre de l'accueil ouvre la même recherche que l'onglet Capteurs, avec en plus une famille « Pièces » qui ouvre la fiche de la pièce. Pas de nouvel écran de recherche.
+Écarté : une barre de recherche fixe dans les quatre onglets (elle prendrait de la place à chaque écran pour un usage ponctuel).
