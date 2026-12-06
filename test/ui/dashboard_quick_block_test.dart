@@ -120,7 +120,11 @@ void main() {
       pauseStore: vStore,
     );
     await pTester.pumpWidget(
-      localized(Scaffold(body: DashboardQuickBlock(clock: () => vNow, plan: vPlan))),
+      localized(
+        Scaffold(
+          body: DashboardQuickBlock(clock: () => vNow, plan: vPlan),
+        ),
+      ),
     );
 
     await pTester.tap(find.byKey(const Key('dash-quick-pause')));

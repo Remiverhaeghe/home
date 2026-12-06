@@ -31,7 +31,8 @@ class FilePauseStore implements PauseStore {
   File get _file => File('${directory.path}/pause-plan.json');
 
   @override
-  Future<DateTime?> load() async => await _file.exists() ? parsePause(await _file.readAsString()) : null;
+  Future<DateTime?> load() async =>
+      await _file.exists() ? parsePause(await _file.readAsString()) : null;
 
   @override
   Future<void> save(DateTime? pUntil) async {

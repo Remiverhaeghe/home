@@ -14,7 +14,9 @@ const pauseMorningHour = 6;
 DateTime tomorrowMorning(DateTime pNow) {
   final vToday = DateTime(pNow.year, pNow.month, pNow.day, pauseMorningHour);
 
-  return pNow.isBefore(vToday) ? vToday : DateTime(pNow.year, pNow.month, pNow.day + 1, pauseMorningHour);
+  return pNow.isBefore(vToday)
+      ? vToday
+      : DateTime(pNow.year, pNow.month, pNow.day + 1, pauseMorningHour);
 }
 
 /// Dit si la pause court encore à l'instant [pNow].
