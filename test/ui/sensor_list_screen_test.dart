@@ -119,6 +119,8 @@ void main() {
   testWidgets('la feuille d\'affichage change le tri et le regroupement', (pTester) async {
     final (vList, vStore) = await open(pTester);
 
+    await pTester.tap(find.byKey(const Key('sensors-more')));
+    await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('list-options')));
     await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('sort-warmest')));

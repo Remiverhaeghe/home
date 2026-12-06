@@ -1,0 +1,1 @@
+- Capteurs : la barre du haut ne garde que la recherche, l'actualisation et le Bluetooth ; l'aide et l'affichage de la liste passent derrière « Plus d'options », et le titre n'est plus tronqué.

@@ -423,7 +423,6 @@ class SensorsScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(devicesTop == null ? vTexts.sensorsTitle : vTexts.devicesTitle),
         actions: [
-          const HelpButton(topic: HelpTopic.sensors),
           if (menuButton)
             IconButton(
               key: const Key('sensors-menu'),
@@ -436,16 +435,6 @@ class SensorsScreen extends StatelessWidget {
             icon: const Icon(Icons.search),
             onPressed: () => search(pContext),
           ),
-          if (listPrefs != null)
-            IconButton(
-              key: const Key('list-options'),
-              tooltip: vTexts.listOptionsOpen,
-              icon: const Icon(Icons.tune),
-              onPressed: () => showModalBottomSheet<void>(
-                context: pContext,
-                builder: (_) => ListOptionsSheet(controller: listPrefs!),
-              ),
-            ),
           IconButton(
             tooltip: vTexts.refreshOpen,
             icon: const Icon(Icons.refresh),
@@ -464,6 +453,33 @@ class SensorsScreen extends StatelessWidget {
                 detail: detailLog,
               ),
             ),
+          ),
+          PopupMenuButton<String>(
+            key: const Key('sensors-more'),
+            tooltip: vTexts.sensorsMore,
+            onSelected: (pEntry) {
+              if (pEntry == 'list-options') {
+                showModalBottomSheet<void>(
+                  context: pContext,
+                  builder: (_) => ListOptionsSheet(controller: listPrefs!),
+                );
+              } else {
+                showHelp(pContext, HelpTopic.sensors);
+              }
+            },
+            itemBuilder: (_) => [
+              if (listPrefs != null)
+                PopupMenuItem(
+                  key: const Key('list-options'),
+                  value: 'list-options',
+                  child: Text(vTexts.listOptionsOpen),
+                ),
+              PopupMenuItem(
+                key: const Key('help-sensors'),
+                value: 'help',
+                child: Text(vTexts.helpOpen),
+              ),
+            ],
           ),
         ],
       ),

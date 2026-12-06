@@ -85,6 +85,8 @@ void main() {
 
     await pTester.tap(find.byKey(const Key('tab-sensors')));
     await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('sensors-more')));
+    await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('help-sensors')));
     await pTester.pumpAndSettle();
 
