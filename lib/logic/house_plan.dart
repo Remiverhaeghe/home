@@ -8,6 +8,7 @@ import 'dart:math' show max, min, sqrt;
 
 import 'house.dart';
 import 'plan_scenes.dart';
+import 'room_ceiling.dart';
 
 /// Version du fichier `plan-maison.json`.
 const planFileVersion = 1;
@@ -76,12 +77,16 @@ class PlanRoom {
     required this.floor,
     required this.zones,
     this.scenes = const [],
+    this.ceiling,
   });
 
   final String name;
   final int floor;
   final List<PlanZone> zones;
   final List<PlanScene> scenes;
+
+  /// Hauteur sous plafond, plate ou en rampant ; null tant qu'elle n'est pas saisie.
+  final RoomCeiling? ceiling;
 
   /// Surface au sol en m².
   double get area => zones.fold(0, (pSum, pZone) => pSum + pZone.width * pZone.depth) / 1e6;
@@ -93,13 +98,20 @@ class PlanRoom {
 
   bool contains(int pX, int pY) => zones.any((pZone) => pZone.contains(pX, pY));
 
-  PlanRoom copyWith({String? name, int? floor, List<PlanZone>? zones, List<PlanScene>? scenes}) =>
-      PlanRoom(
-        name: name ?? this.name,
-        floor: floor ?? this.floor,
-        zones: zones ?? this.zones,
-        scenes: scenes ?? this.scenes,
-      );
+  PlanRoom copyWith({
+    String? name,
+    int? floor,
+    List<PlanZone>? zones,
+    List<PlanScene>? scenes,
+    RoomCeiling? ceiling,
+    bool clearCeiling = false,
+  }) => PlanRoom(
+    name: name ?? this.name,
+    floor: floor ?? this.floor,
+    zones: zones ?? this.zones,
+    scenes: scenes ?? this.scenes,
+    ceiling: clearCeiling ? null : ceiling ?? this.ceiling,
+  );
 }
 
 /// Ce qu'on peut poser sur le plan.
@@ -711,6 +723,7 @@ String housePlanJson(HousePlan pPlan) => const JsonEncoder.withIndent('  ').conv
         'floor': vRoom.floor,
         'zones': [for (final vZone in vRoom.zones) _zoneJson(vZone)],
         if (vRoom.scenes.isNotEmpty) 'scenes': scenesJson(vRoom.scenes),
+        if (vRoom.ceiling != null) 'ceiling': ceilingJson(vRoom.ceiling!),
       },
   ],
   'devices': [
@@ -789,6 +802,7 @@ HousePlan parseHousePlan(String pText) {
               floor: vFloor,
               zones: vZones,
               scenes: parseScenes(vRaw['scenes']),
+              ceiling: ceilingFromJson(vRaw['ceiling']),
             ),
           ],
         );

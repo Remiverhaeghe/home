@@ -21,6 +21,14 @@ import 'package:home/ui/room_sheet_screen.dart';
 
 import '../support/localized.dart';
 
+/// Surface haute : les sections du bas de la fiche sont dans une liste paresseuse, absentes si
+/// elles sont hors de l'écran.
+void _tall(WidgetTester pTester) {
+  pTester.view.physicalSize = const Size(800, 4000);
+  pTester.view.devicePixelRatio = 1;
+  addTearDown(pTester.view.reset);
+}
+
 void main() {
   final vNow = DateTime(2026, 11, 29, 12);
 
@@ -59,6 +67,20 @@ void main() {
 
     return (vSensors, vHouse);
   }
+
+  testWidgets('la fiche montre le cadran des 24 dernières heures', (pTester) async {
+    final (vSensors, vHouse) = await build();
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(room: 'Salon', sensors: vSensors, house: vHouse, clock: () => vNow),
+      ),
+    );
+
+    expect(find.text('Les 24 dernières heures'), findsOneWidget);
+    expect(find.byKey(const Key('room-dial')), findsOneWidget);
+    expect(find.text('23,0 °C'), findsWidgets);
+  });
 
   testWidgets('la fiche montre le moment, la semaine et les dimensions', (pTester) async {
     final (vSensors, vHouse) = await build();
@@ -131,6 +153,7 @@ void main() {
   });
 
   testWidgets('une photo jointe à une note s\'affiche en miniature sur la fiche', (pTester) async {
+    _tall(pTester);
     final (vSensors, vHouse) = await build();
     final vStore = MemoryNotesStore();
     final vPhotos = MemoryNotePhotos(['note-7.jpg']);
@@ -164,6 +187,7 @@ void main() {
   });
 
   testWidgets('annuler la note efface la photo qui vient d\'être prise', (pTester) async {
+    _tall(pTester);
     final (vSensors, vHouse) = await build();
     final vPhotos = MemoryNotePhotos(['note-8.jpg']);
     final vNotes = NotesController(MemoryNotesStore(), photos: vPhotos);
@@ -195,6 +219,7 @@ void main() {
   testWidgets('une dépense saisie sur la fiche est rangée avec la pièce et totalisée', (
     pTester,
   ) async {
+    _tall(pTester);
     final (vSensors, vHouse) = await build();
     final vStore = MemorySiteBudgetStore();
     final vBudget = SiteBudgetController(vStore);
@@ -233,6 +258,7 @@ void main() {
   });
 
   testWidgets('un devis joint à la dépense se garde, se sort, et part avec elle', (pTester) async {
+    _tall(pTester);
     final (vSensors, vHouse) = await build();
     final vStore = MemorySiteBudgetStore();
     final vQuotes = MemoryQuoteFiles(['devis-3.pdf']);
@@ -275,6 +301,7 @@ void main() {
   });
 
   testWidgets('annuler la dépense efface le devis qui vient d\'être joint', (pTester) async {
+    _tall(pTester);
     final (vSensors, vHouse) = await build();
     final vQuotes = MemoryQuoteFiles(['devis-4.pdf', 'devis-5.pdf', 'devis-6.pdf']);
     final vBudget = SiteBudgetController(MemorySiteBudgetStore(), quotes: vQuotes);
@@ -315,6 +342,7 @@ void main() {
   });
 
   testWidgets('un montant invalide n\'enregistre rien', (pTester) async {
+    _tall(pTester);
     final (vSensors, vHouse) = await build();
     final vStore = MemorySiteBudgetStore();
     final vBudget = SiteBudgetController(vStore);
@@ -343,6 +371,7 @@ void main() {
   });
 
   testWidgets('le budget prévu, la nature et le reste se saisissent sur la fiche', (pTester) async {
+    _tall(pTester);
     final (vSensors, vHouse) = await build();
     final vStore = MemorySiteBudgetStore();
     final vBudget = SiteBudgetController(vStore);

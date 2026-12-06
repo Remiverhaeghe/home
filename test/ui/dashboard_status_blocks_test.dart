@@ -38,6 +38,30 @@ void main() {
     expect(find.textContaining('Rien à signaler'), findsOneWidget);
   });
 
+  testWidgets('la plage de températures des pièces est dans le bandeau', (pTester) async {
+    await pTester.pumpWidget(
+      localized(
+        const Scaffold(
+          body: DashboardStatusStrip(
+            status: HomeStatus(
+              alerts: 0,
+              climsOn: 0,
+              stoveOn: null,
+              trend: null,
+              lowest: 17,
+              highest: 22.5,
+              mean: 19.8,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('17,0 °C à 22,5 °C'), findsOneWidget);
+    // Rien d'autre à signaler : le bandeau le dit aussi.
+    expect(find.textContaining('Rien à signaler'), findsOneWidget);
+  });
+
   testWidgets('une pièce froide montre sa cause et ouvre sa fiche au toucher', (pTester) async {
     final vLinks = ValueNotifier<RoomRequest?>(null);
     await pTester.pumpWidget(

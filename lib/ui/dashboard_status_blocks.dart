@@ -24,12 +24,23 @@ class DashboardStatusStrip extends StatelessWidget {
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: status.isEmpty
+        child: status.isEmpty && status.lowest == null
             ? Text(vTexts.dashStatusQuiet)
             : Wrap(
                 spacing: 8,
                 runSpacing: 4,
                 children: [
+                  if (status.lowest != null && status.highest != null)
+                    Chip(
+                      key: const Key('dash-status-range'),
+                      avatar: const Icon(Icons.thermostat, size: 18),
+                      label: Text(
+                        vTexts.dashStatusRange(
+                          vUnits.temp(status.lowest!),
+                          vUnits.temp(status.highest!),
+                        ),
+                      ),
+                    ),
                   if (status.alerts > 0)
                     Chip(
                       key: const Key('dash-status-alerts'),
@@ -54,6 +65,7 @@ class DashboardStatusStrip extends StatelessWidget {
                       avatar: const Icon(Icons.trending_up, size: 18),
                       label: Text(vTexts.dashStatusTrend(vUnits.delta(vTrend!.delta!))),
                     ),
+                  if (status.isEmpty) Text(vTexts.dashStatusQuiet),
                 ],
               ),
       ),

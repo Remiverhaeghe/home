@@ -1,0 +1,1 @@
+- Fiche d'une pièce : cadran des 24 dernières heures, une case colorée par heure, minuit en haut, l'heure en cours cerclée.

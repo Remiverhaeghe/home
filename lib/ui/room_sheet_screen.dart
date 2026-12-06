@@ -9,6 +9,7 @@ import '../logic/notes.dart';
 import '../logic/pdf_report.dart';
 import '../logic/plan_devices.dart';
 import '../logic/reading.dart';
+import '../logic/room_day_dial.dart';
 import '../logic/room_sheet.dart';
 import '../logic/site_budget.dart';
 import '../state/drying_controller.dart';
@@ -25,6 +26,7 @@ import 'room_courses_section.dart';
 import 'site_budget_section.dart';
 import 'house_screen.dart' show floorName;
 import 'room_note_dialog.dart';
+import 'room_day_dial.dart';
 import 'room_views.dart';
 import 'units_scope.dart';
 
@@ -225,6 +227,16 @@ class RoomSheetScreen extends StatelessWidget {
                       ),
                 key: const Key('sheet-now'),
               ),
+              const SizedBox(height: 16),
+              Text(vTexts.roomDialTitle, style: vTheme.titleMedium),
+              const SizedBox(height: 8),
+              RoomDayDial(
+                dial: dayDial([
+                  for (final vSensor in sensors.sensors)
+                    if (vSheet.sensors.contains(vSensor.name)) ...vSensor.readings,
+                ], clock()),
+              ),
+              Text(vTexts.roomDialHint, style: vTheme.labelSmall),
               const SizedBox(height: 16),
               if (plan != null) ...[
                 RoomViews(
