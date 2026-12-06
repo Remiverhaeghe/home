@@ -4,9 +4,11 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/background/widget_writer.dart';
 import 'package:home/logic/house.dart';
+import 'package:home/logic/house_plan.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/storage/background_files.dart';
 import 'package:home/storage/file_sensor_store.dart';
+import 'package:home/storage/house_plan_store.dart';
 import 'package:home/storage/house_store.dart';
 
 void main() {
@@ -79,5 +81,36 @@ void main() {
     final vJson = jsonDecode(File('${vFolder.path}/widget.json').readAsStringSync()) as Map;
 
     expect(vJson['alertes'], isEmpty);
+  });
+
+  test('le plan est écrit pour le widget du plan quand il existe', () async {
+    await seed({'Salon': 20, 'Bureau': 19});
+    await FileHousePlanStore(File('${vFolder.path}/plan-maison.json')).save(
+      const HousePlan(
+        rooms: [
+          PlanRoom(
+            name: 'Salon',
+            floor: 0,
+            zones: [PlanZone(x: 0, y: 0, width: 4000, depth: 3000)],
+          ),
+        ],
+      ),
+    );
+
+    await writeHomeWidget(pFolder: vFolder, pNow: vNow);
+    final vJson = jsonDecode(File('${vFolder.path}/plan-widget.json').readAsStringSync()) as Map;
+
+    final vFloor = (vJson['etages'] as List).first as Map;
+
+    expect((vFloor['pieces'] as List).map((pRoom) => (pRoom as Map)['nom']), ['Salon']);
+  });
+
+  test('sans plan, le fichier du widget du plan est retiré', () async {
+    await seed({'Salon': 20});
+    File('${vFolder.path}/plan-widget.json').writeAsStringSync('{}');
+
+    await writeHomeWidget(pFolder: vFolder, pNow: vNow);
+
+    expect(File('${vFolder.path}/plan-widget.json').existsSync(), isFalse);
   });
 }
