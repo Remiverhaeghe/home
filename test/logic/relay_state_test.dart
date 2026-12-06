@@ -11,16 +11,13 @@ void main() {
   RelayConfirmation confirmed(RelayPosition pPosition, [DateTime? pAt]) =>
       RelayConfirmation(position: pPosition, at: pAt ?? vT0);
 
-  RelayEstimate run(
-    List<RelayPress> pPresses, {
-    RelayConfirmation? pConfirmed,
-    DateTime? pNow,
-  }) => estimateRelay(
-    pPresses: pPresses,
-    pConfirmed: pConfirmed,
-    pNow: pNow ?? vT0.add(const Duration(hours: 1)),
-    pTravel: vTravel,
-  );
+  RelayEstimate run(List<RelayPress> pPresses, {RelayConfirmation? pConfirmed, DateTime? pNow}) =>
+      estimateRelay(
+        pPresses: pPresses,
+        pConfirmed: pConfirmed,
+        pNow: pNow ?? vT0.add(const Duration(hours: 1)),
+        pTravel: vTravel,
+      );
 
   group('estimateRelay', () {
     test('rien de confirmé et un appui qui alterne : position inconnue', () {
@@ -32,10 +29,9 @@ void main() {
 
     test('confirmé fermé, un appui : ouvert, estimé', () {
       final vAt = vT0.add(const Duration(minutes: 10));
-      final vEstimate = run(
-        [press(RelayAction.toggle, vAt)],
-        pConfirmed: confirmed(RelayPosition.closed),
-      );
+      final vEstimate = run([
+        press(RelayAction.toggle, vAt),
+      ], pConfirmed: confirmed(RelayPosition.closed));
 
       expect(vEstimate.position, RelayPosition.open);
       expect(vEstimate.confidence, RelayConfidence.estimated);
@@ -44,25 +40,19 @@ void main() {
     });
 
     test('deux appuis espacés : de nouveau fermé', () {
-      final vEstimate = run(
-        [
-          press(RelayAction.toggle, vT0.add(const Duration(minutes: 10))),
-          press(RelayAction.toggle, vT0.add(const Duration(minutes: 20))),
-        ],
-        pConfirmed: confirmed(RelayPosition.closed),
-      );
+      final vEstimate = run([
+        press(RelayAction.toggle, vT0.add(const Duration(minutes: 10))),
+        press(RelayAction.toggle, vT0.add(const Duration(minutes: 20))),
+      ], pConfirmed: confirmed(RelayPosition.closed));
 
       expect(vEstimate.position, RelayPosition.closed);
     });
 
     test('un appui pendant la course arrête la porte : inconnue', () {
-      final vEstimate = run(
-        [
-          press(RelayAction.toggle, vT0.add(const Duration(minutes: 10))),
-          press(RelayAction.toggle, vT0.add(const Duration(minutes: 10, seconds: 10))),
-        ],
-        pConfirmed: confirmed(RelayPosition.closed),
-      );
+      final vEstimate = run([
+        press(RelayAction.toggle, vT0.add(const Duration(minutes: 10))),
+        press(RelayAction.toggle, vT0.add(const Duration(minutes: 10, seconds: 10))),
+      ], pConfirmed: confirmed(RelayPosition.closed));
 
       expect(vEstimate.position, RelayPosition.unknown);
     });
@@ -108,24 +98,20 @@ void main() {
     });
 
     test('les ordres plus anciens que la confirmation sont ignorés', () {
-      final vEstimate = run(
-        [press(RelayAction.toggle, vT0.subtract(const Duration(hours: 1)))],
-        pConfirmed: confirmed(RelayPosition.closed),
-      );
+      final vEstimate = run([
+        press(RelayAction.toggle, vT0.subtract(const Duration(hours: 1))),
+      ], pConfirmed: confirmed(RelayPosition.closed));
 
       expect(vEstimate.position, RelayPosition.closed);
       expect(vEstimate.confidence, RelayConfidence.confirmed);
     });
 
     test('trois ordres sans confirmation : douteux', () {
-      final vEstimate = run(
-        [
-          press(RelayAction.toggle, vT0.add(const Duration(minutes: 10))),
-          press(RelayAction.toggle, vT0.add(const Duration(minutes: 20))),
-          press(RelayAction.toggle, vT0.add(const Duration(minutes: 30))),
-        ],
-        pConfirmed: confirmed(RelayPosition.closed),
-      );
+      final vEstimate = run([
+        press(RelayAction.toggle, vT0.add(const Duration(minutes: 10))),
+        press(RelayAction.toggle, vT0.add(const Duration(minutes: 20))),
+        press(RelayAction.toggle, vT0.add(const Duration(minutes: 30))),
+      ], pConfirmed: confirmed(RelayPosition.closed));
 
       expect(vEstimate.position, RelayPosition.open);
       expect(vEstimate.confidence, RelayConfidence.doubtful);
