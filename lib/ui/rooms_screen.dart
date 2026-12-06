@@ -9,6 +9,7 @@ import '../logic/month_heating.dart';
 import '../logic/monthly_report.dart';
 import '../logic/pdf_report.dart';
 import '../logic/rooms.dart';
+import '../state/dashboard_prefs_controller.dart';
 import '../state/plan_devices.dart';
 import '../state/house_controller.dart';
 import '../state/ac_controller.dart';
@@ -67,6 +68,7 @@ class RoomsScreen extends StatelessWidget {
     this.deviceInfos,
     this.commands,
     this.live,
+    this.dashboardPrefs,
     this.clock = DateTime.now,
   });
 
@@ -111,6 +113,9 @@ class RoomsScreen extends StatelessWidget {
 
   /// Ce qui fait changer l'état des appareils.
   final Listenable? live;
+
+  /// Accueil réglable : la fiche d'une pièce y épingle des favoris.
+  final DashboardPrefsController? dashboardPrefs;
 
   /// L'étage seul quand l'humidité est bonne ; la plage visée s'ajoute quand elle ne l'est pas.
   Widget? _tileSubtitle(AppLocalizations pTexts, RoomStatus pRoom) {
@@ -346,6 +351,7 @@ class RoomsScreen extends StatelessWidget {
                           deviceInfos: deviceInfos,
                           commands: commands,
                           live: live,
+                          favorites: dashboardPrefs,
                           clock: clock,
                         ),
                       ),

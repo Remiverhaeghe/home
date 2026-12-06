@@ -23,6 +23,7 @@ String dashBlockLabel(AppLocalizations pTexts, DashBlock pBlock) => switch (pBlo
   DashBlock.plan => pTexts.dashBlockPlan,
   DashBlock.quick => pTexts.dashBlockQuick,
   DashBlock.running => pTexts.dashBlockRunning,
+  DashBlock.favorites => pTexts.dashBlockFavorites,
 };
 
 String startScreenLabel(AppLocalizations pTexts, StartScreen pScreen) => switch (pScreen) {
