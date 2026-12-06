@@ -92,7 +92,7 @@ void main() {
   });
 
   testWidgets('une dépense de chantier se saisit depuis la fiche d\'une pièce', (pTester) async {
-    pTester.view.physicalSize = const Size(1080, 2340);
+    pTester.view.physicalSize = const Size(1080, 6000);
     pTester.view.devicePixelRatio = 3;
     addTearDown(pTester.view.reset);
     final vSensors = SensorsController(MemorySensorStore(demoSensors()));

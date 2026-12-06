@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../logic/house.dart';
 import '../logic/house_plan.dart';
 import '../logic/plan_scenes.dart';
+import '../logic/room_ceiling.dart';
 import '../storage/house_plan_store.dart';
 
 /// Plan de la maison : pièces, zones et appareils posés. Tant que rien n'est enregistré, le plan
@@ -90,6 +91,13 @@ class HousePlanController extends ChangeNotifier {
 
   Future<void> saveScene(String pRoom, PlanScene pScene) async {
     _plan = saveSceneIn(_plan, pRoom, pScene);
+    await _store.save(_plan);
+    notifyListeners();
+  }
+
+  /// Pose le plafond d'une pièce (plat ou en rampant), ou le retire avec null.
+  Future<void> setCeiling(String pRoom, RoomCeiling? pCeiling) async {
+    _plan = setCeilingIn(_plan, pRoom, pCeiling);
     await _store.save(_plan);
     notifyListeners();
   }
