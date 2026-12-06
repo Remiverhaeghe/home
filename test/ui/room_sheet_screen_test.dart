@@ -4,21 +4,28 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
+import 'package:home/logic/house_plan.dart';
+import 'package:home/logic/pellet.dart';
+import 'package:home/logic/plan_devices.dart';
 import 'package:home/logic/site_budget.dart';
 import 'package:home/logic/notes.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/state/house_controller.dart';
 import 'package:home/state/notes_controller.dart';
+import 'package:home/state/pellet_controller.dart';
+import 'package:home/state/plan_devices.dart';
 import 'package:home/state/site_budget_controller.dart';
 import 'package:home/state/sensors_controller.dart';
 import 'package:home/storage/house_store.dart';
 import 'package:home/storage/note_photos.dart';
+import 'package:home/storage/pellet_store.dart';
 import 'package:home/storage/notes_store.dart';
 import 'package:home/storage/quote_files.dart';
 import 'package:home/storage/site_budget_store.dart';
 import 'package:home/storage/sensor_store.dart';
 import 'package:home/ui/room_sheet_screen.dart';
 
+import '../support/fake_pellet.dart';
 import '../support/localized.dart';
 
 /// Surface haute : les sections du bas de la fiche sont dans une liste paresseuse, absentes si
@@ -558,5 +565,67 @@ void main() {
     );
 
     expect(find.byKey(const Key('sheet-pdf')), findsNothing);
+  });
+
+  testWidgets('la fiche montre les appareils de la pièce et leurs commandes', (pTester) async {
+    _tall(pTester);
+    final (vSensors, vHouse) = await build();
+    final vPellet = PelletController(
+      MemoryPelletStore(
+        const PelletStove(name: 'Poêle', host: '192.168.1.60', serial: 'S', password: 'P'),
+      ),
+      FakePelletLink(),
+    );
+    await vPellet.load();
+    const vInfos = [
+      PlanDeviceInfo(
+        kind: PlanDeviceKind.stove,
+        ref: 'poele',
+        name: 'Poêle',
+        on: true,
+        target: 20,
+        room: 'Salon',
+      ),
+      PlanDeviceInfo(
+        kind: PlanDeviceKind.clim,
+        ref: '10.0.0.9',
+        name: 'Clim chambre',
+        on: false,
+        room: 'Chambre',
+      ),
+    ];
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          deviceInfos: () => vInfos,
+          commands: PlanCommands(pellet: vPellet),
+          clock: () => vNow,
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('room-devices')), findsOneWidget);
+    expect(find.byKey(const Key('room-device-poele')), findsOneWidget);
+    expect(find.byKey(const Key('room-device-poele-power')), findsOneWidget);
+    expect(find.byKey(const Key('room-device-poele-raise')), findsOneWidget);
+    expect(find.byKey(const Key('room-device-10.0.0.9')), findsNothing);
+  });
+
+  testWidgets('sans commandes ni appareil, la fiche n\'a pas de section appareils', (
+    pTester,
+  ) async {
+    final (vSensors, vHouse) = await build();
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(room: 'Salon', sensors: vSensors, house: vHouse, clock: () => vNow),
+      ),
+    );
+
+    expect(find.byKey(const Key('room-devices')), findsNothing);
   });
 }

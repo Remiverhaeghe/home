@@ -1152,6 +1152,7 @@
   "roomViewsAssumed": "Assumed ceiling height: {height} m. Enter the real one in the room's sensors.",
   "roomViewsWidth": "Width {width} m",
   "roomViewsHeight": "Height {height} m",
+  "roomDevicesTitle": "Devices in this room",
   "roomSheetNow": "Right now",
   "roomSheetPdf": "Export the sheet as PDF",
   "roomSheetPdfSaved": "Sheet saved.",

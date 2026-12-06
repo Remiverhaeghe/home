@@ -5,10 +5,7 @@ import '../logic/house_plan.dart';
 import '../logic/plan_devices.dart';
 import '../state/house_plan_controller.dart';
 import '../state/plan_devices.dart';
-import '../state/relay_controller.dart' show PressResult;
-import 'debounced_setpoint.dart';
-import 'plan_room_dialogs.dart';
-import 'units_scope.dart';
+import 'device_controls.dart';
 import 'plan_device_marker.dart';
 
 /// Feuille d'un appareil posé : son état en direct, ses réglages et le retrait du plan.
@@ -29,38 +26,6 @@ class _DeviceSheet extends StatelessWidget {
   final HousePlanController controller;
   final PlacedDevice device;
   final PlanDevicesLink? link;
-
-  void _say(BuildContext pContext, String pMessage) => ScaffoldMessenger.of(pContext)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(pMessage)));
-
-  Future<void> _send(BuildContext pContext, Future<bool> Function() pCommand) async {
-    final vTexts = AppLocalizations.of(pContext);
-    final vOk = await pCommand();
-    if (!vOk && pContext.mounted) {
-      _say(pContext, vTexts.acCommandFailed);
-    }
-  }
-
-  Future<void> _press(BuildContext pContext, PlanDeviceInfo pInfo) async {
-    final vTexts = AppLocalizations.of(pContext);
-    if (!await confirmDialog(
-      pContext,
-      vTexts.relayConfirmBody(pInfo.name),
-      vTexts.relayConfirmGo,
-    )) {
-      return;
-    }
-    final vResult = await link!.commands.press(pInfo);
-    if (pContext.mounted) {
-      _say(pContext, switch (vResult) {
-        PressResult.sent => vTexts.relaySent,
-        PressResult.tooSoon => vTexts.relayTooSoon,
-        PressResult.failed => vTexts.relayFailed,
-        PressResult.readOnly => vTexts.readOnlyRefused,
-      });
-    }
-  }
 
   @override
   Widget build(BuildContext pContext) {
@@ -84,49 +49,7 @@ class _DeviceSheet extends StatelessWidget {
                   Text(planKindName(vTexts, vInfo)),
                   const SizedBox(height: 4),
                   Text(planDeviceLine(pContext, vInfo)),
-                  if (vCommands!.canPower(vInfo))
-                    SwitchListTile(
-                      key: const Key('plan-device-power'),
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(vTexts.housePlanOn),
-                      value: vInfo.on!,
-                      onChanged: (pOn) => _send(pContext, () => vCommands.power(vInfo, on: pOn)),
-                    ),
-                  if (vCommands.canSetpoint(vInfo))
-                    DebouncedSetpoint(
-                      value: vInfo.target!,
-                      step: vCommands.stepOf(vInfo),
-                      delay: vInfo.kind == PlanDeviceKind.onecta
-                          ? onectaSetpointDelay
-                          : setpointDelay,
-                      onSend: (pValue) => _send(pContext, () => vCommands.setpoint(vInfo, pValue)),
-                      builder: (pRow, pShown, pLower, pRaise) => Row(
-                        children: [
-                          Expanded(
-                            child: Text(vTexts.housePlanTarget(UnitsScope.of(pRow).temp(pShown))),
-                          ),
-                          IconButton(
-                            key: const Key('plan-device-lower'),
-                            tooltip: vTexts.housePlanLower,
-                            icon: const Icon(Icons.remove),
-                            onPressed: pLower,
-                          ),
-                          IconButton(
-                            key: const Key('plan-device-raise'),
-                            tooltip: vTexts.housePlanRaise,
-                            icon: const Icon(Icons.add),
-                            onPressed: pRaise,
-                          ),
-                        ],
-                      ),
-                    ),
-                  if (vCommands.canPress(vInfo))
-                    FilledButton.tonalIcon(
-                      key: const Key('plan-device-press'),
-                      icon: Icon(planDeviceIcon(vInfo, device.kind)),
-                      label: Text(vTexts.relayPress),
-                      onPressed: () => _press(pContext, vInfo),
-                    ),
+                  DeviceControls(info: vInfo, commands: vCommands!),
                 ] else
                   Text(vTexts.housePlanDeviceGone),
                 const SizedBox(height: 8),

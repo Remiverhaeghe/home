@@ -1078,3 +1078,8 @@ Décision : ordre de départ : météo (carte Aujourd'hui), chiffres de la maiso
 Contexte : la recherche des écrans, des capteurs et des pièces n'existait que dans l'onglet Capteurs et le Menu ; on cherchait un écran sans savoir où il était rangé. Google Home et Home Assistant gardent la recherche en permanence sous la main.
 Décision : une loupe dans la barre de l'accueil ouvre la même recherche que l'onglet Capteurs, avec en plus une famille « Pièces » qui ouvre la fiche de la pièce. Pas de nouvel écran de recherche.
 Écarté : une barre de recherche fixe dans les quatre onglets (elle prendrait de la place à chaque écran pour un usage ponctuel).
+## 2026-12-06 : la fiche d'une pièce porte les commandes de ses appareils
+
+Contexte : pour régler la clim du salon, il fallait quitter la fiche du salon pour le plan ou l'onglet Appareils.
+Décision : `room_devices.dart` range les appareils d'une pièce (posés dessus sur le plan, puis ceux que l'appli y range déjà) ; `RoomDevicesSection` les montre avec `DeviceControls`, les mêmes commandes que la feuille d'un appareil du plan, extraites pour ne pas les écrire deux fois. Les commandes passent par `PlanCommands`, donc budget Onecta, lecture seule et pauses entre appuis s'appliquent comme ailleurs.
+Écarté : une copie des boutons dans la fiche (deux comportements à tenir à jour) ; un écran Appareils filtré par pièce (c'est justement le détour qu'on retire).

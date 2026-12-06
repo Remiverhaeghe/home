@@ -9,6 +9,7 @@ import '../logic/month_heating.dart';
 import '../logic/monthly_report.dart';
 import '../logic/pdf_report.dart';
 import '../logic/rooms.dart';
+import '../state/plan_devices.dart';
 import '../state/house_controller.dart';
 import '../state/ac_controller.dart';
 import '../logic/site_budget.dart';
@@ -64,6 +65,8 @@ class RoomsScreen extends StatelessWidget {
     this.pellet,
     this.plan,
     this.deviceInfos,
+    this.commands,
+    this.live,
     this.clock = DateTime.now,
   });
 
@@ -102,6 +105,12 @@ class RoomsScreen extends StatelessWidget {
 
   /// État des appareils posés sur le plan, pour les foyers du champ de chaleur.
   final List<PlanDeviceInfo> Function()? deviceInfos;
+
+  /// Commandes des appareils, pour la fiche d'une pièce.
+  final PlanCommands? commands;
+
+  /// Ce qui fait changer l'état des appareils.
+  final Listenable? live;
 
   /// L'étage seul quand l'humidité est bonne ; la plage visée s'ajoute quand elle ne l'est pas.
   Widget? _tileSubtitle(AppLocalizations pTexts, RoomStatus pRoom) {
@@ -335,6 +344,8 @@ class RoomsScreen extends StatelessWidget {
                           saveFile: saveFile,
                           plan: plan,
                           deviceInfos: deviceInfos,
+                          commands: commands,
+                          live: live,
                           clock: clock,
                         ),
                       ),
