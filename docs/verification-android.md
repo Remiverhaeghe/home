@@ -16,6 +16,7 @@ changement du natif, avec l'APK de la CI.
 - [ ] Le widget de l'accueil affiche les derniers relevés et se met à jour après un relevé.
 - [ ] Le widget d'une pièce montre la température, l'humidité et la mini-courbe de 24 h.
 - [ ] Les pièces du widget se choisissent dans l'appli et le changement se voit sans réinstaller.
+- [ ] Le widget du plan dessine les pièces de l'étage, colorées par température ; un toucher passe à l'étage suivant, le bouton « Home » ouvre l'appli.
 
 ## Tuile, raccourcis, commandes
 

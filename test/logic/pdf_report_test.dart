@@ -6,6 +6,7 @@ import 'package:home/logic/climate_stats.dart';
 import 'package:home/logic/house.dart';
 import 'package:home/logic/pdf_report.dart';
 import 'package:home/logic/reading.dart';
+import 'package:home/logic/units.dart';
 
 final _now = DateTime(2026, 12, 14, 9);
 
@@ -29,6 +30,25 @@ RoomReport _report(String pName, {List<DayAverage>? pDays, double? pMin = 17.2})
 String _text(Uint8List pBytes) => latin1.decode(pBytes);
 
 void main() {
+  group('unités du PDF', () {
+    final vFahrenheit = Units(temperature: TemperatureUnit.fahrenheit);
+
+    test('le bilan est écrit en °F quand ce sont les unités choisies', () {
+      final vText = _text(buildReportPdf([_report('Salon')], _now, pUnits: vFahrenheit));
+
+      expect(vText, contains('Maintenant : 68,9 °F'));
+      expect(vText, contains('de 63,0 à 71,8 °F'));
+      expect(vText, isNot(contains('°C')));
+    });
+
+    test('sans unités données, le bilan reste en °C', () {
+      final vText = _text(buildReportPdf([_report('Salon')], _now));
+
+      expect(vText, contains('Maintenant : 20,5 °C'));
+      expect(vText, contains('de 17,2 à 22,1 °C'));
+    });
+  });
+
   group('fichier PDF', () {
     test('il commence et finit comme un PDF, avec le titre, la date et la pièce', () {
       final vText = _text(buildReportPdf([_report('Salon')], _now));

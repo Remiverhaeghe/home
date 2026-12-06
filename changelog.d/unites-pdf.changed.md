@@ -1,0 +1,1 @@
+- Unités : les PDF (bilan de la maison, rapports de la semaine, du mois et de l'année, fiche de pièce) écrivent les températures dans l'unité choisie dans l'apparence (°C ou °F).

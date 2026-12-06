@@ -5,6 +5,7 @@ import 'package:home/logic/house.dart';
 import 'package:home/logic/notes.dart';
 import 'package:home/logic/pdf_report.dart';
 import 'package:home/logic/reading.dart';
+import 'package:home/logic/units.dart';
 import 'package:home/logic/weekly_report.dart';
 
 const _house = House(
@@ -85,6 +86,20 @@ void main() {
       expect(vText, contains('Salon : moyenne 21,0'));
       expect(vText, contains('+3,0'));
       expect(vText, contains('Radiateur'));
+    });
+
+    test('en °F, la moyenne et l\'écart sont convertis', () {
+      final vReport = buildWeeklyReport(vSensors, _house, DateTime(2026, 11, 23), vNotes);
+      final vText = latin1.decode(
+        buildWeeklyReportPdf(
+          vReport,
+          DateTime(2026, 12, 3),
+          pUnits: Units(temperature: TemperatureUnit.fahrenheit),
+        ),
+      );
+
+      expect(vText, contains('Salon : moyenne 69,8 °F'));
+      expect(vText, contains('+5,4 °F'));
     });
 
     test('sans relevé ni note, le PDF le dit', () {
