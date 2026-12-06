@@ -10,6 +10,7 @@ import '../logic/notes.dart';
 import '../logic/pdf_report.dart';
 import '../logic/plan_devices.dart';
 import '../logic/reading.dart';
+import '../logic/room_alerts.dart';
 import '../logic/room_day_dial.dart';
 import '../logic/room_devices.dart';
 import '../logic/room_sheet.dart';
@@ -23,6 +24,8 @@ import '../state/notes_controller.dart';
 import '../state/plan_devices.dart';
 import '../state/sensors_controller.dart';
 import 'drying_section.dart';
+import 'dashboard_extra_blocks.dart' show dashboardAlerts;
+import 'room_alerts_view.dart';
 import 'room_cooling_section.dart';
 import 'room_devices_section.dart';
 import 'season_compare_section.dart';
@@ -229,6 +232,14 @@ class RoomSheetScreen extends StatelessWidget {
             children: [
               if (vSheet.floor != null) Text(floorName(vTexts, vSheet.floor!)),
               const SizedBox(height: 8),
+              RoomAlertList(
+                alerts:
+                    alertsByRoom(
+                      dashboardAlerts(sensors.sensors, house.house, clock()),
+                      house.house,
+                    )[vSheet.room] ??
+                    const [],
+              ),
               if (commands != null)
                 RoomDevicesSection(
                   devices: roomDevices(

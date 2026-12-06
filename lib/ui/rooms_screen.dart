@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/alerts.dart';
+import '../logic/room_alerts.dart';
 import '../logic/advice.dart';
 import '../logic/month_heating.dart';
 import '../logic/monthly_report.dart';
@@ -27,6 +29,8 @@ import '../logic/plan_devices.dart';
 import 'house_heat_section.dart';
 import '../state/house_plan_controller.dart';
 import 'house_screen.dart';
+import 'dashboard_extra_blocks.dart' show dashboardAlerts;
+import 'room_alerts_view.dart';
 import 'room_sheet_screen.dart';
 import 'rooms_atelier_section.dart';
 import 'rooms_chantier_section.dart';
@@ -113,14 +117,24 @@ class RoomsScreen extends StatelessWidget {
   final Listenable? live;
 
   /// L'étage seul quand l'humidité est bonne ; la plage visée s'ajoute quand elle ne l'est pas.
-  Widget? _tileSubtitle(AppLocalizations pTexts, RoomStatus pRoom) {
+  Widget? _tileSubtitle(AppLocalizations pTexts, RoomStatus pRoom, List<SensorAlert> pAlerts) {
     final vParts = [
       if (pRoom.floor != null) floorName(pTexts, pRoom.floor!),
       if (pRoom.state != HumidityState.fine)
         pTexts.roomsRange(pRoom.range.min.round(), pRoom.range.max.round()),
     ];
 
-    return vParts.isEmpty ? null : Text(vParts.join(' · '));
+    if (pAlerts.isEmpty) {
+      return vParts.isEmpty ? null : Text(vParts.join(' · '));
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (vParts.isNotEmpty) Text(vParts.join(' · ')),
+        RoomAlertList(alerts: pAlerts),
+      ],
+    );
   }
 
   Future<void> _export(BuildContext pContext) async {
@@ -268,6 +282,10 @@ class RoomsScreen extends StatelessWidget {
         listenable: Listenable.merge([sensors, house, ?weather]),
         builder: (pContext, _) {
           final vRooms = roomStatuses(sensors.sensors, house.house);
+          final vAlerts = alertsByRoom(
+            dashboardAlerts(sensors.sensors, house.house, clock()),
+            house.house,
+          );
           if (vRooms.isEmpty) {
             return Center(
               child: Padding(
@@ -368,7 +386,7 @@ class RoomsScreen extends StatelessWidget {
                           ),
                       ],
                     ),
-                    subtitle: _tileSubtitle(vTexts, vRoom),
+                    subtitle: _tileSubtitle(vTexts, vRoom, vAlerts[vRoom.room] ?? const []),
                     trailing: Text(
                       vTexts.roomsReading(vUnits.temp(vRoom.temp), vNumber.format(vRoom.humidity)),
                       style: TextStyle(
