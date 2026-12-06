@@ -70,13 +70,16 @@ ProfileKind profileAt(
 /// Écart toléré autour de la température souhaitée avant de chauffer ou de refroidir.
 const comfortMargin = 0.5;
 
-/// Sous cette température dehors, le froid n'est pas utile ; au-dessus, le chauffage non plus.
+/// Sous cette température dehors, le froid n'est pas utile ; au-dessus, le chauffage non plus. Le
+/// froid exige une température extérieure connue : sans elle, on ne refroidit pas, parce qu'une
+/// pièce chaude près du plafond ou du poêle en plein hiver n'est pas une raison de climatiser.
 const coolAboveOutdoor = 18.0;
 const heatBelowOutdoor = 20.0;
 
 /// Réglages pour tenir [pTarget] dans une pièce à [pTemp]. Chauffe sous la cible moins la marge,
 /// refroidit au-dessus de la cible plus la marge, coupe une fois la cible atteinte. La température
-/// de [pOutdoor] (celle que mesure la clim dehors) écarte le chauffage l'été et le froid l'hiver.
+/// de [pOutdoor] (celle que mesure la clim dehors) écarte le chauffage l'été et le froid l'hiver ;
+/// inconnue, elle écarte le froid.
 /// Null quand il n'y a rien à envoyer.
 DaikinControl? comfortControl({
   required double pTarget,
@@ -85,7 +88,7 @@ DaikinControl? comfortControl({
   double? pOutdoor,
 }) {
   final vCanHeat = pOutdoor == null || pOutdoor < heatBelowOutdoor;
-  final vCanCool = pOutdoor == null || pOutdoor > coolAboveOutdoor;
+  final vCanCool = pOutdoor != null && pOutdoor > coolAboveOutdoor;
   if (pTemp < pTarget - comfortMargin && vCanHeat) {
     return _switchedOn(pControl, DaikinMode.heat, pTarget);
   }

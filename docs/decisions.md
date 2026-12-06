@@ -1027,6 +1027,11 @@ Contexte : la fiche d'une pièce montrait le champ sans le poêle ni les clims, 
 Décision : l'onglet Maison passe l'état des appareils à la fiche qu'il ouvre ; les vues de dessus et de côté en tirent les mêmes foyers (`heat_sources.dart`). La fiche ouverte par un lien de pièce n'a pas cet état et montre les capteurs seuls.
 Écarté : faire remonter l'état des appareils jusqu'à chaque lien de pièce pour un seul foyer de plus.
 
+## 2026-12-06 : le plan ne refroidit plus en hiver et laisse la main après un geste manuel
+
+Contexte : le 5 décembre, la clim du salon est passée en froid cinq fois sous l'action du plan (consigne 18 °C), poêle allumé et pièce confortable. La seule mesure du salon est la sonde de la clim, à 6 m du sol, qui lisait 24,5 °C ; le profil « éco » (18 °C, faute d'horaire) en a conclu qu'il fallait refroidir. À chaque arrêt manuel, le plan remettait le froid au tour suivant.
+Décision : (1) `comfortControl` ne refroidit que si la température extérieure est connue et au-dessus de 18 °C, jamais sans elle ; (2) poêle allumé, le plan ne lance pas de froid et coupe une clim qui refroidissait, comme il le fait déjà pour le chauffage ; (3) une clim réglée à la main depuis moins de 3 h n'est pas commandée par le plan (`manual_hold.dart`, lu dans `commandes.json`, partagé avec le service d'arrière-plan).
+Écarté : une saison « été » à régler (de plus à penser) ; une pause permanente après un geste manuel (le plan ne reprendrait plus jamais la clim).
 ## 2026-12-05 : alerte dès que le Bluetooth est coupé
 
 Contexte : le 5 décembre, le Bluetooth du téléphone coupé a laissé les 4 capteurs sans relevé pendant 3 h sans alerte. Le journal disait « Bluetooth : unknown » et la cause « capteurs hors de portée », et la notification n'arrive qu'après 2 h d'interruption.
