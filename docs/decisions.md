@@ -1124,3 +1124,9 @@ Décision : `relay_state.dart` déduit la position des ordres envoyés depuis la
 Contexte : la fiche du salon annonce de la chaleur gratuite quand le soleil frappe la verrière ; il fallait un calcul réel, avec une hypothèse visible.
 Décision : `solar_gain.dart` additionne le rayonnement prévu des quatre prochaines heures (`shortwave_radiation`, demandé avec les conditions, même serveur et mêmes coordonnées) et le convertit en degrés avec un gain fixe de 0,12 ° par heure et par 100 W/m². Il en tire un conseil (baisser le chauffage, ne rien allumer, se protéger), jamais un ordre à un appareil.
 Écarté : apprendre le gain par pièce dès maintenant (il faut d'abord archiver le rayonnement à côté des relevés) ; commander la clim ou les Velux (une estimation ne justifie pas une action).
+
+## 2026-12-07 : unités des PDF, pas du journal des commandes
+
+Contexte : les PDF écrivaient toujours en °C, même en °F choisi dans l'apparence.
+Décision : chaque fonction de PDF de températures reçoit un `Units` facultatif (°C sans lui) ; l'interface lui passe `UnitsScope`. Les valeurs restent en °C dans les données, la conversion se fait à l'écriture.
+Écarté pour l'instant : le journal des commandes (« consigne 21,0 °C ») et la chronologie, dont le texte est enregistré au moment de la commande ; les convertir demande de stocker la valeur plutôt que la phrase.

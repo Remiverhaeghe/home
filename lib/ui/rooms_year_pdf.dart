@@ -11,6 +11,7 @@ import '../state/notes_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/sensors_controller.dart';
 import '../state/site_budget_controller.dart';
+import 'units_scope.dart';
 
 /// Bilan de l'année en PDF : on choisit l'année (celle en cours et les trois d'avant), puis le
 /// fichier est proposé à l'enregistrement.
@@ -27,6 +28,7 @@ Future<void> exportYearPdf(
 }) async {
   final vTexts = AppLocalizations.of(pContext);
   final vMessenger = ScaffoldMessenger.of(pContext);
+  final vUnits = UnitsScope.of(pContext);
   final vNow = pClock();
   final vYear = await showDialog<int>(
     context: pContext,
@@ -62,7 +64,7 @@ Future<void> exportYearPdf(
     pExpenses: pBudget?.items ?? const [],
     pHeating: vHeating,
   );
-  if (await pSaveFile('home-bilan-$vYear.pdf', buildAnnualReportPdf(vReport, vNow))) {
+  if (await pSaveFile('home-bilan-$vYear.pdf', buildAnnualReportPdf(vReport, vNow, pUnits: vUnits))) {
     vMessenger.hideCurrentSnackBar();
     vMessenger.showSnackBar(SnackBar(content: Text(vTexts.roomsYearPdfSaved)));
   }

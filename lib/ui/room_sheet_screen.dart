@@ -179,6 +179,7 @@ class RoomSheetScreen extends StatelessWidget {
         pDays: vDays,
         pBudget: itemsOfRoom(budget?.items ?? const [], room),
         pPlanned: budget?.data.planned[room],
+        pUnits: UnitsScope.of(pContext),
       ),
     )) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.roomSheetPdfSaved)));

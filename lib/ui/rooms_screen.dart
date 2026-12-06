@@ -146,7 +146,11 @@ class RoomsScreen extends StatelessWidget {
     final vTexts = AppLocalizations.of(pContext);
     final vMessenger = ScaffoldMessenger.of(pContext);
     final vNow = clock();
-    final vPdf = buildReportPdf(buildRoomReports(sensors.sensors, house.house, vNow), vNow);
+    final vPdf = buildReportPdf(
+      buildRoomReports(sensors.sensors, house.house, vNow),
+      vNow,
+      pUnits: UnitsScope.of(pContext),
+    );
     if (await saveFile!('home-bilan.pdf', vPdf)) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.roomsPdfSaved)));
     }
@@ -154,6 +158,7 @@ class RoomsScreen extends StatelessWidget {
 
   /// Rapport PDF d'un des douze derniers mois entiers : températures par pièce et notes de la maison.
   Future<void> _exportMonth(BuildContext pContext) async {
+    final vUnits = UnitsScope.of(pContext);
     final vTexts = AppLocalizations.of(pContext);
     final vMessenger = ScaffoldMessenger.of(pContext);
     final vNow = clock();
@@ -198,6 +203,7 @@ class RoomsScreen extends StatelessWidget {
         vNow,
         pHeating: vHeating,
         pExpenses: itemsOfMonth(budget?.items ?? const [], vMonth),
+        pUnits: vUnits,
       ),
     )) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.roomsMonthPdfSaved)));
