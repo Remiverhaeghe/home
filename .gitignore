@@ -39,6 +39,7 @@ lib/l10n/gen/
 !/android/app/src/main/kotlin/fr/remiverhaeghe/home/NativeCommands.kt
 !/android/app/src/main/kotlin/fr/remiverhaeghe/home/ActionActivity.kt
 !/android/app/src/main/kotlin/fr/remiverhaeghe/home/AwayTileService.kt
+!/android/app/src/main/kotlin/fr/remiverhaeghe/home/PlanWidget.kt
 !/android/app/src/main/res/
 /android/app/src/main/res/*
 !/android/app/src/main/res/layout/

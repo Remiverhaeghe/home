@@ -4,11 +4,13 @@ import '../logic/alerts.dart';
 import '../logic/home_widget.dart';
 import '../logic/house.dart';
 import '../logic/pending_readings.dart';
+import '../logic/plan_widget.dart';
 import '../logic/room_curve.dart';
 import '../logic/rooms.dart';
 import '../logic/sensor_drift.dart';
 import '../storage/background_files.dart';
 import '../storage/file_sensor_store.dart';
+import '../storage/house_plan_store.dart';
 import '../storage/house_store.dart';
 import '../storage/window_rules_store.dart';
 
@@ -50,6 +52,23 @@ Future<bool> writeHomeWidget({required Directory pFolder, required DateTime pNow
     ),
     flush: true,
   );
+  await _writePlanWidget(pFolder, vRooms, pNow);
 
   return true;
+}
+
+/// Écrit `plan-widget.json` pour le widget du plan ; sans plan ou sans pièce relevée, le fichier
+/// est retiré pour que le widget le dise au lieu d'afficher un vieux dessin.
+Future<void> _writePlanWidget(Directory pFolder, List<RoomStatus> pRooms, DateTime pNow) async {
+  final vFile = File('${pFolder.path}/plan-widget.json');
+  final vPlan = await FileHousePlanStore(File('${pFolder.path}/plan-maison.json')).load();
+  final vJson = vPlan == null ? null : planWidgetJson(vPlan, pRooms, pNow);
+  if (vJson == null) {
+    if (await vFile.exists()) {
+      await vFile.delete();
+    }
+
+    return;
+  }
+  await vFile.writeAsString(vJson, flush: true);
 }

@@ -1130,3 +1130,13 @@ Décision : `solar_gain.dart` additionne le rayonnement prévu des quatre procha
 Contexte : les PDF écrivaient toujours en °C, même en °F choisi dans l'apparence.
 Décision : chaque fonction de PDF de températures reçoit un `Units` facultatif (°C sans lui) ; l'interface lui passe `UnitsScope`. Les valeurs restent en °C dans les données, la conversion se fait à l'écriture.
 Écarté pour l'instant : le journal des commandes (« consigne 21,0 °C ») et la chronologie, dont le texte est enregistré au moment de la commande ; les convertir demande de stocker la valeur plutôt que la phrase.
+## 2026-12-07 : pas de second calcul d'air chaud en hauteur
+
+Contexte : un calcul d'écart haut/bas avec hauteurs de capteurs en mètres avait été ajouté (`stratification.dart`), sans affichage.
+Décision : il est retiré. `room_spots.dart` donne déjà l'écart sol/hauteur par pièce, avec le conseil, à partir de la position du capteur (sol, hauteur d'homme, haut, près d'une source de chaleur) ; une saisie de hauteur en mètres ferait double emploi.
+Écarté : afficher l'écart du moment en plus de la moyenne sur 24 h (même information, moins stable).
+## 2026-12-07 : le widget du plan lit un fichier déjà colorié
+
+Contexte : le widget natif ne peut pas réutiliser les widgets Flutter du plan ; il dessine une image avec `Canvas`.
+Décision : le relevé en arrière-plan écrit `plan-widget.json` (zones en mm, température, couleur ARGB) à côté de `widget.json` ; le Kotlin ne calcule rien, il met à l'échelle et dessine. Un étage à la fois : par défaut celui qui a le plus de pièces relevées, puis un toucher passe au suivant (le choix est gardé dans les préférences du widget). Sans plan ou sans relevé, le fichier est supprimé et le widget le dit.
+Écarté : copier l'échelle de couleurs en Kotlin (deux sources à garder d'accord ; un test vérifie que la copie Dart suit `plan_heat.dart`) ; un widget par étage ; un toucher sur une pièce précise (une image n'a pas de zones cliquables).

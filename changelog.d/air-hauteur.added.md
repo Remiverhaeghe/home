@@ -1,1 +1,0 @@
-- Air chaud en hauteur : calcul de l'écart entre un capteur haut et un capteur bas d'une même pièce (écart, écart par mètre, trois niveaux). Pas encore affiché, il attend la hauteur des capteurs dans la fiche de pièce.
