@@ -1125,6 +1125,11 @@ Contexte : la fiche du salon annonce de la chaleur gratuite quand le soleil frap
 Décision : `solar_gain.dart` additionne le rayonnement prévu des quatre prochaines heures (`shortwave_radiation`, demandé avec les conditions, même serveur et mêmes coordonnées) et le convertit en degrés avec un gain fixe de 0,12 ° par heure et par 100 W/m². Il en tire un conseil (baisser le chauffage, ne rien allumer, se protéger), jamais un ordre à un appareil.
 Écarté : apprendre le gain par pièce dès maintenant (il faut d'abord archiver le rayonnement à côté des relevés) ; commander la clim ou les Velux (une estimation ne justifie pas une action).
 
+## 2026-12-07 : unités des PDF, pas du journal des commandes
+
+Contexte : les PDF écrivaient toujours en °C, même en °F choisi dans l'apparence.
+Décision : chaque fonction de PDF de températures reçoit un `Units` facultatif (°C sans lui) ; l'interface lui passe `UnitsScope`. Les valeurs restent en °C dans les données, la conversion se fait à l'écriture.
+Écarté pour l'instant : le journal des commandes (« consigne 21,0 °C ») et la chronologie, dont le texte est enregistré au moment de la commande ; les convertir demande de stocker la valeur plutôt que la phrase.
 ## 2026-12-07 : pas de second calcul d'air chaud en hauteur
 
 Contexte : un calcul d'écart haut/bas avec hauteurs de capteurs en mètres avait été ajouté (`stratification.dart`), sans affichage.
@@ -1141,3 +1146,8 @@ Décision : le relevé en arrière-plan écrit `plan-widget.json` (zones en mm, 
 Contexte : Velux et garage restent parfois ouverts quand la maison se vide ; la position n'est qu'une estimation.
 Décision : réglage par bouton, « rien » par défaut. `relayAwayTasks` ne ferme que si la position est ouverte avec une confiance confirmée ou estimée, si l'appui ferme (fermer ou bascule) et si ce n'est pas le garage ; sinon la tâche devient une alerte, une par ouverture et par absence. Exécuté dans l'appli et dans le service d'arrière-plan, comme l'arrêt du poêle.
 Écarté : fermer sur position douteuse (une bascule pourrait ouvrir) ; fermer le garage (la confirmation à chaque commande reste la règle) ; une consigne globale pour tous les relais (un Velux de cave et un Velux de chambre n'ont pas le même risque).
+## 2026-12-07 : pastilles d'alerte du plan, gel et fenêtre d'abord
+
+Contexte : les alertes se lisent dans une liste ; le plan montre la température mais pas où ça ne va pas.
+Décision : `planBadges` relie chaque alerte de gel ou de fenêtre à la pièce de son capteur et en garde la plus grave par pièce ; le plan de l'accueil (champ de chaleur et cases) les dessine avec une icône et un texte pour le lecteur d'écran, la couleur ne portant pas seule le sens.
+Écarté pour l'instant : « Velux ouvert sous la pluie » (l'état estimé d'un Velux n'est pas relié à une pièce, ni la pluie aux alertes) ; les pastilles sur la fiche d'une pièce et sur le plan complet.

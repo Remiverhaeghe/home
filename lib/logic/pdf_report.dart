@@ -17,6 +17,7 @@ import 'notes.dart';
 import 'room_sheet.dart';
 import 'site_budget.dart';
 import 'site_journal.dart';
+import 'units.dart';
 import 'reading.dart';
 import 'weekly_report.dart';
 import 'rooms.dart';
@@ -94,6 +95,13 @@ const _curveHeight = 90.0;
 
 String _number(double pValue) => pValue.toStringAsFixed(1).replaceAll('.', ',');
 
+/// Température en °C écrite dans l'unité choisie : « 21,5 °C » ou « 70,7 °F ».
+String _temp(Units pUnits, double pCelsius) =>
+    '${_number(pUnits.fromCelsius(pCelsius))} ${pUnits.symbol}';
+
+/// Nombre seul, dans l'unité choisie, pour une borne suivie de l'unité d'une autre valeur.
+String _tempNumber(Units pUnits, double pCelsius) => _number(pUnits.fromCelsius(pCelsius));
+
 String _money(double pValue) => pValue.toStringAsFixed(2).replaceAll('.', ',');
 
 /// Caractères hors du jeu Latin-1 de la police standard, ramenés à un équivalent simple.
@@ -141,10 +149,10 @@ class _PageContent {
 
 String _f(double pValue) => pValue.toStringAsFixed(2);
 
-void _drawRoom(_PageContent pPage, RoomReport pRoom, double pTop) {
+void _drawRoom(_PageContent pPage, RoomReport pRoom, double pTop, Units pUnits) {
   pPage.text(pRoom.room, _margin, pTop - 14, pSize: 13, pBold: true);
   pPage.text(
-    'Maintenant : ${_number(pRoom.temp)} °C, humidité ${pRoom.humidity.round()} %',
+    'Maintenant : ${_temp(pUnits, pRoom.temp)}, humidité ${pRoom.humidity.round()} %',
     _margin,
     pTop - 30,
   );
@@ -156,7 +164,7 @@ void _drawRoom(_PageContent pPage, RoomReport pRoom, double pTop) {
     return;
   }
   pPage.text(
-    '$reportDays derniers jours : de ${_number(vMin)} à ${_number(vMax)} °C, '
+    '$reportDays derniers jours : de ${_tempNumber(pUnits, vMin)} à ${_temp(pUnits, vMax)}, '
     'humidité de ${pRoom.minHumidity!.round()} à ${pRoom.maxHumidity!.round()} %',
     _margin,
     pTop - 46,
@@ -164,12 +172,12 @@ void _drawRoom(_PageContent pPage, RoomReport pRoom, double pTop) {
   final vDays = pRoom.days.length > reportDays
       ? pRoom.days.sublist(pRoom.days.length - reportDays)
       : pRoom.days;
-  _drawCurve(pPage, vDays, pTop - 56);
+  _drawCurve(pPage, vDays, pTop - 56, pUnits);
 }
 
 /// Courbe de la température moyenne par jour dans un cadre de 90 points de haut dont le haut est à
 /// [pBoxTop] ; [pDays] n'est pas vide.
-void _drawCurve(_PageContent pPage, List<DayAverage> pDays, double pBoxTop) {
+void _drawCurve(_PageContent pPage, List<DayAverage> pDays, double pBoxTop, Units pUnits) {
   final vWidth = _pageWidth - 2 * _margin;
   final vBoxTop = pBoxTop;
   const vBoxHeight = _curveHeight;
@@ -187,13 +195,14 @@ void _drawCurve(_PageContent pPage, List<DayAverage> pDays, double pBoxTop) {
         vBoxBottom + 8 + (vDay.temp - vLow) / vSpan * (vBoxHeight - 16),
       ),
   ]);
-  pPage.text('${_number(vHigh)} °C', _margin + 4, vBoxTop - 10, pSize: 7);
-  pPage.text('${_number(vLow)} °C', _margin + 4, vBoxBottom + 3, pSize: 7);
+  pPage.text(_temp(pUnits, vHigh), _margin + 4, vBoxTop - 10, pSize: 7);
+  pPage.text(_temp(pUnits, vLow), _margin + 4, vBoxBottom + 3, pSize: 7);
   pPage.text('Température moyenne par jour', _margin + vWidth - 130, vBoxBottom - 10, pSize: 7);
 }
 
 /// PDF du bilan : titre et date sur la première page, quatre pièces par page.
-Uint8List buildReportPdf(List<RoomReport> pRooms, DateTime pNow) {
+Uint8List buildReportPdf(List<RoomReport> pRooms, DateTime pNow, {Units? pUnits}) {
+  final vUnits = pUnits ?? Units();
   final vPages = <_PageContent>[];
   for (var vStart = 0; vStart == 0 || vStart < pRooms.length; vStart += _roomsPerPage) {
     final vPage = _PageContent();
@@ -207,7 +216,7 @@ Uint8List buildReportPdf(List<RoomReport> pRooms, DateTime pNow) {
       vTop -= 60;
     }
     for (final vRoom in pRooms.skip(vStart).take(_roomsPerPage)) {
-      _drawRoom(vPage, vRoom, vTop);
+      _drawRoom(vPage, vRoom, vTop, vUnits);
       vTop -= _blockHeight;
     }
     vPages.add(vPage);
@@ -272,13 +281,14 @@ const _monthNames = [
 /// Texte qui coule de haut en bas sur des pages A4 : retour à la ligne vers 95 caractères et saut
 /// de page en bas.
 class _TextFlow {
-  _TextFlow(String pTitle, String pSubtitle) {
+  _TextFlow(String pTitle, String pSubtitle, {Units? pUnits}) : units = pUnits ?? Units() {
     pages.add(_current);
     _current.text(pTitle, _margin, _y - 18, pSize: 20, pBold: true);
     _current.text(pSubtitle, _margin, _y - 36);
     _y -= 66;
   }
 
+  final Units units;
   final pages = <_PageContent>[];
   var _current = _PageContent();
   var _y = _pageHeight - _margin;
@@ -295,7 +305,7 @@ class _TextFlow {
       pages.add(_current);
       _y = _pageHeight - _margin;
     }
-    _drawCurve(_current, pDays, _y);
+    _drawCurve(_current, pDays, _y, units);
     _y -= _curveHeight + 24;
   }
 
@@ -336,10 +346,13 @@ Uint8List buildMonthlyReportPdf(
   DateTime pNow, {
   MonthHeating? pHeating,
   List<BudgetItem> pExpenses = const [],
+  Units? pUnits,
 }) {
+  final vUnits = pUnits ?? Units();
   final vFlow = _TextFlow(
     'Rapport de ${_monthNames[pReport.month.month - 1]} ${pReport.month.year}',
     'Établi le ${_date(pNow)}',
+    pUnits: vUnits,
   );
   if (pHeating != null) {
     vFlow
@@ -371,8 +384,8 @@ Uint8List buildMonthlyReportPdf(
   }
   for (final vRoom in pReport.rooms) {
     vFlow.line(
-      '${vRoom.room} : moyenne ${_number(vRoom.meanTemp)} °C '
-      '(de ${_number(vRoom.minTemp)} à ${_number(vRoom.maxTemp)}), '
+      '${vRoom.room} : moyenne ${_temp(vUnits, vRoom.meanTemp)} '
+      '(de ${_tempNumber(vUnits, vRoom.minTemp)} à ${_tempNumber(vUnits, vRoom.maxTemp)}), '
       'humidité ${vRoom.meanHumidity.round()} %',
     );
   }
@@ -391,11 +404,13 @@ Uint8List buildMonthlyReportPdf(
 
 /// PDF du rapport d'une semaine : une ligne par pièce (moyenne, extrêmes, humidité, écart avec la
 /// semaine d'avant), puis les notes de la semaine.
-Uint8List buildWeeklyReportPdf(WeeklyReport pReport, DateTime pNow) {
+Uint8List buildWeeklyReportPdf(WeeklyReport pReport, DateTime pNow, {Units? pUnits}) {
+  final vUnits = pUnits ?? Units();
   final vEnd = DateTime(pReport.start.year, pReport.start.month, pReport.start.day + 6);
   final vFlow = _TextFlow(
     'Rapport de la semaine du ${_date(pReport.start)} au ${_date(vEnd)}',
     'Établi le ${_date(pNow)}',
+    pUnits: vUnits,
   )..line('Pièces', pBold: true, pSize: 13);
   if (pReport.rooms.isEmpty) {
     vFlow.line('Aucun relevé cette semaine.');
@@ -403,10 +418,10 @@ Uint8List buildWeeklyReportPdf(WeeklyReport pReport, DateTime pNow) {
   for (final vRoom in pReport.rooms) {
     final vDelta = vRoom.delta;
     vFlow.line(
-      '${vRoom.room} : moyenne ${_number(vRoom.meanTemp)} °C '
-      '(de ${_number(vRoom.minTemp)} à ${_number(vRoom.maxTemp)}), '
+      '${vRoom.room} : moyenne ${_temp(vUnits, vRoom.meanTemp)} '
+      '(de ${_tempNumber(vUnits, vRoom.minTemp)} à ${_tempNumber(vUnits, vRoom.maxTemp)}), '
       'humidité ${vRoom.meanHumidity.round()} %'
-      '${vDelta == null ? '' : ', ${vDelta >= 0 ? '+' : '-'}${_number(vDelta.abs())} °C sur la semaine d\'avant'}',
+      '${vDelta == null ? '' : ', ${vDelta >= 0 ? '+' : '-'}${_number(vUnits.deltaFromCelsius(vDelta.abs()))} ${vUnits.symbol} sur la semaine d\'avant'}',
     );
   }
   vFlow
@@ -424,8 +439,13 @@ Uint8List buildWeeklyReportPdf(WeeklyReport pReport, DateTime pNow) {
 
 /// PDF du bilan d'une année : chauffage des mois chiffrables, dépenses de chantier par pièce, une
 /// ligne par pièce (moyenne, extrêmes, humidité, mois le plus chaud et le plus froid), puis les notes.
-Uint8List buildAnnualReportPdf(AnnualReport pReport, DateTime pNow) {
-  final vFlow = _TextFlow('Bilan de l\'année ${pReport.year}', 'Établi le ${_date(pNow)}');
+Uint8List buildAnnualReportPdf(AnnualReport pReport, DateTime pNow, {Units? pUnits}) {
+  final vUnits = pUnits ?? Units();
+  final vFlow = _TextFlow(
+    'Bilan de l\'année ${pReport.year}',
+    'Établi le ${_date(pNow)}',
+    pUnits: vUnits,
+  );
   final vHeating = pReport.heating;
   if (vHeating != null) {
     vFlow
@@ -464,8 +484,8 @@ Uint8List buildAnnualReportPdf(AnnualReport pReport, DateTime pNow) {
   }
   for (final vRoom in pReport.rooms) {
     vFlow.line(
-      '${vRoom.room} : moyenne ${_number(vRoom.meanTemp)} °C '
-      '(de ${_number(vRoom.minTemp)} à ${_number(vRoom.maxTemp)}), '
+      '${vRoom.room} : moyenne ${_temp(vUnits, vRoom.meanTemp)} '
+      '(de ${_tempNumber(vUnits, vRoom.minTemp)} à ${_tempNumber(vUnits, vRoom.maxTemp)}), '
       'humidité ${vRoom.meanHumidity.round()} %, '
       'le plus chaud en ${_monthNames[vRoom.warmestMonth - 1]}, '
       'le plus froid en ${_monthNames[vRoom.coldestMonth - 1]}',
@@ -533,15 +553,17 @@ Uint8List buildSiteJournalPdf(
 
 /// PDF d'une fiche de pièce, à imprimer ou à donner pour un devis : niveau, surface, hauteur et
 /// volume, capteurs, mesures de la semaine, courbe de la température moyenne par jour ([pDays]) et
-/// notes. Les nombres sont donnés au dixième, en °C.
+/// notes. Les nombres sont donnés au dixième, dans l'unité choisie (°C par défaut).
 Uint8List buildRoomSheetPdf(
   RoomSheet pSheet,
   DateTime pNow, {
   List<DayAverage> pDays = const [],
   List<BudgetItem> pBudget = const [],
   double? pPlanned,
+  Units? pUnits,
 }) {
-  final vFlow = _TextFlow('Pièce : ${pSheet.room}', 'Établie le ${_date(pNow)}');
+  final vUnits = pUnits ?? Units();
+  final vFlow = _TextFlow('Pièce : ${pSheet.room}', 'Établie le ${_date(pNow)}', pUnits: vUnits);
   if (pSheet.floor != null) {
     vFlow.line('Niveau : ${pSheet.floor}');
   }
@@ -562,12 +584,12 @@ Uint8List buildRoomSheetPdf(
   vFlow.line(
     pSheet.temp == null
         ? 'Pas de relevé récent.'
-        : 'Maintenant : ${_number(pSheet.temp!)} °C, humidité ${pSheet.humidity!.round()} %',
+        : 'Maintenant : ${_temp(vUnits, pSheet.temp!)}, humidité ${pSheet.humidity!.round()} %',
   );
   if (pSheet.tempMin != null) {
     vFlow.line(
-      '${pSheet.days} derniers jours : de ${_number(pSheet.tempMin!)} à ${_number(pSheet.tempMax!)} °C, '
-      'moyenne ${_number(pSheet.tempMean!)} °C (${pSheet.readingCount} relevés)',
+      '${pSheet.days} derniers jours : de ${_tempNumber(vUnits, pSheet.tempMin!)} à ${_temp(vUnits, pSheet.tempMax!)}, '
+      'moyenne ${_temp(vUnits, pSheet.tempMean!)} (${pSheet.readingCount} relevés)',
     );
   }
   vFlow.gap(6);

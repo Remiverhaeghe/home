@@ -13,6 +13,9 @@ import '../logic/home_tone.dart';
 import '../logic/house_trend.dart';
 import '../logic/reading.dart';
 import '../logic/room_link.dart';
+import '../logic/house_plan.dart';
+import '../logic/plan_badges.dart';
+import '../logic/sensor_drift.dart';
 import '../state/ac_controller.dart';
 import '../state/dashboard_prefs_controller.dart';
 import '../state/house_controller.dart';
@@ -204,6 +207,11 @@ class DashboardScreen extends StatelessWidget {
         house: vHouse,
         onOpen: onOpenPlan,
         infos: deviceInfos?.call() ?? const [],
+        badges: planBadges(
+          pAlerts: dashboardAlerts(controller.sensors, vHouse, clock()),
+          pRooms: sensorRooms(vHouse),
+          pPlanRooms: [for (final vRoom in housePlan?.plan.rooms ?? const <PlanRoom>[]) vRoom.name],
+        ),
       ),
       DashBlock.favorites => DashboardFavoritesBlock(
         favorites: prefs?.prefs.favorites ?? const [],

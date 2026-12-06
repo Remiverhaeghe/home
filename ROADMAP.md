@@ -35,7 +35,7 @@ Home sur un écran dans la pièce principale, avec une vue 3D de la maison et la
 - [x] Lieu de la maison saisi à la main et emplacement des capteurs (pièce, niveau, extérieur), liste groupée par niveau
 - [x] Sauvegarde et restauration de toute la configuration en un fichier
 - [x] Thème clair et taille du texte au choix
-- [ ] Unités (°F, 12 h) : le formateur unique existe ; Onecta, les conseils de prévision et les règles de fenêtre le suivent, les alertes de gel des écrans le suivent aussi ; il reste les rapports, les PDF, les notifications du service d'arrière-plan (qui ne lisent pas les réglages d'affichage) et les seuils écrits en °C
+- [ ] Unités (°F, 12 h) : le formateur unique existe ; Onecta, les conseils de prévision et les règles de fenêtre le suivent, les alertes de gel des écrans le suivent aussi ; les PDF suivent (bilan, rapports de la semaine, du mois et de l'année, fiche de pièce) ; il reste les textes du journal des commandes (écrits en °C au moment de la commande) et les seuils écrits en °C dans les aides
 - [x] Deux capteurs sur les mêmes courbes, notes datées avec effet avant et après
 - [ ] Bilan mensuel en PDF : demande une bibliothèque PDF à ajouter et à vérifier en CI
 - [x] Écran des pièces : mesure du moment, pièce la plus fraîche et la plus humide, humidité visée par pièce, conseils d'aération
@@ -244,5 +244,18 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [ ] Pièce : vue 3D en perspective qu'on fait tourner, dessinée à la main sans bibliothèque (rampants faits dans la coupe ; mezzanine et murs 3D suivant le rampant restent à faire)
 - [ ] Pièce : cadran de 24 h (heures creuses, soleil, objectif « prête à 19 h ») et frise de la journée de toutes les pièces
 - [x] Accueil : fond teinté selon l'état de la maison et bandeau de synthèse (plage de températures, ce qui chauffe). « Ce qui est ouvert » attend un état des Velux et du garage, que leurs boutons ne donnent pas
-- [ ] Plan : alertes dessinées sur la pièce concernée (fenêtre ouverte, gel, Velux ouvert sous la pluie)
+- [x] Plan : pastilles d'alerte sur la pièce concernée (gel, fenêtre ouverte) sur l'accueil
+- [ ] Plan : pastille « Velux ouvert sous la pluie » (il faut relier l'état estimé du Velux à sa pièce et aux prévisions de pluie) et pastilles sur le plan complet
 - [ ] Tablette murale : plan et frise en grand, atténuation de nuit
+
+## Évolutions du 6 décembre 2026 (huit lots)
+
+- [x] 1, anticiper le soleil : conseil de baisser le chauffage ou de fermer les volets quand le rayonnement prévu va faire monter la pièce (`solar_gain.dart`, rayonnement Open-Meteo, mêmes coordonnées)
+- [x] 2, air chaud en hauteur : l'écart sol/hauteur par pièce et son conseil existaient déjà (`room_spots.dart`) ; le second calcul, en mètres, est retiré
+- [x] 3, Velux et garage : position estimée d'après les appuis (confirmée, estimée, douteuse), boutons « C'est ouvert / C'est fermé », ouverture partagée entre boutons directionnels
+- [x] 4, à distance : alerte « téléphone relais muet » au bout de trois heures sans relevé
+- [x] 5, alertes plus calmes : capteurs muets, figés ou clims injoignables regroupés à partir de trois
+- [x] 6, scénarios Nuit et Aération : ils existaient ; la bannière « Avant de dormir » liste les ouvertures à vérifier
+- [x] 7, widget du plan : pièces d'un étage colorées par température, un toucher change d'étage, relu toutes les cinq minutes ; l'essai sur téléphone est dans `docs/verification-android.md`
+- [x] 8, dérive d'interface : le job Captures liste les écrans modifiés dans le résumé de la PR (non bloquant)
+- [x] `PinRoomActivity.kt` versionnée (elle était exclue par le `.gitignore`)
