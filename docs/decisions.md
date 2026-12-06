@@ -1088,3 +1088,8 @@ Décision : `room_alerts.dart` range les alertes déjà calculées par `dashboar
 Contexte : pour régler la clim du salon, il fallait quitter la fiche du salon pour le plan ou l'onglet Appareils.
 Décision : `room_devices.dart` range les appareils d'une pièce (posés dessus sur le plan, puis ceux que l'appli y range déjà) ; `RoomDevicesSection` les montre avec `DeviceControls`, les mêmes commandes que la feuille d'un appareil du plan, extraites pour ne pas les écrire deux fois. Les commandes passent par `PlanCommands`, donc budget Onecta, lecture seule et pauses entre appuis s'appliquent comme ailleurs.
 Écarté : une copie des boutons dans la fiche (deux comportements à tenir à jour) ; un écran Appareils filtré par pièce (c'est justement le détour qu'on retire).
+## 2026-12-06 : les favoris vivent dans le fichier de l'accueil
+
+Contexte : épingler une clim ou une pièce sur l'accueil demandait un endroit où ranger la liste.
+Décision : `accueil.json` reçoit une liste `favorites` de clés texte (`piece:<nom>`, `appareil:<type>:<ref>`) ; un favori dont la source a disparu n'est pas montré, sans être effacé, pour qu'une clim déconnectée un soir retrouve sa place. Le bloc `favorites` apparaît au premier favori, après le bandeau d'état, car un accueil déjà personnalisé ne reçoit pas les nouveaux blocs de départ.
+Écarté : un fichier de plus (l'accueil est déjà relu et écrit de façon sûre) ; des favoris par clé numérique (une clé lisible se débogue dans le fichier).
