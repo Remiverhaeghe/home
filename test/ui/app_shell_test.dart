@@ -74,7 +74,7 @@ void main() {
     expect(find.textContaining('81 %'), findsOneWidget);
   });
 
-  testWidgets('les onglets mènent aux capteurs et aux réglages, l'accueil n'a plus de bouton vers les capteurs', (
+  testWidgets('les onglets mènent aux capteurs et aux réglages, l\'accueil n\'a plus de bouton vers les capteurs', (
     pTester,
   ) async {
     await open(pTester, pWithLog: true);
