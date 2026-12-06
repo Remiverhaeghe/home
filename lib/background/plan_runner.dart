@@ -31,6 +31,7 @@ import '../storage/onecta_store.dart';
 import '../storage/pellet_runs_store.dart';
 import '../storage/pellet_store.dart';
 import '../storage/goal_store.dart';
+import '../storage/pause_store.dart';
 import '../storage/plan_store.dart';
 import '../storage/probe_store.dart';
 import '../storage/scene_runs_store.dart';
@@ -67,6 +68,7 @@ class PlanRunner {
       _ac,
       _sensors,
       goalStore: FileGoalStore(pFolder),
+      pauseStore: FilePauseStore(pFolder),
     );
     if (pOnectaLink != null) {
       _onecta = OnectaController(

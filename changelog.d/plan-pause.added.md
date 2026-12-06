@@ -1,0 +1,1 @@
+- Plan : un bouton « Pause du plan » dans les actions rapides de l'accueil laisse la main 3 h, 8 h ou jusqu'à demain 6 h. Pendant la pause, ni l'appli ni le service d'arrière-plan n'envoient de commande aux clims ; le bouton devient « Reprendre le plan » avec l'heure de fin. La pause automatique de 3 h après un geste manuel reste.

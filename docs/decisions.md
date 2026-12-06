@@ -1047,6 +1047,11 @@ Décision : `room_day_dial.dart` moyenne, par heure d'horloge, les relevés de t
 Contexte : la vue 3D (`room_view_3d.dart`) existait sans être affichée.
 Décision : `RoomViews` la place sous la vue de côté, avec la même hauteur (fiche, sinon 2,5 m) et le même étagement de 0,3 °C par mètre, pour que les deux vues montrent la même estimation. On la fait tourner au doigt, un bouton la remet de face.
 Écarté : un écran séparé (la fiche montre déjà dessus, côté et 3D d'un coup d'œil).
+## 2026-12-06 : une pause du plan choisie par l'utilisateur
+
+Contexte : la pause automatique de 3 h après un geste manuel ne couvre ni une soirée où l'on veut tout régler soi-même, ni une nuit.
+Décision : `plan_pause.dart` porte la règle (3 h, 8 h, jusqu'à 6 h du matin) ; la fin de pause vit dans `pause-plan.json`, un fichier à part comme les objectifs, que l'appli et le service relisent à chaque tour. `tick` et `tickOnecta` n'envoient plus rien en pause, les alertes continuent.
+Écarté : un champ de plus dans `PlanSettings` (treize constructeurs à recopier, et le service ne relit pas ces réglages à chaque tour).
 
 ## 2026-12-06 : le journal dit ce que raconte une exception simple
 
