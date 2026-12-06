@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/dashboard_prefs.dart';
 import 'package:home/logic/house.dart';
 import 'package:home/logic/house_plan.dart';
 import 'package:home/logic/pellet.dart';
@@ -11,12 +12,14 @@ import 'package:home/logic/site_budget.dart';
 import 'package:home/logic/notes.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/state/house_controller.dart';
+import 'package:home/state/dashboard_prefs_controller.dart';
 import 'package:home/state/notes_controller.dart';
 import 'package:home/state/pellet_controller.dart';
 import 'package:home/state/plan_devices.dart';
 import 'package:home/state/site_budget_controller.dart';
 import 'package:home/state/sensors_controller.dart';
 import 'package:home/storage/house_store.dart';
+import 'package:home/storage/dashboard_prefs_store.dart';
 import 'package:home/storage/note_photos.dart';
 import 'package:home/storage/pellet_store.dart';
 import 'package:home/storage/notes_store.dart';
@@ -627,5 +630,56 @@ void main() {
     );
 
     expect(find.byKey(const Key('room-devices')), findsNothing);
+  });
+
+  testWidgets('l\'étoile de la fiche épingle la pièce et ses appareils sur l\'accueil', (
+    pTester,
+  ) async {
+    _tall(pTester);
+    final (vSensors, vHouse) = await build();
+    final vPrefs = DashboardPrefsController(MemoryDashboardPrefsStore());
+    await vPrefs.load();
+    final vPellet = PelletController(
+      MemoryPelletStore(
+        const PelletStove(name: 'Poêle', host: '192.168.1.60', serial: 'S', password: 'P'),
+      ),
+      FakePelletLink(),
+    );
+    await vPellet.load();
+
+    await pTester.pumpWidget(
+      localized(
+        RoomSheetScreen(
+          room: 'Salon',
+          sensors: vSensors,
+          house: vHouse,
+          deviceInfos: () => const [
+            PlanDeviceInfo(
+              kind: PlanDeviceKind.stove,
+              ref: 'poele',
+              name: 'Poêle',
+              on: true,
+              room: 'Salon',
+            ),
+          ],
+          commands: PlanCommands(pellet: vPellet),
+          favorites: vPrefs,
+          clock: () => vNow,
+        ),
+      ),
+    );
+
+    await pTester.tap(find.byKey(const Key('sheet-favorite')));
+    await pTester.pump();
+    await pTester.tap(find.byKey(const Key('room-device-poele-favorite')));
+    await pTester.pump();
+
+    expect(vPrefs.isFavorite('piece:Salon'), isTrue);
+    expect(vPrefs.isFavorite('appareil:stove:poele'), isTrue);
+    expect(find.byIcon(Icons.star), findsNWidgets(2));
+
+    await pTester.tap(find.byKey(const Key('sheet-favorite')));
+    await pTester.pump();
+    expect(vPrefs.isFavorite('piece:Salon'), isFalse);
   });
 }

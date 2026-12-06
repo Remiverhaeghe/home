@@ -48,6 +48,25 @@ class DashboardPrefsController extends ChangeNotifier {
     return _change(vShown);
   }
 
+  /// Dit si la pièce ou l'appareil de clé [pKey] est épinglé sur l'accueil.
+  bool isFavorite(String pKey) => _prefs.favorites.contains(pKey);
+
+  /// Épingle ou retire un favori. Le premier favori fait apparaître le bloc sur un accueil qui ne
+  /// le montrait pas, juste après le bandeau d'état.
+  Future<void> toggleFavorite(String pKey) async {
+    final vFavorites = [..._prefs.favorites];
+    final vShown = [..._prefs.shown];
+    if (!vFavorites.remove(pKey)) {
+      vFavorites.add(pKey);
+      if (!vShown.contains(DashBlock.favorites)) {
+        vShown.insert(vShown.indexOf(DashBlock.status) + 1, DashBlock.favorites);
+      }
+    }
+    _prefs = _prefs.copyWith(shown: vShown, favorites: vFavorites);
+    await _store.save(_prefs);
+    notifyListeners();
+  }
+
   Future<void> reset() => _change(defaultDashBlocks);
 
   /// Choisit l'onglet ouvert au lancement.

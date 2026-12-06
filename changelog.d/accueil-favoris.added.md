@@ -1,0 +1,1 @@
+- Accueil : un bloc « Favoris » réunit les pièces et les appareils (clim, poêle, relais) épinglés depuis leur fiche par l'étoile. Un appareil épinglé garde ses commandes sur l'accueil ; une pièce épinglée ouvre sa fiche. Le premier favori fait apparaître le bloc, même sur un accueil déjà personnalisé.

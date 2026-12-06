@@ -119,4 +119,42 @@ void main() {
       isNull,
     );
   });
+
+  test('les favoris s\'écrivent, se relisent, sans doublon ni valeur vide', () {
+    final vPrefs = DashboardPrefs(
+      favorites: [roomFavorite('Salon'), deviceFavorite('onecta', 'abc')],
+    );
+
+    expect(parseDashboardPrefs(dashboardPrefsJson(vPrefs)).favorites, [
+      'piece:Salon',
+      'appareil:onecta:abc',
+    ]);
+    expect(
+      parseDashboardPrefs('{"shown":[],"favorites":["a","a","",3]}').favorites,
+      ['a'],
+    );
+    expect(parseDashboardPrefs('{"shown":[]}').favorites, isEmpty);
+  });
+
+  test('épingler un favori montre le bloc après le bandeau, le retirer garde le bloc', () async {
+    final vController = DashboardPrefsController(
+      MemoryDashboardPrefsStore(
+        const DashboardPrefs(shown: [DashBlock.today, DashBlock.status, DashBlock.house]),
+      ),
+    );
+    await vController.load();
+
+    await vController.toggleFavorite(roomFavorite('Salon'));
+    expect(vController.isFavorite('piece:Salon'), isTrue);
+    expect(vController.prefs.shown, [
+      DashBlock.today,
+      DashBlock.status,
+      DashBlock.favorites,
+      DashBlock.house,
+    ]);
+
+    await vController.toggleFavorite(roomFavorite('Salon'));
+    expect(vController.isFavorite('piece:Salon'), isFalse);
+    expect(vController.prefs.shown, contains(DashBlock.favorites));
+  });
 }
