@@ -38,6 +38,25 @@ String newDeviceTag(Random pRandom) {
 bool exchangeDue(DateTime? pLast, DateTime pNow) =>
     pLast == null || pNow.difference(pLast) >= exchangeEvery;
 
+/// Au-delà de ce délai sans relevé venu du relais, Home le dit : le téléphone relais est éteint,
+/// sans Bluetooth ou hors Wi-Fi, et plus rien ne remonte pendant l'absence.
+const relaySilentAfter = Duration(hours: 3);
+
+/// Alerte « téléphone relais muet » à l'instant [pNow], d'après le relevé le plus récent venu du
+/// relais [pLastRelayReading]. Null quand aucun relevé n'est jamais venu (pas de relais installé)
+/// ou que le dernier est assez récent. La valeur est le nombre d'heures de silence.
+SensorAlert? relayPhoneSilentAlert(DateTime? pLastRelayReading, DateTime pNow) {
+  if (pLastRelayReading == null || pNow.difference(pLastRelayReading) < relaySilentAfter) {
+    return null;
+  }
+
+  return SensorAlert(
+    sensorName: 'Téléphone relais',
+    kind: AlertKind.relayPhoneSilent,
+    value: pNow.difference(pLastRelayReading).inHours.toDouble(),
+  );
+}
+
 /// Date du relevé le plus récent de tous les capteurs, null sans relevé.
 DateTime? latestReading(List<Sensor> pSensors) {
   DateTime? rLatest;

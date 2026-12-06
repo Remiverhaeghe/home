@@ -1,0 +1,1 @@
+- Téléphone relais : si plus aucun relevé n'arrive du relais depuis trois heures, le téléphone de poche le signale (« Téléphone relais muet depuis 4 h »). L'alerte entre dans l'historique et ne se répète pas avant six heures.

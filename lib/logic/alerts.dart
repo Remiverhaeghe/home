@@ -40,6 +40,9 @@ enum AlertKind {
 
   /// Pièce restée longtemps dans l'air humide, et qui l'est encore : risque de moisissure.
   mold,
+
+  /// Le téléphone relais, resté à la maison, ne dépose plus ses relevés dans le dossier d'échange.
+  relayPhoneSilent,
 }
 
 /// Gravité d'une alerte : elle décide du canal de notification et de ce qui passe la nuit.
@@ -54,7 +57,8 @@ AlertLevel defaultAlertLevel(AlertKind pKind) => switch (pKind) {
   AlertKind.stuck ||
   AlertKind.stoveNoEffect ||
   AlertKind.acNoEffect ||
-  AlertKind.acUnreachable => AlertLevel.important,
+  AlertKind.acUnreachable ||
+  AlertKind.relayPhoneSilent => AlertLevel.important,
   AlertKind.ventilate ||
   AlertKind.maintenance ||
   AlertKind.airing ||
@@ -346,6 +350,7 @@ String alertSummary(List<SensorAlert> pAlerts, {Units? pUnits}) => pAlerts
         AlertKind.stockLow => 'Pellets bientôt épuisés',
         AlertKind.drift => 'Dérive : ${pAlert.display}',
         AlertKind.mold => 'Risque de moisissure : ${pAlert.display}',
+        AlertKind.relayPhoneSilent => 'Téléphone relais muet depuis ${(pAlert.value ?? 0).round()} h',
       },
     )
     .join(' · ');

@@ -77,6 +77,7 @@ Future<ExchangeReadResult> readExchangeFolder({
         lastRelayReading: vRelayReading,
       ),
     );
+    await _warnIfRelaySilent(pFiles, pNotifier, vRelayReading, pNow, pDetail);
     await pDetail?.note(
       'echange',
       'lecture faite : ${vExports.length} appareil(s), $vSensors capteur(s), ${vNew.length} alerte(s) nouvelle(s)',
@@ -97,4 +98,29 @@ Future<ExchangeReadResult> readExchangeFolder({
 
     return ExchangeReadResult(problem: vProblem);
   }
+}
+
+/// Prévient quand le téléphone relais ne dépose plus rien. L'alerte entre dans l'historique comme
+/// les autres, donc elle ne se répète pas avant [alertHistoryRepeat] ; la notification ne part que
+/// si elle est nouvelle.
+Future<void> _warnIfRelaySilent(
+  BackgroundFiles pFiles,
+  AlertNotifier? pNotifier,
+  DateTime? pLastRelayReading,
+  DateTime pNow,
+  DetailLog? pDetail,
+) async {
+  final vAlert = relayPhoneSilentAlert(pLastRelayReading, pNow);
+  if (vAlert == null) {
+    return;
+  }
+  final vHistory = await pFiles.loadAlertHistory();
+  final vNext = appendAlerts(vHistory, [vAlert], pNow);
+  final vIsNew = vNext.isNotEmpty && vNext.last.at == pNow && vNext.last.kind == vAlert.kind;
+  if (!vIsNew) {
+    return;
+  }
+  await pFiles.saveAlertHistory(vNext);
+  await pNotifier?.show([vAlert], await pFiles.alertLevels());
+  await pDetail?.note('echange', 'le relais ne dépose plus depuis ${vAlert.value!.round()} h');
 }
