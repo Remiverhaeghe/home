@@ -173,6 +173,7 @@ class PlanScreen extends StatelessWidget {
       AlertKind.drift => pTexts.planAlertDrift(pAlert.sensorName),
       AlertKind.mold => pTexts.planAlertMold(pAlert.sensorName),
       AlertKind.relayPhoneSilent => pTexts.planAlertRelaySilent(vValue.round()),
+      AlertKind.relayOpenAway => pTexts.planAlertRelayOpenAway(pAlert.sensorName),
     };
   }
 

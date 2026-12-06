@@ -1141,6 +1141,11 @@ Contexte : le widget natif ne peut pas réutiliser les widgets Flutter du plan ;
 Décision : le relevé en arrière-plan écrit `plan-widget.json` (zones en mm, température, couleur ARGB) à côté de `widget.json` ; le Kotlin ne calcule rien, il met à l'échelle et dessine. Un étage à la fois : par défaut celui qui a le plus de pièces relevées, puis un toucher passe au suivant (le choix est gardé dans les préférences du widget). Sans plan ou sans relevé, le fichier est supprimé et le widget le dit.
 Écarté : copier l'échelle de couleurs en Kotlin (deux sources à garder d'accord ; un test vérifie que la copie Dart suit `plan_heat.dart`) ; un widget par étage ; un toucher sur une pièce précise (une image n'a pas de zones cliquables).
 
+## 2026-12-07 : une ouverture ne se ferme seule que si l'utilisateur l'a demandé
+
+Contexte : Velux et garage restent parfois ouverts quand la maison se vide ; la position n'est qu'une estimation.
+Décision : réglage par bouton, « rien » par défaut. `relayAwayTasks` ne ferme que si la position est ouverte avec une confiance confirmée ou estimée, si l'appui ferme (fermer ou bascule) et si ce n'est pas le garage ; sinon la tâche devient une alerte, une par ouverture et par absence. Exécuté dans l'appli et dans le service d'arrière-plan, comme l'arrêt du poêle.
+Écarté : fermer sur position douteuse (une bascule pourrait ouvrir) ; fermer le garage (la confirmation à chaque commande reste la règle) ; une consigne globale pour tous les relais (un Velux de cave et un Velux de chambre n'ont pas le même risque).
 ## 2026-12-07 : pastilles d'alerte du plan, gel et fenêtre d'abord
 
 Contexte : les alertes se lisent dans une liste ; le plan montre la température mais pas où ça ne va pas.

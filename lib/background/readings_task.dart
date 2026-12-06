@@ -17,6 +17,7 @@ import '../net/daikin_link.dart';
 import '../net/onecta_link.dart';
 import '../net/pc_link.dart';
 import '../net/pellet_link.dart';
+import '../net/relay_link.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import '../storage/error_log_store.dart';
@@ -137,6 +138,10 @@ class ReadingsTaskHandler extends TaskHandler {
           responses: FileResponseLog(pFolder),
         ),
         pOnectaLink: HttpOnectaLink(detail: FileDetailLog(pFolder)),
+        pRelayLink: HttpRelayLink(
+          detail: FileDetailLog(pFolder),
+          responses: FileResponseLog(pFolder),
+        ),
       );
       final vAlerts = await vRunner.run(DateTime.now(), pDetail: pDetail);
       if (vAlerts.isNotEmpty) {

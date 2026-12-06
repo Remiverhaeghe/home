@@ -286,6 +286,7 @@ class _AddDialogState extends State<_AddDialog> {
   late var _kind = widget.kinds.first;
   var _model = RelayModel.shellyGen2;
   var _action = RelayAction.toggle;
+  var _away = RelayAwayPolicy.leave;
 
   @override
   void dispose() {
@@ -315,6 +316,18 @@ class _AddDialogState extends State<_AddDialog> {
     RelayAction.stop => pTexts.relayActionStop,
   };
 
+  String _awayLabel(AppLocalizations pTexts, RelayAwayPolicy pPolicy) => switch (pPolicy) {
+    RelayAwayPolicy.leave => pTexts.relayAwayLeave,
+    RelayAwayPolicy.notify => pTexts.relayAwayNotify,
+    RelayAwayPolicy.close => pTexts.relayAwayClose,
+  };
+
+  /// La porte de garage ne se ferme jamais seule : seuls « rien » et « prévenir » lui sont offerts.
+  List<RelayAwayPolicy> get _awayChoices => [
+    for (final vPolicy in RelayAwayPolicy.values)
+      if (vPolicy != RelayAwayPolicy.close || _kind != RelayKind.garage) vPolicy,
+  ];
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -342,7 +355,12 @@ class _AddDialogState extends State<_AddDialog> {
                   for (final vKind in widget.kinds)
                     DropdownMenuItem(value: vKind, child: Text(_kindLabel(vTexts, vKind))),
                 ],
-                onChanged: (pKind) => setState(() => _kind = pKind ?? _kind),
+                onChanged: (pKind) => setState(() {
+                  _kind = pKind ?? _kind;
+                  if (_kind == RelayKind.garage && _away == RelayAwayPolicy.close) {
+                    _away = RelayAwayPolicy.notify;
+                  }
+                }),
               ),
             DropdownButtonFormField<RelayModel>(
               initialValue: _model,
@@ -369,6 +387,20 @@ class _AddDialogState extends State<_AddDialog> {
                 helperText: vTexts.relayTargetHelp,
                 helperMaxLines: 3,
               ),
+            ),
+            DropdownButtonFormField<RelayAwayPolicy>(
+              key: const Key('relay-away'),
+              initialValue: _away,
+              decoration: InputDecoration(
+                labelText: vTexts.relayAway,
+                helperText: vTexts.relayAwayHelp,
+                helperMaxLines: 3,
+              ),
+              items: [
+                for (final vPolicy in _awayChoices)
+                  DropdownMenuItem(value: vPolicy, child: Text(_awayLabel(vTexts, vPolicy))),
+              ],
+              onChanged: (pPolicy) => setState(() => _away = pPolicy ?? _away),
             ),
             TextField(
               controller: _channel,
@@ -397,6 +429,7 @@ class _AddDialogState extends State<_AddDialog> {
               pulseSeconds: int.tryParse(_pulse.text.trim()) ?? 1,
               action: _action,
               target: _target.text.trim().isEmpty ? null : _target.text.trim(),
+              awayPolicy: _away,
             ),
           ),
           child: Text(vTexts.save),

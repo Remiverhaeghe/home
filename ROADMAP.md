@@ -44,7 +44,7 @@ Home sur un écran dans la pièce principale, avec une vue 3D de la maison et la
 - [x] Périodes de mesure d'un capteur (trous de deux jours), séparées en capteurs à part pour les ranger dans leur pièce
 - [x] Clim et poêle sans conflit (sauf grand froid), poêle éteint pendant l'absence
 - [x] Estimation de consommation de pellets : heures de marche relevées et débit saisi
-- [ ] Relais (Velux, garage) mis en position sûre pendant l'absence : à décider commande par commande
+- [x] Relais (Velux, garage) pendant l'absence : réglage par bouton (rien, prévenir, fermer), la porte de garage ne se ferme jamais seule (docs/relais.md)
 - [x] Capteurs de température du poêle et des clims utilisés comme relevés de pièce : chaque capteur garde sa place dans la pièce (position, ex. près du poêle, au plafond, au sol) pour une analyse plus fine (écarts dans la pièce, stratification, effet du poêle)
 
 - [x] Embellir Réglages et À propos (entrées en cartes) ; reste : les sections internes (mode, accès, sauvegarde, pont PC)

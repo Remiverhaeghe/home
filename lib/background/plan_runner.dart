@@ -8,6 +8,7 @@ import '../logic/probes.dart';
 import '../net/daikin_link.dart';
 import '../net/onecta_link.dart';
 import '../net/pellet_link.dart';
+import '../net/relay_link.dart';
 import '../state/ac_controller.dart';
 import '../state/command_log.dart';
 import '../state/onecta_controller.dart';
@@ -17,6 +18,7 @@ import '../state/plan_controller.dart';
 import '../state/plan_devices.dart';
 import '../state/scene_scheduler.dart';
 import '../state/probe_recorder.dart';
+import '../state/relay_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/ac_runs_store.dart';
 import '../storage/ac_store.dart';
@@ -34,6 +36,7 @@ import '../storage/goal_store.dart';
 import '../storage/pause_store.dart';
 import '../storage/plan_store.dart';
 import '../storage/probe_store.dart';
+import '../storage/relay_store.dart';
 import '../storage/scene_runs_store.dart';
 import '../storage/sensor_store.dart';
 
@@ -50,6 +53,7 @@ class PlanRunner {
     required DaikinLink pLink,
     PelletLink? pPelletLink,
     OnectaLink? pOnectaLink,
+    RelayLink? pRelayLink,
   }) : _folder = pFolder,
        _files = BackgroundFiles(pFolder),
        _sensorFile = FileSensorStore(File('${pFolder.path}/capteurs.json')),
@@ -89,6 +93,15 @@ class PlanRunner {
         ], pAt),
       );
     }
+    if (pRelayLink != null) {
+      _relays = RelayController(
+        FileRelayStore(File('${pFolder.path}/relais.json')),
+        pRelayLink,
+        detail: FileDetailLog(pFolder),
+        commands: vCommands,
+        stateStore: FileRelayStateStore(File('${pFolder.path}/relais-etat.json')),
+      );
+    }
     if (pPelletLink != null) {
       _pellet = PelletController(
         FilePelletStore(File('${pFolder.path}/poele.json')),
@@ -108,6 +121,7 @@ class PlanRunner {
   late final AcController _ac;
   late final PlanController _plan;
   PelletController? _pellet;
+  RelayController? _relays;
   OnectaController? _onecta;
 
   /// Un tour : renvoie les alertes apparues, ou une liste vide quand l'appli est ouverte (c'est
@@ -153,7 +167,7 @@ class PlanRunner {
     final vProbes = FileProbeStore(File('${_folder.path}/sondes.json'));
     await recordProbes(pStore: vProbes, pAc: _ac, pPellet: _pellet, pNow: pNow);
 
-    final vAlerts = await _plan.tick(pNow);
+    final vTickAlerts = await _plan.tick(pNow);
     if (vOnecta != null) {
       final vSent = await _plan.tickOnecta(pNow, vOnecta, vProbes);
       if (vSent > 0) {
@@ -161,9 +175,24 @@ class PlanRunner {
       }
     }
     await _dueScenes(pNow, vHouse, pDetail);
+    final vRelays = _relays;
+    final vRelayAlerts = vRelays == null ? const <SensorAlert>[] : await _awayRelays(vRelays, pNow);
+    final vAlerts = [...vTickAlerts, ...vRelayAlerts];
     await pDetail?.note('plan', 'plan appliqué, ${vAlerts.length} alerte(s)');
 
     return vAlerts;
+  }
+
+  /// Pendant une absence, ferme les ouvertures demandées et signale les autres. Un échec ici ne doit
+  /// jamais arrêter le plan.
+  Future<List<SensorAlert>> _awayRelays(RelayController pRelays, DateTime pNow) async {
+    try {
+      await pRelays.load();
+
+      return await pRelays.handleAway(pAway: _plan.vacation?.isActiveAt(pNow) ?? false);
+    } on Object {
+      return const [];
+    }
   }
 
   /// Joue les scènes à heure fixe arrivées à échéance. Un échec ici ne doit jamais arrêter le plan.

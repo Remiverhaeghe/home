@@ -12,6 +12,10 @@ enum RelayKind { garage, velux, other }
 /// télécommande à une touche), ou une touche dédiée à monter, descendre ou arrêter.
 enum RelayAction { toggle, open, close, stop }
 
+/// Ce que Home fait de cette ouverture quand la maison est en absence : rien, prévenir si elle
+/// semble ouverte, ou la fermer. Rien par défaut ; la porte de garage ne se ferme jamais seule.
+enum RelayAwayPolicy { leave, notify, close }
+
 /// Boîtier Shelly qui reçoit l'ordre. Les deux générations parlent HTTP sur le réseau local.
 enum RelayModel { shellyGen2, shellyGen1 }
 
@@ -27,6 +31,7 @@ class RelayButton {
     this.pulseSeconds = 1,
     this.action = RelayAction.toggle,
     this.target,
+    this.awayPolicy = RelayAwayPolicy.leave,
   });
 
   final String name;
@@ -44,6 +49,9 @@ class RelayButton {
   /// Ouverture commandée (« Velux salon »), quand plusieurs boutons en pilotent une seule : un pour
   /// monter, un pour descendre, un pour arrêter. Ils partagent alors la même position estimée.
   final String? target;
+
+  /// Conduite pendant une absence, au choix de l'utilisateur.
+  final RelayAwayPolicy awayPolicy;
 
   /// Où se range la position estimée : celle de l'ouverture si elle est nommée, sinon celle du
   /// bouton.
@@ -135,6 +143,7 @@ List<RelayButton> parseRelays(String pJson) {
             pulseSeconds: vPulse is int ? vPulse.clamp(1, maxPulseSeconds) : 1,
             action: _byName(RelayAction.values, vEntry['action'], RelayAction.toggle),
             target: vEntry['target'] is String ? (vEntry['target'] as String).trim() : null,
+            awayPolicy: _byName(RelayAwayPolicy.values, vEntry['away'], RelayAwayPolicy.leave),
           ),
         );
       }
@@ -158,6 +167,7 @@ String relaysJson(List<RelayButton> pButtons) => const JsonEncoder.withIndent(' 
         'action': vButton.action.name,
         if (vButton.target != null && vButton.target!.trim().isNotEmpty)
           'target': vButton.target!.trim(),
+        if (vButton.awayPolicy != RelayAwayPolicy.leave) 'away': vButton.awayPolicy.name,
       },
   ],
 });
