@@ -53,4 +53,25 @@ void main() {
     expect(Units(temperature: TemperatureUnit.fahrenheit).toCelsius(70.7), closeTo(21.5, 0.01));
     expect(Units(temperature: TemperatureUnit.fahrenheit).toCelsius(32), 0);
   });
+
+  group('textes enregistrés en °C', () {
+    final vFahrenheit = Units(temperature: TemperatureUnit.fahrenheit);
+
+    test('en °C, le texte reste tel quel', () {
+      expect(Units().convertTemperatures('consigne 21,0 °C'), 'consigne 21,0 °C');
+    });
+
+    test('en °F, chaque température du texte est convertie', () {
+      expect(vFahrenheit.convertTemperatures('consigne 21,0 °C'), 'consigne 69,8 °F');
+      expect(
+        vFahrenheit.convertTemperatures('pièce à 18,5 °C, cible -3,5 °C'),
+        'pièce à 65,3 °F, cible 25,7 °F',
+      );
+    });
+
+    test('un texte sans température ou avec un autre symbole ne change pas', () {
+      expect(vFahrenheit.convertTemperatures('relais « Garage » : impulsion'), 'relais « Garage » : impulsion');
+      expect(vFahrenheit.convertTemperatures('21 %'), '21 %');
+    });
+  });
 }

@@ -6,12 +6,14 @@ import '../logic/alerts.dart';
 import '../logic/house_timeline.dart';
 import '../logic/journal_filter.dart';
 import '../logic/site_journal.dart';
+import '../logic/units.dart';
 import '../state/drying_controller.dart';
 import '../state/notes_controller.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import 'screen_frame.dart';
 import 'theme.dart';
+import 'units_scope.dart';
 
 /// Chronologie de la maison : alertes, commandes envoyées, étapes du poêle et rôle de l'appareil
 /// sur une seule liste, le plus récent en haut, avec un filtre par sorte d'événement.
@@ -56,8 +58,8 @@ class _HouseTimelineScreenState extends State<HouseTimelineScreen> {
     drying: widget.drying?.watched ?? const {},
   );
 
-  String _named(String pText) {
-    var rText = pText;
+  String _named(String pText, Units pUnits) {
+    var rText = pUnits.convertTemperatures(pText);
     for (final vEntry in widget.names.entries) {
       rText = rText.replaceAll(vEntry.key, vEntry.value);
     }
@@ -138,7 +140,7 @@ class _HouseTimelineScreenState extends State<HouseTimelineScreen> {
                 ListTile(
                   dense: true,
                   leading: _badge(pContext, vShown[vIndex]),
-                  title: Text(_title(vTexts, vShown[vIndex])),
+                  title: Text(_title(vTexts, vShown[vIndex], UnitsScope.of(pContext))),
                   trailing: Text(DateFormat.Hm(vLocale).format(vShown[vIndex].at)),
                 ),
               ],
@@ -172,7 +174,7 @@ class _HouseTimelineScreenState extends State<HouseTimelineScreen> {
   bool _sameDay(DateTime pA, DateTime pB) =>
       pA.year == pB.year && pA.month == pB.month && pA.day == pB.day;
 
-  String _title(AppLocalizations pTexts, TimelineEvent pEvent) {
+  String _title(AppLocalizations pTexts, TimelineEvent pEvent, Units pUnits) {
     final vAlert = pEvent.alert;
     final vSite = pEvent.site;
     if (vSite != null) {
@@ -182,7 +184,7 @@ class _HouseTimelineScreenState extends State<HouseTimelineScreen> {
     }
 
     return vAlert == null
-        ? _named(pEvent.text)
+        ? _named(pEvent.text, pUnits)
         : pTexts.alertHistoryLine(vAlert.sensorName, vAlert.kind.name);
   }
 
