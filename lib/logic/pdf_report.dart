@@ -563,11 +563,7 @@ Uint8List buildRoomSheetPdf(
   Units? pUnits,
 }) {
   final vUnits = pUnits ?? Units();
-  final vFlow = _TextFlow(
-    'Pièce : ${pSheet.room}',
-    'Établie le ${_date(pNow)}',
-    pUnits: vUnits,
-  );
+  final vFlow = _TextFlow('Pièce : ${pSheet.room}', 'Établie le ${_date(pNow)}', pUnits: vUnits);
   if (pSheet.floor != null) {
     vFlow.line('Niveau : ${pSheet.floor}');
   }

@@ -64,7 +64,10 @@ Future<void> exportYearPdf(
     pExpenses: pBudget?.items ?? const [],
     pHeating: vHeating,
   );
-  if (await pSaveFile('home-bilan-$vYear.pdf', buildAnnualReportPdf(vReport, vNow, pUnits: vUnits))) {
+  if (await pSaveFile(
+    'home-bilan-$vYear.pdf',
+    buildAnnualReportPdf(vReport, vNow, pUnits: vUnits),
+  )) {
     vMessenger.hideCurrentSnackBar();
     vMessenger.showSnackBar(SnackBar(content: Text(vTexts.roomsYearPdfSaved)));
   }

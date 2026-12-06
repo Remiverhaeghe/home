@@ -33,7 +33,10 @@ Future<void> exportWeekPdf(
   final vName =
       'home-rapport-semaine-${vStart.year}-${vStart.month.toString().padLeft(2, '0')}-'
       '${vStart.day.toString().padLeft(2, '0')}.pdf';
-  if (await pSaveFile(vName, buildWeeklyReportPdf(vReport, vNow, pUnits: UnitsScope.of(pContext)))) {
+  if (await pSaveFile(
+    vName,
+    buildWeeklyReportPdf(vReport, vNow, pUnits: UnitsScope.of(pContext)),
+  )) {
     vMessenger.showSnackBar(SnackBar(content: Text(vTexts.roomsWeekPdfSaved)));
   }
 }
