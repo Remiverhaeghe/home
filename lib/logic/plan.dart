@@ -213,6 +213,17 @@ PlanResult evaluatePlan({
         vReason = PlanReason.stove;
       }
     }
+    if (vReason == PlanReason.comfort && pStoveRunning) {
+      // Le poêle explique la chaleur de la pièce : pas de froid, et la clim qui refroidissait s'arrête
+      final vCooling = vControl.power && vControl.mode == DaikinMode.cool;
+      if (vTarget != null && vTarget.power && vTarget.mode == DaikinMode.cool) {
+        vTarget = vCooling ? vControl.copyWith(power: false) : null;
+        vReason = PlanReason.stove;
+      } else if (vTarget == null && vCooling) {
+        vTarget = vControl.copyWith(power: false);
+        vReason = PlanReason.stove;
+      }
+    }
     if (vTarget != null && vReason != null) {
       final vCommand = PlanCommand(host: vHost, control: vTarget, reason: vReason);
       if (_gapPassed(pLastRuns, vCommand.lastRunKey, vGap, pNow)) {

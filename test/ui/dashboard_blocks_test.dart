@@ -170,6 +170,15 @@ void main() {
     }
   });
 
+  testWidgets('la loupe de l\'accueil ouvre la recherche', (pTester) async {
+    await open(pTester, pLocation: vParis);
+
+    await pTester.tap(find.byKey(const Key('dash-search')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('search-field')), findsOneWidget);
+  });
+
   testWidgets('cacher un bloc le retire, tout cacher le dit', (pTester) async {
     pTester.view.physicalSize = const Size(1080, 6000);
     pTester.view.devicePixelRatio = 3;

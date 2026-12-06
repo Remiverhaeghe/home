@@ -1004,6 +1004,7 @@
   "tourReadingBody": "A service reads your sensors even with the app closed. The reading health screen tells you whether everything runs and how to fix what is stuck.",
   "searchOpen": "Search",
   "searchHint": "A sensor, a room, a screen",
+  "searchRooms": "Rooms",
   "searchSensors": "Sensors",
   "searchScreens": "Screens",
   "searchNone": "Nothing matches.",

@@ -8,6 +8,7 @@ import '../logic/scenarios.dart';
 import '../logic/house_calendar.dart';
 import '../logic/comfort.dart';
 import '../logic/daikin.dart';
+import '../logic/manual_hold.dart';
 import '../logic/onecta_plan.dart';
 import '../logic/plan.dart';
 import '../logic/ready_goal.dart';
@@ -478,9 +479,15 @@ class PlanController extends ChangeNotifier {
     if (!pOnecta.connected || pOnecta.clims.isEmpty) {
       return 0;
     }
+    // L'appli et le service écrivent dans le même historique : on le relit avant de décider
+    await pOnecta.commands?.load();
+    final vHeld = manuallyHeldClims(pOnecta.commands?.history ?? const [], pNow);
     final vActions = evaluateOnectaPlan(
       pRooms: rooms,
-      pClims: pOnecta.clims,
+      pClims: [
+        for (final vClim in pOnecta.clims)
+          if (!vHeld.contains(vClim.name)) vClim,
+      ],
       pProbes: await pProbes.load(),
       pNow: pNow,
       pVacation: vacation,
