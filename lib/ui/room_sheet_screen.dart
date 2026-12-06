@@ -6,12 +6,14 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/alerts.dart';
 import '../logic/climate_stats.dart';
+import '../logic/house_plan.dart';
 import '../logic/notes.dart';
 import '../logic/pdf_report.dart';
 import '../logic/plan_devices.dart';
 import '../logic/reading.dart';
 import '../logic/room_alerts.dart';
 import '../logic/room_day_dial.dart';
+import '../logic/room_devices.dart';
 import '../logic/room_sheet.dart';
 import '../logic/site_budget.dart';
 import '../state/drying_controller.dart';
@@ -20,11 +22,13 @@ import '../storage/background_files.dart';
 import '../state/house_controller.dart';
 import '../state/house_plan_controller.dart';
 import '../state/notes_controller.dart';
+import '../state/plan_devices.dart';
 import '../state/sensors_controller.dart';
 import 'drying_section.dart';
 import 'dashboard_extra_blocks.dart' show dashboardAlerts;
 import 'room_alerts_view.dart';
 import 'room_cooling_section.dart';
+import 'room_devices_section.dart';
 import 'season_compare_section.dart';
 import 'room_courses_section.dart';
 import 'site_budget_section.dart';
@@ -49,6 +53,8 @@ class RoomSheetScreen extends StatelessWidget {
     this.saveFile,
     this.plan,
     this.deviceInfos,
+    this.commands,
+    this.live,
     this.clock = DateTime.now,
   });
 
@@ -77,6 +83,12 @@ class RoomSheetScreen extends StatelessWidget {
 
   /// État des appareils posés, pour les foyers du champ de chaleur.
   final List<PlanDeviceInfo> Function()? deviceInfos;
+
+  /// Commandes des appareils ; sans elles, la fiche ne montre pas leurs réglages.
+  final PlanCommands? commands;
+
+  /// Ce qui change l'état des appareils (clims, poêle) : la fiche se redessine avec lui.
+  final Listenable? live;
   final DateTime Function() clock;
 
   Future<void> _addNote(BuildContext pContext, String pRoom) async {
@@ -198,7 +210,7 @@ class RoomSheetScreen extends StatelessWidget {
         ],
       ),
       body: ListenableBuilder(
-        listenable: Listenable.merge([sensors, house, ?notes, ?budget, ?plan]),
+        listenable: Listenable.merge([sensors, house, ?notes, ?budget, ?plan, ?live]),
         builder: (pContext, _) {
           final vSheet = roomSheet(
             room,
@@ -229,6 +241,15 @@ class RoomSheetScreen extends StatelessWidget {
                     )[vSheet.room] ??
                     const [],
               ),
+              if (commands != null)
+                RoomDevicesSection(
+                  devices: roomDevices(
+                    plan?.plan ?? const HousePlan(),
+                    deviceInfos?.call() ?? const [],
+                    vSheet.room,
+                  ),
+                  commands: commands!,
+                ),
               Text(vTexts.roomSheetNow, style: vTheme.titleMedium),
               Text(
                 vSheet.temp == null

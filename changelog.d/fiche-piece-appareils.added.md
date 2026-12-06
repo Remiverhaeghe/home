@@ -1,0 +1,1 @@
+- Fiche d'une pièce : les clims, le poêle et les relais de la pièce y ont leur carte, avec l'état en direct, la marche et l'arrêt, la consigne et l'appui d'un relais. Plus besoin de passer par le plan ou l'onglet Appareils pour régler une pièce. Une pièce reçoit les appareils posés dedans sur le plan, et la clim dont le capteur lié y est.
