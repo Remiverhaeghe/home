@@ -60,6 +60,7 @@ import 'storage/place_list_store.dart';
 import 'storage/house_store.dart';
 import 'storage/label_store.dart';
 import 'storage/goal_store.dart';
+import 'storage/pause_store.dart';
 import 'storage/plan_store.dart';
 import 'storage/command_store.dart';
 import 'storage/dashboard_prefs_store.dart';
@@ -127,6 +128,7 @@ Future<void> main() async {
     vController,
     journal: vSettingsJournal,
     goalStore: FileGoalStore(vFolder),
+    pauseStore: FilePauseStore(vFolder),
   );
   await vPlan.load();
   final vRelays = RelayController(
