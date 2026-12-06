@@ -1027,6 +1027,11 @@ Contexte : la fiche d'une pièce montrait le champ sans le poêle ni les clims, 
 Décision : l'onglet Maison passe l'état des appareils à la fiche qu'il ouvre ; les vues de dessus et de côté en tirent les mêmes foyers (`heat_sources.dart`). La fiche ouverte par un lien de pièce n'a pas cet état et montre les capteurs seuls.
 Écarté : faire remonter l'état des appareils jusqu'à chaque lien de pièce pour un seul foyer de plus.
 
+## 2026-12-05 : cadran des 24 dernières heures
+
+Contexte : la fiche d'une pièce donnait la courbe des jours et la journée type, mais rien pour lire d'un coup d'œil la dernière journée.
+Décision : `room_day_dial.dart` moyenne, par heure d'horloge, les relevés de tous les capteurs de la pièce sur les 24 heures avant « maintenant » ; `RoomDayDial` dessine 24 cases en anneau, minuit en haut, avec la rampe de couleurs du champ de chaleur, l'heure en cours cerclée, le plus bas et le plus haut au centre. Une heure sans relevé reste grise : rien n'est interpolé.
+Écarté : une frise rectiligne (la courbe existe déjà) ; prolonger sur 48 heures (deux relevés se superposeraient sur une même case).
 ## 2026-12-05 : la pièce en 3D sous la coupe
 
 Contexte : la vue 3D (`room_view_3d.dart`) existait sans être affichée.
