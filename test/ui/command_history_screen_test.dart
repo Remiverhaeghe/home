@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/command_history.dart';
+import 'package:home/logic/units.dart';
 import 'package:home/state/command_log.dart';
 import 'package:home/storage/command_store.dart';
 import 'package:home/ui/command_history_screen.dart';
+import 'package:home/ui/units_scope.dart';
 
 import '../support/localized.dart';
 
@@ -49,6 +51,28 @@ void main() {
     expect(find.text('clim Salon : consigne 21,0 °C'), findsOneWidget);
     expect(find.textContaining('plan de chauffe'), findsOneWidget);
     expect(find.text('relais « Garage » : impulsion'), findsOneWidget);
+  });
+
+  testWidgets('en °F, la consigne enregistrée en °C est réécrite', (pTester) async {
+    final vLog = await logWith([
+      CommandEntry(
+        at: DateTime(2026, 11, 29, 9, 30),
+        kind: CommandKind.ac,
+        text: 'clim Salon : consigne 21,0 °C',
+      ),
+    ]);
+
+    await pTester.pumpWidget(
+      localized(
+        UnitsScope(
+          units: Units(temperature: TemperatureUnit.fahrenheit),
+          child: CommandHistoryScreen(log: vLog),
+        ),
+      ),
+    );
+    await pTester.pumpAndSettle();
+
+    expect(find.text('clim Salon : consigne 69,8 °F'), findsOneWidget);
   });
 
   testWidgets('un filtre ne garde qu\'une sorte, et le dit quand il n\'y en a pas', (

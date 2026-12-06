@@ -1,0 +1,1 @@
+- Unités : l'historique des commandes et la chronologie de la maison affichent les consignes enregistrées en °C dans l'unité choisie (°F).

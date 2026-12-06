@@ -55,4 +55,21 @@ class Units {
 
     return '${vValue >= 0 ? '+' : ''}${_number.format(vValue)} $symbol';
   }
+
+  /// Un texte enregistré avec des températures en °C (« consigne 21,0 °C »), réécrit dans l'unité
+  /// choisie. Sans effet en °C. Sert aux journaux, dont la phrase est fixée à l'enregistrement.
+  String convertTemperatures(String pText) {
+    if (!isFahrenheit) {
+      return pText;
+    }
+
+    return pText.replaceAllMapped(_celsiusInText, (pMatch) {
+      final vValue = double.tryParse(pMatch[1]!.replaceAll(',', '.'));
+
+      return vValue == null ? pMatch[0]! : temp(vValue);
+    });
+  }
 }
+
+/// « 21,0 °C » ou « -3,5 °C » dans une phrase enregistrée.
+final _celsiusInText = RegExp(r'(-?\d+(?:[.,]\d+)?) °C');

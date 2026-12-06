@@ -1140,3 +1140,9 @@ Décision : il est retiré. `room_spots.dart` donne déjà l'écart sol/hauteur 
 Contexte : le widget natif ne peut pas réutiliser les widgets Flutter du plan ; il dessine une image avec `Canvas`.
 Décision : le relevé en arrière-plan écrit `plan-widget.json` (zones en mm, température, couleur ARGB) à côté de `widget.json` ; le Kotlin ne calcule rien, il met à l'échelle et dessine. Un étage à la fois : par défaut celui qui a le plus de pièces relevées, puis un toucher passe au suivant (le choix est gardé dans les préférences du widget). Sans plan ou sans relevé, le fichier est supprimé et le widget le dit.
 Écarté : copier l'échelle de couleurs en Kotlin (deux sources à garder d'accord ; un test vérifie que la copie Dart suit `plan_heat.dart`) ; un widget par étage ; un toucher sur une pièce précise (une image n'a pas de zones cliquables).
+
+## 2026-12-07 : le journal des commandes se réécrit à l'affichage
+
+Contexte : la phrase d'une commande (« consigne 21,0 °C ») est enregistrée en °C ; l'historique existant ne doit pas être migré.
+Décision : `Units.convertTemperatures` remplace chaque « N °C » du texte par l'unité choisie quand elle est °F, à l'affichage de l'historique des commandes et de la chronologie. Le fichier ne change pas.
+Écarté : stocker la valeur et la formater (migration de l'historique et trois points d'écriture à changer pour un gain nul à l'écran).
