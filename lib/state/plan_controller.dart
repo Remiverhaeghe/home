@@ -11,11 +11,13 @@ import '../logic/daikin.dart';
 import '../logic/manual_hold.dart';
 import '../logic/onecta_plan.dart';
 import '../logic/plan.dart';
+import '../logic/plan_pause.dart';
 import '../logic/ready_goal.dart';
 import '../logic/reading.dart';
 import '../logic/rule_check.dart';
 import '../logic/vacation.dart';
 import '../storage/goal_store.dart';
+import '../storage/pause_store.dart';
 import '../storage/plan_store.dart';
 import '../storage/probe_store.dart';
 import '../storage/settings_journal.dart';
@@ -32,8 +34,10 @@ class PlanController extends ChangeNotifier {
     this._sensors, {
     SettingsJournal? journal,
     GoalStore? goalStore,
+    PauseStore? pauseStore,
   }) : _journal = journal,
-       _goalStore = goalStore;
+       _goalStore = goalStore,
+       _pauseStore = pauseStore;
 
   /// Capteurs suivis en arrière-plan, seuls à pouvoir être signalés muets ; null avant la première
   /// lecture de la liste, tous sont alors surveillés.
@@ -56,6 +60,8 @@ class PlanController extends ChangeNotifier {
   final SensorsController _sensors;
   final GoalStore? _goalStore;
   var _goals = <ReadyGoal>[];
+  final PauseStore? _pauseStore;
+  DateTime? _pausedUntil;
 
   /// Journal des réglages changés ; null dans le service d'arrière-plan, qui ne règle rien.
   final SettingsJournal? _journal;
@@ -117,7 +123,35 @@ class PlanController extends ChangeNotifier {
   Future<void> load() async {
     _settings = await _store.load();
     _goals = await _goalStore?.load() ?? [];
+    _pausedUntil = await _pauseStore?.load();
     notifyListeners();
+  }
+
+  /// Fin de la pause choisie, null sans pause ; passée, elle ne compte plus (voir [isPaused]).
+  DateTime? get pausedUntil => _pausedUntil;
+
+  /// Le plan laisse la main : il ne commande aucune clim à l'instant [pNow].
+  bool isPaused(DateTime pNow) => isPauseActive(_pausedUntil, pNow);
+
+  /// Met le plan en pause jusqu'à [pUntil].
+  Future<void> pausePlan(DateTime pUntil) async {
+    _pausedUntil = pUntil;
+    await _pauseStore?.save(pUntil);
+    notifyListeners();
+  }
+
+  /// Rend la main au plan tout de suite.
+  Future<void> resumePlan() async {
+    _pausedUntil = null;
+    await _pauseStore?.save(null);
+    notifyListeners();
+  }
+
+  /// Relit la pause : le service d'arrière-plan et l'appli écrivent le même fichier.
+  Future<void> _reloadPause() async {
+    if (_pauseStore != null) {
+      _pausedUntil = await _pauseStore.load();
+    }
   }
 
   Future<void> _saveGoals(List<ReadyGoal> pGoals) async {
@@ -450,7 +484,8 @@ class PlanController extends ChangeNotifier {
       _windowSince[vHost] = pNow;
     }
     _applied = [];
-    for (final vCommand in vResult.commands) {
+    await _reloadPause();
+    for (final vCommand in isPaused(pNow) ? const <PlanCommand>[] : vResult.commands) {
       if (await _ac.apply(vCommand.host, vCommand.control)) {
         _lastRuns[vCommand.lastRunKey] = pNow;
         _applied.add(vCommand);
@@ -476,7 +511,8 @@ class PlanController extends ChangeNotifier {
   /// journal des sondes, les commandes partent par [pOnecta] et ne renvoient que ce qui change.
   /// Renvoie le nombre de commandes envoyées.
   Future<int> tickOnecta(DateTime pNow, OnectaController pOnecta, ProbeStore pProbes) async {
-    if (!pOnecta.connected || pOnecta.clims.isEmpty) {
+    await _reloadPause();
+    if (!pOnecta.connected || pOnecta.clims.isEmpty || isPaused(pNow)) {
       return 0;
     }
     // L'appli et le service écrivent dans le même historique : on le relit avant de décider

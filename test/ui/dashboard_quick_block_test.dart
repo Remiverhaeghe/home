@@ -2,10 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
 import 'package:home/logic/plan_scenes.dart';
+import 'package:home/state/ac_controller.dart';
 import 'package:home/state/house_plan_controller.dart';
+import 'package:home/state/plan_controller.dart';
+import 'package:home/state/sensors_controller.dart';
+import 'package:home/storage/ac_store.dart';
+import 'package:home/storage/pause_store.dart';
+import 'package:home/storage/plan_store.dart';
+import 'package:home/storage/sensor_store.dart';
 import 'package:home/storage/house_plan_store.dart';
 import 'package:home/ui/dashboard_quick_block.dart';
 
+import '../support/fake_daikin.dart';
 import '../support/localized.dart';
 
 void main() {
@@ -98,5 +106,35 @@ void main() {
     await pTester.pump();
 
     expect(vPlayed, unorderedEquals(['Salon', 'Cuisine']));
+  });
+
+  testWidgets('Pause du plan : on choisit une durée, puis le bouton reprend la main', (
+    pTester,
+  ) async {
+    final vNow = DateTime(2026, 12, 7, 14);
+    final vStore = MemoryPauseStore();
+    final vPlan = PlanController(
+      MemoryPlanStore(),
+      AcController(MemoryAcStore(), FakeDaikinLink()),
+      SensorsController(MemorySensorStore()),
+      pauseStore: vStore,
+    );
+    await pTester.pumpWidget(
+      localized(Scaffold(body: DashboardQuickBlock(clock: () => vNow, plan: vPlan))),
+    );
+
+    await pTester.tap(find.byKey(const Key('dash-quick-pause')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('plan-pause-8')));
+    await pTester.pumpAndSettle();
+
+    expect(vStore.saved, DateTime(2026, 12, 7, 22));
+    expect(find.text('Reprendre le plan (pause jusqu\'à 22:00)'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('dash-quick-pause')));
+    await pTester.pumpAndSettle();
+
+    expect(vStore.saved, isNull);
+    expect(find.text('Pause du plan'), findsOneWidget);
   });
 }

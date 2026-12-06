@@ -8,6 +8,7 @@ import '../state/pellet_controller.dart';
 import '../state/plan_controller.dart';
 import '../state/quick_actions.dart';
 import 'dashboard_title.dart';
+import 'plan_pause_sheet.dart';
 import 'plan_scenarios_section.dart' show ReturnDayPicker, pickReturnDay;
 
 /// Une scène d'une pièce, avec le nom de la pièce, pour la lancer depuis l'accueil.
@@ -90,6 +91,7 @@ class DashboardQuickBlock extends StatelessWidget {
           return const SizedBox.shrink();
         }
         final vAway = plan?.vacation?.isActiveAt(clock()) ?? false;
+        final vPaused = plan?.isPaused(clock()) ?? false;
 
         return Column(
           key: const Key('dash-quick'),
@@ -113,6 +115,22 @@ class DashboardQuickBlock extends StatelessWidget {
                     icon: const Icon(Icons.directions_walk),
                     label: Text(vTexts.dashQuickLeave),
                     onPressed: () => _leave(pContext),
+                  ),
+                if (plan != null)
+                  FilledButton.tonalIcon(
+                    key: const Key('dash-quick-pause'),
+                    icon: Icon(vPaused ? Icons.play_arrow_outlined : Icons.pause_outlined),
+                    label: Text(
+                      vPaused
+                          ? vTexts.planPauseResume(
+                              MaterialLocalizations.of(pContext).formatTimeOfDay(
+                                TimeOfDay.fromDateTime(plan!.pausedUntil!),
+                                alwaysUse24HourFormat: true,
+                              ),
+                            )
+                          : vTexts.planPauseButton,
+                    ),
+                    onPressed: () => togglePlanPause(pContext, plan!, clock()),
                   ),
                 if (onAllOff != null)
                   FilledButton.tonalIcon(

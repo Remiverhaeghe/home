@@ -14,6 +14,7 @@ import 'package:home/state/sensors_controller.dart';
 import 'package:home/storage/ac_store.dart';
 import 'package:home/storage/command_store.dart';
 import 'package:home/storage/onecta_store.dart';
+import 'package:home/storage/pause_store.dart';
 import 'package:home/storage/plan_store.dart';
 import 'package:home/storage/probe_store.dart';
 import 'package:home/storage/sensor_store.dart';
@@ -55,6 +56,7 @@ void main() {
   late OnectaController vOnecta;
   late PlanController vPlan;
   late MemoryProbeStore vProbes;
+  late MemoryPauseStore vPause;
 
   setUp(() async {
     vLink = _Link();
@@ -78,6 +80,7 @@ void main() {
       MemoryPlanStore(),
       AcController(MemoryAcStore(), FakeDaikinLink()),
       SensorsController(MemorySensorStore()),
+      pauseStore: vPause = MemoryPauseStore(),
     );
     vProbes = MemoryProbeStore(
       ProbeLog({
@@ -164,5 +167,32 @@ void main() {
     );
 
     expect(await vPlan.tickOnecta(_now, vOff, vProbes), 0);
+  });
+
+  test('en pause, le plan ne commande rien ; la pause finie, il reprend', () async {
+    await vPlan.setRoom(
+      Room(acHost: onectaProbeId(_clim.key), targets: const RoomTargets(eco: 20)),
+    );
+    await vPlan.pausePlan(_now.add(const Duration(hours: 3)));
+
+    expect(vPlan.isPaused(_now), isTrue);
+    expect(await vPlan.tickOnecta(_now, vOnecta, vProbes), 0);
+    expect(vLink.sent, isEmpty);
+
+    final vAfter = _now.add(const Duration(hours: 3, minutes: 1));
+    expect(vPlan.isPaused(vAfter), isFalse);
+  });
+
+  test('la pause écrite par le service est relue au tour suivant', () async {
+    await vPlan.setRoom(
+      Room(acHost: onectaProbeId(_clim.key), targets: const RoomTargets(eco: 20)),
+    );
+    vPause.saved = _now.add(const Duration(hours: 8));
+
+    expect(await vPlan.tickOnecta(_now, vOnecta, vProbes), 0);
+
+    await vPlan.resumePlan();
+    expect(vPause.saved, isNull);
+    expect(await vPlan.tickOnecta(_now, vOnecta, vProbes), greaterThan(0));
   });
 }
