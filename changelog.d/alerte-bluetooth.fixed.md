@@ -1,0 +1,1 @@
+- Relevé en arrière-plan : le Bluetooth coupé est reconnu (l'état restait « unknown » dans le service) et une notification part après 15 minutes pour dire de le rallumer, au lieu de 2 h.

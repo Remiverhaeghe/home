@@ -1027,6 +1027,11 @@ Contexte : la fiche d'une pièce montrait le champ sans le poêle ni les clims, 
 Décision : l'onglet Maison passe l'état des appareils à la fiche qu'il ouvre ; les vues de dessus et de côté en tirent les mêmes foyers (`heat_sources.dart`). La fiche ouverte par un lien de pièce n'a pas cet état et montre les capteurs seuls.
 Écarté : faire remonter l'état des appareils jusqu'à chaque lien de pièce pour un seul foyer de plus.
 
+## 2026-12-05 : alerte dès que le Bluetooth est coupé
+
+Contexte : le 5 décembre, le Bluetooth du téléphone coupé a laissé les 4 capteurs sans relevé pendant 3 h sans alerte. Le journal disait « Bluetooth : unknown » et la cause « capteurs hors de portée », et la notification n'arrive qu'après 2 h d'interruption.
+Décision : `BleTp357Link.radioStatus()` lit la première valeur du flux d'état de `flutter_reactive_ble` (sa propriété `status` reste « unknown » tant que personne n'écoute le flux, ce que le service d'arrière-plan ne faisait pas). Quand la cause est certaine et se corrige tout de suite (Bluetooth coupé, accès refusé, localisation coupée), la notification part après 15 minutes d'interruption au lieu de 2 h, avec un texte qui dit de rallumer le Bluetooth ; elle se répète toutes les 6 h.
+Écarté : alerter dès le premier tour manqué (un capteur peut rater un tour sans cause) ; écouter l'état du Bluetooth en continu dans le service (consomme sans rien apporter de plus qu'une lecture par tour).
 ## 2026-12-05 : cadran des 24 dernières heures
 
 Contexte : la fiche d'une pièce donnait la courbe des jours et la journée type, mais rien pour lire d'un coup d'œil la dernière journée.

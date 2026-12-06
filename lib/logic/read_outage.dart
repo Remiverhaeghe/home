@@ -91,22 +91,43 @@ String silentSensorsEntry(
       '(${pError.runtimeType})';
 }
 
-/// Faut-il prévenir par notification ? À partir de [notifyAfter] d'interruption, puis toutes les
-/// [notifyEvery] tant que ça dure.
+/// Faut-il prévenir par notification ? À partir de [outageNotifyAfter] d'interruption, puis toutes
+/// les [outageNotifyEvery] tant que ça dure. Quand la cause est sûre et qu'on peut y remédier tout
+/// de suite (Bluetooth coupé, accès refusé, localisation coupée), l'alerte part dès
+/// [outageNotifyFixable] : inutile d'attendre deux heures qu'un capteur manque.
 const outageNotifyAfter = Duration(hours: 2);
+const outageNotifyFixable = Duration(minutes: 15);
 const outageNotifyEvery = Duration(hours: 6);
 
-bool outageNotifyDue(Duration pFor, DateTime? pLastNotified, DateTime pNow) =>
-    pFor >= outageNotifyAfter &&
-    (pLastNotified == null || pNow.difference(pLastNotified) >= outageNotifyEvery);
+const _fixableCauses = {ReadCause.bluetoothOff, ReadCause.noPermission, ReadCause.locationOff};
+
+bool outageNotifyDue(
+  Duration pFor,
+  DateTime? pLastNotified,
+  DateTime pNow, {
+  ReadCause pCause = ReadCause.silent,
+}) {
+  final vAfter = _fixableCauses.contains(pCause) ? outageNotifyFixable : outageNotifyAfter;
+
+  return pFor >= vAfter &&
+      (pLastNotified == null || pNow.difference(pLastNotified) >= outageNotifyEvery);
+}
 
 /// Titre et texte de la notification.
-({String title, String body}) outageNotice(Duration pFor, ReadCause pCause) => (
-  title: 'Relevé interrompu depuis ${outageDuration(pFor)}',
-  body:
-      'Aucun capteur ne répond. Cause probable : ${readCauseText(pCause)}. '
-      'Le relevé reprendra tout seul dès que possible.',
-);
+({String title, String body}) outageNotice(Duration pFor, ReadCause pCause) => switch (pCause) {
+  ReadCause.bluetoothOff => (
+    title: 'Bluetooth coupé : les capteurs ne sont plus relevés',
+    body:
+        'Aucun relevé depuis ${outageDuration(pFor)}. Rallume le Bluetooth du téléphone, '
+        'le relevé reprendra tout seul.',
+  ),
+  _ => (
+    title: 'Relevé interrompu depuis ${outageDuration(pFor)}',
+    body:
+        'Aucun capteur ne répond. Cause probable : ${readCauseText(pCause)}. '
+        'Le relevé reprendra tout seul dès que possible.',
+  ),
+};
 
 /// Capteurs sans relevé réussi depuis au moins [outageNotifyAfter] alors que le relevé tourne : un
 /// capteur isolé muet, souvent sa pile ou sa portée. Du plus ancien au plus récent.

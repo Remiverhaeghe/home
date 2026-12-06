@@ -93,6 +93,34 @@ void main() {
       expect(outageNotifyDue(const Duration(hours: 2), null, vNow), isTrue);
     });
 
+    test('Bluetooth coupé, accès refusé ou localisation coupée : dès un quart d\'heure', () {
+      const vCauses = [ReadCause.bluetoothOff, ReadCause.noPermission, ReadCause.locationOff];
+      const vShort = Duration(minutes: 14);
+      const vQuarter = Duration(minutes: 15);
+
+      for (final vCause in vCauses) {
+        expect(outageNotifyDue(vShort, null, vNow, pCause: vCause), isFalse);
+        expect(outageNotifyDue(vQuarter, null, vNow, pCause: vCause), isTrue);
+      }
+      expect(outageNotifyDue(vQuarter, null, vNow, pCause: ReadCause.batterySaver), isFalse);
+    });
+
+    test('Bluetooth coupé : le texte dit de le rallumer', () {
+      final vNotice = outageNotice(const Duration(minutes: 20), ReadCause.bluetoothOff);
+
+      expect(vNotice.title, 'Bluetooth coupé : les capteurs ne sont plus relevés');
+      expect(vNotice.body, contains('Rallume le Bluetooth'));
+    });
+
+    test('Bluetooth coupé : pas de nouvelle alerte avant six heures', () {
+      final vLast = vNow.subtract(const Duration(hours: 2));
+
+      expect(
+        outageNotifyDue(const Duration(hours: 3), vLast, vNow, pCause: ReadCause.bluetoothOff),
+        isFalse,
+      );
+    });
+
     test('puis toutes les six heures seulement', () {
       const vLong = Duration(hours: 5);
 
