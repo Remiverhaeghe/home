@@ -626,9 +626,16 @@ void main() {
       pTester.widget<FilledButton>(find.byKey(const Key('plan-dialog-save'))).onPressed,
       isNull,
     );
+    expect(find.byKey(const Key('plan-ceiling-low')), findsOneWidget);
     await pTester.enterText(find.byKey(const Key('plan-ceiling-low')), '1,2');
+    await pTester.pumpAndSettle();
+    expect(
+      pTester.widget<FilledButton>(find.byKey(const Key('plan-dialog-save'))).onPressed,
+      isNotNull,
+    );
     await pTester.tap(find.byKey(const Key('plan-dialog-save')));
     await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('plan-dialog-save')), findsNothing);
 
     final vCeiling = vController.plan.roomNamed('Salon')!.ceiling!;
     expect(vCeiling.isSloped, isTrue);
