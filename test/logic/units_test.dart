@@ -70,7 +70,10 @@ void main() {
     });
 
     test('un texte sans température ou avec un autre symbole ne change pas', () {
-      expect(vFahrenheit.convertTemperatures('relais « Garage » : impulsion'), 'relais « Garage » : impulsion');
+      expect(
+        vFahrenheit.convertTemperatures('relais « Garage » : impulsion'),
+        'relais « Garage » : impulsion',
+      );
       expect(vFahrenheit.convertTemperatures('21 %'), '21 %');
     });
   });
