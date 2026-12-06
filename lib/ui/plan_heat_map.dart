@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/heat_field.dart';
 import '../logic/house_plan.dart';
+import '../logic/plan_badges.dart';
+import 'plan_badge_marker.dart';
 import 'units_scope.dart';
 
 /// Un étage du plan en champ de chaleur : la température estimée entre les capteurs, une courbe
@@ -16,6 +18,7 @@ class PlanHeatMap extends StatelessWidget {
     required this.points,
     required this.temps,
     this.sources = const [],
+    this.badges = const {},
     this.focus,
     this.onTap,
   });
@@ -27,6 +30,9 @@ class PlanHeatMap extends StatelessWidget {
   /// Température de chaque pièce, par nom, pour les textes.
   final Map<String, double> temps;
   final List<HeatSource> sources;
+
+  /// Pastille d'alerte de chaque pièce qui en a une, par nom de pièce.
+  final Map<String, PlanBadge> badges;
 
   /// Nom d'une pièce à montrer seule : le dessin se resserre sur elle, les autres s'estompent.
   final String? focus;
@@ -130,6 +136,16 @@ class PlanHeatMap extends StatelessWidget {
                               ),
                             ),
                           ),
+                        for (final vRoom in vRooms)
+                          if (badges[vRoom.name] != null)
+                            planBadgeMarker(
+                              pContext,
+                              badges[vRoom.name]!,
+                              pRoom: vRoom.name,
+                              pLeft: (vRoom.zones.first.x - vLeft) * vScale,
+                              pTop: (vRoom.zones.first.y - vTop) * vScale,
+                              pWidth: vRoom.zones.first.width * vScale,
+                            ),
                       ],
                     ),
                   ),

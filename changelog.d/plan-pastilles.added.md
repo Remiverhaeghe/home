@@ -1,0 +1,1 @@
+- Plan de l'accueil : une pastille de gel ou de fenêtre ouverte se pose sur la pièce concernée, avec son texte pour le lecteur d'écran.
