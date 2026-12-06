@@ -116,7 +116,7 @@ List<OnectaPlanAction> evaluateOnectaPlan({
       continue;
     }
     vByHost[vHost] = vClim;
-    vRoomTemps[vHost] = vLinked?.last?.temp ?? vTemp!;
+    vRoomTemps[vHost] = vLinked?.last?.temp ?? vTemp!.temp;
     // Le capteur choisi pour la clim passe avant la sonde propre de la clim
     vUnits.add(
       AcUnit(
