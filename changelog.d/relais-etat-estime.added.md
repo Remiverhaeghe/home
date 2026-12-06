@@ -1,0 +1,1 @@
+- Garage et Velux : Home affiche où en est la porte ou le Velux d'après les ordres qu'il a envoyés (ouvert, fermé, en mouvement), avec sa confiance (confirmé, estimé, douteux). Deux boutons « C'est ouvert » et « C'est fermé » corrigent l'estimation. Chaque bouton a un effet d'appui (alterne, ouvre, ferme, arrête). Les positions sont gardées dans `relais-etat.json`.

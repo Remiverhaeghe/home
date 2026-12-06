@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../logic/daikin.dart' show isPrivateAddress;
 import '../logic/house_timeline.dart';
 import '../logic/relay.dart';
+import '../logic/relay_state.dart';
 import '../net/relay_link.dart';
 import 'access_controls.dart';
 import '../storage/detail_log.dart';
@@ -29,11 +30,14 @@ class RelayController extends ChangeNotifier {
     this.detail,
     this.readOnly,
     this.commands,
-  }) : _clock = clock;
+    RelayStateStore? stateStore,
+  }) : _clock = clock,
+       _stateStore = stateStore;
 
   final RelayStore _store;
   final RelayLink _link;
   final DateTime Function() _clock;
+  final RelayStateStore? _stateStore;
 
   /// Journal détaillé : chaque impulsion envoyée y est notée pour la chronologie.
   final DetailLog? detail;
@@ -45,11 +49,13 @@ class RelayController extends ChangeNotifier {
   final CommandLog? commands;
   List<RelayButton> _buttons = [];
   final _lastPress = <String, DateTime>{};
+  var _histories = <String, RelayHistory>{};
 
   List<RelayButton> get buttons => List.unmodifiable(_buttons);
 
   Future<void> load() async {
     _buttons = await _store.load();
+    _histories = await _stateStore?.load() ?? {};
     notifyListeners();
   }
 
@@ -71,6 +77,7 @@ class RelayController extends ChangeNotifier {
         model: pButton.model,
         channel: pButton.channel,
         pulseSeconds: pButton.pulseSeconds.clamp(1, maxPulseSeconds),
+        action: pButton.action,
       ),
     ];
     await _store.save(_buttons);
@@ -85,12 +92,48 @@ class RelayController extends ChangeNotifier {
         if (!identical(vButton, pButton)) vButton,
     ];
     _lastPress.remove(_keyOf(pButton));
+    _histories = {..._histories}..remove(_keyOf(pButton));
+    await _saveStates();
     await _store.save(_buttons);
     notifyListeners();
   }
 
-  static String _keyOf(RelayButton pButton) =>
-      '${pButton.host}/${pButton.model.name}/${pButton.channel}';
+  static String _keyOf(RelayButton pButton) => pButton.key;
+
+  /// Position estimée du bouton d'après les ordres envoyés depuis la dernière confirmation.
+  RelayEstimate estimateOf(RelayButton pButton) {
+    final vHistory = _histories[_keyOf(pButton)];
+    if (vHistory == null) {
+      return const RelayEstimate.unknown();
+    }
+
+    return estimateRelay(
+      pPresses: vHistory.presses,
+      pConfirmed: vHistory.confirmed,
+      pNow: _clock(),
+      pTravel: relayTravel(pButton.kind),
+    );
+  }
+
+  /// L'utilisateur dit où en est la porte ou le Velux : tout ce qui précède est oublié.
+  Future<void> confirm(RelayButton pButton, RelayPosition pPosition) async {
+    _histories = {
+      ..._histories,
+      _keyOf(pButton): (_histories[_keyOf(pButton)] ?? const RelayHistory()).withConfirmation(
+        RelayConfirmation(position: pPosition, at: _clock()),
+      ),
+    };
+    await _saveStates();
+    notifyListeners();
+  }
+
+  Future<void> _saveStates() async {
+    try {
+      await _stateStore?.save(_histories);
+    } on Object {
+      // La position estimée n'est qu'une aide : ne jamais bloquer une commande pour elle
+    }
+  }
 
   /// Envoie l'impulsion, sauf si le même bouton vient d'être pressé.
   Future<PressResult> press(RelayButton pButton) async {
@@ -108,6 +151,14 @@ class RelayController extends ChangeNotifier {
       return PressResult.failed;
     }
     _lastPress[_keyOf(pButton)] = vNow;
+    _histories = {
+      ..._histories,
+      _keyOf(pButton): (_histories[_keyOf(pButton)] ?? const RelayHistory()).withPress(
+        RelayPress(action: pButton.action, at: vNow),
+      ),
+    };
+    await _saveStates();
+    notifyListeners();
     try {
       await detail?.note(eventTopic, 'relais « ${pButton.name} » : impulsion');
     } on Object {

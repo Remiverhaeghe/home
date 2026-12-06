@@ -1098,3 +1098,8 @@ Décision : la recherche, l'actualisation et le Bluetooth restent visibles, l'ai
 Contexte : épingler une clim ou une pièce sur l'accueil demandait un endroit où ranger la liste.
 Décision : `accueil.json` reçoit une liste `favorites` de clés texte (`piece:<nom>`, `appareil:<type>:<ref>`) ; un favori dont la source a disparu n'est pas montré, sans être effacé, pour qu'une clim déconnectée un soir retrouve sa place. Le bloc `favorites` apparaît au premier favori, après le bandeau d'état, car un accueil déjà personnalisé ne reçoit pas les nouveaux blocs de départ.
 Écarté : un fichier de plus (l'accueil est déjà relu et écrit de façon sûre) ; des favoris par clé numérique (une clé lisible se débogue dans le fichier).
+## 2026-12-06 : la position d'un garage ou d'un Velux est une estimation avec sa confiance
+
+Contexte : le garage et les Velux se commandent par impulsion, comme une télécommande ; le relais ne renvoie aucun état. Home ne savait pas dire si la porte était ouverte.
+Décision : `relay_state.dart` déduit la position des ordres envoyés depuis la dernière confirmation faite à la main. Un appui qui alterne inverse la position, sauf pendant la course de la porte (il l'arrête, position inconnue) ; ouvrir et fermer la fixent ; arrêter l'efface. La confiance passe à « douteux » après trois ordres sans confirmation ou après 24 h, parce qu'une télécommande a pu agir sans Home. Les positions vivent dans `relais-etat.json`, rattachées au boîtier et à la sortie, pas au nom.
+Écarté : afficher une position sans niveau de confiance (elle serait fausse dès le premier appui à la télécommande) ; un capteur d'ouverture obligatoire (pas de matériel pour l'instant, mais une confirmation par capteur pourra remplacer le bouton).
