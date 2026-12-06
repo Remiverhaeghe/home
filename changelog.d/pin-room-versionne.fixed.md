@@ -1,0 +1,1 @@
+- Android : `PinRoomActivity.kt`, déclarée dans le manifeste (épinglage d'un raccourci de pièce), n'était pas versionnée : un APK construit depuis le dépôt n'avait pas la classe. Elle l'est maintenant.
