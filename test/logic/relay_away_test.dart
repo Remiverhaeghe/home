@@ -52,9 +52,7 @@ void main() {
   });
 
   test('une position douteuse ne ferme jamais : elle prévient', () {
-    final vTasks = tasks([
-      velux(),
-    ], (_) => estimate(RelayPosition.open, RelayConfidence.doubtful));
+    final vTasks = tasks([velux()], (_) => estimate(RelayPosition.open, RelayConfidence.doubtful));
 
     expect(vTasks.single.step, RelayAwayStep.notify);
   });

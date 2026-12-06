@@ -274,12 +274,7 @@ void main() {
       await openedVelux();
       final vLock = ReadOnlyController(MemoryReadOnlyStore());
       await vLock.set(pOn: true);
-      final vReadOnly = RelayController(
-        vStore,
-        vLink,
-        clock: () => vNow,
-        readOnly: vLock,
-      );
+      final vReadOnly = RelayController(vStore, vLink, clock: () => vNow, readOnly: vLock);
       await vReadOnly.load();
       await vReadOnly.confirm(vVelux, RelayPosition.open);
 

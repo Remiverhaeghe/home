@@ -189,7 +189,10 @@ class RelayController extends ChangeNotifier {
       final vKey = vTask.button.stateKey;
       if (vTask.step == RelayAwayStep.close && await press(vTask.button) == PressResult.sent) {
         try {
-          await detail?.note(eventTopic, 'relais « ${vTask.button.name} » : fermé pendant l\'absence');
+          await detail?.note(
+            eventTopic,
+            'relais « ${vTask.button.name} » : fermé pendant l\'absence',
+          );
         } on Object {
           // Le journal ne doit jamais bloquer un relais
         }

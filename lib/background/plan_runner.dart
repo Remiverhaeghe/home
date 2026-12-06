@@ -176,9 +176,7 @@ class PlanRunner {
     }
     await _dueScenes(pNow, vHouse, pDetail);
     final vRelays = _relays;
-    final vRelayAlerts = vRelays == null
-        ? const <SensorAlert>[]
-        : await _awayRelays(vRelays, pNow);
+    final vRelayAlerts = vRelays == null ? const <SensorAlert>[] : await _awayRelays(vRelays, pNow);
     final vAlerts = [...vTickAlerts, ...vRelayAlerts];
     await pDetail?.note('plan', 'plan appliqué, ${vAlerts.length} alerte(s)');
 
