@@ -8,6 +8,7 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 
 - Lecture en direct des thermo-hygromètres ThermoPro TP357 en Bluetooth : les mesures s'ajoutent aux relevés tant que l'écran « Capteurs à portée » est ouvert.
 - Widget d'écran d'accueil : température et humidité de pièces au choix (six au plus, selon la taille du widget), rafraîchi au plus toutes les 30 minutes par Android, lu dans `widget.json` écrit par le relevé en arrière-plan (suivi des capteurs activé).
+- Widget du plan : les pièces d'un étage dessinées de dessus, colorées par leur température (bleu au froid, ambre au chaud) avec nom et valeur ; l'étage montré est celui qui a le plus de pièces relevées. Lu dans `plan-widget.json`, écrit par le relevé en arrière-plan avec `widget.json` ; rafraîchi au plus toutes les 30 minutes par Android.
 - Relevé en arrière-plan : un service Android relève les capteurs suivis toutes les 5 minutes, appli fermée, avec une notification discrète.
 - Courbes par jour et extrêmes sur les quatorze derniers jours, en touchant la carte d'un capteur.
 - Courbes lisibles : graduations avec leur unité (°C, %), dates ou heures en dessous, valeur du point au toucher, et choix de la période (24 h, 7 jours, 30 jours, tout) sur la fiche d'une sonde.

@@ -1,0 +1,1 @@
+- Widget d'écran d'accueil du plan : les pièces d'un étage dessinées de dessus et colorées par leur température, rafraîchi par le relevé en arrière-plan (suivi des capteurs activé). Se pose depuis la liste des widgets d'Android, sous le nom « Plan de la maison ».

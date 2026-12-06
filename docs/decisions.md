@@ -1118,3 +1118,9 @@ Décision : `relay_state.dart` déduit la position des ordres envoyés depuis la
 Contexte : la fiche du salon annonce de la chaleur gratuite quand le soleil frappe la verrière ; il fallait un calcul réel, avec une hypothèse visible.
 Décision : `solar_gain.dart` additionne le rayonnement prévu des quatre prochaines heures (`shortwave_radiation`, demandé avec les conditions, même serveur et mêmes coordonnées) et le convertit en degrés avec un gain fixe de 0,12 ° par heure et par 100 W/m². Il en tire un conseil (baisser le chauffage, ne rien allumer, se protéger), jamais un ordre à un appareil.
 Écarté : apprendre le gain par pièce dès maintenant (il faut d'abord archiver le rayonnement à côté des relevés) ; commander la clim ou les Velux (une estimation ne justifie pas une action).
+
+## 2026-12-07 : le widget du plan lit un fichier déjà colorié
+
+Contexte : le widget natif ne peut pas réutiliser les widgets Flutter du plan ; il dessine une image avec `Canvas`.
+Décision : le relevé en arrière-plan écrit `plan-widget.json` (zones en mm, température, couleur ARGB) à côté de `widget.json` ; le Kotlin ne calcule rien, il met à l'échelle et dessine. Un seul étage est montré, celui qui a le plus de pièces relevées. Sans plan ou sans relevé, le fichier est supprimé et le widget le dit.
+Écarté : copier l'échelle de couleurs en Kotlin (deux sources à garder d'accord ; un test vérifie que la copie Dart suit `plan_heat.dart`) ; un widget par étage (à ajouter si le besoin vient).
