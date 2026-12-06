@@ -22,12 +22,20 @@ class SearchItem {
   final VoidCallback onTap;
 }
 
-/// Recherche des capteurs et des écrans de l'appli.
+/// Recherche des pièces, des capteurs et des écrans de l'appli.
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key, required this.sensors, required this.screens});
+  const SearchScreen({
+    super.key,
+    required this.sensors,
+    required this.screens,
+    this.rooms = const [],
+  });
 
   final List<SearchItem> sensors;
   final List<SearchItem> screens;
+
+  /// Pièces de la maison, qui ouvrent leur fiche.
+  final List<SearchItem> rooms;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -41,7 +49,12 @@ class _SearchScreenState extends State<SearchScreen> {
       if (searchMatches(_query, [vItem.title, ?vItem.subtitle, ...vItem.words])) vItem,
   ];
 
-  Widget _section(BuildContext pContext, String pTitle, List<SearchItem> pItems) => Column(
+  Widget _section(
+    BuildContext pContext,
+    String pTitle,
+    List<SearchItem> pItems, {
+    String pKey = 'search-hit',
+  }) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Padding(
@@ -50,7 +63,7 @@ class _SearchScreenState extends State<SearchScreen> {
       ),
       for (final vItem in pItems)
         ListTile(
-          key: Key('search-hit-${vItem.title}'),
+          key: Key('$pKey-${vItem.title}'),
           contentPadding: EdgeInsets.zero,
           leading: Icon(vItem.icon),
           title: Text(vItem.title),
@@ -65,6 +78,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final vTexts = AppLocalizations.of(pContext);
     final vSensors = _filter(widget.sensors);
     final vScreens = _filter(widget.screens);
+    final vRooms = _filter(widget.rooms);
 
     return Scaffold(
       appBar: AppBar(
@@ -78,8 +92,10 @@ class _SearchScreenState extends State<SearchScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (vSensors.isEmpty && vScreens.isEmpty)
+          if (vSensors.isEmpty && vScreens.isEmpty && vRooms.isEmpty)
             Text(vTexts.searchNone, key: const Key('search-none')),
+          if (vRooms.isNotEmpty)
+            _section(pContext, vTexts.searchRooms, vRooms, pKey: 'search-room'),
           if (vSensors.isNotEmpty) _section(pContext, vTexts.searchSensors, vSensors),
           if (vScreens.isNotEmpty) _section(pContext, vTexts.searchScreens, vScreens),
         ],

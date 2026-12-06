@@ -654,6 +654,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               devicesLive: widget.onectaController,
               housePlan: widget.housePlan,
               onOpenPlan: (pContext) => _sensorsScreen().openHousePlan(pContext),
+              onSearch: (pContext) => _sensorsScreen().search(pContext),
               roomLinks: _roomLinks,
               prefs: widget.dashboardPrefs,
               onShowSensors: pShowSensors,
