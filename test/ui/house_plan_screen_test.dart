@@ -596,4 +596,57 @@ void main() {
       expect(vDaikin.written.map((pWrite) => pWrite.$1), ['10.0.0.6']);
     });
   });
+
+  testWidgets('le plafond d\'une pièce se saisit plat, puis en rampant, et se retire', (
+    pTester,
+  ) async {
+    await open(pTester);
+
+    await pTester.tap(find.byKey(const Key('plan-zone-Salon-0')));
+    await pTester.pumpAndSettle();
+    expect(find.text('Hauteur pas encore saisie'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('plan-ceiling')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('plan-ceiling-high')), '2,6');
+    await pTester.tap(find.byKey(const Key('plan-dialog-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vController.plan.roomNamed('Salon')!.ceiling!.high, 2.6);
+    expect(find.text('2,6 m, plat'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('plan-ceiling')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('plan-ceiling-side')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.text('Mur bas à gauche').last);
+    await pTester.pumpAndSettle();
+    // Sans hauteur basse, on ne peut pas enregistrer le rampant
+    expect(
+      pTester.widget<FilledButton>(find.byKey(const Key('plan-dialog-save'))).onPressed,
+      isNull,
+    );
+    expect(find.byKey(const Key('plan-ceiling-low')), findsOneWidget);
+    await pTester.enterText(find.byKey(const Key('plan-ceiling-low')), '1,2');
+    await pTester.pumpAndSettle();
+    expect(
+      pTester.widget<FilledButton>(find.byKey(const Key('plan-dialog-save'))).onPressed,
+      isNotNull,
+    );
+    await pTester.tap(find.byKey(const Key('plan-dialog-save')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('plan-dialog-save')), findsNothing);
+
+    final vCeiling = vController.plan.roomNamed('Salon')!.ceiling!;
+    expect(vCeiling.isSloped, isTrue);
+    expect(vCeiling.low, 1.2);
+    expect(find.text('De 1,2 à 2,6 m, en rampant'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('plan-ceiling')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('plan-ceiling-clear')));
+    await pTester.pumpAndSettle();
+
+    expect(vController.plan.roomNamed('Salon')!.ceiling, isNull);
+  });
 }

@@ -5,6 +5,7 @@ import '../logic/house_plan.dart';
 import '../logic/plan_devices.dart';
 import '../state/plan_devices.dart';
 import '../state/house_plan_controller.dart';
+import 'plan_ceiling_dialog.dart';
 import 'plan_device_marker.dart';
 import 'plan_device_sheet.dart';
 import 'plan_group_controls.dart';
@@ -120,6 +121,19 @@ class _RoomSheet extends StatelessWidget {
               children: [
                 Text(vRoom.name, style: Theme.of(pContext).textTheme.titleLarge),
                 Text(vTexts.housePlanArea(vRoom.area.toStringAsFixed(1))),
+                ListTile(
+                  key: const Key('plan-ceiling'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.height),
+                  title: Text(vTexts.housePlanCeiling),
+                  subtitle: Text(ceilingText(pContext, vRoom.ceiling)),
+                  onTap: () async {
+                    final vChoice = await showCeilingDialog(pContext, vRoom.ceiling);
+                    if (vChoice != null) {
+                      await controller.setCeiling(room, vChoice.ceiling);
+                    }
+                  },
+                ),
                 const SizedBox(height: 8),
                 Text(vTexts.housePlanZones, style: Theme.of(pContext).textTheme.titleSmall),
                 for (var vIndex = 0; vIndex < vRoom.zones.length; vIndex++)
