@@ -356,6 +356,10 @@ void main() {
   });
 
   testWidgets('une alerte de gel s\'affiche sur la pièce concernée seulement', (pTester) async {
+    // Surface haute : les tuiles des pièces sont dans une liste paresseuse
+    pTester.view.physicalSize = const Size(800, 4000);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
     final vSensors = SensorsController(
       MemorySensorStore([_sensor('a', 2, 50), _sensor('b', 21, 50)]),
     );
