@@ -115,7 +115,10 @@ void main() {
     });
 
     test('un relevé de moins de trois heures : pas d\u2019alerte', () {
-      expect(relayPhoneSilentAlert(vNow.subtract(const Duration(hours: 2, minutes: 59)), vNow), isNull);
+      expect(
+        relayPhoneSilentAlert(vNow.subtract(const Duration(hours: 2, minutes: 59)), vNow),
+        isNull,
+      );
     });
 
     test('trois heures de silence : alerte avec le nombre d\u2019heures', () {
@@ -128,7 +131,10 @@ void main() {
     });
 
     test('un long silence donne ses heures entières', () {
-      final vAlert = relayPhoneSilentAlert(vNow.subtract(const Duration(hours: 26, minutes: 40)), vNow)!;
+      final vAlert = relayPhoneSilentAlert(
+        vNow.subtract(const Duration(hours: 26, minutes: 40)),
+        vNow,
+      )!;
 
       expect(vAlert.value, 26);
     });

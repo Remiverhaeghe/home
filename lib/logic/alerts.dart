@@ -350,7 +350,8 @@ String alertSummary(List<SensorAlert> pAlerts, {Units? pUnits}) => pAlerts
         AlertKind.stockLow => 'Pellets bientôt épuisés',
         AlertKind.drift => 'Dérive : ${pAlert.display}',
         AlertKind.mold => 'Risque de moisissure : ${pAlert.display}',
-        AlertKind.relayPhoneSilent => 'Téléphone relais muet depuis ${(pAlert.value ?? 0).round()} h',
+        AlertKind.relayPhoneSilent =>
+          'Téléphone relais muet depuis ${(pAlert.value ?? 0).round()} h',
       },
     )
     .join(' · ');
