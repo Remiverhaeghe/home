@@ -654,7 +654,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
                         stoveProbeId: widget.pelletController!.stove!.name,
                     },
                   ),
-            home: (pShowSensors) => DashboardScreen(
+            home: (_) => DashboardScreen(
               controller: widget.controller,
               houseController: widget.houseController,
               weatherController: widget.weatherController,
@@ -672,7 +672,6 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               onSearch: (pContext) => _sensorsScreen().search(pContext),
               roomLinks: _roomLinks,
               prefs: widget.dashboardPrefs,
-              onShowSensors: pShowSensors,
               clock: widget.clock,
             ),
             menu: Builder(

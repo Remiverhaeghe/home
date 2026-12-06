@@ -55,7 +55,6 @@ class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
     super.key,
     required this.controller,
-    required this.onShowSensors,
     this.houseController,
     this.weatherController,
     this.pelletController,
@@ -108,7 +107,6 @@ class DashboardScreen extends StatelessWidget {
 
   /// Choix des blocs ; sans lui, tous les blocs dans l'ordre de départ.
   final DashboardPrefsController? prefs;
-  final VoidCallback onShowSensors;
   final DateTime Function() clock;
 
   /// « À surveiller » disparaît quand aucune alerte n'est en cours, « Conseils » sans rien à conseiller.
@@ -298,15 +296,6 @@ class DashboardScreen extends StatelessWidget {
                       _block(vBlock, pContext, vTexts),
                       const SizedBox(height: 16),
                     ],
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: FilledButton.icon(
-                    key: const Key('dash-sensors'),
-                    onPressed: onShowSensors,
-                    icon: const Icon(Icons.thermostat),
-                    label: Text(vTexts.dashSeeSensors),
-                  ),
-                ),
               ],
             ),
           );
