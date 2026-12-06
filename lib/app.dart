@@ -705,7 +705,6 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
                         notifier: widget.notifier,
                         files: widget.files,
                       ),
-                    _sensorsScreen().menuTiles(pContext, house: false),
                   ],
                 ),
               ),
