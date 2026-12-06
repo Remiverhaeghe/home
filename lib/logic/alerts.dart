@@ -174,7 +174,16 @@ bool isStuck(List<Reading> pReadings) {
 
 /// Une alerte sur un capteur. [value] est la mesure en cause, absente pour un capteur muet.
 class SensorAlert {
-  const SensorAlert({required this.sensorName, required this.kind, this.value, this.label});
+  const SensorAlert({
+    required this.sensorName,
+    required this.kind,
+    this.value,
+    this.label,
+    this.count = 1,
+  });
+
+  /// Nombre de capteurs ou d'appareils réunis dans cette alerte ; 1 pour une alerte ordinaire.
+  final int count;
 
   final String sensorName;
 
@@ -186,7 +195,7 @@ class SensorAlert {
   String get display => label ?? sensorName;
 
   SensorAlert withLabel(String? pLabel) =>
-      SensorAlert(sensorName: sensorName, kind: kind, value: value, label: pLabel);
+      SensorAlert(sensorName: sensorName, kind: kind, value: value, label: pLabel, count: count);
   final AlertKind kind;
   final double? value;
 
@@ -337,6 +346,9 @@ String alertSummary(List<SensorAlert> pAlerts, {Units? pUnits}) => pAlerts
         AlertKind.frost =>
           'Gel : ${pAlert.display} (${(pUnits ?? Units()).temp(pAlert.value ?? 0)})',
         AlertKind.humidity => 'Humidité : ${pAlert.display} (${(pAlert.value ?? 0).round()} %)',
+        AlertKind.silent when pAlert.count > 1 => '${pAlert.count} capteurs muets',
+        AlertKind.stuck when pAlert.count > 1 => '${pAlert.count} capteurs figés',
+        AlertKind.acUnreachable when pAlert.count > 1 => '${pAlert.count} clims injoignables',
         AlertKind.silent => 'Capteur muet : ${pAlert.display}',
         AlertKind.stuck => 'Capteur figé : ${pAlert.display}',
         AlertKind.ventilate => 'Aérer : ${pAlert.display}',
@@ -355,3 +367,33 @@ String alertSummary(List<SensorAlert> pAlerts, {Units? pUnits}) => pAlerts
       },
     )
     .join(' · ');
+
+/// Alertes de même cause qui se produisent ensemble : à partir de [groupFrom] capteurs muets,
+/// figés ou clims injoignables en même temps, la cause est le plus souvent une seule (Bluetooth
+/// coupé, box éteinte), pas autant de pannes. Elles sont réunies en une alerte par sorte ; les
+/// autres alertes, et les groupes plus petits, restent telles quelles.
+const groupFrom = 3;
+
+/// Sortes d'alertes qui peuvent être réunies.
+const groupableKinds = {AlertKind.silent, AlertKind.stuck, AlertKind.acUnreachable};
+
+List<SensorAlert> groupAlerts(List<SensorAlert> pAlerts, {int pFrom = groupFrom}) {
+  final vCounts = <AlertKind, int>{};
+  for (final vAlert in pAlerts) {
+    if (groupableKinds.contains(vAlert.kind)) {
+      vCounts[vAlert.kind] = (vCounts[vAlert.kind] ?? 0) + 1;
+    }
+  }
+  final rGrouped = <SensorAlert>[];
+  final vDone = <AlertKind>{};
+  for (final vAlert in pAlerts) {
+    final vCount = vCounts[vAlert.kind] ?? 0;
+    if (!groupableKinds.contains(vAlert.kind) || vCount < pFrom) {
+      rGrouped.add(vAlert);
+    } else if (vDone.add(vAlert.kind)) {
+      rGrouped.add(SensorAlert(sensorName: '*', kind: vAlert.kind, count: vCount));
+    }
+  }
+
+  return rGrouped;
+}

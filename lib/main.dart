@@ -137,6 +137,7 @@ Future<void> main() async {
     detail: vDetail,
     readOnly: vReadOnly,
     commands: vCommands,
+    stateStore: FileRelayStateStore(File('${vFolder.path}/relais-etat.json')),
   );
   await vRelays.load();
   final vPellet = PelletController(
