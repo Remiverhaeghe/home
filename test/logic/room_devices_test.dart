@@ -6,11 +6,7 @@ import 'package:home/logic/room_devices.dart';
 void main() {
   const vPlan = HousePlan(
     rooms: [
-      PlanRoom(
-        name: 'Salon',
-        floor: 0,
-        zones: [PlanZone(x: 0, y: 0, width: 4000, depth: 4000)],
-      ),
+      PlanRoom(name: 'Salon', floor: 0, zones: [PlanZone(x: 0, y: 0, width: 4000, depth: 4000)]),
     ],
     devices: [
       PlacedDevice(kind: PlanDeviceKind.stove, ref: 'poele', floor: 0, x: 1000, y: 1000),

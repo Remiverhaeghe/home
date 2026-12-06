@@ -231,7 +231,11 @@ class RoomSheetScreen extends StatelessWidget {
               const SizedBox(height: 8),
               if (commands != null)
                 RoomDevicesSection(
-                  devices: roomDevices(plan?.plan ?? const HousePlan(), deviceInfos?.call() ?? const [], vSheet.room),
+                  devices: roomDevices(
+                    plan?.plan ?? const HousePlan(),
+                    deviceInfos?.call() ?? const [],
+                    vSheet.room,
+                  ),
                   commands: commands!,
                 ),
               Text(vTexts.roomSheetNow, style: vTheme.titleMedium),

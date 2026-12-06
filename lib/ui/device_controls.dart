@@ -39,11 +39,7 @@ class DeviceControls extends StatelessWidget {
 
   Future<void> _press(BuildContext pContext) async {
     final vTexts = AppLocalizations.of(pContext);
-    if (!await confirmDialog(
-      pContext,
-      vTexts.relayConfirmBody(info.name),
-      vTexts.relayConfirmGo,
-    )) {
+    if (!await confirmDialog(pContext, vTexts.relayConfirmBody(info.name), vTexts.relayConfirmGo)) {
       return;
     }
     final vResult = await commands.press(info);
