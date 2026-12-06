@@ -66,6 +66,43 @@ void main() {
     expect(find.textContaining('+3'), findsWidgets);
   });
 
+  testWidgets('le fond de l\'accueil se teinte quand la maison est fraîche, pas au confort', (
+    pTester,
+  ) async {
+    pTester.view.physicalSize = const Size(1080, 6000);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
+    final vNow = DateTime(2026, 11, 29, 12);
+
+    Future<Color> backgroundFor(double pTemp) async {
+      final vSensors = SensorsController(
+        MemorySensorStore([
+          Sensor(
+            name: 'a',
+            readings: [Reading(at: vNow, temp: pTemp, humidity: 50)],
+          ),
+        ]),
+      );
+      await vSensors.load();
+      final vHouse = HouseController(
+        MemoryHouseStore(const House(places: {'a': SensorPlace(room: 'Salon', floor: 0)})),
+      );
+      await vHouse.load();
+      await pTester.pumpWidget(
+        HomeApp(controller: vSensors, houseController: vHouse, clock: () => vNow),
+      );
+      await pTester.pumpAndSettle();
+
+      return pTester.widget<ColoredBox>(find.byKey(const Key('dash-background'))).color;
+    }
+
+    final vCold = await backgroundFor(16);
+    final vComfort = await backgroundFor(21);
+
+    expect(vCold, isNot(vComfort));
+    expect(vCold.b, greaterThan(vCold.r));
+  });
+
   testWidgets('le soleil et le saint du jour sont montrés', (pTester) async {
     pTester.view.physicalSize = const Size(1080, 6000);
     pTester.view.devicePixelRatio = 3;

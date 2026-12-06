@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/heat_field.dart';
 import 'package:home/logic/heat_slice.dart';
 import 'package:home/logic/house_plan.dart';
+import 'package:home/logic/room_ceiling.dart';
 
 void main() {
   const vSalon = PlanRoom(
@@ -70,5 +71,43 @@ void main() {
     expect(vSlice.valueAt(-1, 0), isNull);
     expect(vSlice.valueAt(8, 0), isNull);
     expect(vSlice.valueAt(0, 4), isNull);
+  });
+
+  group('sous un rampant', () {
+    const vLeftLow = RoomCeiling(high: 2.5, low: 1, lowSide: CeilingSide.left);
+
+    test('la hauteur du plafond décroît vers le mur bas, la coupe prend la plus haute', () {
+      final vSlice = heatSlice(field(), vSalon, shape: vLeftLow, cols: 10, rows: 10);
+
+      expect(vSlice.height, closeTo(2500 - 75, 1));
+      expect(vSlice.columnHeights.first, lessThan(vSlice.columnHeights.last));
+      expect(vSlice.columnHeights.first, closeTo(1075, 1));
+    });
+
+    test('les cases au-dessus du plafond n\'ont pas de valeur, les autres en ont', () {
+      final vSlice = heatSlice(field(), vSalon, shape: vLeftLow, cols: 10, rows: 10);
+
+      // Côté bas, le haut de la coupe est sous le plafond de l'autre côté mais hors de celui-ci.
+      expect(vSlice.valueAt(0, 0), isNull);
+      expect(vSlice.valueAt(0, 9), isNotNull);
+      expect(vSlice.valueAt(9, 0), isNotNull);
+    });
+
+    test('un plafond plat saisi donne la même coupe que la hauteur seule', () {
+      final vShaped = heatSlice(field(), vSalon, shape: const RoomCeiling(high: 2.4), cols: 8);
+      final vPlain = heatSlice(field(), vSalon, ceiling: 2.4, cols: 8);
+
+      expect(vShaped.height, vPlain.height);
+      expect(vShaped.columnHeights, vPlain.columnHeights);
+      for (var vRow = 0; vRow < vPlain.rows; vRow++) {
+        expect(vShaped.valueAt(3, vRow), vPlain.valueAt(3, vRow));
+      }
+    });
+
+    test('le plafond saisi l\'emporte sur la hauteur de la fiche', () {
+      final vSlice = heatSlice(field(), vSalon, ceiling: 2.0, shape: const RoomCeiling(high: 3));
+
+      expect(vSlice.height, 3000);
+    });
   });
 }

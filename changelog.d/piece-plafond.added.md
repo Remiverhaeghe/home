@@ -1,0 +1,1 @@
+- Plafond d'une pièce : hauteur plate ou rampant (hauteur haute, hauteur au mur bas, côté), saisi dans la fiche de la pièce du plan. La coupe de côté dessine le rampant et n'annonce plus de hauteur supposée quand elle est saisie.
