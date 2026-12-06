@@ -5,7 +5,6 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/energy_insights.dart';
 import '../logic/forecast_advice.dart';
 import '../logic/month_forecast.dart';
-import '../logic/outdoor_now.dart';
 import '../logic/reading.dart';
 import '../logic/solar_gain.dart';
 import '../state/ac_controller.dart';
