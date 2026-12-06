@@ -58,21 +58,11 @@ void main() {
 
     test('ciel couvert ou gain trop petit : aucun conseil', () {
       expect(
-        sunGainAdvice(
-          pHours: hours([80, 100, 90, 60]),
-          pNow: vNow,
-          pRoomTemp: 21,
-          pHeating: true,
-        ),
+        sunGainAdvice(pHours: hours([80, 100, 90, 60]), pNow: vNow, pRoomTemp: 21, pHeating: true),
         isNull,
       );
       expect(
-        sunGainAdvice(
-          pHours: hours([150, 0, 0, 0]),
-          pNow: vNow,
-          pRoomTemp: 21,
-          pHeating: true,
-        ),
+        sunGainAdvice(pHours: hours([150, 0, 0, 0]), pNow: vNow, pRoomTemp: 21, pHeating: true),
         isNull,
       );
     });

@@ -5,8 +5,11 @@ import 'package:home/logic/stratification.dart';
 void main() {
   final vNow = DateTime(2026, 12, 6, 12);
 
-  Reading at(double pTemp, {int pMinutesAgo = 5}) =>
-      Reading(at: vNow.subtract(Duration(minutes: pMinutesAgo)), temp: pTemp, humidity: 50);
+  Reading at(double pTemp, {int pMinutesAgo = 5}) => Reading(
+    at: vNow.subtract(Duration(minutes: pMinutesAgo)),
+    temp: pTemp,
+    humidity: 50,
+  );
 
   Stratification? run(Reading? pHigh, Reading? pLow, {double pHighM = 4.0, double pLowM = 0.5}) =>
       stratification(pHigh: pHigh, pHighM: pHighM, pLow: pLow, pLowM: pLowM, pNow: vNow);
