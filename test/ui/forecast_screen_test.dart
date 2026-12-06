@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
+import 'package:home/logic/outdoor_now.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/state/weather_controller.dart';
 import 'package:home/storage/weather_store.dart';
@@ -26,12 +27,10 @@ void main() {
     WidgetTester pTester, {
     required bool pEnabled,
     List<Reading> pForecastReadings = const [],
+    OutdoorNow? pConditions,
   }) async {
-    final vController = WeatherController(
-      MemoryWeatherStore(),
-      FakeWeatherLink([], pForecastReadings),
-      clock: () => _now,
-    );
+    final vLink = FakeWeatherLink([], pForecastReadings)..conditionsNow = pConditions;
+    final vController = WeatherController(MemoryWeatherStore(), vLink, clock: () => _now);
     await vController.load();
     await vController.setEnabled(pEnabled: pEnabled);
     if (pEnabled) {
@@ -107,5 +106,48 @@ void main() {
     await show(pTester, await weather(pTester, pEnabled: true, pForecastReadings: vCalm), const []);
 
     expect(find.byKey(const Key('advice-nothing')), findsOneWidget);
+  });
+
+  testWidgets('un salon frais avec du soleil à venir : ne rien allumer', (pTester) async {
+    final vSun = OutdoorNow(
+      sky: SkyKind.clear,
+      isDay: true,
+      temp: 8,
+      humidity: 60,
+      todayHours: [
+        for (var vHour = 12; vHour < 16; vHour++)
+          HourForecast(at: DateTime(2026, 11, 27, vHour), sky: SkyKind.clear, radiation: 500),
+      ],
+    );
+    final vSensors = [
+      Sensor(
+        name: 'Salon',
+        readings: [Reading(at: DateTime(2026, 11, 27, 11), temp: 19, humidity: 50)],
+      ),
+    ];
+    await show(
+      pTester,
+      await weather(pTester, pEnabled: true, pForecastReadings: _forecast(), pConditions: vSun),
+      vSensors,
+    );
+
+    expect(find.byKey(const Key('advice-sun-Salon')), findsOneWidget);
+    expect(find.textContaining('Inutile d\'allumer'), findsOneWidget);
+  });
+
+  testWidgets('sans rayonnement connu : pas de conseil de soleil', (pTester) async {
+    final vSensors = [
+      Sensor(
+        name: 'Salon',
+        readings: [Reading(at: DateTime(2026, 11, 27, 11), temp: 19, humidity: 50)],
+      ),
+    ];
+    await show(
+      pTester,
+      await weather(pTester, pEnabled: true, pForecastReadings: _forecast()),
+      vSensors,
+    );
+
+    expect(find.byKey(const Key('advice-sun-Salon')), findsNothing);
   });
 }

@@ -1103,3 +1103,8 @@ Décision : `accueil.json` reçoit une liste `favorites` de clés texte (`piece:
 Contexte : couper le Bluetooth du téléphone rend tous les capteurs muets d'un coup ; chacun envoyait sa notification.
 Décision : `groupAlerts` réunit, à partir de trois, les capteurs muets, les capteurs figés et les clims injoignables en une alerte par sorte, juste avant la notification. L'historique et l'écran des pièces gardent une ligne par capteur, les heures calmes et les niveaux choisis s'appliquent avant le regroupement.
 Écarté : regrouper aussi le gel et l'humidité (chaque pièce demande sa propre action) ; un seuil réglable dans les réglages (pas de besoin avéré, le paramètre existe dans la fonction).
+## 2026-12-06 : le soleil prévu se lit comme une estimation, jamais comme une commande
+
+Contexte : la fiche du salon annonce de la chaleur gratuite quand le soleil frappe la verrière ; il fallait un calcul réel, avec une hypothèse visible.
+Décision : `solar_gain.dart` additionne le rayonnement prévu des quatre prochaines heures (`shortwave_radiation`, demandé avec les conditions, même serveur et mêmes coordonnées) et le convertit en degrés avec un gain fixe de 0,12 ° par heure et par 100 W/m². Il en tire un conseil (baisser le chauffage, ne rien allumer, se protéger), jamais un ordre à un appareil.
+Écarté : apprendre le gain par pièce dès maintenant (il faut d'abord archiver le rayonnement à côté des relevés) ; commander la clim ou les Velux (une estimation ne justifie pas une action).
