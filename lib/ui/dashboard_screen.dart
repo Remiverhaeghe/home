@@ -69,7 +69,6 @@ class DashboardScreen extends StatelessWidget {
     this.housePlan,
     this.onOpenPlan,
     this.onSearch,
-    this.onSearch,
     this.roomLinks,
     this.prefs,
     this.clock = DateTime.now,
