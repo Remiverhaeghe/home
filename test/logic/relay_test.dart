@@ -126,6 +126,19 @@ void main() {
       expect(vBack.map((pButton) => pButton.action), [RelayAction.open, RelayAction.stop]);
     });
 
+    test('l\u2019ouverture nommée donne la clé de position, avec aller et retour du fichier', () {
+      const vNamed = RelayButton(name: 'Haut', host: '192.168.1.41', target: ' Velux salon ');
+      const vPlain = RelayButton(name: 'Garage', host: '192.168.1.40', target: '  ');
+
+      expect(vNamed.stateKey, 'ouverture:Velux salon');
+      expect(vPlain.stateKey, vPlain.key);
+
+      final vBack = parseRelays(relaysJson(const [vNamed, vPlain]));
+
+      expect(vBack.first.target, 'Velux salon');
+      expect(vBack.last.target, isNull);
+    });
+
     test('un fichier sans action ou avec une action inconnue alterne', () {
       final vButtons = parseRelays(
         '{"version": 1, "buttons": ['

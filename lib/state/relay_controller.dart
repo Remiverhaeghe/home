@@ -78,6 +78,7 @@ class RelayController extends ChangeNotifier {
         channel: pButton.channel,
         pulseSeconds: pButton.pulseSeconds.clamp(1, maxPulseSeconds),
         action: pButton.action,
+        target: pButton.target?.trim(),
       ),
     ];
     await _store.save(_buttons);
@@ -92,8 +93,11 @@ class RelayController extends ChangeNotifier {
         if (!identical(vButton, pButton)) vButton,
     ];
     _lastPress.remove(_keyOf(pButton));
-    _histories = {..._histories}..remove(_keyOf(pButton));
-    await _saveStates();
+    // La position de l'ouverture reste tant qu'un autre bouton la commande encore
+    if (!_buttons.any((pOther) => pOther.stateKey == pButton.stateKey)) {
+      _histories = {..._histories}..remove(pButton.stateKey);
+      await _saveStates();
+    }
     await _store.save(_buttons);
     notifyListeners();
   }
@@ -102,7 +106,7 @@ class RelayController extends ChangeNotifier {
 
   /// Position estimée du bouton d'après les ordres envoyés depuis la dernière confirmation.
   RelayEstimate estimateOf(RelayButton pButton) {
-    final vHistory = _histories[_keyOf(pButton)];
+    final vHistory = _histories[pButton.stateKey];
     if (vHistory == null) {
       return const RelayEstimate.unknown();
     }
@@ -119,7 +123,7 @@ class RelayController extends ChangeNotifier {
   Future<void> confirm(RelayButton pButton, RelayPosition pPosition) async {
     _histories = {
       ..._histories,
-      _keyOf(pButton): (_histories[_keyOf(pButton)] ?? const RelayHistory()).withConfirmation(
+      pButton.stateKey: (_histories[pButton.stateKey] ?? const RelayHistory()).withConfirmation(
         RelayConfirmation(position: pPosition, at: _clock()),
       ),
     };
@@ -153,7 +157,7 @@ class RelayController extends ChangeNotifier {
     _lastPress[_keyOf(pButton)] = vNow;
     _histories = {
       ..._histories,
-      _keyOf(pButton): (_histories[_keyOf(pButton)] ?? const RelayHistory()).withPress(
+      pButton.stateKey: (_histories[pButton.stateKey] ?? const RelayHistory()).withPress(
         RelayPress(action: pButton.action, at: vNow),
       ),
     };

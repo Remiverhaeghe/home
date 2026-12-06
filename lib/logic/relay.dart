@@ -26,6 +26,7 @@ class RelayButton {
     this.channel = 0,
     this.pulseSeconds = 1,
     this.action = RelayAction.toggle,
+    this.target,
   });
 
   final String name;
@@ -39,6 +40,18 @@ class RelayButton {
 
   /// Effet d'un appui, pour estimer la position de la porte ou du Velux.
   final RelayAction action;
+
+  /// Ouverture commandée (« Velux salon »), quand plusieurs boutons en pilotent une seule : un pour
+  /// monter, un pour descendre, un pour arrêter. Ils partagent alors la même position estimée.
+  final String? target;
+
+  /// Où se range la position estimée : celle de l'ouverture si elle est nommée, sinon celle du
+  /// bouton.
+  String get stateKey {
+    final vTarget = target?.trim() ?? '';
+
+    return vTarget.isEmpty ? key : 'ouverture:$vTarget';
+  }
 
   /// Identifiant stable du bouton : le boîtier, son modèle et sa sortie. Les positions estimées
   /// s'y rattachent, jamais au nom.
@@ -121,6 +134,7 @@ List<RelayButton> parseRelays(String pJson) {
             channel: vChannel is int && vChannel >= 0 ? vChannel : 0,
             pulseSeconds: vPulse is int ? vPulse.clamp(1, maxPulseSeconds) : 1,
             action: _byName(RelayAction.values, vEntry['action'], RelayAction.toggle),
+            target: vEntry['target'] is String ? (vEntry['target'] as String).trim() : null,
           ),
         );
       }
@@ -142,6 +156,8 @@ String relaysJson(List<RelayButton> pButtons) => const JsonEncoder.withIndent(' 
         'channel': vButton.channel,
         'pulse': vButton.pulseSeconds,
         'action': vButton.action.name,
+        if (vButton.target != null && vButton.target!.trim().isNotEmpty)
+          'target': vButton.target!.trim(),
       },
   ],
 });

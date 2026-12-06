@@ -662,6 +662,8 @@
   "relayActionOpen": "Ouvre",
   "relayActionClose": "Ferme",
   "relayActionStop": "Arrête",
+  "relayTarget": "Ouverture commandée (facultatif)",
+  "relayTargetHelp": "Le même nom sur plusieurs boutons (monter, descendre, arrêter) : ils partagent la position estimée.",
   "relayConfirmGo": "Envoyer l'appui",
   "relaySent": "Appui envoyé.",
   "relayTooSoon": "Appui déjà envoyé : attends quelques secondes.",

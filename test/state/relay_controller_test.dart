@@ -165,6 +165,54 @@ void main() {
       expect(vStates.saved, isEmpty);
     });
 
+    test('deux boutons d\u2019une même ouverture partagent la position', () async {
+      const vUp = RelayButton(
+        name: 'Velux monter',
+        host: '192.168.1.41',
+        kind: RelayKind.velux,
+        action: RelayAction.open,
+        target: 'Velux salon',
+      );
+      const vDown = RelayButton(
+        name: 'Velux descendre',
+        host: '192.168.1.41',
+        channel: 1,
+        kind: RelayKind.velux,
+        action: RelayAction.close,
+        target: 'Velux salon',
+      );
+
+      await vController.press(vUp);
+
+      expect(vController.estimateOf(vDown).position, RelayPosition.open);
+
+      vNow = vNow.add(const Duration(minutes: 5));
+      await vController.press(vDown);
+
+      expect(vController.estimateOf(vUp).position, RelayPosition.closed);
+      expect(vStates.saved.keys, ['ouverture:Velux salon']);
+    });
+
+    test('retirer un des deux boutons garde la position de l\u2019ouverture', () async {
+      await vController.add(
+        const RelayButton(name: 'Haut', host: '192.168.1.41', target: 'Velux', action: RelayAction.open),
+      );
+      await vController.add(
+        const RelayButton(
+          name: 'Bas',
+          host: '192.168.1.41',
+          channel: 1,
+          target: 'Velux',
+          action: RelayAction.close,
+        ),
+      );
+      await vController.press(vController.buttons.first);
+
+      await vController.remove(vController.buttons.last);
+
+      expect(vStates.saved.keys, ['ouverture:Velux']);
+    });
+
     test('l\'action du bouton est gardée à l\'ajout et pilote la position', () async {
       const vVelux = RelayButton(
         name: 'Velux',

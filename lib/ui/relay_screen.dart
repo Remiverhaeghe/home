@@ -282,6 +282,7 @@ class _AddDialogState extends State<_AddDialog> {
   final _host = TextEditingController();
   final _channel = TextEditingController(text: '0');
   final _pulse = TextEditingController(text: '1');
+  final _target = TextEditingController();
   late var _kind = widget.kinds.first;
   var _model = RelayModel.shellyGen2;
   var _action = RelayAction.toggle;
@@ -292,6 +293,7 @@ class _AddDialogState extends State<_AddDialog> {
     _host.dispose();
     _channel.dispose();
     _pulse.dispose();
+    _target.dispose();
     super.dispose();
   }
 
@@ -361,6 +363,14 @@ class _AddDialogState extends State<_AddDialog> {
               onChanged: (pAction) => setState(() => _action = pAction ?? _action),
             ),
             TextField(
+              controller: _target,
+              decoration: InputDecoration(
+                labelText: vTexts.relayTarget,
+                helperText: vTexts.relayTargetHelp,
+                helperMaxLines: 3,
+              ),
+            ),
+            TextField(
               controller: _channel,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(labelText: vTexts.relayChannel),
@@ -386,6 +396,7 @@ class _AddDialogState extends State<_AddDialog> {
               channel: int.tryParse(_channel.text.trim()) ?? 0,
               pulseSeconds: int.tryParse(_pulse.text.trim()) ?? 1,
               action: _action,
+              target: _target.text.trim().isEmpty ? null : _target.text.trim(),
             ),
           ),
           child: Text(vTexts.save),
