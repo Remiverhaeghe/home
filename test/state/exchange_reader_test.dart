@@ -187,4 +187,42 @@ void main() {
     expect((await vFiles.exchangeState()).lastError, vResult.problem);
     expect(vLog.text, contains('[echange] lecture impossible'));
   });
+
+  test(
+    'un relais muet depuis quatre heures : une alerte, une seule par tranche de six heures',
+    () async {
+      relayFiles(pLast: DateTime(2026, 11, 29, 8));
+      await vFiles.setExchangeFolder(vTarget.path);
+      final vNotifier = FakeAlertNotifier();
+
+      await readExchangeFolder(
+        pFiles: vFiles,
+        pSensors: vSensors,
+        pNow: vNow,
+        pNotifier: vNotifier,
+      );
+      await readExchangeFolder(
+        pFiles: vFiles,
+        pSensors: vSensors,
+        pNow: vNow.add(const Duration(minutes: 10)),
+        pNotifier: vNotifier,
+      );
+
+      expect(vNotifier.shown, hasLength(1));
+      expect(vNotifier.shown.single.single.kind, AlertKind.relayPhoneSilent);
+      expect(vNotifier.shown.single.single.value, 4);
+      expect((await vFiles.loadAlertHistory()).single.kind, AlertKind.relayPhoneSilent);
+    },
+  );
+
+  test('un relais récent ne déclenche rien', () async {
+    relayFiles();
+    await vFiles.setExchangeFolder(vTarget.path);
+    final vNotifier = FakeAlertNotifier();
+
+    await readExchangeFolder(pFiles: vFiles, pSensors: vSensors, pNow: vNow, pNotifier: vNotifier);
+
+    expect(vNotifier.shown, isEmpty);
+    expect(await vFiles.loadAlertHistory(), isEmpty);
+  });
 }
