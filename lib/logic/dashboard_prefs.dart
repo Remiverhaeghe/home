@@ -28,14 +28,18 @@ enum DashBlock {
 /// (pas de maison, pas de chauffage) ramène à l'accueil.
 enum StartScreen { home, sensors, rooms, settings }
 
-/// Blocs montrés au départ ; les autres s'ajoutent dans le réglage de l'accueil.
+/// Blocs montrés au départ, en trois étages : l'état de la maison (la météo d'abord, les chiffres,
+/// ce qui demande de l'attention), puis ce qu'on fait tous les jours (ce qui est allumé, les
+/// raccourcis, les pièces), puis le détail (conseils, plan, pièces froides). Les autres blocs
+/// s'ajoutent dans le réglage de l'accueil.
 const defaultDashBlocks = [
-  DashBlock.status,
-  DashBlock.quick,
   DashBlock.today,
+  DashBlock.status,
   DashBlock.attention,
-  DashBlock.advice,
   DashBlock.running,
+  DashBlock.quick,
+  DashBlock.rooms,
+  DashBlock.advice,
   DashBlock.house,
   DashBlock.plan,
   DashBlock.cold,
