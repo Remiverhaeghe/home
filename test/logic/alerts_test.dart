@@ -429,7 +429,10 @@ void main() {
 
     test('le seuil est réglable et le nom donné suit l\u2019alerte', () {
       expect(groupAlerts([silent('A'), silent('B')], pFrom: 2).single.count, 2);
-      expect(const SensorAlert(sensorName: 'A', kind: AlertKind.silent, count: 4).withLabel('x').count, 4);
+      expect(
+        const SensorAlert(sensorName: 'A', kind: AlertKind.silent, count: 4).withLabel('x').count,
+        4,
+      );
     });
   });
 }
