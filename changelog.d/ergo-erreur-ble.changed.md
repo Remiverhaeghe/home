@@ -1,0 +1,1 @@
+- Journaux et essai complet : l'erreur « _Exception » d'une bibliothèque affiche son texte court (par exemple Bluetooth coupé) au lieu du seul type.

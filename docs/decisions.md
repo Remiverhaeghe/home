@@ -1047,3 +1047,9 @@ Décision : `room_day_dial.dart` moyenne, par heure d'horloge, les relevés de t
 Contexte : la vue 3D (`room_view_3d.dart`) existait sans être affichée.
 Décision : `RoomViews` la place sous la vue de côté, avec la même hauteur (fiche, sinon 2,5 m) et le même étagement de 0,3 °C par mètre, pour que les deux vues montrent la même estimation. On la fait tourner au doigt, un bouton la remet de face.
 Écarté : un écran séparé (la fiche montre déjà dessus, côté et 3D d'un coup d'œil).
+
+## 2026-12-06 : le journal dit ce que raconte une exception simple
+
+Contexte : l'essai complet affichait « Bluetooth : en échec, erreur : _Exception » : le type seul ne dit rien, alors que la bibliothèque Bluetooth y met « Bluetooth must be turned on ». Les journaux ne gardaient volontairement que le type, pour ne jamais écrire une adresse ou un jeton.
+Décision : `errorKind` garde le type, et ajoute le texte uniquement pour l'`Exception` simple, s'il est court et sans `/ : @ =` ni retour à la ligne (donc sans adresse, ni jeton, ni réponse de serveur).
+Écarté : afficher `toString()` de toute erreur (réponses de serveur, adresses).

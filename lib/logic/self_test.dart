@@ -3,6 +3,7 @@
 library;
 
 import 'dart:async';
+import 'error_kind.dart';
 
 /// Verdict d'une vérification.
 enum CheckState { ok, warning, failed, skipped }
@@ -73,7 +74,7 @@ Future<CheckResult> _runOne(SelfTestCheck pCheck, Duration pTimeout) async {
   } on TimeoutException {
     return CheckResult(CheckState.failed, 'pas de réponse en ${pTimeout.inSeconds} s');
   } on Object catch (pError) {
-    return CheckResult(CheckState.failed, 'erreur : ${pError.runtimeType}');
+    return CheckResult(CheckState.failed, 'erreur : ${errorKind(pError)}');
   }
 }
 

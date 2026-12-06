@@ -4,6 +4,7 @@
 library;
 
 import 'read_health.dart';
+import 'error_kind.dart';
 
 /// Cause probable d'un relevé interrompu, de la plus certaine à la plus incertaine.
 enum ReadCause { bluetoothOff, noPermission, locationOff, batterySaver, silent }
@@ -88,7 +89,7 @@ String silentSensorsEntry(
   );
 
   return '${_stamp(pAt)} Relevé en arrière-plan : capteur ${vList.join(', ')} sans mesure '
-      '(${pError.runtimeType})';
+      '(${errorKind(pError)})';
 }
 
 /// Faut-il prévenir par notification ? À partir de [outageNotifyAfter] d'interruption, puis toutes
