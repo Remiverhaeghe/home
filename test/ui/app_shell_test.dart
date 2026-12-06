@@ -74,27 +74,28 @@ void main() {
     expect(find.textContaining('81 %'), findsOneWidget);
   });
 
-  testWidgets('les onglets mènent aux capteurs et aux réglages, l\'accueil n\'a plus de bouton vers les capteurs', (
-    pTester,
-  ) async {
-    await open(pTester, pWithLog: true);
+  testWidgets(
+    'les onglets mènent aux capteurs et aux réglages, l\'accueil n\'a plus de bouton vers les capteurs',
+    (pTester) async {
+      await open(pTester, pWithLog: true);
 
-    await pTester.tap(find.byKey(const Key('tab-sensors')));
-    await pTester.pumpAndSettle();
-    expect(find.byTooltip('Rechercher'), findsOneWidget);
+      await pTester.tap(find.byKey(const Key('tab-sensors')));
+      await pTester.pumpAndSettle();
+      expect(find.byTooltip('Rechercher'), findsOneWidget);
 
-    await pTester.tap(find.byKey(const Key('tab-menu')));
-    await pTester.pumpAndSettle();
-    await pTester.tap(find.byKey(const Key('menu-Réglages')));
-    await pTester.pumpAndSettle();
-    expect(find.byKey(const Key('settings-about')), findsOneWidget);
+      await pTester.tap(find.byKey(const Key('tab-menu')));
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('menu-Réglages')));
+      await pTester.pumpAndSettle();
+      expect(find.byKey(const Key('settings-about')), findsOneWidget);
 
-    pTester.state<NavigatorState>(find.byType(Navigator).first).pop();
-    await pTester.pumpAndSettle();
-    await pTester.tap(find.byKey(const Key('tab-home')));
-    await pTester.pumpAndSettle();
-    expect(find.byKey(const Key('dash-sensors')), findsNothing);
-  });
+      pTester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('tab-home')));
+      await pTester.pumpAndSettle();
+      expect(find.byKey(const Key('dash-sensors')), findsNothing);
+    },
+  );
 
   testWidgets('À propos s\'ouvre depuis les réglages', (pTester) async {
     await open(pTester, pStart: 3, pWithLog: true);
