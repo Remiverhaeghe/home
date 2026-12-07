@@ -263,7 +263,10 @@ class _AcScreenState extends State<AcScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
             children: [
               if (vUnits.isEmpty) Text(vTexts.acEmpty),
-              for (final vGroup in groupByRoom(vUnits, (pUnit) => _roomOfSensor(pUnit.sensorName))) ...[
+              for (final vGroup in groupByRoom(
+                vUnits,
+                (pUnit) => _roomOfSensor(pUnit.sensorName),
+              )) ...[
                 if (vGroup.room != null) _roomTitle(vGroup.room!),
                 for (final vUnit in vGroup.items) ...[
                   AcCard(
