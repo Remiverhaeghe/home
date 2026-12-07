@@ -213,6 +213,9 @@ class _HeatPainter extends CustomPainter {
 
   @override
   void paint(Canvas pCanvas, Size pSize) {
+    // Les pièces voisines débordent du cadre resserré sur la pièce : sans découpe, leur voile
+    // grisait le reste de l'écran
+    pCanvas.clipRect(Offset.zero & pSize);
     final vCell = grid.cell * scale;
     final vPaint = Paint()..isAntiAlias = false;
     for (var vRow = 0; vRow < grid.rows; vRow++) {

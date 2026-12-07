@@ -66,6 +66,8 @@ void main() {
     );
 
     expect(find.byKey(const Key('heat-map')), findsOneWidget);
+    // Le dessin est découpé au cadre : les voisines estompées ne débordent pas sur l'écran
+    expect(find.byKey(const Key('heat-map')), paints..clipRect());
     expect(find.byKey(const Key('heat-map-legend')), findsOneWidget);
     expect(find.text('Salon\n22,0 °C'), findsOneWidget);
     expect(find.text('Chambre\n16,5 °C'), findsOneWidget);

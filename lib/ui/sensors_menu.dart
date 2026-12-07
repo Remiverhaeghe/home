@@ -129,6 +129,7 @@ extension SensorsMenu on SensorsScreen {
                 controller: acController!,
                 sensors: controller,
                 onecta: onectaController,
+                house: houseController,
               ),
             ),
           ),

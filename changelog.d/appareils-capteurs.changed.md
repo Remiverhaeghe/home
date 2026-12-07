@@ -1,0 +1,1 @@
+- Appareils : « Capteurs de la maison » devient une carte à pastille colorée sous un titre « Capteurs », comme les entrées du chauffage.

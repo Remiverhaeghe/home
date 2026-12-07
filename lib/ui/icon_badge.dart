@@ -23,4 +23,5 @@ abstract final class DeviceTones {
   static const ac = Color(0xFF5AB4E0);
   static const stove = Color(0xFFFF7043);
   static const plan = Color(0xFFF2A65A);
+  static const sensor = Color(0xFF6FCF97);
 }

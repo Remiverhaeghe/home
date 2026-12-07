@@ -65,7 +65,7 @@ jobs:
                 echo "- $name : dessin différent de la version du dépôt"; changed=1
               fi
             done
-            [ "$changed" = 0 ] && echo "Aucun écran ne change."
+            if [ "$changed" = 0 ]; then echo "Aucun écran ne change."; fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Captures du README
