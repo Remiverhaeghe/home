@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/house.dart';
 import 'package:home/logic/onecta.dart';
 import 'package:home/logic/onecta_account.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/net/onecta_link.dart';
 import 'package:home/state/ac_controller.dart';
+import 'package:home/state/house_controller.dart';
 import 'package:home/state/onecta_controller.dart';
 import 'package:home/state/sensors_controller.dart';
 import 'package:home/storage/ac_store.dart';
+import 'package:home/storage/house_store.dart';
 import 'package:home/storage/onecta_store.dart';
 import 'package:home/storage/sensor_store.dart';
 import 'package:home/ui/ac_screen.dart';
@@ -49,7 +52,8 @@ class _Link implements OnectaLink {
       sent.add(pCommand.characteristic);
 }
 
-OnectaData _connected() => OnectaData(
+OnectaData _connected({Map<String, String> pLinks = const {}}) => OnectaData(
+  sensorLinks: pLinks,
   credentials: const OnectaCredentials(clientId: 'i', clientSecret: 's'),
   tokens: OnectaTokens(
     access: 'a',
@@ -63,7 +67,11 @@ void main() {
   late _Link vLink;
   Uri? vOpened;
 
-  Future<void> show(WidgetTester pTester, {OnectaData pData = const OnectaData()}) async {
+  Future<void> show(
+    WidgetTester pTester, {
+    OnectaData pData = const OnectaData(),
+    House pHouse = const House(),
+  }) async {
     pTester.view.physicalSize = const Size(1080, 6000);
     pTester.view.devicePixelRatio = 3;
     addTearDown(pTester.view.reset);
@@ -81,12 +89,15 @@ void main() {
       ]),
     );
     await vSensors.load();
+    final vHouse = HouseController(MemoryHouseStore(pHouse));
+    await vHouse.load();
     await pTester.pumpWidget(
       localized(
         AcScreen(
           controller: vAc,
           sensors: vSensors,
           onecta: vController,
+          house: vHouse,
           openBrowser: (pUri) async {
             vOpened = pUri;
 
@@ -139,10 +150,29 @@ void main() {
     await pTester.pumpAndSettle();
     expect(vLink.sent, ['temperatureControl', 'onOffMode']);
     await openAccount(pTester);
-    expect(find.textContaining('sur 200'), findsOneWidget);
+    expect(find.textContaining('sur 200'), findsNWidgets(2));
     await pTester.tap(find.byKey(const Key('onecta-logout')));
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('onecta-connect')), findsOneWidget);
+  });
+
+  testWidgets('le nombre de requêtes du jour est affiché sur l\'écran des clims', (pTester) async {
+    await show(pTester, pData: _connected());
+
+    expect(find.textContaining('sur 200'), findsOneWidget);
+  });
+
+  testWidgets('une clim liée à un capteur de pièce s\'affiche sous le nom de la pièce', (
+    pTester,
+  ) async {
+    await show(
+      pTester,
+      pData: _connected(pLinks: {'d/c': 'TP357 (1A2B)'}),
+      pHouse: const House(places: {'TP357 (1A2B)': SensorPlace(room: 'Séjour')}),
+    );
+
+    expect(find.text('Séjour'), findsOneWidget);
+    expect(find.text('Salon'), findsOneWidget);
   });
 
   testWidgets('les cinq modes sont proposés et changent le mode du compte', (pTester) async {

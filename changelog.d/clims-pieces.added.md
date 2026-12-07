@@ -1,0 +1,1 @@
+- Climatisations : les clims liées à des capteurs d'une même pièce se suivent sous le nom de la pièce ; le nombre de requêtes Onecta du jour (sur 200) s'affiche en haut de la liste du compte.

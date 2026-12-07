@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/ac_rooms.dart';
 import '../logic/ac_units.dart';
 import '../logic/daikin.dart';
 import '../logic/onecta.dart';
+import '../logic/onecta_account.dart';
 import '../state/ac_controller.dart';
+import '../state/house_controller.dart';
 import '../state/onecta_controller.dart';
 import '../state/sensors_controller.dart';
 import 'clim_card.dart';
@@ -20,6 +23,7 @@ class AcScreen extends StatefulWidget {
     required this.controller,
     required this.sensors,
     this.onecta,
+    this.house,
     this.openBrowser,
   });
 
@@ -29,6 +33,9 @@ class AcScreen extends StatefulWidget {
   /// Compte Daikin Onecta : ses clims s'affichent à la suite de celles du réseau de la maison, et
   /// « Ajouter » propose de le connecter.
   final OnectaController? onecta;
+
+  /// Pièces des capteurs : les clims liées à des capteurs d'une même pièce se suivent sous son nom.
+  final HouseController? house;
 
   /// Ouvre une adresse dans le navigateur pour la connexion au compte ; remplacé dans les tests.
   final Future<bool> Function(Uri pUri)? openBrowser;
@@ -63,6 +70,19 @@ class _AcScreenState extends State<AcScreen> {
       _say(_problemText(vTexts, vProblem));
     }
   }
+
+  /// Pièce de la clim d'après le capteur auquel elle est liée.
+  String? _roomOfSensor(String? pSensor) {
+    final vRoom = pSensor == null ? null : widget.house?.house.places[pSensor]?.room;
+
+    return vRoom == null || vRoom.isEmpty ? null : vRoom;
+  }
+
+  /// Titre d'une pièce au-dessus de ses clims.
+  Widget _roomTitle(String pRoom) => Padding(
+    padding: const EdgeInsets.only(bottom: 8, top: 4),
+    child: Text(pRoom, style: Theme.of(context).textTheme.titleSmall),
+  );
 
   Future<void> _openOnecta() =>
       showOnectaAccount(context, widget.onecta!, pOpenBrowser: widget.openBrowser);
@@ -125,9 +145,19 @@ class _AcScreenState extends State<AcScreen> {
         ),
       ] else if (vOnecta.clims.isEmpty)
         Text(pTexts.onectaNoClims),
-      for (final vClim in vOnecta.clims) ...[
-        OnectaClimCard(clim: vClim, controller: vOnecta, sensors: widget.sensors),
-        const SizedBox(height: 12),
+      if (vOnecta.connected) ...[
+        Text(pTexts.onectaUsed(vOnecta.usedToday, OnectaBudget.limit)),
+        const SizedBox(height: 8),
+      ],
+      for (final vGroup in groupByRoom(
+        vOnecta.clims,
+        (pClim) => _roomOfSensor(vOnecta.sensorLinks[pClim.key]),
+      )) ...[
+        if (vGroup.room != null) _roomTitle(vGroup.room!),
+        for (final vClim in vGroup.items) ...[
+          OnectaClimCard(clim: vClim, controller: vOnecta, sensors: widget.sensors),
+          const SizedBox(height: 12),
+        ],
       ],
     ];
   }
@@ -233,14 +263,17 @@ class _AcScreenState extends State<AcScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
             children: [
               if (vUnits.isEmpty) Text(vTexts.acEmpty),
-              for (final vUnit in vUnits) ...[
-                AcCard(
-                  unit: vUnit,
-                  controller: widget.controller,
-                  sensors: widget.sensors,
-                  quickSetpoint: widget.onecta?.quickSetpoint ?? onectaQuickSetpoint,
-                ),
-                const SizedBox(height: 12),
+              for (final vGroup in groupByRoom(vUnits, (pUnit) => _roomOfSensor(pUnit.sensorName))) ...[
+                if (vGroup.room != null) _roomTitle(vGroup.room!),
+                for (final vUnit in vGroup.items) ...[
+                  AcCard(
+                    unit: vUnit,
+                    controller: widget.controller,
+                    sensors: widget.sensors,
+                    quickSetpoint: widget.onecta?.quickSetpoint ?? onectaQuickSetpoint,
+                  ),
+                  const SizedBox(height: 12),
+                ],
               ],
               if (widget.onecta != null) ..._cloud(vTexts),
             ],

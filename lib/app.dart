@@ -63,6 +63,7 @@ import 'state/window_rules_controller.dart';
 import 'ui/app_shell.dart';
 import 'ui/dashboard_screen.dart';
 import 'ui/heating_entries.dart';
+import 'ui/icon_badge.dart';
 import 'ui/rooms_screen.dart';
 import 'ui/menu_screens.dart';
 import 'ui/sensors_screen.dart';
@@ -695,14 +696,33 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               devicesTop: Builder(
                 builder: (pContext) => Column(
                   children: [
-                    ListTile(
-                      key: const Key('devices-sensors'),
-                      leading: const Icon(Icons.thermostat_outlined),
-                      title: Text(AppLocalizations.of(pContext).sensorsTitle),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.of(
-                        pContext,
-                      ).push(MaterialPageRoute<void>(builder: (_) => _sensorsScreen())),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          AppLocalizations.of(pContext).devicesSensorsSection,
+                          style: Theme.of(pContext).textTheme.titleSmall,
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                      child: Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: ListTile(
+                          key: const Key('devices-sensors'),
+                          leading: const IconBadge(
+                            icon: Icons.thermostat_outlined,
+                            color: DeviceTones.sensor,
+                          ),
+                          title: Text(AppLocalizations.of(pContext).sensorsTitle),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => Navigator.of(
+                            pContext,
+                          ).push(MaterialPageRoute<void>(builder: (_) => _sensorsScreen())),
+                        ),
+                      ),
                     ),
                     if (widget.acController != null ||
                         widget.pelletController != null ||

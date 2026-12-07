@@ -1,0 +1,1 @@
+- Fiche pièce : le voile des pièces voisines de la vue de dessus ne déborde plus du cadre (rectangles gris sur le reste de l'écran).
