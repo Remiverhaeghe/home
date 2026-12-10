@@ -1,0 +1,1 @@
+Pilotage : la carte d'une clim dit jusqu'à quelle heure le plan est en pause après un réglage manuel ; en tête de l'écran, les requêtes du cloud Onecta consommées aujourd'hui (en rouge dès 150 sur 200) et les programmations horaires qui restent à jouer.
