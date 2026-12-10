@@ -42,10 +42,7 @@ void main() {
 
   test('sans jour valide ou sans clim, rien n\'est rangé', () {
     expect(_timer(pDays: {0, 8}).normalized(), isNull);
-    expect(
-      const ClimTimer(host: ' ', weekdays: {1}, minute: 0, on: false).normalized(),
-      isNull,
-    );
+    expect(const ClimTimer(host: ' ', weekdays: {1}, minute: 0, on: false).normalized(), isNull);
   });
 
   test('aller-retour JSON, entrées invalides écartées, contenu abîmé = liste vide', () {

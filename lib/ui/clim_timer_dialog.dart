@@ -70,7 +70,8 @@ class _TimerFormState extends State<_TimerForm> {
     final vTexts = AppLocalizations.of(pContext)!;
     final vLocale = Localizations.localeOf(pContext).toString();
     final vFormat = DateFormat.E(vLocale);
-    final vTime = '${(_minute ~/ 60).toString().padLeft(2, '0')}:'
+    final vTime =
+        '${(_minute ~/ 60).toString().padLeft(2, '0')}:'
         '${(_minute % 60).toString().padLeft(2, '0')}';
 
     return SafeArea(
@@ -130,7 +131,8 @@ class _TimerFormState extends State<_TimerForm> {
                       tooltip: vTexts.timerLower,
                       icon: const Icon(Icons.remove),
                       onPressed: () => setState(
-                        () => _setpoint = (_setpoint - 0.5).clamp(timerSetpointMin, timerSetpointMax),
+                        () =>
+                            _setpoint = (_setpoint - 0.5).clamp(timerSetpointMin, timerSetpointMax),
                       ),
                     ),
                     Text(vTexts.timerSetpoint(_setpoint.toStringAsFixed(1))),
@@ -138,7 +140,8 @@ class _TimerFormState extends State<_TimerForm> {
                       tooltip: vTexts.timerRaise,
                       icon: const Icon(Icons.add),
                       onPressed: () => setState(
-                        () => _setpoint = (_setpoint + 0.5).clamp(timerSetpointMin, timerSetpointMax),
+                        () =>
+                            _setpoint = (_setpoint + 0.5).clamp(timerSetpointMin, timerSetpointMax),
                       ),
                     ),
                   ],

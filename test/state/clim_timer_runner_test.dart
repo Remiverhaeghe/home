@@ -29,41 +29,42 @@ void main() {
   test('sans contrôleur, la programmation échoue sans planter', () async {
     expect(await applyClimTimer(_timer), isFalse);
     expect(
-      await applyClimTimer(
-        const ClimTimer(host: 'onecta:x', weekdays: {1}, minute: 0, on: false),
-      ),
+      await applyClimTimer(const ClimTimer(host: 'onecta:x', weekdays: {1}, minute: 0, on: false)),
       isFalse,
     );
   });
 
-  test('une programmation due est jouée une fois, notée avant, et l\'échec n\'est pas rejoué', () async {
-    final vRuns = MemorySceneRunsStore();
-    var vCalls = 0;
-    final vNow = DateTime(2026, 12, 7, 6, 40);
+  test(
+    'une programmation due est jouée une fois, notée avant, et l\'échec n\'est pas rejoué',
+    () async {
+      final vRuns = MemorySceneRunsStore();
+      var vCalls = 0;
+      final vNow = DateTime(2026, 12, 7, 6, 40);
 
-    final vFirst = await runDueClimTimers(
-      pTimers: [_timer],
-      pRuns: vRuns,
-      pNow: vNow,
-      pRun: (_) async {
-        vCalls++;
-        return false;
-      },
-    );
-    final vSecond = await runDueClimTimers(
-      pTimers: [_timer],
-      pRuns: vRuns,
-      pNow: vNow.add(const Duration(minutes: 5)),
-      pRun: (_) async {
-        vCalls++;
-        return true;
-      },
-    );
+      final vFirst = await runDueClimTimers(
+        pTimers: [_timer],
+        pRuns: vRuns,
+        pNow: vNow,
+        pRun: (_) async {
+          vCalls++;
+          return false;
+        },
+      );
+      final vSecond = await runDueClimTimers(
+        pTimers: [_timer],
+        pRuns: vRuns,
+        pNow: vNow.add(const Duration(minutes: 5)),
+        pRun: (_) async {
+          vCalls++;
+          return true;
+        },
+      );
 
-    expect(vFirst, (failed: 1, played: 1));
-    expect(vSecond, (failed: 0, played: 0));
-    expect(vCalls, 1);
-  });
+      expect(vFirst, (failed: 1, played: 1));
+      expect(vSecond, (failed: 0, played: 0));
+      expect(vCalls, 1);
+    },
+  );
 
   test('le stockage en mémoire et en fichier garde les programmations', () async {
     final vMemory = MemoryClimTimerStore();

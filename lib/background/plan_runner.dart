@@ -206,9 +206,7 @@ class PlanRunner {
   Future<void> _dueClimTimers(DateTime pNow, DetailLog? pDetail) async {
     try {
       final vRuns = FileSceneRunsStore(File('${_folder.path}/programmations-faites.json'));
-      final vTimers = await FileClimTimerStore(
-        File('${_folder.path}/programmations.json'),
-      ).load();
+      final vTimers = await FileClimTimerStore(File('${_folder.path}/programmations.json')).load();
       final vDue = dueTimers(vTimers, pNow, await vRuns.load());
       final vOnecta = _onecta;
       if (vOnecta != null && vDue.any((pTimer) => pTimer.host.startsWith('onecta:'))) {
