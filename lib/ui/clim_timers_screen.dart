@@ -96,7 +96,7 @@ class _ClimTimersScreenState extends State<ClimTimersScreen> {
 
   @override
   Widget build(BuildContext pContext) {
-    final vTexts = AppLocalizations.of(pContext)!;
+    final vTexts = AppLocalizations.of(pContext);
     final vLocale = Localizations.localeOf(pContext).toString();
     final vMine = _mine;
 

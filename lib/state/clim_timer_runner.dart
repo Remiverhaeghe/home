@@ -5,7 +5,7 @@ import '../storage/scene_runs_store.dart';
 import 'ac_controller.dart';
 import 'onecta_controller.dart';
 
-OnectaMode onectaModeOf(DaikinMode pMode) => switch (pMode) {
+OnectaMode onectaModeFor(DaikinMode pMode) => switch (pMode) {
   DaikinMode.auto => OnectaMode.auto,
   DaikinMode.dry => OnectaMode.dry,
   DaikinMode.cool => OnectaMode.cooling,
@@ -27,7 +27,7 @@ Future<bool> applyClimTimer(ClimTimer pTimer, {AcController? ac, OnectaControlle
     return await onecta.apply(
           vClim,
           pOn: pTimer.on,
-          pMode: pTimer.on ? onectaModeOf(pTimer.mode ?? DaikinMode.heat) : null,
+          pMode: pTimer.on ? onectaModeFor(pTimer.mode ?? DaikinMode.heat) : null,
           pSetpoint: pTimer.setpoint,
           pWhy: timerWhy(pTimer),
         ) !=

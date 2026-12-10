@@ -19,11 +19,11 @@ const _timer = ClimTimer(
 
 void main() {
   test('chaque mode du téléphone a son mode Onecta', () {
-    expect(onectaModeOf(DaikinMode.auto), OnectaMode.auto);
-    expect(onectaModeOf(DaikinMode.dry), OnectaMode.dry);
-    expect(onectaModeOf(DaikinMode.cool), OnectaMode.cooling);
-    expect(onectaModeOf(DaikinMode.heat), OnectaMode.heating);
-    expect(onectaModeOf(DaikinMode.fan), OnectaMode.fanOnly);
+    expect(onectaModeFor(DaikinMode.auto), OnectaMode.auto);
+    expect(onectaModeFor(DaikinMode.dry), OnectaMode.dry);
+    expect(onectaModeFor(DaikinMode.cool), OnectaMode.cooling);
+    expect(onectaModeFor(DaikinMode.heat), OnectaMode.heating);
+    expect(onectaModeFor(DaikinMode.fan), OnectaMode.fanOnly);
   });
 
   test('sans contrôleur, la programmation échoue sans planter', () async {

@@ -67,7 +67,7 @@ class _TimerFormState extends State<_TimerForm> {
 
   @override
   Widget build(BuildContext pContext) {
-    final vTexts = AppLocalizations.of(pContext)!;
+    final vTexts = AppLocalizations.of(pContext);
     final vLocale = Localizations.localeOf(pContext).toString();
     final vFormat = DateFormat.E(vLocale);
     final vTime = '${(_minute ~/ 60).toString().padLeft(2, '0')}:'
