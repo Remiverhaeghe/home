@@ -3,6 +3,7 @@ import 'package:home/logic/automations.dart';
 import 'package:home/logic/heating_costs.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/logic/onecta.dart';
+import 'package:home/logic/onecta_account.dart';
 import 'package:home/logic/onecta_plan.dart';
 import 'package:home/logic/comfort.dart';
 import 'package:home/logic/plan.dart';
@@ -106,6 +107,51 @@ void main() {
     );
 
     expect(vActions, hasLength(1));
+  });
+
+  test('capteur relié périmé : la sonde fraîche de la clim décide et le dit', () {
+    final vOld = Sensor(
+      name: 'TP357 (1A2B)',
+      readings: [Reading(at: _now.subtract(const Duration(hours: 6)), temp: 25, humidity: 50)],
+    );
+    final vActions = evaluateOnectaPlan(
+      pRooms: [_room],
+      pClims: [_clim()],
+      pProbes: _probes(15),
+      pNow: _now,
+      pSensors: [vOld],
+      pSensorLinks: {_clim().key: 'TP357 (1A2B)'},
+    );
+
+    expect(vActions, hasLength(1));
+    expect(vActions.single.power, isTrue);
+    expect(vActions.single.roomTemp, 15);
+    expect(vActions.single.roomTempFromClim, isTrue);
+    expect(vActions.single.why, contains('sonde de la clim'));
+  });
+
+  test('capteur relié périmé et sonde périmée : le plan ne fait rien', () {
+    final vOld = Sensor(
+      name: 'TP357 (1A2B)',
+      readings: [Reading(at: _now.subtract(const Duration(hours: 6)), temp: 25, humidity: 50)],
+    );
+    final vActions = evaluateOnectaPlan(
+      pRooms: [_room],
+      pClims: [_clim()],
+      pProbes: _probes(15, pAge: const Duration(hours: 6)),
+      pNow: _now,
+      pSensors: [vOld],
+      pSensorLinks: {_clim().key: 'TP357 (1A2B)'},
+    );
+
+    expect(vActions, isEmpty);
+  });
+
+  test('l\'écart de lecture du cloud pour le plan double la nuit', () {
+    expect(onectaPlanGapAt(DateTime(2026, 12, 7, 14)), onectaPlanGap);
+    expect(onectaPlanGapAt(DateTime(2026, 12, 7, 23, 30)), onectaPlanGap * 2);
+    expect(onectaPlanGapAt(DateTime(2026, 12, 8, 5, 59)), onectaPlanGap * 2);
+    expect(onectaPlanGapAt(DateTime(2026, 12, 8, 6)), onectaPlanGap);
   });
 
   test('en absence, le plan garde le hors-gel', () {

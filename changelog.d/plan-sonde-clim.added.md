@@ -1,0 +1,1 @@
+Quand le capteur relié à une clim du compte est périmé (téléphone loin des TP357), le plan se sert de la sonde de la clim, si elle est fraîche ; l'historique des commandes l'indique (« sonde de la clim »).

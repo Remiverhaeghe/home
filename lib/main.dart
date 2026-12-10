@@ -44,6 +44,7 @@ import 'state/relay_controller.dart';
 import 'state/sensors_controller.dart';
 import 'storage/ac_runs_store.dart';
 import 'storage/detail_log.dart';
+import 'storage/clim_timer_store.dart';
 import 'storage/scene_runs_store.dart';
 import 'storage/settings_journal.dart';
 import 'storage/lock_store.dart';
@@ -269,6 +270,8 @@ Future<void> main() async {
       files: vFiles,
       nativeInbox: NativeInbox(vFolder),
       sceneRuns: FileSceneRunsStore(File('${vFolder.path}/scenes-heure.json')),
+      climTimers: FileClimTimerStore(File('${vFolder.path}/programmations.json')),
+      climTimerRuns: FileSceneRunsStore(File('${vFolder.path}/programmations-faites.json')),
       firstRun: !await vFiles.firstRunDone() && vController.sensors.isEmpty,
     ),
   );

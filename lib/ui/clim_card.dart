@@ -85,10 +85,12 @@ class ClimCard extends StatelessWidget {
   final Future<void> Function()? onRemove;
 
   Future<void> _run(BuildContext pContext, Future<bool> Function() pSend) async {
-    final vTexts = AppLocalizations.of(pContext);
-    final vMessenger = ScaffoldMessenger.of(pContext);
-    if (!await pSend()) {
-      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.acCommandFailed)));
+    // La commande part d'abord : quand on quitte l'écran juste après un appui, le contexte est déjà
+    // détruit et ne doit plus servir, sinon la consigne n'est jamais envoyée.
+    final vSent = await pSend();
+    if (!vSent && pContext.mounted) {
+      final vTexts = AppLocalizations.of(pContext);
+      ScaffoldMessenger.of(pContext).showSnackBar(SnackBar(content: Text(vTexts.acCommandFailed)));
     }
   }
 

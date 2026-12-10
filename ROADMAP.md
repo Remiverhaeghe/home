@@ -12,6 +12,7 @@ Tout doit marcher avec le téléphone seul : pas de NAS, pas de serveur, pas de 
 - [x] Lot 5 bis : règles de seuil ajoutées et supprimées à l'écran
 - [x] Lot 5 ter : plan appliqué en arrière-plan appli fermée, alertes dans la notification du service
 - [x] Lot 5 quater : notifications d'alerte avec son et bannière
+- [x] Lot 5 quinquies : programmations horaires de clims tous modes, lecture du cloud en arrière-plan, repli sur la sonde de la clim
 - [ ] Lot iOS : clés `Info.plist` (Bluetooth, réseau local, HTTP vers les clims), CI macOS sans signature, relevé limité à l'appli ouverte, installation sans compte payant
 
 ## Appareils à ajouter

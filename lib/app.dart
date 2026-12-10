@@ -8,12 +8,14 @@ import 'background/alert_notifier.dart';
 import 'background/background_control.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'state/ac_controller.dart';
+import 'state/clim_timer_runner.dart';
 import 'state/plan_controller.dart';
 import 'state/house_controller.dart';
 import 'logic/alerts.dart';
 import 'logic/house_plan.dart';
 import 'state/house_plan_controller.dart';
 import 'state/scene_scheduler.dart';
+import 'storage/clim_timer_store.dart';
 import 'storage/scene_runs_store.dart';
 import 'state/plan_devices.dart';
 import 'logic/plan_devices.dart';
@@ -104,6 +106,8 @@ class HomeApp extends StatefulWidget {
     this.files,
     this.nativeInbox,
     this.sceneRuns,
+    this.climTimers,
+    this.climTimerRuns,
     this.link,
     this.xiaomiLink,
     this.probeStore,
@@ -176,6 +180,10 @@ class HomeApp extends StatefulWidget {
 
   /// Dernières exécutions des scènes à heure fixe ; sans lui, l'appli ne les joue pas.
   final SceneRunsStore? sceneRuns;
+
+  /// Programmations horaires des clims et leurs dernières exécutions.
+  final ClimTimerStore? climTimers;
+  final SceneRunsStore? climTimerRuns;
 
   /// Liaison Bluetooth ; remplacée par une fausse dans les tests.
   final Tp357Link? link;
@@ -304,6 +312,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
       await widget.planController!.tickOnecta(vNow, vOnecta, vProbes);
     }
     await _runDueScenes(vNow);
+    await _runDueClimTimers(vNow);
     final vRelayAlerts =
         await widget.relayController?.handleAway(
           pAway: widget.planController!.vacation?.isActiveAt(vNow) ?? false,
@@ -329,6 +338,26 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
       await runDueScenes(pPlan: vPlan, pStore: vStore, pNow: pNow, pRun: _runRoomScene);
     } on Object {
       // Rejouée au tour suivant si elle n'a pas été notée
+    }
+  }
+
+  /// Joue les programmations horaires des clims arrivées à échéance ; une qui échoue ne gêne pas le plan.
+  Future<void> _runDueClimTimers(DateTime pNow) async {
+    final vStore = widget.climTimers;
+    final vRuns = widget.climTimerRuns;
+    if (vStore == null || vRuns == null) {
+      return;
+    }
+    try {
+      await runDueClimTimers(
+        pTimers: await vStore.load(),
+        pRuns: vRuns,
+        pNow: pNow,
+        pRun: (pTimer) =>
+            applyClimTimer(pTimer, ac: widget.acController, onecta: widget.onectaController),
+      );
+    } on Object {
+      // Notée avant d'être jouée : pas rejouée en boucle
     }
   }
 
@@ -745,6 +774,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
                         house: widget.houseController,
                         notifier: widget.notifier,
                         files: widget.files,
+                        climTimers: widget.climTimers,
                       ),
                   ],
                 ),

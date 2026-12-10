@@ -15,6 +15,7 @@ import '../state/plan_controller.dart';
 import '../state/relay_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
+import '../storage/clim_timer_store.dart';
 import 'ac_screen.dart';
 import 'icon_badge.dart';
 import 'pellet_screen.dart';
@@ -35,9 +36,13 @@ class HeatingEntries extends StatelessWidget {
     this.house,
     this.notifier,
     this.files,
+    this.climTimers,
   });
 
   final SensorsController sensors;
+
+  /// Programmations horaires des clims, pour l'écran du plan.
+  final ClimTimerStore? climTimers;
   final Future<bool> Function(String pFileName, Uint8List pBytes) saveFile;
   final AcController? ac;
   final PelletController? pellet;
@@ -110,6 +115,7 @@ class HeatingEntries extends StatelessWidget {
                     sensors: sensors,
                     pellet: pellet,
                     files: files,
+                    climTimers: climTimers,
                     relays: relays,
                     house: house,
                     notifier: notifier,

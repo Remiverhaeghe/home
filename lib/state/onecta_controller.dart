@@ -237,16 +237,20 @@ class OnectaController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Lecture du service d'arrière-plan : seulement si une clim en ligne est allumée d'après le
-  /// dernier état connu, et au plus toutes les [onectaBackgroundGap] (le double la nuit). Elle sert à suivre les heures
-  /// de marche appli fermée, pour une douzaine de requêtes par jour au plus. Renvoie vrai si une
+  /// Lecture du service d'arrière-plan. Sans [pForPlan] : seulement si une clim en ligne est allumée
+  /// d'après le dernier état connu, et au plus toutes les [onectaBackgroundGap] (le double la nuit),
+  /// pour suivre les heures de marche appli fermée. Avec [pForPlan] (le plan a des pièces sur des clims
+  /// du cloud) : même clim éteinte, toutes les [onectaPlanGap], pour que le plan garde l'état et la
+  /// température de pièce des clims quand le téléphone est loin des capteurs. Renvoie vrai si une
   /// lecture a été demandée.
-  Future<bool> refreshIfActive() async {
+  Future<bool> refreshIfActive({bool pForPlan = false}) async {
     final vLast = _lastPoll;
-    if (!connected || !_clims.any((pClim) => pClim.on && pClim.online)) {
+    final vActive = _clims.any((pClim) => pClim.on && pClim.online);
+    if (!connected || !(vActive || pForPlan)) {
       return false;
     }
-    if (vLast != null && _clock().difference(vLast) < onectaBackgroundGapAt(_clock())) {
+    final vGap = pForPlan ? onectaPlanGapAt(_clock()) : onectaBackgroundGapAt(_clock());
+    if (vLast != null && _clock().difference(vLast) < vGap) {
       return false;
     }
     await refreshClims(pForce: true);

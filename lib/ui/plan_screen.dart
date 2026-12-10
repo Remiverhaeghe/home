@@ -10,6 +10,7 @@ import '../logic/ac_units.dart';
 import '../logic/alerts.dart';
 import '../logic/comfort.dart';
 import '../logic/plan.dart';
+import '../logic/units.dart';
 import '../logic/vacation.dart';
 import '../state/ac_controller.dart';
 import '../state/house_controller.dart';
@@ -18,24 +19,25 @@ import '../state/plan_controller.dart';
 import '../state/relay_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
+import '../storage/clim_timer_store.dart';
 import '../storage/season_store.dart';
 import 'absence_confirm_dialog.dart';
 import 'alert_levels_section.dart';
-import 'heating_diagnostic_screen.dart';
 import 'boost_dialog.dart';
-import 'help_button.dart';
-import 'heating_report_screen.dart';
-import 'plan_humidity_section.dart';
-import 'plan_room_card.dart';
+import 'clim_timers_screen.dart';
 import 'goals_section.dart';
+import 'heating_diagnostic_screen.dart';
+import 'heating_report_screen.dart';
+import 'help_button.dart';
+import 'plan_humidity_section.dart';
+import 'plan_reports_section.dart';
+import 'plan_room_card.dart';
 import 'plan_scenarios_section.dart';
 import 'plan_stove_cold_section.dart';
-import 'plan_reports_section.dart';
 import 'plan_summary_section.dart';
 import 'quiet_hours_section.dart';
 import 'rules_screen.dart';
 import 'schedule_screen.dart';
-import '../logic/units.dart';
 import 'units_scope.dart';
 
 /// Choix des jours d'absence : premier et dernier jour, null si l'utilisateur renonce.
@@ -71,7 +73,11 @@ class PlanScreen extends StatelessWidget {
     this.notifier,
     this.saveFile,
     this.cloudUnits = const [],
+    this.climTimers,
   });
+
+  /// Programmations horaires des clims ; sans lui, pas de bouton de programmation.
+  final ClimTimerStore? climTimers;
 
   /// Clims du compte Daikin, proposées aussi dans les règles de seuil (température seulement).
   final List<AcUnit> cloudUnits;
@@ -259,6 +265,19 @@ class PlanScreen extends StatelessWidget {
                     onChange: (pProfile, pDelta) => _change(vUnit, pProfile, pDelta),
                     boostUntil: plan.boostOf(vUnit.host, clock())?.until,
                     onBoost: () => _boost(pContext, vUnit),
+                    inPlan: plan.roomOf(vUnit.host) != null,
+                    scheduleEmpty:
+                        (plan.roomOf(vUnit.host)?.schedule ?? const []).isEmpty &&
+                        plan.roomOf(vUnit.host) != null,
+                    onRestoreSchedule: () => plan.setSchedule(vUnit.host, defaultSchedule),
+                    onTimers: climTimers == null
+                        ? null
+                        : () => Navigator.push<void>(
+                            pContext,
+                            MaterialPageRoute(
+                              builder: (_) => ClimTimersScreen(store: climTimers!, unit: vUnit),
+                            ),
+                          ),
                     onSchedule: () => Navigator.push<void>(
                       pContext,
                       MaterialPageRoute(

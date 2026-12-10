@@ -56,9 +56,11 @@ String outageDuration(Duration pFor) {
   return '${vMinutes ~/ (24 * 60)} j${vHours == 0 ? '' : ' $vHours h'}';
 }
 
-/// Écrit-on la ligne d'épisode à ce tour d'interruption ? Au troisième, puis une fois par heure
-/// (12 tours de 5 minutes), comme pour un capteur isolé.
-bool shouldLogOutage(int pRounds) => pRounds == 3 || (pRounds > 3 && pRounds % 12 == 0);
+/// Écrit-on la ligne d'épisode à ce tour d'interruption ? Au troisième tour, après une heure
+/// (12 tours de 5 minutes), puis toutes les six heures : un téléphone laissé loin des capteurs
+/// pendant la journée ne doit pas noyer le journal d'une ligne par heure.
+bool shouldLogOutage(int pRounds) =>
+    pRounds == 3 || pRounds == 12 || (pRounds > 12 && pRounds % 72 == 0);
 
 String _stamp(DateTime pAt) =>
     '${pAt.year}-${pAt.month.toString().padLeft(2, '0')}-${pAt.day.toString().padLeft(2, '0')} '

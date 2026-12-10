@@ -325,6 +325,15 @@ const onectaBackgroundGap = Duration(hours: 2);
 Duration onectaBackgroundGapAt(DateTime pNow) =>
     pNow.hour >= 23 || pNow.hour < 6 ? onectaBackgroundGap * 2 : onectaBackgroundGap;
 
+/// Écart de lecture du service d'arrière-plan quand le plan suit des clims du cloud : leur sonde de
+/// pièce sert alors de repli quand les capteurs Bluetooth sont hors de portée. Une trentaine de
+/// requêtes par jour sur les 200 permises.
+const onectaPlanGap = Duration(minutes: 45);
+
+/// Comme [onectaBackgroundGapAt], pour la lecture qui nourrit le plan.
+Duration onectaPlanGapAt(DateTime pNow) =>
+    pNow.hour >= 23 || pNow.hour < 6 ? onectaPlanGap * 2 : onectaPlanGap;
+
 /// Bornes de la consigne du bouton « Allumer à … », en °C.
 const quickSetpointMin = 16.0;
 const quickSetpointMax = 30.0;
