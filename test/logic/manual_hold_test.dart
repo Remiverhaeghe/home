@@ -43,11 +43,15 @@ void main() {
   });
 
   test('la fin de la pause est trois heures après le dernier réglage manuel de cette clim', () {
-    final vUntil = manualHoldUntil([
-      _entry(const Duration(hours: 2), 'clim Salon canapé : arrêt'),
-      _entry(const Duration(minutes: 30), 'clim Salon canapé : consigne 21,0 °C'),
-      _entry(const Duration(minutes: 10), 'clim Chambre : arrêt'),
-    ], 'Salon canapé', _now);
+    final vUntil = manualHoldUntil(
+      [
+        _entry(const Duration(hours: 2), 'clim Salon canapé : arrêt'),
+        _entry(const Duration(minutes: 30), 'clim Salon canapé : consigne 21,0 °C'),
+        _entry(const Duration(minutes: 10), 'clim Chambre : arrêt'),
+      ],
+      'Salon canapé',
+      _now,
+    );
 
     expect(vUntil, _now.subtract(const Duration(minutes: 30)).add(manualHold));
   });
