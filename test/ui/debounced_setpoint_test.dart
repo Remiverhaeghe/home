@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:home/ui/debounced_setpoint.dart';
 
 void main() {
-  testWidgets('quitter l\'écran juste après un appui envoie quand même la consigne', (pTester) async {
+  testWidgets('quitter l\'écran juste après un appui envoie quand même la consigne', (
+    pTester,
+  ) async {
     final vSent = <double>[];
     await pTester.pumpWidget(
       MaterialApp(

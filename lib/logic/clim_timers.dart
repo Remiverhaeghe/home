@@ -103,7 +103,10 @@ class ClimTimer {
 
     return ClimTimer(
       host: vHost,
-      weekdays: {for (final vDay in vDays) if (vDay is int) vDay},
+      weekdays: {
+        for (final vDay in vDays)
+          if (vDay is int) vDay,
+      },
       minute: vMinute,
       on: vOn,
       mode: vMode,
@@ -131,8 +134,10 @@ List<ClimTimer> parseClimTimers(String pText) {
   }
 }
 
-String climTimersJson(List<ClimTimer> pTimers) =>
-    jsonEncode({'version': 1, 'timers': [for (final vTimer in pTimers) vTimer.toJson()]});
+String climTimersJson(List<ClimTimer> pTimers) => jsonEncode({
+  'version': 1,
+  'timers': [for (final vTimer in pTimers) vTimer.toJson()],
+});
 
 String _dayKey(DateTime pAt) =>
     '${pAt.year.toString().padLeft(4, '0')}-${pAt.month.toString().padLeft(2, '0')}-'

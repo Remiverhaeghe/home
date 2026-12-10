@@ -266,7 +266,8 @@ class PlanScreen extends StatelessWidget {
                     boostUntil: plan.boostOf(vUnit.host, clock())?.until,
                     onBoost: () => _boost(pContext, vUnit),
                     inPlan: plan.roomOf(vUnit.host) != null,
-                    scheduleEmpty: (plan.roomOf(vUnit.host)?.schedule ?? const []).isEmpty &&
+                    scheduleEmpty:
+                        (plan.roomOf(vUnit.host)?.schedule ?? const []).isEmpty &&
                         plan.roomOf(vUnit.host) != null,
                     onRestoreSchedule: () => plan.setSchedule(vUnit.host, defaultSchedule),
                     onTimers: climTimers == null

@@ -137,11 +137,7 @@ List<OnectaPlanAction> evaluateOnectaPlan({
     }
     vRoomTemps[vHost] = vUseProbe ? vTemp.temp : vLinked!.last!.temp;
     vUnits.add(
-      AcUnit(
-        name: vClim.name,
-        host: vHost,
-        sensorName: vUseProbe ? vHost : vLinked!.name,
-      ),
+      AcUnit(name: vClim.name, host: vHost, sensorName: vUseProbe ? vHost : vLinked!.name),
     );
     vSensors.add(
       Sensor(

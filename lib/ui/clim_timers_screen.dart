@@ -81,9 +81,9 @@ class _ClimTimersScreenState extends State<ClimTimersScreen> {
     final vFormat = DateFormat.E(pLocale);
     final vDays = pTimer.weekdays.length == 7
         ? pTexts.scheduleEveryDay
-        : ([...pTimer.weekdays]..sort())
-              .map((pDay) => vFormat.format(DateTime(2024, 1, pDay)))
-              .join(' ');
+        : ([
+            ...pTimer.weekdays,
+          ]..sort()).map((pDay) => vFormat.format(DateTime(2024, 1, pDay))).join(' ');
     final vAction = !pTimer.on
         ? pTexts.timerOff
         : [
