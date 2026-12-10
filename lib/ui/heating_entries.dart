@@ -116,6 +116,7 @@ class HeatingEntries extends StatelessWidget {
                     pellet: pellet,
                     files: files,
                     climTimers: climTimers,
+                    onecta: onecta,
                     relays: relays,
                     house: house,
                     notifier: notifier,

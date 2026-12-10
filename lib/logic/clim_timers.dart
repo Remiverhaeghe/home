@@ -185,3 +185,15 @@ String timerWhy(ClimTimer pTimer) {
 
   return 'programmation ${pTimer.timeLabel} : marche en $vMode$vTarget';
 }
+
+/// Programmations qui restent à jouer aujourd'hui après [pNow], dans l'ordre de l'heure : le jour
+/// compte et l'heure n'est pas encore passée (elles n'ont donc pas pu être jouées).
+List<ClimTimer> upcomingTimers(List<ClimTimer> pTimers, DateTime pNow) {
+  final vNowMinute = pNow.hour * 60 + pNow.minute;
+  final rNext = [
+    for (final vTimer in pTimers)
+      if (vTimer.weekdays.contains(pNow.weekday) && vTimer.minute > vNowMinute) vTimer,
+  ]..sort((pA, pB) => pA.minute.compareTo(pB.minute));
+
+  return rNext;
+}
