@@ -23,7 +23,23 @@ class RoomCard extends StatelessWidget {
     required this.onSchedule,
     required this.onBoost,
     required this.boostUntil,
+    this.onTimers,
+    this.inPlan = true,
+    this.scheduleEmpty = false,
+    this.onRestoreSchedule,
   });
+
+  /// Faux quand la clim n'a pas de pièce : le plan ne la commande pas.
+  final bool inPlan;
+
+  /// Vrai quand la pièce n'a aucune plage : elle reste au profil Éco en permanence.
+  final bool scheduleEmpty;
+
+  /// Remet le planning de départ (confort de jour, nuit le reste du temps).
+  final VoidCallback? onRestoreSchedule;
+
+  /// Ouvre les programmations horaires de la clim ; null sans stockage.
+  final VoidCallback? onTimers;
 
   final AcUnit unit;
   final RoomTargets targets;
@@ -46,6 +62,22 @@ class RoomCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(unit.name, style: Theme.of(pContext).textTheme.titleMedium),
+          if (!inPlan)
+            Text(texts.roomNotInPlan, style: Theme.of(pContext).textTheme.bodySmall)
+          else if (scheduleEmpty) ...[
+            Text(
+              texts.roomScheduleEmpty(units.temp(targets.of(ProfileKind.eco))),
+              style: Theme.of(pContext).textTheme.bodySmall,
+            ),
+            if (onRestoreSchedule != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: onRestoreSchedule,
+                  child: Text(texts.roomScheduleRestore),
+                ),
+              ),
+          ],
           for (final vProfile in ProfileKind.values)
             Row(
               children: [
@@ -86,6 +118,15 @@ class RoomCard extends StatelessWidget {
               label: Text(texts.scheduleOpen),
             ),
           ),
+          if (onTimers != null)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: onTimers,
+                icon: const Icon(Icons.alarm),
+                label: Text(texts.timersOpen),
+              ),
+            ),
         ],
       ),
     ),

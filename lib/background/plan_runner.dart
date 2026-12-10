@@ -2,6 +2,7 @@ import 'dart:io';
 
 import '../logic/ac_units.dart';
 import '../logic/alerts.dart';
+import '../logic/clim_timers.dart';
 import '../logic/house.dart';
 import '../logic/pending_readings.dart';
 import '../logic/probes.dart';
@@ -10,6 +11,7 @@ import '../net/onecta_link.dart';
 import '../net/pellet_link.dart';
 import '../net/relay_link.dart';
 import '../state/ac_controller.dart';
+import '../state/clim_timer_runner.dart';
 import '../state/command_log.dart';
 import '../state/onecta_controller.dart';
 import '../state/pellet_controller.dart';
@@ -22,6 +24,7 @@ import '../state/relay_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/ac_runs_store.dart';
 import '../storage/ac_store.dart';
+import '../storage/clim_timer_store.dart';
 import '../storage/background_files.dart';
 import '../storage/command_store.dart';
 import '../storage/detail_log.dart';
@@ -160,7 +163,8 @@ class PlanRunner {
     final vOnecta = _onecta;
     if (vOnecta != null) {
       await vOnecta.load();
-      if (await vOnecta.refreshIfActive()) {
+      final vPlanWatches = _plan.rooms.any((pRoom) => pRoom.acHost.startsWith('onecta:'));
+      if (await vOnecta.refreshIfActive(pForPlan: vPlanWatches)) {
         await pDetail?.note('plan', 'clims Onecta relues en arrière-plan');
       }
     }
@@ -175,6 +179,7 @@ class PlanRunner {
       }
     }
     await _dueScenes(pNow, vHouse, pDetail);
+    await _dueClimTimers(pNow, pDetail);
     final vRelays = _relays;
     final vRelayAlerts = vRelays == null ? const <SensorAlert>[] : await _awayRelays(vRelays, pNow);
     final vAlerts = [...vTickAlerts, ...vRelayAlerts];
@@ -192,6 +197,37 @@ class PlanRunner {
       return await pRelays.handleAway(pAway: _plan.vacation?.isActiveAt(pNow) ?? false);
     } on Object {
       return const [];
+    }
+  }
+
+  /// Joue les programmations horaires des clims arrivées à échéance. Le cloud est relu d'abord quand
+  /// l'une d'elles vise une clim Onecta : sans état récent, la commande échouerait et serait perdue
+  /// pour la journée. Un échec ici ne doit jamais arrêter le plan.
+  Future<void> _dueClimTimers(DateTime pNow, DetailLog? pDetail) async {
+    try {
+      final vRuns = FileSceneRunsStore(File('${_folder.path}/programmations-faites.json'));
+      final vTimers = await FileClimTimerStore(
+        File('${_folder.path}/programmations.json'),
+      ).load();
+      final vDue = dueTimers(vTimers, pNow, await vRuns.load());
+      final vOnecta = _onecta;
+      if (vOnecta != null && vDue.any((pTimer) => pTimer.host.startsWith('onecta:'))) {
+        await vOnecta.refreshClims(pForce: true);
+      }
+      final vResult = await runDueClimTimers(
+        pTimers: vTimers,
+        pRuns: vRuns,
+        pNow: pNow,
+        pRun: (pTimer) => applyClimTimer(pTimer, ac: _ac, onecta: vOnecta),
+      );
+      if (vResult.played > 0) {
+        await pDetail?.note(
+          'plan',
+          '${vResult.played} programmation(s) horaire(s) jouée(s), ${vResult.failed} commande(s) échouée(s)',
+        );
+      }
+    } on Object catch (pCaught) {
+      await pDetail?.note('plan', 'programmations horaires en échec : ${pCaught.runtimeType}');
     }
   }
 

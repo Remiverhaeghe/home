@@ -1,0 +1,1 @@
+Le service d'arrière-plan relit le cloud Daikin Onecta toutes les 45 minutes (le double la nuit) dès qu'une pièce du plan suit une clim du compte, même éteinte : l'état des clims (marche, mode, consigne) et leur sonde restent à jour sans ouvrir l'appli.

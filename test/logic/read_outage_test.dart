@@ -44,13 +44,13 @@ void main() {
     expect(outageDuration(const Duration(days: 2, hours: 4)), '2 j 4 h');
   });
 
-  test('l\'épisode s\'écrit au troisième tour, puis une fois par heure', () {
+  test('l\'épisode s\'écrit au troisième tour, après une heure, puis toutes les six heures', () {
     expect(
       [
-        for (var vRounds = 1; vRounds <= 40; vRounds++)
+        for (var vRounds = 1; vRounds <= 150; vRounds++)
           if (shouldLogOutage(vRounds)) vRounds,
       ],
-      [3, 12, 24, 36],
+      [3, 12, 72, 144],
     );
   });
 

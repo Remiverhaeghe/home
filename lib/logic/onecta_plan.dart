@@ -25,6 +25,7 @@ class OnectaPlanAction {
     required this.reason,
     required this.lastRunKey,
     this.roomTemp,
+    this.roomTempFromClim = false,
   });
 
   final OnectaClim clim;
@@ -37,15 +38,18 @@ class OnectaPlanAction {
   /// Température de pièce sur laquelle le plan a décidé ; null quand on ne la connaît pas.
   final double? roomTemp;
 
+  /// Vrai quand la mesure vient de la sonde de la clim parce que le capteur relié était périmé.
+  final bool roomTempFromClim;
+
   /// Ce qui est noté dans l'historique des commandes : pourquoi le plan a agi.
-  String get why => planWhyText(reason, roomTemp, setpoint);
+  String get why => planWhyText(reason, roomTemp, setpoint, pFromClim: roomTempFromClim);
 }
 
 String _degrees(double pValue) => pValue.toStringAsFixed(1).replaceAll('.', ',');
 
 /// Pourquoi le plan a envoyé une commande, en une phrase courte : la raison, la température de
 /// pièce lue et la cible. Sert à comprendre après coup un réglage qu'on n'a pas fait soi-même.
-String planWhyText(PlanReason pReason, double? pTemp, double? pTarget) {
+String planWhyText(PlanReason pReason, double? pTemp, double? pTarget, {bool pFromClim = false}) {
   final vLabel = switch (pReason) {
     PlanReason.windowOpen => 'fenêtre ouverte',
     PlanReason.vacation => 'mode vacances',
@@ -53,7 +57,9 @@ String planWhyText(PlanReason pReason, double? pTemp, double? pTarget) {
     PlanReason.rule => 'règle',
     PlanReason.stove => 'poêle allumé',
   };
-  final vTemp = pTemp == null ? '' : ', pièce à ${_degrees(pTemp)} °C';
+  final vTemp = pTemp == null
+      ? ''
+      : ', pièce à ${_degrees(pTemp)} °C${pFromClim ? ' (sonde de la clim)' : ''}';
   final vTarget = pTarget == null ? '' : ', cible ${_degrees(pTarget)} °C';
 
   return 'plan : $vLabel$vTemp$vTarget';
@@ -105,6 +111,7 @@ List<OnectaPlanAction> evaluateOnectaPlan({
   final vControls = <String, DaikinControl>{};
   final vByHost = <String, OnectaClim>{};
   final vRoomTemps = <String, double>{};
+  final vFromClim = <String>{};
   for (final vClim in pClims) {
     final vHost = onectaHostOf(vClim);
     final vLink = pSensorLinks[vClim.key];
@@ -116,13 +123,24 @@ List<OnectaPlanAction> evaluateOnectaPlan({
       continue;
     }
     vByHost[vHost] = vClim;
-    vRoomTemps[vHost] = vLinked?.last?.temp ?? vTemp!.temp;
-    // Le capteur choisi pour la clim passe avant la sonde propre de la clim
+    // Le capteur choisi pour la clim passe avant la sonde propre de la clim, tant que sa mesure est
+    // récente : téléphone loin des capteurs Bluetooth, la sonde de la clim, lue par le cloud, prend
+    // le relais
+    final vLinkedAge = vLinked?.last == null ? null : pNow.difference(vLinked!.last!.at);
+    final vLinkedFresh =
+        vLinkedAge != null && !vLinkedAge.isNegative && vLinkedAge <= onectaPlanMaxAge;
+    final vProbeAge = vTemp == null ? null : pNow.difference(vTemp.at);
+    final vProbeFresh = vProbeAge != null && !vProbeAge.isNegative && vProbeAge <= onectaPlanMaxAge;
+    final vUseProbe = vTemp != null && (vLinked?.last == null || (!vLinkedFresh && vProbeFresh));
+    if (vUseProbe && vLinked?.last != null) {
+      vFromClim.add(vHost);
+    }
+    vRoomTemps[vHost] = vUseProbe ? vTemp.temp : vLinked!.last!.temp;
     vUnits.add(
       AcUnit(
         name: vClim.name,
         host: vHost,
-        sensorName: vLinked?.last == null ? vHost : vLinked!.name,
+        sensorName: vUseProbe ? vHost : vLinked!.name,
       ),
     );
     vSensors.add(
@@ -183,6 +201,7 @@ List<OnectaPlanAction> evaluateOnectaPlan({
           reason: vCommand.reason,
           lastRunKey: vCommand.lastRunKey,
           roomTemp: vRoomTemps[vCommand.host],
+          roomTempFromClim: vFromClim.contains(vCommand.host),
         ),
   ];
 }
