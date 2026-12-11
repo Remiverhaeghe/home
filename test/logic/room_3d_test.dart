@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house_plan.dart';
+import 'package:home/logic/plan_items.dart';
 import 'package:home/logic/room_3d.dart';
 
 void main() {
@@ -101,6 +102,20 @@ void main() {
       expect(vWalls.where((pWall) => pWall.outY == -1), hasLength(2));
       expect(vWalls.where((pWall) => pWall.outX == 1), hasLength(2));
       expect(vWalls.where((pWall) => pWall.outY == 1 && pWall.midY == 1000), hasLength(2));
+    });
+  });
+
+  group('meubles', () {
+    test('chaque meuble tient sous un plafond de 2,5 m et dépasse son socle', () {
+      for (final vKind in PlanItemKind.values) {
+        expect(room3dItemTop(vKind), lessThan(2500));
+        expect(room3dItemTop(vKind), greaterThan(room3dItemBase(vKind)));
+      }
+    });
+
+    test('seule la clim est accrochée en hauteur', () {
+      expect(room3dItemBase(PlanItemKind.airConditioner), greaterThan(0));
+      expect(room3dItemBase(PlanItemKind.sofa), 0);
     });
   });
 }

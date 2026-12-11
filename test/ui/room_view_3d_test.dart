@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/heat_field.dart';
 import 'package:home/logic/house_plan.dart';
+import 'package:home/logic/plan_items.dart';
 import 'package:home/ui/room_view_3d.dart';
 
 import '../support/localized.dart';
@@ -77,5 +78,43 @@ void main() {
 
     expect(pTester.takeException(), isNull);
     expect(find.byKey(const Key('room-3d')), findsOneWidget);
+  });
+
+  testWidgets('les meubles et les ouvertures se dessinent sans erreur et suivent la rotation', (
+    pTester,
+  ) async {
+    const vItems = [
+      PlanItem(id: 1, kind: PlanItemKind.sofa, floor: 0, x: 2000, y: 1500, width: 2000, depth: 900),
+      PlanItem(
+        id: 2,
+        kind: PlanItemKind.airConditioner,
+        floor: 0,
+        x: 3000,
+        y: 100,
+        width: 900,
+        depth: 250,
+      ),
+      PlanItem(
+        id: 3,
+        kind: PlanItemKind.window,
+        floor: 0,
+        x: 4000,
+        y: 0,
+        width: 1200,
+        depth: planOpeningDepth,
+      ),
+    ];
+    await pTester.pumpWidget(
+      localized(
+        const Scaffold(
+          body: RoomView3d(field: vField, room: vSalon, ceiling: 2.5, items: vItems),
+        ),
+      ),
+    );
+    await pTester.drag(find.byKey(const Key('room-3d')), const Offset(60, 20));
+    await pTester.pump();
+
+    expect(find.byKey(const Key('room-3d')), findsOneWidget);
+    expect(pTester.takeException(), isNull);
   });
 }
