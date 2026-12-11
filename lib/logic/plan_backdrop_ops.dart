@@ -78,7 +78,7 @@ HousePlan opacityBackdropIn(HousePlan pPlan, double pOpacity) {
       ? pPlan
       : pPlan.copyWith(
           backdrop: vBackdrop.copyWith(
-            opacity: pOpacity.clamp(backdropMinOpacity, backdropMaxOpacity),
+            opacity: pOpacity.clamp(backdropMinOpacity, backdropMaxOpacity).toDouble(),
           ),
         );
 }

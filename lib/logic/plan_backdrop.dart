@@ -84,6 +84,6 @@ PlanBackdrop? parseBackdrop(Object? pRaw) {
     y: vY,
     width: vWidth,
     aspect: vAspect.toDouble(),
-    opacity: vOpacity.toDouble().clamp(backdropMinOpacity, backdropMaxOpacity),
+    opacity: vOpacity.toDouble().clamp(backdropMinOpacity, backdropMaxOpacity).toDouble(),
   );
 }
