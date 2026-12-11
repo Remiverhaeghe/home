@@ -7,10 +7,35 @@ import 'onecta_account.dart';
 /// notification part.
 const onectaQuotaWarning = 150;
 
-/// Texte de la notification du quota ; null tant que [pUsed] est sous le seuil.
+/// Nombre de requêtes du jour à partir duquel la seconde alerte part : les commandes s'arrêtent à
+/// [OnectaBudget.commandStop], quelques requêtes plus loin.
+const onectaQuotaLast = 190;
+
+/// Niveau d'alerte du quota : 0 sous le premier seuil, 1 à l'approche de la limite, 2 juste avant
+/// l'arrêt des commandes.
+int onectaQuotaLevel(int pUsed) {
+  if (pUsed >= onectaQuotaLast) {
+    return 2;
+  }
+
+  return pUsed >= onectaQuotaWarning ? 1 : 0;
+}
+
+/// Texte de la notification du quota ; null tant que [pUsed] est sous le premier seuil.
 ({String title, String body})? onectaQuotaNotice(int pUsed) {
-  if (pUsed < onectaQuotaWarning) {
+  final vLevel = onectaQuotaLevel(pUsed);
+  if (vLevel == 0) {
     return null;
+  }
+  if (vLevel == 2) {
+    final vLeft = OnectaBudget.commandStop - pUsed;
+
+    return (
+      title: 'Cloud Onecta : $pUsed requêtes sur ${OnectaBudget.limit}',
+      body: vLeft > 0
+          ? 'Plus que $vLeft requêtes avant l\'arrêt des commandes jusqu\'à demain (minuit UTC).'
+          : 'Les commandes sont arrêtées jusqu\'à demain (minuit UTC).',
+    );
   }
 
   return (

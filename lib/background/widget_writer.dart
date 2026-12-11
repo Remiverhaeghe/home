@@ -6,6 +6,7 @@ import '../logic/house.dart';
 import '../logic/pending_readings.dart';
 import '../logic/plan_widget.dart';
 import '../logic/room_curve.dart';
+import '../logic/room_decisions.dart';
 import '../logic/rooms.dart';
 import '../logic/onecta_plan.dart';
 import '../logic/sensor_drift.dart';
@@ -13,6 +14,7 @@ import '../logic/timers_widget.dart';
 import '../storage/ac_store.dart';
 import '../storage/background_files.dart';
 import '../storage/clim_timer_store.dart';
+import '../storage/command_store.dart';
 import '../storage/file_sensor_store.dart';
 import '../storage/house_plan_store.dart';
 import '../storage/house_store.dart';
@@ -56,6 +58,11 @@ Future<bool> writeHomeWidget({required Directory pFolder, required DateTime pNow
         for (final vAlert in vAlerts) alertSummary([vAlert]),
       ],
       {for (final vRoom in vRooms) vRoom.room.toLowerCase(): roomCurve(vSensors, vRoom, pNow)},
+      roomDecisions(
+        vRooms,
+        await FileAcStore(File('${pFolder.path}/climatisations.json')).load(),
+        await FileCommandStore(File('${pFolder.path}/commandes.json')).load(),
+      ),
     ),
     flush: true,
   );

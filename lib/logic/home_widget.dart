@@ -29,13 +29,15 @@ List<String> parseWidgetRooms(String pText) {
 /// ce sont les premières par ordre alphabétique. [pAlerts] sont les alertes en cours, déjà écrites
 /// en français comme dans la notification. [pCurves] donne, par nom de pièce en minuscules, la
 /// mini-courbe des dernières 24 h (`courbe`) que lit le widget d'une pièce. Le widget ne fait que
-/// l'afficher.
+/// l'afficher. [pDecisions] donne, par nom de pièce en minuscules, la dernière décision du plan
+/// (`decision`), que le widget d'une pièce montre sous la température.
 String widgetJson(
   List<RoomStatus> pRooms,
   DateTime pNow, [
   List<String> pChosen = const [],
   List<String> pAlerts = const [],
   Map<String, List<double>> pCurves = const {},
+  Map<String, String> pDecisions = const {},
 ]) {
   final vByName = {for (final vRoom in pRooms) vRoom.room.toLowerCase(): vRoom};
   final vPicked = [
@@ -59,6 +61,8 @@ String widgetJson(
             for (final vTemp in pCurves[vRoom.room.toLowerCase()] ?? const <double>[])
               double.parse(vTemp.toStringAsFixed(1)),
           ],
+          if (pDecisions[vRoom.room.toLowerCase()] case final String vDecision)
+            'decision': vDecision,
         },
     ],
   });

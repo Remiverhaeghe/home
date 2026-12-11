@@ -48,4 +48,33 @@ void main() {
 
     expect(await run(), isTrue);
   });
+
+  test('juste avant l\'arrêt des commandes, un second avis part, puis plus rien', () async {
+    await spent(155);
+    expect(await run(), isTrue);
+    await spent(191);
+
+    expect(await run(), isTrue);
+    expect(await run(), isFalse);
+    expect(vNotifier.summaries, hasLength(2));
+    expect(vNotifier.summaries.last, contains('Plus que 4 requêtes'));
+  });
+
+  test(
+    'un avis déjà donné à l\'approche ne repart pas tant que le second seuil n\'est pas là',
+    () async {
+      File('${vFolder.path}/quota-prevenu.txt').writeAsStringSync('2026-12-11');
+      await spent(160);
+
+      expect(await run(), isFalse);
+    },
+  );
+
+  test('d\'emblée au second seuil, un seul avis part', () async {
+    await spent(192);
+
+    expect(await run(), isTrue);
+    expect(await run(), isFalse);
+    expect(vNotifier.summaries, hasLength(1));
+  });
 }
