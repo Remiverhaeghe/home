@@ -157,8 +157,5 @@ class _DialPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DialPainter pOld) =>
-      pOld.dial != dial ||
-      pOld.marks != marks ||
-      pOld.empty != empty ||
-      pOld.mark != mark;
+      pOld.dial != dial || pOld.marks != marks || pOld.empty != empty || pOld.mark != mark;
 }

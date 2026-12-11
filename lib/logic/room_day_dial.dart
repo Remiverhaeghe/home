@@ -77,9 +77,7 @@ class DialMarks {
 /// absent quand il n'est pas connu.
 DialMarks dialMarks(DateTime pDay, {OffPeak? pOffPeak, HouseLocation? pLocation}) {
   final vOff = pOffPeak != null && pOffPeak.isValid ? pOffPeak : null;
-  final vSun = pLocation == null
-      ? null
-      : sunTimes(pLocation.latitude, pLocation.longitude, pDay);
+  final vSun = pLocation == null ? null : sunTimes(pLocation.latitude, pLocation.longitude, pDay);
   double decimal(DateTime pAt) => pAt.hour + pAt.minute / 60;
 
   return DialMarks(

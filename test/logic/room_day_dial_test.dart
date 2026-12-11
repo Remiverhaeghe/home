@@ -60,7 +60,13 @@ void main() {
     test('heures creuses dans la journée', () {
       final vMarks = dialMarks(vNow, pOffPeak: const OffPeak(startHour: 12, endHour: 14));
 
-      expect([for (var vH = 0; vH < 24; vH++) if (vMarks.cheap[vH]) vH], [12, 13]);
+      expect(
+        [
+          for (var vH = 0; vH < 24; vH++)
+            if (vMarks.cheap[vH]) vH,
+        ],
+        [12, 13],
+      );
     });
 
     test('le soleil de décembre à Paris se lève vers 8 h et se couche vers 16 h 55', () {
@@ -74,10 +80,7 @@ void main() {
 
     test('sans plage valide ni lieu, aucun repère', () {
       expect(dialMarks(vNow).isEmpty, isTrue);
-      expect(
-        dialMarks(vNow, pOffPeak: const OffPeak(startHour: 5, endHour: 5)).isEmpty,
-        isTrue,
-      );
+      expect(dialMarks(vNow, pOffPeak: const OffPeak(startHour: 5, endHour: 5)).isEmpty, isTrue);
     });
   });
 }
