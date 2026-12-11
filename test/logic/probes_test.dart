@@ -120,7 +120,10 @@ void main() {
 
     List<ProbeReading> series(double Function(int) pTemp, {int pCount = 6, int pStep = 10}) => [
       for (var vIndex = 0; vIndex < pCount; vIndex++)
-        ProbeReading(at: vBase.add(Duration(minutes: vIndex * pStep)), temp: pTemp(vIndex)),
+        ProbeReading(
+          at: vBase.add(Duration(minutes: vIndex * pStep)),
+          temp: pTemp(vIndex),
+        ),
     ];
 
     test('la médiane des écarts, insensible à une valeur isolée', () {

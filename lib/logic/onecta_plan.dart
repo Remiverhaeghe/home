@@ -140,7 +140,9 @@ List<OnectaPlanAction> evaluateOnectaPlan({
               ProbeReading(at: vReading.at, temp: vReading.temp),
           ]);
     final vUseProbe =
-        vTemp != null && vOffset != null && (vLinked?.last == null || (!vLinkedFresh && vProbeFresh));
+        vTemp != null &&
+        vOffset != null &&
+        (vLinked?.last == null || (!vLinkedFresh && vProbeFresh));
     if (!vUseProbe && vLinked?.last == null) {
       continue;
     }
