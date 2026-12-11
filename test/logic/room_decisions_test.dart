@@ -31,7 +31,10 @@ void main() {
 
   test('la décision du plan rejoint la pièce du capteur de la clim', () {
     final vDecisions = roomDecisions(
-      [room('Salon', ['sonde-salon']), room('Cave', ['sonde-cave'])],
+      [
+        room('Salon', ['sonde-salon']),
+        room('Cave', ['sonde-cave']),
+      ],
       vUnits,
       [plan(4, 58, 'clim Salon : marche confort 21 °C (préchauffage avant 07:00)')],
     );
@@ -42,7 +45,9 @@ void main() {
 
   test('la plus récente l\'emporte et une commande manuelle ne compte pas', () {
     final vDecisions = roomDecisions(
-      [room('Salon', ['sonde-salon'])],
+      [
+        room('Salon', ['sonde-salon']),
+      ],
       vUnits,
       [
         plan(4, 58, 'clim Salon : ancienne'),
@@ -60,7 +65,9 @@ void main() {
 
   test('un texte long est coupé pour le widget', () {
     final vDecisions = roomDecisions(
-      [room('Salon', ['sonde-salon'])],
+      [
+        room('Salon', ['sonde-salon']),
+      ],
       vUnits,
       [plan(8, 0, 'clim Salon : ${'x' * 200}')],
     );
@@ -72,20 +79,34 @@ void main() {
   test('une clim sans capteur ou sans décision ne donne rien', () {
     expect(
       roomDecisions(
-        [room('Salon', ['sonde-salon'])],
+        [
+          room('Salon', ['sonde-salon']),
+        ],
         const [AcUnit(name: 'Salon', host: '192.168.1.20')],
         [plan(8, 0, 'clim Salon : marche')],
       ),
       isEmpty,
     );
-    expect(roomDecisions([room('Salon', ['sonde-salon'])], vUnits, const []), isEmpty);
+    expect(
+      roomDecisions(
+        [
+          room('Salon', ['sonde-salon']),
+        ],
+        vUnits,
+        const [],
+      ),
+      isEmpty,
+    );
   });
 
   test('widget.json porte la décision de la pièce, et seulement elle', () {
     final vJson =
         jsonDecode(
               widgetJson(
-                [room('Salon', ['a']), room('Cave', ['b'])],
+                [
+                  room('Salon', ['a']),
+                  room('Cave', ['b']),
+                ],
                 DateTime(2026, 12, 11),
                 const [],
                 const [],

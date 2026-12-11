@@ -16,7 +16,10 @@ class HeatingMonthCosts extends StatelessWidget {
 
   @override
   Widget build(BuildContext pContext) {
-    final vMax = months.fold<double>(0, (pMax, pMonth) => pMonth.total > pMax ? pMonth.total : pMax);
+    final vMax = months.fold<double>(
+      0,
+      (pMax, pMonth) => pMonth.total > pMax ? pMonth.total : pMax,
+    );
     if (months.length < 2 || vMax <= 0) {
       return const SizedBox.shrink();
     }
@@ -33,13 +36,19 @@ class HeatingMonthCosts extends StatelessWidget {
           Text(vTexts.heatingMonthsTitle, style: Theme.of(pContext).textTheme.titleSmall),
           for (final vMonth in months) ...[
             const SizedBox(height: 8),
-            Text(vTexts.heatingMonthsLine(vMonthName.format(vMonth.month), vMoney.format(vMonth.total))),
+            Text(
+              vTexts.heatingMonthsLine(
+                vMonthName.format(vMonth.month),
+                vMoney.format(vMonth.total),
+              ),
+            ),
             LinearProgressIndicator(value: vMonth.total / vMax),
             if (vMonth.byHost.length > 1)
               Text(
                 [
                   for (final vEntry in vMonth.byHost.entries)
-                    if (vEntry.value > 0) '${names[vEntry.key] ?? vEntry.key} ${vMoney.format(vEntry.value)} €',
+                    if (vEntry.value > 0)
+                      '${names[vEntry.key] ?? vEntry.key} ${vMoney.format(vEntry.value)} €',
                 ].join(' · '),
                 style: Theme.of(pContext).textTheme.bodySmall,
               ),

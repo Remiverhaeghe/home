@@ -31,7 +31,9 @@ void main() {
   });
 
   test('un mois vide entre deux mois de dépense est gardé', () {
-    final vMonths = monthlyCosts(runs(pMinutes: {'2026-09-10': 60, '2026-12-05': 60}), [vHost], vNow);
+    final vMonths = monthlyCosts(runs(pMinutes: {'2026-09-10': 60, '2026-12-05': 60}), [
+      vHost,
+    ], vNow);
 
     expect(vMonths.map((pMonth) => pMonth.month.month), [9, 10, 11, 12]);
     expect(vMonths[1].total, 0);

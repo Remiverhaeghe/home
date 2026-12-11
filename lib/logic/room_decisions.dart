@@ -39,8 +39,7 @@ Map<String, String> roomDecisions(
 }
 
 String _line(DateTime pAt, String pText) {
-  final vTime =
-      '${pAt.hour.toString().padLeft(2, '0')}:${pAt.minute.toString().padLeft(2, '0')}';
+  final vTime = '${pAt.hour.toString().padLeft(2, '0')}:${pAt.minute.toString().padLeft(2, '0')}';
   final vText = '$vTime · $pText';
 
   return vText.length <= widgetDecisionMax

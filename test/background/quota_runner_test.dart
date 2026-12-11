@@ -60,12 +60,15 @@ void main() {
     expect(vNotifier.summaries.last, contains('Plus que 4 requêtes'));
   });
 
-  test('un avis déjà donné à l\'approche ne repart pas tant que le second seuil n\'est pas là', () async {
-    File('${vFolder.path}/quota-prevenu.txt').writeAsStringSync('2026-12-11');
-    await spent(160);
+  test(
+    'un avis déjà donné à l\'approche ne repart pas tant que le second seuil n\'est pas là',
+    () async {
+      File('${vFolder.path}/quota-prevenu.txt').writeAsStringSync('2026-12-11');
+      await spent(160);
 
-    expect(await run(), isFalse);
-  });
+      expect(await run(), isFalse);
+    },
+  );
 
   test('d\'emblée au second seuil, un seul avis part', () async {
     await spent(192);

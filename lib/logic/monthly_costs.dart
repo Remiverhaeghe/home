@@ -10,7 +10,12 @@ typedef MonthCost = ({DateTime month, Map<String, double> byHost, double total})
 /// Les [pMonths] derniers mois, du plus ancien au plus récent, mois en cours compris. Un mois sans
 /// aucune dépense est gardé (barre vide) tant qu'un mois plus récent en a une ; avant la première
 /// dépense, les mois sont omis.
-List<MonthCost> monthlyCosts(AcRuns pRuns, Iterable<String> pHosts, DateTime pNow, {int pMonths = 6}) {
+List<MonthCost> monthlyCosts(
+  AcRuns pRuns,
+  Iterable<String> pHosts,
+  DateTime pNow, {
+  int pMonths = 6,
+}) {
   final rMonths = <MonthCost>[];
   for (var vBack = pMonths - 1; vBack >= 0; vBack--) {
     final vFrom = DateTime(pNow.year, pNow.month - vBack);
