@@ -49,4 +49,4 @@ Chaque lot se teste seul avant de passer au suivant ; la fiche de pièce, le pla
 
 ## Mesures
 
-La règle de la barre du plan ouvre l'écran « Mesures » : pour chaque zone des pièces de l'étage, la largeur et la profondeur réelles en mètres (« 4,5 » ou « 4.5 »), validées par la coche ou par la touche Entrée. Les refus sont les mêmes qu'ailleurs (côté hors limites, chevauchement d'une voisine). Les appareils et meubles qui tomberaient hors de la zone sont ramenés dedans. L'aperçu du haut montre l'étage de dessus ; l'image de fond y reste en filigrane (transparence plafonnée à 40 %) et la zone touchée est surlignée.
+La puce « Mesures », à côté des étages, ouvre l'écran « Mesures » : pour chaque zone des pièces de l'étage, la largeur et la profondeur réelles en mètres (« 4,5 » ou « 4.5 »), validées par la coche ou par la touche Entrée. Les refus sont les mêmes qu'ailleurs (côté hors limites, chevauchement d'une voisine). Les appareils et meubles qui tomberaient hors de la zone sont ramenés dedans. L'aperçu du haut montre l'étage de dessus ; l'image de fond y reste en filigrane (transparence plafonnée à 40 %) et la zone touchée est surlignée.

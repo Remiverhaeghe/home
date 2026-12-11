@@ -283,18 +283,6 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                 ),
               if (!vPlan.isEmpty)
                 IconButton(
-                  key: const Key('plan-measures'),
-                  tooltip: vTexts.housePlanMeasures,
-                  icon: const Icon(Icons.straighten),
-                  onPressed: () => Navigator.of(pContext).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          PlanMeasuresScreen(controller: widget.controller, floor: vFloor),
-                    ),
-                  ),
-                ),
-              if (!vPlan.isEmpty)
-                IconButton(
                   key: const Key('plan-backdrop'),
                   tooltip: vTexts.housePlanBackdrop,
                   icon: const Icon(Icons.image_outlined),
@@ -376,6 +364,17 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                             selected: vLevel == vFloor,
                             onSelected: (_) => setState(() => _floor = vLevel),
                           ),
+                        ActionChip(
+                          key: const Key('plan-measures'),
+                          avatar: const Icon(Icons.straighten, size: 18),
+                          label: Text(vTexts.housePlanMeasures),
+                          onPressed: () => Navigator.of(pContext).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  PlanMeasuresScreen(controller: widget.controller, floor: vFloor),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                     if (_calibrating) ...[
