@@ -291,7 +291,8 @@ PlanResult evaluatePlan({
       if (vTarget != null && vTarget.power && vTarget.mode == DaikinMode.heat) {
         vTarget = vHeating ? vControl.copyWith(power: false) : null;
         vReason = PlanReason.stove;
-        vDetail = 'poêle en marche, pièce à ${vReading.temp.toStringAsFixed(1)} °C ou plus '
+        vDetail =
+            'poêle en marche, pièce à ${vReading.temp.toStringAsFixed(1)} °C ou plus '
             'de ${pStoveColdBelow.toStringAsFixed(1)} °C, la clim ne chauffe pas en plus';
       } else if (vTarget == null && vHeating) {
         vTarget = vControl.copyWith(power: false);

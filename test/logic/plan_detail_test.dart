@@ -26,8 +26,11 @@ DaikinControl _control({bool pPower = false}) => DaikinControl(
 
 Sensor _sensor(List<Reading> pReadings) => Sensor(name: 'TP357 (1A2B)', readings: pReadings);
 
-Reading _reading(double pTemp, {int pMinutesAgo = 0}) =>
-    Reading(at: _now.subtract(Duration(minutes: pMinutesAgo)), temp: pTemp, humidity: 50);
+Reading _reading(double pTemp, {int pMinutesAgo = 0}) => Reading(
+  at: _now.subtract(Duration(minutes: pMinutesAgo)),
+  temp: pTemp,
+  humidity: 50,
+);
 
 Room _room(List<ScheduleSlot> pSlots) => Room(acHost: _host, schedule: pSlots);
 
@@ -46,7 +49,9 @@ PlanCommand _single({
     pVacation: pVacation,
     pCalendar: pCalendar,
     pUnits: const [_unit],
-    pSensors: [pSensor ?? _sensor([_reading(17)])],
+    pSensors: [
+      pSensor ?? _sensor([_reading(17)]),
+    ],
     pControls: {_host: pControl ?? _control()},
     pNow: _now,
     pBoosts: pBoosts,
@@ -112,19 +117,13 @@ void main() {
       temp: 24,
       until: DateTime(2026, 12, 7, 15, 30),
     );
-    final vCommand = _single(
-      pRoom: _room(const [vComfortAllDay]),
-      pBoosts: {_host: vBoost},
-    );
+    final vCommand = _single(pRoom: _room(const [vComfortAllDay]), pBoosts: {_host: vBoost});
 
     expect(vCommand.detail, startsWith('coup de chaud (shower) jusqu\'à 15:30'));
   });
 
   test('l\'absence dit jusqu\'à quand la maison reste hors gel', () {
-    final vVacation = VacationMode(
-      from: DateTime(2026, 12, 1),
-      until: DateTime(2026, 12, 20, 18),
-    );
+    final vVacation = VacationMode(from: DateTime(2026, 12, 1), until: DateTime(2026, 12, 20, 18));
     final vCommand = _single(
       pRoom: _room(const [vComfortAllDay]),
       pVacation: vVacation,
