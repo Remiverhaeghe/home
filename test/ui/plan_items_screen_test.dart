@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
-import 'package:home/logic/plan_devices.dart';
 import 'package:home/logic/plan_items.dart';
 import 'package:home/logic/house_plan.dart';
 import 'package:home/state/house_plan_controller.dart';
