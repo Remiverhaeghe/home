@@ -36,10 +36,9 @@ void main() {
 
   group('veluxRainRooms', () {
     test('la pièce du Velux ouvert, quand il pleut', () {
-      expect(
-        veluxRainRooms(pPlan: vPlan, pOpenVelux: {'Velux chambre'}, pRaining: true),
-        {'Chambre'},
-      );
+      expect(veluxRainRooms(pPlan: vPlan, pOpenVelux: {'Velux chambre'}, pRaining: true), {
+        'Chambre',
+      });
     });
 
     test('rien sans pluie, sans Velux ouvert ou pour un autre appareil de même nom', () {
@@ -50,9 +49,10 @@ void main() {
   });
 
   test('la pastille de pluie remplace une pastille moins grave', () {
-    final vBadges = withVeluxRain({'Chambre': PlanBadge.windowOpen, 'Salon': PlanBadge.frost}, {
-      'Chambre',
-    });
+    final vBadges = withVeluxRain(
+      {'Chambre': PlanBadge.windowOpen, 'Salon': PlanBadge.frost},
+      {'Chambre'},
+    );
 
     expect(vBadges['Chambre'], PlanBadge.veluxRain);
     expect(vBadges['Salon'], PlanBadge.frost);
