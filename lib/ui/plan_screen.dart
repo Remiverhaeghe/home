@@ -9,7 +9,7 @@ import '../logic/absence_check.dart';
 import '../logic/ac_units.dart';
 import '../logic/alerts.dart';
 import '../logic/comfort.dart';
-import '../logic/energy_insights.dart';
+import '../logic/insights.dart';
 import '../logic/heating_start.dart';
 import '../logic/host_mask.dart';
 import '../logic/last_decision.dart';
