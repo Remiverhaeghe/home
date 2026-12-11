@@ -128,6 +128,7 @@ List<OnectaPlanAction> evaluateOnectaPlan({
   List<AutoRule> pRules = const [],
   List<Sensor> pSensors = const [],
   Map<String, String> pSensorLinks = const {},
+  List<PlanSkip>? pSkips,
 }) {
   final vHosts = {for (final vRoom in pRooms) vRoom.acHost};
   final vUnits = <AcUnit>[];
@@ -169,6 +170,16 @@ List<OnectaPlanAction> evaluateOnectaPlan({
         vOffset != null &&
         (vLinked?.last == null || (!vLinkedFresh && vProbeFresh));
     if (!vUseProbe && vLinked?.last == null) {
+      pSkips?.add(
+        PlanSkip(
+          host: vHost,
+          kind: 'sans-mesure',
+          text: vTemp == null
+              ? 'rien envoyé : aucune sonde de la clim ni capteur relié'
+              : 'rien envoyé : sonde de la clim sans mesures communes avec un capteur relié '
+                    '(écart non calculable)',
+        ),
+      );
       continue;
     }
     if (vUseProbe && vLinked?.last != null) {
@@ -227,6 +238,7 @@ List<OnectaPlanAction> evaluateOnectaPlan({
     pBoosts: pBoosts,
     pOffPeak: pOffPeak,
     pMaxReadingAge: onectaPlanMaxAge,
+    pSkips: pSkips,
   );
 
   return [

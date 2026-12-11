@@ -8,6 +8,7 @@ import '../logic/scenarios.dart';
 import '../logic/house_calendar.dart';
 import '../logic/comfort.dart';
 import '../logic/daikin.dart';
+import '../logic/host_mask.dart';
 import '../logic/manual_hold.dart';
 import '../logic/onecta_plan.dart';
 import '../logic/plan.dart';
@@ -471,6 +472,33 @@ class PlanController extends ChangeNotifier {
     ),
   );
 
+  final Map<String, String> _lastSkips = {};
+  final Map<String, String> _lastOnectaSkips = {};
+
+  /// Écrit dans le journal détaillé pourquoi le plan n'a rien envoyé à chaque clim, une seule fois
+  /// par motif : la ligne revient quand le motif change ou après une commande envoyée.
+  Future<void> _noteSkips(
+    List<PlanSkip> pSkips,
+    String Function(String) pLabel,
+    Map<String, String> pKnown,
+  ) async {
+    final vNow = {for (final vSkip in pSkips) vSkip.host: vSkip};
+    pKnown.removeWhere((pHost, _) => !vNow.containsKey(pHost));
+    for (final vSkip in vNow.values) {
+      if (pKnown[vSkip.host] == vSkip.kind) {
+        continue;
+      }
+      pKnown[vSkip.host] = vSkip.kind;
+      await _ac.detail?.note('plan', '${pLabel(vSkip.host)} : ${vSkip.text}');
+    }
+  }
+
+  String _unitLabel(String pHost) {
+    final vName = _ac.units.where((pUnit) => pUnit.host == pHost).firstOrNull?.name;
+
+    return vName ?? maskHost(pHost);
+  }
+
   /// Coup de chaud en cours sur la clim [pHost] à l'instant [pNow], s'il y en a un.
   Boost? boostOf(String pHost, DateTime pNow) => _activeBoosts(pNow)[pHost];
 
@@ -490,6 +518,7 @@ class PlanController extends ChangeNotifier {
         }
       }
     }
+    final vSkips = <PlanSkip>[];
     final vResult = evaluatePlan(
       pRooms: rooms,
       pRules: rules,
@@ -506,13 +535,28 @@ class PlanController extends ChangeNotifier {
       pStoveColdBelow: stoveColdBelow,
       pBoosts: _activeBoosts(pNow),
       pOffPeak: _ac.runs.offPeak,
+      pSkips: vSkips,
     );
     for (final vHost in vResult.windowHosts) {
       _windowSince[vHost] = pNow;
     }
     _applied = [];
     await _reloadPause();
-    for (final vCommand in isPaused(pNow) ? const <PlanCommand>[] : vResult.commands) {
+    final vPaused = isPaused(pNow);
+    if (vPaused && vResult.commands.isNotEmpty) {
+      for (final vCommand in vResult.commands) {
+        vSkips.add(
+          PlanSkip(
+            host: vCommand.host,
+            kind: 'pause',
+            text:
+                'commande retenue par la pause manuelle : ${planWhyText(vCommand.reason, vCommand.roomTemp, vCommand.control.power ? vCommand.control.setpointDegrees : null, pDetail: vCommand.detail)}',
+          ),
+        );
+      }
+    }
+    await _noteSkips(vSkips, _unitLabel, _lastSkips);
+    for (final vCommand in vPaused ? const <PlanCommand>[] : vResult.commands) {
       final vWhy = planWhyText(
         vCommand.reason,
         vCommand.roomTemp,
@@ -546,12 +590,36 @@ class PlanController extends ChangeNotifier {
   /// Renvoie le nombre de commandes envoyées.
   Future<int> tickOnecta(DateTime pNow, OnectaController pOnecta, ProbeStore pProbes) async {
     await _reloadPause();
-    if (!pOnecta.connected || pOnecta.clims.isEmpty || isPaused(pNow)) {
+    if (!pOnecta.connected || pOnecta.clims.isEmpty) {
+      return 0;
+    }
+    if (isPaused(pNow)) {
+      await _noteSkips(
+        [
+          const PlanSkip(
+            host: '*',
+            kind: 'pause',
+            text: 'plan en pause manuelle, aucune clim du cloud n\'est pilotée',
+          ),
+        ],
+        (_) => 'cloud',
+        _lastOnectaSkips,
+      );
+
       return 0;
     }
     // L'appli et le service écrivent dans le même historique : on le relit avant de décider
     await pOnecta.commands?.load();
     final vHeld = manuallyHeldClims(pOnecta.commands?.history ?? const [], pNow);
+    final vOnectaSkips = <PlanSkip>[
+      for (final vClim in pOnecta.clims)
+        if (vHeld.contains(vClim.name))
+          PlanSkip(
+            host: onectaHostOf(vClim),
+            kind: 'pause-clim',
+            text: 'rien envoyé : réglage manuel récent, le plan attend la fin de la pause de 3 h',
+          ),
+    ];
     final vActions = evaluateOnectaPlan(
       pRooms: rooms,
       pClims: [
@@ -570,7 +638,13 @@ class PlanController extends ChangeNotifier {
       pRules: rules,
       pSensors: _sensors.sensors,
       pSensorLinks: pOnecta.sensorLinks,
+      pSkips: vOnectaSkips,
     );
+    await _noteSkips(vOnectaSkips, (pHost) {
+      final vClim = pOnecta.clims.where((pClim) => onectaHostOf(pClim) == pHost).firstOrNull;
+
+      return vClim?.name ?? pHost;
+    }, _lastOnectaSkips);
     var rSent = 0;
     for (final vAction in vActions) {
       final vCount = await pOnecta.apply(

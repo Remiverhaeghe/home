@@ -28,7 +28,15 @@ class RoomCard extends StatelessWidget {
     this.heldUntil,
     this.scheduleEmpty = false,
     this.onRestoreSchedule,
+    this.lastDecision,
+    this.heatingLine,
   });
+
+  /// Dernière commande du plan sur cette clim (heure, réglage et raison), null s'il n'y en a pas.
+  final String? lastDecision;
+
+  /// Prochain départ du chauffage avant la plage de confort, null sans temps de chauffe mesuré.
+  final String? heatingLine;
 
   /// Fin de la pause du plan après un réglage manuel, si elle court encore.
   final DateTime? heldUntil;
@@ -57,6 +65,8 @@ class RoomCard extends StatelessWidget {
   /// Fin du coup de chaud en cours, null s'il n'y en a pas.
   final DateTime? boostUntil;
 
+  TextStyle? _small(BuildContext pContext) => Theme.of(pContext).textTheme.bodySmall;
+
   @override
   Widget build(BuildContext pContext) => Card(
     margin: const EdgeInsets.only(bottom: 12),
@@ -71,6 +81,10 @@ class RoomCard extends StatelessWidget {
               texts.roomHeldUntil(TimeOfDay.fromDateTime(heldUntil!).format(pContext)),
               style: Theme.of(pContext).textTheme.bodySmall,
             ),
+          if (heatingLine != null)
+            Text(heatingLine!, key: Key('room-heating-${unit.host}'), style: _small(pContext)),
+          if (lastDecision != null)
+            Text(lastDecision!, key: Key('room-decision-${unit.host}'), style: _small(pContext)),
           if (!inPlan)
             Text(texts.roomNotInPlan, style: Theme.of(pContext).textTheme.bodySmall)
           else if (scheduleEmpty) ...[
