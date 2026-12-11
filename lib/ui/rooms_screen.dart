@@ -376,6 +376,7 @@ class RoomsScreen extends StatelessWidget {
                           commands: commands,
                           live: live,
                           favorites: dashboardPrefs,
+                          offPeak: ac?.runs.offPeak,
                           clock: clock,
                         ),
                       ),

@@ -1,0 +1,1 @@
+Pièce : le cadran des 24 dernières heures montre sur un liseré extérieur le jour entre lever et coucher du soleil (ambre) et les heures creuses du tarif (vert), quand le lieu de la maison et la plage d'heures creuses sont renseignés.
