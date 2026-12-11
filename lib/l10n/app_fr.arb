@@ -1434,6 +1434,7 @@
   "roomViews3dReset": "Remettre",
   "roomDialTitle": "Les 24 dernières heures",
   "roomDialHint": "Minuit en haut, une case par heure ; le trait marque l'heure en cours.",
+  "roomDialMarksHint": "Liseré extérieur : le jour en ambre, les heures creuses en vert.",
   "roomDialEmpty": "Pas de relevé sur les 24 dernières heures",
   "roomDialLabel": "Sur 24 heures, de {low} à {high}",
   "@roomDialLabel": {"placeholders": {"low": {"type": "String"}, "high": {"type": "String"}}},

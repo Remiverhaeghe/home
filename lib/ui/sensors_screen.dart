@@ -414,6 +414,7 @@ class SensorsScreen extends StatelessWidget {
         commands: commands,
         live: live,
         favorites: dashboardPrefs,
+        offPeak: acController?.runs.offPeak,
       ),
     );
   }

@@ -1272,6 +1272,7 @@
   "roomViews3dReset": "Reset",
   "roomDialTitle": "The last 24 hours",
   "roomDialHint": "Midnight at the top, one slice per hour; the tick marks the current hour.",
+  "roomDialMarksHint": "Outer rim: daylight in amber, off-peak hours in green.",
   "roomDialEmpty": "No reading in the last 24 hours",
   "roomDialLabel": "Over 24 hours, from {low} to {high}",
   "@roomDialLabel": {"placeholders": {"low": {"type": "String"}, "high": {"type": "String"}}},

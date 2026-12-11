@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/heating_costs.dart';
 import '../logic/climate_stats.dart';
 import '../logic/house_plan.dart';
 import '../logic/notes.dart';
@@ -57,10 +58,14 @@ class RoomSheetScreen extends StatelessWidget {
     this.commands,
     this.live,
     this.favorites,
+    this.offPeak,
     this.clock = DateTime.now,
   });
 
   final String room;
+
+  /// Heures creuses du tarif, pour les repérer sur le cadran de 24 h.
+  final OffPeak? offPeak;
   final SensorsController sensors;
   final HouseController house;
 
@@ -289,8 +294,11 @@ class RoomSheetScreen extends StatelessWidget {
                   for (final vSensor in sensors.sensors)
                     if (vSheet.sensors.contains(vSensor.name)) ...vSensor.readings,
                 ], clock()),
+                marks: dialMarks(clock(), pOffPeak: offPeak, pLocation: house.house.location),
               ),
               Text(vTexts.roomDialHint, style: vTheme.labelSmall),
+              if (!dialMarks(clock(), pOffPeak: offPeak, pLocation: house.house.location).isEmpty)
+                Text(vTexts.roomDialMarksHint, style: vTheme.labelSmall),
               const SizedBox(height: 16),
               if (plan != null) ...[
                 RoomViews(

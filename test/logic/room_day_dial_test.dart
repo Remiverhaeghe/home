@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/heating_costs.dart';
+import 'package:home/logic/house.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/logic/room_day_dial.dart';
 
@@ -39,5 +41,46 @@ void main() {
     expect(vDial.isEmpty, isTrue);
     expect(vDial.lowest, isNull);
     expect(vDial.highest, isNull);
+  });
+
+  group('dialMarks', () {
+    const vParis = HouseLocation(label: 'Paris', latitude: 48.85, longitude: 2.35);
+
+    test('heures creuses qui passent minuit', () {
+      final vMarks = dialMarks(vNow, pOffPeak: const OffPeak(startHour: 22, endHour: 6));
+
+      expect(vMarks.cheap[22], isTrue);
+      expect(vMarks.cheap[2], isTrue);
+      expect(vMarks.cheap[6], isFalse);
+      expect(vMarks.cheap[14], isFalse);
+      expect(vMarks.hasCheap, isTrue);
+      expect(vMarks.hasSun, isFalse);
+    });
+
+    test('heures creuses dans la journée', () {
+      final vMarks = dialMarks(vNow, pOffPeak: const OffPeak(startHour: 12, endHour: 14));
+
+      expect(
+        [
+          for (var vH = 0; vH < 24; vH++)
+            if (vMarks.cheap[vH]) vH,
+        ],
+        [12, 13],
+      );
+    });
+
+    test('le soleil de décembre à Paris se lève vers 8 h et se couche vers 16 h 55', () {
+      final vMarks = dialMarks(vNow, pLocation: vParis);
+
+      expect(vMarks.hasSun, isTrue);
+      expect(vMarks.sunrise, inInclusiveRange(7, 9));
+      expect(vMarks.sunset, inInclusiveRange(15.5, 17.5));
+      expect(vMarks.hasCheap, isFalse);
+    });
+
+    test('sans plage valide ni lieu, aucun repère', () {
+      expect(dialMarks(vNow).isEmpty, isTrue);
+      expect(dialMarks(vNow, pOffPeak: const OffPeak(startHour: 5, endHour: 5)).isEmpty, isTrue);
+    });
   });
 }
