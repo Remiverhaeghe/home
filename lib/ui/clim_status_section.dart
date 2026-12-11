@@ -7,7 +7,6 @@ import '../logic/onecta_quota.dart';
 import '../state/onecta_controller.dart';
 import '../storage/clim_timer_store.dart';
 
-
 /// En tête du pilotage : requêtes du cloud Onecta consommées aujourd'hui et programmations
 /// horaires qui restent à jouer.
 class ClimStatusSection extends StatelessWidget {
