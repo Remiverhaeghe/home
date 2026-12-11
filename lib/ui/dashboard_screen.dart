@@ -13,10 +13,6 @@ import '../logic/home_tone.dart';
 import '../logic/house_trend.dart';
 import '../logic/reading.dart';
 import '../logic/room_link.dart';
-import '../logic/house_plan.dart';
-import '../logic/plan_badges.dart';
-import '../logic/relay.dart';
-import '../logic/relay_state.dart';
 import '../logic/sensor_drift.dart';
 import '../state/ac_controller.dart';
 import '../state/dashboard_prefs_controller.dart';
@@ -31,6 +27,7 @@ import '../state/weather_controller.dart';
 import 'dashboard_ac_block.dart';
 import 'dashboard_advice_block.dart';
 import 'dashboard_extra_blocks.dart';
+import 'plan_badges_for.dart';
 import 'dashboard_options_sheet.dart';
 import 'dashboard_status_blocks.dart';
 import 'dashboard_outside_card.dart';
@@ -145,23 +142,6 @@ class DashboardScreen extends StatelessWidget {
     pNow: clock(),
   );
 
-  /// Noms des boutons Velux estimés ouverts, avec une position sûre ou déduite de peu d'ordres.
-  Set<String> _openVelux() {
-    final vRelays = commands?.relays;
-    if (vRelays == null) {
-      return {};
-    }
-
-    return {
-      for (final vButton in vRelays.buttons)
-        if (vButton.kind == RelayKind.velux)
-          if (vRelays.estimateOf(vButton) case final RelayEstimate vEstimate)
-            if (vEstimate.position == RelayPosition.open &&
-                vEstimate.confidence != RelayConfidence.doubtful)
-              vButton.name,
-    };
-  }
-
   Widget _block(DashBlock pBlock, BuildContext pContext, AppLocalizations pTexts) {
     final vHouse = houseController?.house ?? const House();
 
@@ -226,19 +206,13 @@ class DashboardScreen extends StatelessWidget {
         house: vHouse,
         onOpen: onOpenPlan,
         infos: deviceInfos?.call() ?? const [],
-        badges: withVeluxRain(
-          planBadges(
-            pAlerts: dashboardAlerts(controller.sensors, vHouse, clock()),
-            pRooms: sensorRooms(vHouse),
-            pPlanRooms: [
-              for (final vRoom in housePlan?.plan.rooms ?? const <PlanRoom>[]) vRoom.name,
-            ],
-          ),
-          veluxRainRooms(
-            pPlan: housePlan?.plan ?? const HousePlan(),
-            pOpenVelux: _openVelux(),
-            pRaining: isRaining(weatherController?.conditions),
-          ),
+        badges: planBadgesFor(
+          pSensors: controller.sensors,
+          pHouse: vHouse,
+          pPlan: housePlan?.plan,
+          pNow: clock(),
+          pRelays: commands?.relays,
+          pConditions: weatherController?.conditions,
         ),
       ),
       DashBlock.favorites => DashboardFavoritesBlock(

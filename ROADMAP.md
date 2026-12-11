@@ -247,7 +247,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Accueil : fond teinté selon l'état de la maison et bandeau de synthèse (plage de températures, ce qui chauffe). « Ce qui est ouvert » attend un état des Velux et du garage, que leurs boutons ne donnent pas
 - [x] Plan : pastilles d'alerte sur la pièce concernée (gel, fenêtre ouverte) sur l'accueil
 - [x] Plan : pastille « Velux ouvert sous la pluie » (position estimée du Velux, pièce où il est posé, pluie du moment) sur le plan de l'accueil
-- [ ] Plan : pastilles sur le plan complet
+- [x] Plan : pastilles sur le plan complet
 - [ ] Tablette murale : plan et frise en grand, atténuation de nuit
 
 ## Évolutions du 6 décembre 2026 (huit lots)
