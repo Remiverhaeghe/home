@@ -13,4 +13,16 @@ void main() {
     expect(vNotice.body, contains('170'));
     expect(vNotice.body, contains('195'));
   });
+
+  test('les niveaux : sous le seuil, approche, juste avant l\'arrêt des commandes', () {
+    expect(onectaQuotaLevel(149), 0);
+    expect(onectaQuotaLevel(150), 1);
+    expect(onectaQuotaLevel(189), 1);
+    expect(onectaQuotaLevel(190), 2);
+  });
+
+  test('au second seuil, l\'avis dit combien de requêtes il reste avant les commandes', () {
+    expect(onectaQuotaNotice(190)!.body, contains('Plus que 5 requêtes'));
+    expect(onectaQuotaNotice(195)!.body, contains('arrêtées'));
+  });
 }

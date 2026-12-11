@@ -53,6 +53,12 @@ class RoomWidget : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.room_widget)
             views.setTextViewText(R.id.room_name, room?.name ?: "Active le suivi des capteurs")
             views.setTextViewText(R.id.room_value, room?.value ?: "")
+            if (room != null && room.decision.isNotEmpty()) {
+                views.setTextViewText(R.id.room_decision, room.decision)
+                views.setViewVisibility(R.id.room_decision, View.VISIBLE)
+            } else {
+                views.setViewVisibility(R.id.room_decision, View.GONE)
+            }
             if (room != null && room.curve.size >= 3) {
                 views.setImageViewBitmap(R.id.room_curve, draw(room.curve))
                 views.setViewVisibility(R.id.room_curve, View.VISIBLE)
@@ -67,7 +73,7 @@ class RoomWidget : AppWidgetProvider() {
         scheduleRefresh(context)
     }
 
-    private class Room(val name: String, val value: String, val curve: List<Double>)
+    private class Room(val name: String, val value: String, val curve: List<Double>, val decision: String)
 
     private fun readRoom(context: Context): Room? {
         val file = File(context.dataDir, "app_flutter/widget.json")
@@ -86,6 +92,7 @@ class RoomWidget : AppWidgetProvider() {
                     Math.round(room.getDouble("hum")),
                 ),
                 if (points == null) emptyList() else (0 until points.length()).map { points.getDouble(it) },
+                room.optString("decision", ""),
             )
         } catch (e: Exception) {
             null

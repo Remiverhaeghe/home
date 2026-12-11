@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/heating_costs.dart';
+import '../logic/monthly_costs.dart';
 import '../logic/regulated_tariff.dart';
 import '../state/ac_controller.dart';
 import '../state/house_controller.dart';
@@ -14,6 +15,7 @@ import '../state/plan_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/season_store.dart';
 import 'heating_cost_bars.dart';
+import 'heating_month_costs.dart';
 import 'heat_ready_card.dart';
 import 'heating_insights_section.dart';
 import 'heating_more_section.dart';
@@ -159,6 +161,10 @@ class HeatingReportScreen extends StatelessWidget {
                       if (vStoveConfigured)
                         (name: pellet!.stove!.name, cost: _stoveCost(30, vNow) ?? 0),
                     ],
+                  ),
+                  HeatingMonthCosts(
+                    months: monthlyCosts(vRuns, vHosts, vNow),
+                    names: {for (final vUnit in ac.reportUnits) vUnit.host: vUnit.name},
                   ),
                   if (vBudget != null)
                     Text(switch (budgetState(vTotal, vBudget)) {
