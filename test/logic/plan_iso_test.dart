@@ -50,7 +50,7 @@ void main() {
 
   group('meubles en isométrique', () {
     const vTable = PlanItem(
-      id: 't',
+      id: 1,
       kind: PlanItemKind.rectTable,
       floor: 0,
       x: 2000,
@@ -75,7 +75,7 @@ void main() {
 
     test('une fenêtre se dessine plus haut qu\'une porte et suit le sens du mur', () {
       const vWindow = PlanItem(
-        id: 'w',
+        id: 2,
         kind: PlanItemKind.window,
         floor: 0,
         x: 2000,
@@ -91,7 +91,7 @@ void main() {
       expect(vVertical.x0, vVertical.x1);
       expect(vVertical.y1, greaterThan(vVertical.y0));
       const vDoorItem = PlanItem(
-        id: 'd',
+        id: 3,
         kind: PlanItemKind.door,
         floor: 0,
         x: 2000,
