@@ -25,9 +25,13 @@ class RoomCard extends StatelessWidget {
     required this.boostUntil,
     this.onTimers,
     this.inPlan = true,
+    this.heldUntil,
     this.scheduleEmpty = false,
     this.onRestoreSchedule,
   });
+
+  /// Fin de la pause du plan après un réglage manuel, si elle court encore.
+  final DateTime? heldUntil;
 
   /// Faux quand la clim n'a pas de pièce : le plan ne la commande pas.
   final bool inPlan;
@@ -62,6 +66,11 @@ class RoomCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(unit.name, style: Theme.of(pContext).textTheme.titleMedium),
+          if (heldUntil != null)
+            Text(
+              texts.roomHeldUntil(TimeOfDay.fromDateTime(heldUntil!).format(pContext)),
+              style: Theme.of(pContext).textTheme.bodySmall,
+            ),
           if (!inPlan)
             Text(texts.roomNotInPlan, style: Theme.of(pContext).textTheme.bodySmall)
           else if (scheduleEmpty) ...[

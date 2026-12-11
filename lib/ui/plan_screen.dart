@@ -9,12 +9,14 @@ import '../logic/absence_check.dart';
 import '../logic/ac_units.dart';
 import '../logic/alerts.dart';
 import '../logic/comfort.dart';
+import '../logic/manual_hold.dart';
 import '../logic/plan.dart';
 import '../logic/units.dart';
 import '../logic/vacation.dart';
 import '../state/ac_controller.dart';
 import '../state/house_controller.dart';
 import '../state/pellet_controller.dart';
+import '../state/onecta_controller.dart';
 import '../state/plan_controller.dart';
 import '../state/relay_controller.dart';
 import '../state/sensors_controller.dart';
@@ -24,6 +26,7 @@ import '../storage/season_store.dart';
 import 'absence_confirm_dialog.dart';
 import 'alert_levels_section.dart';
 import 'boost_dialog.dart';
+import 'clim_status_section.dart';
 import 'clim_timers_screen.dart';
 import 'goals_section.dart';
 import 'heating_diagnostic_screen.dart';
@@ -74,7 +77,11 @@ class PlanScreen extends StatelessWidget {
     this.saveFile,
     this.cloudUnits = const [],
     this.climTimers,
+    this.onecta,
   });
+
+  /// Cloud Onecta : requêtes du jour et historique des réglages manuels.
+  final OnectaController? onecta;
 
   /// Programmations horaires des clims ; sans lui, pas de bouton de programmation.
   final ClimTimerStore? climTimers;
@@ -233,6 +240,7 @@ class PlanScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              ClimStatusSection(onecta: onecta, timers: climTimers, clock: clock),
               ScenariosSection(
                 plan: plan,
                 clock: clock,
@@ -265,6 +273,11 @@ class PlanScreen extends StatelessWidget {
                     onChange: (pProfile, pDelta) => _change(vUnit, pProfile, pDelta),
                     boostUntil: plan.boostOf(vUnit.host, clock())?.until,
                     onBoost: () => _boost(pContext, vUnit),
+                    heldUntil: manualHoldUntil(
+                      onecta?.commands?.history ?? const [],
+                      vUnit.name,
+                      clock(),
+                    ),
                     inPlan: plan.roomOf(vUnit.host) != null,
                     scheduleEmpty:
                         (plan.roomOf(vUnit.host)?.schedule ?? const []).isEmpty &&

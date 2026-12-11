@@ -82,4 +82,16 @@ void main() {
     expect(timerWhy(_timer(pMode: DaikinMode.cool)), contains('froid'));
     expect(timerWhy(_timer(pMode: DaikinMode.auto)), contains('auto'));
   });
+
+  test('les programmations à venir aujourd\'hui sont triées et respectent le jour', () {
+    final vLate = _timer(pMinute: 22 * 60);
+    final vEarly = _timer(pMinute: 18 * 60);
+    final vTuesday = _timer(pDays: {2}, pMinute: 19 * 60);
+    final vPast = _timer(pMinute: 6 * 60);
+
+    final vNext = upcomingTimers([vLate, vTuesday, vEarly, vPast], DateTime(2026, 12, 7, 12));
+
+    expect(vNext.map((pTimer) => pTimer.minute), [18 * 60, 22 * 60]);
+    expect(upcomingTimers([vEarly], DateTime(2026, 12, 7, 18)), isEmpty);
+  });
 }

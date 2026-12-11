@@ -27,3 +27,25 @@ Set<String> manuallyHeldClims(List<CommandEntry> pHistory, DateTime pNow) {
 
   return rNames;
 }
+
+/// Fin de la pause du plan pour la clim [pName], ou null si elle n'a pas été réglée à la main
+/// depuis moins de [manualHold].
+DateTime? manualHoldUntil(List<CommandEntry> pHistory, String pName, DateTime pNow) {
+  DateTime? rUntil;
+  for (final vEntry in pHistory) {
+    final vAge = pNow.difference(vEntry.at);
+    if (vEntry.source != CommandSource.manual ||
+        vEntry.kind != CommandKind.ac ||
+        vAge.isNegative ||
+        vAge >= manualHold ||
+        !vEntry.text.startsWith('clim $pName : ')) {
+      continue;
+    }
+    final vEnd = vEntry.at.add(manualHold);
+    if (rUntil == null || vEnd.isAfter(rUntil)) {
+      rUntil = vEnd;
+    }
+  }
+
+  return rUntil;
+}
