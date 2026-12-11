@@ -225,6 +225,33 @@ class PlanController extends ChangeNotifier {
     ),
   );
 
+  /// Retire la pièce de cette clim : le plan ne la pilote plus.
+  Future<void> removeRoom(String pHost) => _save(
+    PlanSettings(
+      rooms: [
+        for (final vRoom in rooms)
+          if (vRoom.acHost != pHost) vRoom,
+      ],
+      rules: rules,
+      vacation: vacation,
+      calendar: calendar,
+      stoveColdBelow: stoveColdBelow,
+      humidityAlertAt: humidityAlertAt,
+      boosts: boosts,
+    ),
+  );
+
+  /// Met la clim dans le plan avec le planning de départ, ou l'en retire.
+  Future<void> setInPlan(String pHost, {required bool pInPlan}) {
+    if (!pInPlan) {
+      return removeRoom(pHost);
+    }
+
+    return roomOf(pHost) != null
+        ? Future.value()
+        : setRoom(Room(acHost: pHost, schedule: defaultSchedule));
+  }
+
   /// Remplace le planning d'une pièce, en gardant ses températures souhaitées.
   Future<void> setSchedule(String pHost, List<ScheduleSlot> pSlots) {
     final vRoom = roomOf(pHost);
