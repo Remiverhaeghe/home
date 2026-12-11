@@ -5,6 +5,7 @@ library;
 import 'dart:math' as math;
 
 import 'house_plan.dart';
+import 'plan_items.dart';
 
 /// Hauteur des murs dessinés : bas, pour qu'on voie l'intérieur des pièces.
 const isoWall = 900.0;
@@ -144,4 +145,46 @@ PlanRoom? isoRoomAt(HousePlan pPlan, IsoLayout pLayout, double pU, double pV) {
   }
 
   return null;
+}
+
+/// Hauteur dessinée d'un meuble en vue isométrique, en millimètres : plus basse que la réalité
+/// pour rester sous les murs dessinés ([isoWall]) tout en gardant les proportions entre meubles.
+double isoItemHeight(PlanItemKind pKind) => switch (pKind) {
+  PlanItemKind.rectTable || PlanItemKind.roundTable || PlanItemKind.sofa => 350,
+  PlanItemKind.chair || PlanItemKind.bed => 250,
+  PlanItemKind.shelf => 700,
+  PlanItemKind.stairs => 500,
+  PlanItemKind.airConditioner => 150,
+  PlanItemKind.pelletStove => 450,
+  _ => 300,
+};
+
+/// Emprise d'un meuble sur le plan : gauche, haut, droite, bas.
+({int left, int top, int right, int bottom}) isoItemBox(PlanItem pItem) {
+  final vHalfWidth = pItem.footprintWidth ~/ 2;
+  final vHalfDepth = pItem.footprintDepth ~/ 2;
+
+  return (
+    left: pItem.x - vHalfWidth,
+    top: pItem.y - vHalfDepth,
+    right: pItem.x + vHalfWidth,
+    bottom: pItem.y + vHalfDepth,
+  );
+}
+
+/// Bande de mur que prend une ouverture : de gauche à droite sur un mur horizontal, de haut en bas
+/// sur un mur vertical. Hauteurs de bas et de haut de l'ouverture, en millimètres.
+({int x0, int y0, int x1, int y1, double bottom, double top}) isoOpeningSpan(PlanItem pItem) {
+  final vBox = isoItemBox(pItem);
+  final vHorizontal = !pItem.turned;
+  final vWindow = pItem.kind == PlanItemKind.window || pItem.kind == PlanItemKind.bayWindow;
+
+  return (
+    x0: vBox.left,
+    y0: vBox.top,
+    x1: vHorizontal ? vBox.right : vBox.left,
+    y1: vHorizontal ? vBox.top : vBox.bottom,
+    bottom: vWindow ? 300 : 0,
+    top: vWindow ? 700 : 800,
+  );
 }

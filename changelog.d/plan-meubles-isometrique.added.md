@@ -1,0 +1,1 @@
+Plan : la vue isométrique dessine les meubles en petits blocs posés dans les pièces (tables, chaises, canapé, lit, étagère, escalier, clim, poêle) et les portes et fenêtres en bandes colorées sur les murs.
