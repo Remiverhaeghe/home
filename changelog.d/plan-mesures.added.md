@@ -1,0 +1,1 @@
+Plan : écran « Mesures » (règle dans la barre du plan) pour saisir en mètres la largeur et la profondeur réelles de chaque zone, avec la surface de chaque pièce et de l'étage, et un aperçu qui montre l'image de fond en filigrane pour contrôler les cotes.
