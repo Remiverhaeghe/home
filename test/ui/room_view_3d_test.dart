@@ -106,7 +106,7 @@ void main() {
     ];
     await pTester.pumpWidget(
       localized(
-        Scaffold(
+        const Scaffold(
           body: RoomView3d(field: vField, room: vSalon, ceiling: 2.5, items: vItems),
         ),
       ),
