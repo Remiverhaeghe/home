@@ -206,9 +206,10 @@ void main() {
           ),
         );
 
-    test('une clim allumée est relue après deux heures, pas avant', () async {
+    test('une clim allumée est relue après un long délai, pas avant', () async {
       final vOnecta = _CountingOnecta();
-      await saveOnecta(pOn: true, pAge: const Duration(hours: 3));
+      // Cinq heures dépassent l'écart de nuit (quatre heures) : le test ne dépend pas de l'heure.
+      await saveOnecta(pOn: true, pAge: const Duration(hours: 5));
       final vRunner = PlanRunner(pFolder: vFolder, pLink: vLink, pOnectaLink: vOnecta);
 
       await vRunner.run(vNow);
