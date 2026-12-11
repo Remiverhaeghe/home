@@ -5,6 +5,7 @@ import 'package:home/logic/clim_timers.dart';
 import 'package:home/logic/daikin.dart';
 import 'package:home/logic/timers_widget.dart';
 import 'package:home/logic/units.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 // 2026-12-07 est un lundi
 const _all = {1, 2, 3, 4, 5, 6, 7};
@@ -22,6 +23,8 @@ ClimTimer _timer(int pMinute, {bool pOn = true, double? pSetpoint = 21, Set<int>
 Map<String, Object?> _decode(String? pJson) => jsonDecode(pJson!) as Map<String, Object?>;
 
 void main() {
+  setUpAll(initializeDateFormatting);
+
   final vNow = DateTime(2026, 12, 7, 8, 30);
   final vUnits = Units();
   const vNames = {'onecta:salon': 'Salon'};
