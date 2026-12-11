@@ -32,9 +32,7 @@ void main() {
     await vSensors.load();
     await vAc.load();
     await vPlan.load();
-    await pTester.pumpWidget(
-      localized(AcScreen(controller: vAc, sensors: vSensors, plan: vPlan)),
-    );
+    await pTester.pumpWidget(localized(AcScreen(controller: vAc, sensors: vSensors, plan: vPlan)));
     await pTester.pumpAndSettle();
   }
 
