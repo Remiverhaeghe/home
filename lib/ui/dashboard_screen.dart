@@ -15,6 +15,8 @@ import '../logic/reading.dart';
 import '../logic/room_link.dart';
 import '../logic/house_plan.dart';
 import '../logic/plan_badges.dart';
+import '../logic/relay.dart';
+import '../logic/relay_state.dart';
 import '../logic/sensor_drift.dart';
 import '../state/ac_controller.dart';
 import '../state/dashboard_prefs_controller.dart';
@@ -143,6 +145,23 @@ class DashboardScreen extends StatelessWidget {
     pNow: clock(),
   );
 
+  /// Noms des boutons Velux estimés ouverts, avec une position sûre ou déduite de peu d'ordres.
+  Set<String> _openVelux() {
+    final vRelays = commands?.relays;
+    if (vRelays == null) {
+      return {};
+    }
+
+    return {
+      for (final vButton in vRelays.buttons)
+        if (vButton.kind == RelayKind.velux)
+          if (vRelays.estimateOf(vButton) case final RelayEstimate vEstimate)
+            if (vEstimate.position == RelayPosition.open &&
+                vEstimate.confidence != RelayConfidence.doubtful)
+              vButton.name,
+    };
+  }
+
   Widget _block(DashBlock pBlock, BuildContext pContext, AppLocalizations pTexts) {
     final vHouse = houseController?.house ?? const House();
 
@@ -207,10 +226,19 @@ class DashboardScreen extends StatelessWidget {
         house: vHouse,
         onOpen: onOpenPlan,
         infos: deviceInfos?.call() ?? const [],
-        badges: planBadges(
-          pAlerts: dashboardAlerts(controller.sensors, vHouse, clock()),
-          pRooms: sensorRooms(vHouse),
-          pPlanRooms: [for (final vRoom in housePlan?.plan.rooms ?? const <PlanRoom>[]) vRoom.name],
+        badges: withVeluxRain(
+          planBadges(
+            pAlerts: dashboardAlerts(controller.sensors, vHouse, clock()),
+            pRooms: sensorRooms(vHouse),
+            pPlanRooms: [
+              for (final vRoom in housePlan?.plan.rooms ?? const <PlanRoom>[]) vRoom.name,
+            ],
+          ),
+          veluxRainRooms(
+            pPlan: housePlan?.plan ?? const HousePlan(),
+            pOpenVelux: _openVelux(),
+            pRaining: isRaining(weatherController?.conditions),
+          ),
         ),
       ),
       DashBlock.favorites => DashboardFavoritesBlock(

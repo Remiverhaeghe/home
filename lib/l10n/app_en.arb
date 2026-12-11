@@ -152,6 +152,8 @@
   "@planBadgeFrost": {"placeholders": {"room": {"type": "String"}}},
   "planBadgeWindow": "{room}: window open",
   "@planBadgeWindow": {"placeholders": {"room": {"type": "String"}}},
+  "planBadgeVeluxRain": "{room}: skylight open in the rain",
+  "@planBadgeVeluxRain": {"placeholders": {"room": {"type": "String"}}},
   "dashStatusQuiet": "Nothing to report: no alert, no heating running.",
   "dashStatusAlerts": "{count, plural, one{1 alert} other{{count} alerts}}",
   "dashStatusClims": "{count, plural, one{1 A/C on} other{{count} A/Cs on}}",
