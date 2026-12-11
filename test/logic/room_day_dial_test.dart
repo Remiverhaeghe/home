@@ -91,7 +91,7 @@ void main() {
       Sensor(name: 'b', readings: [_at(DateTime(2026, 12, 5, 8, 40), 20)]),
       Sensor(name: 'c', readings: [_at(DateTime(2026, 12, 5, 9, 10), 25)]),
     ];
-    const vRange = HumidityRange(min: 40, max: 60);
+    const vRange = HumidityRange(40, 60);
     final vRooms = [
       const RoomStatus(
         room: 'Salon',
