@@ -798,6 +798,7 @@
   "housePlanItemOpenings": "Portes et fenêtres",
   "housePlanItemHint": "Glisse un élément pour le déplacer, touche-le pour le tourner ou régler sa taille. Les portes et fenêtres se collent aux murs.",
   "housePlanItemRotate": "Pivoter",
+  "housePlanItemDuplicate": "Dupliquer",
   "housePlanItemRemove": "Retirer du plan",
   "housePlanItemWidth": "Largeur (m)",
   "housePlanItemDepth": "Profondeur (m)",

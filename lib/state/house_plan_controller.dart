@@ -106,14 +106,24 @@ class HousePlanController extends ChangeNotifier {
 
   /// Pose un meuble, une ouverture ou un équipement ; sans point, il va au premier emplacement de
   /// l'étage (voir `itemDropSpot`).
-  Future<PlanProblem?> addItem(PlanItemKind pKind, {required int floor, int? x, int? y}) {
-    final vSpot = x != null && y != null ? (x: x, y: y) : itemDropSpot(_plan, floor, pKind);
+  Future<PlanProblem?> addItem(
+    PlanItemKind pKind, {
+    required int floor,
+    int? x,
+    int? y,
+    String? room,
+  }) {
+    final vSpot = x != null && y != null
+        ? (x: x, y: y)
+        : itemDropSpot(_plan, floor, pKind, room: room);
     if (vSpot == null) {
       return Future.value(PlanProblem.outsideRoom);
     }
 
     return _apply(addItemTo(_plan, pKind, floor: floor, x: vSpot.x, y: vSpot.y));
   }
+
+  Future<PlanProblem?> duplicateItem(int pId) => _apply(duplicateItemIn(_plan, pId));
 
   Future<PlanProblem?> moveItem(int pId, int pX, int pY) => _apply(moveItemIn(_plan, pId, pX, pY));
 

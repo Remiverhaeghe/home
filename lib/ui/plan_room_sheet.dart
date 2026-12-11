@@ -9,6 +9,7 @@ import 'plan_ceiling_dialog.dart';
 import 'plan_device_marker.dart';
 import 'plan_device_sheet.dart';
 import 'plan_group_controls.dart';
+import 'plan_item_sheet.dart';
 import 'plan_scenes_row.dart';
 import 'plan_zone_sheet.dart';
 import 'plan_room_dialogs.dart';
@@ -247,6 +248,25 @@ class _RoomSheet extends StatelessWidget {
                     ),
                     onPressed: () => _placeKnown(pContext, vRoom),
                   ),
+                TextButton.icon(
+                  key: const Key('plan-add-item-room'),
+                  icon: const Icon(Icons.chair_outlined),
+                  label: Text(vTexts.housePlanAddItem),
+                  onPressed: () async {
+                    final vKind = await chooseItemKind(pContext);
+                    if (vKind == null) {
+                      return;
+                    }
+                    final vProblem = await controller.addItem(
+                      vKind,
+                      floor: vRoom.floor,
+                      room: room,
+                    );
+                    if (pContext.mounted) {
+                      _say(pContext, vProblem);
+                    }
+                  },
+                ),
                 TextButton.icon(
                   key: const Key('plan-place-device'),
                   icon: const Icon(Icons.add_location_alt_outlined),

@@ -140,6 +140,41 @@ HousePlan rotateItemIn(HousePlan pPlan, int pId) {
   return (_replaced(pPlan, vItem.copyWith(width: pWidth, depth: vDepth)), null);
 }
 
+/// Copie d'un élément, décalée pour ne pas le masquer : de soixante centimètres en diagonale pour un
+/// meuble, d'un mètre le long du mur pour une ouverture. Refusée quand la copie sortirait de la
+/// pièce ou du mur.
+(HousePlan, PlanProblem?) duplicateItemIn(HousePlan pPlan, int pId) {
+  final vItem = pPlan.itemById(pId);
+  if (vItem == null) {
+    return (pPlan, PlanProblem.unknownRoom);
+  }
+  final vAlongX = vItem.rotation == 0;
+  final vSpot = _spotFor(
+    pPlan,
+    vItem.kind,
+    vItem.floor,
+    vItem.kind.isOpening ? vItem.x + (vAlongX ? 1000 : 0) : vItem.x + 600,
+    vItem.kind.isOpening ? vItem.y + (vAlongX ? 0 : 1000) : vItem.y + 600,
+    vItem.rotation,
+  );
+  if (vSpot == null) {
+    return (pPlan, PlanProblem.outsideRoom);
+  }
+  final vCopy = PlanItem(
+    id: _nextItemId(pPlan),
+    kind: vItem.kind,
+    floor: vItem.floor,
+    x: vSpot.x,
+    y: vSpot.y,
+    width: vItem.width,
+    depth: vItem.depth,
+    rotation: vSpot.rotation,
+    label: vItem.label,
+  );
+
+  return (pPlan.copyWith(items: [...pPlan.items, vCopy]), null);
+}
+
 HousePlan relabelItemIn(HousePlan pPlan, int pId, String pLabel) {
   final vItem = pPlan.itemById(pId);
 
@@ -149,11 +184,16 @@ HousePlan relabelItemIn(HousePlan pPlan, int pId, String pLabel) {
 HousePlan removeItemFrom(HousePlan pPlan, int pId) =>
     pPlan.copyWith(items: [for (final vItem in pPlan.items) if (vItem.id != pId) vItem]);
 
-/// Premier emplacement pour un élément ajouté depuis la liste : au centre de la première pièce de
-/// l'étage pour un meuble, au milieu de son mur du haut pour une ouverture, décalé selon ce qui y
+/// Premier emplacement pour un élément ajouté depuis la liste : au centre de la pièce [room] ou, à
+/// défaut, de la première pièce de l'étage pour un meuble, au milieu de son mur du haut pour une ouverture, décalé selon ce qui y
 /// est déjà pour que des ajouts successifs ne se superposent pas. Null si l'étage n'a pas de pièce.
-({int x, int y})? itemDropSpot(HousePlan pPlan, int pFloor, PlanItemKind pKind) {
-  final vRoom = pPlan.roomsOn(pFloor).firstOrNull;
+({int x, int y})? itemDropSpot(
+  HousePlan pPlan,
+  int pFloor,
+  PlanItemKind pKind, {
+  String? room,
+}) {
+  final vRoom = room == null ? pPlan.roomsOn(pFloor).firstOrNull : pPlan.roomNamed(room);
   if (vRoom == null) {
     return null;
   }

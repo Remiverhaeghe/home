@@ -247,6 +247,21 @@ class _ItemSheetState extends State<_ItemSheet> {
                         label: Text(vTexts.housePlanItemRotate),
                         onPressed: () => widget.controller.rotateItem(widget.id),
                       ),
+                    OutlinedButton.icon(
+                      key: const Key('plan-item-duplicate'),
+                      icon: const Icon(Icons.copy_outlined),
+                      label: Text(vTexts.housePlanItemDuplicate),
+                      onPressed: () async {
+                        final vProblem = await widget.controller.duplicateItem(widget.id);
+                        if (vProblem != null && pContext.mounted) {
+                          ScaffoldMessenger.of(pContext)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              SnackBar(content: Text(planProblemText(vTexts, vProblem))),
+                            );
+                        }
+                      },
+                    ),
                     TextButton.icon(
                       key: const Key('plan-item-remove'),
                       icon: const Icon(Icons.delete_outline),

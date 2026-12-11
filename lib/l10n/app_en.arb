@@ -723,6 +723,7 @@
   "housePlanItemOpenings": "Doors and windows",
   "housePlanItemHint": "Drag an item to move it, tap it to turn it or change its size. Doors and windows snap to the walls.",
   "housePlanItemRotate": "Rotate",
+  "housePlanItemDuplicate": "Duplicate",
   "housePlanItemRemove": "Remove from plan",
   "housePlanItemWidth": "Width (m)",
   "housePlanItemDepth": "Depth (m)",

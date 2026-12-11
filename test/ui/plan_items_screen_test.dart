@@ -106,4 +106,32 @@ void main() {
 
     expect(vController.plan.items.single.x, greaterThan(vBefore));
   });
+
+  testWidgets('dupliquer un meuble en ajoute un second', (pTester) async {
+    await open(pTester);
+    await addKind(pTester, PlanItemKind.chair);
+
+    await pTester.tap(find.byKey(const Key('plan-item-1')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('plan-item-duplicate')));
+    await pTester.pumpAndSettle();
+
+    expect(vController.plan.items, hasLength(2));
+    expect(vController.plan.items.last.kind, PlanItemKind.chair);
+  });
+
+  testWidgets('la fiche d\'une pièce ajoute un meuble dans cette pièce', (pTester) async {
+    await open(pTester);
+
+    await pTester.tap(find.byKey(const Key('plan-zone-Salon-0')));
+    await pTester.pumpAndSettle();
+    await pTester.ensureVisible(find.byKey(const Key('plan-add-item-room')));
+    await pTester.tap(find.byKey(const Key('plan-add-item-room')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('plan-item-kind-bed')));
+    await pTester.pumpAndSettle();
+
+    expect(vController.plan.items.single.kind, PlanItemKind.bed);
+    expect(vController.plan.itemsIn('Salon'), hasLength(1));
+  });
 }

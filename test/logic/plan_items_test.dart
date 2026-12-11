@@ -207,6 +207,43 @@ void main() {
     });
   });
 
+  group('copie et pièce visée', () {
+    test('copier un meuble le décale et garde taille, sens et nom', () {
+      var vOne = add(vPlan, PlanItemKind.sofa, 2000, 1500);
+      vOne = rotateItemIn(relabelItemIn(vOne, 1, 'Canapé'), 1);
+
+      final vResult = duplicateItemIn(vOne, 1);
+      final vCopy = vResult.$1.itemById(2)!;
+
+      expect(vResult.$2, isNull);
+      expect((vCopy.x, vCopy.y), (2600, 2100));
+      expect((vCopy.width, vCopy.depth, vCopy.rotation, vCopy.label), (2000, 900, 90, 'Canapé'));
+    });
+
+    test('copier une ouverture la glisse d\'un mètre le long du mur', () {
+      final vTop = add(vPlan, PlanItemKind.window, 1000, 0);
+      expect(duplicateItemIn(vTop, 1).$1.itemById(2)!.x, 2000);
+
+      final vSide = add(vPlan, PlanItemKind.door, 0, 1000);
+      final vCopy = duplicateItemIn(vSide, 1).$1.itemById(2)!;
+      expect((vCopy.x, vCopy.y, vCopy.rotation), (0, 2000, 90));
+    });
+
+    test('une copie qui sortirait de la pièce est refusée', () {
+      final vEdge = add(vPlan, PlanItemKind.chair, 6900, 2900);
+
+      expect(duplicateItemIn(vEdge, 1).$2, PlanProblem.outsideRoom);
+      expect(duplicateItemIn(vEdge, 99).$2, PlanProblem.unknownRoom);
+    });
+
+    test('l\'emplacement proposé peut viser une pièce précise', () {
+      final vSpot = itemDropSpot(vPlan, 0, PlanItemKind.chair, room: 'Chambre')!;
+
+      expect((vSpot.x, vSpot.y), (4900, 1500));
+      expect(itemDropSpot(vPlan, 0, PlanItemKind.chair, room: 'Inconnue'), isNull);
+    });
+  });
+
   group('fichier', () {
     test('les éléments font l\'aller-retour du fichier', () {
       var vFull = add(vPlan, PlanItemKind.bed, 2000, 1500);
