@@ -223,15 +223,12 @@ class HousePlan {
 
   PlanItem? itemById(int pId) => items.where((pItem) => pItem.id == pId).firstOrNull;
 
-  HousePlan copyWith({
-    List<PlanRoom>? rooms,
-    List<PlacedDevice>? devices,
-    List<PlanItem>? items,
-  }) => HousePlan(
-    rooms: rooms ?? this.rooms,
-    devices: devices ?? this.devices,
-    items: items ?? this.items,
-  );
+  HousePlan copyWith({List<PlanRoom>? rooms, List<PlacedDevice>? devices, List<PlanItem>? items}) =>
+      HousePlan(
+        rooms: rooms ?? this.rooms,
+        devices: devices ?? this.devices,
+        items: items ?? this.items,
+      );
 }
 
 /// Nom de pièce accepté : non vide et pas déjà pris, la casse ne comptant pas.
