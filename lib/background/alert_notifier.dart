@@ -138,6 +138,9 @@ const outageNotificationId = 4;
 /// Capteurs isolés muets, pendant que les autres répondent.
 const silentSensorNotificationId = 5;
 
+/// Les requêtes du cloud Onecta approchent de la limite du jour.
+const quotaNotificationId = 6;
+
 /// Numéro stable d'une alerte : la même alerte remplace sa notification.
 int notificationId(SensorAlert pAlert) => pAlert.key.hashCode & 0x7fffffff;
 

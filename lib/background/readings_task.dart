@@ -31,6 +31,7 @@ import 'exchange_runner.dart';
 import 'notification_actions.dart';
 import 'pc_nightly_runner.dart';
 import 'plan_runner.dart';
+import 'quota_runner.dart';
 import 'reports_runner.dart';
 import 'widget_writer.dart';
 import '../logic/error_kind.dart';
@@ -318,6 +319,15 @@ class ReadingsTaskHandler extends TaskHandler {
     }
   }
 
+  /// Avis quand le quota du cloud Onecta approche ; un échec ici ne doit jamais arrêter les relevés.
+  Future<void> _quota(Directory pFolder, DetailLog pDetail) async {
+    try {
+      await sendQuotaAlertIfDue(pFolder: pFolder, pNow: DateTime.now(), pNotifier: _notifier);
+    } on Object catch (pCaught) {
+      await pDetail.note('quota', 'échec : ${pCaught.runtimeType}');
+    }
+  }
+
   /// Bilans du soir et du lundi ; un échec ici ne doit jamais arrêter les relevés.
   Future<void> _reports(Directory pFolder, DetailLog pDetail) async {
     try {
@@ -482,6 +492,7 @@ class ReadingsTaskHandler extends TaskHandler {
       _lastRoundAllMissed = vDevices.isNotEmpty && vMissed.length == vDevices.length;
       await _logMisses(vFolder, vFiles, vDevices, vMissed, DateTime.now());
       await _plan(vFolder, vDetail);
+      await _quota(vFolder, vDetail);
       await _summary(vFolder, vDetail);
       await _archive(vFolder, vDetail);
       await _exchange(vFolder, vDetail);

@@ -3,11 +3,9 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/clim_timers.dart';
 import '../logic/onecta_account.dart';
+import '../logic/onecta_quota.dart';
 import '../state/onecta_controller.dart';
 import '../storage/clim_timer_store.dart';
-
-/// Requêtes Onecta du jour à partir desquelles on prévient (sur 200 permises).
-const onectaQuotaWarning = 150;
 
 /// En tête du pilotage : requêtes du cloud Onecta consommées aujourd'hui et programmations
 /// horaires qui restent à jouer.

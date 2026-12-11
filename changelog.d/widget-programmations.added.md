@@ -1,0 +1,1 @@
+Écran d'accueil Android : nouveau widget « Programmations des clims », qui liste les cinq prochaines programmations horaires (heure, clim, marche ou arrêt avec la consigne), celles de demain une fois la journée finie. Le service d'arrière-plan écrit `programmations-widget.json` à chaque tour, le widget natif ne fait que le lire.

@@ -124,6 +124,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/room_widget_info" />
         </receiver>
+        <!-- Widget des prochaines programmations de clim. -->
+        <receiver
+            android:name=".ClimTimersWidget"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/clim_timers_widget_info" />
+        </receiver>
         <!-- Widget du plan : les pièces d'un étage colorées par leur température. -->
         <receiver
             android:name=".PlanWidget"

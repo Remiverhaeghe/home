@@ -8,6 +8,7 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 
 - Lecture en direct des thermo-hygromètres ThermoPro TP357 en Bluetooth : les mesures s'ajoutent aux relevés tant que l'écran « Capteurs à portée » est ouvert.
 - Widget d'écran d'accueil : température et humidité de pièces au choix (six au plus, selon la taille du widget), rafraîchi au plus toutes les 30 minutes par Android, lu dans `widget.json` écrit par le relevé en arrière-plan (suivi des capteurs activé).
+- Widget des programmations : les cinq prochaines programmations horaires de clim (celles de demain une fois la journée finie), lues dans `programmations-widget.json` écrit par le relevé en arrière-plan. Une notification prévient une fois par jour quand les requêtes du cloud Onecta atteignent 150 sur 200.
 - Widget du plan : les pièces d'un étage dessinées de dessus, colorées par leur température (bleu au froid, ambre au chaud) avec nom et valeur. Il s'ouvre sur l'étage qui a le plus de pièces relevées ; un toucher passe à l'étage suivant, le bouton « Home » ouvre l'appli. Lu dans `plan-widget.json`, écrit par le relevé en arrière-plan avec `widget.json` ; relu toutes les cinq minutes.
 - Relevé en arrière-plan : un service Android relève les capteurs suivis toutes les 5 minutes, appli fermée, avec une notification discrète.
 - Courbes par jour et extrêmes sur les quatorze derniers jours, en touchant la carte d'un capteur.
