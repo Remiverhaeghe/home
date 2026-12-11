@@ -10,4 +10,8 @@
     <string name="plan_widget_label">Plan de la maison</string>
     <string name="plan_widget_open">Home</string>
     <string name="plan_widget_empty">Dessine le plan dans Home et active le suivi des capteurs</string>
+    <string name="timers_widget_label">Programmations des clims</string>
+    <string name="timers_widget_today">Programmations du jour</string>
+    <string name="timers_widget_tomorrow">Programmations de demain</string>
+    <string name="timers_widget_empty">Aucune programmation à venir</string>
 </resources>

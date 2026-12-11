@@ -7,17 +7,24 @@ import '../logic/pending_readings.dart';
 import '../logic/plan_widget.dart';
 import '../logic/room_curve.dart';
 import '../logic/rooms.dart';
+import '../logic/onecta_plan.dart';
 import '../logic/sensor_drift.dart';
+import '../logic/timers_widget.dart';
+import '../storage/ac_store.dart';
 import '../storage/background_files.dart';
+import '../storage/clim_timer_store.dart';
 import '../storage/file_sensor_store.dart';
 import '../storage/house_plan_store.dart';
 import '../storage/house_store.dart';
+import '../storage/onecta_store.dart';
 import '../storage/window_rules_store.dart';
+import 'background_units.dart';
 
 /// Écrit `widget.json`, que le widget d'écran d'accueil lit. Les capteurs sont ceux du fichier de
 /// l'appli plus les relevés en attente, comme pour le résumé du matin. Renvoie false quand aucune
 /// pièce n'a de relevé : le fichier n'est alors pas touché.
 Future<bool> writeHomeWidget({required Directory pFolder, required DateTime pNow}) async {
+  await _writeTimersWidget(pFolder, pNow);
   final vSensors = applyPending(
     await FileSensorStore(File('${pFolder.path}/capteurs.json')).load(),
     await BackgroundFiles(pFolder).peekPending(),
@@ -63,6 +70,33 @@ Future<void> _writePlanWidget(Directory pFolder, List<RoomStatus> pRooms, DateTi
   final vFile = File('${pFolder.path}/plan-widget.json');
   final vPlan = await FileHousePlanStore(File('${pFolder.path}/plan-maison.json')).load();
   final vJson = vPlan == null ? null : planWidgetJson(vPlan, pRooms, pNow);
+  if (vJson == null) {
+    if (await vFile.exists()) {
+      await vFile.delete();
+    }
+
+    return;
+  }
+  await vFile.writeAsString(vJson, flush: true);
+}
+
+/// Écrit `programmations-widget.json` pour le widget des programmations ; sans programmation à
+/// venir, le fichier est retiré pour que le widget le dise.
+Future<void> _writeTimersWidget(Directory pFolder, DateTime pNow) async {
+  final vFile = File('${pFolder.path}/programmations-widget.json');
+  final vTimers = await FileClimTimerStore(File('${pFolder.path}/programmations.json')).load();
+  final vNames = {
+    for (final vUnit in await FileAcStore(File('${pFolder.path}/climatisations.json')).load())
+      vUnit.host: vUnit.name,
+    for (final vClim in (await FileOnectaStore(File('${pFolder.path}/onecta.json')).load()).clims)
+      onectaHostOf(vClim): vClim.name,
+  };
+  final vJson = timersWidgetJson(
+    pTimers: vTimers,
+    pNames: vNames,
+    pNow: pNow,
+    pUnits: await backgroundUnits(pFolder),
+  );
   if (vJson == null) {
     if (await vFile.exists()) {
       await vFile.delete();
