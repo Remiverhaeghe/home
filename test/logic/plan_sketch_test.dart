@@ -54,7 +54,10 @@ void main() {
     expect(vResult.placed, 8);
     expect(roomOfRef(PlanDeviceKind.clim, '192.168.1.20'), 'Séjour');
     expect(vPlan.zoneOf(vPlan.deviceOf(PlanDeviceKind.clim, '192.168.1.20')!)!.name, 'Salon');
-    expect(vPlan.zoneOf(vPlan.deviceOf(PlanDeviceKind.clim, '192.168.1.21')!)!.name, 'Salle à manger');
+    expect(
+      vPlan.zoneOf(vPlan.deviceOf(PlanDeviceKind.clim, '192.168.1.21')!)!.name,
+      'Salle à manger',
+    );
     expect(roomOfRef(PlanDeviceKind.onecta, 'cle-bureau'), 'Bureau');
     expect(roomOfRef(PlanDeviceKind.clim, '192.168.1.23'), 'Chambre 1');
     expect(roomOfRef(PlanDeviceKind.clim, '192.168.1.24'), 'Chambre 2');

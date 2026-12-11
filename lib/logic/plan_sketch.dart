@@ -25,11 +25,17 @@ const _rooms = <({String name, List<({String name, _Box box})> zones})>[
       (name: 'Salon', box: (left: 1180, top: 860, right: 1740, bottom: 1300)),
     ],
   ),
-  (name: 'Pièce à nommer', zones: [(name: '', box: (left: 540, top: 375, right: 1180, bottom: 665))]),
+  (
+    name: 'Pièce à nommer',
+    zones: [(name: '', box: (left: 540, top: 375, right: 1180, bottom: 665))],
+  ),
   (name: 'Bureau', zones: [(name: '', box: (left: 1668, top: 340, right: 1990, bottom: 770))]),
   (name: 'Chambre 1', zones: [(name: '', box: (left: 1990, top: 340, right: 2290, bottom: 770))]),
   (name: 'Couloir', zones: [(name: '', box: (left: 1668, top: 770, right: 2290, bottom: 860))]),
-  (name: 'Salle de bains', zones: [(name: '', box: (left: 1740, top: 860, right: 2100, bottom: 1300))]),
+  (
+    name: 'Salle de bains',
+    zones: [(name: '', box: (left: 1740, top: 860, right: 2100, bottom: 1300))],
+  ),
   (name: 'Chambre 2', zones: [(name: '', box: (left: 2100, top: 860, right: 2290, bottom: 1300))]),
 ];
 
