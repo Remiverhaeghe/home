@@ -191,9 +191,13 @@ class _Room3dPainter extends CustomPainter {
     double depthOf(double pX, double pY, double pZ) =>
         camera.project(Pt3(pX, pY, pZ), pCenter, radius: pRadius, scale: 1).depth;
     final vSorted = [...items]
-      ..sort((pA, pB) => depthOf(pB.x.toDouble(), pB.y.toDouble(), 0).compareTo(
-        depthOf(pA.x.toDouble(), pA.y.toDouble(), 0),
-      ));
+      ..sort(
+        (pA, pB) => depthOf(
+          pB.x.toDouble(),
+          pB.y.toDouble(),
+          0,
+        ).compareTo(depthOf(pA.x.toDouble(), pA.y.toDouble(), 0)),
+      );
     final vEdge = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
@@ -224,17 +228,45 @@ class _Room3dPainter extends CustomPainter {
                 .reduce((pA, pB) => pA + pB) /
             pPoints.length;
         vFaces.add((
-          [for (final vPoint in pPoints) pScreen(vPoint.$1.toDouble(), vPoint.$2.toDouble(), vPoint.$3)],
+          [
+            for (final vPoint in pPoints)
+              pScreen(vPoint.$1.toDouble(), vPoint.$2.toDouble(), vPoint.$3),
+          ],
           vDepth,
           pShade,
         ));
       }
 
-      face([(vBox.left, vBox.top, vTop), (vBox.right, vBox.top, vTop), (vBox.right, vBox.bottom, vTop), (vBox.left, vBox.bottom, vTop)], 1);
-      face([(vBox.left, vBox.top, vBase), (vBox.right, vBox.top, vBase), (vBox.right, vBox.top, vTop), (vBox.left, vBox.top, vTop)], 0.7);
-      face([(vBox.left, vBox.bottom, vBase), (vBox.right, vBox.bottom, vBase), (vBox.right, vBox.bottom, vTop), (vBox.left, vBox.bottom, vTop)], 0.8);
-      face([(vBox.left, vBox.top, vBase), (vBox.left, vBox.bottom, vBase), (vBox.left, vBox.bottom, vTop), (vBox.left, vBox.top, vTop)], 0.6);
-      face([(vBox.right, vBox.top, vBase), (vBox.right, vBox.bottom, vBase), (vBox.right, vBox.bottom, vTop), (vBox.right, vBox.top, vTop)], 0.9);
+      face([
+        (vBox.left, vBox.top, vTop),
+        (vBox.right, vBox.top, vTop),
+        (vBox.right, vBox.bottom, vTop),
+        (vBox.left, vBox.bottom, vTop),
+      ], 1);
+      face([
+        (vBox.left, vBox.top, vBase),
+        (vBox.right, vBox.top, vBase),
+        (vBox.right, vBox.top, vTop),
+        (vBox.left, vBox.top, vTop),
+      ], 0.7);
+      face([
+        (vBox.left, vBox.bottom, vBase),
+        (vBox.right, vBox.bottom, vBase),
+        (vBox.right, vBox.bottom, vTop),
+        (vBox.left, vBox.bottom, vTop),
+      ], 0.8);
+      face([
+        (vBox.left, vBox.top, vBase),
+        (vBox.left, vBox.bottom, vBase),
+        (vBox.left, vBox.bottom, vTop),
+        (vBox.left, vBox.top, vTop),
+      ], 0.6);
+      face([
+        (vBox.right, vBox.top, vBase),
+        (vBox.right, vBox.bottom, vBase),
+        (vBox.right, vBox.bottom, vTop),
+        (vBox.right, vBox.top, vTop),
+      ], 0.9);
       vFaces.sort((pA, pB) => pB.$2.compareTo(pA.$2));
       for (final vFace in vFaces) {
         final vPath = Path()..addPolygon(vFace.$1, true);

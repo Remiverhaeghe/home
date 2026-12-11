@@ -80,8 +80,9 @@ void main() {
     expect(find.byKey(const Key('room-3d')), findsOneWidget);
   });
 
-  testWidgets('les meubles et les ouvertures se dessinent sans erreur et suivent la rotation',
-      (pTester) async {
+  testWidgets('les meubles et les ouvertures se dessinent sans erreur et suivent la rotation', (
+    pTester,
+  ) async {
     const vItems = [
       PlanItem(id: 1, kind: PlanItemKind.sofa, floor: 0, x: 2000, y: 1500, width: 2000, depth: 900),
       PlanItem(
