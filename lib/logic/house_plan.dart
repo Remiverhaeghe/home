@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:math' show max, min, sqrt;
 
 import 'house.dart';
+import 'plan_items.dart';
 import 'plan_scenes.dart';
 import 'room_ceiling.dart';
 
@@ -98,6 +99,11 @@ class PlanRoom {
 
   bool contains(int pX, int pY) => zones.any((pZone) => pZone.contains(pX, pY));
 
+  /// Vrai quand le point est dans une zone ou sur son bord : c'est là que se posent les ouvertures.
+  bool touches(int pX, int pY) => zones.any(
+    (pZone) => pX >= pZone.x && pX <= pZone.right && pY >= pZone.y && pY <= pZone.bottom,
+  );
+
   PlanRoom copyWith({
     String? name,
     int? floor,
@@ -146,10 +152,13 @@ class PlacedDevice {
 enum PlanProblem { emptyName, duplicateName, badSize, overlap, unknownRoom, outsideRoom }
 
 class HousePlan {
-  const HousePlan({this.rooms = const [], this.devices = const []});
+  const HousePlan({this.rooms = const [], this.devices = const [], this.items = const []});
 
   final List<PlanRoom> rooms;
   final List<PlacedDevice> devices;
+
+  /// Meubles, ouvertures et équipements dessinés (voir `plan_items.dart`).
+  final List<PlanItem> items;
 
   bool get isEmpty => rooms.isEmpty;
 
@@ -199,8 +208,27 @@ class HousePlan {
   PlacedDevice? deviceOf(PlanDeviceKind pKind, String pRef) =>
       devices.where((pDevice) => pDevice.isSame(pKind, pRef)).firstOrNull;
 
-  HousePlan copyWith({List<PlanRoom>? rooms, List<PlacedDevice>? devices}) =>
-      HousePlan(rooms: rooms ?? this.rooms, devices: devices ?? this.devices);
+  /// Éléments posés dans la pièce ou sur ses murs.
+  List<PlanItem> itemsIn(String pRoom) {
+    final vRoom = roomNamed(pRoom);
+    if (vRoom == null) {
+      return const [];
+    }
+
+    return [
+      for (final vItem in items)
+        if (vItem.floor == vRoom.floor && vRoom.touches(vItem.x, vItem.y)) vItem,
+    ];
+  }
+
+  PlanItem? itemById(int pId) => items.where((pItem) => pItem.id == pId).firstOrNull;
+
+  HousePlan copyWith({List<PlanRoom>? rooms, List<PlacedDevice>? devices, List<PlanItem>? items}) =>
+      HousePlan(
+        rooms: rooms ?? this.rooms,
+        devices: devices ?? this.devices,
+        items: items ?? this.items,
+      );
 }
 
 /// Nom de pièce accepté : non vide et pas déjà pris, la casse ne comptant pas.
@@ -357,13 +385,14 @@ HousePlan removeSceneFrom(HousePlan pPlan, String pRoom, String pName) {
   );
 }
 
-/// Supprime une pièce et les appareils posés dedans.
+/// Supprime une pièce, les appareils et les éléments posés dedans.
 HousePlan removeRoomFrom(HousePlan pPlan, String pName) {
   final vRoom = pPlan.roomNamed(pName);
   if (vRoom == null) {
     return pPlan;
   }
   final vInside = pPlan.devicesIn(pName);
+  final vItems = pPlan.itemsIn(pName);
 
   return pPlan.copyWith(
     rooms: [
@@ -373,6 +402,10 @@ HousePlan removeRoomFrom(HousePlan pPlan, String pName) {
     devices: [
       for (final vDevice in pPlan.devices)
         if (!vInside.contains(vDevice)) vDevice,
+    ],
+    items: [
+      for (final vItem in pPlan.items)
+        if (!vItems.contains(vItem)) vItem,
     ],
   );
 }
@@ -420,7 +453,7 @@ HousePlan removeRoomFrom(HousePlan pPlan, String pName) {
   return (dx: vDx, dy: vDy);
 }
 
-/// Déplace une pièce avec ses appareils. Refusé si elle chevaucherait une voisine.
+/// Déplace une pièce avec ses appareils et ses éléments. Refusé si elle chevaucherait une voisine.
 (HousePlan, PlanProblem?) moveRoomIn(HousePlan pPlan, String pName, int pDx, int pDy) {
   final vRoom = pPlan.roomNamed(pName);
   if (vRoom == null) {
@@ -431,6 +464,7 @@ HousePlan removeRoomFrom(HousePlan pPlan, String pName) {
     return (pPlan, PlanProblem.overlap);
   }
   final vInside = pPlan.devicesIn(pName);
+  final vItems = pPlan.itemsIn(pName);
 
   return (
     pPlan.copyWith(
@@ -441,6 +475,9 @@ HousePlan removeRoomFrom(HousePlan pPlan, String pName) {
       devices: [
         for (final vDevice in pPlan.devices)
           vInside.contains(vDevice) ? vDevice.moved(pDx, pDy) : vDevice,
+      ],
+      items: [
+        for (final vItem in pPlan.items) vItems.contains(vItem) ? vItem.moved(pDx, pDy) : vItem,
       ],
     ),
     null,
@@ -736,6 +773,7 @@ String housePlanJson(HousePlan pPlan) => const JsonEncoder.withIndent('  ').conv
         'y': vDevice.y,
       },
   ],
+  if (pPlan.items.isNotEmpty) 'items': [for (final vItem in pPlan.items) itemJson(vItem)],
 });
 
 /// Relit le fichier. Un fichier abîmé donne un plan vide ; une pièce sans nom, sans zone valide ou
@@ -836,5 +874,5 @@ HousePlan parseHousePlan(String pText) {
     }
   }
 
-  return rPlan;
+  return rPlan.copyWith(items: parseItems(vRoot['items']));
 }

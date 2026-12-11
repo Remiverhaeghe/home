@@ -2,6 +2,10 @@ import 'package:flutter/foundation.dart';
 
 import '../logic/house.dart';
 import '../logic/house_plan.dart';
+import '../logic/plan_devices.dart';
+import '../logic/plan_item_ops.dart';
+import '../logic/plan_items.dart';
+import '../logic/plan_sketch.dart';
 import '../logic/plan_scenes.dart';
 import '../logic/room_ceiling.dart';
 import '../storage/house_plan_store.dart';
@@ -30,6 +34,17 @@ class HousePlanController extends ChangeNotifier {
     notifyListeners();
 
     return null;
+  }
+
+  /// Remplace le plan par le croquis de la maison (voir `sketchPlan`) ; les appareils dont le nom
+  /// correspond y sont posés.
+  Future<SketchResult> loadSketch(List<PlanDeviceInfo> pInfos) async {
+    final rResult = sketchPlan(_plan, pInfos);
+    _plan = rResult.plan;
+    await _store.save(_plan);
+    notifyListeners();
+
+    return rResult;
   }
 
   Future<PlanProblem?> addRoom({
@@ -85,6 +100,50 @@ class HousePlanController extends ChangeNotifier {
 
   Future<void> removeDevice(PlanDeviceKind pKind, String pRef) async {
     _plan = removeDeviceFrom(_plan, pKind, pRef);
+    await _store.save(_plan);
+    notifyListeners();
+  }
+
+  /// Pose un meuble, une ouverture ou un équipement ; sans point, il va au premier emplacement de
+  /// l'étage (voir `itemDropSpot`).
+  Future<PlanProblem?> addItem(
+    PlanItemKind pKind, {
+    required int floor,
+    int? x,
+    int? y,
+    String? room,
+  }) {
+    final vSpot = x != null && y != null
+        ? (x: x, y: y)
+        : itemDropSpot(_plan, floor, pKind, room: room);
+    if (vSpot == null) {
+      return Future.value(PlanProblem.outsideRoom);
+    }
+
+    return _apply(addItemTo(_plan, pKind, floor: floor, x: vSpot.x, y: vSpot.y));
+  }
+
+  Future<PlanProblem?> duplicateItem(int pId) => _apply(duplicateItemIn(_plan, pId));
+
+  Future<PlanProblem?> moveItem(int pId, int pX, int pY) => _apply(moveItemIn(_plan, pId, pX, pY));
+
+  Future<void> rotateItem(int pId) async {
+    _plan = rotateItemIn(_plan, pId);
+    await _store.save(_plan);
+    notifyListeners();
+  }
+
+  Future<PlanProblem?> resizeItem(int pId, int pWidth, int pDepth) =>
+      _apply(resizeItemIn(_plan, pId, pWidth, pDepth));
+
+  Future<void> relabelItem(int pId, String pLabel) async {
+    _plan = relabelItemIn(_plan, pId, pLabel);
+    await _store.save(_plan);
+    notifyListeners();
+  }
+
+  Future<void> removeItem(int pId) async {
+    _plan = removeItemFrom(_plan, pId);
     await _store.save(_plan);
     notifyListeners();
   }

@@ -1,0 +1,1 @@
+Plan de la maison : « Partir du croquis de la maison » charge les pièces du croquis à main levée (séjour en trois zones, bureau, chambres, salle de bains, couloir) avec les clims et le poêle posés d'après leur nom. Les dimensions sont provisoires, à corriger pièce par pièce.

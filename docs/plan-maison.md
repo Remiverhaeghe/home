@@ -26,6 +26,8 @@ Un grand salon avec 4 clims, 1 poêle, 2 capteurs et 2 Velux, tous à des endroi
 - `Room` : nom, étage, une ou plusieurs zones. Les pièces actuelles (nom, étage, surface) deviennent des pièces du plan ; la surface se déduit des zones quand elles existent.
 - `Placed` : un appareil posé : type (capteur, clim, poêle, Velux), lien vers sa source (nom du capteur, hôte ou clé Onecta de la clim, poêle, Velux), position (x, y) et zone.
 
+- `PlanItem` : un élément dessiné pour mieux voir la pièce, sans lien avec un appareil : table rectangulaire ou ronde, chaise, canapé, lit, étagère, escalier, clim, poêle à pellets, porte, double porte, fenêtre, porte-fenêtre, baie vitrée, « Autre » (`lib/logic/plan_items.dart`, pose et réglage dans `plan_item_ops.dart`). Sa position est son centre, ramenée à la grille ; il se tourne par quarts de tour. Un meuble tombe dans une pièce ; une ouverture se colle au mur le plus proche (à moins de 25 cm) et en prend le sens. Les éléments suivent leur pièce quand on la déplace et partent avec elle quand on la supprime. Ils s'écrivent dans la clé `items` de `plan-maison.json`. La clim et le poêle dessinés ne remplacent pas les appareils pilotés : ceux-là se posent par la liste des appareils.
+
 La logique vit dans `lib/logic/` en Dart pur (aimantation, collisions, surfaces, regroupement par pièce), testée à 95 % au moins.
 
 ## Lots
