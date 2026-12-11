@@ -20,9 +20,7 @@ void main() {
     vStore = MemoryHousePlanStore();
     vController = HousePlanController(vStore);
     await vController.load(seed: vHouse);
-    await pTester.pumpWidget(
-      localized(HousePlanScreen(controller: vController, house: vHouse)),
-    );
+    await pTester.pumpWidget(localized(HousePlanScreen(controller: vController, house: vHouse)));
   }
 
   Future<void> addKind(WidgetTester pTester, PlanItemKind pKind) async {

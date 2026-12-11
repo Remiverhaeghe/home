@@ -146,8 +146,12 @@ HousePlan relabelItemIn(HousePlan pPlan, int pId, String pLabel) {
   return vItem == null ? pPlan : _replaced(pPlan, vItem.copyWith(label: pLabel.trim()));
 }
 
-HousePlan removeItemFrom(HousePlan pPlan, int pId) =>
-    pPlan.copyWith(items: [for (final vItem in pPlan.items) if (vItem.id != pId) vItem]);
+HousePlan removeItemFrom(HousePlan pPlan, int pId) => pPlan.copyWith(
+  items: [
+    for (final vItem in pPlan.items)
+      if (vItem.id != pId) vItem,
+  ],
+);
 
 /// Premier emplacement pour un élément ajouté depuis la liste : au centre de la première pièce de
 /// l'étage pour un meuble, au milieu de son mur du haut pour une ouverture, décalé selon ce qui y
