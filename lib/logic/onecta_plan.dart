@@ -131,11 +131,26 @@ List<OnectaPlanAction> evaluateOnectaPlan({
         vLinkedAge != null && !vLinkedAge.isNegative && vLinkedAge <= onectaPlanMaxAge;
     final vProbeAge = vTemp == null ? null : pNow.difference(vTemp.at);
     final vProbeFresh = vProbeAge != null && !vProbeAge.isNegative && vProbeAge <= onectaPlanMaxAge;
-    final vUseProbe = vTemp != null && (vLinked?.last == null || (!vLinkedFresh && vProbeFresh));
+    // Quand un capteur est relié, la sonde ne sert qu'une fois ramenée à la température de la pièce
+    // par l'écart relevé entre les deux ; sans assez de mesures communes, elle ne sert pas.
+    final vOffset = vLinked?.last == null
+        ? 0.0
+        : probeOffset(pProbes.of(vHost), [
+            for (final vReading in vLinked!.readings)
+              ProbeReading(at: vReading.at, temp: vReading.temp),
+          ]);
+    final vUseProbe =
+        vTemp != null &&
+        vOffset != null &&
+        (vLinked?.last == null || (!vLinkedFresh && vProbeFresh));
+    if (!vUseProbe && vLinked?.last == null) {
+      continue;
+    }
     if (vUseProbe && vLinked?.last != null) {
       vFromClim.add(vHost);
     }
-    vRoomTemps[vHost] = vUseProbe ? vTemp.temp : vLinked!.last!.temp;
+    final vShift = vUseProbe ? vOffset : 0.0;
+    vRoomTemps[vHost] = vUseProbe ? vTemp.temp - vShift : vLinked!.last!.temp;
     vUnits.add(
       AcUnit(name: vClim.name, host: vHost, sensorName: vUseProbe ? vHost : vLinked!.name),
     );
@@ -144,7 +159,7 @@ List<OnectaPlanAction> evaluateOnectaPlan({
         name: vHost,
         readings: [
           for (final vReading in pProbes.of(vHost))
-            Reading(at: vReading.at, temp: vReading.temp, humidity: 0),
+            Reading(at: vReading.at, temp: vReading.temp - vShift, humidity: 0),
         ],
       ),
     );

@@ -109,7 +109,57 @@ void main() {
     expect(vActions, hasLength(1));
   });
 
-  test('capteur relié périmé : la sonde fraîche de la clim décide et le dit', () {
+  // Capteur relié vieux de six heures, mais dont l'historique permet de comparer à la sonde, qui
+  // lit trois degrés de plus que la pièce.
+  Sensor oldSensor() => Sensor(
+    name: 'TP357 (1A2B)',
+    readings: [
+      for (var vHour = 12; vHour >= 6; vHour--)
+        Reading(at: _now.subtract(Duration(hours: vHour)), temp: 18, humidity: 50),
+    ],
+  );
+
+  ProbeLog calibratedProbes(double pLast, {Duration pAge = const Duration(minutes: 10)}) =>
+      ProbeLog({
+        _host: [
+          for (var vHour = 12; vHour >= 6; vHour--)
+            ProbeReading(at: _now.subtract(Duration(hours: vHour)), temp: 21),
+          ProbeReading(at: _now.subtract(pAge), temp: pLast),
+        ],
+      });
+
+  test('capteur relié périmé : la sonde de la clim, corrigée de son écart, décide et le dit', () {
+    final vActions = evaluateOnectaPlan(
+      pRooms: [_room],
+      pClims: [_clim()],
+      pProbes: calibratedProbes(18),
+      pNow: _now,
+      pSensors: [oldSensor()],
+      pSensorLinks: {_clim().key: 'TP357 (1A2B)'},
+    );
+
+    expect(vActions, hasLength(1));
+    expect(vActions.single.power, isTrue);
+    expect(vActions.single.roomTemp, 15);
+    expect(vActions.single.roomTempFromClim, isTrue);
+    expect(vActions.single.why, contains('sonde de la clim'));
+  });
+
+  test('sonde trop chaude près de l\'unité : corrigée, elle ne coupe plus la clim à tort', () {
+    final vActions = evaluateOnectaPlan(
+      pRooms: [_room],
+      pClims: [_clim(pOn: true)],
+      pProbes: calibratedProbes(22.5),
+      pNow: _now,
+      pSensors: [oldSensor()],
+      pSensorLinks: {_clim().key: 'TP357 (1A2B)'},
+    );
+
+    // 22,5 °C lus moins 3 °C d'écart = 19,5 °C dans la pièce, sous les 20 °C visés : pas de coupure.
+    expect(vActions.where((pAction) => !pAction.power), isEmpty);
+  });
+
+  test('capteur relié périmé sans mesures communes avec la sonde : le plan ne s\'y fie pas', () {
     final vOld = Sensor(
       name: 'TP357 (1A2B)',
       readings: [Reading(at: _now.subtract(const Duration(hours: 6)), temp: 25, humidity: 50)],
@@ -123,24 +173,16 @@ void main() {
       pSensorLinks: {_clim().key: 'TP357 (1A2B)'},
     );
 
-    expect(vActions, hasLength(1));
-    expect(vActions.single.power, isTrue);
-    expect(vActions.single.roomTemp, 15);
-    expect(vActions.single.roomTempFromClim, isTrue);
-    expect(vActions.single.why, contains('sonde de la clim'));
+    expect(vActions, isEmpty);
   });
 
   test('capteur relié périmé et sonde périmée : le plan ne fait rien', () {
-    final vOld = Sensor(
-      name: 'TP357 (1A2B)',
-      readings: [Reading(at: _now.subtract(const Duration(hours: 6)), temp: 25, humidity: 50)],
-    );
     final vActions = evaluateOnectaPlan(
       pRooms: [_room],
       pClims: [_clim()],
-      pProbes: _probes(15, pAge: const Duration(hours: 6)),
+      pProbes: calibratedProbes(18, pAge: const Duration(hours: 6)),
       pNow: _now,
-      pSensors: [vOld],
+      pSensors: [oldSensor()],
       pSensorLinks: {_clim().key: 'TP357 (1A2B)'},
     );
 
