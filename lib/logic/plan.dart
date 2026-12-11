@@ -56,6 +56,16 @@ class PlanCommand {
 }
 
 /// Commandes décidées et clims où une fenêtre ouverte vient d'être détectée.
+/// Une raison pour laquelle le plan n'a rien envoyé à une clim, pour le journal détaillé. Le
+/// [kind] sert à n'écrire la ligne que lorsque le motif change.
+class PlanSkip {
+  const PlanSkip({required this.host, required this.kind, required this.text});
+
+  final String host;
+  final String kind;
+  final String text;
+}
+
 class PlanResult {
   const PlanResult({required this.commands, required this.windowHosts});
 
@@ -205,6 +215,7 @@ PlanResult evaluatePlan({
   Map<String, Boost> pBoosts = const {},
   OffPeak? pOffPeak,
   Duration pMaxReadingAge = maxReadingAge,
+  List<PlanSkip>? pSkips,
 }) {
   final vCommands = <PlanCommand>[];
   final vWindowHosts = <String>{};
@@ -218,10 +229,30 @@ PlanResult evaluatePlan({
     final vSensor = pSensors.where((pSensor) => pSensor.name == vUnit.sensorName).firstOrNull;
     final vReading = vSensor?.last;
     if (vSensor == null || vControl == null || vReading == null) {
+      pSkips?.add(
+        PlanSkip(
+          host: vHost,
+          kind: 'sans-mesure',
+          text: vSensor == null
+              ? 'rien envoyé : capteur « ${vUnit.sensorName ?? 'aucun'} » introuvable'
+              : vControl == null
+              ? 'rien envoyé : état de la clim inconnu'
+              : 'rien envoyé : le capteur ${vSensor.name} n\'a aucun relevé',
+        ),
+      );
       continue;
     }
     final vAge = pNow.difference(vReading.at);
     if (vAge > pMaxReadingAge || vAge.isNegative) {
+      pSkips?.add(
+        PlanSkip(
+          host: vHost,
+          kind: 'mesure-perimee',
+          text:
+              'rien envoyé : mesure de ${vSensor.name} vieille de ${_span(vAge)} '
+              '(limite ${_span(pMaxReadingAge)})',
+        ),
+      );
       continue;
     }
     final vSince = pWindowSince[vHost];
@@ -245,10 +276,20 @@ PlanResult evaluatePlan({
             ),
           );
         }
+      } else {
+        final vLeft = windowHold - pNow.difference(vSince!);
+        pSkips?.add(
+          PlanSkip(
+            host: vHost,
+            kind: 'fenetre',
+            text: 'rien envoyé : fenêtre ouverte, clim au repos encore ${_span(vLeft)}',
+          ),
+        );
       }
       continue;
     }
     DaikinControl? vTarget;
+    double? vWantedTemp;
     PlanReason? vReason;
     String? vDetail;
     var vGap = comfortGap;
@@ -270,6 +311,7 @@ PlanResult evaluatePlan({
         final vWanted = vBoosted
             ? vBoost.temp
             : (vRoom?.targets ?? const RoomTargets()).of(vProfile);
+        vWantedTemp = vWanted;
         vDetail = vBoosted
             ? 'coup de chaud (${vBoost.kind.name}) jusqu\'à ${_hm(vBoost.until)}, '
                   '${vLead?.origin ?? 'sans pièce au planning'}'
@@ -283,6 +325,14 @@ PlanResult evaluatePlan({
           pOutdoor: pOutdoors[vHost],
         );
         vReason = PlanReason.comfort;
+      } else {
+        pSkips?.add(
+          PlanSkip(
+            host: vHost,
+            kind: 'hors-plan',
+            text: 'rien envoyé : la clim n\'a pas de pièce dans le plan',
+          ),
+        );
       }
     }
     if (vReason == PlanReason.comfort && pStoveRunning && vReading.temp >= pStoveColdBelow) {
@@ -325,7 +375,31 @@ PlanResult evaluatePlan({
       if (_gapPassed(pLastRuns, vCommand.lastRunKey, vGap, pNow)) {
         vCommands.add(vCommand);
         vHandled.add(vHost);
+      } else {
+        pSkips?.add(
+          PlanSkip(
+            host: vHost,
+            kind: 'ecart',
+            text:
+                '${planWhyText(vReason, vReading.temp, vTarget.power ? vTarget.setpointDegrees : null, pDetail: vDetail)} '
+                ': commande retenue, écart minimal de ${_span(vGap)} pas encore passé',
+          ),
+        );
       }
+    } else if (vReason != null) {
+      final vWhy = vReason == PlanReason.vacation
+          ? 'absence, hors gel'
+          : 'cible ${vWantedTemp == null ? '?' : vWantedTemp.toStringAsFixed(1).replaceAll('.', ',')} °C';
+      pSkips?.add(
+        PlanSkip(
+          host: vHost,
+          kind: 'au-point',
+          text:
+              'rien à faire : pièce à ${vReading.temp.toStringAsFixed(1).replaceAll('.', ',')} °C '
+              '(capteur ${vSensor.name}), $vWhy'
+              '${vDetail == null ? '' : ' ; $vDetail'}',
+        ),
+      );
     }
   }
 
