@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:math' show max, min, sqrt;
 
 import 'house.dart';
+import 'plan_backdrop.dart';
 import 'plan_items.dart';
 import 'plan_scenes.dart';
 import 'room_ceiling.dart';
@@ -152,13 +153,21 @@ class PlacedDevice {
 enum PlanProblem { emptyName, duplicateName, badSize, overlap, unknownRoom, outsideRoom }
 
 class HousePlan {
-  const HousePlan({this.rooms = const [], this.devices = const [], this.items = const []});
+  const HousePlan({
+    this.rooms = const [],
+    this.devices = const [],
+    this.items = const [],
+    this.backdrop,
+  });
 
   final List<PlanRoom> rooms;
   final List<PlacedDevice> devices;
 
   /// Meubles, ouvertures et équipements dessinés (voir `plan_items.dart`).
   final List<PlanItem> items;
+
+  /// Image posée sous le plan pour y caler les pièces (voir `plan_backdrop.dart`).
+  final PlanBackdrop? backdrop;
 
   bool get isEmpty => rooms.isEmpty;
 
@@ -223,12 +232,18 @@ class HousePlan {
 
   PlanItem? itemById(int pId) => items.where((pItem) => pItem.id == pId).firstOrNull;
 
-  HousePlan copyWith({List<PlanRoom>? rooms, List<PlacedDevice>? devices, List<PlanItem>? items}) =>
-      HousePlan(
-        rooms: rooms ?? this.rooms,
-        devices: devices ?? this.devices,
-        items: items ?? this.items,
-      );
+  HousePlan copyWith({
+    List<PlanRoom>? rooms,
+    List<PlacedDevice>? devices,
+    List<PlanItem>? items,
+    PlanBackdrop? backdrop,
+    bool clearBackdrop = false,
+  }) => HousePlan(
+    rooms: rooms ?? this.rooms,
+    devices: devices ?? this.devices,
+    items: items ?? this.items,
+    backdrop: clearBackdrop ? null : backdrop ?? this.backdrop,
+  );
 }
 
 /// Nom de pièce accepté : non vide et pas déjà pris, la casse ne comptant pas.
@@ -774,6 +789,7 @@ String housePlanJson(HousePlan pPlan) => const JsonEncoder.withIndent('  ').conv
       },
   ],
   if (pPlan.items.isNotEmpty) 'items': [for (final vItem in pPlan.items) itemJson(vItem)],
+  if (pPlan.backdrop != null) 'backdrop': backdropJson(pPlan.backdrop!),
 });
 
 /// Relit le fichier. Un fichier abîmé donne un plan vide ; une pièce sans nom, sans zone valide ou
@@ -874,5 +890,8 @@ HousePlan parseHousePlan(String pText) {
     }
   }
 
-  return rPlan.copyWith(items: parseItems(vRoot['items']));
+  return rPlan.copyWith(
+    items: parseItems(vRoot['items']),
+    backdrop: parseBackdrop(vRoot['backdrop']),
+  );
 }
