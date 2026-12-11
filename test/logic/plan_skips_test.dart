@@ -27,7 +27,11 @@ DaikinControl _control() => const DaikinControl(
 Sensor _sensor(double pTemp, {int pMinutesAgo = 0}) => Sensor(
   name: 'TP357 (1A2B)',
   readings: [
-    Reading(at: _now.subtract(Duration(minutes: pMinutesAgo)), temp: pTemp, humidity: 50),
+    Reading(
+      at: _now.subtract(Duration(minutes: pMinutesAgo)),
+      temp: pTemp,
+      humidity: 50,
+    ),
   ],
 );
 
@@ -41,7 +45,11 @@ List<PlanSkip> _skips({
 }) {
   final vSkips = <PlanSkip>[];
   evaluatePlan(
-    pRooms: pRoom ? const [Room(acHost: _host, schedule: [_comfort])] : const [],
+    pRooms: pRoom
+        ? const [
+            Room(acHost: _host, schedule: [_comfort]),
+          ]
+        : const [],
     pRules: const [],
     pVacation: null,
     pUnits: pUnits,
@@ -95,7 +103,9 @@ void main() {
   test('commande retenue par l\'écart minimal', () {
     final vCold = <PlanCommand>[];
     final vResult = evaluatePlan(
-      pRooms: const [Room(acHost: _host, schedule: [_comfort])],
+      pRooms: const [
+        Room(acHost: _host, schedule: [_comfort]),
+      ],
       pRules: const [],
       pVacation: null,
       pUnits: const [_unit],

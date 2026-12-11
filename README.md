@@ -164,3 +164,5 @@ La CI refuse une couverture de `lib/logic` sous 95 %.
 ## Licence
 
 [PolyForm Strict 1.0.0](LICENSE)
+
+- Journal du plan : chaque commande du plan note son origine (planning ou préchauffage, jour lu, coup de chaud, absence, fenêtre, poêle, règle), la mesure et sa source ; le journal détaillé note aussi pourquoi le plan n'a rien envoyé (une ligne par motif). Les cartes de pièce affichent la dernière décision du plan et le départ du chauffage prévu.

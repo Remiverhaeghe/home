@@ -9,6 +9,7 @@ import 'heating_start.dart';
 import 'house_calendar.dart';
 import 'heating_costs.dart';
 import 'off_peak_preheat.dart';
+import 'onecta_plan.dart';
 import 'insights.dart';
 import 'reading.dart';
 import 'vacation.dart';
