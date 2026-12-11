@@ -279,6 +279,7 @@ class AcController extends ChangeNotifier {
     String pHost,
     DaikinControl? pControl, {
     CommandSource pSource = CommandSource.manual,
+    String? pWhy,
   }) async {
     if (pControl == null) {
       return false;
@@ -295,8 +296,13 @@ class AcController extends ChangeNotifier {
     }
     final vChange = acChangeText(vBefore, pControl);
     if (vChange != null) {
-      await _event('clim ${maskHost(pHost)} : $vChange');
-      await commands?.add(CommandKind.ac, 'clim ${maskHost(pHost)} : $vChange', pSource: pSource);
+      final vWhy = pWhy == null ? '' : ' ($pWhy)';
+      await _event('clim ${maskHost(pHost)} : $vChange$vWhy');
+      await commands?.add(
+        CommandKind.ac,
+        'clim ${maskHost(pHost)} : $vChange$vWhy',
+        pSource: pSource,
+      );
     }
 
     return true;
@@ -304,8 +310,8 @@ class AcController extends ChangeNotifier {
 
   /// Envoie des réglages déjà calculés, par exemple ceux du plan. Renvoie false si l'appareil ne
   /// répond pas ou refuse.
-  Future<bool> apply(String pHost, DaikinControl pControl) =>
-      _send(pHost, pControl, pSource: CommandSource.plan);
+  Future<bool> apply(String pHost, DaikinControl pControl, {String? pWhy}) =>
+      _send(pHost, pControl, pSource: CommandSource.plan, pWhy: pWhy);
 
   DaikinControl? _controlOf(String pHost) => _status[pHost]?.state?.control;
 

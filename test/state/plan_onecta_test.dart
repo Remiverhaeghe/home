@@ -187,7 +187,12 @@ void main() {
     expect(vHistory.saved, isNotEmpty);
     expect(
       vHistory.saved.map((pEntry) => pEntry.text),
-      everyElement(contains('(plan : confort, pièce à 18,0 °C, cible 20,0 °C)')),
+      everyElement(
+        contains(
+          '(plan : confort, pièce à 18,0 °C (sonde de la clim), cible 20,0 °C ; '
+          'planning éco, jour normal)',
+        ),
+      ),
     );
   });
 
