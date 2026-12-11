@@ -19,6 +19,8 @@ import 'plan_heat.dart';
 import 'units_scope.dart';
 import 'plan_device_marker.dart';
 import 'file_pickers.dart';
+import '../logic/plan_badges.dart';
+import 'plan_badge_marker.dart';
 import 'plan_backdrop_sheet.dart';
 import 'plan_device_sheet.dart';
 import 'plan_item_sheet.dart';
@@ -37,9 +39,14 @@ class HousePlanScreen extends StatefulWidget {
     this.link,
     this.saveFile,
     this.pickImage = pickGalleryImage,
+    this.badges,
   });
 
   final HousePlanController controller;
+
+  /// Pastilles d'alerte de chaque pièce (gel, fenêtre ouverte, Velux sous la pluie), recalculées à
+  /// chaque dessin ; sans lui, le plan n'en montre pas.
+  final Map<String, PlanBadge> Function()? badges;
 
   /// Pièces déjà saisies, pour « Repartir de mes pièces ».
   final House house;
@@ -454,6 +461,17 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
               for (final vItem in pPlan.items)
                 if (vItem.floor == pFloor)
                   _item(pContext, vItem, vScale, vLeft - vMargin, vTop - vMargin),
+              if (widget.badges != null)
+                for (final vRoom in vRooms)
+                  if (widget.badges!()[vRoom.name] case final PlanBadge vBadge)
+                    planBadgeMarker(
+                      pContext,
+                      vBadge,
+                      pRoom: vRoom.name,
+                      pLeft: (vRoom.left - (vLeft - vMargin)) * vScale,
+                      pTop: (vRoom.top - (vTop - vMargin)) * vScale,
+                      pWidth: (vRoom.right - vRoom.left) * vScale,
+                    ),
               for (final vDevice in pPlan.devices)
                 if (vDevice.floor == pFloor)
                   _marker(pContext, vDevice, vScale, vLeft - vMargin, vTop - vMargin),

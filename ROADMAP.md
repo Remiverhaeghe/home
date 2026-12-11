@@ -251,7 +251,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Tablette murale : plan en grand (atténuation de nuit déjà faite)
 - [ ] Tablette murale : frise de la journée en grand
 - [x] Plan : pastille « Velux ouvert sous la pluie » (position estimée du Velux, pièce où il est posé, pluie du moment) sur le plan de l'accueil
-- [ ] Plan : pastilles sur le plan complet
+- [x] Plan : pastilles sur le plan complet
 - [ ] Tablette murale : plan et frise en grand, atténuation de nuit
 
 ## Évolutions du 6 décembre 2026 (huit lots)

@@ -25,6 +25,7 @@ import 'house_plan_screen.dart';
 import 'place_list_screen.dart';
 import 'house_screen.dart';
 import 'pellet_screen.dart';
+import 'plan_badges_for.dart';
 import 'relay_screen.dart';
 import 'reminders_screen.dart';
 import 'self_test_checks.dart';
@@ -400,6 +401,14 @@ extension SensorsMenu on SensorsScreen {
         controller: housePlan!,
         house: houseController?.house ?? const House(),
         saveFile: saveFile,
+        badges: () => planBadgesFor(
+          pSensors: controller.sensors,
+          pHouse: houseController?.house ?? const House(),
+          pPlan: housePlan?.plan,
+          pNow: DateTime.now(),
+          pRelays: relayController,
+          pConditions: weatherController?.conditions,
+        ),
         link: PlanDevicesLink(
           live: Listenable.merge([
             controller,
