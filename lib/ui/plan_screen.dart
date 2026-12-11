@@ -9,6 +9,10 @@ import '../logic/absence_check.dart';
 import '../logic/ac_units.dart';
 import '../logic/alerts.dart';
 import '../logic/comfort.dart';
+import '../logic/energy_insights.dart';
+import '../logic/heating_start.dart';
+import '../logic/host_mask.dart';
+import '../logic/last_decision.dart';
 import '../logic/manual_hold.dart';
 import '../logic/plan.dart';
 import '../logic/units.dart';
@@ -210,6 +214,43 @@ class PlanScreen extends StatelessWidget {
     await plan.tick(clock());
   }
 
+  /// Dernière commande du plan sur la clim : heure, réglage et raison, lues dans l'historique.
+  String? _decisionLine(BuildContext pContext, AcUnit pUnit) {
+    final vHistory = [...?ac.commands?.history, ...?onecta?.commands?.history];
+    final vLast = lastPlanDecision(vHistory, {pUnit.name, maskHost(pUnit.host)});
+    if (vLast == null) {
+      return null;
+    }
+
+    return AppLocalizations.of(
+      pContext,
+    ).roomLastDecision(UnitsScope.of(pContext).time(vLast.at), vLast.text);
+  }
+
+  /// Départ du chauffage avant la prochaine plage de confort, d'après la chauffe mesurée.
+  String? _heatingLine(BuildContext pContext, AcUnit pUnit) {
+    final vRoom = plan.roomOf(pUnit.host);
+    final vSensor = sensors.sensors.where((pSensor) => pSensor.name == pUnit.sensorName);
+    if (vRoom == null || vSensor.isEmpty) {
+      return null;
+    }
+    final vStart = heatingStart(
+      pRoom: vRoom,
+      pTime: heatingTime(vSensor.first.readings),
+      pNow: clock(),
+      pCalendar: plan.calendar,
+      pCurrentTemp: vSensor.first.last?.temp,
+    );
+    if (vStart == null) {
+      return null;
+    }
+    final vUnits = UnitsScope.of(pContext);
+
+    return AppLocalizations.of(
+      pContext,
+    ).roomHeatingLine(vUnits.time(vStart.startAt), vUnits.time(vStart.slotAt));
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -278,6 +319,8 @@ class PlanScreen extends StatelessWidget {
                       vUnit.name,
                       clock(),
                     ),
+                    lastDecision: _decisionLine(pContext, vUnit),
+                    heatingLine: _heatingLine(pContext, vUnit),
                     inPlan: plan.roomOf(vUnit.host) != null,
                     scheduleEmpty:
                         (plan.roomOf(vUnit.host)?.schedule ?? const []).isEmpty &&

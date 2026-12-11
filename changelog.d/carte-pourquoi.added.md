@@ -1,0 +1,1 @@
+Plan thermique : chaque carte de pièce affiche la dernière décision du plan sur la clim (heure, réglage et raison, relus dans l'historique des commandes) et, quand la chauffe mesurée le permet, l'heure à laquelle le chauffage est prévu avant la prochaine plage de confort. Plus besoin d'ouvrir les journaux pour savoir qui a lancé quoi.
