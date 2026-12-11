@@ -42,7 +42,7 @@ void main() {
     await pTester.pumpWidget(localized(AcScreen(controller: vAc, sensors: vSensors)));
     await pTester.pumpAndSettle();
 
-    expect(find.byKey(Key('clim-plan-$vHost')), findsNothing);
+    expect(find.byKey(const Key('clim-plan-192.168.1.20')), findsNothing);
   });
 
   testWidgets('la clim entre dans le plan, avec le planning de départ, puis en sort', (
@@ -53,14 +53,14 @@ void main() {
     expect(find.textContaining('Hors plan'), findsOneWidget);
     expect(vPlan.roomOf(vHost), isNull);
 
-    await pTester.tap(find.byKey(Key('clim-plan-$vHost')));
+    await pTester.tap(find.byKey(const Key('clim-plan-192.168.1.20')));
     await pTester.pumpAndSettle();
 
     expect(vPlan.roomOf(vHost), isNotNull);
     expect(vPlan.roomOf(vHost)!.schedule, isNotEmpty);
     expect(find.textContaining('Choisis un capteur'), findsOneWidget);
 
-    await pTester.tap(find.byKey(Key('clim-plan-$vHost')));
+    await pTester.tap(find.byKey(const Key('clim-plan-192.168.1.20')));
     await pTester.pumpAndSettle();
 
     expect(vPlan.roomOf(vHost), isNull);
