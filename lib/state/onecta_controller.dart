@@ -340,7 +340,7 @@ class OnectaController extends ChangeNotifier {
       await _save(_data.copyWith(clims: _clims));
       await detail?.note(
         'onecta',
-        '${pClim.name} : ${pCommand.characteristic} envoyé, requêtes du jour : $usedToday sur ${OnectaBudget.limit}',
+        '${pClim.name} : ${pCommand.characteristic} envoyé, requêtes du jour : $usedToday sur ${OnectaBudget.limit}${_why == null ? '' : ', raison : $_why'}',
       );
       await commands?.add(
         CommandKind.ac,

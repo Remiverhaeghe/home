@@ -486,7 +486,14 @@ class PlanController extends ChangeNotifier {
     _applied = [];
     await _reloadPause();
     for (final vCommand in isPaused(pNow) ? const <PlanCommand>[] : vResult.commands) {
-      if (await _ac.apply(vCommand.host, vCommand.control)) {
+      final vWhy = planWhyText(
+        vCommand.reason,
+        vCommand.roomTemp,
+        vCommand.control.power ? vCommand.control.setpointDegrees : null,
+        pSource: vCommand.sensorName == null ? null : 'capteur ${vCommand.sensorName}',
+        pDetail: vCommand.detail,
+      );
+      if (await _ac.apply(vCommand.host, vCommand.control, pWhy: vWhy)) {
         _lastRuns[vCommand.lastRunKey] = pNow;
         _applied.add(vCommand);
       }
