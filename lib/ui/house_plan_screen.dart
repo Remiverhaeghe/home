@@ -9,6 +9,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/house.dart';
 import '../logic/house_plan.dart';
 import '../logic/plan_devices.dart';
+import '../logic/plan_backdrop.dart';
 import '../logic/plan_items.dart';
 import '../state/plan_devices.dart';
 import '../state/house_plan_controller.dart';
@@ -17,6 +18,8 @@ import 'place_list_scope.dart';
 import 'plan_heat.dart';
 import 'units_scope.dart';
 import 'plan_device_marker.dart';
+import 'file_pickers.dart';
+import 'plan_backdrop_sheet.dart';
 import 'plan_device_sheet.dart';
 import 'plan_item_sheet.dart';
 import 'plan_item_view.dart';
@@ -32,6 +35,7 @@ class HousePlanScreen extends StatefulWidget {
     required this.house,
     this.link,
     this.saveFile,
+    this.pickImage = pickGalleryImage,
   });
 
   final HousePlanController controller;
@@ -41,6 +45,9 @@ class HousePlanScreen extends StatefulWidget {
 
   /// Enregistre l'image du plan ; sans lui, le bouton d'export n'apparaît pas.
   final Future<bool> Function(String pFileName, Uint8List pBytes)? saveFile;
+
+  /// Choix de l'image de fond dans la galerie.
+  final ImageBytesPicker pickImage;
 
   /// Appareils connus, leur état en direct et leurs commandes ; sans lui, le plan se dessine sans
   /// appareils.
@@ -66,6 +73,10 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
   /// Appareil en cours de déplacement et son décalage, en pixels.
   PlacedDevice? _movingDevice;
   var _deviceDrag = Offset.zero;
+
+  /// Calage de l'image de fond : tant qu'il dure, elle se glisse sous le doigt.
+  var _calibrating = false;
+  var _backdropDrag = Offset.zero;
 
   /// Élément en cours de déplacement et son décalage, en pixels.
   int? _movingItem;
@@ -271,6 +282,19 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                 ),
               if (!vPlan.isEmpty)
                 IconButton(
+                  key: const Key('plan-backdrop'),
+                  tooltip: vTexts.housePlanBackdrop,
+                  icon: const Icon(Icons.image_outlined),
+                  onPressed: () => showBackdropSheet(
+                    pContext,
+                    widget.controller,
+                    floor: vFloor,
+                    pickImage: widget.pickImage,
+                    onCalibrate: () => setState(() => _calibrating = true),
+                  ),
+                ),
+              if (!vPlan.isEmpty)
+                IconButton(
                   key: const Key('plan-add-item'),
                   tooltip: vTexts.housePlanAddItem,
                   icon: const Icon(Icons.chair_outlined),
@@ -341,6 +365,24 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                           ),
                       ],
                     ),
+                    if (_calibrating) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              vTexts.housePlanBackdropHint,
+                              style: Theme.of(pContext).textTheme.bodySmall,
+                            ),
+                          ),
+                          FilledButton(
+                            key: const Key('plan-backdrop-done'),
+                            onPressed: () => setState(() => _calibrating = false),
+                            child: Text(vTexts.housePlanBackdropDone),
+                          ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     _exportable(pContext, _canvas(pContext, vPlan, vFloor)),
                     const SizedBox(height: 8),
@@ -387,6 +429,16 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
               for (final vRoom in vRooms)
                 for (var vIndex = 0; vIndex < vRoom.zones.length; vIndex++)
                   _zone(pContext, vRoom, vIndex, vScale, vLeft - vMargin, vTop - vMargin, vScheme),
+              if (widget.controller.backdropImage != null &&
+                  pPlan.backdrop != null &&
+                  pPlan.backdrop!.floor == pFloor)
+                _backdrop(
+                  widget.controller.backdropImage!,
+                  pPlan.backdrop!,
+                  vScale,
+                  vLeft - vMargin,
+                  vTop - vMargin,
+                ),
               for (final vItem in pPlan.items)
                 if (vItem.floor == pFloor)
                   _item(pContext, vItem, vScale, vLeft - vMargin, vTop - vMargin),
@@ -399,6 +451,40 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
       },
     );
   }
+
+  /// Image de fond, par-dessus les pièces et sous les éléments ; elle laisse passer les touchers
+  /// sauf pendant le calage.
+  Widget _backdrop(
+    Uint8List pBytes,
+    PlanBackdrop pBackdrop,
+    double pScale,
+    int pOriginX,
+    int pOriginY,
+  ) => Positioned(
+    left: (pBackdrop.x - pOriginX) * pScale + _backdropDrag.dx,
+    top: (pBackdrop.y - pOriginY) * pScale + _backdropDrag.dy,
+    width: pBackdrop.width * pScale,
+    height: pBackdrop.depth * pScale,
+    child: IgnorePointer(
+      ignoring: !_calibrating,
+      child: GestureDetector(
+        key: const Key('plan-backdrop-image'),
+        onPanUpdate: (pDetails) => setState(() => _backdropDrag += pDetails.delta),
+        onPanEnd: (_) async {
+          final vDelta = _backdropDrag;
+          setState(() => _backdropDrag = Offset.zero);
+          await widget.controller.moveBackdrop(
+            (vDelta.dx / pScale).round(),
+            (vDelta.dy / pScale).round(),
+          );
+        },
+        child: Opacity(
+          opacity: pBackdrop.opacity,
+          child: Image.memory(pBytes, fit: BoxFit.fill, gaplessPlayback: true),
+        ),
+      ),
+    ),
+  );
 
   Widget _item(BuildContext pContext, PlanItem pItem, double pScale, int pOriginX, int pOriginY) {
     final vMoving = _movingItem == pItem.id;

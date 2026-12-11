@@ -1,0 +1,1 @@
+Plan de la maison : une image se pose sous le plan (par exemple le schéma à main levée) pour y caler les pièces. On la choisit dans la galerie, on règle sa transparence et sa largeur sur le plan, on la recale sur les pièces ou on la glisse à la main. Elle s'enregistre à côté du plan et reste quand on repart des pièces saisies.

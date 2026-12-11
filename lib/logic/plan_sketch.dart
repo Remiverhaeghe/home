@@ -103,6 +103,7 @@ SketchResult sketchPlan(HousePlan pCurrent, List<PlanDeviceInfo> pInfos) {
   ];
   // Les meubles déjà dessinés restent s'ils tombent dans une pièce du croquis
   var rPlan = HousePlan(
+    backdrop: pCurrent.backdrop,
     rooms: vRooms,
     items: [
       for (final vItem in pCurrent.items)
