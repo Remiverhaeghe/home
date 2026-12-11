@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
+import 'package:home/logic/plan_devices.dart';
 import 'package:home/logic/plan_items.dart';
+import 'package:home/logic/house_plan.dart';
 import 'package:home/state/house_plan_controller.dart';
 import 'package:home/storage/house_plan_store.dart';
 import 'package:home/ui/house_plan_screen.dart';
@@ -20,6 +22,8 @@ void main() {
     vStore = MemoryHousePlanStore();
     vController = HousePlanController(vStore);
     await vController.load(seed: vHouse);
+    // Le capteur posé au centre de la pièce masquerait les éléments ajoutés au même endroit
+    await vController.removeDevice(PlanDeviceKind.sensor, 'a');
     await pTester.pumpWidget(localized(HousePlanScreen(controller: vController, house: vHouse)));
   }
 

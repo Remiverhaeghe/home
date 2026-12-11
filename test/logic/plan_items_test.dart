@@ -19,7 +19,9 @@ void main() {
 
   HousePlan add(HousePlan pPlan, PlanItemKind pKind, int pX, int pY) {
     final vResult = addItemTo(pPlan, pKind, floor: 0, x: pX, y: pY);
-    expect(vResult.$2, isNull);
+    if (vResult.$2 != null) {
+      throw StateError('pose refusée : ${vResult.$2}');
+    }
 
     return vResult.$1;
   }

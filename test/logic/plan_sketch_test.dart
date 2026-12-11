@@ -81,15 +81,15 @@ void main() {
 
   test('une pièce du même nom garde ses scènes et son plafond', () {
     const vCeiling = RoomCeiling(high: 5000);
-    final vOld = HousePlan(
+    const vOld = HousePlan(
       rooms: [
         PlanRoom(
           name: 'Bureau',
           floor: 0,
-          zones: const [PlanZone(x: 0, y: 0, width: 3000, depth: 3000)],
+          zones: [PlanZone(x: 0, y: 0, width: 3000, depth: 3000)],
           ceiling: vCeiling,
         ),
-        const PlanRoom(
+        PlanRoom(
           name: 'Autre',
           floor: 0,
           zones: [PlanZone(x: 5000, y: 0, width: 3000, depth: 3000)],

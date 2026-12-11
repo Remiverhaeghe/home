@@ -229,7 +229,7 @@ void main() {
 
     final vAfter = vController.plan.deviceOf(PlanDeviceKind.sensor, 'a')!;
     expect((vAfter.x, vAfter.y), (vBefore.x, vBefore.y));
-    expect(find.text('Pose l\'appareil dans une pièce.'), findsOneWidget);
+    expect(find.text('Pose-le dans une pièce, ou contre un mur pour une porte ou une fenêtre.'), findsOneWidget);
   });
 
   testWidgets('la vue isométrique montre tous les étages et ouvre une pièce touchée', (
