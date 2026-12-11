@@ -24,6 +24,7 @@ Relevé de ce que l'appli demande et de ce qu'elle envoie, d'après le manifeste
 
 - Le mot de passe du poêle et les identifiants des relais sont saisis dans l'appli et rangés dans les fichiers de données du téléphone. Ils ne sont jamais dans le dépôt.
 - Raccourci d'une pièce : `PinRoomActivity` est exportée pour recevoir `home-pin:///<nom>` de l'appli. Une autre appli peut donc lui envoyer ce lien ; Android demande alors à l'utilisateur de confirmer l'ajout, et le raccourci ne fait qu'ouvrir une fiche de pièce de Home. Elle n'envoie rien sur Internet (`url_launcher` ne fait ici que lancer l'activité locale).
+- Android ne sauvegarde pas le dossier de l'appli (`allowBackup="false"`) : `onecta.json` et `pont-pc.json` ne partent pas chez Google.
 - La sauvegarde exportée contient ces identifiants en clair. L'écran Sauvegarde le dit, le fichier est à garder en lieu sûr et à ne pas partager.
 - Le journal d'erreurs ne reprend ni adresses, ni identifiants, ni relevés.
 
