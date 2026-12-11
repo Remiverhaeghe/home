@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import '../logic/house.dart';
 import '../logic/house_plan.dart';
 import '../logic/plan_devices.dart';
+import '../logic/plan_item_ops.dart';
+import '../logic/plan_items.dart';
 import '../logic/plan_sketch.dart';
 import '../logic/plan_scenes.dart';
 import '../logic/room_ceiling.dart';
@@ -98,6 +100,40 @@ class HousePlanController extends ChangeNotifier {
 
   Future<void> removeDevice(PlanDeviceKind pKind, String pRef) async {
     _plan = removeDeviceFrom(_plan, pKind, pRef);
+    await _store.save(_plan);
+    notifyListeners();
+  }
+
+  /// Pose un meuble, une ouverture ou un équipement ; sans point, il va au premier emplacement de
+  /// l'étage (voir `itemDropSpot`).
+  Future<PlanProblem?> addItem(PlanItemKind pKind, {required int floor, int? x, int? y}) {
+    final vSpot = x != null && y != null ? (x: x, y: y) : itemDropSpot(_plan, floor, pKind);
+    if (vSpot == null) {
+      return Future.value(PlanProblem.outsideRoom);
+    }
+
+    return _apply(addItemTo(_plan, pKind, floor: floor, x: vSpot.x, y: vSpot.y));
+  }
+
+  Future<PlanProblem?> moveItem(int pId, int pX, int pY) => _apply(moveItemIn(_plan, pId, pX, pY));
+
+  Future<void> rotateItem(int pId) async {
+    _plan = rotateItemIn(_plan, pId);
+    await _store.save(_plan);
+    notifyListeners();
+  }
+
+  Future<PlanProblem?> resizeItem(int pId, int pWidth, int pDepth) =>
+      _apply(resizeItemIn(_plan, pId, pWidth, pDepth));
+
+  Future<void> relabelItem(int pId, String pLabel) async {
+    _plan = relabelItemIn(_plan, pId, pLabel);
+    await _store.save(_plan);
+    notifyListeners();
+  }
+
+  Future<void> removeItem(int pId) async {
+    _plan = removeItemFrom(_plan, pId);
     await _store.save(_plan);
     notifyListeners();
   }

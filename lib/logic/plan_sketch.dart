@@ -69,8 +69,8 @@ typedef SketchResult = ({HousePlan plan, int placed, List<String> missing});
 
 /// Plan du croquis, au rez-de-chaussée. Les clims se posent là où leur nom correspond (voir
 /// [climSpots]) parmi les appareils connus [pInfos] ; le poêle se pose s'il en existe un. Une pièce
-/// de [pCurrent] qui porte le même nom garde ses scènes et son plafond ; le reste de l'ancien plan
-/// est remplacé. [missing] liste les emplacements du croquis sans appareil reconnu.
+/// de [pCurrent] qui porte le même nom garde ses scènes et son plafond, et les éléments dessinés qui
+/// tombent dans une pièce du croquis restent ; le reste de l'ancien plan est remplacé. [missing] liste les emplacements du croquis sans appareil reconnu.
 SketchResult sketchPlan(HousePlan pCurrent, List<PlanDeviceInfo> pInfos) {
   final vRooms = <PlanRoom>[
     for (final vRoom in _rooms)
@@ -95,7 +95,15 @@ SketchResult sketchPlan(HousePlan pCurrent, List<PlanDeviceInfo> pInfos) {
         );
       }(),
   ];
-  var rPlan = HousePlan(rooms: vRooms);
+  // Les meubles déjà dessinés restent s'ils tombent dans une pièce du croquis
+  var rPlan = HousePlan(
+    rooms: vRooms,
+    items: [
+      for (final vItem in pCurrent.items)
+        if (vRooms.any((pRoom) => pRoom.floor == vItem.floor && pRoom.touches(vItem.x, vItem.y)))
+          vItem,
+    ],
+  );
   final vUsed = <String>{};
   final rMissing = <String>[];
   var rPlaced = 0;

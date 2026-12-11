@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -8,6 +9,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/house.dart';
 import '../logic/house_plan.dart';
 import '../logic/plan_devices.dart';
+import '../logic/plan_items.dart';
 import '../state/plan_devices.dart';
 import '../state/house_plan_controller.dart';
 import 'house_screen.dart';
@@ -16,6 +18,8 @@ import 'plan_heat.dart';
 import 'units_scope.dart';
 import 'plan_device_marker.dart';
 import 'plan_device_sheet.dart';
+import 'plan_item_sheet.dart';
+import 'plan_item_view.dart';
 import 'plan_iso_view.dart';
 import 'plan_room_dialogs.dart';
 import 'plan_room_sheet.dart';
@@ -63,6 +67,10 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
   PlacedDevice? _movingDevice;
   var _deviceDrag = Offset.zero;
 
+  /// Élément en cours de déplacement et son décalage, en pixels.
+  int? _movingItem;
+  var _itemDrag = Offset.zero;
+
   List<PlanDeviceInfo> get _infos => widget.link?.infos() ?? const [];
 
   int _floorShown(HousePlan pPlan) {
@@ -94,6 +102,33 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
     } else {
       await vList?.ensure(vName);
       setState(() => _floor = vChoice.floor);
+    }
+  }
+
+  Future<void> _addItem(int pFloor) async {
+    final vKind = await chooseItemKind(context);
+    if (vKind == null || !mounted) {
+      return;
+    }
+    final vProblem = await widget.controller.addItem(vKind, floor: pFloor);
+    if (vProblem != null && mounted) {
+      _say(planProblemText(AppLocalizations.of(context), vProblem));
+    }
+  }
+
+  Future<void> _itemDropped(PlanItem pItem, double pScale) async {
+    final vDelta = _itemDrag;
+    setState(() {
+      _movingItem = null;
+      _itemDrag = Offset.zero;
+    });
+    final vProblem = await widget.controller.moveItem(
+      pItem.id,
+      pItem.x + (vDelta.dx / pScale).round(),
+      pItem.y + (vDelta.dy / pScale).round(),
+    );
+    if (vProblem != null && mounted) {
+      _say(planProblemText(AppLocalizations.of(context), vProblem));
     }
   }
 
@@ -234,6 +269,13 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                   icon: const Icon(Icons.ios_share),
                   onPressed: _export,
                 ),
+              if (!vPlan.isEmpty)
+                IconButton(
+                  key: const Key('plan-add-item'),
+                  tooltip: vTexts.housePlanAddItem,
+                  icon: const Icon(Icons.chair_outlined),
+                  onPressed: () => _addItem(vFloor),
+                ),
               IconButton(
                 key: const Key('plan-sketch'),
                 tooltip: vTexts.housePlanSketch,
@@ -303,6 +345,8 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                     _exportable(pContext, _canvas(pContext, vPlan, vFloor)),
                     const SizedBox(height: 8),
                     Text(vTexts.housePlanHint, style: Theme.of(pContext).textTheme.bodySmall),
+                    if (vPlan.items.any((pItem) => pItem.floor == vFloor))
+                      Text(vTexts.housePlanItemHint, style: Theme.of(pContext).textTheme.bodySmall),
                     if (_tint != PlanTint.none) ...[
                       const SizedBox(height: 8),
                       PlanHeatLegend(
@@ -343,6 +387,9 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
               for (final vRoom in vRooms)
                 for (var vIndex = 0; vIndex < vRoom.zones.length; vIndex++)
                   _zone(pContext, vRoom, vIndex, vScale, vLeft - vMargin, vTop - vMargin, vScheme),
+              for (final vItem in pPlan.items)
+                if (vItem.floor == pFloor)
+                  _item(pContext, vItem, vScale, vLeft - vMargin, vTop - vMargin),
               for (final vDevice in pPlan.devices)
                 if (vDevice.floor == pFloor)
                   _marker(pContext, vDevice, vScale, vLeft - vMargin, vTop - vMargin),
@@ -350,6 +397,39 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _item(BuildContext pContext, PlanItem pItem, double pScale, int pOriginX, int pOriginY) {
+    final vMoving = _movingItem == pItem.id;
+    final vShift = vMoving ? _itemDrag : Offset.zero;
+    final vWidth = math.max(pItem.footprintWidth * pScale, planItemTouch);
+    final vDepth = math.max(pItem.footprintDepth * pScale, planItemTouch);
+
+    return Positioned(
+      left: (pItem.x - pOriginX) * pScale + vShift.dx - vWidth / 2,
+      top: (pItem.y - pOriginY) * pScale + vShift.dy - vDepth / 2,
+      width: vWidth,
+      height: vDepth,
+      child: GestureDetector(
+        key: Key('plan-item-${pItem.id}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => showItemSheet(pContext, widget.controller, pItem.id),
+        onPanStart: (_) => setState(() {
+          _movingItem = pItem.id;
+          _itemDrag = Offset.zero;
+        }),
+        onPanUpdate: (pDetails) => setState(() => _itemDrag += pDetails.delta),
+        onPanEnd: (_) => _itemDropped(pItem, pScale),
+        child: Center(
+          child: Tooltip(
+            message: pItem.label.isEmpty
+                ? planItemName(AppLocalizations.of(pContext), pItem.kind)
+                : pItem.label,
+            child: PlanItemView(item: pItem, scale: pScale, moving: vMoving),
+          ),
+        ),
+      ),
     );
   }
 
