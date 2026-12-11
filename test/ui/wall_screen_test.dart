@@ -238,16 +238,12 @@ void main() {
     await vSensors.load();
     await vAc.load();
     final vPlan = HousePlanController(MemoryHousePlanStore());
-    await vPlan.load(seed: const House(places: {'a': SensorPlace(room: 'Salon', floor: 0, area: 20)}));
+    await vPlan.load(
+      seed: const House(places: {'a': SensorPlace(room: 'Salon', floor: 0, area: 20)}),
+    );
     await pTester.pumpWidget(
       localized(
-        WallScreen(
-          sensors: vSensors,
-          ac: vAc,
-          display: vDisplay,
-          plan: vPlan,
-          clock: () => vNow,
-        ),
+        WallScreen(sensors: vSensors, ac: vAc, display: vDisplay, plan: vPlan, clock: () => vNow),
       ),
     );
     await pTester.pumpAndSettle();
