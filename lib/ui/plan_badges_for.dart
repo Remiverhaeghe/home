@@ -5,7 +5,6 @@ import '../logic/plan_badges.dart';
 import '../logic/reading.dart';
 import '../logic/relay.dart';
 import '../logic/relay_state.dart';
-import '../logic/rooms.dart';
 import '../logic/sensor_drift.dart';
 import '../state/relay_controller.dart';
 import 'dashboard_extra_blocks.dart';
