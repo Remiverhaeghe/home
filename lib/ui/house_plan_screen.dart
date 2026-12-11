@@ -23,6 +23,7 @@ import 'plan_backdrop_sheet.dart';
 import 'plan_device_sheet.dart';
 import 'plan_item_sheet.dart';
 import 'plan_item_view.dart';
+import 'plan_measures_screen.dart';
 import 'plan_iso_view.dart';
 import 'plan_room_dialogs.dart';
 import 'plan_room_sheet.dart';
@@ -363,6 +364,17 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                             selected: vLevel == vFloor,
                             onSelected: (_) => setState(() => _floor = vLevel),
                           ),
+                        ActionChip(
+                          key: const Key('plan-measures'),
+                          avatar: const Icon(Icons.straighten, size: 18),
+                          label: Text(vTexts.housePlanMeasures),
+                          onPressed: () => Navigator.of(pContext).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  PlanMeasuresScreen(controller: widget.controller, floor: vFloor),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                     if (_calibrating) ...[

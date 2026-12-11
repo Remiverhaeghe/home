@@ -46,3 +46,7 @@ La logique vit dans `lib/logic/` en Dart pur (aimantation, collisions, surfaces,
 | P7 | Export du plan, captures du README, widget et recherche qui connaissent le plan | Finitions |
 
 Chaque lot se teste seul avant de passer au suivant ; la fiche de pièce, le plan schématique et les commandes actuelles restent en place jusqu'à ce que le plan les remplace.
+
+## Mesures
+
+La puce « Mesures », à côté des étages, ouvre l'écran « Mesures » : pour chaque zone des pièces de l'étage, la largeur et la profondeur réelles en mètres (« 4,5 » ou « 4.5 »), validées par la coche ou par la touche Entrée. Les refus sont les mêmes qu'ailleurs (côté hors limites, chevauchement d'une voisine). Les appareils et meubles qui tomberaient hors de la zone sont ramenés dedans. L'aperçu du haut montre l'étage de dessus ; l'image de fond y reste en filigrane (transparence plafonnée à 40 %) et la zone touchée est surlignée.
