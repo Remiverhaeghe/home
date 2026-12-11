@@ -114,4 +114,40 @@ void main() {
       expect(vRooms, isEmpty);
     });
   });
+
+  group('écart de la sonde d\'une clim', () {
+    final vBase = DateTime(2026, 12, 7, 8);
+
+    List<ProbeReading> series(double Function(int) pTemp, {int pCount = 6, int pStep = 10}) => [
+      for (var vIndex = 0; vIndex < pCount; vIndex++)
+        ProbeReading(at: vBase.add(Duration(minutes: vIndex * pStep)), temp: pTemp(vIndex)),
+    ];
+
+    test('la médiane des écarts, insensible à une valeur isolée', () {
+      final vProbe = series((pIndex) => pIndex == 2 ? 30 : 21);
+      final vSensor = series((_) => 18);
+
+      expect(probeOffset(vProbe, vSensor), 3);
+    });
+
+    test('moins de cinq paires proches : pas d\'écart', () {
+      expect(probeOffset(series((_) => 21, pCount: 4), series((_) => 18)), isNull);
+    });
+
+    test('des mesures trop éloignées ne se rapprochent pas', () {
+      final vFar = [
+        for (var vIndex = 0; vIndex < 8; vIndex++)
+          ProbeReading(at: vBase.add(Duration(hours: 5 + vIndex)), temp: 18),
+      ];
+
+      expect(probeOffset(series((_) => 21), vFar), isNull);
+    });
+
+    test('nombre pair de paires : moyenne des deux du milieu', () {
+      final vProbe = series((pIndex) => 20.0 + pIndex, pCount: 6);
+      final vSensor = series((_) => 18);
+
+      expect(probeOffset(vProbe, vSensor), 4.5);
+    });
+  });
 }

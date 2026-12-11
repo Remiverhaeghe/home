@@ -94,3 +94,36 @@ ProbeLog parseProbeLog(String pText) {
 
   return ProbeLog(rSeries);
 }
+
+/// Nombre minimal de paires sonde / capteur pour estimer l'écart de la sonde d'une clim.
+const probeOffsetMinPairs = 5;
+
+/// Écart entre deux mesures prises à moins de ce délai pour les rapprocher.
+const probeOffsetPairWindow = Duration(minutes: 30);
+
+/// Écart habituel (médiane) de la sonde d'une clim au-dessus du capteur de sa pièce, en °C ; null
+/// sans assez de mesures rapprochées. La sonde est près de l'unité, en hauteur, et lit plus chaud
+/// que la pièce, surtout en chauffant : lue telle quelle, elle fait couper la clim trop tôt.
+double? probeOffset(List<ProbeReading> pProbe, List<ProbeReading> pSensor) {
+  final vDiffs = <double>[];
+  for (final vReading in pProbe) {
+    ProbeReading? vNearest;
+    for (final vOther in pSensor) {
+      final vGap = vOther.at.difference(vReading.at).abs();
+      if (vGap <= probeOffsetPairWindow &&
+          (vNearest == null || vGap < vNearest.at.difference(vReading.at).abs())) {
+        vNearest = vOther;
+      }
+    }
+    if (vNearest != null) {
+      vDiffs.add(vReading.temp - vNearest.temp);
+    }
+  }
+  if (vDiffs.length < probeOffsetMinPairs) {
+    return null;
+  }
+  vDiffs.sort();
+  final vMiddle = vDiffs.length ~/ 2;
+
+  return vDiffs.length.isOdd ? vDiffs[vMiddle] : (vDiffs[vMiddle - 1] + vDiffs[vMiddle]) / 2;
+}
