@@ -3,6 +3,7 @@ import 'package:home/logic/heating_costs.dart';
 import 'package:home/logic/house.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/logic/room_day_dial.dart';
+import 'package:home/logic/rooms.dart';
 
 Reading _at(DateTime pAt, double pTemp) => Reading(at: pAt, temp: pTemp, humidity: 50);
 
@@ -82,5 +83,39 @@ void main() {
       expect(dialMarks(vNow).isEmpty, isTrue);
       expect(dialMarks(vNow, pOffPeak: const OffPeak(startHour: 5, endHour: 5)).isEmpty, isTrue);
     });
+  });
+
+  test('roomsDay rassemble les relevés des capteurs de chaque pièce', () {
+    final vSensors = [
+      Sensor(name: 'a', readings: [_at(DateTime(2026, 12, 5, 8, 10), 18)]),
+      Sensor(name: 'b', readings: [_at(DateTime(2026, 12, 5, 8, 40), 20)]),
+      Sensor(name: 'c', readings: [_at(DateTime(2026, 12, 5, 9, 10), 25)]),
+    ];
+    const vRange = HumidityRange(min: 40, max: 60);
+    final vRooms = [
+      const RoomStatus(
+        room: 'Salon',
+        floor: 0,
+        sensors: ['a', 'b'],
+        temp: 19,
+        humidity: 50,
+        range: vRange,
+      ),
+      const RoomStatus(
+        room: 'Cave',
+        floor: 0,
+        sensors: ['c'],
+        temp: 25,
+        humidity: 50,
+        range: vRange,
+      ),
+    ];
+
+    final vDays = roomsDay(vRooms, vSensors, vNow);
+
+    expect(vDays.map((pDay) => pDay.room), ['Salon', 'Cave']);
+    expect(vDays[0].dial.hours[8], 19);
+    expect(vDays[0].dial.hours[9], isNull);
+    expect(vDays[1].dial.hours[9], 25);
   });
 }
