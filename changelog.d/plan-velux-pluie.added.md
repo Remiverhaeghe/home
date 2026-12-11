@@ -1,0 +1,1 @@
+Plan : pastille rouge « Velux ouvert sous la pluie » sur la pièce où est posé un Velux estimé ouvert (position confirmée ou déduite de peu d'ordres) quand il pleut dehors ; elle passe avant le gel et la fenêtre ouverte.

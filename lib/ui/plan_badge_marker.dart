@@ -16,6 +16,11 @@ Widget planBadgeMarker(
 }) {
   final vTexts = AppLocalizations.of(pContext);
   final (IconData vIcon, Color vColor, String vLabel) = switch (pBadge) {
+    PlanBadge.veluxRain => (
+      Icons.water_drop,
+      const Color(0xFFC62828),
+      vTexts.planBadgeVeluxRain(pRoom),
+    ),
     PlanBadge.frost => (Icons.ac_unit, const Color(0xFF1E88E5), vTexts.planBadgeFrost(pRoom)),
     PlanBadge.windowOpen => (
       Icons.sensor_window,
