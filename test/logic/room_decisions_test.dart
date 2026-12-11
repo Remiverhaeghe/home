@@ -118,7 +118,7 @@ void main() {
     final vRooms = vJson['pieces'] as List;
     final vByName = {for (final vRoom in vRooms) (vRoom as Map)['nom']: vRoom};
 
-    expect((vByName['Salon']! as Map)['decision'], '04:58 · marche');
-    expect((vByName['Cave']! as Map).containsKey('decision'), isFalse);
+    expect(vByName['Salon']['decision'], '04:58 · marche');
+    expect(vByName['Cave'].containsKey('decision'), isFalse);
   });
 }
