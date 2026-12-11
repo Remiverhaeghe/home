@@ -116,9 +116,7 @@ void main() {
             )
             as Map;
     final vRooms = vJson['pieces'] as List;
-    final vByName = {
-      for (final vRoom in vRooms.cast<Map<String, Object?>>()) vRoom['nom']: vRoom,
-    };
+    final vByName = {for (final vRoom in vRooms.cast<Map<String, Object?>>()) vRoom['nom']: vRoom};
 
     expect(vByName['Salon']!['decision'], '04:58 · marche');
     expect(vByName['Cave']!.containsKey('decision'), isFalse);
