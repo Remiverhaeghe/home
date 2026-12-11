@@ -39,11 +39,7 @@ class _PlanMeasuresScreenState extends State<PlanMeasuresScreen> {
             children: [
               SizedBox(
                 height: 220,
-                child: _Preview(
-                  controller: widget.controller,
-                  floor: widget.floor,
-                  focus: _focus,
-                ),
+                child: _Preview(controller: widget.controller, floor: widget.floor, focus: _focus),
               ),
               const SizedBox(height: 8),
               Text(
@@ -60,8 +56,10 @@ class _PlanMeasuresScreenState extends State<PlanMeasuresScreen> {
                 ),
                 for (var vIndex = 0; vIndex < vRoom.zones.length; vIndex++)
                   _ZoneRow(
-                    key: ValueKey('${vRoom.name}-$vIndex-${vRoom.zones[vIndex].width}'
-                        '-${vRoom.zones[vIndex].depth}'),
+                    key: ValueKey(
+                      '${vRoom.name}-$vIndex-${vRoom.zones[vIndex].width}'
+                      '-${vRoom.zones[vIndex].depth}',
+                    ),
                     controller: widget.controller,
                     room: vRoom.name,
                     index: vIndex,
@@ -119,12 +117,7 @@ class _ZoneRowState extends State<_ZoneRow> {
 
       return;
     }
-    final vProblem = await widget.controller.resizeZone(
-      widget.room,
-      widget.index,
-      vWidth,
-      vDepth,
-    );
+    final vProblem = await widget.controller.resizeZone(widget.room, widget.index, vWidth, vDepth);
     if (vProblem != null) {
       vMessenger.showSnackBar(SnackBar(content: Text(planProblemText(vTexts, vProblem))));
     }

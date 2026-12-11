@@ -26,9 +26,7 @@ void main() {
     if (pBackdrop) {
       await vController.setBackdrop(Uint8List.fromList(vPixel), 1, floor: 0);
     }
-    await pTester.pumpWidget(
-      localized(PlanMeasuresScreen(controller: vController, floor: 0)),
-    );
+    await pTester.pumpWidget(localized(PlanMeasuresScreen(controller: vController, floor: 0)));
   }
 
   testWidgets('affiche la surface et change les dimensions d\'une zone', (pTester) async {
