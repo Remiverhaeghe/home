@@ -5,6 +5,7 @@ library;
 import 'heating_costs.dart';
 import 'house.dart';
 import 'reading.dart';
+import 'rooms.dart';
 import 'sun_times.dart';
 
 /// Une heure n'est renseignée qu'à partir de ce nombre de relevés.
@@ -89,3 +90,20 @@ DialMarks dialMarks(DateTime pDay, {OffPeak? pOffPeak, HouseLocation? pLocation}
     sunset: vSun == null ? null : decimal(vSun.sunset),
   );
 }
+
+/// La journée de chaque pièce côte à côte : le cadran des 24 dernières heures de chacune, à partir
+/// des relevés de ses capteurs. Les pièces sans relevé sur la journée sont gardées, cadran vide.
+List<({String room, DayDial dial})> roomsDay(
+  List<RoomStatus> pRooms,
+  List<Sensor> pSensors,
+  DateTime pNow,
+) => [
+  for (final vRoom in pRooms)
+    (
+      room: vRoom.room,
+      dial: dayDial([
+        for (final vSensor in pSensors)
+          if (vRoom.sensors.contains(vSensor.name)) ...vSensor.readings,
+      ], pNow),
+    ),
+];

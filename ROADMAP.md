@@ -239,17 +239,17 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Onglet Maison : le champ de chaleur en vue principale, étage au choix, curseur d'heure qui rejoue la journée d'après les relevés
 - [x] Pièce : vue de dessus et vue de côté (coupe du sol au plafond) sur un même écran, dans la fiche de la pièce
 - [ ] Pièce : vue 3D en perspective qu'on fait tourner, dessinée à la main sans bibliothèque ; rampants et mezzanine à saisir pour que la coupe les suive
-- [ ] Pièce : cadran de 24 h (fait : température par heure ; reste heures creuses, soleil, objectif « prête à 19 h ») et frise de la journée de toutes les pièces
+- [ ] Pièce : cadran de 24 h (fait : température par heure, frise de la journée de toutes les pièces ; reste soleil, objectif « prête à 19 h »)
 - [ ] Accueil : fond teinté selon l'état de la maison et bandeau de synthèse (plage de températures, ce qui chauffe, ce qui est ouvert) sous la météo
 - [x] Pièce : vue 3D en perspective qu'on fait tourner, dessinée à la main sans bibliothèque ; rampants et mezzanine à saisir pour que la coupe les suive
 - [ ] Pièce : vue 3D en perspective qu'on fait tourner, dessinée à la main sans bibliothèque (rampants faits dans la coupe ; mezzanine et murs 3D suivant le rampant restent à faire)
 - [x] Pièce : cadran de 24 h avec heures creuses et soleil
-- [ ] Pièce : objectif « prête à 19 h » sur le cadran et frise de la journée de toutes les pièces
+- [ ] Pièce : objectif « prête à 19 h » sur le cadran
 - [x] Accueil : fond teinté selon l'état de la maison et bandeau de synthèse (plage de températures, ce qui chauffe). « Ce qui est ouvert » attend un état des Velux et du garage, que leurs boutons ne donnent pas
 - [x] Plan : pastilles d'alerte sur la pièce concernée (gel, fenêtre ouverte) sur l'accueil
 - [ ] Plan : pastille « Velux ouvert sous la pluie » (il faut relier l'état estimé du Velux à sa pièce et aux prévisions de pluie) et pastilles sur le plan complet
 - [x] Tablette murale : plan en grand (atténuation de nuit déjà faite)
-- [ ] Tablette murale : frise de la journée en grand
+- [x] Tablette murale : frise de la journée en grand
 - [x] Plan : pastille « Velux ouvert sous la pluie » (position estimée du Velux, pièce où il est posé, pluie du moment) sur le plan de l'accueil
 - [x] Plan : pastilles sur le plan complet
 - [ ] Tablette murale : plan et frise en grand, atténuation de nuit

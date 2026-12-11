@@ -7,6 +7,8 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/alerts.dart';
 import '../logic/house.dart';
 import '../logic/plan_devices.dart';
+import '../logic/room_day_dial.dart';
+import '../logic/rooms.dart';
 import '../logic/wall_modes.dart';
 import '../logic/wall_tiles.dart';
 import '../state/ac_controller.dart';
@@ -14,6 +16,7 @@ import '../state/house_plan_controller.dart';
 import '../state/sensors_controller.dart';
 import 'debounced_setpoint.dart';
 import 'dashboard_plan_block.dart';
+import 'rooms_day_strip.dart';
 import 'theme.dart';
 import 'wall_display.dart';
 import 'units_scope.dart';
@@ -140,13 +143,25 @@ class _WallScreenState extends State<WallScreen> {
                       ? ListenableBuilder(
                           listenable: Listenable.merge([widget.sensors, widget.ac, ?widget.live]),
                           builder: (pContext, _) => SingleChildScrollView(
-                            child: DashboardPlanBlock(
-                              plan: widget.plan,
-                              sensors: widget.sensors.sensors,
-                              house: widget.house,
-                              onOpen: null,
-                              infos: widget.running?.call() ?? const [],
-                              height: 520,
+                            child: Column(
+                              children: [
+                                DashboardPlanBlock(
+                                  plan: widget.plan,
+                                  sensors: widget.sensors.sensors,
+                                  house: widget.house,
+                                  onOpen: null,
+                                  infos: widget.running?.call() ?? const [],
+                                  height: 520,
+                                ),
+                                const SizedBox(height: 12),
+                                RoomsDayStrip(
+                                  days: roomsDay(
+                                    roomStatuses(widget.sensors.sensors, widget.house),
+                                    widget.sensors.sensors,
+                                    widget.clock(),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         )

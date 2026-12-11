@@ -10,6 +10,7 @@ import '../logic/advice.dart';
 import '../logic/month_heating.dart';
 import '../logic/monthly_report.dart';
 import '../logic/pdf_report.dart';
+import '../logic/room_day_dial.dart';
 import '../logic/rooms.dart';
 import '../state/dashboard_prefs_controller.dart';
 import '../state/plan_devices.dart';
@@ -37,6 +38,7 @@ import 'rooms_atelier_section.dart';
 import 'rooms_chantier_section.dart';
 import 'rooms_analysis_section.dart';
 import 'rooms_heatmap.dart';
+import 'rooms_day_strip.dart';
 import 'rooms_leak_section.dart';
 import 'rooms_probes.dart';
 import 'rooms_quiet_section.dart';
@@ -355,6 +357,13 @@ class RoomsScreen extends StatelessWidget {
                 ),
               if (budget != null) HouseBudgetCard(controller: budget!),
               RoomsLeakSection(sensors: sensors.sensors, house: house.house),
+              RoomsDayStrip(
+                days: roomsDay(
+                  roomStatuses(sensors.sensors, house.house),
+                  sensors.sensors,
+                  clock(),
+                ),
+              ),
               for (final (vIndex, vRoom) in vRooms.indexed)
                 Card(
                   child: ListTile(
