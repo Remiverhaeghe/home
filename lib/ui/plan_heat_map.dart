@@ -21,6 +21,7 @@ class PlanHeatMap extends StatelessWidget {
     this.badges = const {},
     this.focus,
     this.onTap,
+    this.height = maxHeight,
   });
 
   final HousePlan plan;
@@ -38,7 +39,9 @@ class PlanHeatMap extends StatelessWidget {
   final String? focus;
   final VoidCallback? onTap;
 
-  /// Hauteur au plus du dessin, en pixels.
+  /// Hauteur au plus du dessin, en pixels : [maxHeight] par défaut, plus grande sur une tablette.
+  final double height;
+
   static const maxHeight = 260.0;
 
   /// Côté visé d'une cellule du champ, en pixels.
@@ -68,7 +71,7 @@ class PlanHeatMap extends StatelessWidget {
             final vDepth = (vBottom - vTop).toDouble();
             final vScale = [
               pBox.maxWidth / vWidth,
-              maxHeight / vDepth,
+              height / vDepth,
             ].reduce((pA, pB) => pA < pB ? pA : pB);
             final vCols = (vWidth * vScale / _cellPixels).round().clamp(24, 220);
             final vGrid = heatGrid(

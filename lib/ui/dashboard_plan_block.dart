@@ -33,7 +33,11 @@ class DashboardPlanBlock extends StatefulWidget {
     required this.onOpen,
     this.infos = const [],
     this.badges = const {},
+    this.height = PlanHeatMap.maxHeight,
   });
+
+  /// Hauteur au plus du champ de chaleur, plus grande sur la tablette murale.
+  final double height;
 
   final HousePlanController? plan;
   final List<Sensor> sensors;
@@ -127,6 +131,7 @@ class _DashboardPlanBlockState extends State<DashboardPlanBlock> {
       sources: heatSourcesOf(plan: pPlan, floor: pFloor, infos: widget.infos, roomTemps: vTemps),
       badges: widget.badges,
       onTap: vTap,
+      height: widget.height,
     );
   }
 }

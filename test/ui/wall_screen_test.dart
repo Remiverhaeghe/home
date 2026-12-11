@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/ac_units.dart';
+import 'package:home/logic/house.dart';
 import 'package:home/logic/house_plan.dart';
 import 'package:home/logic/plan_devices.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/state/ac_controller.dart';
+import 'package:home/state/house_plan_controller.dart';
 import 'package:home/state/sensors_controller.dart';
 import 'package:home/storage/ac_store.dart';
+import 'package:home/storage/house_plan_store.dart';
 import 'package:home/storage/sensor_store.dart';
 import 'package:home/ui/debounced_setpoint.dart';
 import 'package:home/ui/sensors_screen.dart';
@@ -226,5 +229,42 @@ void main() {
     expect(find.byKey(const Key('wall-running')), findsNothing);
 
     await close(pTester);
+  });
+
+  testWidgets('le bouton plan remplace les tuiles par le plan en grand', (pTester) async {
+    pTester.view.physicalSize = const Size(1600, 900);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await vSensors.load();
+    await vAc.load();
+    final vPlan = HousePlanController(MemoryHousePlanStore());
+    await vPlan.load(seed: const House(places: {'a': SensorPlace(room: 'Salon', floor: 0, area: 20)}));
+    await pTester.pumpWidget(
+      localized(
+        WallScreen(
+          sensors: vSensors,
+          ac: vAc,
+          display: vDisplay,
+          plan: vPlan,
+          clock: () => vNow,
+        ),
+      ),
+    );
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('dash-plan')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('wall-plan-toggle')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('dash-plan')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('wall-plan-toggle')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('dash-plan')), findsNothing);
+  });
+
+  testWidgets('sans plan dessiné, le bouton plan n\'apparaît pas', (pTester) async {
+    await open(pTester);
+
+    expect(find.byKey(const Key('wall-plan-toggle')), findsNothing);
   });
 }
