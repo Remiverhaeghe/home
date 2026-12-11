@@ -215,8 +215,7 @@ class _IsoPainter extends CustomPainter {
     for (final vItem in vItems) {
       if (vItem.kind.isOpening) {
         final vSpan = isoOpeningSpan(vItem);
-        final vWindow =
-            vItem.kind == PlanItemKind.window || vItem.kind == PlanItemKind.bayWindow;
+        final vWindow = vItem.kind == PlanItemKind.window || vItem.kind == PlanItemKind.bayWindow;
         pCanvas.drawPath(
           _polygon([
             layout.point(pFloor, vSpan.x0, vSpan.y0, vSpan.bottom),

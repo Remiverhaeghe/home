@@ -177,8 +177,7 @@ double isoItemHeight(PlanItemKind pKind) => switch (pKind) {
 ({int x0, int y0, int x1, int y1, double bottom, double top}) isoOpeningSpan(PlanItem pItem) {
   final vBox = isoItemBox(pItem);
   final vHorizontal = !pItem.turned;
-  final vWindow =
-      pItem.kind == PlanItemKind.window || pItem.kind == PlanItemKind.bayWindow;
+  final vWindow = pItem.kind == PlanItemKind.window || pItem.kind == PlanItemKind.bayWindow;
 
   return (
     x0: vBox.left,
