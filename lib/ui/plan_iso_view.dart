@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import '../l10n/gen/app_localizations.dart';
 import '../logic/house_plan.dart';
 import '../logic/plan_devices.dart';
+import '../logic/plan_items.dart';
 import '../logic/plan_iso.dart';
 import 'plan_heat.dart';
 
@@ -188,6 +189,7 @@ class _IsoPainter extends CustomPainter {
           _label(pCanvas, vRoom.name, _screen(vCenter));
         }
       }
+      _items(pCanvas, vFloor, vEdge);
       for (final vDevice in plan.devices.where((pDevice) => pDevice.floor == vFloor.floor)) {
         final vAt = _screen(layout.point(vFloor, vDevice.x, vDevice.y));
         final vOn = onDevices.contains('${vDevice.kind.name}/${vDevice.ref}');
@@ -202,6 +204,55 @@ class _IsoPainter extends CustomPainter {
         Offset(pad + 30, vTop.dy + 6),
         style: style.copyWith(color: scheme.primary, fontWeight: FontWeight.bold),
       );
+    }
+  }
+
+  /// Meubles en petits blocs posés sur le sol, du fond vers l'avant ; portes et fenêtres en bande
+  /// colorée sur le mur.
+  void _items(Canvas pCanvas, IsoFloor pFloor, Paint pEdge) {
+    final vItems = plan.items.where((pItem) => pItem.floor == pFloor.floor).toList()
+      ..sort((pA, pB) => (pA.x + pA.y).compareTo(pB.x + pB.y));
+    for (final vItem in vItems) {
+      if (vItem.kind.isOpening) {
+        final vSpan = isoOpeningSpan(vItem);
+        final vWindow =
+            vItem.kind == PlanItemKind.window || vItem.kind == PlanItemKind.bayWindow;
+        pCanvas.drawPath(
+          _polygon([
+            layout.point(pFloor, vSpan.x0, vSpan.y0, vSpan.bottom),
+            layout.point(pFloor, vSpan.x1, vSpan.y1, vSpan.bottom),
+            layout.point(pFloor, vSpan.x1, vSpan.y1, vSpan.top),
+            layout.point(pFloor, vSpan.x0, vSpan.y0, vSpan.top),
+          ]),
+          Paint()..color = vWindow ? scheme.tertiary : scheme.secondary,
+        );
+        continue;
+      }
+      final vBox = isoItemBox(vItem);
+      final vHeight = isoItemHeight(vItem.kind);
+      final vRight = [
+        layout.point(pFloor, vBox.right, vBox.top, vHeight),
+        layout.point(pFloor, vBox.right, vBox.bottom, vHeight),
+        layout.point(pFloor, vBox.right, vBox.bottom),
+        layout.point(pFloor, vBox.right, vBox.top),
+      ];
+      final vFront = [
+        layout.point(pFloor, vBox.left, vBox.bottom, vHeight),
+        layout.point(pFloor, vBox.right, vBox.bottom, vHeight),
+        layout.point(pFloor, vBox.right, vBox.bottom),
+        layout.point(pFloor, vBox.left, vBox.bottom),
+      ];
+      final vTop = [
+        layout.point(pFloor, vBox.left, vBox.top, vHeight),
+        layout.point(pFloor, vBox.right, vBox.top, vHeight),
+        layout.point(pFloor, vBox.right, vBox.bottom, vHeight),
+        layout.point(pFloor, vBox.left, vBox.bottom, vHeight),
+      ];
+      pCanvas
+        ..drawPath(_polygon(vRight), Paint()..color = scheme.primaryContainer)
+        ..drawPath(_polygon(vFront), Paint()..color = scheme.secondaryContainer)
+        ..drawPath(_polygon(vTop), Paint()..color = scheme.surface)
+        ..drawPath(_polygon(vTop), pEdge);
     }
   }
 
