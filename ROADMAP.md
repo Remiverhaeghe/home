@@ -247,6 +247,9 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [ ] Pièce : objectif « prête à 19 h » sur le cadran
 - [x] Accueil : fond teinté selon l'état de la maison et bandeau de synthèse (plage de températures, ce qui chauffe). « Ce qui est ouvert » attend un état des Velux et du garage, que leurs boutons ne donnent pas
 - [x] Plan : pastilles d'alerte sur la pièce concernée (gel, fenêtre ouverte) sur l'accueil
+- [ ] Plan : pastille « Velux ouvert sous la pluie » (il faut relier l'état estimé du Velux à sa pièce et aux prévisions de pluie) et pastilles sur le plan complet
+- [x] Tablette murale : plan en grand (atténuation de nuit déjà faite)
+- [ ] Tablette murale : frise de la journée en grand
 - [x] Plan : pastille « Velux ouvert sous la pluie » (position estimée du Velux, pièce où il est posé, pluie du moment) sur le plan de l'accueil
 - [ ] Plan : pastilles sur le plan complet
 - [ ] Tablette murale : plan et frise en grand, atténuation de nuit

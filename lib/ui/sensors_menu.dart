@@ -236,6 +236,8 @@ extension SensorsMenu on SensorsScreen {
                 ac: acController!,
                 display: wallDisplay ?? PlatformWallDisplay(),
                 live: Listenable.merge([?onectaController, ?pelletController]),
+                plan: housePlan,
+                house: houseController?.house ?? const House(),
                 running: () => planDeviceInfos(
                   sensors: controller.sensors,
                   ac: acController,
