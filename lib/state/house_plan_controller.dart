@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import '../logic/house.dart';
 import '../logic/house_plan.dart';
+import '../logic/plan_devices.dart';
+import '../logic/plan_sketch.dart';
 import '../logic/plan_scenes.dart';
 import '../logic/room_ceiling.dart';
 import '../storage/house_plan_store.dart';
@@ -30,6 +32,17 @@ class HousePlanController extends ChangeNotifier {
     notifyListeners();
 
     return null;
+  }
+
+  /// Remplace le plan par le croquis de la maison (voir `sketchPlan`) ; les appareils dont le nom
+  /// correspond y sont posés.
+  Future<SketchResult> loadSketch(List<PlanDeviceInfo> pInfos) async {
+    final rResult = sketchPlan(_plan, pInfos);
+    _plan = rResult.plan;
+    await _store.save(_plan);
+    notifyListeners();
+
+    return rResult;
   }
 
   Future<PlanProblem?> addRoom({

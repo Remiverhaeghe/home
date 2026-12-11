@@ -128,6 +128,23 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
     await widget.controller.resetFrom(widget.house);
   }
 
+  /// Remplace le plan par le croquis de la maison, après confirmation quand un plan existe déjà.
+  Future<void> _sketch() async {
+    final vTexts = AppLocalizations.of(context);
+    if (!widget.controller.plan.isEmpty &&
+        !await confirmDialog(context, vTexts.housePlanSketchConfirm, vTexts.housePlanSketchApply)) {
+      return;
+    }
+    final vResult = await widget.controller.loadSketch(_infos);
+    if (mounted) {
+      _say(
+        vResult.missing.isEmpty
+            ? vTexts.housePlanSketchDone
+            : vTexts.housePlanSketchMissing(vResult.missing.join(', ')),
+      );
+    }
+  }
+
   Future<void> _dropped(PlanRoom pRoom, double pScale) async {
     final vDelta = _drag;
     setState(() {
@@ -218,6 +235,12 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                   onPressed: _export,
                 ),
               IconButton(
+                key: const Key('plan-sketch'),
+                tooltip: vTexts.housePlanSketch,
+                icon: const Icon(Icons.draw_outlined),
+                onPressed: _sketch,
+              ),
+              IconButton(
                 key: const Key('plan-reset'),
                 tooltip: vTexts.housePlanFromRooms,
                 icon: const Icon(Icons.refresh),
@@ -232,7 +255,7 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
             label: Text(vTexts.housePlanAddRoom),
           ),
           body: vPlan.isEmpty
-              ? _Empty(onAdd: () => _add(vFloor), onReset: _reset)
+              ? _Empty(onAdd: () => _add(vFloor), onReset: _reset, onSketch: _sketch)
               : _iso
               ? ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
@@ -422,10 +445,11 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
 }
 
 class _Empty extends StatelessWidget {
-  const _Empty({required this.onAdd, required this.onReset});
+  const _Empty({required this.onAdd, required this.onReset, required this.onSketch});
 
   final VoidCallback onAdd;
   final VoidCallback onReset;
+  final VoidCallback onSketch;
 
   @override
   Widget build(BuildContext pContext) {
@@ -438,6 +462,11 @@ class _Empty extends StatelessWidget {
           Text(vTexts.housePlanEmpty),
           const SizedBox(height: 12),
           FilledButton(onPressed: onAdd, child: Text(vTexts.housePlanAddRoom)),
+          TextButton(
+            key: const Key('plan-empty-sketch'),
+            onPressed: onSketch,
+            child: Text(vTexts.housePlanSketch),
+          ),
           TextButton(
             key: const Key('plan-empty-reset'),
             onPressed: onReset,
