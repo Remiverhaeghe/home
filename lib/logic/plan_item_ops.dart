@@ -191,12 +191,7 @@ HousePlan removeItemFrom(HousePlan pPlan, int pId) => pPlan.copyWith(
 /// Premier emplacement pour un élément ajouté depuis la liste : au centre de la pièce [room] ou, à
 /// défaut, de la première pièce de l'étage pour un meuble, au milieu de son mur du haut pour une ouverture, décalé selon ce qui y
 /// est déjà pour que des ajouts successifs ne se superposent pas. Null si l'étage n'a pas de pièce.
-({int x, int y})? itemDropSpot(
-  HousePlan pPlan,
-  int pFloor,
-  PlanItemKind pKind, {
-  String? room,
-}) {
+({int x, int y})? itemDropSpot(HousePlan pPlan, int pFloor, PlanItemKind pKind, {String? room}) {
   final vRoom = room == null ? pPlan.roomsOn(pFloor).firstOrNull : pPlan.roomNamed(room);
   if (vRoom == null) {
     return null;
