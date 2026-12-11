@@ -130,6 +130,7 @@ extension SensorsMenu on SensorsScreen {
                 sensors: controller,
                 onecta: onectaController,
                 house: houseController,
+                plan: planController,
               ),
             ),
           ),

@@ -83,7 +83,13 @@ class HeatingEntries extends StatelessWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _open(
                   pContext,
-                  (_) => AcScreen(controller: ac!, sensors: sensors, onecta: onecta, house: house),
+                  (_) => AcScreen(
+                    controller: ac!,
+                    sensors: sensors,
+                    onecta: onecta,
+                    house: house,
+                    plan: plan,
+                  ),
                 ),
               ),
             ),

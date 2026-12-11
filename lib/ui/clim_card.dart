@@ -35,6 +35,9 @@ class ClimCard extends StatelessWidget {
     required this.onQuickOn,
     required this.onLink,
     this.onRemove,
+    this.inPlan,
+    this.onPlan,
+    this.planNeedsSensor = false,
     this.loading = false,
     this.problem,
     this.power = false,
@@ -83,6 +86,15 @@ class ClimCard extends StatelessWidget {
 
   /// Null pour une clim qu'on ne retire pas d'ici (celles du compte : se déconnecter du compte).
   final Future<void> Function()? onRemove;
+
+  /// Vrai quand la clim a sa pièce dans le plan ; null quand l'écran n'a pas de plan à proposer.
+  final bool? inPlan;
+
+  /// Met la clim dans le plan (vrai) ou l'en retire (faux).
+  final Future<void> Function(bool pInPlan)? onPlan;
+
+  /// Vrai quand le plan n'agit que si un capteur est relié (clims du réseau de la maison).
+  final bool planNeedsSensor;
 
   Future<void> _run(BuildContext pContext, Future<bool> Function() pSend) async {
     // La commande part d'abord : quand on quitte l'écran juste après un appui, le contexte est déjà
@@ -238,6 +250,21 @@ class ClimCard extends StatelessWidget {
               ],
               onChanged: onLink,
             ),
+            if (onPlan != null)
+              SwitchListTile(
+                key: Key('clim-plan-$id'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(vTexts.acPlan),
+                subtitle: Text(
+                  inPlan != true
+                      ? vTexts.acPlanOff
+                      : planNeedsSensor && vLinked == null
+                      ? vTexts.acPlanNoSensor
+                      : vTexts.acPlanOn,
+                ),
+                value: inPlan ?? false,
+                onChanged: (pValue) => unawaited(onPlan!(pValue)),
+              ),
             if (vReading != null)
               Text(
                 vTexts.acSensorReading(

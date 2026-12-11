@@ -8,9 +8,11 @@ import '../logic/ac_units.dart';
 import '../logic/daikin.dart';
 import '../logic/onecta.dart';
 import '../logic/onecta_account.dart';
+import '../logic/onecta_plan.dart';
 import '../state/ac_controller.dart';
 import '../state/house_controller.dart';
 import '../state/onecta_controller.dart';
+import '../state/plan_controller.dart';
 import '../state/sensors_controller.dart';
 import 'clim_card.dart';
 import 'debounced_setpoint.dart';
@@ -24,6 +26,7 @@ class AcScreen extends StatefulWidget {
     required this.sensors,
     this.onecta,
     this.house,
+    this.plan,
     this.openBrowser,
   });
 
@@ -36,6 +39,9 @@ class AcScreen extends StatefulWidget {
 
   /// Pièces des capteurs : les clims liées à des capteurs d'une même pièce se suivent sous son nom.
   final HouseController? house;
+
+  /// Plan thermique : chaque clim peut y entrer ou en sortir d'ici, sans passer par l'écran du plan.
+  final PlanController? plan;
 
   /// Ouvre une adresse dans le navigateur pour la connexion au compte ; remplacé dans les tests.
   final Future<bool> Function(Uri pUri)? openBrowser;
@@ -155,7 +161,12 @@ class _AcScreenState extends State<AcScreen> {
       )) ...[
         if (vGroup.room != null) _roomTitle(vGroup.room!),
         for (final vClim in vGroup.items) ...[
-          OnectaClimCard(clim: vClim, controller: vOnecta, sensors: widget.sensors),
+          OnectaClimCard(
+            clim: vClim,
+            controller: vOnecta,
+            sensors: widget.sensors,
+            plan: widget.plan,
+          ),
           const SizedBox(height: 12),
         ],
       ],
@@ -244,6 +255,7 @@ class _AcScreenState extends State<AcScreen> {
           widget.controller,
           widget.sensors,
           if (widget.onecta != null) widget.onecta!,
+          if (widget.plan != null) widget.plan!,
         ]),
         builder: (pContext, _) {
           final vUnits = widget.controller.units;
@@ -274,6 +286,7 @@ class _AcScreenState extends State<AcScreen> {
                     controller: widget.controller,
                     sensors: widget.sensors,
                     quickSetpoint: widget.onecta?.quickSetpoint ?? onectaQuickSetpoint,
+                    plan: widget.plan,
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -402,8 +415,10 @@ class AcCard extends StatelessWidget {
     required this.controller,
     required this.sensors,
     required this.quickSetpoint,
+    this.plan,
   });
 
+  final PlanController? plan;
   final AcUnit unit;
   final AcController controller;
   final SensorsController sensors;
@@ -449,6 +464,9 @@ class AcCard extends StatelessWidget {
       onQuickOn: () => _quickOn(vControl?.mode),
       onLink: (pName) => unawaited(controller.linkSensor(unit.host, pName)),
       onRemove: () => controller.remove(unit.host),
+      inPlan: plan == null ? null : plan!.roomOf(unit.host) != null,
+      onPlan: plan == null ? null : (pIn) => plan!.setInPlan(unit.host, pInPlan: pIn),
+      planNeedsSensor: true,
     );
   }
 }
@@ -477,8 +495,10 @@ class OnectaClimCard extends StatelessWidget {
     required this.clim,
     required this.controller,
     required this.sensors,
+    this.plan,
   });
 
+  final PlanController? plan;
   final OnectaClim clim;
   final OnectaController controller;
   final SensorsController sensors;
@@ -516,5 +536,7 @@ class OnectaClimCard extends StatelessWidget {
         ) !=
         null,
     onLink: (pName) => unawaited(controller.linkSensor(clim, pName)),
+    inPlan: plan == null ? null : plan!.roomOf(onectaHostOf(clim)) != null,
+    onPlan: plan == null ? null : (pIn) => plan!.setInPlan(onectaHostOf(clim), pInPlan: pIn),
   );
 }

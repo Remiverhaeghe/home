@@ -1,0 +1,1 @@
+Écran des climatisations : chaque carte, sur le réseau de la maison comme dans le compte Onecta, a un interrupteur « Piloter par le plan ». Il crée la pièce de la clim dans le plan thermique avec le planning de départ, ou la retire, sans passer par l'écran du plan. La carte dit si la clim est hors plan, pilotée, ou pilotée mais sans capteur relié (clims du réseau).
