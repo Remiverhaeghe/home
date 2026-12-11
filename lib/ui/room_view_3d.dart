@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/heat_field.dart';
 import '../logic/house_plan.dart';
+import '../logic/plan_items.dart';
+import '../logic/plan_iso.dart' show isoItemBox, isoOpeningSpan;
 import '../logic/room_3d.dart';
 
 /// La pièce en perspective, qu'on fait tourner du doigt : le sol coloré par le champ de chaleur,
@@ -16,7 +18,11 @@ class RoomView3d extends StatefulWidget {
     required this.room,
     required this.ceiling,
     this.spread = 0,
+    this.items = const [],
   });
+
+  /// Meubles et ouvertures de la pièce, dessinés en blocs et en bandes sur les murs.
+  final List<PlanItem> items;
 
   final HeatField field;
   final PlanRoom room;
@@ -62,6 +68,9 @@ class _RoomView3dState extends State<RoomView3d> {
                   room: widget.room,
                   ceiling: widget.ceiling,
                   spread: widget.spread,
+                  items: widget.items,
+                  furniture: Theme.of(pContext).colorScheme.secondaryContainer,
+                  opening: Theme.of(pContext).colorScheme.tertiary,
                   camera: _camera,
                 ),
               ),
@@ -90,9 +99,15 @@ class _Room3dPainter extends CustomPainter {
     required this.room,
     required this.ceiling,
     required this.spread,
+    required this.items,
+    required this.furniture,
+    required this.opening,
     required this.camera,
   });
 
+  final List<PlanItem> items;
+  final Color furniture;
+  final Color opening;
   final HeatField field;
   final PlanRoom room;
   final double ceiling;
@@ -161,6 +176,75 @@ class _Room3dPainter extends CustomPainter {
       });
     for (final vWall in vSorted) {
       _paintWall(pCanvas, vWall, vHeight, vCenter, vRadius, screen);
+    }
+    _paintItems(pCanvas, vCenter, vRadius, screen);
+  }
+
+  /// Meubles du plus loin au plus proche : chaque bloc dessine ses faces de la plus lointaine à la
+  /// plus proche. Une porte ou une fenêtre est une bande posée sur son mur.
+  void _paintItems(
+    Canvas pCanvas,
+    Pt3 pCenter,
+    double pRadius,
+    Offset Function(double, double, double) pScreen,
+  ) {
+    double depthOf(double pX, double pY, double pZ) =>
+        camera.project(Pt3(pX, pY, pZ), pCenter, radius: pRadius, scale: 1).depth;
+    final vSorted = [...items]
+      ..sort((pA, pB) => depthOf(pB.x.toDouble(), pB.y.toDouble(), 0).compareTo(
+        depthOf(pA.x.toDouble(), pA.y.toDouble(), 0),
+      ));
+    final vEdge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = Colors.white.withValues(alpha: 0.7);
+    for (final vItem in vSorted) {
+      if (vItem.kind.isOpening) {
+        final vSpan = isoOpeningSpan(vItem);
+        final vPath = Path()
+          ..addPolygon([
+            pScreen(vSpan.x0.toDouble(), vSpan.y0.toDouble(), vSpan.bottom),
+            pScreen(vSpan.x1.toDouble(), vSpan.y1.toDouble(), vSpan.bottom),
+            pScreen(vSpan.x1.toDouble(), vSpan.y1.toDouble(), vSpan.top + 1200),
+            pScreen(vSpan.x0.toDouble(), vSpan.y0.toDouble(), vSpan.top + 1200),
+          ], true);
+        pCanvas
+          ..drawPath(vPath, Paint()..color = opening.withValues(alpha: 0.55))
+          ..drawPath(vPath, vEdge);
+        continue;
+      }
+      final vBox = isoItemBox(vItem);
+      final vBase = room3dItemBase(vItem.kind);
+      final vTop = room3dItemTop(vItem.kind);
+      final vFaces = <(List<Offset>, double, double)>[];
+      void face(List<(int, int, double)> pPoints, double pShade) {
+        final vDepth =
+            pPoints
+                .map((pPoint) => depthOf(pPoint.$1.toDouble(), pPoint.$2.toDouble(), pPoint.$3))
+                .reduce((pA, pB) => pA + pB) /
+            pPoints.length;
+        vFaces.add((
+          [for (final vPoint in pPoints) pScreen(vPoint.$1.toDouble(), vPoint.$2.toDouble(), vPoint.$3)],
+          vDepth,
+          pShade,
+        ));
+      }
+
+      face([(vBox.left, vBox.top, vTop), (vBox.right, vBox.top, vTop), (vBox.right, vBox.bottom, vTop), (vBox.left, vBox.bottom, vTop)], 1);
+      face([(vBox.left, vBox.top, vBase), (vBox.right, vBox.top, vBase), (vBox.right, vBox.top, vTop), (vBox.left, vBox.top, vTop)], 0.7);
+      face([(vBox.left, vBox.bottom, vBase), (vBox.right, vBox.bottom, vBase), (vBox.right, vBox.bottom, vTop), (vBox.left, vBox.bottom, vTop)], 0.8);
+      face([(vBox.left, vBox.top, vBase), (vBox.left, vBox.bottom, vBase), (vBox.left, vBox.bottom, vTop), (vBox.left, vBox.top, vTop)], 0.6);
+      face([(vBox.right, vBox.top, vBase), (vBox.right, vBox.bottom, vBase), (vBox.right, vBox.bottom, vTop), (vBox.right, vBox.top, vTop)], 0.9);
+      vFaces.sort((pA, pB) => pB.$2.compareTo(pA.$2));
+      for (final vFace in vFaces) {
+        final vPath = Path()..addPolygon(vFace.$1, true);
+        pCanvas
+          ..drawPath(
+            vPath,
+            Paint()..color = Color.lerp(Colors.black, furniture, vFace.$3)!.withValues(alpha: 0.92),
+          )
+          ..drawPath(vPath, vEdge);
+      }
     }
   }
 
@@ -272,5 +356,6 @@ class _Room3dPainter extends CustomPainter {
       pOld.field != field ||
       pOld.room != room ||
       pOld.ceiling != ceiling ||
-      pOld.spread != spread;
+      pOld.spread != spread ||
+      pOld.items != items;
 }

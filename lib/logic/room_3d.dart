@@ -6,6 +6,7 @@ library;
 import 'dart:math' as math;
 
 import 'house_plan.dart';
+import 'plan_items.dart';
 
 /// Un point de l'espace.
 class Pt3 {
@@ -130,3 +131,20 @@ List<WallSegment> roomWalls(PlanRoom pRoom) {
 
   return rWalls;
 }
+
+/// Hauteur du dessus d'un meuble dans la vue 3D, en millimètres au-dessus du sol. Une clim est
+/// accrochée haut sur le mur : son bas est donné par [room3dItemBase].
+double room3dItemTop(PlanItemKind pKind) => switch (pKind) {
+  PlanItemKind.rectTable || PlanItemKind.roundTable => 750,
+  PlanItemKind.chair => 900,
+  PlanItemKind.sofa => 850,
+  PlanItemKind.bed => 550,
+  PlanItemKind.shelf => 1800,
+  PlanItemKind.stairs => 1500,
+  PlanItemKind.airConditioner => 2200,
+  PlanItemKind.pelletStove => 1000,
+  _ => 600,
+};
+
+/// Hauteur du bas d'un meuble : au sol, sauf la clim, fixée en haut du mur.
+double room3dItemBase(PlanItemKind pKind) => pKind == PlanItemKind.airConditioner ? 1900 : 0;

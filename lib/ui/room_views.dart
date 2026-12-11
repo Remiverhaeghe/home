@@ -97,6 +97,7 @@ class RoomViews extends StatelessWidget {
           room: vRoom,
           ceiling: ceiling ?? heatDefaultCeiling,
           spread: heatStratPerMeter * (ceiling ?? heatDefaultCeiling),
+          items: plan.itemsIn(vRoom.name),
         ),
         const SizedBox(height: 4),
         Text(vTexts.roomViews3dHint, style: vTheme.labelSmall),
