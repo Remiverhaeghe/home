@@ -107,8 +107,14 @@ void main() {
       final vOk = parseBackdrop({'floor': 1, 'x': 0, 'y': 0, 'width': 5000, 'aspect': 2});
       expect(vOk!.opacity, 0.5);
       expect(
-        parseBackdrop({'floor': 1, 'x': 0, 'y': 0, 'width': 5000, 'aspect': 2, 'opacity': 9})!
-            .opacity,
+        parseBackdrop({
+          'floor': 1,
+          'x': 0,
+          'y': 0,
+          'width': 5000,
+          'aspect': 2,
+          'opacity': 9,
+        })!.opacity,
         backdropMaxOpacity,
       );
     });
