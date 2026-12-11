@@ -48,7 +48,12 @@ void main() {
   });
 
   test('demain ne compte que les jours choisis', () {
-    expect(json([_timer(7 * 60, pDays: {1})], DateTime(2026, 12, 7, 23)), isNull);
+    expect(
+      json([
+        _timer(7 * 60, pDays: {1}),
+      ], DateTime(2026, 12, 7, 23)),
+      isNull,
+    );
   });
 
   test('sans programmation, aucun fichier', () {

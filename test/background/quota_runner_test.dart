@@ -18,9 +18,11 @@ void main() {
   });
   tearDown(() => vFolder.deleteSync(recursive: true));
 
-  Future<void> spent(int pUsed) => FileOnectaStore(
-    File('${vFolder.path}/onecta.json'),
-  ).save(OnectaData(budget: OnectaBudget(day: OnectaBudget.dayKey(vNow), used: pUsed)));
+  Future<void> spent(int pUsed) => FileOnectaStore(File('${vFolder.path}/onecta.json')).save(
+    OnectaData(
+      budget: OnectaBudget(day: OnectaBudget.dayKey(vNow), used: pUsed),
+    ),
+  );
 
   Future<bool> run() => sendQuotaAlertIfDue(pFolder: vFolder, pNow: vNow, pNotifier: vNotifier);
 
