@@ -5,12 +5,15 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/alerts.dart';
+import '../logic/house.dart';
 import '../logic/plan_devices.dart';
 import '../logic/wall_modes.dart';
 import '../logic/wall_tiles.dart';
 import '../state/ac_controller.dart';
+import '../state/house_plan_controller.dart';
 import '../state/sensors_controller.dart';
 import 'debounced_setpoint.dart';
+import 'dashboard_plan_block.dart';
 import 'theme.dart';
 import 'wall_display.dart';
 import 'units_scope.dart';
@@ -27,6 +30,8 @@ class WallScreen extends StatefulWidget {
     required this.display,
     this.running,
     this.live,
+    this.plan,
+    this.house = const House(),
     this.clock = DateTime.now,
   });
 
@@ -41,6 +46,11 @@ class WallScreen extends StatefulWidget {
   /// Ce qui fait changer cette liste en plus des capteurs et des clims locales (Onecta, poêle).
   final Listenable? live;
 
+  /// Plan de la maison : quand il est dessiné, un bouton remplace les tuiles par le plan en grand,
+  /// chaque pièce colorée par sa température.
+  final HousePlanController? plan;
+  final House house;
+
   /// Heure courante ; remplacée dans les tests.
   final DateTime Function() clock;
 
@@ -50,6 +60,7 @@ class WallScreen extends StatefulWidget {
 
 class _WallScreenState extends State<WallScreen> {
   Timer? _timer;
+  var _showPlan = false;
 
   @override
   void initState() {
@@ -105,6 +116,15 @@ class _WallScreenState extends State<WallScreen> {
                         style: vTheme.titleLarge,
                       ),
                     ),
+                    if (widget.plan != null && !widget.plan!.plan.isEmpty)
+                      IconButton.filledTonal(
+                        key: const Key('wall-plan-toggle'),
+                        tooltip: _showPlan ? vTexts.wallShowTiles : vTexts.wallShowPlan,
+                        iconSize: 32,
+                        icon: Icon(_showPlan ? Icons.grid_view : Icons.map_outlined),
+                        onPressed: () => setState(() => _showPlan = !_showPlan),
+                      ),
+                    if (widget.plan != null && !widget.plan!.plan.isEmpty) const SizedBox(width: 8),
                     IconButton.filledTonal(
                       tooltip: vTexts.wallClose,
                       iconSize: 32,
@@ -116,51 +136,70 @@ class _WallScreenState extends State<WallScreen> {
                 _AlertBanner(sensors: widget.sensors, now: vNow),
                 const SizedBox(height: 12),
                 Expanded(
-                  child: ListenableBuilder(
-                    listenable: Listenable.merge([widget.sensors, widget.ac]),
-                    builder: (pContext, _) {
-                      final vTiles = buildWallTiles(
-                        pSensors: widget.sensors.sensors,
-                        pUnits: widget.ac.units,
-                        pControls: widget.ac.controls,
-                        pNow: widget.clock(),
-                      );
-                      if (vTiles.isEmpty) {
-                        return Center(child: Text(vTexts.wallEmpty, style: vTheme.titleLarge));
-                      }
-
-                      final vPages = wallPageCount(vTiles.length);
-                      final vPage = wallPageAt(vTiles.length, widget.clock());
-                      final vShown = wallPage(vTiles, vPage);
-
-                      return Column(
-                        children: [
-                          Expanded(
-                            child: GridView.builder(
-                              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                                maxCrossAxisExtent: 420,
-                                mainAxisExtent: 300,
-                                mainAxisSpacing: 12,
-                                crossAxisSpacing: 12,
-                              ),
-                              itemCount: vShown.length,
-                              itemBuilder: (_, pIndex) => _WallTileCard(
-                                tile: vShown[pIndex],
-                                onPower: (pOn) => _command(
-                                  () => widget.ac.setPower(vShown[pIndex].host!, pOn: pOn),
-                                ),
-                                onSetpoint: (pDegrees) => _command(
-                                  () => widget.ac.setSetpoint(vShown[pIndex].host!, pDegrees),
-                                ),
-                              ),
+                  child: _showPlan && widget.plan != null
+                      ? ListenableBuilder(
+                          listenable: Listenable.merge([widget.sensors, widget.ac, ?widget.live]),
+                          builder: (pContext, _) => SingleChildScrollView(
+                            child: DashboardPlanBlock(
+                              plan: widget.plan,
+                              sensors: widget.sensors.sensors,
+                              house: widget.house,
+                              onOpen: null,
+                              infos: widget.running?.call() ?? const [],
+                              height: 520,
                             ),
                           ),
-                          if (vPages > 1)
-                            Text(vTexts.wallPage(vPage + 1, vPages), key: const Key('wall-page')),
-                        ],
-                      );
-                    },
-                  ),
+                        )
+                      : ListenableBuilder(
+                          listenable: Listenable.merge([widget.sensors, widget.ac]),
+                          builder: (pContext, _) {
+                            final vTiles = buildWallTiles(
+                              pSensors: widget.sensors.sensors,
+                              pUnits: widget.ac.units,
+                              pControls: widget.ac.controls,
+                              pNow: widget.clock(),
+                            );
+                            if (vTiles.isEmpty) {
+                              return Center(
+                                child: Text(vTexts.wallEmpty, style: vTheme.titleLarge),
+                              );
+                            }
+
+                            final vPages = wallPageCount(vTiles.length);
+                            final vPage = wallPageAt(vTiles.length, widget.clock());
+                            final vShown = wallPage(vTiles, vPage);
+
+                            return Column(
+                              children: [
+                                Expanded(
+                                  child: GridView.builder(
+                                    gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                                      maxCrossAxisExtent: 420,
+                                      mainAxisExtent: 300,
+                                      mainAxisSpacing: 12,
+                                      crossAxisSpacing: 12,
+                                    ),
+                                    itemCount: vShown.length,
+                                    itemBuilder: (_, pIndex) => _WallTileCard(
+                                      tile: vShown[pIndex],
+                                      onPower: (pOn) => _command(
+                                        () => widget.ac.setPower(vShown[pIndex].host!, pOn: pOn),
+                                      ),
+                                      onSetpoint: (pDegrees) => _command(
+                                        () => widget.ac.setSetpoint(vShown[pIndex].host!, pDegrees),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                if (vPages > 1)
+                                  Text(
+                                    vTexts.wallPage(vPage + 1, vPages),
+                                    key: const Key('wall-page'),
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
                 ),
                 if (widget.running != null)
                   ListenableBuilder(

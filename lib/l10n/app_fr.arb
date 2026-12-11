@@ -666,6 +666,8 @@
   "wallTurnOff": "Éteindre",
   "wallPage": "Page {page} sur {total}",
   "@wallPage": {"placeholders": {"page": {"type": "int"}, "total": {"type": "int"}}},
+  "wallShowPlan": "Voir le plan de la maison",
+  "wallShowTiles": "Voir les pièces",
   "relayTitle": "Garage et Velux",
   "garageOpen": "Garage",
   "garageTitle": "Porte de garage",

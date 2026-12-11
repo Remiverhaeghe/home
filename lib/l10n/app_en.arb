@@ -604,6 +604,8 @@
   "wallTurnOn": "Turn on",
   "wallTurnOff": "Turn off",
   "wallPage": "Page {page} of {total}",
+  "wallShowPlan": "Show the house plan",
+  "wallShowTiles": "Show the rooms",
   "relayTitle": "Garage and roof windows",
   "garageOpen": "Garage",
   "garageTitle": "Garage door",
