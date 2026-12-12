@@ -27,9 +27,7 @@ void main() {
       Reading(at: DateTime(2026, 12, pDay, pHour, pMinute), temp: 20, humidity: 50);
 
   Future<void> open(WidgetTester pTester, List<Reading> pReadings, String pName) async {
-    await pTester.runAsync(
-      () => vFiles.saveFollowed([FollowedDevice(id: 'x', name: pName)]),
-    );
+    await pTester.runAsync(() => vFiles.saveFollowed([FollowedDevice(id: 'x', name: pName)]));
     final vSensors = SensorsController(
       MemorySensorStore([Sensor(name: pName, readings: pReadings)]),
     );
