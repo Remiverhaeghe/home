@@ -30,12 +30,7 @@ class BatteryIcon extends StatelessWidget {
 
     return Tooltip(
       message: vTexts.batteryTooltip(vLabel),
-      child: Icon(
-        vIcon,
-        color: vColor,
-        size: size,
-        semanticLabel: vTexts.batteryTooltip(vLabel),
-      ),
+      child: Icon(vIcon, color: vColor, size: size, semanticLabel: vTexts.batteryTooltip(vLabel)),
     );
   }
 }
