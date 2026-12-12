@@ -275,7 +275,20 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Archive chiffrée : clé de récupération, test de restauration, rappel tous les 90 jours, changement de clé, poids et purge des archives
 - [x] Fiabilité : remises à zéro de la liaison comptées, dernière lecture dans l'alerte « capteur muet », carte jour × heure par capteur, état des sauvegardes dans Santé des lectures
 - [x] Qualité : garde-fou de 1000 lignes en CI, journal enregistrable sans adresses ni noms, `tool/mutations.py` (test de mutation lancé à la main sur `lib/logic/`)
-- [ ] Récupération automatique prudente de l'historique quand un trou est détecté, et bouton « Combler » depuis Santé des lectures
-- [ ] Niveau de batterie des capteurs : attend une capture Bluetooth de l'appli du fabricant avec l'écran de détail d'un capteur ouvert
+- [x] Bouton « Combler » depuis Santé des lectures (historique du capteur sur les trous détectés)
+- [ ] Récupération de l'historique en arrière-plan : le service n'a pas le contrôleur des capteurs, à reprendre
+- [x] Niveau de pile des capteurs : lu dans l'annonce Bluetooth (« pleine » confirmée sur les TP357S ; « moyenne » et « faible » restent à confirmer sur un capteur dont la pile baisse)
 - [ ] Pont vers le PC chiffré : le récepteur Python n'a pas X25519 dans sa bibliothèque standard
-- [ ] Écart entre deux capteurs d'une pièce, poêle contre clim, carte de réception par pièce (demande le RSSI dans l'interface Bluetooth)
+- [ ] Écart entre deux capteurs d'une pièce, poêle contre clim
+
+## Évolutions du 12 et 13 décembre 2026 (icônes, piles, courbes, ventilation)
+
+- [x] Icônes des pièces : 22 icônes, choix automatique d'après le nom, changement par appui long sur la liste ou par le bouton de la fiche d'une pièce (`room_icons.dart`)
+- [x] Icône de pile sur les capteurs, à la place du texte ; notification une fois par jour quand un capteur annonce une pile faible
+- [x] Santé des lectures, « Signal et piles » : force du signal Bluetooth par capteur sur 24 heures, durée des paliers de pile et estimation du prochain changement après une première baisse
+- [x] Entretien des capteurs, « Ce que disent les courbes » : refroidissement de nuit par pièce, décalage entre deux pièces, propagation du froid d'une fenêtre, nuits qui ressemblent à une pièce occupée (des indices, pas des mesures)
+- [x] Icônes des modes sur la carte de clim
+- [x] Clims du compte Onecta : vitesse du ventilateur et sens du flux d'air, pour ce que l'unité annonce comme modifiable (journal `fanControl` du 13 décembre)
+- [ ] Refroidissement de nuit ramené à un degré d'écart avec l'extérieur : calcul écrit, à brancher à la température extérieure archivée
+- [ ] Table unique d'icônes et de couleurs pour les alertes et les états (ok, à surveiller, alerte, muet, hors ligne, pile faible)
+- [ ] Liste complète des réglages de ventilation pour les modes autres qu'« auto » : attend un second journal
