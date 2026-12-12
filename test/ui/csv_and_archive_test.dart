@@ -152,6 +152,10 @@ void main() {
     await pTester.pump();
 
     expect(await pTester.runAsync(vFiles.archiveKey), isNotNull);
+    for (var vTry = 0; vTry < 10; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await pTester.pump();
+    }
     expect(find.textContaining('L\'archive est chiffrée'), findsOneWidget);
   });
 
@@ -168,8 +172,10 @@ void main() {
     });
     await pTester.pump();
     await pTester.tap(find.text('Annuler'));
-    await pTester.pump();
-    await pTester.pump();
+    for (var vTry = 0; vTry < 10; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await pTester.pump();
+    }
 
     expect(await pTester.runAsync(vFiles.archiveKey), isNull);
     expect(find.textContaining('écrite en clair'), findsOneWidget);
