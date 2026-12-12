@@ -1901,6 +1901,7 @@
   "aboutLogTitle": "Journal des erreurs",
   "aboutLogEmpty": "Aucune erreur pour le moment.",
   "aboutSave": "Enregistrer le journal",
+  "aboutSaveAnonymous": "Enregistrer sans adresses ni noms",
   "aboutClear": "Vider",
   "aboutSaved": "Journal enregistré.",
   "logsOpen": "Journaux",
