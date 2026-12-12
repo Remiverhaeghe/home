@@ -19,8 +19,7 @@ class RoomIconsController extends ChangeNotifier {
   }
 
   /// Icône de la pièce : le choix, sinon celle que son nom évoque.
-  RoomIconKey iconOf(String pRoom) =>
-      roomIconKeyOf(_chosen[_key(pRoom)]) ?? guessRoomIcon(pRoom);
+  RoomIconKey iconOf(String pRoom) => roomIconKeyOf(_chosen[_key(pRoom)]) ?? guessRoomIcon(pRoom);
 
   /// Le choix de l'utilisateur, null quand la pièce prend l'icône devinée.
   RoomIconKey? chosenOf(String pRoom) => roomIconKeyOf(_chosen[_key(pRoom)]);
