@@ -152,6 +152,16 @@ class _AcScreenState extends State<AcScreen> {
         Text(pTexts.onectaNoClims),
       if (vOnecta.connected) ...[
         Text(pTexts.onectaUsed(vOnecta.usedToday, OnectaBudget.limit)),
+        if (vOnecta.lastPoll != null)
+          Text(
+            pTexts.onectaLastPoll(
+              MaterialLocalizations.of(context).formatTimeOfDay(
+                TimeOfDay.fromDateTime(vOnecta.lastPoll!.toLocal()),
+                alwaysUse24HourFormat: true,
+              ),
+            ),
+            key: const Key('ac-cloud-last-poll'),
+          ),
         const SizedBox(height: 8),
       ],
       for (final vGroup in groupByRoom(

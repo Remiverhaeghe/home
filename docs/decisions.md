@@ -1174,4 +1174,9 @@ Décision : à chaque lecture, un changement de marche, de mode ou de consigne q
 Contexte : les journaux du 5 au 12 décembre montrent des interruptions du relevé de 1 à 12 heures. Pendant ces tours, les quatre connexions finissent en délai dépassé sans qu'aucun état de connexion (même « connecting ») ne remonte, et l'écoute des annonces n'entend aucun capteur. Les tours qui réussissent remontent toujours des états. Appli ouverte, tout repart.
 Décision : un tour où aucun capteur ne répond et où aucun état de connexion ne remonte est dit bloqué ; après deux tours bloqués de suite, la liaison du service est remise à zéro (`deinitialize` puis `initialize` du plugin) et le journal le note.
 Écarté : relancer le Bluetooth du téléphone (pas permis à une appli) ; réveiller le téléphone (consomme la pile). Reste à confirmer sur le téléphone : si la remise à zéro suffit, les interruptions longues disparaissent ; sinon la cause est côté Android (économie d'énergie, analyse sans filtre écran éteint) et le journal dira ce qu'il en est.
+## 2026-12-12 : changement hors de l'appli sur les clims du cloud
+
+Contexte : une clim réglée à la télécommande n'était repérée que sur le réseau local ; pour le cloud Daikin, l'écran pouvait montrer un état vieux d'une heure sans le dire.
+Décision : à chaque lecture, l'état est comparé à la lecture précédente de moins de 30 minutes. Un écart sans commande de l'appli ou du service d'arrière-plan depuis cette lecture (journal partagé) est noté « hors de l'appli » et met la clim en pause du plan 3 heures. L'heure de la dernière lecture est affichée.
+Écarté : comparer avec l'état enregistré après une longue absence (trop de gestes possibles entre-temps, dont ceux du service) ; lire plus souvent (limite de requêtes du jour de Daikin).
 

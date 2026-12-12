@@ -1,0 +1,2 @@
+- Clims du cloud Daikin : l'écran des clims affiche l'heure de la dernière lecture, et le journal détaillé note à chaque lecture l'état annoncé par le cloud (marche, mode, consigne, température de la pièce).
+- Clims du cloud : un réglage différent de la lecture précédente, sans commande de l'appli ni du plan, est noté dans l'historique comme « hors de l'appli » (télécommande, appli de Daikin), et le plan laisse la clim tranquille 3 heures comme après un geste manuel.

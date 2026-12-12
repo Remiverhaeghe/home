@@ -21,6 +21,18 @@ void main() {
     expect(vHeld, {'Salon canapé', 'Chambre'});
   });
 
+  test('une clim changée hors de l\'appli est aussi mise de côté', () {
+    final vHeld = manuallyHeldClims([
+      _entry(
+        const Duration(minutes: 5),
+        'clim Salle de bain : marche, consigne 28,0 °C',
+        pSource: CommandSource.external,
+      ),
+    ], _now);
+
+    expect(vHeld, {'Salle de bain'});
+  });
+
   test('au bout de trois heures, le plan reprend la main', () {
     final vHeld = manuallyHeldClims([_entry(manualHold, 'clim Salon canapé : arrêt')], _now);
 

@@ -23,6 +23,9 @@ class _FakeLink implements OnectaLink {
   final sent = <String>[];
   var expiresIn = const Duration(hours: 1);
 
+  /// État renvoyé à la prochaine lecture, à la place du salon éteint à 20 °C.
+  List<OnectaClim>? next;
+
   /// Retient l'envoi d'une commande tant qu'il n'est pas terminé, pour voir l'état entre-temps.
   Completer<void>? gate;
   late DateTime Function() now;
@@ -57,16 +60,17 @@ class _FakeLink implements OnectaLink {
       throw failure!;
     }
 
-    return const [
-      OnectaClim(
-        deviceId: 'd',
-        embeddedId: 'climateControl',
-        name: 'Salon',
-        on: false,
-        mode: OnectaMode.heating,
-        setpoint: 20,
-      ),
-    ];
+    return next ??
+        const [
+          OnectaClim(
+            deviceId: 'd',
+            embeddedId: 'climateControl',
+            name: 'Salon',
+            on: false,
+            mode: OnectaMode.heating,
+            setpoint: 20,
+          ),
+        ];
   }
 
   @override
@@ -468,5 +472,83 @@ void main() {
     await vController.forget();
     expect(vController.hasCredentials, isFalse);
     expect(vStore.saved.credentials, isNull);
+  });
+
+  group('changements hors de l\'appli', () {
+    const salonChaud = OnectaClim(
+      deviceId: 'd',
+      embeddedId: 'climateControl',
+      name: 'Salon',
+      on: true,
+      mode: OnectaMode.heating,
+      setpoint: 28,
+    );
+
+    late CommandLog vLog;
+
+    setUp(() async {
+      vLog = CommandLog(MemoryCommandStore());
+      vController = OnectaController(
+        vStore,
+        vLink,
+        clock: () => vNow,
+        random: Random(1),
+        commands: vLog,
+      );
+      await connect();
+    });
+
+    test(
+      'un réglage différent à la lecture suivante est noté, sans commande de l\'appli',
+      () async {
+        vLink.next = const [salonChaud];
+        vNow = vNow.add(const Duration(minutes: 10));
+        await vController.refreshClims(pForce: true);
+
+        expect(vLog.history, hasLength(1));
+        expect(vLog.history.single.text, 'clim Salon : marche, consigne 28,0 °C');
+        expect(vLog.history.single.source, CommandSource.external);
+      },
+    );
+
+    test('un réglage qui n\'a pas changé ne note rien', () async {
+      vNow = vNow.add(const Duration(minutes: 10));
+      await vController.refreshClims(pForce: true);
+
+      expect(vLog.history, isEmpty);
+    });
+
+    test('une commande de l\'appli explique le changement', () async {
+      await vController.setPower(vController.clims.single, pOn: true);
+      vLink.next = const [salonChaud];
+      vNow = vNow.add(const Duration(minutes: 5));
+      await vController.refreshClims(pForce: true);
+
+      expect(vLog.history.where((pEntry) => pEntry.source == CommandSource.external), isEmpty);
+    });
+
+    test('après une longue absence, l\'écart n\'est pas attribué à l\'extérieur', () async {
+      vLink.next = const [salonChaud];
+      vNow = vNow.add(const Duration(hours: 3));
+      await vController.refreshClims(pForce: true);
+
+      expect(vLog.history, isEmpty);
+    });
+
+    test('une clim hors ligne ne compte pas', () async {
+      vLink.next = [
+        const OnectaClim(
+          deviceId: 'd',
+          embeddedId: 'climateControl',
+          name: 'Salon',
+          on: true,
+          online: false,
+        ),
+      ];
+      vNow = vNow.add(const Duration(minutes: 10));
+      await vController.refreshClims(pForce: true);
+
+      expect(vLog.history, isEmpty);
+    });
   });
 }
