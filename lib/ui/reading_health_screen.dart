@@ -240,7 +240,20 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
       child: ListTile(
         leading: _badge(vIcon, vColor),
         title: Text(pTexts.healthSensors(vSummary.answering, vSummary.total)),
-        subtitle: vRate == null ? null : Text(pTexts.healthToday((vRate * 100).round())),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (vRate != null) Text(pTexts.healthToday((vRate * 100).round())),
+            if (pHealth.resetsOver(7, widget.clock()) > 0)
+              Text(
+                pTexts.healthResets(
+                  pHealth.resetsOver(7, widget.clock()),
+                  pHealth.resetsToday(widget.clock()),
+                ),
+                key: const Key('health-resets'),
+              ),
+          ],
+        ),
       ),
     );
   }
