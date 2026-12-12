@@ -38,6 +38,9 @@ void main() {
     expect(vLink.probed, ['x']);
     expect(find.textContaining('écriture sans réponse'), findsOneWidget);
 
+    // La barre de progression anime l'écran tant que le relevé tourne
+    vLink.probeLines.add('relevé terminé');
+    await pTester.pump();
     await pTester.tap(find.byKey(const Key('diagnostic-probe-send')));
     await pTester.pumpAndSettle();
 
@@ -45,7 +48,7 @@ void main() {
     expect(vPc.sent.single.$2, 'home-tp357-sonde-20261212-130102.txt');
     final vText = utf8.decode(vPc.sent.single.$3);
     expect(vText, contains('capteur : TP357S (1234)'));
-    expect(vText, contains('lignes : 2'));
+    expect(vText, contains('lignes : 3'));
     expect(vText, contains('notification 2b10 : c2 00 00 c9 00 2c 2c'));
   });
 
