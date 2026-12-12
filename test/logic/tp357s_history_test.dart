@@ -38,10 +38,14 @@ void main() {
     final vNewest = vReadings.last;
     expect(vNewest.temp, 20.1);
     expect(vNewest.humidity, 44);
-    final vAt1256 = vReadings.firstWhere((pReading) => pReading.at == DateTime(2026, 12, 12, 12, 56));
+    final vAt1256 = vReadings.firstWhere(
+      (pReading) => pReading.at == DateTime(2026, 12, 12, 12, 56),
+    );
     expect(vAt1256.temp, 19.0);
     expect(vAt1256.humidity, 40);
-    final vAt1250 = vReadings.firstWhere((pReading) => pReading.at == DateTime(2026, 12, 12, 12, 51));
+    final vAt1250 = vReadings.firstWhere(
+      (pReading) => pReading.at == DateTime(2026, 12, 12, 12, 51),
+    );
     expect(vAt1250.temp, 18.8);
   });
 
