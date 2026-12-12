@@ -40,6 +40,7 @@ class BackgroundFiles {
       _levels = File('${pFolder.path}/niveaux_alertes.json'),
       _airing = File('${pFolder.path}/aeration_jusqua.txt'),
       _archiveOn = File('${pFolder.path}/archive_actif.txt'),
+      _archiveKey = File('${pFolder.path}/cle-archive.pub'),
       _firstRun = File('${pFolder.path}/premier_lancement.txt'),
       _eveningOn = File('${pFolder.path}/bilan_soir_actif.txt'),
       _eveningHour = File('${pFolder.path}/bilan_soir_heure.txt'),
@@ -77,6 +78,7 @@ class BackgroundFiles {
   final File _exchangeRead;
   final File _firstRun;
   final File _archiveOn;
+  final File _archiveKey;
   final File _archiveReport;
   final File _eveningOn;
   final File _eveningHour;
@@ -256,6 +258,25 @@ class BackgroundFiles {
   Future<void> saveArchiveReport(ArchiveReport pReport) async {
     await _archiveReport.parent.create(recursive: true);
     await _archiveReport.writeAsString(archiveReportJson(pReport), flush: true);
+  }
+
+  /// Clé publique qui chiffre l'archive automatique ; null tant que le chiffrement n'est pas voulu.
+  Future<String?> archiveKey() async {
+    if (!await _archiveKey.exists()) {
+      return null;
+    }
+    final vText = (await _archiveKey.readAsString()).trim();
+
+    return vText.isEmpty ? null : vText;
+  }
+
+  Future<void> saveArchiveKey(String pPublicKey) =>
+      _archiveKey.writeAsString(pPublicKey, flush: true);
+
+  Future<void> removeArchiveKey() async {
+    if (await _archiveKey.exists()) {
+      await _archiveKey.delete();
+    }
   }
 
   Future<void> setArchiveEnabled({required bool pOn}) async {

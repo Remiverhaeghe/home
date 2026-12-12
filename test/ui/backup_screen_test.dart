@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/archive_crypto.dart';
 import 'package:home/logic/data_tools.dart';
 import 'package:home/logic/backup.dart';
 import 'package:home/logic/backup_crypto.dart';
@@ -316,6 +317,47 @@ void main() {
 
     expect(find.textContaining('Mot de passe incorrect'), findsOneWidget);
     expect(vRestoredCalls, 0);
+  });
+
+  testWidgets('une archive chiffrée demande la clé de récupération puis se restaure', (
+    pTester,
+  ) async {
+    final vKeys = await pTester.runAsync(newArchiveKeys);
+    vPicked = await pTester.runAsync(
+      () => encryptArchive(
+        backupJson({'maison.json': '{"neuf":true}'}, DateTime(2026, 11, 1)),
+        vKeys!.publicKey,
+      ),
+    );
+    await open(pTester);
+
+    await pTester.tap(find.text('Restaurer une sauvegarde'));
+    await pTester.pumpAndSettle();
+    expect(find.text('Archive chiffrée'), findsOneWidget);
+
+    await pTester.enterText(find.byKey(const Key('archive-recovery-key')), 'AAAA');
+    await pTester.tap(find.byKey(const Key('archive-recovery-ok')));
+    await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('Clé fausse'), findsOneWidget);
+    expect(vRestoredCalls, 0);
+
+    await pTester.tap(find.text('Restaurer une sauvegarde'));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(
+      find.byKey(const Key('archive-recovery-key')),
+      recoveryKeyForReading(vKeys!.recovery),
+    );
+    await pTester.tap(find.byKey(const Key('archive-recovery-ok')));
+    await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.widgetWithText(FilledButton, 'Restaurer'));
+    await pTester.pump();
+    await settle(pTester);
+
+    expect(File('${vFolder.path}/maison.json').readAsStringSync(), '{"neuf":true}');
+    expect(vRestoredCalls, 1);
   });
 
   testWidgets('deux mots de passe différents ne chiffrent rien', (pTester) async {

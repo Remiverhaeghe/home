@@ -119,4 +119,65 @@ void main() {
 
     expect(find.byKey(const Key('archive-report')), findsNothing);
   });
+
+  testWidgets('la clé de récupération est montrée, et la clé publique rangée une fois notée', (
+    pTester,
+  ) async {
+    final vFolder = Directory.systemTemp.createTempSync('home_archive_key');
+    addTearDown(() => vFolder.deleteSync(recursive: true));
+    final vFiles = BackgroundFiles(vFolder);
+    await pTester.pumpWidget(localized(Scaffold(body: AutoArchiveSection(files: vFiles))));
+    await pTester.pump();
+
+    await pTester.runAsync(() async {
+      await pTester.tap(find.byKey(const Key('archive-encryption-toggle')));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await pTester.pump();
+
+    expect(find.byKey(const Key('archive-key-text')), findsOneWidget);
+    expect(
+      pTester.widget<FilledButton>(find.byKey(const Key('archive-key-confirm'))).onPressed,
+      isNull,
+    );
+    expect(await pTester.runAsync(vFiles.archiveKey), isNull);
+
+    await pTester.tap(find.byKey(const Key('archive-key-noted')));
+    await pTester.pump();
+    await pTester.runAsync(() async {
+      await pTester.tap(find.byKey(const Key('archive-key-confirm')));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await pTester.pump();
+    await pTester.pump();
+
+    expect(await pTester.runAsync(vFiles.archiveKey), isNotNull);
+    for (var vTry = 0; vTry < 10; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await pTester.pump();
+    }
+    expect(find.textContaining('L\'archive est chiffrée'), findsOneWidget);
+  });
+
+  testWidgets('annuler la fenêtre de la clé ne range rien', (pTester) async {
+    final vFolder = Directory.systemTemp.createTempSync('home_archive_key_cancel');
+    addTearDown(() => vFolder.deleteSync(recursive: true));
+    final vFiles = BackgroundFiles(vFolder);
+    await pTester.pumpWidget(localized(Scaffold(body: AutoArchiveSection(files: vFiles))));
+    await pTester.pump();
+
+    await pTester.runAsync(() async {
+      await pTester.tap(find.byKey(const Key('archive-encryption-toggle')));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await pTester.pump();
+    await pTester.tap(find.text('Annuler'));
+    for (var vTry = 0; vTry < 10; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await pTester.pump();
+    }
+
+    expect(await pTester.runAsync(vFiles.archiveKey), isNull);
+    expect(find.textContaining('écrite en clair'), findsOneWidget);
+  });
 }

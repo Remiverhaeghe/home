@@ -3,7 +3,9 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/archive_check.dart';
+import '../logic/archive_crypto.dart';
 import '../storage/background_files.dart';
+import 'archive_key_dialog.dart';
 
 /// Interrupteur de l'archive automatique : chaque semaine, le service de relevé range une copie
 /// datée de la configuration et des relevés dans le dossier de l'appli (les quatre dernières).
@@ -18,7 +20,39 @@ class AutoArchiveSection extends StatefulWidget {
 
 class _AutoArchiveSectionState extends State<AutoArchiveSection> {
   late Future<bool> _on = widget.files.archiveEnabled();
+  late Future<String?> _key = widget.files.archiveKey();
   late final Future<ArchiveReport?> _report = widget.files.archiveReport();
+
+  /// Crée la clé de récupération, la montre une seule fois et ne range la clé publique qu'une fois
+  /// la clé notée.
+  Future<void> _enableEncryption() async {
+    final vKeys = await newArchiveKeys();
+    if (!mounted) {
+      return;
+    }
+    final vNoted = await showDialog<bool>(
+      context: context,
+      builder: (_) => ArchiveKeyDialog(recovery: vKeys.recovery),
+    );
+    if (vNoted != true) {
+      return;
+    }
+    await widget.files.saveArchiveKey(vKeys.publicKey);
+    if (mounted) {
+      setState(() {
+        _key = widget.files.archiveKey();
+      });
+    }
+  }
+
+  Future<void> _disableEncryption() async {
+    await widget.files.removeArchiveKey();
+    if (mounted) {
+      setState(() {
+        _key = widget.files.archiveKey();
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext pContext) {
@@ -44,6 +78,28 @@ class _AutoArchiveSectionState extends State<AutoArchiveSection> {
               }
             },
           ),
+        ),
+        FutureBuilder<String?>(
+          future: _key,
+          builder: (pContext, pSnapshot) {
+            final vEncrypted = pSnapshot.data != null;
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  vEncrypted ? vTexts.archiveEncryptedOn : vTexts.archiveEncryptedOff,
+                  key: const Key('archive-encryption-state'),
+                  style: Theme.of(pContext).textTheme.bodySmall,
+                ),
+                TextButton(
+                  key: const Key('archive-encryption-toggle'),
+                  onPressed: vEncrypted ? _disableEncryption : _enableEncryption,
+                  child: Text(vEncrypted ? vTexts.archiveEncryptOff : vTexts.archiveEncryptOn),
+                ),
+              ],
+            );
+          },
         ),
         FutureBuilder<ArchiveReport?>(
           future: _report,

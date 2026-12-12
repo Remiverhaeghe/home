@@ -61,7 +61,7 @@ Home sur un écran dans la pièce principale, avec une vue 3D de la maison et la
 - [x] Lot 6, Android natif (à vérifier sur appareil) : widget d'une seule pièce, mini-courbe, actions dans la notification, tuile de réglages rapides, raccourcis d'appli
 - [x] Économie de fin de mois, lectures de chauffage en retard signalées
 - [x] Lot 7 : restauration rapide, taille des données, purge
-- [ ] Lot 7, à décider (fait : sauvegarde chiffrée par mot de passe ; reste : chiffrer l'archive automatique) : archive complète, export et import de plan Atelier, partage d'image, synchro entre deux téléphones, journal des changements de configuration
+- [ ] Lot 7, à décider (fait : sauvegarde chiffrée par mot de passe, archive automatique chiffrée par clé de récupération) : archive complète, export et import de plan Atelier, partage d'image, synchro entre deux téléphones, journal des changements de configuration
 - [x] Lot 8 : heures sur 12 h et contraste élevé
 - [ ] Lot 8, à faire : anglais complet, lecteur d'écran, recherche, accueil personnalisable, assistant de tri des capteurs, visite guidée, aide contextuelle, deux colonnes sur tablette
 - [x] Chauffage : heure de départ du chauffage, facture réelle contre estimée, mode week-end
