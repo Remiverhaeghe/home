@@ -65,9 +65,7 @@ Future<HistoryFetchResult> fetchHistory({
   ];
   final vFill = historyFill(vOwn, vHistory);
   final vGap = meanTempGap(vOwn, vHistory);
-  final vCount = vHistory.isEmpty
-      ? 0
-      : await pController.importReadings(pDevice.name, vHistory);
+  final vCount = vHistory.isEmpty ? 0 : await pController.importReadings(pDevice.name, vHistory);
 
   return (imported: vCount, fill: vFill, gap: vGap, completed: true);
 }

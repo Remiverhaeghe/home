@@ -154,11 +154,7 @@ void main() {
     final vLink = FakeTp357Link();
     await pTester.pumpWidget(
       localized(
-        DiagnosticScreen(
-          link: vLink,
-          device: (id: 'x', name: 'TP357S (1234)'),
-          files: vFiles,
-        ),
+        DiagnosticScreen(link: vLink, device: (id: 'x', name: 'TP357S (1234)'), files: vFiles),
       ),
     );
 

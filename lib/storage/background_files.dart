@@ -267,10 +267,7 @@ class BackgroundFiles {
       return false;
     }
 
-    return bluetoothLockHeld(
-      DateTime.tryParse((await _bluetoothBusy.readAsString()).trim()),
-      pNow,
-    );
+    return bluetoothLockHeld(DateTime.tryParse((await _bluetoothBusy.readAsString()).trim()), pNow);
   }
 
   Future<bool> archiveEnabled() => _archiveOn.exists();
