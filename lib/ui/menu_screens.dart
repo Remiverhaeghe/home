@@ -60,6 +60,7 @@ Widget careMenuScreen({
           background: background,
           link: link ?? BleTp357Link(),
           sensors: sensors.sensors,
+          controller: sensors,
           detail: detail,
           embedded: true,
         ),
