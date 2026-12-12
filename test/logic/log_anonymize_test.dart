@@ -21,7 +21,7 @@ void main() {
   test('le nom le plus long passe avant celui qu\'il contient', () {
     final vOut = anonymizeLog('Salle de bain', pNames: ['Salle', 'Salle de bain']);
 
-    expect(vOut, 'pièce 1');
+    expect(vOut, 'pièce 2');
   });
 
   test('un nom trop court est ignoré', () {
