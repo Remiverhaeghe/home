@@ -20,6 +20,7 @@ class SensorCard extends StatelessWidget {
     this.place,
     this.favorite = false,
     this.onFavorite,
+    this.badge,
   });
 
   final Sensor sensor;
@@ -33,6 +34,9 @@ class SensorCard extends StatelessWidget {
   /// Capteur favori ; l'étoile n'apparaît que si [onFavorite] est donné.
   final bool favorite;
   final VoidCallback? onFavorite;
+
+  /// Petite icône à côté du titre (pile du capteur).
+  final Widget? badge;
 
   @override
   Widget build(BuildContext pContext) {
@@ -81,6 +85,8 @@ class SensorCard extends StatelessWidget {
                         ],
                       ),
                     ),
+                    if (badge != null)
+                      Padding(padding: const EdgeInsets.only(right: 8), child: badge),
                     if (vLevel != null)
                       _LevelChip(
                         label: _levelLabel(vTexts, vLevel),

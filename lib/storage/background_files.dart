@@ -9,6 +9,8 @@ import '../logic/alerts.dart';
 import '../logic/day_summary.dart';
 import '../logic/archive_check.dart';
 import '../logic/bluetooth_lock.dart';
+import '../logic/battery_notes.dart';
+import '../logic/tp357.dart' show Tp357Battery;
 import '../logic/exchange_folder.dart';
 import '../logic/heating_costs.dart';
 import '../logic/home_widget.dart';
@@ -42,6 +44,7 @@ class BackgroundFiles {
       _airing = File('${pFolder.path}/aeration_jusqua.txt'),
       _archiveOn = File('${pFolder.path}/archive_actif.txt'),
       _bluetoothBusy = File('${pFolder.path}/bluetooth-occupe.txt'),
+      _batteries = File('${pFolder.path}/piles.json'),
       _archiveKey = File('${pFolder.path}/cle-archive.pub'),
       _archiveKeyChecked = File('${pFolder.path}/cle-archive-verifiee.txt'),
       _firstRun = File('${pFolder.path}/premier_lancement.txt'),
@@ -82,6 +85,7 @@ class BackgroundFiles {
   final File _firstRun;
   final File _archiveOn;
   final File _bluetoothBusy;
+  final File _batteries;
   final File _archiveKey;
   final File _archiveKeyChecked;
   final File _archiveReport;
@@ -278,6 +282,22 @@ class BackgroundFiles {
       // La marque a été retirée entre le test d'existence et la lecture : plus occupé.
       return false;
     }
+  }
+
+  /// Derniers paliers de pile vus dans les annonces des capteurs.
+  Future<Map<String, BatteryNote>> loadBatteries() async =>
+      await _batteries.exists() ? parseBatteryNotes(await _batteries.readAsString()) : {};
+
+  /// Note le palier de pile d'un capteur ; le fichier ne change que si le palier change ou a plus
+  /// d'une heure, pour ne pas réécrire à chaque annonce.
+  Future<void> noteBattery(String pName, Tp357Battery pLevel, DateTime pAt) async {
+    final vNotes = await loadBatteries();
+    final vOld = vNotes[pName];
+    if (vOld != null && vOld.level == pLevel && pAt.difference(vOld.at).inHours < 1) {
+      return;
+    }
+    vNotes[pName] = (level: pLevel, at: pAt);
+    await _batteries.writeAsString(batteryNotesJson(vNotes), flush: true);
   }
 
   Future<bool> archiveEnabled() => _archiveOn.exists();

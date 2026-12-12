@@ -13,6 +13,7 @@ import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import 'help_button.dart';
 import 'backup_status_section.dart';
+import 'battery_icon.dart';
 import 'gap_fill_section.dart';
 import 'range_test_section.dart';
 import 'reading_gaps_section.dart';
@@ -215,6 +216,7 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
                     child: ListTile(
                       title: Text(vEntry.key),
                       subtitle: Text(_lines(vTexts, vLocale, vEntry.value, vNow).join('\n')),
+                      trailing: SensorBatteryIcon(files: widget.files, name: vEntry.key),
                       isThreeLine: true,
                       leading: _badge(
                         _qualityIcon(vEntry.value),

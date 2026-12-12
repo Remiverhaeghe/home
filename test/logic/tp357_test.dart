@@ -193,4 +193,13 @@ void main() {
       'service s, caractéristique c : aucun droit',
     );
   });
+
+  test('l\'annonce réelle d\'un TP357S à pile pleine est décodée pleine', () {
+    // Données du fabricant relevées sur un TP357S : identifiant, température, humidité, puis les
+    // octets où se lit la pile.
+    expect(
+      parseAdvertisementBattery([0xc2, 0xc9, 0x00, 0x2d, 0x22, 0x0b, 0x01]),
+      Tp357Battery.full,
+    );
+  });
 }

@@ -1,0 +1,1 @@
+- Pile des capteurs : le palier lu dans l'annonce Bluetooth (pleine, moyenne, faible) est gardé dans `piles.json` et montré par une icône de pile sur la carte de chaque capteur et dans Santé des lectures.
