@@ -1,0 +1,1 @@
+- Historique du TP357S : décodage des trames reçues (dates comprises) dans `tp357s_history.dart`, avec la reprise de réponse que le capteur fait parfois. Pas encore branché sur les relevés : le décodage n'est vérifié que sur un capteur, et une mauvaise date fausserait les courbes.
