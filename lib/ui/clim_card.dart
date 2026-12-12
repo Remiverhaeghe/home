@@ -234,7 +234,7 @@ class ClimCard extends StatelessWidget {
                 _setpointRow(pContext, setpoint!),
               if (indoor != null) Text(vTexts.acIndoor(vUnits.temp(indoor!))),
               if (outdoor != null) Text(vTexts.acOutdoor(vUnits.temp(outdoor!))),
-              if (extra != null) extra!,
+              ?extra,
             ],
             const SizedBox(height: 8),
             Text(vTexts.acSensor),
