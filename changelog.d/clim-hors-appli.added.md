@@ -1,0 +1,1 @@
+Clims : un changement fait à la télécommande ou dans l'appli Daikin est noté dans l'historique des commandes (« hors de l'appli »), et le plan laisse la clim tranquille trois heures, sauf fenêtre ouverte et absence.

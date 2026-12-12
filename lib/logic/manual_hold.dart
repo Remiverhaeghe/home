@@ -49,3 +49,25 @@ DateTime? manualHoldUntil(List<CommandEntry> pHistory, String pName, DateTime pN
 
   return rUntil;
 }
+
+/// Fin de la pause du plan pour une clim réglée hors de l'appli (télécommande, appli du
+/// constructeur) : [pLabel] est le début du texte de l'historique (`clim <adresse masquée>`). Null
+/// quand aucun changement de ce genre n'a été noté depuis moins de [manualHold].
+DateTime? externalHoldUntil(List<CommandEntry> pHistory, String pLabel, DateTime pNow) {
+  DateTime? rUntil;
+  for (final vEntry in pHistory) {
+    final vAge = pNow.difference(vEntry.at);
+    if (vEntry.source != CommandSource.external ||
+        vAge.isNegative ||
+        vAge >= manualHold ||
+        !vEntry.text.startsWith('$pLabel : ')) {
+      continue;
+    }
+    final vEnd = vEntry.at.add(manualHold);
+    if (rUntil == null || vEnd.isAfter(rUntil)) {
+      rUntil = vEnd;
+    }
+  }
+
+  return rUntil;
+}

@@ -555,8 +555,30 @@ class PlanController extends ChangeNotifier {
         );
       }
     }
-    await _noteSkips(vSkips, _unitLabel, _lastSkips);
+    // L'appli et le service écrivent dans le même historique : on le relit avant de décider
+    await _ac.commands?.load();
+    final vHistory = _ac.commands?.history ?? const <CommandEntry>[];
+    final vToSend = <PlanCommand>[];
     for (final vCommand in vPaused ? const <PlanCommand>[] : vResult.commands) {
+      final vHeldUntil =
+          vCommand.reason == PlanReason.windowOpen || vCommand.reason == PlanReason.vacation
+          ? null
+          : externalHoldUntil(vHistory, 'clim ${maskHost(vCommand.host)}', pNow);
+      if (vHeldUntil == null) {
+        vToSend.add(vCommand);
+      } else {
+        vSkips.add(
+          PlanSkip(
+            host: vCommand.host,
+            kind: 'hors-appli',
+            text:
+                'rien envoyé : clim réglée hors de l\'appli, le plan attend la fin de la pause de 3 h',
+          ),
+        );
+      }
+    }
+    await _noteSkips(vSkips, _unitLabel, _lastSkips);
+    for (final vCommand in vToSend) {
       final vWhy = planWhyText(
         vCommand.reason,
         vCommand.roomTemp,

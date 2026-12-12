@@ -1157,3 +1157,9 @@ Décision : `planBadges` relie chaque alerte de gel ou de fenêtre à la pièce 
 Contexte : sans `allowBackup`, Android sauvegarde le dossier privé de l'appli chez Google, donc aussi `onecta.json` (secret Daikin) et `pont-pc.json` (jeton du pont PC), alors qu'ils ne doivent partir dans aucune sauvegarde.
 Décision : `android:allowBackup="false"` dans le manifeste. La sauvegarde de l'appli (écran Sauvegarde, fichier choisi par l'utilisateur) reste le seul moyen de déplacer ses données.
 Écarté : `dataExtractionRules` qui n'excluraient que les deux fichiers (une règle oubliée pour un futur fichier secret suffirait à le fuiter) ; `intl: any` laissé tel quel, `flutter_localizations` en impose la version exacte.
+
+## 2026-12-12 : une clim réglée hors de l'appli est constatée, puis laissée tranquille
+
+Contexte : une clim se commande à la télécommande ou dans l'appli du constructeur autant que dans Home ; le module Daikin ne dit pas qui a commandé.
+Décision : à chaque lecture, un changement de marche, de mode ou de consigne que l'appli n'a pas envoyé est noté dans l'historique des commandes (source « hors de l'appli »). Les commandes envoyées par l'appli ou par le service d'arrière-plan s'excluent par le journal partagé (trois minutes). Le plan retient ensuite ses commandes de confort et de règle pour cette clim pendant trois heures ; fenêtre ouverte et absence passent toujours.
+Écarté : deviner la télécommande (rien ne la distingue de l'appli du constructeur ou d'un programme du module) ; une durée de pause réglable (trois heures comme les réglages manuels du cloud).
