@@ -1,3 +1,5 @@
+import '../logic/readings_csv.dart';
+import 'csv_export_button.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -297,6 +299,18 @@ class RoomSheetScreen extends StatelessWidget {
                 marks: dialMarks(clock(), pOffPeak: offPeak, pLocation: house.house.location),
               ),
               Text(vTexts.roomDialHint, style: vTheme.labelSmall),
+              if (saveFile != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: CsvExportButton(
+                    name: room,
+                    saveFile: saveFile!,
+                    csv: (pDays) => readingsCsv(
+                      roomReadings(sensors.sensors, vSheet.sensors),
+                      pDays: pDays,
+                    ),
+                  ),
+                ),
               if (!dialMarks(clock(), pOffPeak: offPeak, pLocation: house.house.location).isEmpty)
                 Text(vTexts.roomDialMarksHint, style: vTheme.labelSmall),
               const SizedBox(height: 16),
