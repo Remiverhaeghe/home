@@ -1233,6 +1233,8 @@
   "curveNone": "Not enough readings yet to draw anything.",
   "curveCooling": "{sensor}: the temperature drops by {rate} per hour late at night, with no heating, over {nights} nights.",
   "@curveCooling": {"placeholders": {"sensor": {"type": "String"}, "rate": {"type": "String"}, "nights": {"type": "int"}}},
+  "curveCoolingDegree": "{sensor}: compared with outdoors, the loss is {rate} per hour for a 10 °C gap with outside.",
+  "@curveCoolingDegree": {"placeholders": {"sensor": {"type": "String"}, "rate": {"type": "String"}}},
   "curvePresence": "{sensor}: the night curve looks like an occupied room on {likely} of {judged} nights.",
   "@curvePresence": {"placeholders": {"sensor": {"type": "String"}, "likely": {"type": "int"}, "judged": {"type": "int"}}},
   "curveSpread": "Temperature drop in {sensor}: the cold also reached {others} within the next hour and a half.",

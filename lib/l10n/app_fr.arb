@@ -1385,6 +1385,8 @@
   "curveNone": "Pas encore assez de relevés pour en tirer quelque chose.",
   "curveCooling": "{sensor} : la température baisse de {rate} par heure en fin de nuit, sans chauffage, sur {nights} nuits.",
   "@curveCooling": {"placeholders": {"sensor": {"type": "String"}, "rate": {"type": "String"}, "nights": {"type": "int"}}},
+  "curveCoolingDegree": "{sensor} : rapportée à l'extérieur, la perte est de {rate} par heure pour 10 °C d'écart avec dehors.",
+  "@curveCoolingDegree": {"placeholders": {"sensor": {"type": "String"}, "rate": {"type": "String"}}},
   "curvePresence": "{sensor} : la courbe de nuit ressemble à une pièce occupée {likely} nuits sur {judged}.",
   "@curvePresence": {"placeholders": {"sensor": {"type": "String"}, "likely": {"type": "int"}, "judged": {"type": "int"}}},
   "curveSpread": "Chute de température dans {sensor} : le froid a aussi gagné {others} dans l'heure et demie qui suit.",

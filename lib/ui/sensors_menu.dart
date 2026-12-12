@@ -92,6 +92,7 @@ extension SensorsMenu on SensorsScreen {
                 sensors: controller,
                 saveFile: saveFile,
                 house: houseController,
+                weather: weatherController,
                 files: files,
                 background: background,
                 link: link,
