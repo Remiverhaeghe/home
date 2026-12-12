@@ -55,8 +55,10 @@ void main() {
     await open(pTester);
 
     expect(find.byKey(const Key('dash-outside')), findsOneWidget);
-    expect(find.byKey(const Key('dash-empty')), findsOneWidget);
     expect(find.textContaining('La météo extérieure est coupée'), findsOneWidget);
+    // Les blocs de l'accueil changent avec l'heure : la carte « dedans » peut être sous l'écran
+    await pTester.scrollUntilVisible(find.byKey(const Key('dash-empty')), 300);
+    expect(find.byKey(const Key('dash-empty')), findsOneWidget);
   });
 
   testWidgets('la météo du moment s\'affiche dehors quand elle est activée', (pTester) async {
