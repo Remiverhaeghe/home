@@ -27,10 +27,7 @@ void main() {
 
     test('marche, mode et consigne se disent ensemble', () {
       expect(
-        onectaChangeText(
-          _clim(),
-          _clim(on: true, mode: OnectaMode.cooling, setpoint: 28),
-        ),
+        onectaChangeText(_clim(), _clim(on: true, mode: OnectaMode.cooling, setpoint: 28)),
         'marche, mode froid, consigne 28,0 °C',
       );
     });
@@ -60,10 +57,7 @@ void main() {
 
     test('hors ligne et valeurs absentes', () {
       expect(onectaReadSummary(_clim(online: false)), 'Salle de bain : hors ligne');
-      expect(
-        onectaReadSummary(_clim(mode: null, setpoint: null)),
-        'Salle de bain : arrêt',
-      );
+      expect(onectaReadSummary(_clim(mode: null, setpoint: null)), 'Salle de bain : arrêt');
     });
   });
 }

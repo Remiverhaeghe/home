@@ -62,15 +62,15 @@ class _FakeLink implements OnectaLink {
 
     return next ??
         const [
-      OnectaClim(
-        deviceId: 'd',
-        embeddedId: 'climateControl',
-        name: 'Salon',
-        on: false,
-        mode: OnectaMode.heating,
-        setpoint: 20,
-      ),
-    ];
+          OnectaClim(
+            deviceId: 'd',
+            embeddedId: 'climateControl',
+            name: 'Salon',
+            on: false,
+            mode: OnectaMode.heating,
+            setpoint: 20,
+          ),
+        ];
   }
 
   @override
@@ -498,15 +498,18 @@ void main() {
       await connect();
     });
 
-    test('un réglage différent à la lecture suivante est noté, sans commande de l\'appli', () async {
-      vLink.next = const [salonChaud];
-      vNow = vNow.add(const Duration(minutes: 10));
-      await vController.refreshClims(pForce: true);
+    test(
+      'un réglage différent à la lecture suivante est noté, sans commande de l\'appli',
+      () async {
+        vLink.next = const [salonChaud];
+        vNow = vNow.add(const Duration(minutes: 10));
+        await vController.refreshClims(pForce: true);
 
-      expect(vLog.history, hasLength(1));
-      expect(vLog.history.single.text, 'clim Salon : marche, consigne 28,0 °C');
-      expect(vLog.history.single.source, CommandSource.external);
-    });
+        expect(vLog.history, hasLength(1));
+        expect(vLog.history.single.text, 'clim Salon : marche, consigne 28,0 °C');
+        expect(vLog.history.single.source, CommandSource.external);
+      },
+    );
 
     test('un réglage qui n\'a pas changé ne note rien', () async {
       vNow = vNow.add(const Duration(minutes: 10));
@@ -549,4 +552,3 @@ void main() {
     });
   });
 }
-
