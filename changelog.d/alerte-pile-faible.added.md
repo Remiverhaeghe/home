@@ -1,0 +1,1 @@
+- Alerte de pile faible : une notification par jour quand un capteur suivi annonce une pile faible (palier à confirmer sur un capteur dont la pile baisse).

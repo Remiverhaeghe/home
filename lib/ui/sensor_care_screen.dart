@@ -11,6 +11,7 @@ import '../logic/reading.dart';
 import '../logic/silent_sensors.dart';
 import '../state/house_controller.dart';
 import '../state/sensors_controller.dart';
+import 'curve_analysis_section.dart';
 import 'moved_sensors_section.dart';
 import 'old_readings_section.dart';
 import 'open_windows_section.dart';
@@ -169,6 +170,8 @@ class _SensorCareScreenState extends State<SensorCareScreen> {
               MovedSensorsSection(sensors: vSensors, now: widget.clock()),
               const SizedBox(height: 24),
               OpenWindowsSection(sensors: vSensors, now: widget.clock()),
+              const SizedBox(height: 24),
+              CurveAnalysisSection(sensors: vSensors, now: widget.clock()),
               const SizedBox(height: 24),
               OldReadingsSection(
                 controller: widget.controller,
