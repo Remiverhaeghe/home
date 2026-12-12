@@ -6,6 +6,7 @@ import 'package:home/logic/archive_check.dart';
 import 'package:home/storage/backup_files.dart';
 import 'package:home/storage/background_files.dart';
 import 'package:home/ui/backup_status_section.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import '../support/localized.dart';
 
@@ -13,6 +14,7 @@ void main() {
   late Directory vFolder;
   late BackgroundFiles vFiles;
 
+  setUpAll(initializeDateFormatting);
   setUp(() {
     vFolder = Directory.systemTemp.createTempSync('home_status');
     vFiles = BackgroundFiles(vFolder);
