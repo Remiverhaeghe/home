@@ -150,7 +150,6 @@ List<Reading> readingsFromProbe(
   final vAll = <Reading>[];
   for (final vWindow in pWindows) {
     final vFrames = tp357sFramesOfWindow(pLines, vWindow);
-    final vData = tp357sDataFrames(vFrames);
     vAll.addAll(
       decodeTp357sHistory(vFrames, pRequestedAt, pSpacingMinutes: tp357sFrameSpacingMinutes),
     );
