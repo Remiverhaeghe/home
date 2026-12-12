@@ -13,6 +13,7 @@ void main() {
     await pTester.pump();
     await pTester.pump();
   }
+
   Future<(FakeTp357Link, SensorsController)> open(WidgetTester pTester) async {
     final vLink = FakeTp357Link();
     final vSensors = SensorsController(MemorySensorStore());
