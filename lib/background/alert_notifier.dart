@@ -141,6 +141,9 @@ const silentSensorNotificationId = 5;
 /// Les requêtes du cloud Onecta approchent de la limite du jour.
 const quotaNotificationId = 6;
 
+/// Pile d'un capteur annoncée faible.
+const lowBatteryNotificationId = 7;
+
 /// Numéro stable d'une alerte : la même alerte remplace sa notification.
 int notificationId(SensorAlert pAlert) => pAlert.key.hashCode & 0x7fffffff;
 

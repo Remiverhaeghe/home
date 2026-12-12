@@ -9,6 +9,7 @@ import '../logic/alerts.dart';
 import '../logic/error_log.dart';
 import '../logic/first_within.dart';
 import '../logic/link_stuck.dart';
+import '../logic/low_battery.dart';
 import '../logic/pending_readings.dart';
 import '../logic/read_effort.dart';
 import '../logic/read_health.dart';
@@ -82,6 +83,7 @@ class ReadingsTaskHandler extends TaskHandler {
 
   /// Dernière notification pour des capteurs isolés muets.
   DateTime? _silentNotified;
+  DateTime? _lowBatteryNotified;
 
   /// Note un événement du service lui-même, avant tout tour : sans elle, un service qui ne tourne
   /// jamais ne laisse aucune trace.
@@ -278,6 +280,7 @@ class ReadingsTaskHandler extends TaskHandler {
         _outageNotified = null;
       }
       await _notifySilent(pFiles, pDevices, pNow);
+      await _notifyLowBattery(pFiles, pDevices, pNow);
       final vSilent = [
         for (final vRank in pMissed)
           if (shouldLogMiss(_misses[pDevices[vRank].id] ?? 0))
@@ -314,6 +317,34 @@ class ReadingsTaskHandler extends TaskHandler {
     final vNotice = silentSensorsNotice(vSilent, pNow: pNow);
     await _notifier.showSummary(vNotice.title, vNotice.body, pId: silentSensorNotificationId);
     _silentNotified = pNow;
+  }
+
+  /// Prévient une fois par jour tant qu'un capteur suivi annonce une pile faible. Un échec ici ne
+  /// doit jamais arrêter les relevés.
+  Future<void> _notifyLowBattery(
+    BackgroundFiles pFiles,
+    List<FollowedDevice> pDevices,
+    DateTime pNow,
+  ) async {
+    try {
+      final vLow = lowBatterySensors(await pFiles.loadBatteries(), [
+        for (final vDevice in pDevices) vDevice.name,
+      ], pNow);
+      if (vLow.isEmpty) {
+        _lowBatteryNotified = null;
+
+        return;
+      }
+      if (_lowBatteryNotified != null &&
+          pNow.difference(_lowBatteryNotified!) < lowBatteryNotifyEvery) {
+        return;
+      }
+      final vNotice = lowBatteryNotice(vLow);
+      await _notifier.showSummary(vNotice.title, vNotice.body, pId: lowBatteryNotificationId);
+      _lowBatteryNotified = pNow;
+    } on Object catch (pError) {
+      await _note('alerte de pile en échec : $pError');
+    }
   }
 
   /// Note le tour dans la santé du relevé ; un échec ici ne doit jamais arrêter les relevés.
