@@ -22,7 +22,9 @@ void main() {
   Future<void> open(WidgetTester pTester) async {
     await pTester.pumpWidget(
       localized(
-        Scaffold(body: HomeStatusSection(files: vFiles, clock: () => DateTime(2026, 12, 12))),
+        Scaffold(
+          body: HomeStatusSection(files: vFiles, clock: () => DateTime(2026, 12, 12)),
+        ),
       ),
     );
     for (var vTry = 0; vTry < 10; vTry++) {
@@ -31,7 +33,9 @@ void main() {
     }
   }
 
-  testWidgets('sans sauvegarde ni archive voulue, seule la sauvegarde est signalée', (pTester) async {
+  testWidgets('sans sauvegarde ni archive voulue, seule la sauvegarde est signalée', (
+    pTester,
+  ) async {
     await open(pTester);
 
     expect(find.byKey(const Key('home-status-backup')), findsOneWidget);

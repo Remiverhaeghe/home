@@ -51,7 +51,11 @@ void main() {
     test('mal relue : mauvaise, avec les fichiers en cause', () {
       final vItem = archiveStatus(
         pEnabled: true,
-        pReport: ArchiveReport(at: DateTime(2026, 12, 7), files: 9, problems: const ['pieces.json']),
+        pReport: ArchiveReport(
+          at: DateTime(2026, 12, 7),
+          files: 9,
+          problems: const ['pieces.json'],
+        ),
         pNow: vNow,
       );
 

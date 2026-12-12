@@ -5,11 +5,8 @@ import 'package:home/logic/reading.dart';
 void main() {
   final vNow = DateTime(2026, 12, 12, 20);
 
-  Reading at(int pDay, int pHour, int pMinute, double pTemp) => Reading(
-    at: DateTime(2026, 12, pDay, pHour, pMinute),
-    temp: pTemp,
-    humidity: 50,
-  );
+  Reading at(int pDay, int pHour, int pMinute, double pTemp) =>
+      Reading(at: DateTime(2026, 12, pDay, pHour, pMinute), temp: pTemp, humidity: 50);
 
   test('sans relevé, la grille est vide', () {
     expect(hourGrid(const [], vNow).isEmpty, isTrue);

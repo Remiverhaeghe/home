@@ -31,10 +31,7 @@ class _HomeStatusSectionState extends State<HomeStatusSection> {
       pNow: vNow,
     );
 
-    return [
-      backupStatus(await BackupFiles(widget.files.folder).lastBackup(), vNow),
-      ?vArchive,
-    ];
+    return [backupStatus(await BackupFiles(widget.files.folder).lastBackup(), vNow), ?vArchive];
   }
 
   @override

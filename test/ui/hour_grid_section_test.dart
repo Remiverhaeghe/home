@@ -10,7 +10,11 @@ void main() {
 
   testWidgets('sans relevé, la carte le dit', (pTester) async {
     await pTester.pumpWidget(
-      localized(Scaffold(body: HourGridSection(readings: const [], now: vNow))),
+      localized(
+        Scaffold(
+          body: HourGridSection(readings: const [], now: vNow),
+        ),
+      ),
     );
 
     expect(find.byKey(const Key('hour-grid-none')), findsOneWidget);
@@ -23,7 +27,11 @@ void main() {
         Reading(at: DateTime(2026, 12, 11, vHour), temp: 15 + vHour / 4, humidity: 50),
     ];
     await pTester.pumpWidget(
-      localized(Scaffold(body: HourGridSection(readings: vReadings, now: vNow))),
+      localized(
+        Scaffold(
+          body: HourGridSection(readings: vReadings, now: vNow),
+        ),
+      ),
     );
 
     expect(find.byKey(const Key('hour-grid')), findsOneWidget);

@@ -65,9 +65,5 @@ HourGrid hourGrid(List<Reading> pReadings, DateTime pNow, {int pDays = 30}) {
     rRows.add(HourGridRow(day: vDay, hours: vHours));
   }
 
-  return HourGrid(
-    rows: rRows,
-    min: rRows.isEmpty ? 0 : vMin,
-    max: rRows.isEmpty ? 0 : vMax,
-  );
+  return HourGrid(rows: rRows, min: rRows.isEmpty ? 0 : vMin, max: rRows.isEmpty ? 0 : vMax);
 }

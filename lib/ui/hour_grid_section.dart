@@ -59,7 +59,9 @@ class HourGridSection extends StatelessWidget {
             vTexts.hourGridRange(
               vUnits.temp(vGrid.min),
               vUnits.temp(vGrid.max),
-              DateFormat.MMMd(Localizations.localeOf(pContext).toString()).format(vGrid.rows.first.day),
+              DateFormat.MMMd(
+                Localizations.localeOf(pContext).toString(),
+              ).format(vGrid.rows.first.day),
             ),
             style: vTheme.textTheme.bodySmall,
           ),
@@ -101,8 +103,7 @@ class _GridPainter extends CustomPainter {
       for (var vHour = 0; vHour < 24; vHour++) {
         final vValue = grid.rows[vRow].hours[vHour];
         final vShare = vValue == null ? 0.0 : (vSpan <= 0 ? 0.5 : (vValue - grid.min) / vSpan);
-        final vPaint = Paint()
-          ..color = vValue == null ? empty : Color.lerp(cold, warm, vShare)!;
+        final vPaint = Paint()..color = vValue == null ? empty : Color.lerp(cold, warm, vShare)!;
         pCanvas.drawRect(
           Rect.fromLTWH(vHour * vCell, vTop + vRow * vRowHeight, vCell - 0.5, vRowHeight - 0.5),
           vPaint,
