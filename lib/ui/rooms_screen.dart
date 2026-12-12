@@ -43,6 +43,7 @@ import 'rooms_leak_section.dart';
 import 'rooms_probes.dart';
 import 'rooms_quiet_section.dart';
 import 'rooms_week_pdf.dart';
+import 'level_style.dart';
 import 'room_icons_scope.dart';
 import 'rooms_year_pdf.dart';
 import 'units_scope.dart';
@@ -471,7 +472,10 @@ class _HumidityDot extends StatelessWidget {
   @override
   Widget build(BuildContext pContext) {
     final (icon, color) = switch (state) {
-      HumidityState.fine => (Icons.check_circle_outline, Colors.green),
+      HumidityState.fine => (
+        levelStyle(pContext, StateLevel.ok).icon,
+        levelStyle(pContext, StateLevel.ok).color,
+      ),
       HumidityState.dry => (Icons.wb_sunny_outlined, Colors.amber),
       HumidityState.humid => (Icons.water_drop, Colors.blue),
     };

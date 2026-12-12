@@ -4,7 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/battery_notes.dart';
 import '../logic/tp357.dart' show Tp357Battery;
 import '../storage/background_files.dart';
-import 'theme.dart';
+import 'level_style.dart';
 
 /// Icône de pile d'un palier : pleine en vert, moyenne et faible en orange et rouge. Le mot du
 /// palier sert d'info-bulle et de texte pour le lecteur d'écran.
@@ -17,13 +17,20 @@ class BatteryIcon extends StatelessWidget {
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
-    final vColors = HomeColors.of(pContext);
     final (vIcon, vColor, vLabel) = switch (level) {
-      Tp357Battery.full => (Icons.battery_full, vColors.good, vTexts.batteryFull),
-      Tp357Battery.medium => (Icons.battery_4_bar, vColors.warning, vTexts.batteryMedium),
+      Tp357Battery.full => (
+        Icons.battery_full,
+        levelStyle(pContext, StateLevel.ok).color,
+        vTexts.batteryFull,
+      ),
+      Tp357Battery.medium => (
+        Icons.battery_4_bar,
+        levelStyle(pContext, StateLevel.watch).color,
+        vTexts.batteryMedium,
+      ),
       Tp357Battery.low => (
         Icons.battery_alert,
-        Theme.of(pContext).colorScheme.error,
+        levelStyle(pContext, StateLevel.alert).color,
         vTexts.batteryLow,
       ),
     };

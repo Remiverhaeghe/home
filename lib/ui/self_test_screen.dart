@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/self_test.dart';
 import '../storage/detail_log.dart';
+import 'level_style.dart';
 
 /// « Tout tester » : lance les vérifications l'une après l'autre, montre chaque verdict dès qu'il
 /// est connu, et écrit le résultat dans le journal détaillé pour le dépannage.
@@ -108,12 +109,18 @@ class _SelfTestScreenState extends State<SelfTestScreen> {
     );
   }
 
+  Widget _levelIcon(StateLevel pLevel) {
+    final vStyle = levelStyle(context, pLevel);
+
+    return Icon(vStyle.icon, color: vStyle.color);
+  }
+
   Widget _icon(int pIndex) {
     if (pIndex < _outcomes.length) {
       return switch (_outcomes[pIndex].result.state) {
-        CheckState.ok => const Icon(Icons.check_circle, color: Colors.green),
-        CheckState.warning => const Icon(Icons.warning_amber, color: Colors.orange),
-        CheckState.failed => const Icon(Icons.error, color: Colors.red),
+        CheckState.ok => _levelIcon(StateLevel.ok),
+        CheckState.warning => _levelIcon(StateLevel.watch),
+        CheckState.failed => _levelIcon(StateLevel.alert),
         CheckState.skipped => const Icon(Icons.remove_circle_outline),
       };
     }
