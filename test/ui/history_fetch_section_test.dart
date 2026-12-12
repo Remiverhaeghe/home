@@ -51,6 +51,7 @@ void main() {
     vLink.historyLines.add('relevé terminé');
     await pTester.pump();
     await pTester.pump();
+    await pTester.pump();
 
     expect(find.byKey(const Key('history-fetch-progress')), findsNothing);
     expect(find.textContaining('ajoutés'), findsOneWidget);
@@ -64,6 +65,7 @@ void main() {
     await pTester.tap(find.byKey(const Key('history-fetch')));
     await pTester.pump();
     vLink.historyLines.add('relevé terminé');
+    await pTester.pump();
     await pTester.pump();
     await pTester.pump();
 

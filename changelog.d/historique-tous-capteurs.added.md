@@ -1,0 +1,1 @@
+- Historique du TP357S : « Récupérer l'historique des N capteurs » relève les TP357S trouvés l'un après l'autre avec un bilan chacun ; un écart moyen de température avec les relevés de l'appli est signalé à partir de 0,3 °C ; le service d'arrière-plan saute son tour pendant la récupération.
