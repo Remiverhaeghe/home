@@ -56,25 +56,23 @@ class _HistoryFetchSectionState extends State<HistoryFetchSection> {
       _fill = null;
       _imported = 0;
     });
-    _subscription = widget.link
-        .probeHistory(widget.device.id, vAt, tp357sWindows)
-        .listen(
-          (pLine) {
-            setState(() => _lines.add(pLine));
-            if (pLine.startsWith('relevé terminé')) {
-              unawaited(_finish(vAt));
-            } else if (pLine.startsWith('relevé interrompu')) {
-              setState(() {
-                _running = false;
-                _failed = true;
-              });
-            }
-          },
-          onError: (Object _) => setState(() {
+    _subscription = widget.link.probeHistory(widget.device.id, vAt, tp357sWindows).listen(
+      (pLine) {
+        setState(() => _lines.add(pLine));
+        if (pLine.startsWith('relevé terminé')) {
+          unawaited(_finish(vAt));
+        } else if (pLine.startsWith('relevé interrompu')) {
+          setState(() {
             _running = false;
             _failed = true;
-          }),
-        );
+          });
+        }
+      },
+      onError: (Object _) => setState(() {
+        _running = false;
+        _failed = true;
+      }),
+    );
   }
 
   /// Décode ce qui a été reçu, mesure ce que l'historique comble, puis l'ajoute aux relevés.
