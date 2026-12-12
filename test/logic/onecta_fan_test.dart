@@ -18,11 +18,21 @@ void main() {
                 'settable': true,
               },
               'modes': {
-                'fixed': {'value': 3, 'minValue': 1, 'maxValue': 5, 'stepValue': 1, 'settable': true},
+                'fixed': {
+                  'value': 3,
+                  'minValue': 1,
+                  'maxValue': 5,
+                  'stepValue': 1,
+                  'settable': true,
+                },
               },
             },
             'fanDirection': {
-              'horizontal': {'value': 'stop', 'values': ['stop', 'swing'], 'settable': true},
+              'horizontal': {
+                'value': 'stop',
+                'values': ['stop', 'swing'],
+                'settable': true,
+              },
               'vertical': {'value': 'swing', 'settable': false},
             },
           },
@@ -34,25 +44,47 @@ void main() {
   test('le résumé donne chemins, valeurs permises, bornes et droits', () {
     final vText = onectaFanSummary(vPoint)!;
 
-    expect(vText, contains('cooling/fanSpeed/currentMode (valeur auto, permis auto|quiet|fixed, modifiable)'));
-    expect(vText, contains('cooling/fanSpeed/modes/fixed (valeur 3, minValue 1, maxValue 5, stepValue 1, modifiable)'));
-    expect(vText, contains('cooling/fanDirection/horizontal (valeur stop, permis stop|swing, modifiable)'));
+    expect(
+      vText,
+      contains('cooling/fanSpeed/currentMode (valeur auto, permis auto|quiet|fixed, modifiable)'),
+    );
+    expect(
+      vText,
+      contains(
+        'cooling/fanSpeed/modes/fixed (valeur 3, minValue 1, maxValue 5, stepValue 1, modifiable)',
+      ),
+    );
+    expect(
+      vText,
+      contains('cooling/fanDirection/horizontal (valeur stop, permis stop|swing, modifiable)'),
+    );
     expect(vText, contains('cooling/fanDirection/vertical (valeur swing, lecture seule)'));
   });
 
   test('sans fanControl, ou avec un fanControl illisible, il n\'y a pas de résumé', () {
     expect(onectaFanSummary({'embeddedId': 'x'}), isNull);
-    expect(onectaFanSummary({'fanControl': {'value': 3}}), isNull);
+    expect(
+      onectaFanSummary({
+        'fanControl': {'value': 3},
+      }),
+      isNull,
+    );
     expect(onectaFanSummary(null), isNull);
   });
 
   test('un résumé trop long est coupé', () {
     final vModes = {
       for (var vIndex = 0; vIndex < 80; vIndex++)
-        'mode$vIndex': {'fanSpeed': {'value': 'auto', 'settable': true}},
+        'mode$vIndex': {
+          'fanSpeed': {'value': 'auto', 'settable': true},
+        },
     };
 
-    final vText = onectaFanSummary({'fanControl': {'value': {'operationModes': vModes}}})!;
+    final vText = onectaFanSummary({
+      'fanControl': {
+        'value': {'operationModes': vModes},
+      },
+    })!;
 
     expect(vText.length, onectaFanSummaryMax + 1);
     expect(vText.endsWith('…'), isTrue);
