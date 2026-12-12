@@ -102,10 +102,7 @@ void main() {
     expect(vSpeed.characteristic, 'fanControl');
     expect(vSpeed.body, {'value': 'fixed', 'path': '/operationModes/cooling/fanSpeed/currentMode'});
     expect(vLevel.body, {'value': 4, 'path': '/operationModes/heating/fanSpeed/modes/fixed'});
-    expect(
-      vHorizontal.body['path'],
-      '/operationModes/auto/fanDirection/horizontal/currentMode',
-    );
+    expect(vHorizontal.body['path'], '/operationModes/auto/fanDirection/horizontal/currentMode');
     expect(vVertical.body['path'], '/operationModes/auto/fanDirection/vertical/currentMode');
   });
 

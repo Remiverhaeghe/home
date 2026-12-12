@@ -50,7 +50,9 @@ void main() {
   Future<void> show(WidgetTester pTester, OnectaClim pClim) => pTester.pumpWidget(
     localized(
       Scaffold(
-        body: SingleChildScrollView(child: OnectaFanControls(clim: pClim, controller: vController)),
+        body: SingleChildScrollView(
+          child: OnectaFanControls(clim: pClim, controller: vController),
+        ),
       ),
     ),
   );

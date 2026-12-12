@@ -51,17 +51,13 @@ class OnectaFanSettings {
   /// Vrai quand au moins un réglage est modifiable.
   bool get any => [speed, horizontal, vertical].any((pChoice) => pChoice?.settable ?? false);
 
-  OnectaFanSettings copyWith({
-    String? speed,
-    int? level,
-    String? horizontal,
-    String? vertical,
-  }) => OnectaFanSettings(
-    speed: speed == null ? this.speed : this.speed?.withValue(speed),
-    level: level == null ? this.level : this.level?.withValue(level),
-    horizontal: horizontal == null ? this.horizontal : this.horizontal?.withValue(horizontal),
-    vertical: vertical == null ? this.vertical : this.vertical?.withValue(vertical),
-  );
+  OnectaFanSettings copyWith({String? speed, int? level, String? horizontal, String? vertical}) =>
+      OnectaFanSettings(
+        speed: speed == null ? this.speed : this.speed?.withValue(speed),
+        level: level == null ? this.level : this.level?.withValue(level),
+        horizontal: horizontal == null ? this.horizontal : this.horizontal?.withValue(horizontal),
+        vertical: vertical == null ? this.vertical : this.vertical?.withValue(vertical),
+      );
 }
 
 Map<String, dynamic>? _map(Object? pNode) => pNode is Map<String, dynamic> ? pNode : null;
@@ -75,7 +71,12 @@ OnectaFanChoice? _choice(Map<String, dynamic>? pNode) {
 
   return OnectaFanChoice(
     value: vValue,
-    values: vValues is List ? [for (final vItem in vValues) if (vItem is String) vItem] : const [],
+    values: vValues is List
+        ? [
+            for (final vItem in vValues)
+              if (vItem is String) vItem,
+          ]
+        : const [],
     settable: pNode?['settable'] == true,
   );
 }
@@ -112,8 +113,12 @@ Map<String, OnectaFanSettings> onectaFanSettings(Object? pPoint) {
     final vSettings = OnectaFanSettings(
       speed: _choice(_map(vSpeed?['currentMode'])),
       level: _level(_map(_map(vSpeed?['modes'])?['fixed'])),
-      horizontal: _choice(_map(_map(vDirection?['horizontal'])?['currentMode']) ?? _map(vDirection?['horizontal'])),
-      vertical: _choice(_map(_map(vDirection?['vertical'])?['currentMode']) ?? _map(vDirection?['vertical'])),
+      horizontal: _choice(
+        _map(_map(vDirection?['horizontal'])?['currentMode']) ?? _map(vDirection?['horizontal']),
+      ),
+      vertical: _choice(
+        _map(_map(vDirection?['vertical'])?['currentMode']) ?? _map(vDirection?['vertical']),
+      ),
     );
     if (vSettings.speed != null ||
         vSettings.level != null ||
