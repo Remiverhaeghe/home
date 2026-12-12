@@ -1,0 +1,1 @@
+- Diagnostic Bluetooth : pendant un relevé du protocole ou de l'historique, une barre de progression et le nombre de trames reçues s'affichent sous les boutons, puis un message dit que le relevé est terminé (ou interrompu). Les boutons de relevé sont désactivés tant qu'il tourne.

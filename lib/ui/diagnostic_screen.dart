@@ -61,6 +61,9 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
   var _period = HistoryPeriod.day;
   StreamSubscription<List<int>>? _frames;
   StreamSubscription<String>? _probing;
+  // État du relevé en cours : actif, fini normalement, ou interrompu
+  bool _probeRunning = false;
+  bool _probeInterrupted = false;
   final _probeLines = <String>[];
   bool _failed = false;
 
@@ -102,32 +105,79 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
     }, onError: (Object _) => setState(() => _failed = true));
   }
 
-  /// Relève le protocole du capteur : droits de chaque caractéristique, puis réponses aux demandes
-  /// connues. Les lignes s'affichent au fur et à mesure.
-  void _probe() {
+  /// Suit un relevé : les lignes s'affichent au fur et à mesure, l'état dit s'il est en cours.
+  void _follow(Stream<String> pLines) {
     unawaited(_probing?.cancel());
-    setState(() => _probeLines.clear());
+    setState(() {
+      _probeLines.clear();
+      _probeRunning = true;
+      _probeInterrupted = false;
+    });
+    _probing = pLines.listen(
+      (pLine) => setState(() {
+        _probeLines.add(pLine);
+        if (pLine.startsWith('relevé terminé')) _probeRunning = false;
+        if (pLine.startsWith('relevé interrompu')) {
+          _probeRunning = false;
+          _probeInterrupted = true;
+        }
+      }),
+      onError: (Object _) => setState(() {
+        _failed = true;
+        _probeRunning = false;
+        _probeInterrupted = true;
+      }),
+      onDone: () {
+        if (mounted && _probeRunning) setState(() => _probeRunning = false);
+      },
+    );
+  }
+
+  /// Relève le protocole du capteur : droits de chaque caractéristique, puis réponses aux demandes
+  /// connues.
+  void _probe() {
     unawaited(widget.detail?.note('historique', 'relevé du protocole demandé'));
-    _probing = widget.link
-        .probeProtocol(widget.device.id)
-        .listen(
-          (pLine) => setState(() => _probeLines.add(pLine)),
-          onError: (Object _) => setState(() => _failed = true),
-        );
+    _follow(widget.link.probeProtocol(widget.device.id));
   }
 
   /// Rejoue la séquence de l'appli du fabricant pour l'historique du TP357S, avec trois fenêtres
   /// (20 jours, 24 heures, 1 heure), pour voir ce que le capteur renvoie de plus fin.
   void _probeHistory() {
-    unawaited(_probing?.cancel());
-    setState(() => _probeLines.clear());
     unawaited(widget.detail?.note('historique', 'relevé de l\'historique TP357S demandé'));
-    _probing = widget.link
-        .probeHistory(widget.device.id, widget.clock(), tp357sWindows)
-        .listen(
-          (pLine) => setState(() => _probeLines.add(pLine)),
-          onError: (Object _) => setState(() => _failed = true),
-        );
+    _follow(widget.link.probeHistory(widget.device.id, widget.clock(), tp357sWindows));
+  }
+
+  /// Nombre de trames reçues pendant le relevé.
+  int get _probeFrames => _probeLines.where((pLine) => pLine.startsWith('notification')).length;
+
+  Widget _probeStatus(AppLocalizations pTexts, ThemeData pTheme) {
+    if (_probeLines.isEmpty && !_probeRunning) return const SizedBox.shrink();
+    final vText = _probeRunning
+        ? pTexts.diagnosticProbeRunning(_probeFrames)
+        : _probeInterrupted
+        ? pTexts.diagnosticProbeStopped(_probeFrames)
+        : pTexts.diagnosticProbeDone(_probeFrames);
+    final vColor = _probeRunning
+        ? pTheme.colorScheme.primary
+        : _probeInterrupted
+        ? pTheme.colorScheme.error
+        : pTheme.colorScheme.tertiary;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (_probeRunning) const LinearProgressIndicator(key: Key('diagnostic-probe-progress')),
+          const SizedBox(height: 6),
+          Text(
+            vText,
+            key: const Key('diagnostic-probe-status'),
+            style: TextStyle(color: vColor, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
   }
 
   /// Dépose le relevé du protocole sur le PC.
@@ -236,14 +286,15 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
           const SizedBox(height: 8),
           OutlinedButton(
             key: const Key('diagnostic-probe'),
-            onPressed: _probe,
+            onPressed: _probeRunning ? null : _probe,
             child: Text(vTexts.diagnosticProbe),
           ),
           OutlinedButton(
             key: const Key('diagnostic-probe-history'),
-            onPressed: _probeHistory,
+            onPressed: _probeRunning ? null : _probeHistory,
             child: Text(vTexts.diagnosticProbeHistory),
           ),
+          _probeStatus(vTexts, Theme.of(pContext)),
           if (_probeLines.isNotEmpty && _bridgeStore != null)
             TextButton(
               key: const Key('diagnostic-probe-send'),
