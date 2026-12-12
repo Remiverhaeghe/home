@@ -27,6 +27,10 @@ class AcStatus {
   final bool failed;
 }
 
+/// Une commande aussi récente que cela, dans le journal partagé, explique un changement : il vient
+/// de l'appli ou du service d'arrière-plan.
+const externalWindow = Duration(minutes: 3);
+
 /// Climatisations de la maison, leur état et leurs commandes.
 class AcController extends ChangeNotifier {
   AcController(
@@ -59,6 +63,11 @@ class AcController extends ChangeNotifier {
   List<AcUnit> _units = [];
   final _status = <String, AcStatus>{};
 
+  /// Clims dont la prochaine lecture suit une commande de cette appli : ce n'est pas un changement
+  /// venu de l'extérieur.
+  final _ownWrite = <String>{};
+  final _externalAt = <String, DateTime>{};
+
   List<AcUnit> get units => List.unmodifiable(_units);
 
   /// Heures de marche relevées de chaque clim et réglages de coût.
@@ -69,6 +78,10 @@ class AcController extends ChangeNotifier {
   List<AcUnit> get reportUnits => [..._units, ..._cloudUnits];
 
   AcStatus? statusOf(String pHost) => _status[pHost];
+
+  /// Dernier changement constaté sur [pHost] sans que l'appli l'ait commandé (télécommande, appli
+  /// du constructeur, bouton de l'appareil), null s'il n'y en a pas eu depuis le démarrage.
+  DateTime? externalChangeAt(String pHost) => _externalAt[pHost];
 
   /// Réglages lus de chaque climatisation déjà interrogée ; null quand elle n'a pas répondu.
   Map<String, DaikinControl?> get controls => {
@@ -182,12 +195,35 @@ class AcController extends ChangeNotifier {
   }
 
   Future<void> _read(String pHost) async {
+    final vBefore = _controlOf(pHost);
+    final vOwn = _ownWrite.remove(pHost);
     try {
       _status[pHost] = AcStatus.read(await _link.read(pHost));
     } on DaikinException catch (pError) {
       _status[pHost] = const AcStatus.failed();
       await _note('lecture de ${maskHost(pHost)} impossible : ${pError.reason}');
+
+      return;
     }
+    final vAfter = _controlOf(pHost);
+    if (!vOwn && vBefore != null && vAfter != null) {
+      final vChange = acChangeText(vBefore, vAfter);
+      if (vChange != null) {
+        await _noteExternal(pHost, vChange);
+      }
+    }
+  }
+
+  /// Un changement que l'appli n'a pas commandé. Le service d'arrière-plan commande les mêmes
+  /// clims : une commande récente du journal partagé l'explique.
+  Future<void> _noteExternal(String pHost, String pChange) async {
+    final vLabel = 'clim ${maskHost(pHost)}';
+    if (await commands?.hasRecent(vLabel, externalWindow) ?? false) {
+      return;
+    }
+    _externalAt[pHost] = _clock();
+    await _event('$vLabel : $pChange (hors de l\'appli)');
+    await commands?.add(CommandKind.ac, '$vLabel : $pChange', pSource: CommandSource.external);
   }
 
   /// Essaie un module sans l'ajouter : lit son identité puis son état, et dit lequel des deux
@@ -291,6 +327,7 @@ class AcController extends ChangeNotifier {
       await _note('commande vers ${maskHost(pHost)} refusée : ${pError.reason}');
       return false;
     } finally {
+      _ownWrite.add(pHost);
       await _read(pHost);
       notifyListeners();
     }

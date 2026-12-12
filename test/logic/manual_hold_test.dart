@@ -65,4 +65,32 @@ void main() {
 
     expect(manualHoldUntil(vHistory, 'Salon canapé', _now), isNull);
   });
+
+  group('clim réglée hors de l\'appli', () {
+    test('la pause court trois heures après un changement extérieur', () {
+      final vUntil = externalHoldUntil([
+        _entry(
+          const Duration(hours: 1),
+          'clim 192.168.x.20 : arrêt',
+          pSource: CommandSource.external,
+        ),
+      ], 'clim 192.168.x.20', _now);
+
+      expect(vUntil, _now.add(const Duration(hours: 2)));
+    });
+
+    test('un geste de l\'appli, une autre clim ou une pause finie ne comptent pas', () {
+      final vUntil = externalHoldUntil([
+        _entry(const Duration(hours: 1), 'clim 192.168.x.20 : arrêt'),
+        _entry(
+          const Duration(hours: 1),
+          'clim 192.168.x.21 : arrêt',
+          pSource: CommandSource.external,
+        ),
+        _entry(manualHold, 'clim 192.168.x.20 : marche', pSource: CommandSource.external),
+      ], 'clim 192.168.x.20', _now);
+
+      expect(vUntil, isNull);
+    });
+  });
 }

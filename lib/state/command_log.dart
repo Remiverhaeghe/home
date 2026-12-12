@@ -28,6 +28,24 @@ class CommandLog extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Vrai quand le fichier garde une commande dont le texte commence par [pPrefix] et qui date de
+  /// moins de [pWithin] : l'appli et le service d'arrière-plan commandent les mêmes clims, et chacun
+  /// ne voit que ses propres envois.
+  Future<bool> hasRecent(String pPrefix, Duration pWithin) async {
+    try {
+      final vSince = _clock().subtract(pWithin);
+
+      return (await _store.load()).any(
+        (pEntry) =>
+            pEntry.source != CommandSource.external &&
+            pEntry.text.startsWith(pPrefix) &&
+            pEntry.at.isAfter(vSince),
+      );
+    } on Object {
+      return false;
+    }
+  }
+
   /// Note une commande qui a abouti.
   Future<void> add(
     CommandKind pKind,

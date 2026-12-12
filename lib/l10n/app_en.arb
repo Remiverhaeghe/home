@@ -1513,6 +1513,7 @@
   "commandKindStove": "Stove",
   "commandKindRelay": "Relays",
   "commandSourcePlan": "heating plan",
+  "commandSourceExternal": "outside the app",
   "timelineKindMode": "Device",
   "timelineKindSite": "Site work",
   "readingHealthOpen": "Reading health",

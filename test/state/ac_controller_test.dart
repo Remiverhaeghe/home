@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/ac_units.dart';
 import 'package:home/logic/daikin.dart';
+import 'package:home/logic/command_history.dart';
 import 'package:home/state/ac_controller.dart';
+import 'package:home/state/command_log.dart';
+import 'package:home/storage/command_store.dart';
 import 'package:home/storage/ac_runs_store.dart';
 import 'package:home/storage/ac_store.dart';
 
@@ -259,6 +262,75 @@ void main() {
 
       expect(vAc.runs.bills, isEmpty);
       expect(vRunsStore.saved.bills, isEmpty);
+    });
+  });
+
+  group('changements hors de l\'appli', () {
+    late MemoryCommandStore vCommandStore;
+    late CommandLog vLog;
+    var vNow = DateTime(2026, 12, 12, 10);
+
+    setUp(() {
+      vNow = DateTime(2026, 12, 12, 10);
+      vCommandStore = MemoryCommandStore();
+      vLog = CommandLog(vCommandStore, clock: () => vNow);
+      vController = AcController(vStore, vLink, commands: vLog, clock: () => vNow);
+    });
+
+    DaikinState off() => DaikinState(
+      control: vLink.states[vHost]!.control.copyWith(power: false),
+      sensors: vLink.states[vHost]!.sensors,
+    );
+
+    test('un arrêt à la télécommande est noté comme venu de l\'extérieur', () async {
+      await vController.add(vHost);
+      await vController.refresh();
+      vLink.states[vHost] = off();
+      await vController.refresh();
+
+      expect(vCommandStore.saved, hasLength(1));
+      expect(vCommandStore.saved.single.source, CommandSource.external);
+      expect(vCommandStore.saved.single.text, contains('arrêt'));
+      expect(vController.externalChangeAt(vHost), vNow);
+    });
+
+    test('une commande de l\'appli n\'est pas prise pour un changement extérieur', () async {
+      await vController.add(vHost);
+      await vController.refresh();
+      await vController.setPower(vHost, pOn: false);
+      await vController.refresh();
+
+      expect(vCommandStore.saved.map((pEntry) => pEntry.source), [CommandSource.manual]);
+      expect(vController.externalChangeAt(vHost), isNull);
+    });
+
+    test('une commande récente d\'un autre processus explique le changement', () async {
+      await vController.add(vHost);
+      await vController.refresh();
+      await vLog.add(CommandKind.ac, 'clim 192.168.x.20 : arrêt', pSource: CommandSource.plan);
+      vLink.states[vHost] = off();
+      await vController.refresh();
+
+      expect(vCommandStore.saved.map((pEntry) => pEntry.source), [CommandSource.plan]);
+    });
+
+    test('un réglage du ventilateur seul ne compte pas', () async {
+      await vController.add(vHost);
+      await vController.refresh();
+      vLink.states[vHost] = DaikinState(
+        control: const DaikinControl(
+          power: true,
+          modeCode: '3',
+          setpoint: '22.0',
+          humidity: '0',
+          fanRate: '3',
+          fanDirection: '0',
+        ),
+        sensors: vLink.states[vHost]!.sensors,
+      );
+      await vController.refresh();
+
+      expect(vCommandStore.saved, isEmpty);
     });
   });
 }
