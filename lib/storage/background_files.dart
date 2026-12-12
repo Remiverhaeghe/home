@@ -41,6 +41,7 @@ class BackgroundFiles {
       _airing = File('${pFolder.path}/aeration_jusqua.txt'),
       _archiveOn = File('${pFolder.path}/archive_actif.txt'),
       _archiveKey = File('${pFolder.path}/cle-archive.pub'),
+      _archiveKeyChecked = File('${pFolder.path}/cle-archive-verifiee.txt'),
       _firstRun = File('${pFolder.path}/premier_lancement.txt'),
       _eveningOn = File('${pFolder.path}/bilan_soir_actif.txt'),
       _eveningHour = File('${pFolder.path}/bilan_soir_heure.txt'),
@@ -79,6 +80,7 @@ class BackgroundFiles {
   final File _firstRun;
   final File _archiveOn;
   final File _archiveKey;
+  final File _archiveKeyChecked;
   final File _archiveReport;
   final File _eveningOn;
   final File _eveningHour;
@@ -272,6 +274,14 @@ class BackgroundFiles {
 
   Future<void> saveArchiveKey(String pPublicKey) =>
       _archiveKey.writeAsString(pPublicKey, flush: true);
+
+  /// Dernier jour où la clé de récupération a ouvert une archive ; null si jamais.
+  Future<DateTime?> archiveKeyChecked() async => await _archiveKeyChecked.exists()
+      ? DateTime.tryParse((await _archiveKeyChecked.readAsString()).trim())
+      : null;
+
+  Future<void> markArchiveKeyChecked(DateTime pAt) =>
+      _archiveKeyChecked.writeAsString(pAt.toIso8601String(), flush: true);
 
   Future<void> removeArchiveKey() async {
     if (await _archiveKey.exists()) {
