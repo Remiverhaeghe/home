@@ -80,7 +80,7 @@ void main() {
     expect(find.textContaining('jamais vérifié'), findsOneWidget);
 
     await pTester.tap(find.byKey(const Key('archive-check-key')));
-    await pTester.pumpAndSettle();
+    await settle(pTester);
     await pTester.enterText(find.byKey(const Key('archive-recovery-key')), vKeys!.recovery);
     await pTester.tap(find.byKey(const Key('archive-recovery-ok')));
     await settle(pTester);
@@ -99,7 +99,7 @@ void main() {
     await open(pTester, pEncrypted: true);
 
     await pTester.tap(find.byKey(const Key('archive-check-key')));
-    await pTester.pumpAndSettle();
+    await settle(pTester);
     await pTester.enterText(find.byKey(const Key('archive-recovery-key')), 'AAAA');
     await pTester.tap(find.byKey(const Key('archive-recovery-ok')));
     await settle(pTester);
