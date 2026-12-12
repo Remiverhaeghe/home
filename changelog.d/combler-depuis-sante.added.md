@@ -1,0 +1,1 @@
+- Santé des lectures : les TP357S suivis qui ont un trou de relevé récent (14 jours) proposent de le combler avec l'historique du capteur, depuis l'écran lui-même.
