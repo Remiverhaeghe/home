@@ -14,6 +14,7 @@ import '../state/onecta_controller.dart';
 import '../state/plan_controller.dart';
 import '../state/sensors_controller.dart';
 import 'clim_card.dart';
+import 'onecta_fan_section.dart';
 import 'debounced_setpoint.dart';
 import 'onecta_account_section.dart';
 
@@ -529,6 +530,7 @@ class OnectaClimCard extends StatelessWidget {
     outdoor: clim.outdoorTemp,
     linkedSensor: controller.sensorLinks[clim.key],
     delay: onectaSetpointDelay,
+    extra: OnectaFanControls(clim: clim, controller: controller),
     onPower: (pOn) => controller.setPower(clim, pOn: pOn),
     onMode: (pMode) => controller.setMode(clim, _onectaModeOf(pMode)),
     onSetpoint: (pValue) => controller.setSetpoint(clim, pValue),

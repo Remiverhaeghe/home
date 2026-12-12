@@ -1,0 +1,1 @@
+- Climatisations du compte Onecta : vitesse du ventilateur (auto, silence ou niveau fixe de 1 à 5) et sens du flux d'air horizontal et vertical, pour le mode en cours. Seuls les réglages que l'unité annonce comme modifiables sont proposés ; chaque appui coûte une requête du quota du jour, et le plan automatique n'en envoie jamais.
