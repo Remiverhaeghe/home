@@ -173,6 +173,13 @@ class BleTp357Link implements Tp357Link {
         if (vWrite == null) {
           throw StateError('Caractéristique d\'écriture du TP357 introuvable');
         }
-        await _aBle.writeCharacteristicWithResponse(vWrite, value: historyRequest(pPeriod));
+        final vRequest = historyRequest(pPeriod);
+        try {
+          await _aBle.writeCharacteristicWithResponse(vWrite, value: vRequest);
+        } catch (_) {
+          // Le TP357S refuse l'écriture avec réponse (GATT_WRITE_NOT_PERMIT) :
+          // on retente sans réponse, seul mode que la caractéristique annonce.
+          await _aBle.writeCharacteristicWithoutResponse(vWrite, value: vRequest);
+        }
       });
 }
