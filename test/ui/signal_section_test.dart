@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/read_health.dart';
 import 'package:home/logic/tp357.dart';
 import 'package:home/storage/background_files.dart';
 import 'package:home/ui/signal_section.dart';
@@ -67,5 +68,38 @@ void main() {
     expect(find.textContaining('Signal faible (-90 dBm)'), findsOneWidget);
     expect(find.textContaining('Pile moyenne depuis 10 j'), findsOneWidget);
     expect(find.textContaining('Environ 80 j'), findsOneWidget);
+  });
+
+  testWidgets('un capteur qui répond mal avec un signal faible reçoit sa cause probable', (
+    pTester,
+  ) async {
+    final vFolder = Directory.systemTemp.createTempSync('home_signal_cause');
+    addTearDown(() => vFolder.deleteSync(recursive: true));
+    final vFiles = BackgroundFiles(vFolder);
+    await pTester.runAsync(() async {
+      await vFiles.noteSignal('Cave', -95, vNow.subtract(const Duration(hours: 2)));
+      await vFiles.noteBattery('Cave', Tp357Battery.full, vNow.subtract(const Duration(days: 1)));
+      await vFiles.saveHealth(
+        ReadHealth(
+          sensors: {
+            'Cave': SensorHealth(lastTry: vNow, streak: lostStreak),
+          },
+        ),
+      );
+    });
+
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: SingleChildScrollView(child: SignalSection(files: vFiles, clock: () => vNow)),
+        ),
+      ),
+    );
+    for (var vTry = 0; vTry < 40; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await pTester.pump();
+    }
+
+    expect(find.textContaining('Cause probable : signal faible (-95 dBm)'), findsOneWidget);
   });
 }

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/battery_history.dart';
 import '../logic/battery_notes.dart';
+import '../logic/read_health.dart';
 import '../logic/signal_notes.dart';
+import '../logic/silent_cause.dart';
 import '../logic/tp357.dart' show Tp357Battery;
 import '../storage/background_files.dart';
 import 'theme.dart';
@@ -14,6 +16,7 @@ typedef SignalRow = ({
   SignalSummary signal,
   BatteryNote? battery,
   BatteryOutlook outlook,
+  SilentCause? cause,
 });
 
 /// Lignes de la section, une par capteur vu dans l'un des trois fichiers, triées par nom.
@@ -21,6 +24,7 @@ Future<List<SignalRow>> loadSignalRows(BackgroundFiles pFiles, DateTime pNow) as
   final vSignals = await pFiles.loadSignals();
   final vBatteries = await pFiles.loadBatteries();
   final vHistory = await pFiles.loadBatteryHistory();
+  final vHealth = (await pFiles.loadHealth()).sensors;
   final vNames = {...vSignals.keys, ...vBatteries.keys}.toList()..sort();
 
   return [
@@ -30,6 +34,11 @@ Future<List<SignalRow>> loadSignalRows(BackgroundFiles pFiles, DateTime pNow) as
         signal: summarizeSignal(vSignals[vName] ?? const [], pNow),
         battery: vBatteries[vName],
         outlook: batteryOutlook(vHistory[vName] ?? const [], pNow),
+        cause: silentCause(
+          pLink: vHealth[vName] == null ? null : linkQuality(vHealth[vName]!, pNow),
+          pSignal: summarizeSignal(vSignals[vName] ?? const [], pNow),
+          pBattery: vBatteries[vName]?.level,
+        ),
       ),
   ];
 }
@@ -90,6 +99,16 @@ class _SignalSectionState extends State<SignalSection> {
             ? pTexts.batteryNoDrop
             : pTexts.batteryEstimate(vLeft.inDays, vPrevious.inDays),
       );
+    }
+
+    final vCause = pRow.cause;
+    if (vCause != null) {
+      rLines.add(switch (vCause) {
+        SilentCause.lowBattery => pTexts.causeLowBattery,
+        SilentCause.notSeen => pTexts.causeNotSeen,
+        SilentCause.weakSignal => pTexts.causeWeakSignal(pRow.signal.medianRssi ?? 0),
+        SilentCause.phone => pTexts.causePhone,
+      });
     }
 
     return rLines;
