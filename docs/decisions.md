@@ -1151,3 +1151,9 @@ Décision : réglage par bouton, « rien » par défaut. `relayAwayTasks` ne fer
 Contexte : les alertes se lisent dans une liste ; le plan montre la température mais pas où ça ne va pas.
 Décision : `planBadges` relie chaque alerte de gel ou de fenêtre à la pièce de son capteur et en garde la plus grave par pièce ; le plan de l'accueil (champ de chaleur et cases) les dessine avec une icône et un texte pour le lecteur d'écran, la couleur ne portant pas seule le sens.
 Écarté pour l'instant : « Velux ouvert sous la pluie » (l'état estimé d'un Velux n'est pas relié à une pièce, ni la pluie aux alertes) ; les pastilles sur la fiche d'une pièce et sur le plan complet.
+
+## 2026-12-11 : pas de sauvegarde automatique Android
+
+Contexte : sans `allowBackup`, Android sauvegarde le dossier privé de l'appli chez Google, donc aussi `onecta.json` (secret Daikin) et `pont-pc.json` (jeton du pont PC), alors qu'ils ne doivent partir dans aucune sauvegarde.
+Décision : `android:allowBackup="false"` dans le manifeste. La sauvegarde de l'appli (écran Sauvegarde, fichier choisi par l'utilisateur) reste le seul moyen de déplacer ses données.
+Écarté : `dataExtractionRules` qui n'excluraient que les deux fichiers (une règle oubliée pour un futur fichier secret suffirait à le fuiter) ; `intl: any` laissé tel quel, `flutter_localizations` en impose la version exacte.
