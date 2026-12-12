@@ -85,6 +85,7 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
   void dispose() {
     unawaited(_frames?.cancel());
     unawaited(_probing?.cancel());
+    unawaited(widget.files?.clearBluetoothBusy());
     super.dispose();
   }
 
@@ -122,20 +123,29 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
       _probeInterrupted = false;
     });
     _probing = pLines.listen(
-      (pLine) => setState(() {
-        _probeLines.add(pLine);
-        if (pLine.startsWith('relevé terminé')) _probeRunning = false;
-        if (pLine.startsWith('relevé interrompu')) {
-          _probeRunning = false;
-          _probeInterrupted = true;
-        }
-      }),
+      (pLine) {
+        setState(() {
+          _probeLines.add(pLine);
+          if (pLine.startsWith('relevé terminé')) _probeRunning = false;
+          if (pLine.startsWith('relevé interrompu')) {
+            _probeRunning = false;
+            _probeInterrupted = true;
+          }
+        });
+        // Le service d'arrière-plan saute ses tours tant qu'un relevé se sert du Bluetooth
+        unawaited(
+          _probeRunning
+              ? widget.files?.markBluetoothBusy(DateTime.now())
+              : widget.files?.clearBluetoothBusy(),
+        );
+      },
       onError: (Object _) => setState(() {
         _failed = true;
         _probeRunning = false;
         _probeInterrupted = true;
       }),
       onDone: () {
+        unawaited(widget.files?.clearBluetoothBusy());
         if (mounted && _probeRunning) setState(() => _probeRunning = false);
       },
     );
