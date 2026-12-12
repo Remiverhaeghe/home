@@ -33,7 +33,14 @@ void main() {
     );
 
     await pTester.pumpWidget(
-      localized(Scaffold(body: DeviceControls(info: vInfo, commands: PlanCommands(ac: vAc)))),
+      localized(
+        Scaffold(
+          body: DeviceControls(
+            info: vInfo,
+            commands: PlanCommands(ac: vAc),
+          ),
+        ),
+      ),
     );
     await pTester.tap(find.byKey(const Key('plan-device-raise')));
     await pTester.pump();
