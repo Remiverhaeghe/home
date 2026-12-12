@@ -101,7 +101,12 @@ void main() {
       localized(
         RoomIconsScope(
           controller: vIcons,
-          child: RoomSheetScreen(room: 'Salon', sensors: vSensors, house: vHouse, clock: () => vNow),
+          child: RoomSheetScreen(
+            room: 'Salon',
+            sensors: vSensors,
+            house: vHouse,
+            clock: () => vNow,
+          ),
         ),
       ),
     );
