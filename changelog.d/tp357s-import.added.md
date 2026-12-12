@@ -1,0 +1,1 @@
+- Historique du TP357S : après « Relever l'historique », le bouton « Ajouter l'historique aux relevés » ajoute jusqu'à 20 jours de relevés (6 minutes toutes les 50 minutes), datés d'après la demande. Vérifié sur deux capteurs contre leurs relevés réels.

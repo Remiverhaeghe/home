@@ -3,18 +3,10 @@ library;
 
 import 'reading.dart';
 
-/// Écart en minutes entre deux trames de relevés, d'après la fenêtre demandée et le nombre de trames
-/// reçues : 28 800 minutes en 576 trames donnent 50. Sert à dater les trames, qui portent 6 minutes
-/// consécutives chacune.
-int tp357sSpacing(int pWindowMinutes, int pDataFrames) {
-  if (pDataFrames <= 0) {
-    return 1;
-  }
-
-  final vSpacing = pWindowMinutes ~/ pDataFrames;
-
-  return vSpacing < 1 ? 1 : vSpacing;
-}
+/// Écart en minutes entre le début de deux trames de relevés : le capteur renvoie 6 minutes
+/// consécutives toutes les 50 minutes, quelle que soit la fenêtre demandée (vérifié sur deux
+/// capteurs contre leurs relevés réels, 94 % à 100 % de concordance).
+const tp357sFrameSpacingMinutes = 50;
 
 /// Relevés d'une réponse d'historique, du plus ancien au plus récent.
 ///
@@ -160,7 +152,7 @@ List<Reading> readingsFromProbe(
     final vFrames = tp357sFramesOfWindow(pLines, vWindow);
     final vData = tp357sDataFrames(vFrames);
     vAll.addAll(
-      decodeTp357sHistory(vFrames, pRequestedAt, pSpacingMinutes: tp357sSpacing(vWindow, vData)),
+      decodeTp357sHistory(vFrames, pRequestedAt, pSpacingMinutes: tp357sFrameSpacingMinutes),
     );
   }
 

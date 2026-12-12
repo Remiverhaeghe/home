@@ -8,9 +8,12 @@ import 'package:flutter/services.dart';
 import '../ble/tp357_link.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/history_capture.dart';
+import '../logic/reading.dart';
 import '../logic/pc_pack.dart';
 import '../logic/tp357.dart';
 import '../logic/tp357s.dart';
+import '../logic/tp357s_history.dart';
+import '../state/sensors_controller.dart';
 import '../net/pc_link.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
@@ -27,6 +30,7 @@ class DiagnosticScreen extends StatefulWidget {
     this.files,
     this.bridge,
     this.pcLink,
+    this.controller,
     this.clock = DateTime.now,
   });
 
@@ -41,6 +45,9 @@ class DiagnosticScreen extends StatefulWidget {
   final BackgroundFiles? files;
   final PcBridgeStore? bridge;
   final PcLink? pcLink;
+
+  /// Relevés de l'appli : sans lui, l'historique relevé d'un TP357S ne peut pas y être ajouté.
+  final SensorsController? controller;
   final DateTime Function() clock;
 
   @override
@@ -65,6 +72,7 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
   bool _probeRunning = false;
   bool _probeInterrupted = false;
   final _probeLines = <String>[];
+  DateTime? _historyAt;
   bool _failed = false;
 
   PcBridgeStore? get _bridgeStore =>
@@ -143,8 +151,29 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
   /// Rejoue la séquence de l'appli du fabricant pour l'historique du TP357S, avec trois fenêtres
   /// (20 jours, 24 heures, 1 heure), pour voir ce que le capteur renvoie de plus fin.
   void _probeHistory() {
+    final vAt = widget.clock();
     unawaited(widget.detail?.note('historique', 'relevé de l\'historique TP357S demandé'));
-    _follow(widget.link.probeHistory(widget.device.id, widget.clock(), tp357sWindows));
+    _follow(widget.link.probeHistory(widget.device.id, vAt, tp357sWindows));
+    setState(() => _historyAt = vAt);
+  }
+
+  /// Relevés décodés de l'historique reçu, vides tant que le relevé n'a pas été demandé.
+  List<Reading> get _historyReadings {
+    final vAt = _historyAt;
+
+    return vAt == null ? const [] : readingsFromProbe(_probeLines, tp357sWindows, vAt);
+  }
+
+  /// Ajoute l'historique décodé aux relevés du capteur.
+  Future<void> _importHistory(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vController = widget.controller;
+    if (vController == null) {
+      return;
+    }
+    final vCount = await vController.importReadings(widget.device.name, _historyReadings);
+    vMessenger.showSnackBar(SnackBar(content: Text(vTexts.diagnosticImported(vCount))));
   }
 
   /// Nombre de trames reçues pendant le relevé.
@@ -295,6 +324,12 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
             child: Text(vTexts.diagnosticProbeHistory),
           ),
           _probeStatus(vTexts, Theme.of(pContext)),
+          if (widget.controller != null && !_probeRunning && _historyReadings.isNotEmpty)
+            TextButton(
+              key: const Key('diagnostic-import-history'),
+              onPressed: () => _importHistory(pContext),
+              child: Text(vTexts.diagnosticImportHistory),
+            ),
           if (_probeLines.isNotEmpty && _bridgeStore != null)
             TextButton(
               key: const Key('diagnostic-probe-send'),
