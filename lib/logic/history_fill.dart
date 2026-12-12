@@ -47,3 +47,32 @@ HistoryFill historyFill(List<Reading> pOwn, List<Reading> pHistory) {
 
   return HistoryFill(gaps: vGaps, filled: vFilled, added: vAdded);
 }
+
+/// Écart moyen de température, en °C, entre l'[pHistory] reçu et les relevés [pOwn] de l'appli pris
+/// à moins de [pTolerance] d'un relevé de l'historique. Null sous [pMinPairs] paires : trop peu
+/// pour parler d'un décalage entre le capteur et l'appli.
+double? meanTempGap(
+  List<Reading> pOwn,
+  List<Reading> pHistory, {
+  Duration pTolerance = const Duration(minutes: 5),
+  int pMinPairs = 5,
+}) {
+  var vSum = 0.0;
+  var vPairs = 0;
+  for (final vHistory in pHistory) {
+    Reading? vNearest;
+    for (final vOwn in pOwn) {
+      final vDelta = vOwn.at.difference(vHistory.at).abs();
+      if (vDelta <= pTolerance &&
+          (vNearest == null || vDelta < vNearest.at.difference(vHistory.at).abs())) {
+        vNearest = vOwn;
+      }
+    }
+    if (vNearest != null) {
+      vSum += (vNearest.temp - vHistory.temp).abs();
+      vPairs++;
+    }
+  }
+
+  return vPairs < pMinPairs ? null : vSum / vPairs;
+}

@@ -14,6 +14,7 @@ import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import 'diagnostic_screen.dart';
+import 'history_fetch_all_section.dart';
 import 'history_fetch_section.dart';
 import 'theme.dart';
 import 'units_scope.dart';
@@ -235,6 +236,7 @@ class _LiveScreenState extends State<LiveScreen> {
                         link: widget.link,
                         device: vFollowed,
                         controller: widget.controller,
+                        files: widget.files,
                       ),
                     if (isTp357Name(vFollowed.name))
                       TextButton(
@@ -262,6 +264,13 @@ class _LiveScreenState extends State<LiveScreen> {
             Text(vTexts.liveSearching)
           else if (_devices.isEmpty)
             Text(vTexts.liveNone),
+          if (_devices.isNotEmpty)
+            HistoryFetchAllSection(
+              link: widget.link,
+              devices: _devices,
+              controller: widget.controller,
+              files: widget.files,
+            ),
           for (final vDevice in _devices)
             ListTile(
               title: Text(vDevice.name),

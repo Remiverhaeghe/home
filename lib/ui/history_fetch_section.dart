@@ -1,14 +1,15 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../ble/tp357_link.dart';
 import '../l10n/gen/app_localizations.dart';
-import '../logic/history_fill.dart';
-import '../logic/reading.dart';
-import '../logic/tp357s.dart';
-import '../logic/tp357s_history.dart';
+import '../state/history_fetch.dart';
 import '../state/sensors_controller.dart';
+import '../storage/background_files.dart';
+
+/// Écart moyen de température à partir duquel on le signale (en °C) : en dessous, c'est la
+/// précision ordinaire des capteurs.
+const historyGapNotice = 0.3;
 
 /// Un seul bouton pour récupérer l'historique d'un TP357S : relève les trames, les décode et les
 /// ajoute aux relevés dès que le capteur a fini, puis dit combien de trous il a comblés.
@@ -18,12 +19,16 @@ class HistoryFetchSection extends StatefulWidget {
     required this.link,
     required this.device,
     required this.controller,
+    this.files,
     this.clock = DateTime.now,
   });
 
   final Tp357Link link;
   final Tp357Device device;
   final SensorsController controller;
+
+  /// Pour signaler au service d'arrière-plan que le Bluetooth est pris.
+  final BackgroundFiles? files;
   final DateTime Function() clock;
 
   @override
@@ -31,68 +36,45 @@ class HistoryFetchSection extends StatefulWidget {
 }
 
 class _HistoryFetchSectionState extends State<HistoryFetchSection> {
-  StreamSubscription<String>? _subscription;
-  final _lines = <String>[];
   bool _running = false;
   bool _failed = false;
-  HistoryFill? _fill;
-  int _imported = 0;
+  bool _disposed = false;
+  int _frames = 0;
+  HistoryFetchResult? _result;
 
   @override
   void dispose() {
-    unawaited(_subscription?.cancel());
+    _disposed = true;
     super.dispose();
   }
 
-  int get _frames => _lines.where((pLine) => pLine.startsWith('notification')).length;
-
-  void _start() {
-    final vAt = widget.clock();
-    unawaited(_subscription?.cancel());
+  Future<void> _start() async {
     setState(() {
-      _lines.clear();
       _running = true;
       _failed = false;
-      _fill = null;
-      _imported = 0;
+      _frames = 0;
+      _result = null;
     });
-    _subscription = widget.link.probeHistory(widget.device.id, vAt, tp357sWindows).listen(
-      (pLine) {
-        setState(() => _lines.add(pLine));
-        if (pLine.startsWith('relevé terminé')) {
-          unawaited(_finish(vAt));
-        } else if (pLine.startsWith('relevé interrompu')) {
-          setState(() {
-            _running = false;
-            _failed = true;
-          });
+    final vResult = await fetchHistory(
+      pLink: widget.link,
+      pDevice: widget.device,
+      pController: widget.controller,
+      pAt: widget.clock(),
+      pFiles: widget.files,
+      pOnFrames: (pFrames) {
+        if (!_disposed) {
+          setState(() => _frames = pFrames);
         }
       },
-      onError: (Object _) => setState(() {
-        _running = false;
-        _failed = true;
-      }),
+      pCancelled: () => _disposed,
     );
-  }
-
-  /// Décode ce qui a été reçu, mesure ce que l'historique comble, puis l'ajoute aux relevés.
-  Future<void> _finish(DateTime pAt) async {
-    final vHistory = readingsFromProbe(_lines, tp357sWindows, pAt);
-    final vOwn = <Reading>[
-      for (final vSensor in widget.controller.sensors)
-        if (vSensor.name == widget.device.name) ...vSensor.readings,
-    ];
-    final vFill = historyFill(vOwn, vHistory);
-    final vCount = vHistory.isEmpty
-        ? 0
-        : await widget.controller.importReadings(widget.device.name, vHistory);
-    if (!mounted) {
+    if (_disposed) {
       return;
     }
     setState(() {
       _running = false;
-      _fill = vFill;
-      _imported = vCount;
+      _failed = !vResult.completed;
+      _result = vResult.completed ? vResult : null;
     });
   }
 
@@ -100,7 +82,8 @@ class _HistoryFetchSectionState extends State<HistoryFetchSection> {
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
     final vTheme = Theme.of(pContext);
-    final vFill = _fill;
+    final vResult = _result;
+    final vGap = vResult?.gap;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,12 +105,18 @@ class _HistoryFetchSectionState extends State<HistoryFetchSection> {
             key: const Key('history-fetch-status'),
             style: TextStyle(color: vTheme.colorScheme.error),
           ),
-        if (vFill != null)
+        if (vResult != null)
           Text(
-            _imported == 0
+            vResult.imported == 0
                 ? vTexts.historyFetchEmpty
-                : vTexts.historyFetchDone(_imported, vFill.gaps, vFill.filled),
+                : vTexts.historyFetchDone(vResult.imported, vResult.fill.gaps, vResult.fill.filled),
             key: const Key('history-fetch-status'),
+          ),
+        if (vGap != null && vGap >= historyGapNotice)
+          Text(
+            vTexts.historyFetchGap(NumberFormat('0.0').format(vGap)),
+            key: const Key('history-fetch-gap'),
+            style: vTheme.textTheme.bodySmall,
           ),
       ],
     );
