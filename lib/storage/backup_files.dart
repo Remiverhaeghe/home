@@ -62,21 +62,60 @@ class BackupFiles {
     return rCount;
   }
 
+  /// Archives automatiques présentes, de la plus ancienne à la plus récente (le nom porte la date).
+  List<File> archiveFiles() {
+    final vFolder = Directory('${folder.path}/archives');
+    if (!vFolder.existsSync()) {
+      return [];
+    }
+
+    return vFolder
+        .listSync()
+        .whereType<File>()
+        .where((pFile) => RegExp(r'home-\d{4}-\d{2}-\d{2}\.json$').hasMatch(pFile.path))
+        .toList()
+      ..sort((pA, pB) => pA.path.compareTo(pB.path));
+  }
+
   /// Texte de l'archive automatique la plus récente, null s'il n'y en a pas encore.
   Future<String?> latestArchive() async {
-    final vFolder = Directory('${folder.path}/archives');
-    if (!await vFolder.exists()) {
-      return null;
-    }
-    final vFiles =
-        vFolder
-            .listSync()
-            .whereType<File>()
-            .where((pFile) => RegExp(r'home-\d{4}-\d{2}-\d{2}\.json$').hasMatch(pFile.path))
-            .toList()
-          ..sort((pA, pB) => pA.path.compareTo(pB.path));
+    final vFiles = archiveFiles();
 
     return vFiles.isEmpty ? null : vFiles.last.readAsString();
+  }
+
+  /// Jour (d'après le nom) et texte de l'archive la plus récente, null s'il n'y en a pas.
+  Future<({DateTime day, String text})?> latestArchiveDated() async {
+    final vFiles = archiveFiles();
+    if (vFiles.isEmpty) {
+      return null;
+    }
+    final vName = vFiles.last.uri.pathSegments.last;
+    final vDay = DateTime.tryParse(vName.substring(5, 15));
+
+    return vDay == null ? null : (day: vDay, text: await vFiles.last.readAsString());
+  }
+
+  /// Nombre et poids des archives automatiques.
+  Future<({int count, int bytes})> archiveWeight() async {
+    var vBytes = 0;
+    final vFiles = archiveFiles();
+    for (final vFile in vFiles) {
+      vBytes += await vFile.length();
+    }
+
+    return (count: vFiles.length, bytes: vBytes);
+  }
+
+  /// Ne garde que les [pKeep] archives les plus récentes ; renvoie le nombre d'archives retirées.
+  Future<int> trimArchives(int pKeep) async {
+    final vFiles = archiveFiles();
+    final vOld = vFiles.take(vFiles.length > pKeep ? vFiles.length - pKeep : 0).toList();
+    for (final vFile in vOld) {
+      await vFile.delete();
+    }
+
+    return vOld.length;
   }
 
   /// Retire de `capteurs.json` les relevés d'avant [pBefore] et renvoie leur nombre. Le fichier
