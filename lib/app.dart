@@ -8,7 +8,7 @@ import 'background/background_control.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'state/ac_controller.dart';
 import 'state/plan_controller.dart';
-import 'state/plan_runner.dart';
+import 'state/app_plan_runner.dart';
 import 'state/house_controller.dart';
 import 'logic/house_plan.dart';
 import 'state/house_plan_controller.dart';
@@ -276,7 +276,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
   );
 
   /// Relit les climatisations puis applique le plan.
-  Future<void> _runPlan() => PlanRunner(
+  Future<void> _runPlan() => AppPlanRunner(
     ac: widget.acController!,
     plan: widget.planController!,
     applyNativeActions: _applyNativeActions,

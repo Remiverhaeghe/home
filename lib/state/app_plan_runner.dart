@@ -1,7 +1,7 @@
 import '../background/alert_delivery.dart';
 import '../background/alert_notifier.dart';
 import '../logic/alerts.dart';
-import '../logic/house_plan.dart';
+import '../logic/house.dart';
 import '../logic/plan_scenes.dart';
 import '../logic/sensor_drift.dart';
 import '../storage/background_files.dart';
@@ -15,7 +15,6 @@ import 'house_plan_controller.dart';
 import 'onecta_controller.dart';
 import 'pellet_controller.dart';
 import 'plan_controller.dart';
-import 'plan_devices.dart';
 import 'probe_recorder.dart';
 import 'relay_controller.dart';
 import 'scene_scheduler.dart';
@@ -23,8 +22,8 @@ import 'scene_scheduler.dart';
 /// Un tour du plan, tel que l'appli le joue à intervalle régulier : relit les climatisations,
 /// applique le plan, joue les scènes et les programmations arrivées à échéance, puis remet les
 /// alertes. Sorti de l'écran pour pouvoir se tester sans widget.
-class PlanRunner {
-  PlanRunner({
+class AppPlanRunner {
+  AppPlanRunner({
     required this.ac,
     required this.plan,
     required this.applyNativeActions,
