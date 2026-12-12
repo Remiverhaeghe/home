@@ -250,6 +250,8 @@
   "diagnosticProbe": "Probe the sensor protocol",
   "diagnosticProbeSend": "Send the probe to the PC",
   "diagnosticProbeHistory": "Read the TP357S history",
+  "diagnosticImportHistory": "Add the history to the readings",
+  "diagnosticImported": "{count, plural, =0{No readings added} =1{1 reading added} other{{count} readings added}}",
   "diagnosticLog": "Write a summary to the log",
   "diagnosticLogged": "Summary written to the detailed log.",
   "diagnosticCopy": "Copy the frames",

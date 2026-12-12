@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/pc_bridge.dart';
+import 'package:home/state/sensors_controller.dart';
 import 'package:home/storage/pc_bridge_store.dart';
+import 'package:home/storage/sensor_store.dart';
 import 'package:home/ui/diagnostic_screen.dart';
 
 import '../support/fake_link.dart';
@@ -63,4 +65,36 @@ void main() {
     expect(vLink.historyProbed.single.$2, [28800, 1440, 60]);
     expect(find.text('historique cc cc 01 09'), findsOneWidget);
   });
+
+  testWidgets('l\'historique reçu s\'ajoute aux relevés du capteur', (pTester) async {
+    final vLink = FakeTp357Link();
+    final vSensors = SensorsController(MemorySensorStore());
+    await pTester.pumpWidget(
+      localized(
+        DiagnosticScreen(
+          link: vLink,
+          device: (id: 'x', name: 'TP357S (1234)'),
+          controller: vSensors,
+          clock: () => DateTime(2026, 12, 12, 13, 47, 20),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('diagnostic-import-history')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('diagnostic-probe-history')));
+    await pTester.pump();
+    vLink.historyLines
+      ..add('fenêtre 28800 minutes')
+      ..add('notification cc cc 01 81 51 01 00 c9 00 2c c8 00 2c c7 00 2b c8 00 2b c8')
+      ..add('notification be 00 28 be 00 28 bd 00 29 bd 00 29 bc 00 29 bc 00 2a aa 00');
+    await pTester.pump();
+    await pTester.ensureVisible(find.byKey(const Key('diagnostic-import-history')));
+    await pTester.tap(find.byKey(const Key('diagnostic-import-history')));
+    await pTester.pumpAndSettle();
+
+    final vSensor = vSensors.sensors.firstWhere((pSensor) => pSensor.name == 'TP357S (1234)');
+    expect(vSensor.readings, isNotEmpty);
+  });
 }
+

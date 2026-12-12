@@ -1,0 +1,1 @@
+- Historique du TP357S : après « Relever l'historique du TP357S », le bouton « Ajouter l'historique aux relevés » décode les trames reçues (dates comprises) et les range dans les relevés du capteur, un par tranche de 10 minutes.
