@@ -220,6 +220,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     if (vBatteryFiles != null) {
       BleTp357Link.onBatterySeen = (pName, pLevel) =>
           unawaited(vBatteryFiles.noteBattery(pName, pLevel, DateTime.now()));
+      BleTp357Link.onSignalSeen = (pName, pRssi) =>
+          unawaited(vBatteryFiles.noteSignal(pName, pRssi, DateTime.now()));
     }
     final vStartLink = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
     fireAndLog('lien de démarrage', _startLink(vStartLink));

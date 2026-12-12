@@ -503,6 +503,8 @@ class ReadingsTaskHandler extends TaskHandler {
       final vFiles = BackgroundFiles(vFolder);
       BleTp357Link.onBatterySeen = (pName, pLevel) =>
           unawaited(vFiles.noteBattery(pName, pLevel, DateTime.now()));
+      BleTp357Link.onSignalSeen = (pName, pRssi) =>
+          unawaited(vFiles.noteSignal(pName, pRssi, DateTime.now()));
       final vStart = DateTime.now();
       // Un écran lit l'historique ou lance un relevé de diagnostic : un seul accès à la fois
       if (await vFiles.bluetoothBusy(vStart)) {
