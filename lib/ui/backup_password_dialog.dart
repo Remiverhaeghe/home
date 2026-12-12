@@ -61,10 +61,7 @@ class _BackupPasswordDialogState extends State<BackupPasswordDialog> {
               key: const Key('backup-password-again'),
               controller: _again,
               obscureText: true,
-              decoration: InputDecoration(
-                labelText: vTexts.backupPasswordAgain,
-                errorText: _error,
-              ),
+              decoration: InputDecoration(labelText: vTexts.backupPasswordAgain, errorText: _error),
             ),
         ],
       ),
