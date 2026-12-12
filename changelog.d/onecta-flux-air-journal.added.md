@@ -1,0 +1,1 @@
+- Onecta : le journal détaillé note, à chaque lecture, ce que le cloud annonce pour le ventilateur et le flux d'air de chaque unité (valeurs permises, réglable ou non), pour préparer les réglages de vitesse et de sens.

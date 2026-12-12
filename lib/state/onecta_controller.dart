@@ -297,6 +297,10 @@ class OnectaController extends ChangeNotifier {
       );
       for (final vClim in _clims) {
         await detail?.note('onecta', onectaReadSummary(vClim));
+        final vFan = vClim.fanInfo;
+        if (vFan != null) {
+          await detail?.note('onecta', '${vClim.name} : ventilateur et flux d\'air : $vFan');
+        }
       }
       await _noteExternalChanges(vPrevious, vPreviousPoll);
       await onRead?.call(_clims, _lastPoll!);
