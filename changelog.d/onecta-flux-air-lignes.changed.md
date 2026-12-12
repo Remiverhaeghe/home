@@ -1,0 +1,1 @@
+- Journal détaillé Onecta : la liste des réglages de ventilation et de flux d'air de chaque unité est écrite en lignes courtes (le journal coupait les lignes à 230 caractères) et une seule fois par lancement.

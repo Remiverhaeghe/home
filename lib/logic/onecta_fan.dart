@@ -4,7 +4,30 @@
 library;
 
 /// Longueur maximale de la ligne, pour ne pas noyer le journal.
-const onectaFanSummaryMax = 900;
+const onectaFanSummaryMax = 3000;
+
+/// Longueur d'une ligne du journal détaillé, qui coupe au-delà de 230 caractères.
+const onectaFanLineMax = 150;
+
+/// Découpe un résumé en lignes de [onectaFanLineMax] caractères au plus, à la frontière de deux
+/// réglages, pour que le journal détaillé ne les coupe pas.
+List<String> onectaFanLines(String pSummary) {
+  final rLines = <String>[];
+  var vCurrent = '';
+  for (final vPart in pSummary.split(' ; ')) {
+    if (vCurrent.isNotEmpty && vCurrent.length + vPart.length + 3 > onectaFanLineMax) {
+      rLines.add(vCurrent);
+      vCurrent = vPart;
+    } else {
+      vCurrent = vCurrent.isEmpty ? vPart : '$vCurrent ; $vPart';
+    }
+  }
+  if (vCurrent.isNotEmpty) {
+    rLines.add(vCurrent);
+  }
+
+  return rLines;
+}
 
 /// Résumé du `fanControl` d'un point de gestion, null s'il n'y en a pas. Ne garde que des noms de
 /// réglages et leurs valeurs : aucun identifiant ni adresse.
