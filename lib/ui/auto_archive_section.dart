@@ -39,14 +39,18 @@ class _AutoArchiveSectionState extends State<AutoArchiveSection> {
     }
     await widget.files.saveArchiveKey(vKeys.publicKey);
     if (mounted) {
-      setState(() => _key = widget.files.archiveKey());
+      setState(() {
+        _key = widget.files.archiveKey();
+      });
     }
   }
 
   Future<void> _disableEncryption() async {
     await widget.files.removeArchiveKey();
     if (mounted) {
-      setState(() => _key = widget.files.archiveKey());
+      setState(() {
+        _key = widget.files.archiveKey();
+      });
     }
   }
 
