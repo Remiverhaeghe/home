@@ -43,6 +43,7 @@ import 'rooms_leak_section.dart';
 import 'rooms_probes.dart';
 import 'rooms_quiet_section.dart';
 import 'rooms_week_pdf.dart';
+import 'room_icons_scope.dart';
 import 'rooms_year_pdf.dart';
 import 'units_scope.dart';
 import 'widget_rooms_screen.dart';
@@ -368,6 +369,7 @@ class RoomsScreen extends StatelessWidget {
                 Card(
                   child: ListTile(
                     key: Key('room-${vRoom.room}'),
+                    onLongPress: () => showRoomIconPicker(pContext, vRoom.room),
                     onTap: () => Navigator.of(pContext).push(
                       MaterialPageRoute<void>(
                         builder: (_) => RoomSheetScreen(
@@ -393,6 +395,8 @@ class RoomsScreen extends StatelessWidget {
                     leading: _HumidityDot(state: vRoom.state),
                     title: Row(
                       children: [
+                        RoomIcon(vRoom.room),
+                        const SizedBox(width: 8),
                         Flexible(child: Text(vRoom.room, overflow: TextOverflow.ellipsis)),
                         if (vRooms.length > 1 && vIndex == 0)
                           _Badge(

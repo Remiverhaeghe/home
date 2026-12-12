@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/climate_stats.dart';
 import '../logic/reading.dart';
 import '../logic/trend.dart';
+import 'room_icons_scope.dart';
 import 'sparkline.dart';
 import 'theme.dart';
 import 'units_scope.dart';
@@ -69,7 +70,14 @@ class SensorCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(sensor.title, style: vTheme.titleMedium),
-                          if (place != null) Text(place!, style: vTheme.bodySmall),
+                          if (place != null)
+                            Row(
+                              children: [
+                                RoomIcon(place!, size: 14),
+                                const SizedBox(width: 4),
+                                Flexible(child: Text(place!, style: vTheme.bodySmall)),
+                              ],
+                            ),
                         ],
                       ),
                     ),
