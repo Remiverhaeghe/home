@@ -26,6 +26,7 @@ Relevé de ce que l'appli demande et de ce qu'elle envoie, d'après le manifeste
 - Raccourci d'une pièce : `PinRoomActivity` est exportée pour recevoir `home-pin:///<nom>` de l'appli. Une autre appli peut donc lui envoyer ce lien ; Android demande alors à l'utilisateur de confirmer l'ajout, et le raccourci ne fait qu'ouvrir une fiche de pièce de Home. Elle n'envoie rien sur Internet (`url_launcher` ne fait ici que lancer l'activité locale).
 - Android ne sauvegarde pas le dossier de l'appli (`allowBackup="false"`) : `onecta.json` et `pont-pc.json` ne partent pas chez Google.
 - La sauvegarde exportée contient ces identifiants en clair. L'écran Sauvegarde le dit, le fichier est à garder en lieu sûr et à ne pas partager.
+- « Enregistrer une sauvegarde chiffrée » protège le fichier par un mot de passe (PBKDF2-SHA256 à 120 000 tours, AES-256-GCM, `lib/logic/backup_crypto.dart`). Le mot de passe n'est rangé nulle part : perdu, la sauvegarde est perdue. L'archive automatique hebdomadaire reste en clair, dans le dossier privé de l'appli.
 - Le journal d'erreurs ne reprend ni adresses, ni identifiants, ni relevés.
 
 ## Dépendances

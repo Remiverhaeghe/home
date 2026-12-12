@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/data_tools.dart';
 import 'package:home/logic/backup.dart';
+import 'package:home/logic/backup_crypto.dart';
 import 'package:home/logic/climate_exchange.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/storage/backup_files.dart';
@@ -292,5 +293,42 @@ void main() {
     expect(find.text('Aucun relevé à retirer.'), findsOneWidget);
     expect(vRestoredCalls, 0);
     expect(File('${vFolder.path}/capteurs.json.avant').existsSync(), isFalse);
+  });
+
+  testWidgets('une sauvegarde chiffrée demande le mot de passe puis se restaure', (pTester) async {
+    vPicked = await pTester.runAsync(
+      () => encryptBackup(
+        backupJson({'maison.json': '{"neuf":true}'}, DateTime(2026, 11, 1)),
+        'secret',
+        pIterations: 1000,
+      ),
+    );
+    await open(pTester);
+
+    await pTester.tap(find.text('Restaurer une sauvegarde'));
+    await pTester.pumpAndSettle();
+    expect(find.text('Sauvegarde chiffrée'), findsOneWidget);
+
+    await pTester.enterText(find.byKey(const Key('backup-password')), 'faux');
+    await pTester.tap(find.byKey(const Key('backup-password-go')));
+    await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('Mot de passe incorrect'), findsOneWidget);
+    expect(vRestoredCalls, 0);
+  });
+
+  testWidgets('deux mots de passe différents ne chiffrent rien', (pTester) async {
+    await open(pTester);
+
+    await pTester.tap(find.byKey(const Key('save-encrypted')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('backup-password')), 'un');
+    await pTester.enterText(find.byKey(const Key('backup-password-again')), 'deux');
+    await pTester.tap(find.byKey(const Key('backup-password-go')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Les deux mots de passe sont différents.'), findsOneWidget);
+    expect(vSavedName, isNull);
   });
 }

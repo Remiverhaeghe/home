@@ -1157,3 +1157,9 @@ Décision : `planBadges` relie chaque alerte de gel ou de fenêtre à la pièce 
 Contexte : sans `allowBackup`, Android sauvegarde le dossier privé de l'appli chez Google, donc aussi `onecta.json` (secret Daikin) et `pont-pc.json` (jeton du pont PC), alors qu'ils ne doivent partir dans aucune sauvegarde.
 Décision : `android:allowBackup="false"` dans le manifeste. La sauvegarde de l'appli (écran Sauvegarde, fichier choisi par l'utilisateur) reste le seul moyen de déplacer ses données.
 Écarté : `dataExtractionRules` qui n'excluraient que les deux fichiers (une règle oubliée pour un futur fichier secret suffirait à le fuiter) ; `intl: any` laissé tel quel, `flutter_localizations` en impose la version exacte.
+
+## 2026-12-12 : sauvegarde chiffrée par mot de passe, en Dart pur
+
+Contexte : le fichier de sauvegarde contient les identifiants Daikin et les adresses de la maison en clair, et part sur un cloud ou une clé.
+Décision : bibliothèque `cryptography` (Dart pur) ; PBKDF2-HMAC-SHA256 à 120 000 tours puis AES-256-GCM, le nombre de tours est écrit dans le fichier pour pouvoir le relever plus tard. Bouton séparé « sauvegarde chiffrée » : la sauvegarde en clair reste possible.
+Écarté : écrire le chiffrement à la main ; chiffrer aussi l'archive automatique (elle n'a pas de mot de passe à demander) ; ranger le mot de passe (le but est qu'il ne soit nulle part).

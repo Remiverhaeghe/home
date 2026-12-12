@@ -6,12 +6,14 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/backup.dart';
+import '../logic/backup_crypto.dart';
 import '../logic/backup_health.dart';
 import '../storage/backup_files.dart';
 import '../storage/background_files.dart';
 import 'auto_archive_section.dart';
 import 'backup_choice_dialog.dart';
 import 'backup_health_section.dart';
+import 'backup_password_dialog.dart';
 import 'data_purge_section.dart';
 import 'data_size_section.dart';
 
@@ -44,6 +46,7 @@ class BackupScreen extends StatefulWidget {
 
 class _BackupScreenState extends State<BackupScreen> {
   var _refresh = 0;
+  var _busy = false;
   late final Future<String?> _latest = widget.files.latestArchive();
 
   BackupFiles get files => widget.files;
@@ -75,6 +78,39 @@ class _BackupScreenState extends State<BackupScreen> {
     }
   }
 
+  /// Sauvegarde chiffrée par un mot de passe choisi ici, rangé nulle part.
+  Future<void> _saveEncrypted(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vPassword = await showDialog<String>(
+      context: pContext,
+      builder: (_) => const BackupPasswordDialog(confirm: true),
+    );
+    if (vPassword == null || !mounted) {
+      return;
+    }
+    setState(() => _busy = true);
+    final vNow = clock();
+    final String vText;
+    try {
+      vText = await encryptBackup(backupJson(await files.collect(), vNow), vPassword);
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+    final vName = 'home-sauvegarde-${DateFormat('yyyy-MM-dd').format(vNow)}-chiffree.json';
+    final vSaved = await widget.saveFile(vName, Uint8List.fromList(utf8.encode(vText)));
+    if (vSaved) {
+      await files.markBackup(vNow);
+      if (mounted) {
+        setState(() => _refresh++);
+      }
+    }
+    if (vSaved && pContext.mounted) {
+      _say(pContext, vTexts.backupSavedEncrypted);
+    }
+  }
+
   Future<void> _restore(BuildContext pContext) async {
     final vText = await widget.pickFile();
     if (vText == null || !pContext.mounted) {
@@ -83,9 +119,39 @@ class _BackupScreenState extends State<BackupScreen> {
     await _restoreText(pContext, vText);
   }
 
-  Future<void> _restoreText(BuildContext pContext, String pText) async {
+  Future<void> _restoreText(BuildContext pContext, String pEnvelope) async {
     final vTexts = AppLocalizations.of(pContext);
-    final vParsed = parseBackup(pText);
+    var vText = pEnvelope;
+    if (isEncryptedBackup(pEnvelope)) {
+      final vPassword = await showDialog<String>(
+        context: pContext,
+        builder: (_) => const BackupPasswordDialog(confirm: false),
+      );
+      if (vPassword == null || !mounted) {
+        return;
+      }
+      setState(() => _busy = true);
+      final String? vPlain;
+      try {
+        vPlain = await decryptBackup(pEnvelope, vPassword);
+      } finally {
+        if (mounted) {
+          setState(() => _busy = false);
+        }
+      }
+      if (vPlain == null) {
+        if (pContext.mounted) {
+          _say(pContext, vTexts.backupWrongPassword);
+        }
+
+        return;
+      }
+      vText = vPlain;
+    }
+    if (!pContext.mounted) {
+      return;
+    }
+    final vParsed = parseBackup(vText);
     final vBackup = vParsed.backup;
     if (vBackup == null) {
       _say(pContext, switch (vParsed.problem!) {
@@ -132,6 +198,7 @@ class _BackupScreenState extends State<BackupScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (_busy) const LinearProgressIndicator(),
           Text(vTexts.backupHelp),
           const SizedBox(height: 16),
           FutureBuilder<(DateTime?, List<String>)>(
@@ -152,6 +219,13 @@ class _BackupScreenState extends State<BackupScreen> {
             onPressed: () => _save(pContext),
             icon: const Icon(Icons.save_alt),
             label: Text(vTexts.backupSave),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: const Key('save-encrypted'),
+            onPressed: _busy ? null : () => _saveEncrypted(pContext),
+            icon: const Icon(Icons.lock_outline),
+            label: Text(vTexts.backupSaveEncrypted),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
