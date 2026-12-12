@@ -14,10 +14,7 @@ String anonymizeLog(String pText, {List<String> pNames = const []}) {
   for (final vName in vNames) {
     rText = rText.replaceAll(RegExp(RegExp.escape(vName), caseSensitive: false), vLabels[vName]!);
   }
-  rText = rText.replaceAll(
-    RegExp(r'\b[0-9A-Fa-f]{2}(?:[:-][0-9A-Fa-f]{2}){5}\b'),
-    'capteur',
-  );
+  rText = rText.replaceAll(RegExp(r'\b[0-9A-Fa-f]{2}(?:[:-][0-9A-Fa-f]{2}){5}\b'), 'capteur');
   rText = rText.replaceAll(RegExp(r'\b\d{1,3}\.\d{1,3}\.(?:\d{1,3}|x)\.\d{1,3}\b'), 'adresse');
 
   return rText;
