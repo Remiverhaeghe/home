@@ -1169,6 +1169,11 @@ Contexte : une clim se commande à la télécommande ou dans l'appli du construc
 Décision : à chaque lecture, un changement de marche, de mode ou de consigne que l'appli n'a pas envoyé est noté dans l'historique des commandes (source « hors de l'appli »). Les commandes envoyées par l'appli ou par le service d'arrière-plan s'excluent par le journal partagé (trois minutes). Le plan retient ensuite ses commandes de confort et de règle pour cette clim pendant trois heures ; fenêtre ouverte et absence passent toujours.
 Écarté : deviner la télécommande (rien ne la distingue de l'appli du constructeur ou d'un programme du module) ; une durée de pause réglable (trois heures comme les réglages manuels du cloud).
 
+## 2026-12-12 : liaison Bluetooth bloquée en arrière-plan
+
+Contexte : les journaux du 5 au 12 décembre montrent des interruptions du relevé de 1 à 12 heures. Pendant ces tours, les quatre connexions finissent en délai dépassé sans qu'aucun état de connexion (même « connecting ») ne remonte, et l'écoute des annonces n'entend aucun capteur. Les tours qui réussissent remontent toujours des états. Appli ouverte, tout repart.
+Décision : un tour où aucun capteur ne répond et où aucun état de connexion ne remonte est dit bloqué ; après deux tours bloqués de suite, la liaison du service est remise à zéro (`deinitialize` puis `initialize` du plugin) et le journal le note.
+Écarté : relancer le Bluetooth du téléphone (pas permis à une appli) ; réveiller le téléphone (consomme la pile). Reste à confirmer sur le téléphone : si la remise à zéro suffit, les interruptions longues disparaissent ; sinon la cause est côté Android (économie d'énergie, analyse sans filtre écran éteint) et le journal dira ce qu'il en est.
 ## 2026-12-12 : changement hors de l'appli sur les clims du cloud
 
 Contexte : une clim réglée à la télécommande n'était repérée que sur le réseau local ; pour le cloud Daikin, l'écran pouvait montrer un état vieux d'une heure sans le dire.
