@@ -335,7 +335,8 @@ class ReadingsTaskHandler extends TaskHandler {
 
         return;
       }
-      if (_lowBatteryNotified != null && pNow.difference(_lowBatteryNotified!) < lowBatteryNotifyEvery) {
+      if (_lowBatteryNotified != null &&
+          pNow.difference(_lowBatteryNotified!) < lowBatteryNotifyEvery) {
         return;
       }
       final vNotice = lowBatteryNotice(vLow);
