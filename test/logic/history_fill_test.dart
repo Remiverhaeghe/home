@@ -29,7 +29,7 @@ void main() {
   });
 
   test('un trou que l\'historique ne couvre pas reste ouvert', () {
-    final vOwn = [at(8), at(12), at(13)];
+    final vOwn = [at(8), at(12), at(12, 10)];
     final vHistory = [at(7), at(14)];
 
     final vFill = historyFill(vOwn, vHistory);
