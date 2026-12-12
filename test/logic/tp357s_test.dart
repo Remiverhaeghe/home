@@ -6,7 +6,10 @@ import 'package:home/logic/tp357s.dart';
 void main() {
   // Octets relevés sur l'échange de l'appli du fabricant, samedi 12/12/2026 vers 13 h 47.
   test('la mise à l\'heure reprend les octets relevés', () {
-    expect(hexOf(tp357sTimeSync(DateTime(2026, 12, 12, 13, 47, 1))), 'a5 1a 0c 0c 0d 2f 01 06 01 5a');
+    expect(
+      hexOf(tp357sTimeSync(DateTime(2026, 12, 12, 13, 47, 1))),
+      'a5 1a 0c 0c 0d 2f 01 06 01 5a',
+    );
   });
 
   test('les demandes courtes reprennent les octets relevés', () {
@@ -32,6 +35,9 @@ void main() {
   });
 
   test('le fichier du relevé a un en-tête', () {
-    expect(probeDump(pDevice: 'x', pLines: ['a'], pNow: DateTime(2026, 12, 12)), contains('lignes : 1'));
+    expect(
+      probeDump(pDevice: 'x', pLines: ['a'], pNow: DateTime(2026, 12, 12)),
+      contains('lignes : 1'),
+    );
   });
 }

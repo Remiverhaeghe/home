@@ -64,4 +64,3 @@ void main() {
     expect(find.text('historique cc cc 01 09'), findsOneWidget);
   });
 }
-

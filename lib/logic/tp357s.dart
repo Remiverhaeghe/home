@@ -37,12 +37,8 @@ List<int> tp357sInfo() => tp357sFrame(0x04, const []);
 
 /// Demande d'historique : l'heure du téléphone puis la fenêtre demandée en minutes, sur deux
 /// octets petit-boutistes. L'appli du fabricant demande 28 800 minutes (20 jours).
-List<int> tp357sHistoryRequest(DateTime pNow, int pWindowMinutes) => tp357sFrame(0x01, [
-  0,
-  ..._stamp(pNow),
-  pWindowMinutes & 0xff,
-  (pWindowMinutes >> 8) & 0xff,
-]);
+List<int> tp357sHistoryRequest(DateTime pNow, int pWindowMinutes) =>
+    tp357sFrame(0x01, [0, ..._stamp(pNow), pWindowMinutes & 0xff, (pWindowMinutes >> 8) & 0xff]);
 
 /// Fenêtres essayées par le relevé de l'historique : 20 jours comme l'appli du fabricant,
 /// 24 heures et 1 heure.
