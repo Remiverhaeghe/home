@@ -13,10 +13,35 @@ import 'units_scope.dart';
 /// pièces qui se suivent avec un décalage, froid d'une fenêtre qui gagne les voisines, nuits qui
 /// ressemblent à une présence. Chaque ligne est un indice, jamais un constat.
 class CurveAnalysisSection extends StatelessWidget {
-  const CurveAnalysisSection({super.key, required this.sensors, required this.now});
+  const CurveAnalysisSection({
+    super.key,
+    required this.sensors,
+    required this.now,
+    this.outdoor = const [],
+  });
 
   final List<Sensor> sensors;
   final DateTime now;
+
+  /// Relevés de température extérieure (un par heure), du plus ancien au plus récent ; vide sans météo.
+  final List<Reading> outdoor;
+
+  /// Écart maximal entre un relevé de nuit et le relevé extérieur le plus proche.
+  static const outdoorMaxGap = Duration(minutes: 90);
+
+  double? _outdoorAt(DateTime pAt) {
+    Reading? vNearest;
+    for (final vReading in outdoor) {
+      if (vNearest == null ||
+          vReading.at.difference(pAt).abs() < vNearest.at.difference(pAt).abs()) {
+        vNearest = vReading;
+      }
+    }
+
+    return vNearest != null && vNearest.at.difference(pAt).abs() <= outdoorMaxGap
+        ? vNearest.temp
+        : null;
+  }
 
   /// Au-delà, les paires de pièces comparées deviennent trop nombreuses pour un écran lisible.
   static const maxPairSensors = 6;
@@ -35,12 +60,23 @@ class CurveAnalysisSection extends StatelessWidget {
     );
 
     for (final vSensor in sensors) {
-      final vCooling = nightCooling(vSensor.readings, now);
+      final vCooling = nightCooling(
+        vSensor.readings,
+        now,
+        pOutdoor: outdoor.isEmpty ? null : _outdoorAt,
+      );
       if (vCooling != null) {
         add(
           'curve-cooling-${vSensor.name}',
           vTexts.curveCooling(vSensor.title, vUnits.delta(-vCooling.perHour), vCooling.nights),
         );
+        final vPerDegree = vCooling.perDegree;
+        if (vPerDegree != null) {
+          add(
+            'curve-cooling-degree-${vSensor.name}',
+            vTexts.curveCoolingDegree(vSensor.title, vUnits.delta(-vPerDegree * 10)),
+          );
+        }
       }
       final vPresence = nightPresence(vSensor.readings, now);
       if (vPresence != null && vPresence.likely > 0) {

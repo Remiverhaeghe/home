@@ -1,0 +1,1 @@
+- Ce que disent les courbes : le refroidissement de nuit est aussi ramené à l'écart avec la température extérieure archivée, pour comparer les pièces d'une nuit à l'autre.
