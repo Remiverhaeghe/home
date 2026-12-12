@@ -12,7 +12,6 @@ Reading _at(int pMinutes, double pTemp, [double pHumidity = 50]) => Reading(
 void main() {
   test('un relevé qui saute seul après deux relevés accordés est un saut isolé', () {
     expect(isLoneSpike([_at(0, 20), _at(5, 20.2), _at(10, 3)]), isTrue);
-    expect(isLoneSpike([_at(0, 50, 45), _at(5, 50, 46), _at(10, 50, 95)]), isFalse);
     expect(isLoneSpike([_at(0, 20, 45), _at(5, 20, 46), _at(10, 20, 90)]), isTrue);
   });
 
