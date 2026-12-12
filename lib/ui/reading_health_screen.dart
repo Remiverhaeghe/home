@@ -212,14 +212,11 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
                             [
                               ..._lines(vTexts, vLocale, vEntry.value, vNow),
                               if (vNote != null)
-                                vTexts.healthBattery(
-                                  switch (vNote.level) {
-                                    Tp357Battery.full => vTexts.batteryFull,
-                                    Tp357Battery.medium => vTexts.batteryMedium,
-                                    Tp357Battery.low => vTexts.batteryLow,
-                                  },
-                                  DateFormat.MMMd(vLocale).add_Hm().format(vNote.at),
-                                ),
+                                vTexts.healthBattery(switch (vNote.level) {
+                                  Tp357Battery.full => vTexts.batteryFull,
+                                  Tp357Battery.medium => vTexts.batteryMedium,
+                                  Tp357Battery.low => vTexts.batteryLow,
+                                }, DateFormat.MMMd(vLocale).add_Hm().format(vNote.at)),
                             ].join('\n'),
                             key: Key('health-battery-${vEntry.key}'),
                           );
