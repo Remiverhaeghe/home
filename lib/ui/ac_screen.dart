@@ -1,8 +1,8 @@
-import 'dart:async';
 
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/fire_and_log.dart';
 import '../logic/ac_rooms.dart';
 import '../logic/ac_units.dart';
 import '../logic/daikin.dart';
@@ -56,8 +56,8 @@ class _AcScreenState extends State<AcScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(widget.controller.refresh());
-    unawaited(widget.onecta?.refreshClims());
+    fireAndLog('clims', widget.controller.refresh());
+    fireAndLog('clims Onecta', widget.onecta?.refreshClims() ?? Future<void>.value());
   }
 
   void _say(String pMessage) =>
@@ -236,7 +236,7 @@ class _AcScreenState extends State<AcScreen> {
           IconButton(
             tooltip: vTexts.acRefresh,
             icon: const Icon(Icons.refresh),
-            onPressed: () => unawaited(widget.controller.refresh()),
+            onPressed: () => fireAndLog('clims', widget.controller.refresh()),
           ),
           IconButton(
             tooltip: vTexts.acSearch,
@@ -462,7 +462,7 @@ class AcCard extends StatelessWidget {
       onMode: (pMode) => controller.setMode(unit.host, _daikinMode(pMode)),
       onSetpoint: (pValue) => controller.setSetpoint(unit.host, pValue),
       onQuickOn: () => _quickOn(vControl?.mode),
-      onLink: (pName) => unawaited(controller.linkSensor(unit.host, pName)),
+      onLink: (pName) => fireAndLog('capteur de la clim', controller.linkSensor(unit.host, pName)),
       onRemove: () => controller.remove(unit.host),
       inPlan: plan == null ? null : plan!.roomOf(unit.host) != null,
       onPlan: plan == null ? null : (pIn) => plan!.setInPlan(unit.host, pInPlan: pIn),
@@ -535,7 +535,7 @@ class OnectaClimCard extends StatelessWidget {
           pSetpoint: controller.quickSetpoint,
         ) !=
         null,
-    onLink: (pName) => unawaited(controller.linkSensor(clim, pName)),
+    onLink: (pName) => fireAndLog('capteur de la clim', controller.linkSensor(clim, pName)),
     inPlan: plan == null ? null : plan!.roomOf(onectaHostOf(clim)) != null,
     onPlan: plan == null ? null : (pIn) => plan!.setInPlan(onectaHostOf(clim), pInPlan: pIn),
   );

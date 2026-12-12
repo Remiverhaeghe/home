@@ -13,6 +13,7 @@ import 'background/background_control.dart';
 import 'background/service_watch.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'logic/error_log.dart';
+import 'logic/fire_and_log.dart';
 import 'native/room_pinner.dart';
 import 'net/daikin_link.dart';
 import 'logic/ac_units.dart';
@@ -94,6 +95,8 @@ Future<void> main() async {
     unawaited(vErrors.append(errorEntry(DateTime.now(), pDetails.exception, pDetails.stack)));
     vPreviousHandler?.call(pDetails);
   };
+  onFireFailure = (pContext, pError, pStack) =>
+      unawaited(vErrors.append(errorEntry(DateTime.now(), '$pContext : $pError', pStack)));
   PlatformDispatcher.instance.onError = (pError, pStack) {
     unawaited(vErrors.append(errorEntry(DateTime.now(), pError, pStack)));
 

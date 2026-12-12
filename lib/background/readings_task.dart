@@ -94,7 +94,7 @@ class ReadingsTaskHandler extends TaskHandler {
 
   @override
   void onRepeatEvent(DateTime timestamp) {
-    unawaited(_round());
+    unawaited(_round().catchError((Object pError) => _note('tour en échec : $pError')));
   }
 
   @override
@@ -108,7 +108,7 @@ class ReadingsTaskHandler extends TaskHandler {
   /// tout de suite au lieu d'attendre le prochain tour.
   @override
   void onNotificationButtonPressed(String id) {
-    unawaited(_button(id));
+    unawaited(_button(id).catchError((Object pError) => _note('bouton en échec : $pError')));
   }
 
   Future<void> _button(String pId) async {
