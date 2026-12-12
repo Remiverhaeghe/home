@@ -289,6 +289,6 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Entretien des capteurs, « Ce que disent les courbes » : refroidissement de nuit par pièce, décalage entre deux pièces, propagation du froid d'une fenêtre, nuits qui ressemblent à une pièce occupée (des indices, pas des mesures)
 - [x] Icônes des modes sur la carte de clim
 - [x] Clims du compte Onecta : vitesse du ventilateur et sens du flux d'air, pour ce que l'unité annonce comme modifiable (journal `fanControl` du 13 décembre)
-- [x] Refroidissement de nuit ramené à un degré d'écart avec l'extérieur  branché à la température extérieure archivée (fait)
+- [x] Refroidissement de nuit ramené à un degré d'écart avec l'extérieur branché à la température extérieure archivée (fait)
 - [x] Table unique d'icônes et de couleurs pour les alertes et les états (ok, à surveiller, alerte, muet, hors ligne, pile faible)
 - [x] Liste complète des réglages de ventilation pour les modes autres qu'« auto » : journal relevé le 13 décembre, tous les modes sont listés (fait)
