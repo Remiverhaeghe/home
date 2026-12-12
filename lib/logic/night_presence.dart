@@ -47,7 +47,9 @@ NightPresence? nightPresence(List<Reading> pReadings, DateTime pNow, {int pNight
     }
     vJudged++;
     final vTempRise = vNight.last.temp - vNight.first.temp;
-    final vHumidityRise = vNight.map((pReading) => pReading.humidity).reduce((pA, pB) => pA > pB ? pA : pB) - vNight.first.humidity;
+    final vHumidityRise =
+        vNight.map((pReading) => pReading.humidity).reduce((pA, pB) => pA > pB ? pA : pB) -
+        vNight.first.humidity;
     if (vTempRise >= presenceMinTempRise &&
         vTempRise <= presenceMaxTempRise &&
         vHumidityRise >= presenceMinHumidityRise) {

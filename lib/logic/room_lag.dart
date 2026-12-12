@@ -41,7 +41,10 @@ List<double?> _grid(List<Reading> pReadings, DateTime pNow, int pDays) {
     }
   }
 
-  return [for (var vIndex = 0; vIndex < vCount; vIndex++) vCounts[vIndex] == 0 ? null : vSums[vIndex] / vCounts[vIndex]];
+  return [
+    for (var vIndex = 0; vIndex < vCount; vIndex++)
+      vCounts[vIndex] == 0 ? null : vSums[vIndex] / vCounts[vIndex],
+  ];
 }
 
 double? _correlation(List<double> pA, List<double> pB) {

@@ -18,7 +18,11 @@ List<Reading> _night(int pDay) => [
 
 void main() {
   Future<void> show(WidgetTester pTester, List<Sensor> pSensors) => pTester.pumpWidget(
-    localized(Scaffold(body: CurveAnalysisSection(sensors: pSensors, now: _now))),
+    localized(
+      Scaffold(
+        body: CurveAnalysisSection(sensors: pSensors, now: _now),
+      ),
+    ),
   );
 
   testWidgets('une pièce qui se refroidit la nuit est nommée avec sa vitesse', (pTester) async {

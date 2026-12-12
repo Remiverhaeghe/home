@@ -22,7 +22,8 @@ List<String> openingSpread(OpenWindow pWindow, List<Sensor> pOthers) {
     if (vAround.length < 3) {
       continue;
     }
-    if (vAround.first.temp - vAround.map((pReading) => pReading.temp).reduce((pA, pB) => pA < pB ? pA : pB) >=
+    if (vAround.first.temp -
+            vAround.map((pReading) => pReading.temp).reduce((pA, pB) => pA < pB ? pA : pB) >=
         spreadMinDrop) {
       rNames.add(vSensor.title);
     }

@@ -9,7 +9,11 @@ Sensor _sensor(String pName, List<double> pTemps) => Sensor(
   name: pName,
   readings: [
     for (var vIndex = 0; vIndex < pTemps.length; vIndex++)
-      Reading(at: _since.add(Duration(minutes: 20 * vIndex)), temp: pTemps[vIndex], humidity: 50),
+      Reading(
+        at: _since.add(Duration(minutes: 20 * vIndex)),
+        temp: pTemps[vIndex],
+        humidity: 50,
+      ),
   ],
 );
 
@@ -26,10 +30,20 @@ void main() {
   });
 
   test('une pièce avec trop peu de relevés n\'est pas jugée', () {
-    expect(openingSpread(vWindow, [_sensor('cave', [20, 18])]), isEmpty);
+    expect(
+      openingSpread(vWindow, [
+        _sensor('cave', [20, 18]),
+      ]),
+      isEmpty,
+    );
   });
 
   test('une baisse après la fenêtre de 90 minutes ne compte pas', () {
-    expect(openingSpread(vWindow, [_sensor('garage', [20, 20, 20, 20, 20, 18, 17])]), isEmpty);
+    expect(
+      openingSpread(vWindow, [
+        _sensor('garage', [20, 20, 20, 20, 20, 18, 17]),
+      ]),
+      isEmpty,
+    );
   });
 }

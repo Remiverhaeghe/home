@@ -33,9 +33,7 @@ List<Reading> _series(List<double> pValues) {
 List<double> _walk(List<double> pSteps) {
   var vValue = 20.0;
 
-  return [
-    for (final vStep in pSteps) vValue += vStep,
-  ];
+  return [for (final vStep in pSteps) vValue += vStep];
 }
 
 void main() {
