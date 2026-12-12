@@ -91,7 +91,10 @@ void main() {
   });
 
   test('un résumé se découpe en lignes courtes, à la frontière de deux réglages', () {
-    final vSummary = List.generate(20, (pIndex) => 'cooling/fanSpeed/réglage$pIndex (valeur auto)').join(' ; ');
+    final vSummary = List.generate(
+      20,
+      (pIndex) => 'cooling/fanSpeed/réglage$pIndex (valeur auto)',
+    ).join(' ; ');
 
     final vLines = onectaFanLines(vSummary);
 
