@@ -11,12 +11,7 @@ import '../storage/error_log_store.dart';
 /// Le journal des erreurs : son texte, à enregistrer dans un fichier pour le joindre à un
 /// signalement, et à vider. Rien n'est envoyé nulle part.
 class ErrorLogView extends StatefulWidget {
-  const ErrorLogView({
-    super.key,
-    required this.log,
-    required this.saveFile,
-    this.names = const [],
-  });
+  const ErrorLogView({super.key, required this.log, required this.saveFile, this.names = const []});
 
   final ErrorLogStore log;
 
@@ -39,7 +34,9 @@ class _ErrorLogViewState extends State<ErrorLogView> {
     final vSaved = await widget.saveFile(
       'home-journal.txt',
       Uint8List.fromList(
-        utf8.encode(withVersionHeader(pAnonymous ? anonymizeLog(pText, pNames: widget.names) : pText)),
+        utf8.encode(
+          withVersionHeader(pAnonymous ? anonymizeLog(pText, pNames: widget.names) : pText),
+        ),
       ),
     );
     if (vSaved) {
