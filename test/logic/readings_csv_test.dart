@@ -32,9 +32,18 @@ void main() {
 
   test('les relevés d\'une pièce réunissent ses capteurs dans l\'ordre du temps', () {
     final vSensors = [
-      Sensor(name: 'a', readings: [Reading(at: DateTime(2026, 12, 6, 9), temp: 20, humidity: 50)]),
-      Sensor(name: 'b', readings: [Reading(at: DateTime(2026, 12, 6, 8), temp: 19, humidity: 60)]),
-      Sensor(name: 'c', readings: [Reading(at: DateTime(2026, 12, 6, 7), temp: 5, humidity: 90)]),
+      Sensor(
+        name: 'a',
+        readings: [Reading(at: DateTime(2026, 12, 6, 9), temp: 20, humidity: 50)],
+      ),
+      Sensor(
+        name: 'b',
+        readings: [Reading(at: DateTime(2026, 12, 6, 8), temp: 19, humidity: 60)],
+      ),
+      Sensor(
+        name: 'c',
+        readings: [Reading(at: DateTime(2026, 12, 6, 7), temp: 5, humidity: 90)],
+      ),
     ];
 
     final vMerged = roomReadings(vSensors, ['a', 'b']);
