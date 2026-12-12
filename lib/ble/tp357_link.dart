@@ -236,9 +236,7 @@ class BleTp357Link implements Tp357Link {
               _aBle
                   .subscribeToCharacteristic(vQualified)
                   .listen(
-                    (pFrame) => pOut.add(
-                      'notification ${vCharacteristic.id} : ${hexOf(pFrame)}',
-                    ),
+                    (pFrame) => pOut.add('notification ${vCharacteristic.id} : ${hexOf(pFrame)}'),
                     onError: (Object pError) => pOut.add(
                       'abonnement ${vCharacteristic.id} en erreur : ${errorKind(pError)}',
                     ),

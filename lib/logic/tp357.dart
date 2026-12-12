@@ -180,4 +180,3 @@ String characteristicTrace({
   return 'service $service, caractéristique $characteristic : '
       '${vRights.isEmpty ? 'aucun droit' : vRights.join(', ')}';
 }
-
