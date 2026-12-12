@@ -41,6 +41,9 @@ class BleTp357Link implements Tp357Link {
   /// par le service d'arrière-plan, qui rangent le palier dans `piles.json`.
   static void Function(String pName, Tp357Battery pLevel)? onBatterySeen;
 
+  /// Reçoit la force du signal (RSSI) de chaque capteur trouvé, rangée dans `signal.json`.
+  static void Function(String pName, int pRssi)? onSignalSeen;
+
   /// Reçoit une phrase à chaque étape d'une connexion (état, abonnement, trames), pour le journal
   /// détaillé : sans elle, un délai dépassé ne dit pas où la connexion s'est arrêtée.
   void Function(String pStep)? onTrace;
@@ -94,6 +97,7 @@ class BleTp357Link implements Tp357Link {
         if (vBattery != null) {
           onBatterySeen?.call(vDevice.name, vBattery);
         }
+        onSignalSeen?.call(vDevice.name, vDevice.rssi);
         yield (id: vDevice.id, name: vDevice.name);
       }
     }

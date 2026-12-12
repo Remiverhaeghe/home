@@ -9,7 +9,9 @@ import '../logic/alerts.dart';
 import '../logic/day_summary.dart';
 import '../logic/archive_check.dart';
 import '../logic/bluetooth_lock.dart';
+import '../logic/battery_history.dart';
 import '../logic/battery_notes.dart';
+import '../logic/signal_notes.dart';
 import '../logic/tp357.dart' show Tp357Battery;
 import '../logic/exchange_folder.dart';
 import '../logic/heating_costs.dart';
@@ -45,6 +47,8 @@ class BackgroundFiles {
       _archiveOn = File('${pFolder.path}/archive_actif.txt'),
       _bluetoothBusy = File('${pFolder.path}/bluetooth-occupe.txt'),
       _batteries = File('${pFolder.path}/piles.json'),
+      _batterySteps = File('${pFolder.path}/piles-historique.json'),
+      _signals = File('${pFolder.path}/signal.json'),
       _archiveKey = File('${pFolder.path}/cle-archive.pub'),
       _archiveKeyChecked = File('${pFolder.path}/cle-archive-verifiee.txt'),
       _firstRun = File('${pFolder.path}/premier_lancement.txt'),
@@ -86,6 +90,8 @@ class BackgroundFiles {
   final File _archiveOn;
   final File _bluetoothBusy;
   final File _batteries;
+  final File _batterySteps;
+  final File _signals;
   final File _archiveKey;
   final File _archiveKeyChecked;
   final File _archiveReport;
@@ -296,8 +302,38 @@ class BackgroundFiles {
     if (vOld != null && vOld.level == pLevel && pAt.difference(vOld.at).inHours < 1) {
       return;
     }
+    await _noteBatteryStep(pName, pLevel, pAt);
     vNotes[pName] = (level: pLevel, at: pAt);
     await _batteries.writeAsString(batteryNotesJson(vNotes), flush: true);
+  }
+
+  Future<Map<String, List<BatteryStep>>> loadBatteryHistory() async =>
+      await _batterySteps.exists() ? parseBatteryHistory(await _batterySteps.readAsString()) : {};
+
+  Future<void> _noteBatteryStep(String pName, Tp357Battery pLevel, DateTime pAt) async {
+    final vHistory = await loadBatteryHistory();
+    final vOld = vHistory[pName] ?? const <BatteryStep>[];
+    final vNew = addBatteryStep(vOld, (level: pLevel, at: pAt));
+    if (vNew.length == vOld.length) {
+      return;
+    }
+    vHistory[pName] = vNew;
+    await _batterySteps.writeAsString(batteryHistoryJson(vHistory), flush: true);
+  }
+
+  Future<Map<String, List<SignalSample>>> loadSignals() async =>
+      await _signals.exists() ? parseSignalNotes(await _signals.readAsString()) : {};
+
+  /// Note la force du signal d'un capteur ; un relevé trop proche du précédent n'écrit rien.
+  Future<void> noteSignal(String pName, int pRssi, DateTime pAt) async {
+    final vAll = await loadSignals();
+    final vOld = vAll[pName] ?? const <SignalSample>[];
+    final vNew = addSignalSample(vOld, (at: pAt, rssi: pRssi));
+    if (identical(vNew, vOld)) {
+      return;
+    }
+    vAll[pName] = vNew;
+    await _signals.writeAsString(signalNotesJson(vAll), flush: true);
   }
 
   Future<bool> archiveEnabled() => _archiveOn.exists();
