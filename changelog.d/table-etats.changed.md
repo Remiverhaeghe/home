@@ -1,0 +1,1 @@
+- Une seule table d'icônes et de couleurs pour les états (ok, à surveiller, alerte, muet ou hors ligne) : résumé des relevés, état des sauvegardes, essai de la maison, pastille d'humidité et pile des capteurs lisent la même, au lieu de choisir chacun la leur.

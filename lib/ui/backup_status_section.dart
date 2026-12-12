@@ -6,7 +6,7 @@ import '../logic/backup_status.dart';
 import '../logic/house_health.dart' show HealthLevel;
 import '../storage/backup_files.dart';
 import '../storage/background_files.dart';
-import 'theme.dart';
+import 'level_style.dart';
 
 /// Sauvegardes d'un coup d'œil : la dernière sauvegarde à la main et l'archive automatique, avec
 /// leur niveau, pour répondre à « mes données sont-elles à l'abri ? ».
@@ -44,7 +44,6 @@ class _BackupStatusSectionState extends State<BackupStatusSection> {
           return const SizedBox.shrink();
         }
         final vTexts = AppLocalizations.of(pContext);
-        final vColors = HomeColors.of(pContext);
         final vWhen = DateFormat.yMMMd(Localizations.localeOf(pContext).toString());
 
         return Card(
@@ -55,16 +54,8 @@ class _BackupStatusSectionState extends State<BackupStatusSection> {
                 ListTile(
                   key: Key('home-status-${vItem.kind.name}'),
                   leading: Icon(
-                    switch (vItem.level) {
-                      HealthLevel.ok => Icons.check_circle_outline,
-                      HealthLevel.warn => Icons.warning_amber_outlined,
-                      HealthLevel.bad => Icons.error_outline,
-                    },
-                    color: switch (vItem.level) {
-                      HealthLevel.ok => vColors.good,
-                      HealthLevel.warn => vColors.warning,
-                      HealthLevel.bad => Theme.of(pContext).colorScheme.error,
-                    },
+                    levelStyle(pContext, levelOfHealth(vItem.level)).icon,
+                    color: levelStyle(pContext, levelOfHealth(vItem.level)).color,
                   ),
                   title: Text(switch (vItem.kind) {
                     StatusKind.backup => vTexts.statusBackup,
