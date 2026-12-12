@@ -5,14 +5,23 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/error_log.dart';
+import '../logic/log_anonymize.dart';
 import '../storage/error_log_store.dart';
 
 /// Le journal des erreurs : son texte, à enregistrer dans un fichier pour le joindre à un
 /// signalement, et à vider. Rien n'est envoyé nulle part.
 class ErrorLogView extends StatefulWidget {
-  const ErrorLogView({super.key, required this.log, required this.saveFile});
+  const ErrorLogView({
+    super.key,
+    required this.log,
+    required this.saveFile,
+    this.names = const [],
+  });
 
   final ErrorLogStore log;
+
+  /// Noms de pièces et de capteurs à masquer dans la version anonymisée.
+  final List<String> names;
 
   /// Enregistre un fichier choisi par l'utilisateur ; renvoie false s'il renonce.
   final Future<bool> Function(String pFileName, Uint8List pBytes) saveFile;
@@ -24,12 +33,14 @@ class ErrorLogView extends StatefulWidget {
 class _ErrorLogViewState extends State<ErrorLogView> {
   late Future<String> _text = widget.log.read();
 
-  Future<void> _save(String pText) async {
+  Future<void> _save(String pText, {bool pAnonymous = false}) async {
     final vTexts = AppLocalizations.of(context);
     final vMessenger = ScaffoldMessenger.of(context);
     final vSaved = await widget.saveFile(
       'home-journal.txt',
-      Uint8List.fromList(utf8.encode(withVersionHeader(pText))),
+      Uint8List.fromList(
+        utf8.encode(withVersionHeader(pAnonymous ? anonymizeLog(pText, pNames: widget.names) : pText)),
+      ),
     );
     if (vSaved) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.aboutSaved)));
@@ -69,6 +80,11 @@ class _ErrorLogViewState extends State<ErrorLogView> {
                     onPressed: () => _save(vText),
                     icon: const Icon(Icons.ios_share),
                     label: Text(vTexts.aboutSave),
+                  ),
+                  OutlinedButton(
+                    key: const Key('log-save-anonymous'),
+                    onPressed: () => _save(vText, pAnonymous: true),
+                    child: Text(vTexts.aboutSaveAnonymous),
                   ),
                   OutlinedButton(onPressed: _clear, child: Text(vTexts.aboutClear)),
                 ],
