@@ -6,6 +6,7 @@ library;
 import 'dart:convert';
 
 import 'onecta_fan.dart';
+import 'onecta_fan_controls.dart';
 
 /// Mode de fonctionnement, avec le nom que Daikin lui donne.
 enum OnectaMode {
@@ -53,6 +54,7 @@ class OnectaClim {
     this.outdoorTemp,
     this.online = true,
     this.fanInfo,
+    this.fan = const {},
   });
 
   final String deviceId;
@@ -78,7 +80,16 @@ class OnectaClim {
   /// journal détaillé ; null avant une lecture, jamais gardé dans `onecta.json`.
   final String? fanInfo;
 
-  OnectaClim copyWith({bool? on, OnectaMode? mode, double? setpoint}) => OnectaClim(
+  /// Réglages de ventilation et de flux d'air annoncés, par mode (voir `onectaFanSettings`) ; vide
+  /// avant une lecture, jamais gardé dans `onecta.json`.
+  final Map<String, OnectaFanSettings> fan;
+
+  OnectaClim copyWith({
+    bool? on,
+    OnectaMode? mode,
+    double? setpoint,
+    Map<String, OnectaFanSettings>? fan,
+  }) => OnectaClim(
     deviceId: deviceId,
     embeddedId: embeddedId,
     name: name,
@@ -92,6 +103,7 @@ class OnectaClim {
     outdoorTemp: outdoorTemp,
     online: online,
     fanInfo: fanInfo,
+    fan: fan ?? this.fan,
   );
 
   /// Clé stable d'une unité.
@@ -233,6 +245,7 @@ OnectaClim? _clim(String pDeviceId, bool pOnline, Object? pModel, Object? pPoint
     outdoorTemp: _number(_map(vSensors?['outdoorTemperature'])),
     online: pOnline,
     fanInfo: onectaFanSummary(vPoint),
+    fan: onectaFanSettings(vPoint),
   );
 }
 

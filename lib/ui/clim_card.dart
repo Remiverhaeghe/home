@@ -50,6 +50,7 @@ class ClimCard extends StatelessWidget {
     this.outdoor,
     this.linkedSensor,
     this.delay,
+    this.extra,
   });
 
   /// Identifiant propre à la clim (adresse ou clé du compte), pour les clés des contrôles.
@@ -77,6 +78,9 @@ class ClimCard extends StatelessWidget {
 
   /// Délai avant l'envoi de la consigne ; celui de [DebouncedSetpoint] par défaut.
   final Duration? delay;
+
+  /// Contrôles propres à la source de la clim (ventilation du compte Onecta), sous la consigne.
+  final Widget? extra;
 
   final Future<bool> Function(bool pOn) onPower;
   final Future<bool> Function(ClimMode pMode) onMode;
@@ -230,6 +234,7 @@ class ClimCard extends StatelessWidget {
                 _setpointRow(pContext, setpoint!),
               if (indoor != null) Text(vTexts.acIndoor(vUnits.temp(indoor!))),
               if (outdoor != null) Text(vTexts.acOutdoor(vUnits.temp(outdoor!))),
+              if (extra != null) extra!,
             ],
             const SizedBox(height: 8),
             Text(vTexts.acSensor),

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/command_history.dart';
 import 'package:home/logic/onecta.dart';
 import 'package:home/logic/onecta_account.dart';
+import 'package:home/logic/onecta_fan_controls.dart';
 import 'package:home/net/onecta_link.dart';
 import 'package:home/state/access_controls.dart';
 import 'package:home/state/command_log.dart';
@@ -165,6 +166,76 @@ void main() {
     expect(vSecond.waitingForLogin, isTrue);
     await vSecond.handleLink('$onectaRedirect?code=c&state=${vUri!.queryParameters['state']}');
     expect(vSecond.connected, isTrue);
+  });
+
+  group('ventilation et flux d\'air', () {
+    const vFan = {
+      'cooling': OnectaFanSettings(
+        speed: OnectaFanChoice(value: 'auto', values: ['auto', 'fixed'], settable: true),
+        level: OnectaFanLevel(value: 2, min: 1, max: 5, step: 1, settable: true),
+        horizontal: OnectaFanChoice(value: 'stop', values: ['stop', 'swing'], settable: true),
+        vertical: OnectaFanChoice(value: 'swing', values: ['stop', 'swing'], settable: false),
+      ),
+    };
+
+    setUp(() async {
+      vLink.next = const [
+        OnectaClim(
+          deviceId: 'd',
+          embeddedId: 'climateControl',
+          name: 'Salon',
+          on: true,
+          mode: OnectaMode.cooling,
+          setpoint: 24,
+          fan: vFan,
+        ),
+      ];
+      await connect();
+    });
+
+    test('la vitesse part sur le bon réglage et l\'écran suit', () async {
+      final vSent = vLink.sent.length;
+
+      expect(await vController.setFanSpeed(vController.clims.single, 'fixed'), isTrue);
+
+      expect(vLink.sent.skip(vSent), ['fanControl:fixed']);
+      expect(vController.clims.single.fan['cooling']!.speed!.value, 'fixed');
+    });
+
+    test('le niveau est ramené aux bornes de l\'unité', () async {
+      expect(await vController.setFanLevel(vController.clims.single, 9), isTrue);
+
+      expect(vLink.sent.last, 'fanControl:5');
+      expect(vController.clims.single.fan['cooling']!.level!.value, 5);
+    });
+
+    test('le sens du flux d\'air horizontal change', () async {
+      expect(
+        await vController.setFanDirection(vController.clims.single, 'swing', pHorizontal: true),
+        isTrue,
+      );
+
+      expect(vController.clims.single.fan['cooling']!.horizontal!.value, 'swing');
+    });
+
+    test('un réglage non modifiable ne part pas', () async {
+      final vSent = vLink.sent.length;
+
+      expect(
+        await vController.setFanDirection(vController.clims.single, 'stop', pHorizontal: false),
+        isFalse,
+      );
+
+      expect(vLink.sent.length, vSent);
+    });
+
+    test('une commande refusée remet l\'état d\'avant', () async {
+      vLink.failure = const OnectaException('refusée');
+
+      expect(await vController.setFanSpeed(vController.clims.single, 'fixed'), isFalse);
+
+      expect(vController.clims.single.fan['cooling']!.speed!.value, 'auto');
+    });
   });
 
   group('lecture', () {
