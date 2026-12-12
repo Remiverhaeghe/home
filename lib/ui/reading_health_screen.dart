@@ -4,9 +4,7 @@ import 'package:intl/intl.dart';
 import '../background/background_control.dart';
 import '../ble/tp357_link.dart';
 import '../l10n/gen/app_localizations.dart';
-import '../logic/battery_notes.dart';
 import '../logic/house_health.dart';
-import '../logic/tp357.dart' show Tp357Battery;
 import '../logic/read_health.dart';
 import '../logic/reading.dart';
 import '../logic/response_times.dart';
@@ -14,6 +12,7 @@ import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import 'help_button.dart';
 import 'backup_status_section.dart';
+import 'battery_icon.dart';
 import 'range_test_section.dart';
 import 'reading_gaps_section.dart';
 import 'response_times_section.dart';
@@ -58,7 +57,6 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
   late Future<ReadHealth> _health = widget.files.loadHealth();
   late Future<List<ResponseSample>> _responses = widget.files.loadResponses();
   late Future<String> _journal = widget.detail?.read() ?? Future.value('');
-  late Future<Map<String, BatteryNote>> _batteries = widget.files.loadBatteries();
   late Future<bool>? _battery = widget.background?.isIgnoringBatteryOptimizations();
 
   int _interval = defaultReadInterval;
@@ -203,28 +201,8 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
                   Card(
                     child: ListTile(
                       title: Text(vEntry.key),
-                      subtitle: FutureBuilder<Map<String, BatteryNote>>(
-                        future: _batteries,
-                        builder: (pContext, pNotes) {
-                          final vNote = pNotes.data?[vEntry.key];
-
-                          return Text(
-                            [
-                              ..._lines(vTexts, vLocale, vEntry.value, vNow),
-                              if (vNote != null)
-                                vTexts.healthBattery(
-                                  switch (vNote.level) {
-                                    Tp357Battery.full => vTexts.batteryFull,
-                                    Tp357Battery.medium => vTexts.batteryMedium,
-                                    Tp357Battery.low => vTexts.batteryLow,
-                                  },
-                                  DateFormat.MMMd(vLocale).add_Hm().format(vNote.at),
-                                ),
-                            ].join('\n'),
-                            key: Key('health-battery-${vEntry.key}'),
-                          );
-                        },
-                      ),
+                      subtitle: Text(_lines(vTexts, vLocale, vEntry.value, vNow).join('\n')),
+                      trailing: SensorBatteryIcon(files: widget.files, name: vEntry.key),
                       isThreeLine: true,
                       leading: _badge(
                         _qualityIcon(vEntry.value),

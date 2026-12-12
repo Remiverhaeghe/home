@@ -39,6 +39,7 @@ import '../state/weather_controller.dart';
 import '../state/relay_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
+import 'battery_icon.dart';
 import 'file_pickers.dart';
 import 'live_screen.dart';
 import 'adaptive_cards.dart';
@@ -562,6 +563,9 @@ class SensorsScreen extends StatelessWidget {
                         for (final vSensor in vSection.sensors)
                           SensorCard(
                             sensor: vSensor,
+                            badge: files == null
+                                ? null
+                                : SensorBatteryIcon(files: files!, name: vSensor.name),
                             place: _roomOnly(vHouse.placeOf(vSensor.name), vSensor.name),
                             favorite: vPrefs.favorites.contains(vSensor.name),
                             onFavorite: listPrefs == null
