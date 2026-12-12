@@ -37,6 +37,10 @@ abstract interface class Tp357Link {
 class BleTp357Link implements Tp357Link {
   final _aBle = FlutterReactiveBle();
 
+  /// Reçoit le palier de pile lu dans l'annonce d'un capteur trouvé ; fixé une fois par l'appli et
+  /// par le service d'arrière-plan, qui rangent le palier dans `piles.json`.
+  static void Function(String pName, Tp357Battery pLevel)? onBatterySeen;
+
   /// Reçoit une phrase à chaque étape d'une connexion (état, abonnement, trames), pour le journal
   /// détaillé : sans elle, un délai dépassé ne dit pas où la connexion s'est arrêtée.
   void Function(String pStep)? onTrace;
@@ -86,6 +90,10 @@ class BleTp357Link implements Tp357Link {
             for (final vEntry in vDevice.serviceData.entries) vEntry.key.toString(): vEntry.value,
           }, vDevice.manufacturerData),
         );
+        final vBattery = parseAdvertisementBattery(vDevice.manufacturerData);
+        if (vBattery != null) {
+          onBatterySeen?.call(vDevice.name, vBattery);
+        }
         yield (id: vDevice.id, name: vDevice.name);
       }
     }
