@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/archive_check.dart';
+import '../logic/archive_crypto.dart';
 import '../logic/backup.dart';
 import '../storage/background_files.dart';
 
@@ -28,9 +29,10 @@ List<File> _archives(Directory pFolder) {
 }
 
 /// Écrit l'archive datée de la configuration et des relevés quand elle est voulue et que la
-/// dernière a plus de [archiveEveryDays] jours. Le mot de passe du poêle n'y entre jamais : une
-/// archive automatique traîne dans le dossier de l'appli, la sauvegarde à la main reste le seul
-/// fichier qui le contient. Renvoie vrai quand une archive vient d'être écrite.
+/// dernière a plus de [archiveEveryDays] jours. Avec une clé publique rangée, l'archive est
+/// chiffrée. Le mot de passe du poêle n'y entre jamais : une archive automatique traîne dans le
+/// dossier de l'appli, la sauvegarde à la main reste le seul fichier qui le contient. Renvoie vrai
+/// quand une archive vient d'être écrite.
 Future<bool> archiveIfDue({required Directory pFolder, required DateTime pNow}) async {
   if (!await BackgroundFiles(pFolder).archiveEnabled()) {
     return false;
@@ -55,9 +57,22 @@ Future<bool> archiveIfDue({required Directory pFolder, required DateTime pNow}) 
   }
   final vTarget = File('${pFolder.path}/archives/home-${_stamp(pNow)}.json');
   await vTarget.parent.create(recursive: true);
-  await vTarget.writeAsString(backupJson(vFiles, pNow), flush: true);
-  // Une archive qu'on n'a jamais relue peut être vide sans qu'on le sache : on la relit
-  final vProblems = archiveProblems(await vTarget.readAsString(), vFiles);
+  final vPlain = backupJson(vFiles, pNow);
+  final vKey = await BackgroundFiles(pFolder).archiveKey();
+  List<String> vProblems;
+  if (vKey == null) {
+    await vTarget.writeAsString(vPlain, flush: true);
+    // Une archive qu'on n'a jamais relue peut être vide sans qu'on le sache : on la relit
+    vProblems = archiveProblems(await vTarget.readAsString(), vFiles);
+  } else {
+    // Sans la clé de récupération, l'appli ne peut pas relire l'archive chiffrée : on vérifie le
+    // texte avant de le chiffrer, puis que le fichier écrit est bien une enveloppe chiffrée
+    vProblems = archiveProblems(vPlain, vFiles);
+    await vTarget.writeAsString(await encryptArchive(vPlain, vKey), flush: true);
+    if (!isEncryptedArchive(await vTarget.readAsString())) {
+      vProblems = [...vProblems, 'archive'];
+    }
+  }
   await BackgroundFiles(pFolder).saveArchiveReport(
     ArchiveReport(at: pNow, files: vFiles.length - vProblems.length, problems: vProblems),
   );

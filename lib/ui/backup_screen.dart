@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/archive_crypto.dart';
 import '../logic/backup.dart';
 import '../logic/backup_crypto.dart';
 import '../logic/backup_health.dart';
 import '../storage/backup_files.dart';
 import '../storage/background_files.dart';
+import 'archive_recovery_dialog.dart';
 import 'auto_archive_section.dart';
 import 'backup_choice_dialog.dart';
 import 'backup_health_section.dart';
@@ -122,7 +124,32 @@ class _BackupScreenState extends State<BackupScreen> {
   Future<void> _restoreText(BuildContext pContext, String pEnvelope) async {
     final vTexts = AppLocalizations.of(pContext);
     var vText = pEnvelope;
-    if (isEncryptedBackup(pEnvelope)) {
+    if (isEncryptedArchive(pEnvelope)) {
+      final vRecovery = await showDialog<String>(
+        context: pContext,
+        builder: (_) => const ArchiveRecoveryDialog(),
+      );
+      if (vRecovery == null || !mounted) {
+        return;
+      }
+      setState(() => _busy = true);
+      final String? vPlain;
+      try {
+        vPlain = await decryptArchive(pEnvelope, vRecovery);
+      } finally {
+        if (mounted) {
+          setState(() => _busy = false);
+        }
+      }
+      if (vPlain == null) {
+        if (pContext.mounted) {
+          _say(pContext, vTexts.archiveWrongKey);
+        }
+
+        return;
+      }
+      vText = vPlain;
+    } else if (isEncryptedBackup(pEnvelope)) {
       final vPassword = await showDialog<String>(
         context: pContext,
         builder: (_) => const BackupPasswordDialog(confirm: false),
