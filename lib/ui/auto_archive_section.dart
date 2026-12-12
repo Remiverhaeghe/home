@@ -6,6 +6,7 @@ import '../logic/archive_check.dart';
 import '../logic/archive_crypto.dart';
 import '../storage/background_files.dart';
 import 'archive_key_dialog.dart';
+import 'archive_manage_section.dart';
 
 /// Interrupteur de l'archive automatique : chaque semaine, le service de relevé range une copie
 /// datée de la configuration et des relevés dans le dossier de l'appli (les quatre dernières).
@@ -97,6 +98,15 @@ class _AutoArchiveSectionState extends State<AutoArchiveSection> {
                   onPressed: vEncrypted ? _disableEncryption : _enableEncryption,
                   child: Text(vEncrypted ? vTexts.archiveEncryptOff : vTexts.archiveEncryptOn),
                 ),
+                if (vEncrypted) ...[
+                  TextButton(
+                    key: const Key('archive-change-key'),
+                    onPressed: _enableEncryption,
+                    child: Text(vTexts.archiveChangeKey),
+                  ),
+                  Text(vTexts.archiveKeepOldKey, style: Theme.of(pContext).textTheme.bodySmall),
+                ],
+                ArchiveManageSection(files: widget.files, encrypted: vEncrypted),
               ],
             );
           },

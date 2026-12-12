@@ -1,0 +1,1 @@
+- Archive chiffrée : « Vérifier ma clé de récupération » ouvre la dernière archive sans rien restaurer, avec un rappel tous les trois mois ; « Changer la clé de récupération » ; poids des archives et « Ne garder que les deux dernières » ; aide sur où ranger la clé.
