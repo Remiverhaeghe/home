@@ -11,6 +11,7 @@ import '../logic/response_times.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import 'help_button.dart';
+import 'home_status_section.dart';
 import 'range_test_section.dart';
 import 'reading_gaps_section.dart';
 import 'response_times_section.dart';
@@ -124,6 +125,7 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               if (vHealth.sensors.isNotEmpty) _summaryCard(pContext, vTexts, vHealth, vNow),
+              HomeStatusSection(files: widget.files, clock: widget.clock),
               if (widget.link != null) ...[
                 RangeTestSection(files: widget.files, link: widget.link!),
                 const SizedBox(height: 8),

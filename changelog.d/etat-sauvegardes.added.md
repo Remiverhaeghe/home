@@ -1,0 +1,1 @@
+- Santé des lectures : les sauvegardes d'un coup d'œil (dernière sauvegarde faite à la main, archive automatique), chacune en vert, orange ou rouge.
