@@ -1878,6 +1878,7 @@
   "roomIconOther": "Autre",
   "roomIconTitle": "Icône de {room}",
   "@roomIconTitle": {"placeholders": {"room": {"type": "String"}}},
+  "roomIconChange": "Changer l'icône de la pièce",
   "roomIconAuto": "Selon le nom",
   "gapFillTitle": "Combler les trous avec l'historique",
   "gapFillHint": "{count, plural, =1{Un capteur a un trou de relevé récent : récupère son historique pour le combler.} other{{count} capteurs ont un trou de relevé récent : récupère leur historique pour les combler.}}",

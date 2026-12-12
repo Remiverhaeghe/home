@@ -11,6 +11,8 @@ import 'package:home/logic/site_budget.dart';
 import 'package:home/logic/notes.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/state/house_controller.dart';
+import 'package:home/state/room_icons_controller.dart';
+import 'package:home/ui/room_icons_scope.dart';
 import 'package:home/state/dashboard_prefs_controller.dart';
 import 'package:home/state/notes_controller.dart';
 import 'package:home/state/pellet_controller.dart';
@@ -89,6 +91,26 @@ void main() {
     expect(find.text('Les 24 dernières heures'), findsOneWidget);
     expect(find.byKey(const Key('room-dial')), findsOneWidget);
     expect(find.text('23,0 °C'), findsWidgets);
+  });
+
+  testWidgets('la fiche propose de changer l\'icône de la pièce', (pTester) async {
+    final (vSensors, vHouse) = await build();
+    final vIcons = RoomIconsController();
+
+    await pTester.pumpWidget(
+      localized(
+        RoomIconsScope(
+          controller: vIcons,
+          child: RoomSheetScreen(room: 'Salon', sensors: vSensors, house: vHouse, clock: () => vNow),
+        ),
+      ),
+    );
+    await pTester.tap(find.byKey(const Key('sheet-room-icon')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('room-icon-library')));
+    await pTester.pumpAndSettle();
+
+    expect(vIcons.iconOf('Salon').name, 'library');
   });
 
   testWidgets('la fiche montre le moment, la semaine et les dimensions', (pTester) async {
