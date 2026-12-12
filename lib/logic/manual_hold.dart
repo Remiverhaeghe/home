@@ -6,13 +6,14 @@ import 'command_history.dart';
 
 const manualHold = Duration(hours: 3);
 
-/// Noms des clims du cloud réglées à la main depuis moins de [manualHold]. L'historique note
-/// `clim <nom> : <réglage>` ; seules comptent les commandes manuelles sur les clims.
+/// Noms des clims du cloud réglées à la main depuis moins de [manualHold], ou changées hors de
+/// l'appli (télécommande, appli de Daikin). L'historique note `clim <nom> : <réglage>` ; seuls
+/// comptent les gestes manuels ou extérieurs sur les clims.
 Set<String> manuallyHeldClims(List<CommandEntry> pHistory, DateTime pNow) {
   final rNames = <String>{};
   for (final vEntry in pHistory) {
     final vAge = pNow.difference(vEntry.at);
-    if (vEntry.source != CommandSource.manual ||
+    if ((vEntry.source != CommandSource.manual && vEntry.source != CommandSource.external) ||
         vEntry.kind != CommandKind.ac ||
         vAge.isNegative ||
         vAge >= manualHold ||

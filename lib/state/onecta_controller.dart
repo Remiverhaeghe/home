@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../logic/command_history.dart';
 import '../logic/onecta.dart';
 import '../logic/onecta_account.dart';
+import '../logic/onecta_change.dart';
 import '../net/onecta_link.dart';
 import '../storage/detail_log.dart';
 import '../storage/onecta_store.dart';
@@ -284,6 +285,8 @@ class OnectaController extends ChangeNotifier {
         return;
       }
       await _save(_data.copyWith(budget: _data.budget.spend(_clock())));
+      final vPrevious = _clims;
+      final vPreviousPoll = _lastPoll;
       _clims = await _link.devices(vToken);
       _lastPoll = _clock();
       _error = null;
@@ -292,6 +295,10 @@ class OnectaController extends ChangeNotifier {
         'onecta',
         '${_clims.length} climatisation(s) lue(s), requêtes du jour : $usedToday sur ${OnectaBudget.limit}',
       );
+      for (final vClim in _clims) {
+        await detail?.note('onecta', onectaReadSummary(vClim));
+      }
+      await _noteExternalChanges(vPrevious, vPreviousPoll);
       await onRead?.call(_clims, _lastPoll!);
       await onState?.call(_clims, _lastPoll!);
     } on OnectaException catch (pError) {
@@ -299,6 +306,40 @@ class OnectaController extends ChangeNotifier {
     } finally {
       _busy = false;
       notifyListeners();
+    }
+  }
+
+  /// Au-delà de cet écart depuis la lecture précédente, un écart d'état n'est plus attribué à un
+  /// geste fait hors de l'appli : trop de choses ont pu se passer entre-temps.
+  static const _externalMaxGap = Duration(minutes: 30);
+
+  /// Note un changement venu de l'extérieur (télécommande, appli de Daikin, bouton de l'unité) : un
+  /// réglage différent de la lecture précédente sans commande de l'appli ni du service d'arrière-plan
+  /// depuis cette lecture. L'historique le garde (source « hors de l'appli »), et le plan laisse la
+  /// clim tranquille comme après un geste manuel.
+  Future<void> _noteExternalChanges(List<OnectaClim> pBefore, DateTime? pBeforePoll) async {
+    final vNow = _clock();
+    if (pBefore.isEmpty || pBeforePoll == null || vNow.difference(pBeforePoll) > _externalMaxGap) {
+      return;
+    }
+    final vWindow = vNow.difference(pBeforePoll) + const Duration(minutes: 1);
+    for (final vAfter in _clims) {
+      OnectaClim? vBefore;
+      for (final vOld in pBefore) {
+        if (vOld.key == vAfter.key) {
+          vBefore = vOld;
+        }
+      }
+      final vChange = vBefore == null ? null : onectaChangeText(vBefore, vAfter);
+      if (vChange == null) {
+        continue;
+      }
+      final vLabel = 'clim ${vAfter.name}';
+      if (await commands?.hasRecent(vLabel, vWindow) ?? false) {
+        continue;
+      }
+      await detail?.note('onecta', '$vLabel : $vChange (hors de l\'appli)');
+      await commands?.add(CommandKind.ac, '$vLabel : $vChange', pSource: CommandSource.external);
     }
   }
 
