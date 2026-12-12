@@ -270,7 +270,8 @@ class BackgroundFiles {
     return vText.isEmpty ? null : vText;
   }
 
-  Future<void> saveArchiveKey(String pPublicKey) => _archiveKey.writeAsString(pPublicKey, flush: true);
+  Future<void> saveArchiveKey(String pPublicKey) =>
+      _archiveKey.writeAsString(pPublicKey, flush: true);
 
   Future<void> removeArchiveKey() async {
     if (await _archiveKey.exists()) {

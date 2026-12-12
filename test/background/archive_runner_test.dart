@@ -83,22 +83,25 @@ void main() {
     expect(vReport.at, DateTime(2026, 12, 7));
   });
 
-  test('avec une clé publique, l\'archive est chiffrée et se relit avec la clé de récupération', () async {
-    final vFiles = BackgroundFiles(vFolder);
-    await vFiles.setArchiveEnabled(pOn: true);
-    final vKeys = await newArchiveKeys();
-    await vFiles.saveArchiveKey(vKeys.publicKey);
+  test(
+    'avec une clé publique, l\'archive est chiffrée et se relit avec la clé de récupération',
+    () async {
+      final vFiles = BackgroundFiles(vFolder);
+      await vFiles.setArchiveEnabled(pOn: true);
+      final vKeys = await newArchiveKeys();
+      await vFiles.saveArchiveKey(vKeys.publicKey);
 
-    expect(await archiveIfDue(pFolder: vFolder, pNow: DateTime(2026, 12, 7)), isTrue);
+      expect(await archiveIfDue(pFolder: vFolder, pNow: DateTime(2026, 12, 7)), isTrue);
 
-    expect(names(), ['home-2026-12-07.json']);
-    final vText = File('${vFolder.path}/archives/home-2026-12-07.json').readAsStringSync();
-    expect(isEncryptedArchive(vText), isTrue);
-    expect(vText, isNot(contains('capteurs')));
-    final vPlain = await decryptArchive(vText, vKeys.recovery);
-    expect(parseBackup(vPlain!).backup!.files.keys, ['capteurs.json']);
-    expect((await vFiles.archiveReport())!.ok, isTrue);
-  });
+      expect(names(), ['home-2026-12-07.json']);
+      final vText = File('${vFolder.path}/archives/home-2026-12-07.json').readAsStringSync();
+      expect(isEncryptedArchive(vText), isTrue);
+      expect(vText, isNot(contains('capteurs')));
+      final vPlain = await decryptArchive(vText, vKeys.recovery);
+      expect(parseBackup(vPlain!).backup!.files.keys, ['capteurs.json']);
+      expect((await vFiles.archiveReport())!.ok, isTrue);
+    },
+  );
 
   test('la clé publique se range, se relit et se retire', () async {
     final vFiles = BackgroundFiles(vFolder);

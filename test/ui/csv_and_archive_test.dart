@@ -136,7 +136,10 @@ void main() {
     await pTester.pump();
 
     expect(find.byKey(const Key('archive-key-text')), findsOneWidget);
-    expect(pTester.widget<FilledButton>(find.byKey(const Key('archive-key-confirm'))).onPressed, isNull);
+    expect(
+      pTester.widget<FilledButton>(find.byKey(const Key('archive-key-confirm'))).onPressed,
+      isNull,
+    );
     expect(await pTester.runAsync(vFiles.archiveKey), isNull);
 
     await pTester.tap(find.byKey(const Key('archive-key-noted')));
