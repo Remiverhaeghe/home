@@ -1,0 +1,1 @@
+- CI : sur une pull request, l'APK ne se construit que si elle porte l'étiquette « apk » (changement Kotlin, Gradle ou manifeste) ; sur main et à la demande, toujours. Les contrôles d'une PR vont bien plus vite.
