@@ -1583,6 +1583,7 @@
   "healthSensors": "Sensors: {answering} of {total} answered in the last hour",
   "@healthSensors": {"placeholders": {"answering": {"type": "int"}, "total": {"type": "int"}}},
   "healthToday": "Successful reads today: {percent}%",
+  "healthResets": "{week, plural, =1{The Bluetooth link was reset once in 7 days} other{The Bluetooth link was reset {week} times in 7 days}} ({today} today).",
   "@healthToday": {"placeholders": {"percent": {"type": "int"}}},
   "responseTitle": "Device response times",
   "responseHint": "Over the last 24 hours. Slow answers or repeated failures point to weak Wi-Fi or a device too far from the router.",
