@@ -76,7 +76,10 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Analyses croisées : carte de chaleur de la semaine, tendances, degrés-jours, effet d'une note datée par pièce.
 - Confort et automatismes : simulation d'une journée, copie d'un jour ou d'un planning vers une autre pièce, plage de repos pour les vacances, coup de chaud « Malade », réveil en douceur sur plusieurs pièces.
 - Affichage mural : mode nuit, bandeau d'alertes, rotation par pages de six pièces.
-- Sauvegarde : restauration de la dernière archive automatique, place prise par les fichiers, purge des relevés de plus d'un an.
+- Sauvegarde : restauration de la dernière archive automatique, place prise par les fichiers, purge des relevés de plus d'un an. Sauvegarde chiffrée en option : mot de passe de ton choix, AES-256-GCM, rangé nulle part (voir [docs/securite.md](docs/securite.md)).
+- Clims réglées hors de l'appli : un changement de marche, de mode ou de consigne fait à la télécommande ou dans l'appli Daikin est noté dans l'historique des commandes, et le plan laisse la clim tranquille trois heures (fenêtre ouverte et absence passent toujours).
+- Fiche d'une pièce : export CSV des relevés de tous ses capteurs. Un relevé isolé qui saute d'un coup ne déclenche pas d'alerte de gel ni d'humidité avant d'être confirmé.
+- Journaux : un échec d'une tâche lancée sans attente est noté avec son contexte dans le journal d'erreurs.
 - Affichage : heures sur 12 h au choix et contraste élevé.
 - Relais sans serveur : le téléphone relais dépose ses relevés et ses alertes dans un dossier synchronisé (Syncthing, Nextcloud, Drive), l'autre téléphone les relit et notifie les alertes.
 
