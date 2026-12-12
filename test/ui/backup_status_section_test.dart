@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/archive_check.dart';
 import 'package:home/storage/backup_files.dart';
 import 'package:home/storage/background_files.dart';
-import 'package:home/ui/home_status_section.dart';
+import 'package:home/ui/backup_status_section.dart';
 
 import '../support/localized.dart';
 
@@ -23,7 +23,7 @@ void main() {
     await pTester.pumpWidget(
       localized(
         Scaffold(
-          body: HomeStatusSection(files: vFiles, clock: () => DateTime(2026, 12, 12)),
+          body: BackupStatusSection(files: vFiles, clock: () => DateTime(2026, 12, 12)),
         ),
       ),
     );

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
-import '../logic/home_status.dart';
+import '../logic/backup_status.dart';
 import '../logic/house_health.dart' show HealthLevel;
 import '../storage/backup_files.dart';
 import '../storage/background_files.dart';
@@ -10,17 +10,17 @@ import 'theme.dart';
 
 /// Sauvegardes d'un coup d'œil : la dernière sauvegarde à la main et l'archive automatique, avec
 /// leur niveau, pour répondre à « mes données sont-elles à l'abri ? ».
-class HomeStatusSection extends StatefulWidget {
-  const HomeStatusSection({super.key, required this.files, this.clock = DateTime.now});
+class BackupStatusSection extends StatefulWidget {
+  const BackupStatusSection({super.key, required this.files, this.clock = DateTime.now});
 
   final BackgroundFiles files;
   final DateTime Function() clock;
 
   @override
-  State<HomeStatusSection> createState() => _HomeStatusSectionState();
+  State<BackupStatusSection> createState() => _BackupStatusSectionState();
 }
 
-class _HomeStatusSectionState extends State<HomeStatusSection> {
+class _BackupStatusSectionState extends State<BackupStatusSection> {
   late final Future<List<StatusItem>> _items = _load();
 
   Future<List<StatusItem>> _load() async {
