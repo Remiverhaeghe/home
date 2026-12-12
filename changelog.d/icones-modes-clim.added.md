@@ -1,0 +1,1 @@
+- Climatisations : une icône devant chaque mode (auto, froid, chaud, sec, ventilation) sur la carte de la clim.

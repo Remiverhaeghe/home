@@ -1,0 +1,1 @@
+- Icônes de pièces : chaque pièce a une icône à côté de son nom (liste des pièces et cartes des capteurs), devinée d'après le nom (salon, chambre, cuisine…) ou choisie parmi vingt-deux, par un appui long sur la pièce.

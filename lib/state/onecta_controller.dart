@@ -6,6 +6,7 @@ import '../logic/command_history.dart';
 import '../logic/onecta.dart';
 import '../logic/onecta_account.dart';
 import '../logic/onecta_change.dart';
+import '../logic/onecta_fan.dart';
 import '../net/onecta_link.dart';
 import '../storage/detail_log.dart';
 import '../storage/onecta_store.dart';
@@ -51,6 +52,9 @@ class OnectaController extends ChangeNotifier {
 
   var _data = const OnectaData();
   var _clims = <OnectaClim>[];
+
+  /// Unités dont la liste des réglages de ventilation est déjà au journal détaillé.
+  final _fanLogged = <String>{};
   DateTime? _lastPoll;
   DateTime? _lastCommand;
   String? _error;
@@ -298,8 +302,11 @@ class OnectaController extends ChangeNotifier {
       for (final vClim in _clims) {
         await detail?.note('onecta', onectaReadSummary(vClim));
         final vFan = vClim.fanInfo;
-        if (vFan != null) {
-          await detail?.note('onecta', '${vClim.name} : ventilateur et flux d\'air : $vFan');
+        // Une seule fois par unité et par lancement : la liste est longue et ne change pas
+        if (vFan != null && _fanLogged.add(vClim.name)) {
+          for (final vLine in onectaFanLines(vFan)) {
+            await detail?.note('onecta', '${vClim.name} : ventilateur et flux d\'air : $vLine');
+          }
         }
       }
       await _noteExternalChanges(vPrevious, vPreviousPoll);

@@ -39,6 +39,7 @@ import 'site_budget_section.dart';
 import 'house_screen.dart' show floorName;
 import 'room_note_dialog.dart';
 import 'room_day_dial.dart';
+import 'room_icons_scope.dart';
 import 'room_views.dart';
 import 'units_scope.dart';
 
@@ -206,6 +207,13 @@ class RoomSheetScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(vTexts.roomSheetTitle(room)),
         actions: [
+          if (RoomIconsScope.maybeOf(pContext) != null)
+            IconButton(
+              key: const Key('sheet-room-icon'),
+              tooltip: vTexts.roomIconChange,
+              icon: RoomIcon(room, size: 24, color: IconTheme.of(pContext).color),
+              onPressed: () => showRoomIconPicker(pContext, room),
+            ),
           if (favorites != null)
             ListenableBuilder(
               listenable: favorites!,

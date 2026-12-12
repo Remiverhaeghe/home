@@ -1,0 +1,1 @@
+- Fiche de pièce : un bouton dans la barre change l'icône de la pièce (en plus de l'appui long sur la liste).
