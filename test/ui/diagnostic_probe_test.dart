@@ -38,6 +38,9 @@ void main() {
     expect(vLink.probed, ['x']);
     expect(find.textContaining('écriture sans réponse'), findsOneWidget);
 
+    // La barre de progression anime l'écran tant que le relevé tourne
+    vLink.probeLines.add('relevé terminé');
+    await pTester.pump();
     await pTester.tap(find.byKey(const Key('diagnostic-probe-send')));
     await pTester.pumpAndSettle();
 
@@ -45,7 +48,7 @@ void main() {
     expect(vPc.sent.single.$2, 'home-tp357-sonde-20261212-130102.txt');
     final vText = utf8.decode(vPc.sent.single.$3);
     expect(vText, contains('capteur : TP357S (1234)'));
-    expect(vText, contains('lignes : 2'));
+    expect(vText, contains('lignes : 3'));
     expect(vText, contains('notification 2b10 : c2 00 00 c9 00 2c 2c'));
   });
 
@@ -62,5 +65,49 @@ void main() {
 
     expect(vLink.historyProbed.single.$2, [28800, 1440, 60]);
     expect(find.text('historique cc cc 01 09'), findsOneWidget);
+  });
+
+  testWidgets('l\'état du relevé passe de en cours à terminé', (pTester) async {
+    final vLink = FakeTp357Link();
+    await pTester.pumpWidget(
+      localized(DiagnosticScreen(link: vLink, device: (id: 'x', name: 'TP357S (1234)'))),
+    );
+
+    expect(find.byKey(const Key('diagnostic-probe-status')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('diagnostic-probe-history')));
+    await pTester.pump();
+    vLink.historyLines
+      ..add('notification cc cc 01 81')
+      ..add('notification 01 02');
+    await pTester.pump();
+
+    expect(find.byKey(const Key('diagnostic-probe-progress')), findsOneWidget);
+    expect(find.textContaining('Relevé en cours'), findsOneWidget);
+    expect(find.textContaining('2 trames'), findsOneWidget);
+    final vBlocked = pTester.widget<OutlinedButton>(
+      find.byKey(const Key('diagnostic-probe-history')),
+    );
+    expect(vBlocked.onPressed, isNull);
+
+    vLink.historyLines.add('relevé terminé');
+    await pTester.pump();
+
+    expect(find.byKey(const Key('diagnostic-probe-progress')), findsNothing);
+    expect(find.textContaining('Relevé terminé'), findsOneWidget);
+  });
+
+  testWidgets('un relevé interrompu le dit', (pTester) async {
+    final vLink = FakeTp357Link();
+    await pTester.pumpWidget(
+      localized(DiagnosticScreen(link: vLink, device: (id: 'x', name: 'TP357S (1234)'))),
+    );
+
+    await pTester.tap(find.byKey(const Key('diagnostic-probe')));
+    await pTester.pump();
+    vLink.probeLines.add('relevé interrompu : timeout');
+    await pTester.pump();
+
+    expect(find.textContaining('Relevé interrompu'), findsOneWidget);
   });
 }
