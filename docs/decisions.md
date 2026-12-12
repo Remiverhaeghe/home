@@ -1180,3 +1180,9 @@ Contexte : une clim réglée à la télécommande n'était repérée que sur le 
 Décision : à chaque lecture, l'état est comparé à la lecture précédente de moins de 30 minutes. Un écart sans commande de l'appli ou du service d'arrière-plan depuis cette lecture (journal partagé) est noté « hors de l'appli » et met la clim en pause du plan 3 heures. L'heure de la dernière lecture est affichée.
 Écarté : comparer avec l'état enregistré après une longue absence (trop de gestes possibles entre-temps, dont ceux du service) ; lire plus souvent (limite de requêtes du jour de Daikin).
 
+
+## 2026-12-12 : archive automatique chiffrée par clé de récupération
+
+Contexte : l'archive hebdomadaire est en clair dans le dossier de l'appli, alors qu'elle contient relevés, adresses et réglages. Un mot de passe ne convient pas : le service d'arrière-plan écrit l'archive sans que personne ne soit là pour le saisir.
+Décision : chiffrement à clé publique. L'appli crée une paire de clés, ne range que la clé publique (`cle-archive.pub`) et montre une seule fois la clé de récupération (la graine privée), notée avant l'activation. Chaque archive utilise une clé éphémère X25519, HKDF-SHA256 et AES-256-GCM. Le nom du fichier ne change pas, donc la rotation des quatre dernières et « restaurer la dernière archive » marchent comme avant ; la restauration demande la clé quand l'enveloppe est chiffrée. Le texte est vérifié avant chiffrement, car l'appli ne peut plus relire le fichier écrit.
+Écarté : un mot de passe gardé dans l'appli (il serait à côté du fichier qu'il protège) ; chiffrer avec une clé du Keystore (perdue avec le téléphone, donc inutile pour restaurer).

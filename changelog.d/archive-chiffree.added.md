@@ -1,0 +1,1 @@
+- Archive automatique : chiffrement facultatif par clé de récupération, montrée une seule fois ; l'appli ne garde que la clé publique. La restauration d'une archive chiffrée demande cette clé.
