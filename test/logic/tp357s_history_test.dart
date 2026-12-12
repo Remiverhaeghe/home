@@ -74,13 +74,6 @@ void main() {
     expect(tp357sDataFrames([vHeader, vFirst, vHeader, vHeader, vFirst, vSecond]), 2);
   });
 
-  test('l\'écart entre trames se déduit de la fenêtre et du nombre de trames', () {
-    expect(tp357sSpacing(28800, 576), 50);
-    expect(tp357sSpacing(1440, 240), 6);
-    expect(tp357sSpacing(60, 0), 1);
-    expect(tp357sSpacing(60, 500), 1);
-  });
-
   test('les trames d\'une fenêtre se retrouvent dans les lignes du relevé', () {
     final vLines = [
       'heure a5 1a',

@@ -238,6 +238,7 @@ class _LiveScreenState extends State<LiveScreen> {
                               device: vFollowed,
                               detail: widget.detail,
                               files: widget.files,
+                              controller: widget.controller,
                             ),
                           ),
                         ),
