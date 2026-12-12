@@ -1725,6 +1725,7 @@
   "commandKindStove": "Poêle",
   "commandKindRelay": "Relais",
   "commandSourcePlan": "plan de chauffe",
+  "commandSourceExternal": "hors de l'appli",
   "timelineKindMode": "Appareil",
   "timelineKindSite": "Chantier",
   "readingHealthOpen": "Santé du relevé",

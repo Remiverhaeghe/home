@@ -120,11 +120,13 @@ class _CommandHistoryScreenState extends State<CommandHistoryScreen> {
                   dense: true,
                   leading: Icon(_icon(vEntry.kind)),
                   title: Text(_named(vEntry.text)),
-                  subtitle: Text(
-                    vEntry.source == CommandSource.plan
-                        ? '${vDate.format(vEntry.at)} · ${vTexts.commandSourcePlan}'
-                        : vDate.format(vEntry.at),
-                  ),
+                  subtitle: Text(switch (vEntry.source) {
+                    CommandSource.plan =>
+                      '${vDate.format(vEntry.at)} · ${vTexts.commandSourcePlan}',
+                    CommandSource.external =>
+                      '${vDate.format(vEntry.at)} · ${vTexts.commandSourceExternal}',
+                    CommandSource.manual => vDate.format(vEntry.at),
+                  }),
                 ),
               Padding(
                 padding: const EdgeInsets.all(16),

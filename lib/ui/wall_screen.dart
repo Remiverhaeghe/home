@@ -84,10 +84,12 @@ class _WallScreenState extends State<WallScreen> {
   }
 
   Future<void> _command(Future<bool> Function() pSend) async {
-    final vTexts = AppLocalizations.of(context);
-    final vMessenger = ScaffoldMessenger.of(context);
-    if (!await pSend()) {
-      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.acCommandFailed)));
+    // La commande part d'abord : en quittant l'écran juste après un appui, le contexte est déjà
+    // détruit au moment où la consigne en attente part.
+    if (!await pSend() && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).acCommandFailed)));
     }
   }
 

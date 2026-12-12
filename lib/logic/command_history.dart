@@ -6,8 +6,9 @@ import 'dart:convert';
 
 enum CommandKind { ac, stove, relay }
 
-/// D'où vient la commande : un geste dans l'appli, ou le plan de chauffe.
-enum CommandSource { manual, plan }
+/// D'où vient la commande : un geste dans l'appli, le plan de chauffe, ou autre chose (télécommande,
+/// appli du constructeur) que l'appli n'a fait que constater.
+enum CommandSource { manual, plan, external }
 
 /// Nombre maximum de commandes gardées ; les plus anciennes partent d'abord.
 const commandHistoryMax = 200;

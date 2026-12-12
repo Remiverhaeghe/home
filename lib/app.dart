@@ -3,18 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-import 'background/alert_delivery.dart';
 import 'background/alert_notifier.dart';
 import 'background/background_control.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'state/ac_controller.dart';
-import 'state/clim_timer_runner.dart';
 import 'state/plan_controller.dart';
+import 'state/app_plan_runner.dart';
 import 'state/house_controller.dart';
-import 'logic/alerts.dart';
 import 'logic/house_plan.dart';
 import 'state/house_plan_controller.dart';
-import 'state/scene_scheduler.dart';
 import 'storage/clim_timer_store.dart';
 import 'storage/scene_runs_store.dart';
 import 'state/plan_devices.dart';
@@ -26,11 +23,11 @@ import 'ble/xiaomi_link.dart';
 import 'logic/ac_units.dart';
 import 'logic/appearance.dart';
 import 'logic/dashboard_prefs.dart';
+import 'logic/fire_and_log.dart';
 import 'logic/house.dart';
 import 'logic/onecta.dart';
 import 'logic/probes.dart';
 import 'logic/room_link.dart';
-import 'logic/sensor_drift.dart';
 import 'logic/units.dart';
 import 'state/appearance_controller.dart';
 import 'state/command_log.dart';
@@ -41,7 +38,6 @@ import 'state/notes_controller.dart';
 import 'storage/seen_news_store.dart';
 import 'state/onecta_controller.dart';
 import 'state/pellet_controller.dart';
-import 'state/probe_recorder.dart';
 import 'storage/probe_store.dart';
 import 'storage/backup_files.dart';
 import 'state/weather_controller.dart';
@@ -221,7 +217,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     final vStartLink = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
-    unawaited(widget.onectaController?.handleLink(vStartLink));
+    fireAndLog('lien de démarrage', _startLink(vStartLink));
     final vStartRoom = roomFromLink(vStartLink);
     if (vStartRoom != null) {
       _roomLinks.value = RoomRequest(vStartRoom);
@@ -229,11 +225,15 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     widget.appearance?.addListener(_planThemeSwitch);
     _planThemeSwitch();
     _syncPending();
-    unawaited(_readExchange());
+    fireAndLog('dossier d\'échange', _readExchange());
     if (widget.acController != null && widget.planController != null) {
-      _planTimer = Timer.periodic(planInterval, (_) => unawaited(_runPlan()));
-      unawaited(_runPlan());
+      _planTimer = Timer.periodic(planInterval, (_) => fireAndLog('plan', _runPlan()));
+      fireAndLog('plan', _runPlan());
     }
+  }
+
+  Future<void> _startLink(String pLink) async {
+    await widget.onectaController?.handleLink(pLink);
   }
 
   /// Maison fictive en mémoire : rien n'est écrit dans les fichiers de l'appli.
@@ -260,7 +260,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
   }
 
   Widget _firstRunScreen(BuildContext pContext) => FirstRunScreen(
-    onDemo: () => unawaited(_openDemo(pContext)),
+    onDemo: () => fireAndLog('démo', _openDemo(pContext)),
     onDone: (pReminders) async {
       final vFiles = widget.files;
       if (vFiles != null) {
@@ -276,90 +276,23 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
   );
 
   /// Relit les climatisations puis applique le plan.
-  Future<void> _runPlan() async {
-    final vNow = DateTime.now();
-    await _applyNativeActions(vNow);
-    // Le service d'arrière-plan s'efface tant que l'appli se signale
-    await widget.files?.markAppOpen(vNow);
-    final vFiles = widget.files;
-    if (vFiles != null) {
-      widget.planController!.watched = {
-        for (final vDevice in await vFiles.loadFollowed()) vDevice.name,
-      };
-    }
-    final vHouse = widget.houseController?.house;
-    if (vHouse != null) {
-      widget.planController!.outdoor = {
-        for (final vEntry in vHouse.places.entries)
-          if (vEntry.value.outdoor) vEntry.key,
-      };
-      widget.planController!.limits = sensorLimits(vHouse);
-      widget.planController!.sensorRoomOf = sensorRooms(vHouse);
-    }
-    final vPellet = widget.pelletController;
-    if (vPellet != null) {
-      final vOn = await vPellet.refreshAndStopIfAway(widget.planController!.vacation, vNow);
-      widget.planController!.stoveRunning = vOn;
-    }
-    await widget.acController!.refresh();
-    final vProbes = widget.probeStore;
-    if (vProbes != null) {
-      await recordProbes(pStore: vProbes, pAc: widget.acController!, pPellet: vPellet, pNow: vNow);
-    }
-    final vFresh = await widget.planController!.tick(vNow);
-    final vOnecta = widget.onectaController;
-    if (vOnecta != null && vProbes != null) {
-      await widget.planController!.tickOnecta(vNow, vOnecta, vProbes);
-    }
-    await _runDueScenes(vNow);
-    await _runDueClimTimers(vNow);
-    final vRelayAlerts =
-        await widget.relayController?.handleAway(
-          pAway: widget.planController!.vacation?.isActiveAt(vNow) ?? false,
-        ) ??
-        const <SensorAlert>[];
-    final vAlerts = [...vFresh, ...vRelayAlerts];
-    final vNotifier = widget.notifier;
-    if (vFiles != null && vNotifier != null) {
-      await deliverAlerts(pFiles: vFiles, pNotifier: vNotifier, pAlerts: vAlerts, pNow: vNow);
-    } else {
-      await vNotifier?.show(vAlerts);
-    }
-  }
-
-  /// Joue les scènes à heure fixe arrivées à échéance ; une scène perdue ne doit pas gêner le plan.
-  Future<void> _runDueScenes(DateTime pNow) async {
-    final vStore = widget.sceneRuns;
-    final vPlan = widget.housePlan?.plan;
-    if (vStore == null || vPlan == null) {
-      return;
-    }
-    try {
-      await runDueScenes(pPlan: vPlan, pStore: vStore, pNow: pNow, pRun: _runRoomScene);
-    } on Object {
-      // Rejouée au tour suivant si elle n'a pas été notée
-    }
-  }
-
-  /// Joue les programmations horaires des clims arrivées à échéance ; une qui échoue ne gêne pas le plan.
-  Future<void> _runDueClimTimers(DateTime pNow) async {
-    final vStore = widget.climTimers;
-    final vRuns = widget.climTimerRuns;
-    if (vStore == null || vRuns == null) {
-      return;
-    }
-    try {
-      await runDueClimTimers(
-        pTimers: await vStore.load(),
-        pRuns: vRuns,
-        pNow: pNow,
-        pRun: (pTimer) =>
-            applyClimTimer(pTimer, ac: widget.acController, onecta: widget.onectaController),
-      );
-    } on Object {
-      // Notée avant d'être jouée : pas rejouée en boucle
-    }
-  }
+  Future<void> _runPlan() => AppPlanRunner(
+    ac: widget.acController!,
+    plan: widget.planController!,
+    applyNativeActions: _applyNativeActions,
+    runRoomScene: _runRoomScene,
+    files: widget.files,
+    houseController: widget.houseController,
+    housePlan: widget.housePlan,
+    pellet: widget.pelletController,
+    onecta: widget.onectaController,
+    relays: widget.relayController,
+    notifier: widget.notifier,
+    probes: widget.probeStore,
+    sceneRuns: widget.sceneRuns,
+    climTimers: widget.climTimers,
+    climTimerRuns: widget.climTimerRuns,
+  ).run(DateTime.now());
 
   PlanCommands _commands() => PlanCommands(
     ac: widget.acController,
@@ -496,9 +429,9 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     if (pState == AppLifecycleState.resumed) {
       widget.access?.lock.resumed();
       _syncPending();
-      unawaited(_readExchange());
-      unawaited(_applyNativeActions(DateTime.now()));
-      unawaited(_refreshOnResume());
+      fireAndLog('dossier d\'échange', _readExchange());
+      fireAndLog('actions du widget', _applyNativeActions(DateTime.now()));
+      fireAndLog('reprise', _refreshOnResume());
     }
   }
 

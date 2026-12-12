@@ -1,3 +1,4 @@
+import 'lone_spike.dart';
 import 'dart:convert';
 
 import 'air_health.dart' show moldRiskHours;
@@ -283,6 +284,10 @@ List<SensorAlert> evaluateAlerts(
       );
     }
     final vLimits = pLimits[vSensor.name];
+    if (isLoneSpike(vSensor.readings)) {
+      // Un saut isolé n'alerte pas : il se confirme au relevé suivant, ou c'était une mesure absurde
+      continue;
+    }
     if (vLast.temp < (vLimits?.frost ?? frostAlertTemp)) {
       rAlerts.add(SensorAlert(sensorName: vSensor.name, kind: AlertKind.frost, value: vLast.temp));
     }

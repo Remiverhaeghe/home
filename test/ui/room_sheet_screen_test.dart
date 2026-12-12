@@ -422,7 +422,7 @@ void main() {
   });
 
   testWidgets('l\'export CSV des dépenses part dans un fichier', (pTester) async {
-    pTester.view.physicalSize = const Size(1080, 4000);
+    pTester.view.physicalSize = const Size(1080, 6000);
     pTester.view.devicePixelRatio = 3;
     addTearDown(pTester.view.reset);
     final (vSensors, vHouse) = await build();

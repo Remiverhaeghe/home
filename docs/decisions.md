@@ -1163,3 +1163,8 @@ Décision : `android:allowBackup="false"` dans le manifeste. La sauvegarde de l'
 Contexte : le fichier de sauvegarde contient les identifiants Daikin et les adresses de la maison en clair, et part sur un cloud ou une clé.
 Décision : bibliothèque `cryptography` (Dart pur) ; PBKDF2-HMAC-SHA256 à 120 000 tours puis AES-256-GCM, le nombre de tours est écrit dans le fichier pour pouvoir le relever plus tard. Bouton séparé « sauvegarde chiffrée » : la sauvegarde en clair reste possible.
 Écarté : écrire le chiffrement à la main ; chiffrer aussi l'archive automatique (elle n'a pas de mot de passe à demander) ; ranger le mot de passe (le but est qu'il ne soit nulle part).
+## 2026-12-12 : une clim réglée hors de l'appli est constatée, puis laissée tranquille
+
+Contexte : une clim se commande à la télécommande ou dans l'appli du constructeur autant que dans Home ; le module Daikin ne dit pas qui a commandé.
+Décision : à chaque lecture, un changement de marche, de mode ou de consigne que l'appli n'a pas envoyé est noté dans l'historique des commandes (source « hors de l'appli »). Les commandes envoyées par l'appli ou par le service d'arrière-plan s'excluent par le journal partagé (trois minutes). Le plan retient ensuite ses commandes de confort et de règle pour cette clim pendant trois heures ; fenêtre ouverte et absence passent toujours.
+Écarté : deviner la télécommande (rien ne la distingue de l'appli du constructeur ou d'un programme du module) ; une durée de pause réglable (trois heures comme les réglages manuels du cloud).
