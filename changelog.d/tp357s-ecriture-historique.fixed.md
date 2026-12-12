@@ -1,0 +1,1 @@
+- Historique des capteurs TP357S : la demande est renvoyée sans réponse quand le capteur refuse l'écriture avec réponse (erreur GATT 3 vue dans le journal), pour que l'historique puisse enfin être demandé.
