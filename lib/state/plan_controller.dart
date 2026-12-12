@@ -571,7 +571,8 @@ class PlanController extends ChangeNotifier {
           PlanSkip(
             host: vCommand.host,
             kind: 'hors-appli',
-            text: 'rien envoyé : clim réglée hors de l\'appli, le plan attend la fin de la pause de 3 h',
+            text:
+                'rien envoyé : clim réglée hors de l\'appli, le plan attend la fin de la pause de 3 h',
           ),
         );
       }
