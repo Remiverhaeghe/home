@@ -1,16 +1,23 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/alerts.dart';
 import '../logic/house.dart';
+import '../logic/low_battery.dart';
 import '../logic/pellet.dart';
 import '../logic/reading.dart';
 import '../logic/room_link.dart';
 import '../logic/rooms.dart';
 import '../logic/sensor_drift.dart';
 import '../logic/site_budget.dart';
+import '../logic/tp357.dart' show Tp357Battery;
 import '../logic/trend.dart';
+import '../storage/background_files.dart';
+import 'battery_icon.dart';
 import 'sparkline.dart';
 import 'theme.dart';
 import 'units_scope.dart';
@@ -55,13 +62,15 @@ List<SensorAlert> dashboardAlerts(List<Sensor> pSensors, House pHouse, DateTime 
 }
 
 /// Alertes du moment, calculées sur les derniers relevés (gel, humidité, capteur muet, aération…).
-class DashboardAlertsBlock extends StatelessWidget {
+/// Dans la version « À surveiller », les piles annoncées faibles s'ajoutent aux alertes.
+class DashboardAlertsBlock extends StatefulWidget {
   const DashboardAlertsBlock({
     super.key,
     required this.sensors,
     required this.house,
     required this.now,
     this.attention = false,
+    this.files,
   });
 
   final List<Sensor> sensors;
@@ -71,6 +80,49 @@ class DashboardAlertsBlock extends StatelessWidget {
   /// Version « À surveiller » : graves d'abord, repérées par une pastille, et rien du tout quand
   /// tout va bien.
   final bool attention;
+
+  /// Fichiers du service d'arrière-plan, où se lit le palier de pile annoncé par chaque capteur.
+  final BackgroundFiles? files;
+
+  @override
+  State<DashboardAlertsBlock> createState() => _DashboardAlertsBlockState();
+}
+
+class _DashboardAlertsBlockState extends State<DashboardAlertsBlock> {
+  /// Capteurs dont la pile est annoncée faible ; la dernière valeur reste affichée pendant une
+  /// relecture, pour que le bloc ne clignote pas.
+  List<String> _lowBatteries = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadBatteries());
+  }
+
+  @override
+  void didUpdateWidget(DashboardAlertsBlock pOld) {
+    super.didUpdateWidget(pOld);
+    if (pOld.now != widget.now) {
+      unawaited(_loadBatteries());
+    }
+  }
+
+  Future<void> _loadBatteries() async {
+    final vFiles = widget.files;
+    if (!widget.attention || vFiles == null) {
+      return;
+    }
+    try {
+      final vLow = lowBatterySensors(await vFiles.loadBatteries(), [
+        for (final vSensor in widget.sensors) vSensor.name,
+      ], widget.now);
+      if (mounted && !listEquals(vLow, _lowBatteries)) {
+        setState(() => _lowBatteries = vLow);
+      }
+    } on Object {
+      // La pile est un plus : sans fichier lisible, le bloc montre les alertes seules.
+    }
+  }
 
   Color _color(BuildContext pContext, SensorAlert pAlert) {
     final vScheme = Theme.of(pContext).colorScheme;
@@ -82,24 +134,34 @@ class DashboardAlertsBlock extends StatelessWidget {
     };
   }
 
+  /// Nom du capteur avec sa pièce, comme dans les alertes.
+  String _nameOf(String pName) {
+    final vSensor = widget.sensors.firstWhere((pSensor) => pSensor.name == pName);
+    final vRoom = widget.house.placeOf(pName).room.trim();
+
+    return vRoom.isEmpty ? vSensor.label : '$vRoom (${vSensor.title})';
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
-    final vAlerts = dashboardAlerts(sensors, house, now);
-    if (attention && vAlerts.isEmpty) {
+    final vAlerts = dashboardAlerts(widget.sensors, widget.house, widget.now);
+    final vAttention = widget.attention;
+    final vLow = vAttention ? _lowBatteries : const <String>[];
+    if (vAttention && vAlerts.isEmpty && vLow.isEmpty) {
       return const SizedBox.shrink(key: Key('dash-attention-none'));
     }
 
     return _card(
-      Key(attention ? 'dash-attention' : 'dash-alerts'),
-      attention ? vTexts.dashAttentionTitle : vTexts.dashAlertsTitle,
+      Key(vAttention ? 'dash-attention' : 'dash-alerts'),
+      vAttention ? vTexts.dashAttentionTitle : vTexts.dashAlertsTitle,
       pContext,
       [
-        if (vAlerts.isEmpty)
+        if (vAlerts.isEmpty && vLow.isEmpty)
           Text(vTexts.dashAlertsNone, key: const Key('dash-alerts-none'))
-        else
+        else ...[
           for (final vAlert in vAlerts)
-            attention
+            vAttention
                 ? Padding(
                     padding: const EdgeInsets.symmetric(vertical: 2),
                     child: Row(
@@ -119,6 +181,23 @@ class DashboardAlertsBlock extends StatelessWidget {
                     alertSummary([vAlert], pUnits: UnitsScope.of(pContext)),
                     key: Key('dash-alert-${vAlert.key}'),
                   ),
+          for (final vName in vLow)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                children: [
+                  const BatteryIcon(level: Tp357Battery.low, size: 14),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      vTexts.dashLowBattery(_nameOf(vName)),
+                      key: Key('dash-battery-$vName'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ],
     );
   }

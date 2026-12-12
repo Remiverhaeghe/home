@@ -663,6 +663,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               onSearch: (pContext) => _sensorsScreen().search(pContext),
               roomLinks: _roomLinks,
               prefs: widget.dashboardPrefs,
+              files: widget.files,
               clock: widget.clock,
             ),
             menu: Builder(

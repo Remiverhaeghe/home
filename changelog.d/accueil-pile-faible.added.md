@@ -1,0 +1,1 @@
+- Accueil, « À surveiller » : une pile annoncée faible par le capteur (moins de deux jours) s'ajoute aux alertes, avec son icône de pile et le nom de la pièce ; le bloc reste caché quand tout va bien.
