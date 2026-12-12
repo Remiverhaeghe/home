@@ -24,7 +24,9 @@ HistoryFill historyFill(List<Reading> pOwn, List<Reading> pHistory) {
   if (pHistory.isEmpty) {
     return const HistoryFill(gaps: 0, filled: 0, added: 0);
   }
-  final vFrom = pHistory.map((pReading) => pReading.at).reduce((pA, pB) => pA.isBefore(pB) ? pA : pB);
+  final vFrom = pHistory
+      .map((pReading) => pReading.at)
+      .reduce((pA, pB) => pA.isBefore(pB) ? pA : pB);
   final vTo = pHistory.map((pReading) => pReading.at).reduce((pA, pB) => pA.isAfter(pB) ? pA : pB);
   var vGaps = 0;
   var vFilled = 0;

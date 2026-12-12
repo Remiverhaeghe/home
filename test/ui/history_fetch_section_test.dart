@@ -43,7 +43,10 @@ void main() {
     expect(vLink.historyProbed.single.$2, [28800, 1440, 60]);
     expect(find.byKey(const Key('history-fetch-progress')), findsOneWidget);
     expect(find.textContaining('2 trames reçues'), findsOneWidget);
-    expect(pTester.widget<OutlinedButton>(find.byKey(const Key('history-fetch'))).onPressed, isNull);
+    expect(
+      pTester.widget<OutlinedButton>(find.byKey(const Key('history-fetch'))).onPressed,
+      isNull,
+    );
 
     vLink.historyLines.add('relevé terminé');
     await pTester.pump();
@@ -77,6 +80,9 @@ void main() {
     await pTester.pump();
 
     expect(find.textContaining('Récupération interrompue'), findsOneWidget);
-    expect(pTester.widget<OutlinedButton>(find.byKey(const Key('history-fetch'))).onPressed, isNotNull);
+    expect(
+      pTester.widget<OutlinedButton>(find.byKey(const Key('history-fetch'))).onPressed,
+      isNotNull,
+    );
   });
 }
