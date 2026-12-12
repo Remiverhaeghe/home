@@ -1,0 +1,1 @@
+Revue de code : le tour du plan sort de `app.dart` (`AppPlanRunner`), l'écriture du plan en JSON sort de `house_plan.dart`, et les tâches lancées sans attente notent leur échec avec leur contexte dans le journal d'erreurs.
