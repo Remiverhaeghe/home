@@ -1,0 +1,1 @@
+- Santé des lectures : section « Signal et piles » avec la force du signal Bluetooth de chaque capteur sur 24 heures (utile pour un capteur muet) et la durée des paliers de pile, qui permet d'estimer le prochain changement après une première baisse.
