@@ -52,7 +52,12 @@ List<Reading> decodeTp357sHistory(
       continue;
     }
     vBurst++;
-    _addRecords(rReadings, vFrame, 0, vStart.subtract(Duration(minutes: pSpacingMinutes * (vBurst + 1))));
+    _addRecords(
+      rReadings,
+      vFrame,
+      0,
+      vStart.subtract(Duration(minutes: pSpacingMinutes * (vBurst + 1))),
+    );
   }
   rReadings.sort((pA, pB) => pA.at.compareTo(pB.at));
 
@@ -155,11 +160,7 @@ List<Reading> readingsFromProbe(
     final vFrames = tp357sFramesOfWindow(pLines, vWindow);
     final vData = tp357sDataFrames(vFrames);
     vAll.addAll(
-      decodeTp357sHistory(
-        vFrames,
-        pRequestedAt,
-        pSpacingMinutes: tp357sSpacing(vWindow, vData),
-      ),
+      decodeTp357sHistory(vFrames, pRequestedAt, pSpacingMinutes: tp357sSpacing(vWindow, vData)),
     );
   }
 
