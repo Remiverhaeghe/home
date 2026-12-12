@@ -8,11 +8,13 @@ import '../logic/house_health.dart';
 import '../logic/read_health.dart';
 import '../logic/reading.dart';
 import '../logic/response_times.dart';
+import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import 'help_button.dart';
 import 'backup_status_section.dart';
 import 'battery_icon.dart';
+import 'gap_fill_section.dart';
 import 'range_test_section.dart';
 import 'reading_gaps_section.dart';
 import 'response_times_section.dart';
@@ -29,6 +31,7 @@ class ReadingHealthScreen extends StatefulWidget {
     this.background,
     this.link,
     this.sensors = const [],
+    this.controller,
     this.detail,
     this.clock = DateTime.now,
   });
@@ -38,6 +41,10 @@ class ReadingHealthScreen extends StatefulWidget {
 
   /// Liaison Bluetooth du test de portée ; sans elle, le test n'apparaît pas.
   final Tp357Link? link;
+
+  /// Contrôleur des capteurs : avec lui et la liaison, l'écran propose de combler les trous par
+  /// l'historique du capteur.
+  final SensorsController? controller;
 
   /// Capteurs, pour la carte des trous de relevé.
   final List<Sensor> sensors;
@@ -127,6 +134,13 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
             children: [
               if (vHealth.sensors.isNotEmpty) _summaryCard(pContext, vTexts, vHealth, vNow),
               BackupStatusSection(files: widget.files, clock: widget.clock),
+              if (widget.link != null && widget.controller != null)
+                GapFillSection(
+                  files: widget.files,
+                  link: widget.link!,
+                  controller: widget.controller!,
+                  clock: widget.clock,
+                ),
               if (widget.link != null) ...[
                 RangeTestSection(files: widget.files, link: widget.link!),
                 const SizedBox(height: 8),
