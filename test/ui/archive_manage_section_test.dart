@@ -93,7 +93,10 @@ void main() {
   testWidgets('une mauvaise clé ne marque rien', (pTester) async {
     final vKeys = await pTester.runAsync(newArchiveKeys);
     final vText = await pTester.runAsync(
-      () => encryptArchive(backupJson({'maison.json': '{}'}, DateTime(2026, 12, 7)), vKeys!.publicKey),
+      () => encryptArchive(
+        backupJson({'maison.json': '{}'}, DateTime(2026, 12, 7)),
+        vKeys!.publicKey,
+      ),
     );
     File('${vFolder.path}/archives/home-2026-12-07.json').writeAsStringSync(vText!);
     await open(pTester, pEncrypted: true);
