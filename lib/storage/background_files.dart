@@ -8,6 +8,7 @@ import '../logic/alert_history.dart';
 import '../logic/alerts.dart';
 import '../logic/day_summary.dart';
 import '../logic/archive_check.dart';
+import '../logic/bluetooth_lock.dart';
 import '../logic/exchange_folder.dart';
 import '../logic/heating_costs.dart';
 import '../logic/home_widget.dart';
@@ -40,7 +41,9 @@ class BackgroundFiles {
       _levels = File('${pFolder.path}/niveaux_alertes.json'),
       _airing = File('${pFolder.path}/aeration_jusqua.txt'),
       _archiveOn = File('${pFolder.path}/archive_actif.txt'),
+      _bluetoothBusy = File('${pFolder.path}/bluetooth-occupe.txt'),
       _archiveKey = File('${pFolder.path}/cle-archive.pub'),
+      _archiveKeyChecked = File('${pFolder.path}/cle-archive-verifiee.txt'),
       _firstRun = File('${pFolder.path}/premier_lancement.txt'),
       _eveningOn = File('${pFolder.path}/bilan_soir_actif.txt'),
       _eveningHour = File('${pFolder.path}/bilan_soir_heure.txt'),
@@ -78,7 +81,9 @@ class BackgroundFiles {
   final File _exchangeRead;
   final File _firstRun;
   final File _archiveOn;
+  final File _bluetoothBusy;
   final File _archiveKey;
+  final File _archiveKeyChecked;
   final File _archiveReport;
   final File _eveningOn;
   final File _eveningHour;
@@ -248,6 +253,33 @@ class BackgroundFiles {
 
   Future<void> markFirstRunDone() => _firstRun.writeAsString('1', flush: true);
 
+  /// L'écran signale qu'il se sert du Bluetooth (historique, diagnostic) : le service saute son tour.
+  Future<void> markBluetoothBusy(DateTime pAt) =>
+      _bluetoothBusy.writeAsString(pAt.toIso8601String(), flush: true);
+
+  Future<void> clearBluetoothBusy() async {
+    if (await _bluetoothBusy.exists()) {
+      await _bluetoothBusy.delete();
+    }
+  }
+
+  /// Vrai quand un écran a signalé il y a peu qu'il se sert du Bluetooth.
+  Future<bool> bluetoothBusy(DateTime pNow) async {
+    try {
+      if (!await _bluetoothBusy.exists()) {
+        return false;
+      }
+
+      return bluetoothLockHeld(
+        DateTime.tryParse((await _bluetoothBusy.readAsString()).trim()),
+        pNow,
+      );
+    } on FileSystemException {
+      // La marque a été retirée entre le test d'existence et la lecture : plus occupé.
+      return false;
+    }
+  }
+
   Future<bool> archiveEnabled() => _archiveOn.exists();
 
   /// Relecture de la dernière archive écrite ; null avant la première ou si le fichier est abîmé.
@@ -272,6 +304,14 @@ class BackgroundFiles {
 
   Future<void> saveArchiveKey(String pPublicKey) =>
       _archiveKey.writeAsString(pPublicKey, flush: true);
+
+  /// Dernier jour où la clé de récupération a ouvert une archive ; null si jamais.
+  Future<DateTime?> archiveKeyChecked() async => await _archiveKeyChecked.exists()
+      ? DateTime.tryParse((await _archiveKeyChecked.readAsString()).trim())
+      : null;
+
+  Future<void> markArchiveKeyChecked(DateTime pAt) =>
+      _archiveKeyChecked.writeAsString(pAt.toIso8601String(), flush: true);
 
   Future<void> removeArchiveKey() async {
     if (await _archiveKey.exists()) {

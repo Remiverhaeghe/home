@@ -1,0 +1,1 @@
+- Suivi en direct d'un TP357S : le bouton « Récupérer l'historique du capteur » relève l'historique, l'ajoute aux relevés dès que le capteur a fini et dit combien de trous de la période il comble en partie, avec une barre de progression.

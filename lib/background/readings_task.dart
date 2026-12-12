@@ -94,8 +94,15 @@ class ReadingsTaskHandler extends TaskHandler {
   }
 
   @override
-  Future<void> onStart(DateTime timestamp, TaskStarter starter) =>
-      _note('processus de relevé démarré (${starter.name}), version $appVersionFull');
+  Future<void> onStart(DateTime timestamp, TaskStarter starter) async {
+    await _note('processus de relevé démarré (${starter.name}), version $appVersionFull');
+    try {
+      final vExempt = await FlutterForegroundTask.isIgnoringBatteryOptimizations;
+      await _note('économie d\'énergie : ${vExempt ? 'appli exemptée' : 'appli non exemptée'}');
+    } on Object {
+      // Information de diagnostic seulement
+    }
+  }
 
   @override
   void onRepeatEvent(DateTime timestamp) {
@@ -304,7 +311,7 @@ class ReadingsTaskHandler extends TaskHandler {
     if (_silentNotified != null && pNow.difference(_silentNotified!) < outageNotifyEvery) {
       return;
     }
-    final vNotice = silentSensorsNotice(vSilent);
+    final vNotice = silentSensorsNotice(vSilent, pNow: pNow);
     await _notifier.showSummary(vNotice.title, vNotice.body, pId: silentSensorNotificationId);
     _silentNotified = pNow;
   }
@@ -445,6 +452,12 @@ class ReadingsTaskHandler extends TaskHandler {
       'liaison Bluetooth bloquée (aucun état de connexion sur $stuckRoundsBeforeReset tours) : remise à zéro',
     );
     await _link.reset();
+    try {
+      final vFiles = BackgroundFiles(await getApplicationDocumentsDirectory());
+      await vFiles.saveHealth((await vFiles.loadHealth()).recordReset(DateTime.now()));
+    } on Object {
+      // Le compteur ne doit jamais gêner les relevés
+    }
   }
 
   Future<void> _round() async {
@@ -458,6 +471,11 @@ class ReadingsTaskHandler extends TaskHandler {
       final vFolder = await getApplicationDocumentsDirectory();
       final vFiles = BackgroundFiles(vFolder);
       final vStart = DateTime.now();
+      // Un écran lit l'historique ou lance un relevé de diagnostic : un seul accès à la fois
+      if (await vFiles.bluetoothBusy(vStart)) {
+        await FileDetailLog(vFolder).note('tour', 'ignoré : un écran se sert du Bluetooth');
+        return;
+      }
       var vMinutes = await vFiles.readIntervalMinutes();
       if (vMinutes == autoReadInterval) {
         vMinutes = adaptiveReadMinutes(vStart, moving: await _isMoving(vFolder, vFiles));

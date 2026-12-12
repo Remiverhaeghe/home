@@ -43,3 +43,6 @@ List<int> tp357sHistoryRequest(DateTime pNow, int pWindowMinutes) =>
 /// Fenêtres essayées par le relevé de l'historique : 20 jours comme l'appli du fabricant,
 /// 24 heures et 1 heure.
 const tp357sWindows = [28800, 1440, 60];
+
+/// Vrai pour un TP357S, seul modèle qui garde un historique que l'appli sait relire.
+bool isTp357sName(String pName) => pName.toUpperCase().startsWith('TP357S');

@@ -9,10 +9,13 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/pending_readings.dart';
 import '../logic/reading.dart';
 import '../logic/tp357.dart';
+import '../logic/tp357s.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import 'diagnostic_screen.dart';
+import 'history_fetch_all_section.dart';
+import 'history_fetch_section.dart';
 import 'theme.dart';
 import 'units_scope.dart';
 
@@ -228,6 +231,13 @@ class _LiveScreenState extends State<LiveScreen> {
                         value: _followedInBackground.any((pDevice) => pDevice.id == vFollowed.id),
                         onChanged: (pOn) => _setBackground(vFollowed, pOn: pOn),
                       ),
+                    if (isTp357sName(vFollowed.name))
+                      HistoryFetchSection(
+                        link: widget.link,
+                        device: vFollowed,
+                        controller: widget.controller,
+                        files: widget.files,
+                      ),
                     if (isTp357Name(vFollowed.name))
                       TextButton(
                         onPressed: () => Navigator.push<void>(
@@ -254,6 +264,13 @@ class _LiveScreenState extends State<LiveScreen> {
             Text(vTexts.liveSearching)
           else if (_devices.isEmpty)
             Text(vTexts.liveNone),
+          if (_devices.isNotEmpty)
+            HistoryFetchAllSection(
+              link: widget.link,
+              devices: _devices,
+              controller: widget.controller,
+              files: widget.files,
+            ),
           for (final vDevice in _devices)
             ListTile(
               title: Text(vDevice.name),

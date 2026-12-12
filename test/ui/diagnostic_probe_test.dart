@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/pc_bridge.dart';
 import 'package:home/state/sensors_controller.dart';
+import 'package:home/storage/background_files.dart';
 import 'package:home/storage/pc_bridge_store.dart';
 import 'package:home/storage/sensor_store.dart';
 import 'package:home/ui/diagnostic_screen.dart';
@@ -143,5 +145,31 @@ void main() {
 
     final vSensor = vSensors.sensors.firstWhere((pSensor) => pSensor.name == 'TP357S (1234)');
     expect(vSensor.readings, isNotEmpty);
+  });
+
+  testWidgets('le relevé signale le Bluetooth occupé, puis le libère à la fin', (pTester) async {
+    final vFolder = Directory.systemTemp.createTempSync('home_diag_busy');
+    addTearDown(() => vFolder.deleteSync(recursive: true));
+    final vFiles = BackgroundFiles(vFolder);
+    final vLink = FakeTp357Link();
+    await pTester.pumpWidget(
+      localized(
+        DiagnosticScreen(link: vLink, device: (id: 'x', name: 'TP357S (1234)'), files: vFiles),
+      ),
+    );
+
+    await pTester.tap(find.byKey(const Key('diagnostic-probe')));
+    await pTester.pump();
+    vLink.probeLines.add('connexion : connected');
+    await pTester.pump();
+    await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+
+    expect(await pTester.runAsync(() => vFiles.bluetoothBusy(DateTime.now())), isTrue);
+
+    vLink.probeLines.add('relevé terminé');
+    await pTester.pump();
+    await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+
+    expect(await pTester.runAsync(() => vFiles.bluetoothBusy(DateTime.now())), isFalse);
   });
 }

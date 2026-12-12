@@ -1,0 +1,1 @@
+- Intégration continue : un contrôle fait échouer la CI quand un fichier de code dépasse 1000 lignes. Documentation du protocole d'historique du TP357S mise à jour (écart fixe de 50 minutes, reprises de réponse).

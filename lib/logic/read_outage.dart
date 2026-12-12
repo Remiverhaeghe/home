@@ -153,8 +153,23 @@ List<({String name, Duration silent})> silentSensors(
 
 /// Titre et texte de la notification pour des capteurs isolés muets. Le texte distingue ce que le
 /// relevé sait : les autres capteurs répondent, donc le Bluetooth du téléphone marche.
-({String title, String body}) silentSensorsNotice(List<({String name, Duration silent})> pSilent) {
-  final vList = pSilent.map((pS) => '${pS.name} (${outageDuration(pS.silent)})').join(', ');
+({String title, String body}) silentSensorsNotice(
+  List<({String name, Duration silent})> pSilent, {
+  DateTime? pNow,
+}) {
+  String lastRead(Duration pSilent) {
+    if (pNow == null) {
+      return '';
+    }
+    final vAt = pNow.subtract(pSilent);
+
+    return ', dernière lecture à ${vAt.hour.toString().padLeft(2, '0')} h '
+        '${vAt.minute.toString().padLeft(2, '0')}';
+  }
+
+  final vList = pSilent
+      .map((pS) => '${pS.name} (${outageDuration(pS.silent)}${lastRead(pS.silent)})')
+      .join(', ');
 
   return (
     title: pSilent.length == 1
