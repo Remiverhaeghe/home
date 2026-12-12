@@ -75,7 +75,36 @@ class SensorHealth {
 }
 
 class ReadHealth {
-  const ReadHealth([this.sensors = const {}]);
+  const ReadHealth([this.sensors = const {}, this.resets = const {}]);
+
+  /// Remises à zéro de la liaison Bluetooth par jour, clé `aaaa-mm-jj`.
+  final Map<String, int> resets;
+
+  /// Remises à zéro d'aujourd'hui.
+  int resetsToday(DateTime pNow) => resets[_dayKey(pNow)] ?? 0;
+
+  /// Remises à zéro des [pDays] derniers jours, aujourd'hui compris.
+  int resetsOver(int pDays, DateTime pNow) {
+    final vFrom = _dayKey(DateTime(pNow.year, pNow.month, pNow.day - (pDays - 1)));
+    var rTotal = 0;
+    for (final vEntry in resets.entries) {
+      if (vEntry.key.compareTo(vFrom) >= 0) {
+        rTotal += vEntry.value;
+      }
+    }
+
+    return rTotal;
+  }
+
+  /// Une remise à zéro de plus aujourd'hui ; les jours de plus de [keptHealthDays] sont retirés.
+  ReadHealth recordReset(DateTime pAt) {
+    final vOldest = _dayKey(pAt.subtract(const Duration(days: keptHealthDays)));
+    final vKey = _dayKey(pAt);
+    final vResets = {...resets, vKey: (resets[vKey] ?? 0) + 1}
+      ..removeWhere((pDay, _) => pDay.compareTo(vOldest) < 0);
+
+    return ReadHealth(sensors, vResets);
+  }
 
   /// Santé de chaque capteur suivi, par nom.
   final Map<String, SensorHealth> sensors;
@@ -83,11 +112,12 @@ class ReadHealth {
   SensorHealth of(String pName) => sensors[pName] ?? const SensorHealth();
 
   ReadHealth record(String pName, DateTime pAt, {required bool pOk}) =>
-      ReadHealth({...sensors, pName: of(pName).record(pAt, pOk: pOk)});
+      ReadHealth({...sensors, pName: of(pName).record(pAt, pOk: pOk)}, resets);
 }
 
 String readHealthJson(ReadHealth pHealth) => jsonEncode({
   'version': 1,
+  'remises': pHealth.resets,
   'capteurs': {
     for (final vEntry in pHealth.sensors.entries)
       vEntry.key: {
@@ -142,7 +172,14 @@ ReadHealth parseReadHealth(String pJson) {
     );
   }
 
-  return ReadHealth(vSensors);
+  final vRawResets = vRoot['remises'];
+  final vResets = <String, int>{
+    if (vRawResets is Map<String, dynamic>)
+      for (final vEntry in vRawResets.entries)
+        if (vEntry.value is int && (vEntry.value as int) > 0) vEntry.key: vEntry.value as int,
+  };
+
+  return ReadHealth(vSensors, vResets);
 }
 
 /// Intervalles proposés entre deux relevés en arrière-plan, en minutes. Le service se réveille

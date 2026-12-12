@@ -8,6 +8,12 @@ import '../support/fake_link.dart';
 import '../support/localized.dart';
 
 void main() {
+  Future<void> settle(WidgetTester pTester) async {
+    await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await pTester.pump();
+    await pTester.pump();
+  }
+
   Future<(FakeTp357Link, SensorsController)> open(WidgetTester pTester) async {
     final vLink = FakeTp357Link();
     final vSensors = SensorsController(MemorySensorStore());
@@ -49,8 +55,7 @@ void main() {
     );
 
     vLink.historyLines.add('relevé terminé');
-    await pTester.pump();
-    await pTester.pump();
+    await settle(pTester);
 
     expect(find.byKey(const Key('history-fetch-progress')), findsNothing);
     expect(find.textContaining('ajoutés'), findsOneWidget);
@@ -64,8 +69,7 @@ void main() {
     await pTester.tap(find.byKey(const Key('history-fetch')));
     await pTester.pump();
     vLink.historyLines.add('relevé terminé');
-    await pTester.pump();
-    await pTester.pump();
+    await settle(pTester);
 
     expect(find.textContaining('aucun historique'), findsOneWidget);
     expect(vSensors.sensors, isEmpty);
@@ -77,7 +81,7 @@ void main() {
     await pTester.tap(find.byKey(const Key('history-fetch')));
     await pTester.pump();
     vLink.historyLines.add('relevé interrompu : timeout');
-    await pTester.pump();
+    await settle(pTester);
 
     expect(find.textContaining('Récupération interrompue'), findsOneWidget);
     expect(

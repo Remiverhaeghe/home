@@ -1,0 +1,1 @@
+- Fiabilité du Bluetooth : le nombre de remises à zéro de la liaison s'affiche dans la santé des lectures ; le service saute son tour quand un écran lit l'historique ou lance un relevé de diagnostic (un seul accès à la fois) ; la notification d'un capteur muet donne l'heure de sa dernière lecture ; l'exemption d'économie d'énergie est notée au démarrage du service.
