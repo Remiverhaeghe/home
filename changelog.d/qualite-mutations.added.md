@@ -1,0 +1,1 @@
+- Outil `tool/mutations.py` : test de mutation léger lancé à la main sur un fichier de `lib/logic/` (liste les mutations que les tests ne voient pas).

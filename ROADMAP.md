@@ -4,10 +4,10 @@ Tout doit marcher avec le téléphone seul : pas de NAS, pas de serveur, pas de 
 
 - [x] Lot 1 : import d'un fichier d'échange et carte par capteur
 - [x] Lot 2 : lecture en direct du TP357 en Bluetooth, diagnostic des trames d'historique
-- [ ] Lot 3 : relevé de l'historique du capteur (dates décodées d'après les trames du diagnostic), puis courbes par jour
+- [x] Lot 3 : relevé de l'historique du capteur (TP357S décodé, trames toutes les 50 minutes), puis courbes par jour
 - [x] Lot 3 bis : climatisations Daikin BRP069, état, commandes, lien avec le capteur de la pièce
 - [x] Lot 4 : relevé des capteurs en arrière-plan, courbes par jour
-- [ ] Lot 4 ter : historique du capteur (dates décodées d'après les trames du diagnostic)
+- [x] Lot 4 ter : historique du capteur (dates décodées d'après les trames du diagnostic)
 - [x] Lot 5 : pilotage (température souhaitée par pièce et profil, planning, fenêtre ouverte, vacances, alertes affichées)
 - [x] Lot 5 bis : règles de seuil ajoutées et supprimées à l'écran
 - [x] Lot 5 ter : plan appliqué en arrière-plan appli fermée, alertes dans la notification du service
@@ -268,3 +268,14 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [ ] Dossier d'échange sans accès à tous les fichiers (`MANAGE_EXTERNAL_STORAGE`) : passer par le sélecteur de dossier d'Android ; le service d'arrière-plan écrit aujourd'hui avec `dart:io`, qui ne lit pas une adresse `content://`
 - [ ] Verrou par empreinte pour les écrans de commande (poêle, relais, Velux) : demande une bibliothèque d'authentification à ajouter
 - [ ] Clims du cloud Onecta : constater aussi les changements faits hors de l'appli (le cloud n'est lu qu'à l'ouverture de l'écran, donc la détection y est plus lente)
+
+## Évolutions de décembre 2026 (historique, archives, fiabilité)
+
+- [x] Historique du TP357S : décodage validé sur une capture propre, bouton « Récupérer l'historique du capteur », mesure de l'écart avec les relevés de l'appli, import de tous les capteurs d'un coup, un seul accès Bluetooth à la fois
+- [x] Archive chiffrée : clé de récupération, test de restauration, rappel tous les 90 jours, changement de clé, poids et purge des archives
+- [x] Fiabilité : remises à zéro de la liaison comptées, dernière lecture dans l'alerte « capteur muet », carte jour × heure par capteur, état des sauvegardes dans Santé des lectures
+- [x] Qualité : garde-fou de 1000 lignes en CI, journal enregistrable sans adresses ni noms, `tool/mutations.py` (test de mutation lancé à la main sur `lib/logic/`)
+- [ ] Récupération automatique prudente de l'historique quand un trou est détecté, et bouton « Combler » depuis Santé des lectures
+- [ ] Niveau de batterie des capteurs : attend une capture Bluetooth de l'appli du fabricant avec l'écran de détail d'un capteur ouvert
+- [ ] Pont vers le PC chiffré : le récepteur Python n'a pas X25519 dans sa bibliothèque standard
+- [ ] Écart entre deux capteurs d'une pièce, poêle contre clim, carte de réception par pièce (demande le RSSI dans l'interface Bluetooth)
