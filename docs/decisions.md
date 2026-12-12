@@ -1168,3 +1168,10 @@ Décision : bibliothèque `cryptography` (Dart pur) ; PBKDF2-HMAC-SHA256 à 120 
 Contexte : une clim se commande à la télécommande ou dans l'appli du constructeur autant que dans Home ; le module Daikin ne dit pas qui a commandé.
 Décision : à chaque lecture, un changement de marche, de mode ou de consigne que l'appli n'a pas envoyé est noté dans l'historique des commandes (source « hors de l'appli »). Les commandes envoyées par l'appli ou par le service d'arrière-plan s'excluent par le journal partagé (trois minutes). Le plan retient ensuite ses commandes de confort et de règle pour cette clim pendant trois heures ; fenêtre ouverte et absence passent toujours.
 Écarté : deviner la télécommande (rien ne la distingue de l'appli du constructeur ou d'un programme du module) ; une durée de pause réglable (trois heures comme les réglages manuels du cloud).
+
+## 2026-12-12 : changement hors de l'appli sur les clims du cloud
+
+Contexte : une clim réglée à la télécommande n'était repérée que sur le réseau local ; pour le cloud Daikin, l'écran pouvait montrer un état vieux d'une heure sans le dire.
+Décision : à chaque lecture, l'état est comparé à la lecture précédente de moins de 30 minutes. Un écart sans commande de l'appli ou du service d'arrière-plan depuis cette lecture (journal partagé) est noté « hors de l'appli » et met la clim en pause du plan 3 heures. L'heure de la dernière lecture est affichée.
+Écarté : comparer avec l'état enregistré après une longue absence (trop de gestes possibles entre-temps, dont ceux du service) ; lire plus souvent (limite de requêtes du jour de Daikin).
+
