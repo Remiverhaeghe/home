@@ -20,6 +20,7 @@ import 'readings_chart.dart';
 import 'periods_section.dart';
 import 'theme.dart';
 import 'trends_section.dart';
+import 'hour_grid_section.dart';
 import 'typical_day_section.dart';
 import 'units_scope.dart';
 import 'why_cold_section.dart';
@@ -234,6 +235,7 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
               AirMetricsSection(readings: sensor.readings, now: widget.clock()),
               TrendsSection(readings: sensor.readings, outdoor: widget.outdoor),
               TypicalDaySection(readings: sensor.readings, now: widget.clock()),
+              HourGridSection(readings: sensor.readings, now: widget.clock()),
               LastYearSection(readings: sensor.readings, now: widget.clock()),
               PeriodCompareSection(readings: sensor.readings, now: widget.clock()),
             ],
