@@ -5,7 +5,6 @@ import 'package:intl/intl.dart';
 
 import '../ble/tp357_link.dart';
 import '../l10n/gen/app_localizations.dart';
-import '../logic/history_fill.dart';
 import '../state/history_fetch.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
