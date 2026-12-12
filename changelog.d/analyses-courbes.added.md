@@ -1,0 +1,1 @@
+- Entretien des capteurs : « Ce que disent les courbes » montre la vitesse de refroidissement de chaque pièce la nuit, les pièces dont l'une suit l'autre avec un retard, le froid d'une fenêtre qui gagne les pièces voisines et les nuits qui ressemblent à une pièce occupée. Ce sont des indices tirés des courbes, pas des mesures.
