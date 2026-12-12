@@ -111,11 +111,7 @@ class _HistoryFetchSectionState extends State<HistoryFetchSection> {
           Text(
             vResult.imported == 0
                 ? vTexts.historyFetchEmpty
-                : vTexts.historyFetchDone(
-                    vResult.imported,
-                    vResult.fill.gaps,
-                    vResult.fill.filled,
-                  ),
+                : vTexts.historyFetchDone(vResult.imported, vResult.fill.gaps, vResult.fill.filled),
             key: const Key('history-fetch-status'),
           ),
         if (vGap != null && vGap >= historyGapNotice)

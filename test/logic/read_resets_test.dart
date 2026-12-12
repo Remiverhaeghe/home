@@ -22,9 +22,7 @@ void main() {
   });
 
   test('les remises survivent au fichier et à un tour de plus', () {
-    final vHealth = const ReadHealth()
-        .recordReset(vNow)
-        .record('S1', vNow, pOk: true);
+    final vHealth = const ReadHealth().recordReset(vNow).record('S1', vNow, pOk: true);
 
     final vBack = parseReadHealth(readHealthJson(vHealth));
 
@@ -35,8 +33,9 @@ void main() {
   test('un fichier sans remises ou avec des valeurs abîmées donne zéro', () {
     expect(parseReadHealth('{"version":1,"capteurs":{}}').resetsOver(7, vNow), 0);
     expect(
-      parseReadHealth('{"version":1,"capteurs":{},"remises":{"2026-12-12":"x","2026-12-11":-1}}')
-          .resetsOver(7, vNow),
+      parseReadHealth(
+        '{"version":1,"capteurs":{},"remises":{"2026-12-12":"x","2026-12-11":-1}}',
+      ).resetsOver(7, vNow),
       0,
     );
   });
