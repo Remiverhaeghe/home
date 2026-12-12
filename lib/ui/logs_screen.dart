@@ -56,7 +56,7 @@ class LogsScreen extends StatelessWidget {
         (
           vTexts.logsTabErrors,
           page([
-            ErrorLogView(log: log, saveFile: saveFile),
+            ErrorLogView(log: log, saveFile: saveFile, names: names.values.toList()),
             if (files case final BackgroundFiles vFiles) ...[
               const SizedBox(height: 24),
               AboutReportSection(

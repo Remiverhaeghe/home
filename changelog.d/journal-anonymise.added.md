@@ -1,0 +1,1 @@
+- Journal : bouton « Enregistrer sans adresses ni noms », qui remplace les adresses IP, les identifiants Bluetooth et les noms de pièces avant de partager un signalement.
