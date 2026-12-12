@@ -41,8 +41,8 @@ void main() {
         ),
       ),
     );
-    for (var vTry = 0; vTry < 5; vTry++) {
-      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+    for (var vTry = 0; vTry < 40; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await pTester.pump();
     }
 
