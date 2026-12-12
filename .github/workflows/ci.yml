@@ -45,6 +45,11 @@ jobs:
           dart format lib test
           git diff --exit-code -- lib test
 
+      - name: Taille des fichiers
+        run: |
+          python3 -m unittest discover -s tool -p "test_taille*.py"
+          python3 tool/taille_fichiers.py
+
       - name: Analyse du code
         run: flutter analyze
 
