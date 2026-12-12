@@ -1,0 +1,1 @@
+- Détail d'un capteur : carte de chaleur « jour × heure » sur 30 jours (une ligne par jour, une colonne par heure, bleu à ambre), les heures sans relevé restent vides.
