@@ -90,6 +90,17 @@ void main() {
     expect(vText.endsWith('…'), isTrue);
   });
 
+  test('un résumé se découpe en lignes courtes, à la frontière de deux réglages', () {
+    final vSummary = List.generate(20, (pIndex) => 'cooling/fanSpeed/réglage$pIndex (valeur auto)').join(' ; ');
+
+    final vLines = onectaFanLines(vSummary);
+
+    expect(vLines.length, greaterThan(1));
+    expect(vLines.every((pLine) => pLine.length <= onectaFanLineMax), isTrue);
+    expect(vLines.join(' ; '), vSummary);
+    expect(onectaFanLines(''), isEmpty);
+  });
+
   test('une unité lue garde son résumé, sans qu\'il entre dans son fichier', () {
     final vBody =
         '[{"id":"d1","deviceModel":"Perfera","isCloudConnectionUp":{"value":true},'
