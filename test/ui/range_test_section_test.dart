@@ -25,6 +25,10 @@ class _SelectiveLink implements Tp357Link {
 
   @override
   Stream<String> probeProtocol(String pDeviceId) => const Stream.empty();
+
+  @override
+  Stream<String> probeHistory(String pDeviceId, DateTime pNow, List<int> pWindows) =>
+      const Stream.empty();
 }
 
 void main() {

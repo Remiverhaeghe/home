@@ -10,6 +10,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/history_capture.dart';
 import '../logic/pc_pack.dart';
 import '../logic/tp357.dart';
+import '../logic/tp357s.dart';
 import '../net/pc_link.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
@@ -109,6 +110,20 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
     unawaited(widget.detail?.note('historique', 'relevé du protocole demandé'));
     _probing = widget.link
         .probeProtocol(widget.device.id)
+        .listen(
+          (pLine) => setState(() => _probeLines.add(pLine)),
+          onError: (Object _) => setState(() => _failed = true),
+        );
+  }
+
+  /// Rejoue la séquence de l'appli du fabricant pour l'historique du TP357S, avec trois fenêtres
+  /// (20 jours, 24 heures, 1 heure), pour voir ce que le capteur renvoie de plus fin.
+  void _probeHistory() {
+    unawaited(_probing?.cancel());
+    setState(() => _probeLines.clear());
+    unawaited(widget.detail?.note('historique', 'relevé de l\'historique TP357S demandé'));
+    _probing = widget.link
+        .probeHistory(widget.device.id, widget.clock(), tp357sWindows)
         .listen(
           (pLine) => setState(() => _probeLines.add(pLine)),
           onError: (Object _) => setState(() => _failed = true),
@@ -223,6 +238,11 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
             key: const Key('diagnostic-probe'),
             onPressed: _probe,
             child: Text(vTexts.diagnosticProbe),
+          ),
+          OutlinedButton(
+            key: const Key('diagnostic-probe-history'),
+            onPressed: _probeHistory,
+            child: Text(vTexts.diagnosticProbeHistory),
           ),
           if (_probeLines.isNotEmpty && _bridgeStore != null)
             TextButton(

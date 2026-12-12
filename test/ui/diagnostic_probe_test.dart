@@ -48,4 +48,19 @@ void main() {
     expect(vText, contains('lignes : 2'));
     expect(vText, contains('notification 2b10 : c2 00 00 c9 00 2c 2c'));
   });
+
+  testWidgets('le relevé de l\'historique TP357S demande les trois fenêtres', (pTester) async {
+    final vLink = FakeTp357Link();
+    await pTester.pumpWidget(
+      localized(DiagnosticScreen(link: vLink, device: (id: 'x', name: 'TP357S (1234)'))),
+    );
+
+    await pTester.tap(find.byKey(const Key('diagnostic-probe-history')));
+    await pTester.pump();
+    vLink.historyLines.add('historique cc cc 01 09');
+    await pTester.pump();
+
+    expect(vLink.historyProbed.single.$2, [28800, 1440, 60]);
+    expect(find.text('historique cc cc 01 09'), findsOneWidget);
+  });
 }
