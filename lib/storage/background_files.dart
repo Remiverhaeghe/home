@@ -263,11 +263,19 @@ class BackgroundFiles {
 
   /// Vrai quand un écran a signalé il y a peu qu'il se sert du Bluetooth.
   Future<bool> bluetoothBusy(DateTime pNow) async {
-    if (!await _bluetoothBusy.exists()) {
+    try {
+      if (!await _bluetoothBusy.exists()) {
+        return false;
+      }
+
+      return bluetoothLockHeld(
+        DateTime.tryParse((await _bluetoothBusy.readAsString()).trim()),
+        pNow,
+      );
+    } on FileSystemException {
+      // La marque a été retirée entre le test d'existence et la lecture : plus occupé.
       return false;
     }
-
-    return bluetoothLockHeld(DateTime.tryParse((await _bluetoothBusy.readAsString()).trim()), pNow);
   }
 
   Future<bool> archiveEnabled() => _archiveOn.exists();

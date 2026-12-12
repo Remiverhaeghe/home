@@ -8,6 +8,11 @@ import '../support/fake_link.dart';
 import '../support/localized.dart';
 
 void main() {
+  Future<void> settle(WidgetTester pTester) async {
+    await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await pTester.pump();
+    await pTester.pump();
+  }
   const vFrame1 = 'notification cc cc 01 81 51 01 00 c9 00 2c c8 00 2c c7 00 2b c8 00 2b c8';
   const vFrame2 = 'notification be 00 28 be 00 28 bd 00 29 bd 00 29 bc 00 29 bc 00 2a aa 00';
 
@@ -59,18 +64,14 @@ void main() {
       ..add(vFrame1)
       ..add(vFrame2)
       ..add('relevé terminé');
-    await pTester.pump();
-    await pTester.pump();
-    await pTester.pump();
+    await settle(pTester);
 
     expect(vLink.historyProbed.map((pCall) => pCall.$1), ['a', 'b']);
     expect(find.textContaining('Capteur 2 sur 2'), findsOneWidget);
     expect(find.textContaining('TP357S (1111) : '), findsOneWidget);
 
     vLink.historyLines.add('relevé interrompu : timeout');
-    await pTester.pump();
-    await pTester.pump();
-    await pTester.pump();
+    await settle(pTester);
 
     expect(find.textContaining('TP357S (2222) : récupération interrompue'), findsOneWidget);
     expect(find.byKey(const Key('history-fetch-all-progress')), findsNothing);
