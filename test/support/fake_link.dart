@@ -11,6 +11,7 @@ class FakeTp357Link implements Tp357Link {
   final requested = <(String, HistoryPeriod)>[];
   final probeLines = StreamController<String>.broadcast();
   final probed = <String>[];
+  var resets = 0;
   final historyProbed = <(String, List<int>)>[];
   final historyLines = StreamController<String>.broadcast();
 
@@ -40,4 +41,7 @@ class FakeTp357Link implements Tp357Link {
 
     return historyLines.stream;
   }
+
+  @override
+  Future<void> reset() async => resets++;
 }

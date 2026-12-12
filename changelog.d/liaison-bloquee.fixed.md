@@ -1,0 +1,1 @@
+- Relevé en arrière-plan : quand deux tours de suite n'obtiennent aucun état de connexion Bluetooth (cas relevé dans les journaux, où le relevé restait muet pendant des heures jusqu'à l'ouverture de l'appli), la liaison Bluetooth du service est remise à zéro et le journal détaillé le note.

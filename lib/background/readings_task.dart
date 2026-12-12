@@ -8,6 +8,7 @@ import '../ble/tp357_link.dart';
 import '../logic/alerts.dart';
 import '../logic/error_log.dart';
 import '../logic/first_within.dart';
+import '../logic/link_stuck.dart';
 import '../logic/pending_readings.dart';
 import '../logic/read_effort.dart';
 import '../logic/read_health.dart';
@@ -63,6 +64,10 @@ class ReadingsTaskHandler extends TaskHandler {
   /// Le tour précédent n'a lu aucun capteur : l'écoute de contrôle part sans attendre, pour savoir
   /// si le Bluetooth entend encore les capteurs (panne du téléphone) ou non (capteurs muets).
   var _lastRoundAllMissed = false;
+
+  /// États de connexion remontés pendant le tour en cours, et tours bloqués d'affilée.
+  var _connectionEvents = 0;
+  var _stuckRounds = 0;
 
   final _link = BleTp357Link();
   var _busy = false;
@@ -184,7 +189,12 @@ class ReadingsTaskHandler extends TaskHandler {
     for (var vTry = 0; vTry < pTries; vTry++) {
       try {
         final vStart = DateTime.now();
-        _link.onTrace = (pStep) => unawaited(pDetail.note('capteur $pRank ${pDevice.name}', pStep));
+        _link.onTrace = (pStep) {
+          if (isConnectionEvent(pStep)) {
+            _connectionEvents++;
+          }
+          unawaited(pDetail.note('capteur $pRank ${pDevice.name}', pStep));
+        };
         final vValue = await firstWithin(_link.live(pDevice.id), pWait);
         await pFiles.appendPending(
           pendingLine(
@@ -417,6 +427,26 @@ class ReadingsTaskHandler extends TaskHandler {
     }
   }
 
+  /// Compte les tours où aucune connexion ne remonte d'état et remet la liaison Bluetooth à zéro
+  /// après [stuckRoundsBeforeReset] tours de suite.
+  Future<void> _watchLink(DetailLog pDetail, int pExpected, int pMissed) async {
+    final vStuck = tourLooksStuck(
+      pExpected: pExpected,
+      pMissed: pMissed,
+      pConnectionEvents: _connectionEvents,
+    );
+    _stuckRounds = vStuck ? _stuckRounds + 1 : 0;
+    if (_stuckRounds < stuckRoundsBeforeReset) {
+      return;
+    }
+    _stuckRounds = 0;
+    await pDetail.note(
+      'tour',
+      'liaison Bluetooth bloquée (aucun état de connexion sur $stuckRoundsBeforeReset tours) : remise à zéro',
+    );
+    await _link.reset();
+  }
+
   Future<void> _round() async {
     // Un tour long ne doit pas se superposer au suivant
     if (_busy) {
@@ -449,6 +479,7 @@ class ReadingsTaskHandler extends TaskHandler {
         'début, ${vDevices.length} capteur(s) suivi(s), Bluetooth : $vRadio',
       );
       await _listen(vDetail, vDevices.length);
+      _connectionEvents = 0;
       final vMissed = <int>[];
       for (var vRank = 0; vRank < vDevices.length; vRank++) {
         // Un capteur muet depuis plusieurs tours n'a droit qu'à un essai court
@@ -490,6 +521,7 @@ class ReadingsTaskHandler extends TaskHandler {
         await _giveUp(vFiles, vDevices[vRank]);
       }
       _lastRoundAllMissed = vDevices.isNotEmpty && vMissed.length == vDevices.length;
+      await _watchLink(vDetail, vDevices.length, vMissed.length);
       await _logMisses(vFolder, vFiles, vDevices, vMissed, DateTime.now());
       await _plan(vFolder, vDetail);
       await _quota(vFolder, vDetail);

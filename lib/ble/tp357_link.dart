@@ -27,6 +27,10 @@ abstract interface class Tp357Link {
   /// Séquence de l'appli du fabricant pour l'historique d'un TP357S, avec chaque fenêtre de
   /// [pWindows] minutes ; une ligne de texte par trame, pour décoder les fenêtres plus courtes.
   Stream<String> probeHistory(String pDeviceId, DateTime pNow, List<int> pWindows);
+
+  /// Remet à zéro la liaison Bluetooth de l'appli (le plugin), quand les connexions ne remontent plus
+  /// aucun état.
+  Future<void> reset();
 }
 
 /// Bluetooth basse consommation du téléphone, après l'accord de l'utilisateur.
@@ -344,6 +348,16 @@ class BleTp357Link implements Tp357Link {
       await vFrames?.cancel();
       await vConnection?.cancel();
       await pOut.close();
+    }
+  }
+
+  @override
+  Future<void> reset() async {
+    try {
+      await _aBle.deinitialize();
+      await _aBle.initialize();
+    } on Object catch (pError) {
+      onTrace?.call('remise à zéro impossible : ${errorKind(pError)}');
     }
   }
 }
