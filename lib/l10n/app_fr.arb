@@ -1802,6 +1802,8 @@
   "@healthSensors": {"placeholders": {"answering": {"type": "int"}, "total": {"type": "int"}}},
   "healthToday": "Lectures réussies aujourd'hui : {percent} %",
   "@healthToday": {"placeholders": {"percent": {"type": "int"}}},
+  "healthResets": "{week, plural, =1{La liaison Bluetooth a été remise à zéro 1 fois en 7 jours} other{La liaison Bluetooth a été remise à zéro {week} fois en 7 jours}} ({today} aujourd'hui).",
+  "@healthResets": {"placeholders": {"week": {"type": "int"}, "today": {"type": "int"}}},
   "responseTitle": "Temps de réponse des appareils",
   "responseHint": "Sur les dernières 24 heures. Des réponses lentes ou des échecs répétés annoncent un Wi-Fi faible ou un appareil trop loin de la box.",
   "responseEmpty": "Aucune requête notée pour l'instant : les temps apparaîtront dès qu'une clim, le poêle ou un relais aura répondu.",
