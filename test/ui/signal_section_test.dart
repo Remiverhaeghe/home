@@ -11,32 +11,51 @@ import '../support/localized.dart';
 void main() {
   final vNow = DateTime(2026, 12, 12, 23);
 
-  test('les relevés de signal et les changements de pile sont rangés dans leurs fichiers', () async {
-    final vFolder = Directory.systemTemp.createTempSync('home_signal');
-    addTearDown(() => vFolder.deleteSync(recursive: true));
-    final vFiles = BackgroundFiles(vFolder);
+  test(
+    'les relevés de signal et les changements de pile sont rangés dans leurs fichiers',
+    () async {
+      final vFolder = Directory.systemTemp.createTempSync('home_signal');
+      addTearDown(() => vFolder.deleteSync(recursive: true));
+      final vFiles = BackgroundFiles(vFolder);
 
-    await vFiles.noteSignal('A', -70, vNow);
-    await vFiles.noteSignal('A', -71, vNow.add(const Duration(minutes: 2)));
-    await vFiles.noteBattery('A', Tp357Battery.full, vNow);
-    await vFiles.noteBattery('A', Tp357Battery.medium, vNow.add(const Duration(days: 90)));
+      await vFiles.noteSignal('A', -70, vNow);
+      await vFiles.noteSignal('A', -71, vNow.add(const Duration(minutes: 2)));
+      await vFiles.noteBattery('A', Tp357Battery.full, vNow);
+      await vFiles.noteBattery('A', Tp357Battery.medium, vNow.add(const Duration(days: 90)));
 
-    expect((await vFiles.loadSignals())['A']!.length, 1);
-    expect((await vFiles.loadBatteryHistory())['A']!.length, 2);
-  });
+      expect((await vFiles.loadSignals())['A']!.length, 1);
+      expect((await vFiles.loadBatteryHistory())['A']!.length, 2);
+    },
+  );
 
-  testWidgets('la section montre le signal, la pile et l\'estimation de chaque capteur', (pTester) async {
+  testWidgets('la section montre le signal, la pile et l\'estimation de chaque capteur', (
+    pTester,
+  ) async {
     final vFolder = Directory.systemTemp.createTempSync('home_signal_ui');
     addTearDown(() => vFolder.deleteSync(recursive: true));
     final vFiles = BackgroundFiles(vFolder);
     await pTester.runAsync(() async {
       await vFiles.noteSignal('Salon', -90, vNow.subtract(const Duration(hours: 1)));
-      await vFiles.noteBattery('Salon', Tp357Battery.full, vNow.subtract(const Duration(days: 100)));
-      await vFiles.noteBattery('Salon', Tp357Battery.medium, vNow.subtract(const Duration(days: 10)));
+      await vFiles.noteBattery(
+        'Salon',
+        Tp357Battery.full,
+        vNow.subtract(const Duration(days: 100)),
+      );
+      await vFiles.noteBattery(
+        'Salon',
+        Tp357Battery.medium,
+        vNow.subtract(const Duration(days: 10)),
+      );
     });
 
     await pTester.pumpWidget(
-      localized(Scaffold(body: SingleChildScrollView(child: SignalSection(files: vFiles, clock: () => vNow)))),
+      localized(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: SignalSection(files: vFiles, clock: () => vNow),
+          ),
+        ),
+      ),
     );
     for (var vTry = 0; vTry < 40; vTry++) {
       await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));

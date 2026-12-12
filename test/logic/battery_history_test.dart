@@ -8,9 +8,15 @@ void main() {
   test('un palier identique au dernier n\'ajoute rien', () {
     final vSteps = addBatteryStep(const [], (level: Tp357Battery.full, at: vStart));
 
-    expect(addBatteryStep(vSteps, (level: Tp357Battery.full, at: vStart.add(const Duration(days: 2)))), vSteps);
     expect(
-      addBatteryStep(vSteps, (level: Tp357Battery.medium, at: vStart.add(const Duration(days: 2)))).length,
+      addBatteryStep(vSteps, (level: Tp357Battery.full, at: vStart.add(const Duration(days: 2)))),
+      vSteps,
+    );
+    expect(
+      addBatteryStep(vSteps, (
+        level: Tp357Battery.medium,
+        at: vStart.add(const Duration(days: 2)),
+      )).length,
       2,
     );
   });

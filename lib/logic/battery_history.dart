@@ -52,11 +52,7 @@ BatteryOutlook batteryOutlook(List<BatteryStep> pSteps, DateTime pNow) {
   final vStage = vLast.at.difference(vBefore.at);
   final vLeft = vStage - pNow.difference(vLast.at);
 
-  return (
-    since: vLast.at,
-    previousStage: vStage,
-    estimatedLeft: vLeft.isNegative ? null : vLeft,
-  );
+  return (since: vLast.at, previousStage: vStage, estimatedLeft: vLeft.isNegative ? null : vLeft);
 }
 
 String batteryHistoryJson(Map<String, List<BatteryStep>> pHistory) => jsonEncode({

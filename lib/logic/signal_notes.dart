@@ -21,12 +21,7 @@ const signalMaxSamples = 1000;
 enum SignalQuality { good, fair, weak }
 
 /// Résumé d'un capteur sur les dernières 24 h.
-typedef SignalSummary = ({
-  int? medianRssi,
-  SignalQuality? quality,
-  int hoursSeen,
-  int samples,
-});
+typedef SignalSummary = ({int? medianRssi, SignalQuality? quality, int hoursSeen, int samples});
 
 /// Ajoute un relevé : ignoré s'il suit de trop près le précédent, les plus anciens sont retirés.
 List<SignalSample> addSignalSample(List<SignalSample> pSamples, SignalSample pNew) {
@@ -57,9 +52,7 @@ SignalSummary summarizeSignal(List<SignalSample> pSamples, DateTime pNow) {
   }
   final vSorted = [for (final vSample in vRecent) vSample.rssi]..sort();
   final vMedian = vSorted[vSorted.length ~/ 2];
-  final vHours = {
-    for (final vSample in vRecent) pNow.difference(vSample.at).inHours,
-  };
+  final vHours = {for (final vSample in vRecent) pNow.difference(vSample.at).inHours};
 
   return (
     medianRssi: vMedian,

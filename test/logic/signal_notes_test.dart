@@ -46,8 +46,7 @@ void main() {
   });
 
   test('les seuils de qualité sont à -75 et -88 dBm', () {
-    SignalQuality? quality(int pRssi) =>
-        summarizeSignal([(at: vNow, rssi: pRssi)], vNow).quality;
+    SignalQuality? quality(int pRssi) => summarizeSignal([(at: vNow, rssi: pRssi)], vNow).quality;
 
     expect(quality(-75), SignalQuality.good);
     expect(quality(-76), SignalQuality.fair);
@@ -56,7 +55,9 @@ void main() {
   });
 
   test('sans relevé récent, rien n\'est dit', () {
-    final vSummary = summarizeSignal([(at: vNow.subtract(const Duration(days: 3)), rssi: -70)], vNow);
+    final vSummary = summarizeSignal([
+      (at: vNow.subtract(const Duration(days: 3)), rssi: -70),
+    ], vNow);
 
     expect(vSummary.quality, isNull);
     expect(vSummary.medianRssi, isNull);
