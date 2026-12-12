@@ -8,6 +8,7 @@ import '../logic/alert_history.dart';
 import '../logic/alerts.dart';
 import '../logic/day_summary.dart';
 import '../logic/archive_check.dart';
+import '../logic/bluetooth_lock.dart';
 import '../logic/exchange_folder.dart';
 import '../logic/heating_costs.dart';
 import '../logic/home_widget.dart';
@@ -40,6 +41,7 @@ class BackgroundFiles {
       _levels = File('${pFolder.path}/niveaux_alertes.json'),
       _airing = File('${pFolder.path}/aeration_jusqua.txt'),
       _archiveOn = File('${pFolder.path}/archive_actif.txt'),
+      _bluetoothBusy = File('${pFolder.path}/bluetooth-occupe.txt'),
       _archiveKey = File('${pFolder.path}/cle-archive.pub'),
       _firstRun = File('${pFolder.path}/premier_lancement.txt'),
       _eveningOn = File('${pFolder.path}/bilan_soir_actif.txt'),
@@ -78,6 +80,7 @@ class BackgroundFiles {
   final File _exchangeRead;
   final File _firstRun;
   final File _archiveOn;
+  final File _bluetoothBusy;
   final File _archiveKey;
   final File _archiveReport;
   final File _eveningOn;
@@ -247,6 +250,28 @@ class BackgroundFiles {
   Future<bool> firstRunDone() => _firstRun.exists();
 
   Future<void> markFirstRunDone() => _firstRun.writeAsString('1', flush: true);
+
+  /// L'écran signale qu'il se sert du Bluetooth (historique, diagnostic) : le service saute son tour.
+  Future<void> markBluetoothBusy(DateTime pAt) =>
+      _bluetoothBusy.writeAsString(pAt.toIso8601String(), flush: true);
+
+  Future<void> clearBluetoothBusy() async {
+    if (await _bluetoothBusy.exists()) {
+      await _bluetoothBusy.delete();
+    }
+  }
+
+  /// Vrai quand un écran a signalé il y a peu qu'il se sert du Bluetooth.
+  Future<bool> bluetoothBusy(DateTime pNow) async {
+    if (!await _bluetoothBusy.exists()) {
+      return false;
+    }
+
+    return bluetoothLockHeld(
+      DateTime.tryParse((await _bluetoothBusy.readAsString()).trim()),
+      pNow,
+    );
+  }
 
   Future<bool> archiveEnabled() => _archiveOn.exists();
 
