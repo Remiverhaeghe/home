@@ -393,11 +393,13 @@ class RoomsScreen extends StatelessWidget {
                       ),
                     ),
                     leading: _HumidityDot(state: vRoom.state),
-                    title: Row(
+                    title: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 2,
                       children: [
                         RoomIcon(vRoom.room),
-                        const SizedBox(width: 8),
-                        Flexible(child: Text(vRoom.room, overflow: TextOverflow.ellipsis)),
+                        Text(vRoom.room),
                         if (vRooms.length > 1 && vIndex == 0)
                           _Badge(
                             key: Key('coldest-${vRoom.room}'),
