@@ -48,8 +48,7 @@ String probeReadingsCsv(List<ProbeReading> pReadings, {int? pDays}) {
 }
 
 /// Les relevés de tous les capteurs [pNames] d'une pièce, rangés du plus ancien au plus récent.
-List<Reading> roomReadings(List<Sensor> pSensors, Iterable<String> pNames) =>
-    [
-      for (final vSensor in pSensors)
-        if (pNames.contains(vSensor.name)) ...vSensor.readings,
-    ]..sort((pA, pB) => pA.at.compareTo(pB.at));
+List<Reading> roomReadings(List<Sensor> pSensors, Iterable<String> pNames) => [
+  for (final vSensor in pSensors)
+    if (pNames.contains(vSensor.name)) ...vSensor.readings,
+]..sort((pA, pB) => pA.at.compareTo(pB.at));

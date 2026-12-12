@@ -305,10 +305,8 @@ class RoomSheetScreen extends StatelessWidget {
                   child: CsvExportButton(
                     name: room,
                     saveFile: saveFile!,
-                    csv: (pDays) => readingsCsv(
-                      roomReadings(sensors.sensors, vSheet.sensors),
-                      pDays: pDays,
-                    ),
+                    csv: (pDays) =>
+                        readingsCsv(roomReadings(sensors.sensors, vSheet.sensors), pDays: pDays),
                   ),
                 ),
               if (!dialMarks(clock(), pOffPeak: offPeak, pLocation: house.house.location).isEmpty)
