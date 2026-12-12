@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'atomic_write.dart';
+
 /// Noms donnés aux capteurs, par identifiant : un fichier sur le téléphone, ou la mémoire dans les
 /// tests.
 abstract class LabelStore {
@@ -50,8 +52,6 @@ class FileLabelStore implements LabelStore {
 
   @override
   Future<void> save(Map<String, String> pLabels) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(jsonEncode(pLabels), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, jsonEncode(pLabels));
   }
 }

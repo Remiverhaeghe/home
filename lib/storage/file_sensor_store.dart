@@ -2,6 +2,7 @@ import 'dart:io';
 
 import '../logic/climate_exchange.dart';
 import '../logic/reading.dart';
+import 'atomic_write.dart';
 import 'quarantine.dart';
 import 'sensor_store.dart';
 
@@ -30,8 +31,6 @@ class FileSensorStore implements SensorStore {
   @override
   Future<void> save(List<Sensor> pSensors) async {
     // Écriture dans un fichier voisin puis renommage : une coupure ne laisse pas un demi-fichier
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(exchangeJson(pSensors), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, exchangeJson(pSensors));
   }
 }

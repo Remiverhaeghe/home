@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/probes.dart';
+import 'atomic_write.dart';
 
 /// Où vit le journal des sondes : `sondes.json` sur le téléphone, ou la mémoire dans les tests.
 abstract class ProbeStore {
@@ -32,8 +33,6 @@ class FileProbeStore implements ProbeStore {
 
   @override
   Future<void> save(ProbeLog pLog) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(probeLogJson(pLog), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, probeLogJson(pLog));
   }
 }

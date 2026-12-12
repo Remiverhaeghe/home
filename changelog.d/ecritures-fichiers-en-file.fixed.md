@@ -1,0 +1,1 @@
+Fichiers de l'appli : toutes les écritures passent par `writeAtomically`, qui met en file les écritures d'un même fichier (elles se disputaient le fichier temporaire et la seconde échouait au renommage, comme vu pour Onecta).

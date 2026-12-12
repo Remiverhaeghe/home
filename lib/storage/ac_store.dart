@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/ac_units.dart';
+import 'atomic_write.dart';
 
 /// Où vivent les climatisations : un fichier sur le téléphone, ou la mémoire dans les tests.
 abstract class AcStore {
@@ -33,8 +34,6 @@ class FileAcStore implements AcStore {
 
   @override
   Future<void> save(List<AcUnit> pUnits) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(acUnitsJson(pUnits), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, acUnitsJson(pUnits));
   }
 }

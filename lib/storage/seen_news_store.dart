@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/whats_new.dart';
+import 'atomic_write.dart';
 
 /// Où l'appli retient les nouveautés déjà montrées : un fichier, ou la mémoire dans les tests.
 abstract class SeenNewsStore {
@@ -34,8 +35,6 @@ class FileSeenNewsStore implements SeenNewsStore {
 
   @override
   Future<void> save(Set<int> pSeen) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(seenNewsJson(pSeen), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, seenNewsJson(pSeen));
   }
 }

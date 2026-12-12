@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/appearance.dart';
+import 'atomic_write.dart';
 
 /// Où vivent les réglages d'affichage : un fichier sur le téléphone, ou la mémoire dans les tests.
 abstract class AppearanceStore {
@@ -33,8 +34,6 @@ class FileAppearanceStore implements AppearanceStore {
 
   @override
   Future<void> save(AppearanceSettings pSettings) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(appearanceJson(pSettings), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, appearanceJson(pSettings));
   }
 }

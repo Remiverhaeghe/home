@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'atomic_write.dart';
+
 /// Jour de la dernière exécution de chaque scène à heure fixe, pour ne la jouer qu'une fois par
 /// jour même quand l'appli et le service de relevé la voient tous les deux.
 abstract class SceneRunsStore {
@@ -50,8 +52,6 @@ class FileSceneRunsStore implements SceneRunsStore {
 
   @override
   Future<void> save(Map<String, String> pRuns) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(jsonEncode(pRuns), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, jsonEncode(pRuns));
   }
 }

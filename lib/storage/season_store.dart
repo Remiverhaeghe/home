@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/heating_more.dart';
+import 'atomic_write.dart';
 
 /// Saisons de chauffe gardées et objectif de dépense, rangés sur le téléphone.
 abstract class SeasonStore {
@@ -33,8 +34,6 @@ class FileSeasonStore implements SeasonStore {
 
   @override
   Future<void> save(SeasonData pData) async {
-    final vTemp = File('${_file.path}.tmp');
-    await vTemp.writeAsString(seasonDataJson(pData), flush: true);
-    await vTemp.rename(_file.path);
+    await writeAtomically(_file, seasonDataJson(pData));
   }
 }

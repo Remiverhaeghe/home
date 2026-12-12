@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/window_rules.dart';
+import 'atomic_write.dart';
 
 /// Où vivent les seuils de fenêtre : un fichier sur le téléphone, ou la mémoire dans les tests.
 abstract class WindowRulesStore {
@@ -33,8 +34,6 @@ class FileWindowRulesStore implements WindowRulesStore {
 
   @override
   Future<void> save(WindowRules pRules) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(windowRulesJson(pRules), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, windowRulesJson(pRules));
   }
 }

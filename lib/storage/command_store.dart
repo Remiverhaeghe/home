@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/command_history.dart';
+import 'atomic_write.dart';
 
 /// Où vit l'historique des commandes : un fichier sur le téléphone, ou la mémoire dans les tests.
 abstract class CommandStore {
@@ -33,8 +34,6 @@ class FileCommandStore implements CommandStore {
 
   @override
   Future<void> save(List<CommandEntry> pHistory) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(commandHistoryJson(pHistory), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, commandHistoryJson(pHistory));
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/maintenance_log.dart';
+import 'atomic_write.dart';
 
 /// Fichier `carnet-entretien.json`, écrit sans risque de fichier à moitié écrit.
 class MaintenanceLogStore {
@@ -12,8 +13,6 @@ class MaintenanceLogStore {
       await file.exists() ? parseMaintenanceLog(await file.readAsString()) : [];
 
   Future<void> save(List<MaintenanceEntry> pLog) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(maintenanceLogJson(pLog), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, maintenanceLogJson(pLog));
   }
 }

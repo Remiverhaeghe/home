@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/pellet.dart';
+import 'atomic_write.dart';
 
 /// Où vit le poêle enregistré : un fichier sur le téléphone, ou la mémoire dans les tests.
 abstract class PelletStore {
@@ -34,8 +35,6 @@ class FilePelletStore implements PelletStore {
 
   @override
   Future<void> save(PelletStove? pStove) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(pelletJson(pStove), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, pelletJson(pStove));
   }
 }

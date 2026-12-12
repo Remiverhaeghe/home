@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/notes.dart';
+import 'atomic_write.dart';
 
 /// Où vivent les notes : un fichier sur le téléphone, ou la mémoire dans les tests.
 abstract class NotesStore {
@@ -33,8 +34,6 @@ class FileNotesStore implements NotesStore {
 
   @override
   Future<void> save(List<HouseNote> pNotes) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(notesJson(pNotes), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, notesJson(pNotes));
   }
 }
