@@ -30,10 +30,11 @@ class DeviceControls extends StatelessWidget {
     ..showSnackBar(SnackBar(content: Text(pMessage)));
 
   Future<void> _send(BuildContext pContext, Future<bool> Function() pCommand) async {
-    final vTexts = AppLocalizations.of(pContext);
+    // La commande part d'abord : quand on quitte l'écran juste après un appui, le contexte est déjà
+    // détruit et ne doit plus servir, sinon la consigne n'est jamais envoyée.
     final vOk = await pCommand();
     if (!vOk && pContext.mounted) {
-      _say(pContext, vTexts.acCommandFailed);
+      _say(pContext, AppLocalizations.of(pContext).acCommandFailed);
     }
   }
 
