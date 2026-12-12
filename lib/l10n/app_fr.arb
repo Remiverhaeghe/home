@@ -261,6 +261,8 @@
   "diagnosticWeek": "7 jours",
   "diagnosticYear": "1 an",
   "diagnosticAsk": "Demander l'historique",
+  "diagnosticProbe": "Relever le protocole du capteur",
+  "diagnosticProbeSend": "Envoyer le relevé au PC",
   "diagnosticLog": "Écrire un résumé dans le journal",
   "diagnosticLogged": "Résumé écrit dans le journal détaillé.",
   "diagnosticCopy": "Copier les trames",

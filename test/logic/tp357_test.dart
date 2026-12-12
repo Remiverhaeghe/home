@@ -159,4 +159,39 @@ void main() {
       contains('pile décodée full'),
     );
   });
+
+  test('le relevé du protocole n\'écrit jamais dans la mise à jour du micrologiciel', () {
+    expect(isProbeWritableService('00010203-0405-0607-0809-0a0b0c0d1910'), isTrue);
+    expect(isProbeWritableService('000001BF-0000-1000-8000-00805f9b34fb'), isTrue);
+    expect(isProbeWritableService('0000fe59-0000-1000-8000-00805f9b34fb'), isFalse);
+    expect(isProbeWritableService('00001800-0000-1000-8000-00805f9b34fb'), isFalse);
+  });
+
+  test('la ligne d\'une caractéristique liste ses droits', () {
+    expect(
+      characteristicTrace(
+        service: 's',
+        characteristic: 'c',
+        readable: false,
+        write: false,
+        writeNoResponse: true,
+        notify: true,
+        indicate: false,
+      ),
+      'service s, caractéristique c : écriture sans réponse, notification',
+    );
+    expect(
+      characteristicTrace(
+        service: 's',
+        characteristic: 'c',
+        readable: false,
+        write: false,
+        writeNoResponse: false,
+        notify: false,
+        indicate: false,
+      ),
+      'service s, caractéristique c : aucun droit',
+    );
+  });
 }
+
