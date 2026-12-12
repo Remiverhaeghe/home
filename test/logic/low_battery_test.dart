@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:home/logic/battery_notes.dart';
 import 'package:home/logic/low_battery.dart';
 import 'package:home/logic/tp357.dart';
 
