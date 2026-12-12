@@ -18,6 +18,10 @@ abstract interface class Tp357Link {
 
   /// Trames brutes de l'historique d'une période, pour l'écran de diagnostic.
   Stream<List<int>> rawHistory(String pDeviceId, HistoryPeriod pPeriod);
+
+  /// Relevé du protocole d'un capteur : caractéristiques et leurs droits, puis réponses aux
+  /// demandes d'historique connues, une ligne de texte par fait. Sert à décoder un TP357S.
+  Stream<String> probeProtocol(String pDeviceId);
 }
 
 /// Bluetooth basse consommation du téléphone, après l'accord de l'utilisateur.
@@ -182,4 +186,92 @@ class BleTp357Link implements Tp357Link {
           await _aBle.writeCharacteristicWithoutResponse(vWrite, value: vRequest);
         }
       });
+
+  @override
+  Stream<String> probeProtocol(String pDeviceId) {
+    final vOut = StreamController<String>();
+    unawaited(_probe(pDeviceId, vOut));
+
+    return vOut.stream;
+  }
+
+  /// Écrit le relevé dans [pOut] puis le ferme. On n'écrit que dans les services du capteur
+  /// (`00010203…` et `000001bf…`), jamais dans la mise à jour du micrologiciel (`0000fe59…`).
+  Future<void> _probe(String pDeviceId, StreamController<String> pOut) async {
+    StreamSubscription<ConnectionStateUpdate>? vConnection;
+    final vNotifications = <StreamSubscription<List<int>>>[];
+    try {
+      final vReady = Completer<void>();
+      vConnection = _aBle.connectToDevice(id: pDeviceId).listen((pUpdate) {
+        pOut.add('connexion : ${pUpdate.connectionState.name}');
+        if (pUpdate.connectionState == DeviceConnectionState.connected && !vReady.isCompleted) {
+          vReady.complete();
+        }
+      }, onError: (Object pError) => pOut.add('connexion en erreur : ${errorKind(pError)}'));
+      await vReady.future.timeout(const Duration(seconds: 40));
+      await _aBle.discoverAllServices(pDeviceId);
+      final vServices = await _aBle.getDiscoveredServices(pDeviceId);
+      final vWritable = <QualifiedCharacteristic>[];
+      for (final vService in vServices) {
+        final vUsable = isProbeWritableService(vService.id.toString());
+        for (final vCharacteristic in vService.characteristics) {
+          final vQualified = QualifiedCharacteristic(
+            serviceId: vService.id,
+            characteristicId: vCharacteristic.id,
+            deviceId: pDeviceId,
+          );
+          pOut.add(
+            characteristicTrace(
+              service: vService.id.toString(),
+              characteristic: vCharacteristic.id.toString(),
+              readable: vCharacteristic.isReadable,
+              write: vCharacteristic.isWritableWithResponse,
+              writeNoResponse: vCharacteristic.isWritableWithoutResponse,
+              notify: vCharacteristic.isNotifiable,
+              indicate: vCharacteristic.isIndicatable,
+            ),
+          );
+          if (vCharacteristic.isNotifiable || vCharacteristic.isIndicatable) {
+            vNotifications.add(
+              _aBle
+                  .subscribeToCharacteristic(vQualified)
+                  .listen(
+                    (pFrame) => pOut.add('notification ${vCharacteristic.id} : ${hexOf(pFrame)}'),
+                    onError: (Object pError) => pOut.add(
+                      'abonnement ${vCharacteristic.id} en erreur : ${errorKind(pError)}',
+                    ),
+                  ),
+            );
+          }
+          if (vUsable &&
+              (vCharacteristic.isWritableWithResponse ||
+                  vCharacteristic.isWritableWithoutResponse)) {
+            vWritable.add(vQualified);
+          }
+        }
+      }
+      await Future<void>.delayed(const Duration(seconds: 3));
+      for (final vTarget in vWritable) {
+        for (final vPeriod in HistoryPeriod.values) {
+          final vRequest = historyRequest(vPeriod);
+          pOut.add('écriture ${vTarget.characteristicId} : ${hexOf(vRequest)}');
+          try {
+            await _aBle.writeCharacteristicWithoutResponse(vTarget, value: vRequest);
+          } on Object catch (pError) {
+            pOut.add('écriture refusée : ${errorKind(pError)}');
+          }
+          await Future<void>.delayed(const Duration(seconds: 4));
+        }
+      }
+      pOut.add('relevé terminé');
+    } on Object catch (pError) {
+      pOut.add('relevé interrompu : ${errorKind(pError)}');
+    } finally {
+      for (final vSubscription in vNotifications) {
+        await vSubscription.cancel();
+      }
+      await vConnection?.cancel();
+      await pOut.close();
+    }
+  }
 }

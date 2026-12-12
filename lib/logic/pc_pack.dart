@@ -86,6 +86,18 @@ String framesDump({
   return vBuffer.toString();
 }
 
+/// Texte déposé sur le PC pour un relevé du protocole : en-tête puis une ligne par fait.
+String probeDump({required String pDevice, required List<String> pLines, required DateTime pNow}) {
+  final vBuffer = StringBuffer()
+    ..writeln('capteur : $pDevice')
+    ..writeln('période : sonde')
+    ..writeln('lignes : ${pLines.length}')
+    ..writeln('date : ${pNow.toIso8601String()}');
+  pLines.forEach(vBuffer.writeln);
+
+  return vBuffer.toString();
+}
+
 /// Nom du fichier des trames : `home-tp357-<période>-aaaammjj-hhmmss.txt`.
 String framesFileName(String pPeriod, DateTime pAt) {
   String two(int pValue) => pValue.toString().padLeft(2, '0');

@@ -1,0 +1,51 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/pc_bridge.dart';
+import 'package:home/storage/pc_bridge_store.dart';
+import 'package:home/ui/diagnostic_screen.dart';
+
+import '../support/fake_link.dart';
+import '../support/fake_pc_link.dart';
+import '../support/localized.dart';
+
+void main() {
+  testWidgets('le relevé du protocole s\'affiche puis part sur le PC', (pTester) async {
+    final vLink = FakeTp357Link();
+    final vPc = FakePcLink();
+    await pTester.pumpWidget(
+      localized(
+        DiagnosticScreen(
+          link: vLink,
+          device: (id: 'x', name: 'TP357S (1234)'),
+          bridge: MemoryPcBridgeStore(const PcBridge(host: '192.168.1.20', token: 'abcdefgh')),
+          pcLink: vPc,
+          clock: () => DateTime(2026, 12, 12, 13, 1, 2),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('diagnostic-probe-send')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('diagnostic-probe')));
+    await pTester.pump();
+    vLink.probeLines
+      ..add('service 00010203, caractéristique 2b11 : écriture sans réponse')
+      ..add('notification 2b10 : c2 00 00 c9 00 2c 2c');
+    await pTester.pump();
+
+    expect(vLink.probed, ['x']);
+    expect(find.textContaining('écriture sans réponse'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('diagnostic-probe-send')));
+    await pTester.pumpAndSettle();
+
+    expect(vPc.sent, hasLength(1));
+    expect(vPc.sent.single.$2, 'home-tp357-sonde-20261212-130102.txt');
+    final vText = utf8.decode(vPc.sent.single.$3);
+    expect(vText, contains('capteur : TP357S (1234)'));
+    expect(vText, contains('lignes : 2'));
+    expect(vText, contains('notification 2b10 : c2 00 00 c9 00 2c 2c'));
+  });
+}

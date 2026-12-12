@@ -150,3 +150,33 @@ String servicesTrace(List<({String id, List<String> characteristics})> pServices
       '${vHasBattery ? 'présent' : 'absent'} ('
       '${pServices.map((pService) => pService.id.substring(0, 8)).join(', ')})';
 }
+
+/// Vrai pour les services du capteur où le relevé du protocole a le droit d'écrire : jamais le
+/// service de mise à jour du micrologiciel.
+bool isProbeWritableService(String pServiceId) {
+  final vId = pServiceId.toLowerCase();
+
+  return vId.startsWith('00010203') || vId.startsWith('000001bf');
+}
+
+/// Une ligne du relevé du protocole : la caractéristique et ses droits.
+String characteristicTrace({
+  required String service,
+  required String characteristic,
+  required bool readable,
+  required bool write,
+  required bool writeNoResponse,
+  required bool notify,
+  required bool indicate,
+}) {
+  final vRights = [
+    if (readable) 'lecture',
+    if (write) 'écriture',
+    if (writeNoResponse) 'écriture sans réponse',
+    if (notify) 'notification',
+    if (indicate) 'indication',
+  ];
+
+  return 'service $service, caractéristique $characteristic : '
+      '${vRights.isEmpty ? 'aucun droit' : vRights.join(', ')}';
+}

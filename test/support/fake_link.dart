@@ -9,6 +9,8 @@ class FakeTp357Link implements Tp357Link {
   final liveValues = StreamController<TempHumidity>.broadcast();
   final historyFrames = StreamController<List<int>>.broadcast();
   final requested = <(String, HistoryPeriod)>[];
+  final probeLines = StreamController<String>.broadcast();
+  final probed = <String>[];
 
   @override
   Stream<Tp357Device> scan() => devices.stream;
@@ -21,5 +23,12 @@ class FakeTp357Link implements Tp357Link {
     requested.add((pDeviceId, pPeriod));
 
     return historyFrames.stream;
+  }
+
+  @override
+  Stream<String> probeProtocol(String pDeviceId) {
+    probed.add(pDeviceId);
+
+    return probeLines.stream;
   }
 }

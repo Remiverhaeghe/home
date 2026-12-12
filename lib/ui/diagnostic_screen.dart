@@ -59,6 +59,8 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
   var _count = 0;
   var _period = HistoryPeriod.day;
   StreamSubscription<List<int>>? _frames;
+  StreamSubscription<String>? _probing;
+  final _probeLines = <String>[];
   bool _failed = false;
 
   PcBridgeStore? get _bridgeStore =>
@@ -70,6 +72,7 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
   @override
   void dispose() {
     unawaited(_frames?.cancel());
+    unawaited(_probing?.cancel());
     super.dispose();
   }
 
@@ -96,6 +99,45 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
         }
       });
     }, onError: (Object _) => setState(() => _failed = true));
+  }
+
+  /// Relève le protocole du capteur : droits de chaque caractéristique, puis réponses aux demandes
+  /// connues. Les lignes s'affichent au fur et à mesure.
+  void _probe() {
+    unawaited(_probing?.cancel());
+    setState(() => _probeLines.clear());
+    unawaited(widget.detail?.note('historique', 'relevé du protocole demandé'));
+    _probing = widget.link
+        .probeProtocol(widget.device.id)
+        .listen(
+          (pLine) => setState(() => _probeLines.add(pLine)),
+          onError: (Object _) => setState(() => _failed = true),
+        );
+  }
+
+  /// Dépose le relevé du protocole sur le PC.
+  Future<void> _sendProbeToPc(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vStore = _bridgeStore;
+    if (vStore == null) {
+      return;
+    }
+    final vBridge = await readyPcBridge(pContext, vStore);
+    if (vBridge == null) {
+      return;
+    }
+    final vNow = widget.clock();
+    try {
+      await (widget.pcLink ?? HttpPcLink(detail: widget.detail)).send(
+        vBridge,
+        framesFileName('sonde', vNow),
+        utf8.encode(probeDump(pDevice: widget.device.name, pLines: _probeLines, pNow: vNow)),
+      );
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.pcBridgeSent)));
+    } on PcLinkException catch (pError) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.pcBridgeFailed(pError.reason))));
+    }
   }
 
   /// Écrit le résumé de la demande dans le journal détaillé.
@@ -176,6 +218,20 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
               style: TextStyle(color: Theme.of(pContext).colorScheme.error),
             ),
           ],
+          const SizedBox(height: 8),
+          OutlinedButton(
+            key: const Key('diagnostic-probe'),
+            onPressed: _probe,
+            child: Text(vTexts.diagnosticProbe),
+          ),
+          if (_probeLines.isNotEmpty && _bridgeStore != null)
+            TextButton(
+              key: const Key('diagnostic-probe-send'),
+              onPressed: () => _sendProbeToPc(pContext),
+              child: Text(vTexts.diagnosticProbeSend),
+            ),
+          for (final vLine in _probeLines)
+            Text(vLine, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
           const SizedBox(height: 12),
           Text(vTexts.diagnosticCount(_count)),
           if (_lines.isNotEmpty)

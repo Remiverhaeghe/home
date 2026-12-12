@@ -86,4 +86,13 @@ void main() {
     expect(vText, contains('\na6 0f\n01\n'));
     expect(framesFileName('week', vNow), 'home-tp357-week-20261207-140509.txt');
   });
+
+  test('le relevé du protocole a un en-tête et un nom de fichier daté', () {
+    final vNow = DateTime(2026, 12, 12, 13, 1, 2);
+    final vText = probeDump(pDevice: 'TP357S (5D8A)', pLines: ['a', 'b'], pNow: vNow);
+
+    expect(vText, startsWith('capteur : TP357S (5D8A)\npériode : sonde\nlignes : 2\n'));
+    expect(vText, endsWith('a\nb\n'));
+    expect(framesFileName('sonde', vNow), 'home-tp357-sonde-20261212-130102.txt');
+  });
 }

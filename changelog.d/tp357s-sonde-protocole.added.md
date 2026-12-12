@@ -1,0 +1,1 @@
+- Diagnostic du TP357S : le bouton « Relever le protocole du capteur » liste les caractéristiques du capteur et leurs droits, écoute toutes celles qui notifient et essaie les demandes d'historique connues, puis le relevé part sur le PC. Il sert à trouver comment le TP357S donne son historique.
