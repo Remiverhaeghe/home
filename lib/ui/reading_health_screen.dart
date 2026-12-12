@@ -12,6 +12,7 @@ import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import 'help_button.dart';
+import 'level_style.dart';
 import 'backup_status_section.dart';
 import 'battery_icon.dart';
 import 'gap_fill_section.dart';
@@ -242,23 +243,12 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
   ) {
     final vSummary = summarizeHealth(pHealth, pNow);
     final vRate = vSummary.todayRate;
-    final vIcon = switch (vSummary.level) {
-      HealthLevel.ok => Icons.check_circle_outline,
-      HealthLevel.warn => Icons.warning_amber_outlined,
-      HealthLevel.bad => Icons.error_outline,
-    };
-
-    final vColors = HomeColors.of(pContext);
-    final vColor = switch (vSummary.level) {
-      HealthLevel.ok => vColors.good,
-      HealthLevel.warn => vColors.warning,
-      HealthLevel.bad => Theme.of(pContext).colorScheme.error,
-    };
+    final vStyle = levelStyle(pContext, levelOfHealth(vSummary.level));
 
     return Card(
       key: const Key('health-summary'),
       child: ListTile(
-        leading: _badge(vIcon, vColor),
+        leading: _badge(vStyle.icon, vStyle.color),
         title: Text(pTexts.healthSensors(vSummary.answering, vSummary.total)),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -18,6 +18,7 @@ import '../state/house_controller.dart';
 import '../state/notes_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/sensors_controller.dart';
+import '../state/weather_controller.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import 'logs_screen.dart';
@@ -34,6 +35,7 @@ Widget careMenuScreen({
   required SensorsController sensors,
   required FileSaver saveFile,
   HouseController? house,
+  WeatherController? weather,
   BackgroundFiles? files,
   BackgroundControl? background,
   Tp357Link? link,
@@ -43,6 +45,7 @@ Widget careMenuScreen({
     controller: sensors,
     saveFile: saveFile,
     house: house,
+    weather: weather,
     embedded: files != null,
   );
   if (files == null) {

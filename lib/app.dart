@@ -51,6 +51,8 @@ import 'storage/detail_log.dart';
 import 'storage/settings_journal.dart';
 import 'state/access_controls.dart';
 import 'ui/place_list_scope.dart';
+import 'ui/room_icons_scope.dart';
+import 'state/room_icons_controller.dart';
 import 'ui/lock_screen.dart';
 import 'storage/error_log_store.dart';
 import 'logic/demo.dart';
@@ -86,6 +88,7 @@ class HomeApp extends StatefulWidget {
     this.houseController,
     this.housePlan,
     this.placeList,
+    this.roomIcons,
     this.weatherController,
     this.backupFiles,
     this.appearance,
@@ -142,6 +145,9 @@ class HomeApp extends StatefulWidget {
   final HouseController? houseController;
   final HousePlanController? housePlan;
   final PlaceListController? placeList;
+
+  /// Icônes choisies pour les pièces.
+  final RoomIconsController? roomIcons;
   final WeatherController? weatherController;
   final BackupFiles? backupFiles;
 
@@ -515,6 +521,12 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
   );
 
   /// Devant l'appli : l'écran de code tant qu'elle est verrouillée, et le bandeau de lecture seule.
+  Widget _withRoomIcons(Widget pChild) {
+    final vIcons = widget.roomIcons;
+
+    return vIcons == null ? pChild : RoomIconsScope(controller: vIcons, child: pChild);
+  }
+
   Widget _guarded(Widget pChild) {
     final vAccess = widget.access;
     if (vAccess == null) {
@@ -577,9 +589,11 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
           clock12h: pLook.clock12h,
           pLocale: pLook.language.code,
         ),
-        child: widget.placeList == null
-            ? _guarded(pChild!)
-            : PlaceListScope(controller: widget.placeList!, child: _guarded(pChild!)),
+        child: _withRoomIcons(
+          widget.placeList == null
+              ? _guarded(pChild!)
+              : PlaceListScope(controller: widget.placeList!, child: _guarded(pChild!)),
+        ),
       ),
     ),
     locale: Locale(pLook.language.code),

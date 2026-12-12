@@ -42,6 +42,7 @@ import 'state/probe_recorder.dart';
 import 'state/pellet_controller.dart';
 import 'state/weather_controller.dart';
 import 'state/relay_controller.dart';
+import 'state/room_icons_controller.dart';
 import 'state/sensors_controller.dart';
 import 'storage/ac_runs_store.dart';
 import 'storage/detail_log.dart';
@@ -107,6 +108,10 @@ Future<void> main() async {
     FileLabelStore(File('${vFolder.path}/noms-capteurs.json')),
   );
   await vController.load();
+  final vRoomIcons = RoomIconsController(
+    FileLabelStore(File('${vFolder.path}/icones-pieces.json')),
+  );
+  await vRoomIcons.load();
   final vDetail = FileDetailLog(vFolder);
   await vDetail.enableOnce();
   final vResponses = FileResponseLog(vFolder);
@@ -241,6 +246,7 @@ Future<void> main() async {
       houseController: vHouse,
       housePlan: vPlan2,
       placeList: vPlaces,
+      roomIcons: vRoomIcons,
       weatherController: vWeather,
       backupFiles: BackupFiles(vFolder),
       appearance: vLook,

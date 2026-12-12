@@ -11,6 +11,8 @@ import '../logic/reading.dart';
 import '../logic/silent_sensors.dart';
 import '../state/house_controller.dart';
 import '../state/sensors_controller.dart';
+import '../state/weather_controller.dart';
+import 'curve_analysis_section.dart';
 import 'moved_sensors_section.dart';
 import 'old_readings_section.dart';
 import 'open_windows_section.dart';
@@ -28,6 +30,7 @@ class SensorCareScreen extends StatefulWidget {
     required this.controller,
     required this.saveFile,
     this.house,
+    this.weather,
     this.clock = DateTime.now,
   });
 
@@ -38,6 +41,9 @@ class SensorCareScreen extends StatefulWidget {
 
   /// Maison, où se range le décalage d'un capteur ; sans elle, l'étalonnage conseille sans appliquer.
   final HouseController? house;
+
+  /// Météo archivée : donne la température extérieure aux analyses de courbes.
+  final WeatherController? weather;
   final DateTime Function() clock;
 
   /// Vrai quand l'écran est un onglet d'un écran hôte : sans barre à lui.
@@ -169,6 +175,12 @@ class _SensorCareScreenState extends State<SensorCareScreen> {
               MovedSensorsSection(sensors: vSensors, now: widget.clock()),
               const SizedBox(height: 24),
               OpenWindowsSection(sensors: vSensors, now: widget.clock()),
+              const SizedBox(height: 24),
+              CurveAnalysisSection(
+                sensors: vSensors,
+                now: widget.clock(),
+                outdoor: widget.weather?.readings ?? const [],
+              ),
               const SizedBox(height: 24),
               OldReadingsSection(
                 controller: widget.controller,

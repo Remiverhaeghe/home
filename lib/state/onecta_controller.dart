@@ -6,6 +6,8 @@ import '../logic/command_history.dart';
 import '../logic/onecta.dart';
 import '../logic/onecta_account.dart';
 import '../logic/onecta_change.dart';
+import '../logic/onecta_fan.dart';
+import '../logic/onecta_fan_controls.dart';
 import '../net/onecta_link.dart';
 import '../storage/detail_log.dart';
 import '../storage/onecta_store.dart';
@@ -51,6 +53,9 @@ class OnectaController extends ChangeNotifier {
 
   var _data = const OnectaData();
   var _clims = <OnectaClim>[];
+
+  /// Unités dont la liste des réglages de ventilation est déjà au journal détaillé.
+  final _fanLogged = <String>{};
   DateTime? _lastPoll;
   DateTime? _lastCommand;
   String? _error;
@@ -298,8 +303,11 @@ class OnectaController extends ChangeNotifier {
       for (final vClim in _clims) {
         await detail?.note('onecta', onectaReadSummary(vClim));
         final vFan = vClim.fanInfo;
-        if (vFan != null) {
-          await detail?.note('onecta', '${vClim.name} : ventilateur et flux d\'air : $vFan');
+        // Une seule fois par unité et par lancement : la liste est longue et ne change pas
+        if (vFan != null && _fanLogged.add(vClim.name)) {
+          for (final vLine in onectaFanLines(vFan)) {
+            await detail?.note('onecta', '${vClim.name} : ventilateur et flux d\'air : $vLine');
+          }
         }
       }
       await _noteExternalChanges(vPrevious, vPreviousPoll);
@@ -429,6 +437,85 @@ class OnectaController extends ChangeNotifier {
     pText: 'mode ${onectaModeText(pMode)}',
     pSource: pSource,
   );
+
+  /// Remplace les réglages de ventilation du mode en cours après une commande réussie à l'écran.
+  OnectaClim _withFan(OnectaClim pClim, OnectaFanSettings Function(OnectaFanSettings) pChange) {
+    final vKey = pClim.mode?.api;
+    final vOld = vKey == null ? null : pClim.fan[vKey];
+    if (vKey == null || vOld == null) {
+      return pClim;
+    }
+
+    return pClim.copyWith(fan: {...pClim.fan, vKey: pChange(vOld)});
+  }
+
+  /// Mode de vitesse du ventilateur (auto, silence, fixe), pour le mode en cours de l'unité.
+  Future<bool> setFanSpeed(
+    OnectaClim pClim,
+    String pValue, {
+    CommandSource pSource = CommandSource.manual,
+  }) {
+    final vMode = pClim.mode;
+    if (vMode == null || !(pClim.fan[vMode.api]?.speed?.settable ?? false)) {
+      return Future.value(false);
+    }
+
+    return _command(
+      pClim,
+      onectaFanSpeedCommand(vMode, pValue),
+      (pNext) => _withFan(pNext, (pOld) => pOld.copyWith(speed: pValue)),
+      pText: 'ventilateur $pValue',
+      pSource: pSource,
+    );
+  }
+
+  /// Niveau du mode fixe du ventilateur.
+  Future<bool> setFanLevel(
+    OnectaClim pClim,
+    int pLevel, {
+    CommandSource pSource = CommandSource.manual,
+  }) {
+    final vMode = pClim.mode;
+    final vLevel = vMode == null ? null : pClim.fan[vMode.api]?.level;
+    if (vMode == null || vLevel == null || !vLevel.settable) {
+      return Future.value(false);
+    }
+    final vClamped = pLevel.clamp(vLevel.min, vLevel.max);
+
+    return _command(
+      pClim,
+      onectaFanLevelCommand(vMode, vClamped),
+      (pNext) => _withFan(pNext, (pOld) => pOld.copyWith(level: vClamped)),
+      pText: 'ventilateur niveau $vClamped',
+      pSource: pSource,
+    );
+  }
+
+  /// Sens du flux d'air : horizontal ou vertical, pour le mode en cours de l'unité.
+  Future<bool> setFanDirection(
+    OnectaClim pClim,
+    String pValue, {
+    required bool pHorizontal,
+    CommandSource pSource = CommandSource.manual,
+  }) {
+    final vMode = pClim.mode;
+    final vSettings = vMode == null ? null : pClim.fan[vMode.api];
+    final vChoice = pHorizontal ? vSettings?.horizontal : vSettings?.vertical;
+    if (vMode == null || vChoice == null || !vChoice.settable) {
+      return Future.value(false);
+    }
+
+    return _command(
+      pClim,
+      onectaFanDirectionCommand(vMode, pValue, pHorizontal: pHorizontal),
+      (pNext) => _withFan(
+        pNext,
+        (pOld) => pHorizontal ? pOld.copyWith(horizontal: pValue) : pOld.copyWith(vertical: pValue),
+      ),
+      pText: 'flux d\'air ${pHorizontal ? 'horizontal' : 'vertical'} $pValue',
+      pSource: pSource,
+    );
+  }
 
   Future<bool> setSetpoint(
     OnectaClim pClim,

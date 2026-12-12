@@ -1186,3 +1186,28 @@ Décision : à chaque lecture, l'état est comparé à la lecture précédente d
 Contexte : l'archive hebdomadaire est en clair dans le dossier de l'appli, alors qu'elle contient relevés, adresses et réglages. Un mot de passe ne convient pas : le service d'arrière-plan écrit l'archive sans que personne ne soit là pour le saisir.
 Décision : chiffrement à clé publique. L'appli crée une paire de clés, ne range que la clé publique (`cle-archive.pub`) et montre une seule fois la clé de récupération (la graine privée), notée avant l'activation. Chaque archive utilise une clé éphémère X25519, HKDF-SHA256 et AES-256-GCM. Le nom du fichier ne change pas, donc la rotation des quatre dernières et « restaurer la dernière archive » marchent comme avant ; la restauration demande la clé quand l'enveloppe est chiffrée. Le texte est vérifié avant chiffrement, car l'appli ne peut plus relire le fichier écrit.
 Écarté : un mot de passe gardé dans l'appli (il serait à côté du fichier qu'il protège) ; chiffrer avec une clé du Keystore (perdue avec le téléphone, donc inutile pour restaurer).
+
+## 2026-12-13 : palier de pile lu dans l'annonce Bluetooth
+
+Contexte : l'appli du fabricant montre la pile de chaque capteur sans lire de caractéristique. Une capture HCI (annonces étendues) des quatre TP357S donne toujours les mêmes octets de fin, `22 0b 01`, avec une pile pleine à l'écran.
+Décision : le palier se lit dans l'annonce, sans connexion : les deux bits de poids faible de l'octet 4 des données du fabricant (0 faible, 1 moyenne, 2 pleine). Il est rangé dans `piles.json`, et chaque changement de palier dans `piles-historique.json`, pour estimer la durée d'un palier après une première baisse.
+Écarté : un pourcentage (l'annonce n'en donne pas) ; lire une caractéristique (une connexion de plus par capteur et par tour). Seul « pleine » est confirmé sur du réel ; « moyenne » et « faible » restent à confirmer sur un capteur dont la pile baisse, et l'alerte de pile faible le dit.
+
+## 2026-12-13 : signal Bluetooth relevé au plus une fois toutes les 10 minutes
+
+Contexte : le signal (RSSI) de chaque annonce dit si un capteur est trop loin du téléphone, première cause des capteurs muets. L'appli ne voit qu'une annonce par capteur et par tour de relevé : l'intervalle entre annonces ne se mesure pas.
+Décision : un relevé de signal est gardé par capteur au plus toutes les 10 minutes, pendant 7 jours et dans la limite de 1000 (`signal.json`). La régularité se dit en heures où le capteur a été vu sur 24.
+Écarté : garder chaque annonce (fichier réécrit à chaque tour, sans gain) ; mesurer l'intervalle des annonces (pas observable ici).
+
+## 2026-12-13 : les analyses de courbes sont des indices, jamais des règles
+
+Contexte : refroidissement de nuit, décalage entre pièces, froid d'une fenêtre qui gagne les voisines et nuits qui ressemblent à une pièce occupée se déduisent des seules courbes.
+Décision : ces calculs restent en Dart pur, l'écran les présente comme des indices, et aucun ne commande un appareil. La présence n'est jamais écrite comme un constat.
+Écarté : brancher la présence probable sur le chauffage ou le plan (le signal est trop faible : une pièce voisine chauffée ou une fenêtre donnent des courbes proches).
+
+## 2026-12-13 : l'APK ne se construit sur une PR qu'avec l'étiquette « apk »
+
+Contexte : la construction de l'APK prend plus de vingt minutes à froid et tournait sur chaque PR empilée, à chaque poussée, derrière la mise en forme automatique.
+Décision : sur une PR, le job APK ne tourne que si elle porte l'étiquette `apk` (changement Kotlin, Gradle ou manifeste) ; sur main et à la demande, toujours, donc la préversion pour Obtainium ne change pas. L'analyse et les tests couvrent le reste du Dart.
+Écarté : retirer l'APK de la CI des PR sans étiquette de repli (un changement natif ne serait vu qu'après la fusion).
+

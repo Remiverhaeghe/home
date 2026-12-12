@@ -20,6 +20,16 @@ String climModeLabel(AppLocalizations pTexts, ClimMode pMode) => switch (pMode) 
   ClimMode.fan => pTexts.acModeFan,
 };
 
+/// Icône d'un mode, à côté de son nom : le froid, le chaud, l'eau pour le sec, l'air pour la
+/// ventilation.
+IconData climModeIcon(ClimMode pMode) => switch (pMode) {
+  ClimMode.auto => Icons.autorenew,
+  ClimMode.cool => Icons.ac_unit,
+  ClimMode.heat => Icons.local_fire_department_outlined,
+  ClimMode.dry => Icons.water_drop_outlined,
+  ClimMode.fan => Icons.air,
+};
+
 /// Carte d'une climatisation. Elle ne sait pas d'où vient la clim : [AcCard] et [OnectaClimCard]
 /// lui donnent l'état et les commandes, ce qui garde les mêmes contrôles pour les deux sortes.
 class ClimCard extends StatelessWidget {
@@ -50,6 +60,7 @@ class ClimCard extends StatelessWidget {
     this.outdoor,
     this.linkedSensor,
     this.delay,
+    this.extra,
   });
 
   /// Identifiant propre à la clim (adresse ou clé du compte), pour les clés des contrôles.
@@ -77,6 +88,9 @@ class ClimCard extends StatelessWidget {
 
   /// Délai avant l'envoi de la consigne ; celui de [DebouncedSetpoint] par défaut.
   final Duration? delay;
+
+  /// Contrôles propres à la source de la clim (ventilation du compte Onecta), sous la consigne.
+  final Widget? extra;
 
   final Future<bool> Function(bool pOn) onPower;
   final Future<bool> Function(ClimMode pMode) onMode;
@@ -217,6 +231,8 @@ class ClimCard extends StatelessWidget {
                   for (final vMode in ClimMode.values)
                     ChoiceChip(
                       key: Key('clim-mode-${vMode.name}-$id'),
+                      avatar: Icon(climModeIcon(vMode), size: 18),
+                      showCheckmark: false,
                       label: Text(climModeLabel(vTexts, vMode)),
                       selected: mode == vMode,
                       onSelected: mode == vMode ? null : (_) => _run(pContext, () => onMode(vMode)),
@@ -230,6 +246,7 @@ class ClimCard extends StatelessWidget {
                 _setpointRow(pContext, setpoint!),
               if (indoor != null) Text(vTexts.acIndoor(vUnits.temp(indoor!))),
               if (outdoor != null) Text(vTexts.acOutdoor(vUnits.temp(outdoor!))),
+              ?extra,
             ],
             const SizedBox(height: 8),
             Text(vTexts.acSensor),
