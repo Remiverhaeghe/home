@@ -80,11 +80,9 @@ void main() {
       await vFiles.noteSignal('Cave', -95, vNow.subtract(const Duration(hours: 2)));
       await vFiles.noteBattery('Cave', Tp357Battery.full, vNow.subtract(const Duration(days: 1)));
       await vFiles.saveHealth(
-        ReadHealth(
-          sensors: {
-            'Cave': SensorHealth(lastTry: vNow, streak: lostStreak),
-          },
-        ),
+        ReadHealth({
+          'Cave': SensorHealth(lastTry: vNow, streak: lostStreak),
+        }),
       );
     });
 
