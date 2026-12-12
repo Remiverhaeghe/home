@@ -11,6 +11,8 @@ class FakeTp357Link implements Tp357Link {
   final requested = <(String, HistoryPeriod)>[];
   final probeLines = StreamController<String>.broadcast();
   final probed = <String>[];
+  final historyProbed = <(String, List<int>)>[];
+  final historyLines = StreamController<String>.broadcast();
 
   @override
   Stream<Tp357Device> scan() => devices.stream;
@@ -30,5 +32,12 @@ class FakeTp357Link implements Tp357Link {
     probed.add(pDeviceId);
 
     return probeLines.stream;
+  }
+
+  @override
+  Stream<String> probeHistory(String pDeviceId, DateTime pNow, List<int> pWindows) {
+    historyProbed.add((pDeviceId, pWindows));
+
+    return historyLines.stream;
   }
 }

@@ -4,6 +4,7 @@ import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../logic/tp357.dart';
+import '../logic/tp357s.dart';
 import '../logic/error_kind.dart';
 
 typedef Tp357Device = ({String id, String name});
@@ -22,6 +23,10 @@ abstract interface class Tp357Link {
   /// Relevé du protocole d'un capteur : caractéristiques et leurs droits, puis réponses aux
   /// demandes d'historique connues, une ligne de texte par fait. Sert à décoder un TP357S.
   Stream<String> probeProtocol(String pDeviceId);
+
+  /// Séquence de l'appli du fabricant pour l'historique d'un TP357S, avec chaque fenêtre de
+  /// [pWindows] minutes ; une ligne de texte par trame, pour décoder les fenêtres plus courtes.
+  Stream<String> probeHistory(String pDeviceId, DateTime pNow, List<int> pWindows);
 }
 
 /// Bluetooth basse consommation du téléphone, après l'accord de l'utilisateur.
@@ -270,6 +275,73 @@ class BleTp357Link implements Tp357Link {
       for (final vSubscription in vNotifications) {
         await vSubscription.cancel();
       }
+      await vConnection?.cancel();
+      await pOut.close();
+    }
+  }
+
+  @override
+  Stream<String> probeHistory(String pDeviceId, DateTime pNow, List<int> pWindows) {
+    final vOut = StreamController<String>();
+    unawaited(_probeHistory(pDeviceId, pNow, pWindows, vOut));
+
+    return vOut.stream;
+  }
+
+  Future<void> _probeHistory(
+    String pDeviceId,
+    DateTime pNow,
+    List<int> pWindows,
+    StreamController<String> pOut,
+  ) async {
+    StreamSubscription<ConnectionStateUpdate>? vConnection;
+    StreamSubscription<List<int>>? vFrames;
+    try {
+      final vReady = Completer<void>();
+      vConnection = _aBle.connectToDevice(id: pDeviceId).listen((pUpdate) {
+        if (pUpdate.connectionState == DeviceConnectionState.connected && !vReady.isCompleted) {
+          vReady.complete();
+        }
+      }, onError: (Object pError) => pOut.add('connexion en erreur : ${errorKind(pError)}'));
+      await vReady.future.timeout(const Duration(seconds: 40));
+      final vNotify = await _find(pDeviceId, tp357NotifyCharacteristic);
+      final vWrite = await _find(pDeviceId, tp357WriteCharacteristic);
+      if (vNotify == null || vWrite == null) {
+        pOut.add('caractéristiques introuvables');
+        return;
+      }
+      var vLastFrame = DateTime.now();
+      vFrames = _aBle.subscribeToCharacteristic(vNotify).listen((pFrame) {
+        vLastFrame = DateTime.now();
+        pOut.add('notification ${hexOf(pFrame)}');
+      });
+      Future<void> send(String pLabel, List<int> pBytes) async {
+        pOut.add('$pLabel ${hexOf(pBytes)}');
+        await _aBle.writeCharacteristicWithoutResponse(vWrite, value: pBytes);
+      }
+
+      await send('heure', tp357sTimeSync(pNow));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await send('demande', tp357sHello());
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await send('demande', tp357sInfo());
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      for (final vWindow in pWindows) {
+        pOut.add('fenêtre $vWindow minutes');
+        vLastFrame = DateTime.now();
+        await send('historique', tp357sHistoryRequest(pNow, vWindow));
+        final vStart = DateTime.now();
+        // Fin de la réponse : 5 s sans trame, ou 90 s au plus
+        while (DateTime.now().difference(vLastFrame) < const Duration(seconds: 5) &&
+            DateTime.now().difference(vStart) < const Duration(seconds: 90)) {
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+        }
+      }
+      pOut.add('relevé terminé');
+    } on Object catch (pError) {
+      pOut.add('relevé interrompu : ${errorKind(pError)}');
+    } finally {
+      await vFrames?.cancel();
       await vConnection?.cancel();
       await pOut.close();
     }

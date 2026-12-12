@@ -249,6 +249,7 @@
   "diagnosticAsk": "Ask for the history",
   "diagnosticProbe": "Probe the sensor protocol",
   "diagnosticProbeSend": "Send the probe to the PC",
+  "diagnosticProbeHistory": "Read the TP357S history",
   "diagnosticLog": "Write a summary to the log",
   "diagnosticLogged": "Summary written to the detailed log.",
   "diagnosticCopy": "Copy the frames",

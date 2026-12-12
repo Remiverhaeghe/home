@@ -1,0 +1,1 @@
+- Diagnostic du TP357S : le bouton « Relever l'historique du TP357S » rejoue la séquence de l'appli du fabricant (mise à l'heure, demandes courtes, historique sur 20 jours, 24 heures et 1 heure) et envoie les trames au PC. Le protocole est décrit dans `docs/tp357.md`.
