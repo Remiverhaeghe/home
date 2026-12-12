@@ -30,6 +30,7 @@ List<Reading> decodeTp357sHistory(
   required int pSpacingMinutes,
 }) {
   final rReadings = <Reading>[];
+  final vFrames = _lastResponse(pFrames);
   final vStart = DateTime(
     pRequestedAt.year,
     pRequestedAt.month,
@@ -39,10 +40,8 @@ List<Reading> decodeTp357sHistory(
   ).subtract(const Duration(minutes: 1));
   var vSeenHeader = false;
   var vBurst = -1;
-  for (final vFrame in pFrames) {
-    final vIsHeader =
-        vFrame.length >= 7 && vFrame[0] == 0xcc && vFrame[1] == 0xcc && vFrame[2] == 0x01;
-    if (vIsHeader) {
+  for (final vFrame in vFrames) {
+    if (_isHeader(vFrame)) {
       vSeenHeader = true;
       vBurst = -1;
       _addRecords(rReadings, vFrame, 7, vStart);
@@ -59,6 +58,21 @@ List<Reading> decodeTp357sHistory(
 
   return rReadings;
 }
+
+bool _isHeader(List<int> pFrame) =>
+    pFrame.length >= 7 && pFrame[0] == 0xcc && pFrame[1] == 0xcc && pFrame[2] == 0x01;
+
+/// Trames de la dernière réponse : le capteur reprend parfois sa réponse au début (l'en-tête
+/// revient), la dernière reprise est la plus complète.
+List<List<int>> _lastResponse(List<List<int>> pFrames) {
+  final vIndex = pFrames.lastIndexWhere(_isHeader);
+
+  return vIndex < 0 ? const [] : pFrames.sublist(vIndex);
+}
+
+/// Nombre de trames de relevés de la dernière réponse, en-tête non compté.
+int tp357sDataFrames(List<List<int>> pFrames) =>
+    _lastResponse(pFrames).where((pFrame) => pFrame.length == 20 && !_isHeader(pFrame)).length;
 
 /// Ajoute les relevés complets de [pFrame] à partir de [pOffset] ; le premier est à [pNewest], les
 /// suivants une minute plus tôt chacun.
@@ -139,7 +153,7 @@ List<Reading> readingsFromProbe(
   final vAll = <Reading>[];
   for (final vWindow in pWindows) {
     final vFrames = tp357sFramesOfWindow(pLines, vWindow);
-    final vData = vFrames.where((pFrame) => pFrame.length == 20).length;
+    final vData = tp357sDataFrames(vFrames);
     vAll.addAll(
       decodeTp357sHistory(
         vFrames,

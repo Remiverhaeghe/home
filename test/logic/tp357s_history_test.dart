@@ -59,6 +59,17 @@ void main() {
     expect(vReadings, hasLength(4 + 4));
   });
 
+  test('quand la réponse reprend au début, seule la dernière reprise compte', () {
+    final vReadings = decodeTp357sHistory(
+      [vHeader, vFirst, vHeader, vHeader, vFirst, vSecond],
+      vNow,
+      pSpacingMinutes: 50,
+    );
+
+    expect(vReadings, hasLength(16));
+    expect(tp357sDataFrames([vHeader, vFirst, vHeader, vHeader, vFirst, vSecond]), 2);
+  });
+
   test('l\'écart entre trames se déduit de la fenêtre et du nombre de trames', () {
     expect(tp357sSpacing(28800, 576), 50);
     expect(tp357sSpacing(1440, 240), 6);

@@ -1,1 +1,1 @@
-- Historique du TP357S : après « Relever l'historique du TP357S », le bouton « Ajouter l'historique aux relevés » décode les trames reçues (dates comprises) et les range dans les relevés du capteur, un par tranche de 10 minutes.
+- Historique du TP357S : décodage des trames reçues (dates comprises) dans `tp357s_history.dart`, avec la reprise de réponse que le capteur fait parfois. Pas encore branché sur les relevés : le décodage n'est vérifié que sur un capteur, et une mauvaise date fausserait les courbes.
