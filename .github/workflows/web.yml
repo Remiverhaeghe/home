@@ -1,0 +1,42 @@
+name: Démo web
+
+# Compile la démo web de Home (maison fictive, `lib/main_web.dart`). Pas encore publiée : le
+# passage vérifie seulement que l'appli se compile pour le navigateur.
+on:
+  pull_request:
+    paths:
+      - "lib/**"
+      - "web/**"
+      - "pubspec.yaml"
+      - ".github/workflows/web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Version web
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+
+      - name: Construction
+        run: |
+          # Déclare la plate-forme web sans toucher à ce qui est versionné (rien n'est écrasé)
+          flutter create --platforms=web --org fr.remiverhaeghe --project-name home .
+          flutter pub get
+          flutter gen-l10n
+          flutter build web --release -t lib/main_web.dart --base-href /home/
