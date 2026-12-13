@@ -23,6 +23,56 @@ enum SignalQuality { good, fair, weak }
 /// Résumé d'un capteur sur les dernières 24 h.
 typedef SignalSummary = ({int? medianRssi, SignalQuality? quality, int hoursSeen, int samples});
 
+/// Médiane en dessous de laquelle un capteur est à la limite : la qualité « bonne » s'arrête à
+/// -75 dBm, ceci laisse cinq décibels de marge.
+const signalMarginalRssi = -70;
+
+/// Nombre de jours, sur les sept gardés, où la médiane doit être à la limite pour conseiller un
+/// déplacement ou un relais.
+const signalRelayDays = 3;
+
+/// Médiane de chacun des sept derniers jours (0 : les 24 dernières heures), null sans relevé.
+List<int?> signalDailyMedians(List<SignalSample> pSamples, DateTime pNow) {
+  final vDays = List<List<int>>.generate(7, (_) => []);
+  for (final vSample in pSamples) {
+    final vAge = pNow.difference(vSample.at);
+    if (vAge.isNegative) {
+      continue;
+    }
+    final vDay = vAge.inHours ~/ 24;
+    if (vDay < 7) {
+      vDays[vDay].add(vSample.rssi);
+    }
+  }
+
+  return [
+    for (final vDay in vDays)
+      if (vDay.isEmpty) null else (vDay..sort())[vDay.length ~/ 2],
+  ];
+}
+
+/// Vrai quand le signal est à la limite depuis [signalRelayDays] jours ou plus : un creux passager
+/// ne compte pas, un mauvais emplacement oui.
+bool signalNeedsRelay(List<SignalSample> pSamples, DateTime pNow) {
+  final vMedians = signalDailyMedians(pSamples, pNow);
+
+  return vMedians.where((pMedian) => pMedian != null && pMedian <= signalMarginalRssi).length >=
+      signalRelayDays;
+}
+
+/// Ordre d'affichage : les plus faibles d'abord, ceux sans signal ensuite, à égalité par nom.
+int compareSignal(({String name, int? rssi}) pA, ({String name, int? rssi}) pB) {
+  if (pA.rssi == null || pB.rssi == null) {
+    if (pA.rssi != pB.rssi) {
+      return pA.rssi == null ? 1 : -1;
+    }
+
+    return pA.name.compareTo(pB.name);
+  }
+
+  return pA.rssi != pB.rssi ? pA.rssi! - pB.rssi! : pA.name.compareTo(pB.name);
+}
+
 /// Ajoute un relevé : ignoré s'il suit de trop près le précédent, les plus anciens sont retirés.
 List<SignalSample> addSignalSample(List<SignalSample> pSamples, SignalSample pNew) {
   if (pSamples.isNotEmpty && pNew.at.difference(pSamples.last.at) < signalMinGap) {

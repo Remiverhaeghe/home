@@ -17,9 +17,11 @@ typedef SignalRow = ({
   BatteryNote? battery,
   BatteryOutlook outlook,
   SilentCause? cause,
+  bool relay,
 });
 
-/// Lignes de la section, une par capteur vu dans l'un des trois fichiers, triées par nom.
+/// Lignes de la section, une par capteur vu dans l'un des trois fichiers, les signaux les plus
+/// faibles d'abord.
 Future<List<SignalRow>> loadSignalRows(BackgroundFiles pFiles, DateTime pNow) async {
   final vSignals = await pFiles.loadSignals();
   final vBatteries = await pFiles.loadBatteries();
@@ -27,7 +29,7 @@ Future<List<SignalRow>> loadSignalRows(BackgroundFiles pFiles, DateTime pNow) as
   final vHealth = (await pFiles.loadHealth()).sensors;
   final vNames = {...vSignals.keys, ...vBatteries.keys}.toList()..sort();
 
-  return [
+  final vRows = [
     for (final vName in vNames)
       (
         name: vName,
@@ -39,8 +41,16 @@ Future<List<SignalRow>> loadSignalRows(BackgroundFiles pFiles, DateTime pNow) as
           pSignal: summarizeSignal(vSignals[vName] ?? const [], pNow),
           pBattery: vBatteries[vName]?.level,
         ),
+        relay: signalNeedsRelay(vSignals[vName] ?? const [], pNow),
       ),
   ];
+
+  return vRows..sort(
+    (pA, pB) => compareSignal(
+      (name: pA.name, rssi: pA.signal.medianRssi),
+      (name: pB.name, rssi: pB.signal.medianRssi),
+    ),
+  );
 }
 
 /// Réception Bluetooth et pile de chaque capteur : un capteur à signal faible est la première
@@ -101,6 +111,9 @@ class _SignalSectionState extends State<SignalSection> {
       );
     }
 
+    if (pRow.relay) {
+      rLines.add(pTexts.signalRelay);
+    }
     final vCause = pRow.cause;
     if (vCause != null) {
       rLines.add(switch (vCause) {
