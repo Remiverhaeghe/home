@@ -227,13 +227,6 @@ class _SignalSectionState extends State<SignalSection> {
                     ),
                     for (final vRow in vGroup.rows) ..._rowWidgets(pContext, vTexts, vRow),
                   ],
-                  ),
-                  for (final vLine in _lines(vTexts, vRow))
-                    Padding(
-                      padding: const EdgeInsets.only(left: 26),
-                      child: Text(vLine, style: Theme.of(pContext).textTheme.bodySmall),
-                    ),
-                ],
               ],
             ),
           ),
