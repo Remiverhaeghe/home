@@ -11,6 +11,7 @@ import '../logic/rooms.dart';
 import '../logic/sensor_drift.dart';
 import '../logic/site_budget.dart';
 import '../logic/trend.dart';
+import 'room_icons_scope.dart';
 import 'sparkline.dart';
 import 'theme.dart';
 import 'units_scope.dart';
@@ -220,6 +221,7 @@ class DashboardRoomsBlock extends StatelessWidget {
             for (final vRoom in vRooms)
               ActionChip(
                 key: Key('dash-room-${vRoom.room}'),
+                avatar: RoomIcon(vRoom.room, size: 18),
                 label: Text('${vRoom.room} · ${vUnits.temp(vRoom.temp)}'),
                 onPressed: links == null ? null : () => links!.value = RoomRequest(vRoom.room),
               ),

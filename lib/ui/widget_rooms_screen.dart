@@ -6,6 +6,7 @@ import '../logic/house.dart';
 import '../logic/rooms.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
+import 'room_icons_scope.dart';
 
 /// Choix des pièces montrées par le widget d'écran d'accueil, au plus [widgetRoomsMax]. Sans
 /// choix, Home prend les premières par ordre alphabétique. Le widget se met à jour au prochain tour
@@ -74,6 +75,7 @@ class _WidgetRoomsScreenState extends State<WidgetRoomsScreen> {
                   for (final vRoom in vRooms)
                     CheckboxListTile(
                       key: Key('widget-room-$vRoom'),
+                      secondary: RoomIcon(vRoom),
                       title: Text(vRoom),
                       value: vChosen.contains(vRoom),
                       // Au-delà de la limite, on ne peut que retirer

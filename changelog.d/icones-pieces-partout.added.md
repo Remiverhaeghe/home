@@ -1,0 +1,1 @@
+- Pièces : l'icône de la pièce accompagne maintenant son nom sur l'accueil (pièces, pièces à surveiller, favoris), la feuille d'une pièce et d'une zone du plan, le classement et les points sensibles des pièces, et le choix des pièces du widget.

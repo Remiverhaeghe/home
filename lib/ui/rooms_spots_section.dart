@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/house.dart' show SensorSpot;
 import '../logic/room_spots.dart';
 import 'house_screen.dart' show spotName;
+import 'room_icons_scope.dart';
 import 'units_scope.dart';
 
 /// Écarts de température dans une même pièce, entre capteurs et sondes à des positions
@@ -38,6 +39,8 @@ class RoomsSpotsSection extends StatelessWidget {
                   children: [
                     Row(
                       children: [
+                        RoomIcon(vRoom.room, size: 18),
+                        const SizedBox(width: 6),
                         Expanded(
                           child: Text(vRoom.room, style: Theme.of(pContext).textTheme.titleSmall),
                         ),

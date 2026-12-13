@@ -6,6 +6,7 @@ import '../logic/air_health.dart';
 import '../logic/house.dart';
 import '../logic/reading.dart';
 import '../logic/trends.dart';
+import 'room_icons_scope.dart';
 import 'theme.dart';
 import 'units_scope.dart';
 
@@ -89,6 +90,8 @@ class RoomsAnalysisSection extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
                   children: [
+                    RoomIcon(vRoom.name, size: 16),
+                    const SizedBox(width: 4),
                     SizedBox(width: 96, child: Text(vRoom.name, overflow: TextOverflow.ellipsis)),
                     Expanded(
                       child: LinearProgressIndicator(
