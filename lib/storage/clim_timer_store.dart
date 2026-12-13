@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/clim_timers.dart';
+import 'atomic_write.dart';
 
 /// Programmations horaires des clims (`programmations.json`).
 abstract class ClimTimerStore {
@@ -34,8 +35,6 @@ class FileClimTimerStore implements ClimTimerStore {
 
   @override
   Future<void> save(List<ClimTimer> pTimers) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(climTimersJson(pTimers), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, climTimersJson(pTimers));
   }
 }

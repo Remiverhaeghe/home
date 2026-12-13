@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import '../logic/house_plan.dart';
+import 'atomic_write.dart';
 
 /// Où vit le plan de la maison : un fichier sur le téléphone, ou la mémoire dans les tests.
 abstract class HousePlanStore {
@@ -49,9 +50,7 @@ class FileHousePlanStore implements HousePlanStore {
 
   @override
   Future<void> save(HousePlan pPlan) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(housePlanJson(pPlan), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, housePlanJson(pPlan));
   }
 
   /// L'image vit à côté du plan, dans `plan-fond.img`.

@@ -64,6 +64,7 @@ Home sur un écran dans la pièce principale, avec une vue 3D de la maison et la
 - [ ] Lot 7, à décider (fait : sauvegarde chiffrée par mot de passe, archive automatique chiffrée par clé de récupération) : archive complète, export et import de plan Atelier, partage d'image, synchro entre deux téléphones, journal des changements de configuration
 - [x] Lot 8 : heures sur 12 h et contraste élevé
 - [ ] Lot 8, à faire : anglais complet, lecteur d'écran, recherche, accueil personnalisable, assistant de tri des capteurs, visite guidée, aide contextuelle, deux colonnes sur tablette
+- [ ] Démo web de Home sur la maison fictive (`lib/logic/demo.dart`) : lot 1, séparer ce qui importe `dart:io` ou `dart:ffi` (44 fichiers de `lib/storage`, 12 de `lib/background`, 7 de `lib/net`) derrière `lib/platform/app_services.dart` comme dans Jalon ; lot 2, Bluetooth, notifications, widgets et service d'arrière-plan remplacés par des versions vides sur le web ; lot 3, stockage dans le navigateur et données de démo ; lot 4, `web/`, service worker hors ligne et publication sur GitHub Pages
 - [x] Chauffage : heure de départ du chauffage, facture réelle contre estimée, mode week-end
 
 ## Relevés à distance (serveur à la maison)
@@ -213,7 +214,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Notifications du matin, du soir, du lundi, conseils de demain et rappel de sauvegarde en français et en anglais (`notice_texts.dart`) ; reste : alertes, relevé interrompu et autres notifications
 - [x] Unités dans les notifications du matin, du soir et du lundi (lot D ; reste : rapports PDF, lecteur d'écran de la tablette murale, découpage de house_plan.dart ; sensors_screen.dart est découpé, le menu vit dans sensors_menu.dart)
 - [x] Lecteur d'écran : pastilles d'appareils du plan lues avec nom, état et consigne (lot D ; le reste de l'écran du plan et la tablette murale restent à faire)
-- [ ] Accueil, piles faibles dans « À surveiller » : attend la lecture de la batterie des capteurs
+- [x] Accueil, piles faibles dans « À surveiller » : attend la lecture de la batterie des capteurs
 - [x] Plan, scènes par pièce : nom, marche avec consigne ou arrêt, jouées d'un toucher, rangées dans `plan-maison.json`
 - [x] Plan, couleur d'humidité : le bouton de couleur fait aussi voir l'humidité moyenne de chaque pièce
 
@@ -289,6 +290,6 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Entretien des capteurs, « Ce que disent les courbes » : refroidissement de nuit par pièce, décalage entre deux pièces, propagation du froid d'une fenêtre, nuits qui ressemblent à une pièce occupée (des indices, pas des mesures)
 - [x] Icônes des modes sur la carte de clim
 - [x] Clims du compte Onecta : vitesse du ventilateur et sens du flux d'air, pour ce que l'unité annonce comme modifiable (journal `fanControl` du 13 décembre)
-- [ ] Refroidissement de nuit ramené à un degré d'écart avec l'extérieur : calcul écrit, à brancher à la température extérieure archivée
-- [ ] Table unique d'icônes et de couleurs pour les alertes et les états (ok, à surveiller, alerte, muet, hors ligne, pile faible)
-- [ ] Liste complète des réglages de ventilation pour les modes autres qu'« auto » : attend un second journal
+- [x] Refroidissement de nuit ramené à un degré d'écart avec l'extérieur branché à la température extérieure archivée (fait)
+- [x] Table unique d'icônes et de couleurs pour les alertes et les états (ok, à surveiller, alerte, muet, hors ligne, pile faible)
+- [x] Liste complète des réglages de ventilation pour les modes autres qu'« auto » : journal relevé le 13 décembre, tous les modes sont listés (fait)

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/onecta_account.dart';
+import 'atomic_write.dart';
 
 /// Où vit le compte Onecta : un fichier privé à l'appli sur le téléphone, ou la mémoire. Il ne
 /// part dans aucune sauvegarde ni aucun échange : il contient le secret de l'application Daikin.
@@ -33,9 +34,5 @@ class FileOnectaStore implements OnectaStore {
       await file.exists() ? parseOnectaData(await file.readAsString()) : const OnectaData();
 
   @override
-  Future<void> save(OnectaData pData) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(onectaDataJson(pData), flush: true);
-    await vTemp.rename(file.path);
-  }
+  Future<void> save(OnectaData pData) => writeAtomically(file, onectaDataJson(pData));
 }

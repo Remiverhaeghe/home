@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/heating_costs.dart';
+import 'atomic_write.dart';
 
 /// Où vivent les heures de marche des clims et les réglages de coût : un fichier sur le téléphone,
 /// ou la mémoire dans les tests.
@@ -34,8 +35,6 @@ class FileAcRunsStore implements AcRunsStore {
 
   @override
   Future<void> save(AcRuns pRuns) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(acRunsJson(pRuns), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, acRunsJson(pRuns));
   }
 }

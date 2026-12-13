@@ -3,6 +3,7 @@ import 'dart:io';
 import '../logic/backup.dart';
 import '../logic/climate_exchange.dart';
 import '../logic/data_tools.dart';
+import 'atomic_write.dart';
 
 /// Lecture et écriture des fichiers de données dans le dossier de l'appli, pour la sauvegarde.
 class BackupFiles {
@@ -53,9 +54,7 @@ class BackupFiles {
       if (await vFile.exists()) {
         await vFile.copy('${vFile.path}.avant');
       }
-      final vTemp = File('${vFile.path}.tmp');
-      await vTemp.writeAsString(vEntry.value, flush: true);
-      await vTemp.rename(vFile.path);
+      await writeAtomically(vFile, vEntry.value);
       rCount++;
     }
 
@@ -135,9 +134,7 @@ class BackupFiles {
       return 0;
     }
     await vFile.copy('${vFile.path}.avant');
-    final vTemp = File('${vFile.path}.tmp');
-    await vTemp.writeAsString(exchangeJson(vPurged.sensors), flush: true);
-    await vTemp.rename(vFile.path);
+    await writeAtomically(vFile, exchangeJson(vPurged.sensors));
 
     return vPurged.removed;
   }

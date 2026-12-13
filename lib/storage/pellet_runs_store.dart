@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/pellet_runs.dart';
+import 'atomic_write.dart';
 
 /// Où vit le journal de marche du poêle : un fichier sur le téléphone, ou la mémoire dans les tests.
 abstract class PelletRunsStore {
@@ -33,8 +34,6 @@ class FilePelletRunsStore implements PelletRunsStore {
 
   @override
   Future<void> save(PelletRuns pRuns) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(pelletRunsJson(pRuns), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, pelletRunsJson(pRuns));
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house.dart';
@@ -5,6 +7,8 @@ import 'package:home/logic/pellet.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/logic/room_link.dart';
 import 'package:home/logic/site_budget.dart';
+import 'package:home/logic/tp357.dart';
+import 'package:home/storage/background_files.dart';
 import 'package:home/ui/dashboard_extra_blocks.dart';
 
 import '../support/localized.dart';
@@ -32,6 +36,69 @@ void main() {
       page(DashboardAlertsBlock(sensors: [vFine], house: const House(), now: vNow)),
     );
     expect(find.byKey(const Key('dash-alerts-none')), findsOneWidget);
+  });
+
+  testWidgets('à surveiller : une pile annoncée faible s\'ajoute, même sans autre alerte', (
+    pTester,
+  ) async {
+    final vFolder = Directory.systemTemp.createTempSync('home_dash_battery');
+    addTearDown(() => vFolder.deleteSync(recursive: true));
+    final vFiles = BackgroundFiles(vFolder);
+    await pTester.runAsync(() async {
+      await vFiles.noteBattery('Salon', Tp357Battery.low, vNow.subtract(const Duration(hours: 3)));
+    });
+    final vFine = Sensor(
+      name: 'Salon',
+      readings: [Reading(at: vNow, temp: 20, humidity: 50)],
+    );
+    await pTester.pumpWidget(
+      page(
+        DashboardAlertsBlock(
+          attention: true,
+          sensors: [vFine],
+          house: const House(),
+          now: vNow,
+          files: vFiles,
+        ),
+      ),
+    );
+    for (var vTry = 0; vTry < 40; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await pTester.pump();
+    }
+
+    expect(find.byKey(const Key('dash-attention')), findsOneWidget);
+    expect(find.byKey(const Key('dash-battery-Salon')), findsOneWidget);
+  });
+
+  testWidgets('à surveiller : pile pleine, rien à signaler', (pTester) async {
+    final vFolder = Directory.systemTemp.createTempSync('home_dash_battery_full');
+    addTearDown(() => vFolder.deleteSync(recursive: true));
+    final vFiles = BackgroundFiles(vFolder);
+    await pTester.runAsync(() async {
+      await vFiles.noteBattery('Salon', Tp357Battery.full, vNow);
+    });
+    final vFine = Sensor(
+      name: 'Salon',
+      readings: [Reading(at: vNow, temp: 20, humidity: 50)],
+    );
+    await pTester.pumpWidget(
+      page(
+        DashboardAlertsBlock(
+          attention: true,
+          sensors: [vFine],
+          house: const House(),
+          now: vNow,
+          files: vFiles,
+        ),
+      ),
+    );
+    for (var vTry = 0; vTry < 10; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await pTester.pump();
+    }
+
+    expect(find.byKey(const Key('dash-attention-none')), findsOneWidget);
   });
 
   testWidgets('à surveiller : rien quand tout va bien, le gel avant l\'humidité sinon', (

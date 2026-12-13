@@ -14,7 +14,7 @@ class PackFile {
 }
 
 /// Journaux envoyés tels quels, s'ils existent : erreurs, détail, réglages changés, alertes et temps
-/// de réponse du réseau.
+/// de réponse du réseau, paliers de pile et signal des capteurs (noms de capteurs seulement).
 const packLogNames = [
   'journal-erreurs.txt',
   'commandes_natives.jsonl',
@@ -22,6 +22,9 @@ const packLogNames = [
   'journal-reglages.txt',
   'historique-alertes.jsonl',
   'temps-reponse.txt',
+  'piles.json',
+  'piles-historique.json',
+  'signal.json',
 ];
 
 String _day(DateTime pAt) =>

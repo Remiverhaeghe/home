@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/dashboard_prefs.dart';
+import 'atomic_write.dart';
 
 /// Où vit le choix de l'accueil : un fichier sur le téléphone, ou la mémoire dans les tests.
 abstract class DashboardPrefsStore {
@@ -33,8 +34,6 @@ class FileDashboardPrefsStore implements DashboardPrefsStore {
 
   @override
   Future<void> save(DashboardPrefs pPrefs) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(dashboardPrefsJson(pPrefs), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, dashboardPrefsJson(pPrefs));
   }
 }

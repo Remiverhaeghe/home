@@ -1,0 +1,1 @@
+- Signal et piles : un capteur qui répond mal reçoit sa cause probable (pile faible, aucun signal depuis 24 heures, signal faible, ou téléphone) avec la consigne qui va avec.

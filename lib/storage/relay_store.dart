@@ -2,6 +2,7 @@ import 'dart:io';
 
 import '../logic/relay.dart';
 import '../logic/relay_state.dart';
+import 'atomic_write.dart';
 
 /// Où vivent les boutons à relais : un fichier sur le téléphone, ou la mémoire dans les tests.
 abstract class RelayStore {
@@ -34,9 +35,7 @@ class FileRelayStore implements RelayStore {
 
   @override
   Future<void> save(List<RelayButton> pButtons) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(relaysJson(pButtons), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, relaysJson(pButtons));
   }
 }
 
@@ -71,8 +70,6 @@ class FileRelayStateStore implements RelayStateStore {
 
   @override
   Future<void> save(Map<String, RelayHistory> pHistories) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(relayStateJson(pHistories), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, relayStateJson(pHistories));
   }
 }

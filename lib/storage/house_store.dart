@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/house.dart';
+import 'atomic_write.dart';
 
 /// Où vit la maison : un fichier sur le téléphone, ou la mémoire dans les tests.
 abstract class HouseStore {
@@ -33,8 +34,6 @@ class FileHouseStore implements HouseStore {
 
   @override
   Future<void> save(House pHouse) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(houseJson(pHouse), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, houseJson(pHouse));
   }
 }

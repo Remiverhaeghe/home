@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/site_budget.dart';
+import 'atomic_write.dart';
 
 /// Où vit le budget de chantier : un fichier sur le téléphone, ou la mémoire dans les tests.
 abstract class SiteBudgetStore {
@@ -33,8 +34,6 @@ class FileSiteBudgetStore implements SiteBudgetStore {
 
   @override
   Future<void> save(SiteBudgetData pData) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(siteBudgetJson(pData), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, siteBudgetJson(pData));
   }
 }

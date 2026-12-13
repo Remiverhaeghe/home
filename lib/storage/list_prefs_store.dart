@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/sensor_list.dart';
+import 'atomic_write.dart';
 
 /// Où vit l'affichage de la liste : un fichier sur le téléphone, ou la mémoire dans les tests.
 abstract class ListPrefsStore {
@@ -33,8 +34,6 @@ class FileListPrefsStore implements ListPrefsStore {
 
   @override
   Future<void> save(ListPrefs pPrefs) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(listPrefsJson(pPrefs), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, listPrefsJson(pPrefs));
   }
 }
