@@ -25,6 +25,7 @@ abstract class NoticeTexts {
   String weeklyMean(String pTemp, String pCompare);
   String weeklyCompare(String pDelta);
   String weeklyColdest(String pRoom, String pTemp);
+  String weeklyBorderline(String pNames);
 
   String tomorrowFrost(String pTemp);
   String tomorrowHot(String pTemp);
@@ -69,6 +70,9 @@ class FrenchNoticeTexts extends NoticeTexts {
   String weeklyMean(String pTemp, String pCompare) => 'Température moyenne : $pTemp$pCompare.';
   @override
   String weeklyCompare(String pDelta) => " ($pDelta par rapport à la semaine d'avant)";
+  @override
+  String weeklyBorderline(String pNames) =>
+      'Signal à la limite depuis plusieurs jours : $pNames. Change-les de place ou ajoute un relais.';
   @override
   String weeklyColdest(String pRoom, String pTemp) =>
       'Pièce la plus fraîche : $pRoom ($pTemp en moyenne).';
@@ -122,6 +126,9 @@ class EnglishNoticeTexts extends NoticeTexts {
   String weeklyMean(String pTemp, String pCompare) => 'Average temperature: $pTemp$pCompare.';
   @override
   String weeklyCompare(String pDelta) => ' ($pDelta compared with the week before)';
+  @override
+  String weeklyBorderline(String pNames) =>
+      'Borderline signal for several days: $pNames. Move them or add a relay.';
   @override
   String weeklyColdest(String pRoom, String pTemp) => 'Coolest room: $pRoom ($pTemp on average).';
 

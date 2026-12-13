@@ -5,6 +5,7 @@ import '../logic/day_summary.dart';
 import '../logic/notice_texts.dart';
 import '../logic/pending_readings.dart';
 import '../logic/reports.dart';
+import '../logic/signal_notes.dart';
 import '../logic/tomorrow_advice.dart';
 import '../logic/weather.dart';
 import '../storage/background_files.dart';
@@ -63,7 +64,17 @@ Future<int> sendReportsIfDue({
     }
   }
   if (vWeekly) {
-    final vSummary = buildWeeklySummary(vSensors, vHouse, pNow, pUnits: vUnits);
+    final vSignals = await vFiles.loadSignals();
+    final vSummary = buildWeeklySummary(
+      vSensors,
+      vHouse,
+      pNow,
+      pUnits: vUnits,
+      pBorderline: [
+        for (final vEntry in vSignals.entries)
+          if (signalNeedsRelay(vEntry.value, pNow)) vEntry.key,
+      ],
+    );
     if (vSummary != null) {
       await pNotifier.showSummary(vSummary.title, vSummary.body, pId: weeklyNotificationId);
       await vFiles.markWeeklySent(pNow);
