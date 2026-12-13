@@ -1,0 +1,1 @@
+- « Tout envoyer au PC » joint aussi les paliers de pile, leur historique et le signal des capteurs (noms de capteurs seulement), pour dater une baisse de pile sans journal à envoyer à la main.
