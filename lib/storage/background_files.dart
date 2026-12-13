@@ -267,9 +267,13 @@ class BackgroundFiles {
   Future<void> markBluetoothBusy(DateTime pAt) =>
       _bluetoothBusy.writeAsString(pAt.toIso8601String(), flush: true);
 
+  /// Retire la marque. Le service et l'écran peuvent la retirer en même temps : un fichier déjà
+  /// parti n'est pas une erreur (vu dans le journal du 13 décembre, en fin de relevé d'historique).
   Future<void> clearBluetoothBusy() async {
-    if (await _bluetoothBusy.exists()) {
+    try {
       await _bluetoothBusy.delete();
+    } on PathNotFoundException {
+      // Déjà retirée par l'autre côté
     }
   }
 

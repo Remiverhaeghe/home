@@ -29,6 +29,14 @@ void main() {
     await vFiles.clearBluetoothBusy();
   });
 
+  test('deux retraits en même temps ne font pas d\'erreur', () async {
+    await vFiles.markBluetoothBusy(vNow);
+
+    await Future.wait([vFiles.clearBluetoothBusy(), vFiles.clearBluetoothBusy()]);
+
+    expect(await vFiles.bluetoothBusy(vNow), isFalse);
+  });
+
   test('une marque illisible ne bloque pas', () async {
     File('${vFolder.path}/bluetooth-occupe.txt').writeAsStringSync('n importe quoi');
 
