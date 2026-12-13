@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/place_list.dart';
+import 'atomic_write.dart';
 
 /// Où vit la liste des lieux : un fichier sur le téléphone, ou la mémoire dans les tests.
 abstract class PlaceListStore {
@@ -34,8 +35,6 @@ class FilePlaceListStore implements PlaceListStore {
 
   @override
   Future<void> save(PlaceList pList) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(placeListJson(pList), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, placeListJson(pList));
   }
 }

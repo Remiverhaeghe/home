@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/chantier_shopping.dart';
+import 'atomic_write.dart';
 
 /// Où vit la liste de courses reçue d'Atelier : un fichier sur le téléphone, ou la mémoire.
 abstract class CourseListStore {
@@ -33,8 +34,6 @@ class FileCourseListStore implements CourseListStore {
 
   @override
   Future<void> save(List<CourseLine> pLines) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(courseListJson(pLines), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, courseListJson(pLines));
   }
 }

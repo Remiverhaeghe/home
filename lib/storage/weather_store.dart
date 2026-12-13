@@ -2,6 +2,7 @@ import 'dart:io';
 
 import '../logic/reading.dart';
 import '../logic/weather.dart';
+import 'atomic_write.dart';
 
 /// Où vit l'archive météo : un fichier sur le téléphone, ou la mémoire dans les tests.
 abstract class WeatherStore {
@@ -51,16 +52,12 @@ class FileWeatherStore implements WeatherStore {
 
   @override
   Future<void> save({required bool pEnabled, required List<Reading> pReadings}) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(weatherJson(pEnabled: pEnabled, pReadings: pReadings), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, weatherJson(pEnabled: pEnabled, pReadings: pReadings));
   }
 
   @override
   Future<void> saveForecast(List<Reading> pForecast, DateTime pFetchedAt) async {
     final vFile = File('${file.parent.path}/previsions.json');
-    final vTemp = File('${vFile.path}.tmp');
-    await vTemp.writeAsString(forecastFileJson(pForecast, pFetchedAt), flush: true);
-    await vTemp.rename(vFile.path);
+    await writeAtomically(vFile, forecastFileJson(pForecast, pFetchedAt));
   }
 }

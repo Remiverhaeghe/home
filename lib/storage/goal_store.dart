@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/ready_goal.dart';
+import 'atomic_write.dart';
 
 /// Où vivent les objectifs de pièce : `objectifs-pieces.json` sur le téléphone, la mémoire dans les
 /// tests.
@@ -35,8 +36,6 @@ class FileGoalStore implements GoalStore {
 
   @override
   Future<void> save(List<ReadyGoal> pGoals) async {
-    final vTemp = File('${_file.path}.tmp');
-    await vTemp.writeAsString(goalsToJson(pGoals), flush: true);
-    await vTemp.rename(_file.path);
+    await writeAtomically(_file, goalsToJson(pGoals));
   }
 }

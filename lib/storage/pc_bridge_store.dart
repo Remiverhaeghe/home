@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/pc_bridge.dart';
+import 'atomic_write.dart';
 
 /// Où vit le pont vers l'ordinateur : un fichier privé à l'appli, ou la mémoire. Il contient le
 /// jeton du récepteur : il ne part dans aucune sauvegarde ni aucun échange.
@@ -34,8 +35,6 @@ class FilePcBridgeStore implements PcBridgeStore {
 
   @override
   Future<void> save(PcBridge pBridge) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(pcBridgeJson(pBridge), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, pcBridgeJson(pBridge));
   }
 }

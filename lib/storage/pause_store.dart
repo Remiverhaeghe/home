@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/plan_pause.dart';
+import 'atomic_write.dart';
 
 /// Où vit la fin de la pause du plan : `pause-plan.json` sur le téléphone, partagé avec le service
 /// d'arrière-plan ; la mémoire dans les tests.
@@ -43,8 +44,6 @@ class FilePauseStore implements PauseStore {
 
       return;
     }
-    final vTemp = File('${_file.path}.tmp');
-    await vTemp.writeAsString(pauseJson(pUntil), flush: true);
-    await vTemp.rename(_file.path);
+    await writeAtomically(_file, pauseJson(pUntil));
   }
 }

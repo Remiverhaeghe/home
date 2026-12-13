@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/drying.dart';
+import 'atomic_write.dart';
 
 /// Où vit le suivi de séchage : un fichier sur le téléphone, ou la mémoire dans les tests.
 abstract class DryingStore {
@@ -33,8 +34,6 @@ class FileDryingStore implements DryingStore {
 
   @override
   Future<void> save(Map<String, DateTime> pWatched) async {
-    final vTemp = File('${file.path}.tmp');
-    await vTemp.writeAsString(dryingJson(pWatched), flush: true);
-    await vTemp.rename(file.path);
+    await writeAtomically(file, dryingJson(pWatched));
   }
 }
