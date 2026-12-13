@@ -28,10 +28,11 @@ Future<int> fetchHistoryIfDue({
     return 0;
   }
   final vTries = await pFiles.historyTriesToday(pNow);
+  final vLastDone = await pFiles.lastHistoryDone();
   if (!historyFetchDue(
     pNow,
     pHour: await pFiles.historyStartHour(),
-    pLastDone: await pFiles.lastHistoryDone(),
+    pLastDone: vLastDone,
     pTriesToday: vTries,
   )) {
     return 0;
@@ -43,6 +44,7 @@ Future<int> fetchHistoryIfDue({
   if (vSensors.isEmpty) {
     return 0;
   }
+  final vWindows = historyWindows(pNow, vLastDone);
   await pFiles.noteHistoryTry(pNow, vTries + 1);
   var rCount = 0;
   var vAll = true;
@@ -51,7 +53,7 @@ Future<int> fetchHistoryIfDue({
     var vCompleted = false;
     try {
       await for (final vLine
-          in pLink.probeHistory(vDevice.id, pNow, tp357sWindows).timeout(historyPerSensorLimit)) {
+          in pLink.probeHistory(vDevice.id, pNow, vWindows).timeout(historyPerSensorLimit)) {
         vLines.add(vLine);
         if (vLine.startsWith('relevé terminé')) {
           vCompleted = true;
@@ -69,7 +71,7 @@ Future<int> fetchHistoryIfDue({
       pNote?.call('historique de ${vDevice.name} incomplet');
       continue;
     }
-    final vReadings = readingsFromProbe(vLines, tp357sWindows, pNow);
+    final vReadings = readingsFromProbe(vLines, vWindows, pNow);
     await pFiles.appendHistory([
       for (final vReading in vReadings) pendingLine(vDevice.name, vReading),
     ]);

@@ -3,6 +3,8 @@
 /// Bluetooth est dans `background/history_runner.dart`.
 library;
 
+import 'tp357s.dart';
+
 /// Heures proposées pour lancer la récupération.
 const historyHourChoices = [17, 18, 19, 20, 21, 22];
 
@@ -46,3 +48,17 @@ int historyTriesOf(String? pLine, DateTime pNow) {
 
 String _day(DateTime pDate) =>
     '${pDate.year}-${pDate.month.toString().padLeft(2, '0')}-${pDate.day.toString().padLeft(2, '0')}';
+
+/// Fenêtres du soir : 24 heures et 1 heure, assez pour combler la journée sans relire 20 jours.
+const historyDailyWindows = [1440, 60];
+
+/// Au-delà de ce délai depuis la dernière récupération, on relit tout (téléphone resté éteint,
+/// capteur neuf) ; en deçà, 24 heures suffisent.
+const historyGapLimit = Duration(hours: 36);
+
+/// Fenêtres à demander : toutes ([tp357sWindows]) la première fois ou après un trou, sinon les
+/// fenêtres du soir.
+List<int> historyWindows(DateTime pNow, DateTime? pLastDone) =>
+    pLastDone == null || pNow.difference(pLastDone) > historyGapLimit
+    ? tp357sWindows
+    : historyDailyWindows;
