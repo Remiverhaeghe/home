@@ -1,0 +1,62 @@
+name: Publication de la démo
+
+# Publie la démo web (maison fictive, `lib/main_web.dart`) sur GitHub Pages à chaque fusion dans
+# main qui touche l'appli. Réglage à faire une fois : Settings, Pages, Source « GitHub Actions ».
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lib/**"
+      - "web/**"
+      - "pubspec.yaml"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construction:
+    name: Construction
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+
+      - name: Construction
+        run: |
+          # Complète web/ (icônes) sans toucher à index.html ni au manifeste versionnés
+          flutter create --platforms=web --org fr.remiverhaeghe --project-name home .
+          flutter pub get
+          flutter gen-l10n
+          flutter build web --release -t lib/main_web.dart --base-href /home/
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: build/web
+
+  publication:
+    name: Publication
+    needs: construction
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

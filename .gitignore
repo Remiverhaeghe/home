@@ -11,6 +11,12 @@ coverage/
 .idea/
 .vscode/
 
+# Web : seuls la page d'entrée et le manifeste sont versionnés ; les icônes et le reste sont
+# recréés par « flutter create --platforms=web --org fr.remiverhaeghe --project-name home . »
+/web/*
+!/web/index.html
+!/web/manifest.json
+
 # Textes générés par flutter gen-l10n
 lib/l10n/gen/
 
