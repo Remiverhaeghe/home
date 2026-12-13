@@ -17,6 +17,7 @@ import 'level_style.dart';
 import 'backup_status_section.dart';
 import 'battery_icon.dart';
 import 'gap_fill_section.dart';
+import 'history_tries_section.dart';
 import 'signal_section.dart';
 import 'range_test_section.dart';
 import 'reading_gaps_section.dart';
@@ -200,6 +201,7 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
                   },
                 ),
               SignalSection(files: widget.files, clock: widget.clock),
+              HistoryTriesSection(files: widget.files, clock: widget.clock),
               ResponseTimesSection(samples: _responses, now: vNow),
               FutureBuilder<String>(
                 future: _journal,
