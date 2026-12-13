@@ -6,6 +6,7 @@ import '../logic/plan_devices.dart';
 import '../logic/plan_scenes.dart';
 import '../state/house_plan_controller.dart';
 import '../state/plan_devices.dart';
+import 'action_label.dart';
 import 'units_scope.dart';
 
 /// Scènes d'une pièce : une puce par scène pour la jouer d'un toucher, une croix pour la retirer
@@ -181,7 +182,10 @@ class _SceneDialogState extends State<_SceneDialog> {
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           key: const Key('scene-save'),
           onPressed: _name.text.trim().isEmpty
@@ -190,7 +194,7 @@ class _SceneDialogState extends State<_SceneDialog> {
                   pContext,
                   PlanScene(name: _name.text, on: _on, setpoint: _on ? _setpoint : null, at: _at),
                 ),
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );

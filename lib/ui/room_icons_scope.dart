@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/room_icons.dart';
 import '../state/room_icons_controller.dart';
+import 'action_label.dart';
 
 /// Icône de chaque [RoomIconKey].
 IconData roomIconData(RoomIconKey pKey) => switch (pKey) {
@@ -122,7 +123,7 @@ Future<void> showRoomIconPicker(BuildContext pContext, String pRoom) async {
             TextButton(
               key: const Key('room-icon-auto'),
               onPressed: () => Navigator.of(pSheet).pop(false),
-              child: Text(vTexts.roomIconAuto),
+              child: ActionLabel(Icons.auto_awesome, vTexts.roomIconAuto),
             ),
           ],
         ),

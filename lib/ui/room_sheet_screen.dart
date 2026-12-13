@@ -1,4 +1,5 @@
 import '../logic/readings_csv.dart';
+import 'action_label.dart';
 import 'csv_export_button.dart';
 import 'dart:typed_data';
 
@@ -413,7 +414,7 @@ class RoomSheetScreen extends StatelessWidget {
                   child: OutlinedButton(
                     key: const Key('sheet-note-add'),
                     onPressed: () => _addNote(pContext, vSheet.room),
-                    child: Text(vTexts.roomSheetNoteAdd),
+                    child: ActionLabel(Icons.add, vTexts.roomSheetNoteAdd),
                   ),
                 ),
               ],

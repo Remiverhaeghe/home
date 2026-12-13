@@ -6,6 +6,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../state/history_fetch.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
+import 'action_label.dart';
 
 /// Écart moyen de température à partir duquel on le signale (en °C) : en dessous, c'est la
 /// précision ordinaire des capteurs.
@@ -91,7 +92,7 @@ class _HistoryFetchSectionState extends State<HistoryFetchSection> {
         OutlinedButton(
           key: const Key('history-fetch'),
           onPressed: _running ? null : _start,
-          child: Text(vTexts.historyFetchButton),
+          child: ActionLabel(Icons.download, vTexts.historyFetchButton),
         ),
         if (_running) ...[
           const SizedBox(height: 8),

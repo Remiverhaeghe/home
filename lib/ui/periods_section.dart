@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/periods.dart';
 import '../logic/reading.dart';
+import 'action_label.dart';
 import 'units_scope.dart';
 
 /// Périodes de mesure d'un capteur séparées par un long trou. Chacune peut devenir un capteur à
@@ -57,7 +58,7 @@ class PeriodsSection extends StatelessWidget {
             subtitle: Text(vTexts.periodsStats(vPeriod.count, vUnits.temp(vPeriod.avgTemp))),
             trailing: TextButton(
               onPressed: () => _split(pContext, vPeriod),
-              child: Text(vTexts.periodsSplit),
+              child: ActionLabel(Icons.call_split, vTexts.periodsSplit),
             ),
           ),
       ],
@@ -94,10 +95,13 @@ class _SplitDialogState extends State<_SplitDialog> {
         decoration: InputDecoration(hintText: vTexts.periodsSplitHint),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           onPressed: () => Navigator.pop(pContext, _field.text),
-          child: Text(vTexts.periodsSplit),
+          child: ActionLabel(Icons.call_split, vTexts.periodsSplit),
         ),
       ],
     );

@@ -12,6 +12,7 @@ import '../logic/weekend_mode.dart';
 import '../state/ac_controller.dart';
 import '../state/plan_controller.dart';
 import '../state/sensors_controller.dart';
+import 'action_label.dart';
 import 'units_scope.dart';
 
 /// Suite du bilan chauffage : heure de départ, facture réelle, week-end, fin de mois, lectures en
@@ -159,7 +160,7 @@ class _HeatingPlusSectionState extends State<HeatingPlusSection> {
           child: TextButton(
             key: const Key('plus-bill-enter'),
             onPressed: () => _enterBill(vBillKey, vBillLabel),
-            child: Text(vTexts.plusBillEnter(vBillLabel)),
+            child: ActionLabel(Icons.check, vTexts.plusBillEnter(vBillLabel)),
           ),
         ),
         const SizedBox(height: 8),
@@ -175,13 +176,13 @@ class _HeatingPlusSectionState extends State<HeatingPlusSection> {
               key: const Key('plus-weekend-set'),
               onPressed: () =>
                   _weekend((pCalendar) => withWeekend(pCalendar, DayOverride.rest, vNow)),
-              child: Text(vTexts.plusWeekendSet),
+              child: ActionLabel(Icons.check, vTexts.plusWeekendSet),
             ),
             if (vDecision != null)
               OutlinedButton(
                 key: const Key('plus-weekend-clear'),
                 onPressed: () => _weekend((pCalendar) => withoutWeekend(pCalendar, vNow)),
-                child: Text(vTexts.plusWeekendClear),
+                child: ActionLabel(Icons.delete_outline, vTexts.plusWeekendClear),
               ),
           ],
         ),
@@ -257,7 +258,7 @@ class _BillDialogState extends State<_BillDialog> {
         TextButton(
           key: const Key('bill-clear'),
           onPressed: () => Navigator.pop(pContext, 0.0),
-          child: Text(vTexts.plusBillClear),
+          child: ActionLabel(Icons.delete_outline, vTexts.plusBillClear),
         ),
         FilledButton(
           key: const Key('bill-save'),
@@ -265,7 +266,7 @@ class _BillDialogState extends State<_BillDialog> {
             pContext,
             double.tryParse(_controller.text.trim().replaceAll(',', '.')),
           ),
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );

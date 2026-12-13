@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import 'action_label.dart';
 
 /// Demande l'objectif de dépense de la saison, en euros. Renvoie le montant saisi, 0 pour retirer
 /// l'objectif, null si l'utilisateur renonce ou saisit autre chose qu'un nombre.
@@ -43,7 +44,7 @@ class _GoalDialogState extends State<_GoalDialog> {
         TextButton(
           key: const Key('goal-clear'),
           onPressed: () => Navigator.pop(pContext, 0.0),
-          child: Text(vTexts.moreGoalClear),
+          child: ActionLabel(Icons.delete_outline, vTexts.moreGoalClear),
         ),
         FilledButton(
           key: const Key('goal-save'),
@@ -51,7 +52,7 @@ class _GoalDialogState extends State<_GoalDialog> {
             pContext,
             double.tryParse(_controller.text.trim().replaceAll(',', '.')),
           ),
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );

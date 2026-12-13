@@ -98,6 +98,51 @@ void main() {
     expect(vNotified, 0);
   });
 
+  group('historique récupéré en arrière-plan', () {
+    PendingReading kept(DateTime pAt) => PendingReading(
+      sensor: 'Salon',
+      reading: Reading(at: pAt, temp: 19, humidity: 55),
+    );
+
+    test('il se glisse à sa place dans le temps, sans doublon', () async {
+      final vStore = MemorySensorStore([
+        Sensor(
+          name: 'Salon',
+          readings: [
+            Reading(at: DateTime(2026, 12, 13, 12), temp: 20, humidity: 50),
+            Reading(at: DateTime(2026, 12, 13, 18), temp: 21, humidity: 49),
+          ],
+        ),
+      ]);
+      final vController = SensorsController(vStore);
+      await vController.load();
+
+      await vController.syncHistory(
+        () async => [
+          kept(DateTime(2026, 12, 13, 9)),
+          kept(DateTime(2026, 12, 13, 12)),
+          kept(DateTime(2026, 12, 13, 15)),
+        ],
+      );
+
+      final vTimes = [for (final vReading in vController.sensors.single.readings) vReading.at.hour];
+      expect(vTimes, [9, 12, 15, 18]);
+      expect(vStore.saved.single.readings, hasLength(4));
+    });
+
+    test('sans historique déposé, rien n\'est écrit ni signalé', () async {
+      final vStore = MemorySensorStore();
+      final vController = SensorsController(vStore);
+      var vNotified = 0;
+      vController.addListener(() => vNotified++);
+
+      await vController.syncHistory(() async => []);
+
+      expect(vNotified, 0);
+      expect(vStore.saved, isEmpty);
+    });
+  });
+
   group('relevés pris en arrière-plan', () {
     PendingReading pending(String pSensor, DateTime pAt) => PendingReading(
       sensor: pSensor,

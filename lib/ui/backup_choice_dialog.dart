@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import 'action_label.dart';
 
 /// Confirmation de la restauration, avec le choix des fichiers à reprendre (tous cochés au départ).
 /// Renvoie les noms choisis, ou rien si on annule.
@@ -50,10 +51,13 @@ class _BackupChoiceDialogState extends State<BackupChoiceDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           onPressed: _chosen.isEmpty ? null : () => Navigator.pop(pContext, _chosen),
-          child: Text(vTexts.backupRestoreGo),
+          child: ActionLabel(Icons.check, vTexts.backupRestoreGo),
         ),
       ],
     );

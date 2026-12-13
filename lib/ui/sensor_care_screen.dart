@@ -12,6 +12,7 @@ import '../logic/silent_sensors.dart';
 import '../state/house_controller.dart';
 import '../state/sensors_controller.dart';
 import '../state/weather_controller.dart';
+import 'action_label.dart';
 import 'curve_analysis_section.dart';
 import 'moved_sensors_section.dart';
 import 'old_readings_section.dart';
@@ -69,12 +70,12 @@ class _SensorCareScreenState extends State<SensorCareScreen> {
           TextButton(
             key: const Key('archive-cancel'),
             onPressed: () => Navigator.pop(pContext, false),
-            child: Text(vTexts.cancel),
+            child: ActionLabel(Icons.close, vTexts.cancel),
           ),
           FilledButton(
             key: const Key('archive-confirm'),
             onPressed: () => Navigator.pop(pContext, true),
-            child: Text(vTexts.careArchive),
+            child: ActionLabel(Icons.archive_outlined, vTexts.careArchive),
           ),
         ],
       ),
@@ -168,7 +169,7 @@ class _SensorCareScreenState extends State<SensorCareScreen> {
                     trailing: OutlinedButton(
                       key: Key('care-archive-${vItem.sensor.name}'),
                       onPressed: () => _archive(vItem.sensor),
-                      child: Text(vTexts.careArchive),
+                      child: ActionLabel(Icons.archive_outlined, vTexts.careArchive),
                     ),
                   ),
               const SizedBox(height: 24),
@@ -272,7 +273,7 @@ class _SensorCareScreenState extends State<SensorCareScreen> {
             child: FilledButton.tonal(
               key: const Key('care-calib-apply'),
               onPressed: () => _apply(pB.name, vAdvice.offsetForB),
-              child: Text(vTexts.careCalibApply),
+              child: ActionLabel(Icons.check, vTexts.careCalibApply),
             ),
           ),
       ],

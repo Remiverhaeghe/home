@@ -7,6 +7,7 @@ import '../logic/exchange_folder.dart';
 import '../logic/home_mode.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
+import 'action_label.dart';
 
 /// Le chemin réel du dossier : `dart:io` ne lit pas une adresse `content://`, que donnerait la
 /// méthode recommandée.
@@ -160,13 +161,13 @@ class _AboutExchangeSectionState extends State<AboutExchangeSection> {
                 FilledButton.tonal(
                   key: const Key('exchange-pick'),
                   onPressed: _choose,
-                  child: Text(vTexts.exchangePick),
+                  child: ActionLabel(Icons.download, vTexts.exchangePick),
                 ),
                 if (vView.folder != null)
                   OutlinedButton(
                     key: const Key('exchange-remove'),
                     onPressed: _remove,
-                    child: Text(vTexts.exchangeRemove),
+                    child: ActionLabel(Icons.delete_outline, vTexts.exchangeRemove),
                   ),
               ],
             ),
@@ -177,7 +178,7 @@ class _AboutExchangeSectionState extends State<AboutExchangeSection> {
               FilledButton(
                 key: const Key('exchange-access'),
                 onPressed: _allow,
-                child: Text(vTexts.exchangeAccessAllow),
+                child: ActionLabel(Icons.check, vTexts.exchangeAccessAllow),
               ),
             ],
             if (vView.folder != null)

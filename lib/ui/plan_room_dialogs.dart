@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/house.dart';
 import '../logic/house_plan.dart';
+import 'action_label.dart';
 import 'house_screen.dart';
 import 'place_list_scope.dart';
 import 'room_name_field.dart';
@@ -121,11 +122,14 @@ class _RoomDialogState extends State<_RoomDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           key: const Key('plan-dialog-save'),
           onPressed: _choice == null ? null : () => Navigator.pop(pContext, _choice),
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );
@@ -221,11 +225,14 @@ class _ZoneDialogState extends State<_ZoneDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           key: const Key('plan-dialog-save'),
           onPressed: _choice == null ? null : () => Navigator.pop(pContext, _choice),
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );
@@ -270,11 +277,14 @@ class _NameDialogState extends State<_NameDialog> {
         autofocus: true,
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           key: const Key('plan-dialog-save'),
           onPressed: () => Navigator.pop(pContext, _name.text),
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );
@@ -290,7 +300,10 @@ Future<bool> confirmDialog(BuildContext pContext, String pMessage, String pActio
         builder: (pDialog) => AlertDialog(
           content: Text(pMessage),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(pDialog, false), child: Text(vTexts.cancel)),
+            TextButton(
+              onPressed: () => Navigator.pop(pDialog, false),
+              child: ActionLabel(Icons.close, vTexts.cancel),
+            ),
             FilledButton(
               key: const Key('plan-confirm'),
               onPressed: () => Navigator.pop(pDialog, true),

@@ -1,0 +1,48 @@
+/// Récupération planifiée de l'historique des capteurs : une fois par soir, à partir d'une heure
+/// choisie, par le service d'arrière-plan. Les règles de décision seulement ; la lecture
+/// Bluetooth est dans `background/history_runner.dart`.
+library;
+
+/// Heures proposées pour lancer la récupération.
+const historyHourChoices = [17, 18, 19, 20, 21, 22];
+
+/// Heure par défaut : 19 h.
+const historyDefaultHour = 19;
+
+/// Essais par jour quand un capteur n'a pas répondu : au-delà, on attend le lendemain.
+const historyMaxTries = 3;
+
+/// Vrai quand la récupération est due : l'heure choisie est passée, rien n'a abouti aujourd'hui et
+/// il reste des essais.
+bool historyFetchDue(
+  DateTime pNow, {
+  required int pHour,
+  DateTime? pLastDone,
+  int pTriesToday = 0,
+}) {
+  if (pNow.hour < pHour || pTriesToday >= historyMaxTries) {
+    return false;
+  }
+
+  return pLastDone == null ||
+      pLastDone.year != pNow.year ||
+      pLastDone.month != pNow.month ||
+      pLastDone.day != pNow.day;
+}
+
+/// Ligne du fichier des essais : le jour, puis le nombre d'essais déjà faits ce jour-là.
+String historyTriesLine(DateTime pNow, int pTries) => '${_day(pNow)} $pTries';
+
+/// Nombre d'essais déjà faits le jour de [pNow] d'après [pLine] ; 0 pour un autre jour ou une
+/// ligne illisible.
+int historyTriesOf(String? pLine, DateTime pNow) {
+  final vParts = (pLine ?? '').trim().split(' ');
+  if (vParts.length != 2 || vParts.first != _day(pNow)) {
+    return 0;
+  }
+
+  return int.tryParse(vParts.last) ?? 0;
+}
+
+String _day(DateTime pDate) =>
+    '${pDate.year}-${pDate.month.toString().padLeft(2, '0')}-${pDate.day.toString().padLeft(2, '0')}';

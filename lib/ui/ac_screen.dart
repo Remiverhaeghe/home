@@ -13,6 +13,7 @@ import '../state/house_controller.dart';
 import '../state/onecta_controller.dart';
 import '../state/plan_controller.dart';
 import '../state/sensors_controller.dart';
+import 'action_label.dart';
 import 'clim_card.dart';
 import 'onecta_fan_section.dart';
 import 'debounced_setpoint.dart';
@@ -372,7 +373,7 @@ class _AddDialogState extends State<_AddDialog> {
             child: TextButton(
               key: const Key('probe-module'),
               onPressed: _probing ? null : _test,
-              child: Text(vTexts.acProbe),
+              child: ActionLabel(Icons.search, vTexts.acProbe),
             ),
           ),
           if (_probe case final ModuleProbe vProbe) ...[
@@ -390,10 +391,13 @@ class _AddDialogState extends State<_AddDialog> {
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           onPressed: () => Navigator.pop(pContext, (host: _host.text, name: _name.text)),
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );

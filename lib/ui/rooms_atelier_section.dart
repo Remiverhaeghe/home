@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/atelier_link.dart';
 import '../logic/house.dart';
+import 'action_label.dart';
 
 /// Range les dimensions des pièces dans un fichier que l'appli de travaux peut lire.
 class RoomsAtelierSection extends StatelessWidget {
@@ -42,7 +43,7 @@ class RoomsAtelierSection extends StatelessWidget {
               child: OutlinedButton(
                 key: const Key('atelier-export'),
                 onPressed: () => _export(pContext),
-                child: Text(vTexts.atelierExport),
+                child: ActionLabel(Icons.upload, vTexts.atelierExport),
               ),
             ),
         ],

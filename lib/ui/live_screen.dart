@@ -13,6 +13,7 @@ import '../logic/tp357s.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
+import 'action_label.dart';
 import 'diagnostic_screen.dart';
 import 'history_fetch_all_section.dart';
 import 'history_fetch_section.dart';
@@ -252,7 +253,7 @@ class _LiveScreenState extends State<LiveScreen> {
                             ),
                           ),
                         ),
-                        child: Text(vTexts.diagnosticOpen),
+                        child: ActionLabel(Icons.open_in_new, vTexts.diagnosticOpen),
                       ),
                   ],
                 ),
@@ -276,7 +277,10 @@ class _LiveScreenState extends State<LiveScreen> {
               title: Text(vDevice.name),
               trailing: vDevice.id == vFollowed?.id
                   ? const Icon(Icons.bluetooth_connected)
-                  : TextButton(onPressed: () => _follow(vDevice), child: Text(vTexts.liveFollow)),
+                  : TextButton(
+                      onPressed: () => _follow(vDevice),
+                      child: ActionLabel(Icons.play_arrow, vTexts.liveFollow),
+                    ),
             ),
         ],
       ),

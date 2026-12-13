@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/absence_check.dart';
+import 'action_label.dart';
 
 /// Rappelle ce que l'absence va changer et demande confirmation ; renvoie vrai si elle est lancée.
 Future<bool> confirmAbsence(BuildContext pContext, List<AbsenceWarning> pWarnings) async {
@@ -25,12 +26,12 @@ Future<bool> confirmAbsence(BuildContext pContext, List<AbsenceWarning> pWarning
         TextButton(
           key: const Key('absence-cancel'),
           onPressed: () => Navigator.pop(pDialog, false),
-          child: Text(vTexts.cancel),
+          child: ActionLabel(Icons.close, vTexts.cancel),
         ),
         FilledButton(
           key: const Key('absence-confirm'),
           onPressed: () => Navigator.pop(pDialog, true),
-          child: Text(vTexts.absenceConfirmStart),
+          child: ActionLabel(Icons.check, vTexts.absenceConfirmStart),
         ),
       ],
     ),

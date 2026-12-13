@@ -7,6 +7,7 @@ import '../logic/pellet_runs.dart';
 import '../logic/reminders.dart';
 import '../storage/background_files.dart';
 import '../storage/maintenance_log_store.dart';
+import 'action_label.dart';
 
 /// Entretiens qui reviennent. Le service d'arrière-plan lit le même fichier et notifie ceux qui
 /// sont échus.
@@ -259,7 +260,10 @@ class _ReminderDialogState extends State<_ReminderDialog> {
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         TextButton(
           key: const Key('reminder-save'),
           onPressed: () {
@@ -268,7 +272,7 @@ class _ReminderDialogState extends State<_ReminderDialog> {
               Navigator.pop(pContext, vReminder);
             }
           },
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );

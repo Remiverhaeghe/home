@@ -28,6 +28,7 @@ import '../storage/background_files.dart';
 import '../storage/clim_timer_store.dart';
 import '../storage/season_store.dart';
 import 'absence_confirm_dialog.dart';
+import 'action_label.dart';
 import 'alert_levels_section.dart';
 import 'boost_dialog.dart';
 import 'clim_status_section.dart';
@@ -36,6 +37,7 @@ import 'goals_section.dart';
 import 'heating_diagnostic_screen.dart';
 import 'heating_report_screen.dart';
 import 'help_button.dart';
+import 'history_schedule_section.dart';
 import 'plan_humidity_section.dart';
 import 'plan_reports_section.dart';
 import 'plan_room_card.dart';
@@ -420,7 +422,7 @@ class PlanScreen extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: OutlinedButton(
                     onPressed: () => plan.setVacation(null),
-                    child: Text(vTexts.planVacationStop),
+                    child: ActionLabel(Icons.stop, vTexts.planVacationStop),
                   ),
                 ),
               ],
@@ -465,6 +467,7 @@ class PlanScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 SummarySection(files: files!),
                 ReportsSection(files: files!),
+                HistoryScheduleSection(files: files!),
                 const SizedBox(height: 24),
                 QuietHoursSection(files: files!, saveFile: saveFile),
                 const SizedBox(height: 24),

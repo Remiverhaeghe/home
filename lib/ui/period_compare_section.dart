@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/period_compare.dart';
 import '../logic/reading.dart';
+import 'action_label.dart';
 import 'analysis_blocks.dart';
 import 'theme.dart';
 import 'units_scope.dart';
@@ -87,12 +88,12 @@ class _PeriodCompareSectionState extends State<PeriodCompareSection> {
             OutlinedButton(
               key: const Key('compare-weeks'),
               onPressed: () => _use(lastTwoWeeks(widget.now)),
-              child: Text(vTexts.periodCompareWeeks),
+              child: ActionLabel(Icons.date_range, vTexts.periodCompareWeeks),
             ),
             OutlinedButton(
               key: const Key('compare-months'),
               onPressed: () => _use(lastTwoMonths(widget.now)),
-              child: Text(vTexts.periodCompareMonths),
+              child: ActionLabel(Icons.date_range, vTexts.periodCompareMonths),
             ),
             OutlinedButton(
               key: const Key('compare-pick-a'),

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/old_readings.dart';
 import '../state/sensors_controller.dart';
+import 'action_label.dart';
 
 /// Relevés de plus de deux ans : enregistrés dans un CSV compressé, puis retirés. Le fichier est
 /// écrit avant tout retrait : sans fichier, rien ne part.
@@ -60,7 +61,7 @@ class OldReadingsSection extends StatelessWidget {
                 child: OutlinedButton(
                   key: const Key('old-archive'),
                   onPressed: () => _archive(pContext),
-                  child: Text(vTexts.oldReadingsArchive),
+                  child: ActionLabel(Icons.archive_outlined, vTexts.oldReadingsArchive),
                 ),
               ),
             ],

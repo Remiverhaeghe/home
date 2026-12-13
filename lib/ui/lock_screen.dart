@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/app_lock.dart';
 import '../state/access_controls.dart';
+import 'action_label.dart';
 
 /// Écran du code d'accès, devant toute l'appli tant qu'elle est verrouillée.
 class LockScreen extends StatefulWidget {
@@ -84,7 +85,7 @@ class _LockScreenState extends State<LockScreen> {
                 FilledButton(
                   key: const Key('lock-unlock'),
                   onPressed: _unlock,
-                  child: Text(vTexts.lockUnlock),
+                  child: ActionLabel(Icons.check, vTexts.lockUnlock),
                 ),
               ],
             ),

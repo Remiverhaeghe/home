@@ -19,6 +19,7 @@ import '../storage/house_store.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/pc_pack_files.dart';
 import '../storage/probe_store.dart';
+import 'action_label.dart';
 import 'pc_bridge_access.dart';
 import 'pc_bridge_dialog.dart';
 
@@ -174,7 +175,7 @@ class _AboutReportSectionState extends State<AboutReportSection> {
             TextButton(
               key: const Key('report-pc-settings'),
               onPressed: _configure,
-              child: Text(vTexts.pcBridgeSettings),
+              child: ActionLabel(Icons.settings_outlined, vTexts.pcBridgeSettings),
             ),
           ],
         ),

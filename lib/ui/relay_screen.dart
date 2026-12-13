@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/relay.dart';
 import '../logic/relay_state.dart';
 import '../state/relay_controller.dart';
+import 'action_label.dart';
 import 'screen_frame.dart';
 import 'units_scope.dart';
 
@@ -60,10 +61,13 @@ class RelayScreen extends StatelessWidget {
           title: Text(vTexts.relayConfirmTitle),
           content: Text(vTexts.relayConfirmBody(pButton.name)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(pDialog, false), child: Text(vTexts.cancel)),
+            TextButton(
+              onPressed: () => Navigator.pop(pDialog, false),
+              child: ActionLabel(Icons.close, vTexts.cancel),
+            ),
             FilledButton(
               onPressed: () => Navigator.pop(pDialog, true),
-              child: Text(vTexts.relayConfirmGo),
+              child: ActionLabel(Icons.check, vTexts.relayConfirmGo),
             ),
           ],
         ),
@@ -94,10 +98,13 @@ class RelayScreen extends StatelessWidget {
       builder: (pDialog) => AlertDialog(
         content: Text(vTexts.relayRemoveConfirm(pButton.name)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(pDialog, false), child: Text(vTexts.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(pDialog, false),
+            child: ActionLabel(Icons.close, vTexts.cancel),
+          ),
           FilledButton(
             onPressed: () => Navigator.pop(pDialog, true),
-            child: Text(vTexts.relayRemove),
+            child: ActionLabel(Icons.delete_outline, vTexts.relayRemove),
           ),
         ],
       ),
@@ -199,7 +206,7 @@ class RelayScreen extends StatelessWidget {
                           FilledButton(
                             style: FilledButton.styleFrom(minimumSize: const Size(96, 56)),
                             onPressed: () => _press(pContext, vButton),
-                            child: Text(vTexts.relayPress),
+                            child: ActionLabel(Icons.play_arrow, vTexts.relayPress),
                           ),
                         ],
                       ),
@@ -254,12 +261,12 @@ class _EstimateRow extends StatelessWidget {
           TextButton(
             key: Key('relay-confirm-open-${button.key}'),
             onPressed: () => controller.confirm(button, RelayPosition.open),
-            child: Text(vTexts.relayConfirmIsOpen),
+            child: ActionLabel(Icons.check, vTexts.relayConfirmIsOpen),
           ),
           TextButton(
             key: Key('relay-confirm-closed-${button.key}'),
             onPressed: () => controller.confirm(button, RelayPosition.closed),
-            child: Text(vTexts.relayConfirmIsClosed),
+            child: ActionLabel(Icons.check, vTexts.relayConfirmIsClosed),
           ),
         ],
       ),
@@ -416,7 +423,10 @@ class _AddDialogState extends State<_AddDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           onPressed: () => Navigator.pop(
             pContext,
@@ -432,7 +442,7 @@ class _AddDialogState extends State<_AddDialog> {
               awayPolicy: _away,
             ),
           ),
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );
