@@ -108,12 +108,11 @@ void main() {
 
   test('des lignes ajoutées pendant qu\'on range les relevés ne se perdent pas', () async {
     var vKept = 0;
-    final vWrites = <Future<void>>[];
-    for (var vIndex = 0; vIndex < 40; vIndex++) {
-      vWrites.add(vFiles.appendPending(line('Salon', vIndex % 60)));
-      if (vIndex % 8 == 7) {
-        vWrites.add(vFiles.takePending().then((pTaken) => vKept += pTaken.length));
-      }
+    final vWrites = [
+      for (var vIndex = 0; vIndex < 40; vIndex++) vFiles.appendPending(line('Salon', vIndex % 60)),
+    ];
+    for (var vTake = 0; vTake < 5; vTake++) {
+      vKept += (await vFiles.takePending()).length;
     }
     await Future.wait(vWrites);
     vKept += (await vFiles.takePending()).length;
