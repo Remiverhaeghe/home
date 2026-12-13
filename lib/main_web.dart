@@ -29,7 +29,5 @@ Future<void> main() async {
   final vPlan = HousePlanController(MemoryHousePlanStore());
   await vPlan.load(seed: vHouse.house);
 
-  runApp(
-    HomeApp(startTab: 0, controller: vSensors, houseController: vHouse, housePlan: vPlan),
-  );
+  runApp(HomeApp(startTab: 0, controller: vSensors, houseController: vHouse, housePlan: vPlan));
 }
