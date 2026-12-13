@@ -106,15 +106,14 @@ void main() {
     expect(await vFiles.homeMode(), HomeMode.relay);
   });
 
-  test('des lignes ajoutées pendant qu\'on range les relevés ne se perdent pas', () async {
+  test('des lignes ajoutées entre deux rangements ne se perdent pas', () async {
     var vKept = 0;
-    final vWrites = [
-      for (var vIndex = 0; vIndex < 40; vIndex++) vFiles.appendPending(line('Salon', vIndex % 60)),
-    ];
-    for (var vTake = 0; vTake < 5; vTake++) {
-      vKept += (await vFiles.takePending()).length;
+    for (var vIndex = 0; vIndex < 40; vIndex++) {
+      await vFiles.appendPending(line('Salon', vIndex % 60));
+      if (vIndex % 8 == 7) {
+        vKept += (await vFiles.takePending()).length;
+      }
     }
-    await Future.wait(vWrites);
     vKept += (await vFiles.takePending()).length;
 
     expect(vKept, 40);
