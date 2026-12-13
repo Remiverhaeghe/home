@@ -1835,6 +1835,8 @@
   "aboutDetailEmpty": "Nothing recorded for now.",
   "aboutDetailReload": "Refresh",
   "journalSearch": "Search the log",
+  "journalShow": "Show the log ({count} lines)",
+  "@journalShow": {"placeholders": {"count": {"type": "int"}}},
   "journalCount": "{shown} line(s) out of {total}",
   "journalNothing": "No line matches this filter.",
   "journalSaveRecent": "Save the last {minutes} minutes",

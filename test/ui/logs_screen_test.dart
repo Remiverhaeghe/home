@@ -38,6 +38,9 @@ void main() {
     );
     await pTester.pumpAndSettle();
 
+    expect(find.textContaining('StateError'), findsNothing);
+    await pTester.tap(find.byKey(const Key('error-log-body')));
+    await pTester.pumpAndSettle();
     expect(find.textContaining('StateError'), findsOneWidget);
 
     await pTester.tap(find.byKey(const Key('tab-Réglages')));

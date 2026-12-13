@@ -95,47 +95,7 @@ class _AboutDetailSectionState extends State<AboutDetailSection> {
               value: vOn,
               onChanged: _switch,
             ),
-            if (vAll.isNotEmpty) ...[
-              TextField(
-                key: const Key('journal-search'),
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search),
-                  labelText: vTexts.journalSearch,
-                ),
-                onChanged: (pValue) => setState(() => _query = pValue),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final vTopic in journalTopics(vAll))
-                    FilterChip(
-                      key: Key('journal-topic-$vTopic'),
-                      label: Text(vTopic),
-                      selected: _topics.contains(vTopic),
-                      onSelected: (pOn) => _toggleTopic(vTopic, pOn: pOn),
-                    ),
-                ],
-              ),
-              if (vFiltered)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(vTexts.journalCount(vShown.length, vAll.length)),
-                ),
-              const SizedBox(height: 8),
-            ],
-            if (vText.isEmpty)
-              Text(vTexts.aboutDetailEmpty)
-            else if (vAll.isEmpty)
-              SelectableText(vText, style: const TextStyle(fontFamily: 'monospace', fontSize: 12))
-            else if (vShown.isEmpty)
-              Text(vTexts.journalNothing)
-            else
-              SelectableText(
-                journalText(vShown),
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-              ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 4),
             Wrap(
               spacing: 8,
               children: [
@@ -158,6 +118,60 @@ class _AboutDetailSectionState extends State<AboutDetailSection> {
                 OutlinedButton(onPressed: _reload, child: Text(vTexts.aboutDetailReload)),
               ],
             ),
+            const SizedBox(height: 8),
+            if (vText.isNotEmpty)
+              ExpansionTile(
+                key: const Key('journal-body'),
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: EdgeInsets.zero,
+                expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                leading: const Icon(Icons.article_outlined),
+                title: Text(vTexts.journalShow(vAll.isEmpty ? 1 : vAll.length)),
+                children: [
+                if (vAll.isNotEmpty) ...[
+                  TextField(
+                    key: const Key('journal-search'),
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.search),
+                      labelText: vTexts.journalSearch,
+                    ),
+                    onChanged: (pValue) => setState(() => _query = pValue),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final vTopic in journalTopics(vAll))
+                        FilterChip(
+                          key: Key('journal-topic-$vTopic'),
+                          label: Text(vTopic),
+                          selected: _topics.contains(vTopic),
+                          onSelected: (pOn) => _toggleTopic(vTopic, pOn: pOn),
+                        ),
+                    ],
+                  ),
+                  if (vFiltered)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(vTexts.journalCount(vShown.length, vAll.length)),
+                    ),
+                  const SizedBox(height: 8),
+                ],
+                if (vText.isEmpty)
+                  Text(vTexts.aboutDetailEmpty)
+                else if (vAll.isEmpty)
+                  SelectableText(vText, style: const TextStyle(fontFamily: 'monospace', fontSize: 12))
+                else if (vShown.isEmpty)
+                  Text(vTexts.journalNothing)
+                else
+                  SelectableText(
+                    journalText(vShown),
+                    style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                  ),
+                ],
+              )
+            else
+              Text(vTexts.aboutDetailEmpty),
           ],
         );
       },

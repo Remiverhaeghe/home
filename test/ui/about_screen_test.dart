@@ -122,6 +122,9 @@ void main() {
     await pTester.scrollUntilVisible(find.text('Actualiser'), 200);
     await pTester.tap(find.text('Actualiser'));
     await pTester.pumpAndSettle();
+    await pTester.ensureVisible(find.byKey(const Key('journal-body')));
+    await pTester.tap(find.byKey(const Key('journal-body')));
+    await pTester.pumpAndSettle();
     expect(
       pTester.widget<SelectableText>(find.byType(SelectableText).last).data,
       contains('[tour] début'),

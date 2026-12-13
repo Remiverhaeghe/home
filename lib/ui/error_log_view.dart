@@ -68,8 +68,6 @@ class _ErrorLogViewState extends State<ErrorLogView> {
             if (vText.isEmpty)
               Text(vTexts.aboutLogEmpty)
             else ...[
-              SelectableText(vText, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
-              const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
                 children: [
@@ -78,12 +76,31 @@ class _ErrorLogViewState extends State<ErrorLogView> {
                     icon: const Icon(Icons.ios_share),
                     label: Text(vTexts.aboutSave),
                   ),
-                  OutlinedButton(
+                  OutlinedButton.icon(
                     key: const Key('log-save-anonymous'),
                     onPressed: () => _save(vText, pAnonymous: true),
-                    child: Text(vTexts.aboutSaveAnonymous),
+                    icon: const Icon(Icons.upload),
+                    label: Text(vTexts.aboutSaveAnonymous),
                   ),
-                  OutlinedButton(onPressed: _clear, child: Text(vTexts.aboutClear)),
+                  OutlinedButton.icon(
+                    onPressed: _clear,
+                    icon: const Icon(Icons.delete_outline),
+                    label: Text(vTexts.aboutClear),
+                  ),
+                ],
+              ),
+              ExpansionTile(
+                key: const Key('error-log-body'),
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: EdgeInsets.zero,
+                expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                leading: const Icon(Icons.article_outlined),
+                title: Text(vTexts.journalShow(const LineSplitter().convert(vText).length)),
+                children: [
+                  SelectableText(
+                    vText,
+                    style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                  ),
                 ],
               ),
             ],
