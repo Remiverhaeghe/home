@@ -1,0 +1,1 @@
+- Récupération planifiée de l'historique : chaque soir à partir de l'heure choisie (19 h par défaut, de 17 h à 22 h), le service d'arrière-plan relit l'historique de chaque TP357S suivi, trois essais par jour au plus ; l'appli le range au lancement suivant, à sa place dans le temps et sans doublon. Réglage dans l'écran du plan, sous les bilans.

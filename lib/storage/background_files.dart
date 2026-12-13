@@ -15,6 +15,7 @@ import '../logic/signal_notes.dart';
 import '../logic/tp357.dart' show Tp357Battery;
 import '../logic/exchange_folder.dart';
 import '../logic/heating_costs.dart';
+import '../logic/history_schedule.dart';
 import '../logic/home_widget.dart';
 import '../logic/pellet_runs.dart';
 import '../logic/pending_readings.dart';
@@ -52,6 +53,11 @@ class BackgroundFiles {
       _archiveKey = File('${pFolder.path}/cle-archive.pub'),
       _archiveKeyChecked = File('${pFolder.path}/cle-archive-verifiee.txt'),
       _firstRun = File('${pFolder.path}/premier_lancement.txt'),
+      _historyOn = File('${pFolder.path}/historique_planifie_actif.txt'),
+      _historyHour = File('${pFolder.path}/historique_planifie_heure.txt'),
+      _historyDone = File('${pFolder.path}/historique_planifie_fait.txt'),
+      _historyTries = File('${pFolder.path}/historique_planifie_essais.txt'),
+      _historyPending = File('${pFolder.path}/historique_en_attente.jsonl'),
       _eveningOn = File('${pFolder.path}/bilan_soir_actif.txt'),
       _eveningHour = File('${pFolder.path}/bilan_soir_heure.txt'),
       _eveningSent = File('${pFolder.path}/bilan_soir_envoye.txt'),
@@ -95,6 +101,11 @@ class BackgroundFiles {
   final File _archiveKey;
   final File _archiveKeyChecked;
   final File _archiveReport;
+  final File _historyOn;
+  final File _historyHour;
+  final File _historyDone;
+  final File _historyTries;
+  final File _historyPending;
   final File _eveningOn;
   final File _eveningHour;
   final File _eveningSent;
@@ -408,6 +419,65 @@ class BackgroundFiles {
 
   Future<void> setAlertLevels(Map<AlertKind, AlertLevel> pLevels) =>
       _levels.writeAsString(alertLevelsJson(pLevels), flush: true);
+
+  Future<bool> historyEnabled() => _historyOn.exists();
+
+  Future<void> setHistoryEnabled({required bool pOn}) async {
+    if (pOn) {
+      await _historyOn.writeAsString('1', flush: true);
+    } else if (await _historyOn.exists()) {
+      await _historyOn.delete();
+    }
+  }
+
+  /// Heure de la récupération planifiée : celle choisie parmi [historyHourChoices], sinon
+  /// [historyDefaultHour].
+  Future<int> historyStartHour() async {
+    final vHour = await _historyHour.exists()
+        ? int.tryParse((await _historyHour.readAsString()).trim())
+        : null;
+
+    return vHour != null && historyHourChoices.contains(vHour) ? vHour : historyDefaultHour;
+  }
+
+  Future<void> setHistoryStartHour(int pHour) => _historyHour.writeAsString('$pHour', flush: true);
+
+  Future<DateTime?> lastHistoryDone() async =>
+      await _historyDone.exists() ? DateTime.tryParse(await _historyDone.readAsString()) : null;
+
+  Future<void> markHistoryDone(DateTime pNow) =>
+      _historyDone.writeAsString(pNow.toIso8601String(), flush: true);
+
+  /// Essais déjà faits aujourd'hui, pour ne pas retenter sans fin un capteur qui ne répond pas.
+  Future<int> historyTriesToday(DateTime pNow) async => historyTriesOf(
+    await _historyTries.exists() ? await _historyTries.readAsString() : null,
+    pNow,
+  );
+
+  Future<void> noteHistoryTry(DateTime pNow, int pTries) =>
+      _historyTries.writeAsString(historyTriesLine(pNow, pTries), flush: true);
+
+  /// Ajoute des lignes (même format que les relevés en attente) à la fin du fichier de
+  /// l'historique récupéré en arrière-plan ; l'appli les range au prochain lancement.
+  Future<void> appendHistory(List<String> pLines) async {
+    if (pLines.isEmpty) {
+      return;
+    }
+    await _historyPending.writeAsString('${pLines.join('\n')}\n', mode: FileMode.append, flush: true);
+  }
+
+  /// Historique récupéré, retiré du fichier : même méthode que [takePending].
+  Future<List<PendingReading>> takeHistory() async {
+    if (!await _historyPending.exists()) {
+      return [];
+    }
+    final vTaking = File('${_historyPending.path}.lecture');
+    await _historyPending.rename(vTaking.path);
+    final vText = await vTaking.readAsString();
+    await vTaking.delete();
+
+    return parsePending(vText);
+  }
 
   Future<bool> eveningEnabled() => _eveningOn.exists();
 

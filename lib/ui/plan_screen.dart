@@ -36,6 +36,7 @@ import 'goals_section.dart';
 import 'heating_diagnostic_screen.dart';
 import 'heating_report_screen.dart';
 import 'help_button.dart';
+import 'history_schedule_section.dart';
 import 'plan_humidity_section.dart';
 import 'plan_reports_section.dart';
 import 'plan_room_card.dart';
@@ -465,6 +466,7 @@ class PlanScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 SummarySection(files: files!),
                 ReportsSection(files: files!),
+                HistoryScheduleSection(files: files!),
                 const SizedBox(height: 24),
                 QuietHoursSection(files: files!, saveFile: saveFile),
                 const SizedBox(height: 24),

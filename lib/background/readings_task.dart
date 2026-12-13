@@ -30,6 +30,7 @@ import 'alert_notifier.dart';
 import 'archive_runner.dart';
 import 'day_summary_runner.dart';
 import 'exchange_runner.dart';
+import 'history_runner.dart';
 import 'notification_actions.dart';
 import 'pc_nightly_runner.dart';
 import 'plan_runner.dart';
@@ -376,6 +377,26 @@ class ReadingsTaskHandler extends TaskHandler {
     }
   }
 
+  /// Récupération planifiée de l'historique des capteurs, le soir ; un échec ici ne doit jamais
+  /// arrêter les relevés.
+  Future<void> _history(
+    BackgroundFiles pFiles,
+    List<FollowedDevice> pDevices,
+    DetailLog pDetail,
+  ) async {
+    try {
+      await fetchHistoryIfDue(
+        pFiles: pFiles,
+        pLink: _link,
+        pDevices: pDevices,
+        pNow: DateTime.now(),
+        pNote: (pLine) => unawaited(pDetail.note('historique', pLine)),
+      );
+    } on Object catch (pCaught) {
+      await pDetail.note('historique', 'échec : ${pCaught.runtimeType}');
+    }
+  }
+
   /// Bilans du soir et du lundi ; un échec ici ne doit jamais arrêter les relevés.
   Future<void> _reports(Directory pFolder, DetailLog pDetail) async {
     try {
@@ -583,6 +604,7 @@ class ReadingsTaskHandler extends TaskHandler {
       await _exchange(vFolder, vDetail);
       await _nightly(vFolder, vDetail);
       await _reports(vFolder, vDetail);
+      await _history(vFiles, vDevices, vDetail);
       await _widget(vFolder, vDetail);
       await vDetail.note('tour', 'fin après ${DateTime.now().difference(vStart).inSeconds} s');
     } finally {

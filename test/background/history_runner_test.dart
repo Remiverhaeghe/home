@@ -1,0 +1,92 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:home/background/history_runner.dart';
+import 'package:home/logic/pending_readings.dart';
+import 'package:home/logic/reading.dart';
+import 'package:home/storage/background_files.dart';
+
+import '../support/fake_link.dart';
+
+void main() {
+  late Directory vFolder;
+  late BackgroundFiles vFiles;
+  final vNow = DateTime(2026, 12, 13, 19, 10);
+  const vDevices = [
+    FollowedDevice(id: 'AA:01', name: 'TP357S (0001)'),
+    FollowedDevice(id: 'AA:02', name: 'TP357 (0002)'),
+  ];
+
+  setUp(() {
+    vFolder = Directory.systemTemp.createTempSync('home_historique');
+    vFiles = BackgroundFiles(vFolder);
+  });
+  tearDown(() => vFolder.deleteSync(recursive: true));
+
+  /// Lance la récupération puis fait répondre le capteur après qu'elle écoute.
+  Future<int> run(FakeTp357Link pLink, {String? pLine, DateTime? pAt}) async {
+    final vRun = fetchHistoryIfDue(
+      pFiles: vFiles,
+      pLink: pLink,
+      pDevices: vDevices,
+      pNow: pAt ?? vNow,
+    );
+    if (pLine != null) {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      pLink.historyLines.add(pLine);
+    }
+
+    return vRun;
+  }
+
+  test('sans la récupération planifiée voulue, rien ne se passe', () async {
+    final vLink = FakeTp357Link();
+
+    expect(await run(vLink), 0);
+    expect(vLink.historyProbed, isEmpty);
+  });
+
+  test('avant l\'heure choisie, rien ne se passe', () async {
+    await vFiles.setHistoryEnabled(pOn: true);
+    final vLink = FakeTp357Link();
+
+    expect(await run(vLink, pAt: DateTime(2026, 12, 13, 18, 30)), 0);
+    expect(vLink.historyProbed, isEmpty);
+  });
+
+  test('à l\'heure : seul le TP357S est relu, et le jour est marqué fait', () async {
+    await vFiles.setHistoryEnabled(pOn: true);
+    final vLink = FakeTp357Link();
+
+    await run(vLink, pLine: 'relevé terminé');
+
+    expect(vLink.historyProbed.map((pProbe) => pProbe.$1), ['AA:01']);
+    expect(await vFiles.lastHistoryDone(), vNow);
+    expect(await run(vLink), 0);
+    expect(vLink.historyProbed, hasLength(1));
+  });
+
+  test('un relevé interrompu compte un essai et ne marque pas le jour', () async {
+    await vFiles.setHistoryEnabled(pOn: true);
+    final vLink = FakeTp357Link();
+
+    await run(vLink, pLine: 'relevé interrompu');
+
+    expect(await vFiles.lastHistoryDone(), isNull);
+    expect(await vFiles.historyTriesToday(vNow), 1);
+  });
+
+  test('l\'historique déposé est rendu une fois puis vidé', () async {
+    await vFiles.appendHistory([
+      pendingLine('Salon', _reading(DateTime(2026, 12, 12, 10))),
+      pendingLine('Salon', _reading(DateTime(2026, 12, 12, 11))),
+    ]);
+
+    final vFirst = await vFiles.takeHistory();
+
+    expect(vFirst.map((pItem) => pItem.sensor), ['Salon', 'Salon']);
+    expect(await vFiles.takeHistory(), isEmpty);
+  });
+}
+
+Reading _reading(DateTime pAt) => Reading(at: pAt, temp: 19, humidity: 55);
