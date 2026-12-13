@@ -118,4 +118,14 @@ void main() {
 
     expect(vKept, 40);
   });
+
+  test('un ajout lancé en même temps que le rangement n\'est pas perdu', () async {
+    await vFiles.appendPending(line('Salon', 1));
+    final vAppend = vFiles.appendPending(line('Cave', 2));
+    final vTaken = await vFiles.takePending();
+    await vAppend;
+    final vRest = await vFiles.takePending();
+
+    expect(vTaken.length + vRest.length, 2);
+  });
 }
