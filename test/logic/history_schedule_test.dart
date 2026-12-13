@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/history_schedule.dart';
+import 'package:home/logic/tp357s.dart';
 
 void main() {
   final vEvening = DateTime(2026, 12, 13, 19, 5);
@@ -29,5 +30,11 @@ void main() {
     expect(historyTriesOf(vLine, DateTime(2026, 12, 14, 19)), 0);
     expect(historyTriesOf(null, vEvening), 0);
     expect(historyTriesOf('n importe quoi', vEvening), 0);
+  });
+
+  test('24 heures le soir, tout relu la première fois ou après un trou', () {
+    expect(historyWindows(vEvening, null), tp357sWindows);
+    expect(historyWindows(vEvening, DateTime(2026, 12, 12, 19, 2)), historyDailyWindows);
+    expect(historyWindows(vEvening, DateTime(2026, 12, 11, 19, 2)), tp357sWindows);
   });
 }

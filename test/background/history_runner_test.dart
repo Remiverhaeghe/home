@@ -2,8 +2,10 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/background/history_runner.dart';
+import 'package:home/logic/history_schedule.dart';
 import 'package:home/logic/pending_readings.dart';
 import 'package:home/logic/reading.dart';
+import 'package:home/logic/tp357s.dart';
 import 'package:home/storage/background_files.dart';
 
 import '../support/fake_link.dart';
@@ -61,9 +63,20 @@ void main() {
     await run(vLink, pLine: 'relevé terminé');
 
     expect(vLink.historyProbed.map((pProbe) => pProbe.$1), ['AA:01']);
+    expect(vLink.historyProbed.single.$2, tp357sWindows);
     expect(await vFiles.lastHistoryDone(), vNow);
     expect(await run(vLink), 0);
     expect(vLink.historyProbed, hasLength(1));
+  });
+
+  test('le lendemain, seules les 24 dernières heures sont demandées', () async {
+    await vFiles.setHistoryEnabled(pOn: true);
+    await vFiles.markHistoryDone(vNow.subtract(const Duration(days: 1)));
+    final vLink = FakeTp357Link();
+
+    await run(vLink, pLine: 'relevé terminé');
+
+    expect(vLink.historyProbed.single.$2, historyDailyWindows);
   });
 
   test('un relevé interrompu compte un essai et ne marque pas le jour', () async {
