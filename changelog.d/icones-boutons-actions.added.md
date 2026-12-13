@@ -1,0 +1,1 @@
+- Boutons d'action : une icône devant chaque libellé (enregistrer, annuler, ajouter, effacer, actualiser, exporter…), par le petit widget `ActionLabel` ; les boutons gardent leur type.

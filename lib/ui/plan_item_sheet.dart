@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/plan_item_ops.dart';
 import '../logic/plan_items.dart';
 import '../state/house_plan_controller.dart';
+import 'action_label.dart';
 import 'plan_room_dialogs.dart';
 
 String planItemName(AppLocalizations pTexts, PlanItemKind pKind) => switch (pKind) {
@@ -276,7 +277,7 @@ class _ItemSheetState extends State<_ItemSheet> {
                     FilledButton(
                       key: const Key('plan-item-save'),
                       onPressed: () => _save(vItem),
-                      child: Text(vTexts.save),
+                      child: ActionLabel(Icons.check, vTexts.save),
                     ),
                   ],
                 ),

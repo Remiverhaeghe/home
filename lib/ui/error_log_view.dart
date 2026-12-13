@@ -7,6 +7,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/error_log.dart';
 import '../logic/log_anonymize.dart';
 import '../storage/error_log_store.dart';
+import 'action_label.dart';
 
 /// Le journal des erreurs : son texte, à enregistrer dans un fichier pour le joindre à un
 /// signalement, et à vider. Rien n'est envoyé nulle part.
@@ -81,9 +82,12 @@ class _ErrorLogViewState extends State<ErrorLogView> {
                   OutlinedButton(
                     key: const Key('log-save-anonymous'),
                     onPressed: () => _save(vText, pAnonymous: true),
-                    child: Text(vTexts.aboutSaveAnonymous),
+                    child: ActionLabel(Icons.upload, vTexts.aboutSaveAnonymous),
                   ),
-                  OutlinedButton(onPressed: _clear, child: Text(vTexts.aboutClear)),
+                  OutlinedButton(
+                    onPressed: _clear,
+                    child: ActionLabel(Icons.delete_outline, vTexts.aboutClear),
+                  ),
                 ],
               ),
             ],

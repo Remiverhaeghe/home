@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/app_lock.dart';
 import '../state/access_controls.dart';
+import 'action_label.dart';
 import 'analysis_blocks.dart';
 import 'theme.dart';
 
@@ -119,18 +120,18 @@ class _AboutAccessSectionState extends State<AboutAccessSection> {
                   FilledButton(
                     key: const Key('access-pin-set'),
                     onPressed: _set,
-                    child: Text(vTexts.accessPinSet),
+                    child: ActionLabel(Icons.check, vTexts.accessPinSet),
                   )
                 else ...[
                   OutlinedButton(
                     key: const Key('access-pin-remove'),
                     onPressed: _remove,
-                    child: Text(vTexts.accessPinRemove),
+                    child: ActionLabel(Icons.delete_outline, vTexts.accessPinRemove),
                   ),
                   FilledButton.tonal(
                     key: const Key('access-lock-now'),
                     onPressed: widget.access.lock.lockNow,
-                    child: Text(vTexts.accessLockNow),
+                    child: ActionLabel(Icons.lock_outline, vTexts.accessLockNow),
                   ),
                 ],
               ],

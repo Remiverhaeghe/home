@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/pellet.dart';
 import '../state/pellet_controller.dart';
+import 'action_label.dart';
 import 'pellet_plan_section.dart';
 import 'pellet_usage_section.dart';
 import 'units_scope.dart';
@@ -71,10 +72,13 @@ class _PelletScreenState extends State<PelletScreen> {
       builder: (pDialog) => AlertDialog(
         content: Text(vTexts.pelletRemoveConfirm(vName)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(pDialog, false), child: Text(vTexts.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(pDialog, false),
+            child: ActionLabel(Icons.close, vTexts.cancel),
+          ),
           FilledButton(
             onPressed: () => Navigator.pop(pDialog, true),
-            child: Text(vTexts.pelletRemove),
+            child: ActionLabel(Icons.delete_outline, vTexts.pelletRemove),
           ),
         ],
       ),
@@ -132,7 +136,10 @@ class _PelletScreenState extends State<PelletScreen> {
                   children: [
                     Text(vTexts.pelletEmpty, textAlign: TextAlign.center),
                     const SizedBox(height: 16),
-                    FilledButton(onPressed: _setup, child: Text(vTexts.pelletAdd)),
+                    FilledButton(
+                      onPressed: _setup,
+                      child: ActionLabel(Icons.add, vTexts.pelletAdd),
+                    ),
                   ],
                 ),
               ),
@@ -274,7 +281,10 @@ class _SetupDialogState extends State<_SetupDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           onPressed: () => Navigator.pop(
             pContext,
@@ -285,7 +295,7 @@ class _SetupDialogState extends State<_SetupDialog> {
               password: _password.text,
             ),
           ),
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );

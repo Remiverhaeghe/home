@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import 'action_label.dart';
 
 /// Choix d'une heure par deux roues (heures et minutes, par pas de cinq), à la place du cadran
 /// d'horloge : on fait défiler au doigt, sans viser une aiguille. Renvoie null si on renonce.
@@ -65,12 +66,19 @@ class _TimeSheetState extends State<_TimeSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+                Flexible(
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(pContext),
+                    child: ActionLabel(Icons.close, vTexts.cancel),
+                  ),
+                ),
                 const SizedBox(width: 8),
-                FilledButton(
-                  key: const Key('time-confirm'),
-                  onPressed: () => Navigator.pop(pContext, _picked),
-                  child: Text(vTexts.timeChooseConfirm),
+                Flexible(
+                  child: FilledButton(
+                    key: const Key('time-confirm'),
+                    onPressed: () => Navigator.pop(pContext, _picked),
+                    child: ActionLabel(Icons.check, vTexts.timeChooseConfirm),
+                  ),
                 ),
               ],
             ),

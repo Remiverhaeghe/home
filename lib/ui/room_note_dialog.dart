@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../storage/note_photos.dart';
+import 'action_label.dart';
 
 /// Ce que renvoie la saisie d'une note : le texte et, au choix, le nom de la photo jointe.
 class RoomNoteInput {
@@ -110,7 +111,7 @@ class _RoomNoteDialogState extends State<RoomNoteDialog> {
                           await _dropPhoto();
                           setState(() {});
                         },
-                        child: Text(vTexts.roomNotePhotoRemove),
+                        child: ActionLabel(Icons.delete_outline, vTexts.roomNotePhotoRemove),
                       ),
                   ],
                 ),
@@ -122,7 +123,7 @@ class _RoomNoteDialogState extends State<RoomNoteDialog> {
           TextButton(
             key: const Key('room-note-cancel'),
             onPressed: () => _cancel(pContext),
-            child: Text(vTexts.cancel),
+            child: ActionLabel(Icons.close, vTexts.cancel),
           ),
           TextButton(
             key: const Key('room-note-save'),
@@ -132,7 +133,7 @@ class _RoomNoteDialogState extends State<RoomNoteDialog> {
                 Navigator.pop(pContext, RoomNoteInput(_text.text.trim(), _photo));
               }
             },
-            child: Text(vTexts.save),
+            child: ActionLabel(Icons.check, vTexts.save),
           ),
         ],
       ),

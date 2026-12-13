@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/onecta_account.dart';
 import '../state/onecta_controller.dart';
+import 'action_label.dart';
 import 'onecta_credentials_dialog.dart';
 import 'units_scope.dart';
 
@@ -102,7 +103,7 @@ class OnectaAccountSection extends StatelessWidget {
             FilledButton(
               key: const Key('onecta-connect'),
               onPressed: () => _connect(pContext),
-              child: Text(vTexts.onectaConnect),
+              child: ActionLabel(Icons.link, vTexts.onectaConnect),
             ),
           if (vController.connected) ...[
             if (vController.busy) const LinearProgressIndicator(),
@@ -181,12 +182,12 @@ class OnectaAccountSection extends StatelessWidget {
                             vController.refreshClims(pForce: true);
                           }
                         },
-                  child: Text(vTexts.onectaRefresh),
+                  child: ActionLabel(Icons.refresh, vTexts.onectaRefresh),
                 ),
                 OutlinedButton(
                   key: const Key('onecta-logout'),
                   onPressed: vController.logout,
-                  child: Text(vTexts.onectaLogout),
+                  child: ActionLabel(Icons.delete_outline, vTexts.onectaLogout),
                 ),
               ],
             ),
@@ -195,7 +196,7 @@ class OnectaAccountSection extends StatelessWidget {
             TextButton(
               key: const Key('onecta-forget'),
               onPressed: vController.forget,
-              child: Text(vTexts.onectaForget),
+              child: ActionLabel(Icons.delete_outline, vTexts.onectaForget),
             ),
         ],
       ),

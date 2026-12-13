@@ -8,6 +8,7 @@ import '../logic/backup.dart';
 import '../logic/data_tools.dart';
 import '../storage/backup_files.dart';
 import '../storage/background_files.dart';
+import 'action_label.dart';
 import 'archive_recovery_dialog.dart';
 
 /// Gestion des archives automatiques : poids et tri, et, quand elles sont chiffrées, contrôle de la
@@ -112,7 +113,7 @@ class _ArchiveManageSectionState extends State<ArchiveManageSection> {
                   TextButton(
                     key: const Key('archive-trim'),
                     onPressed: _trim,
-                    child: Text(vTexts.archiveTrim),
+                    child: ActionLabel(Icons.content_cut, vTexts.archiveTrim),
                   ),
               ],
             );
@@ -146,7 +147,7 @@ class _ArchiveManageSectionState extends State<ArchiveManageSection> {
           TextButton(
             key: const Key('archive-check-key'),
             onPressed: _busy ? null : _checkKey,
-            child: Text(vTexts.archiveCheckKey),
+            child: ActionLabel(Icons.fact_check_outlined, vTexts.archiveCheckKey),
           ),
         ],
         if (_message != null) Text(_message!, key: const Key('archive-message')),

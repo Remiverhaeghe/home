@@ -8,6 +8,7 @@ import '../logic/house_plan.dart';
 import '../logic/plan_items.dart';
 import '../logic/plan_iso.dart' show isoItemBox, isoOpeningSpan;
 import '../logic/room_3d.dart';
+import 'action_label.dart';
 
 /// La pièce en perspective, qu'on fait tourner du doigt : le sol coloré par le champ de chaleur,
 /// les murs du contour en dégradé du sol au plafond. Dessinée à la main, sans bibliothèque.
@@ -84,7 +85,7 @@ class _RoomView3dState extends State<RoomView3d> {
               TextButton(
                 key: const Key('room-3d-reset'),
                 onPressed: () => setState(() => _camera = const Camera3()),
-                child: Text(vTexts.roomViews3dReset),
+                child: ActionLabel(Icons.restart_alt, vTexts.roomViews3dReset),
               ),
           ],
         ),

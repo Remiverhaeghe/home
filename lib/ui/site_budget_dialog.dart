@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/site_budget.dart';
 import '../storage/quote_files.dart';
+import 'action_label.dart';
 
 /// Ce que renvoie la saisie d'une dépense : l'objet, le montant, la nature et le devis joint.
 typedef BudgetEntry = ({String label, double amount, ExpenseKind kind, String? quote});
@@ -113,7 +114,7 @@ class _SiteBudgetDialogState extends State<SiteBudgetDialog> {
                       await _dropQuote();
                       setState(() => _quote = null);
                     },
-                    child: Text(vTexts.siteBudgetQuoteRemove),
+                    child: ActionLabel(Icons.delete_outline, vTexts.siteBudgetQuoteRemove),
                   ),
                 ],
               ],
@@ -124,7 +125,7 @@ class _SiteBudgetDialogState extends State<SiteBudgetDialog> {
         TextButton(
           key: const Key('budget-cancel'),
           onPressed: () => Navigator.pop(pContext),
-          child: Text(vTexts.cancel),
+          child: ActionLabel(Icons.close, vTexts.cancel),
         ),
         TextButton(
           key: const Key('budget-save'),
@@ -140,7 +141,7 @@ class _SiteBudgetDialogState extends State<SiteBudgetDialog> {
               ));
             }
           },
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );

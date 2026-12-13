@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/boost.dart';
+import 'action_label.dart';
 import 'room_icons_scope.dart';
 import 'units_scope.dart';
 import 'value_slider.dart';
@@ -116,12 +117,15 @@ class _BoostDialogState extends State<_BoostDialog> {
         if (vActive != null)
           TextButton(
             onPressed: () => Navigator.pop(pContext, (kind: null, temp: _temp, minutes: _minutes)),
-            child: Text(vTexts.boostStop),
+            child: ActionLabel(Icons.stop, vTexts.boostStop),
           ),
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           onPressed: () => Navigator.pop(pContext, (kind: _kind, temp: _temp, minutes: _minutes)),
-          child: Text(vTexts.boostStart),
+          child: ActionLabel(Icons.play_arrow, vTexts.boostStart),
         ),
       ],
     );

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/pellet_runs.dart';
 import '../state/pellet_controller.dart';
+import 'action_label.dart';
 
 /// Heures de marche du poêle sur 7 et 30 jours, et pellets estimés avec le débit donné.
 class PelletUsageSection extends StatelessWidget {
@@ -83,7 +84,7 @@ class PelletUsageSection extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => _edit(pContext),
-                  child: Text(vTexts.pelletUsageSet),
+                  child: ActionLabel(Icons.check, vTexts.pelletUsageSet),
                 ),
               ),
             ],
@@ -164,7 +165,10 @@ class _FlowDialogState extends State<_FlowDialog> {
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           onPressed: () {
             final vFlow = _parse(_flow.text);
@@ -176,7 +180,7 @@ class _FlowDialogState extends State<_FlowDialog> {
               price: vPrice != null && vPrice > 0 ? vPrice : null,
             ));
           },
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );

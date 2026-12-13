@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import 'action_label.dart';
 
 /// Nom d'un lieu, à saisir ou à corriger. Null si on renonce.
 Future<String?> showPlaceNameDialog(
@@ -44,11 +45,14 @@ class _PlaceNameDialogState extends State<_PlaceNameDialog> {
         decoration: InputDecoration(labelText: vTexts.placeListName),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           key: const Key('place-name-save'),
           onPressed: () => Navigator.pop(pContext, _name.text),
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );

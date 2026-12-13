@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../storage/background_files.dart';
 import '../storage/quarantine.dart';
+import 'action_label.dart';
 
 /// Fichiers mis de côté parce qu'illisibles : dit lesquels, ce qu'il reste à faire, et permet de
 /// les effacer. N'apparaît que s'il y en a.
@@ -50,7 +51,7 @@ class _AboutRecoverySectionState extends State<AboutRecoverySection> {
             TextButton(
               key: const Key('recovery-clear'),
               onPressed: _clear,
-              child: Text(vTexts.recoveryClear),
+              child: ActionLabel(Icons.delete_outline, vTexts.recoveryClear),
             ),
           ],
         );

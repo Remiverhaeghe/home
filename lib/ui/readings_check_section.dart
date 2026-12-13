@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/reading_check.dart';
 import '../state/sensors_controller.dart';
+import 'action_label.dart';
 
 /// Contrôle des relevés de tous les capteurs : cherche les mesures impossibles, du futur ou en
 /// double, et les retire en un geste. Rien n'est retiré sans que le résultat ait été montré.
@@ -58,13 +59,13 @@ class _ReadingsCheckSectionState extends State<ReadingsCheckSection> {
             OutlinedButton(
               key: const Key('readings-check-run'),
               onPressed: _check,
-              child: Text(vTexts.readingsCheckRun),
+              child: ActionLabel(Icons.play_arrow, vTexts.readingsCheckRun),
             ),
             if (vIssues != null && vIssues.total > 0)
               FilledButton(
                 key: const Key('readings-check-repair'),
                 onPressed: _repair,
-                child: Text(vTexts.readingsCheckRepair),
+                child: ActionLabel(Icons.build_outlined, vTexts.readingsCheckRepair),
               ),
           ],
         ),

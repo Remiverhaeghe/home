@@ -11,6 +11,7 @@ import '../logic/response_times.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
+import 'action_label.dart';
 import 'help_button.dart';
 import 'level_style.dart';
 import 'backup_status_section.dart';
@@ -192,7 +193,7 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
                             : FilledButton.tonal(
                                 key: const Key('battery-allow'),
                                 onPressed: _allow,
-                                child: Text(vTexts.readingHealthBatteryAllow),
+                                child: ActionLabel(Icons.check, vTexts.readingHealthBatteryAllow),
                               ),
                       ),
                     );

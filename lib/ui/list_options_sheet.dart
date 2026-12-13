@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/home_indicators.dart';
 import '../logic/sensor_list.dart';
 import '../state/list_prefs_controller.dart';
+import 'action_label.dart';
 import 'home_indicators_strip.dart';
 
 String sortLabel(AppLocalizations pTexts, ListSort pSort) => switch (pSort) {
@@ -102,7 +103,7 @@ class ListOptionsSheet extends StatelessWidget {
                   child: TextButton(
                     key: const Key('list-reset'),
                     onPressed: controller.reset,
-                    child: Text(vTexts.listOptionsReset),
+                    child: ActionLabel(Icons.restart_alt, vTexts.listOptionsReset),
                   ),
                 ),
             ],

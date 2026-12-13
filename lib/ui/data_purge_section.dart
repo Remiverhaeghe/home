@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../storage/backup_files.dart';
+import 'action_label.dart';
 
 /// Nombre de jours de relevés gardés par la purge.
 const purgeKeepDays = 365;
@@ -30,11 +31,14 @@ class DataPurgeSection extends StatelessWidget {
         title: Text(vTexts.dataPurgeTitle),
         content: Text(vTexts.dataPurgeConfirm(purgeKeepDays)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(pDialog, false), child: Text(vTexts.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(pDialog, false),
+            child: ActionLabel(Icons.close, vTexts.cancel),
+          ),
           FilledButton(
             key: const Key('purge-confirm'),
             onPressed: () => Navigator.pop(pDialog, true),
-            child: Text(vTexts.dataPurgeGo),
+            child: ActionLabel(Icons.delete_outline, vTexts.dataPurgeGo),
           ),
         ],
       ),

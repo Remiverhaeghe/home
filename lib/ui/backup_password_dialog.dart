@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import 'action_label.dart';
 
 /// Demande le mot de passe d'une sauvegarde : à choisir (avec confirmation) pour l'enregistrer
 /// chiffrée, ou à saisir pour relire une sauvegarde chiffrée. Rend le mot de passe, null si annulé.
@@ -66,7 +67,10 @@ class _BackupPasswordDialogState extends State<BackupPasswordDialog> {
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           key: const Key('backup-password-go'),
           onPressed: () => _submit(vTexts),

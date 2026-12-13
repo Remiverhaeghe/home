@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/window_rules.dart';
 import '../state/window_rules_controller.dart';
+import 'action_label.dart';
 import 'units_scope.dart';
 import 'value_slider.dart';
 
@@ -73,7 +74,7 @@ class WindowRulesSection extends StatelessWidget {
             TextButton(
               key: const Key('window-reset'),
               onPressed: controller.reset,
-              child: Text(vTexts.windowRulesReset),
+              child: ActionLabel(Icons.restart_alt, vTexts.windowRulesReset),
             ),
           ],
         );

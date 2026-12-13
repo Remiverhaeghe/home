@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/first_run.dart';
 import '../logic/reminders.dart';
+import 'action_label.dart';
 
 /// Premier lancement : présentation, rappels d'entretien à choisir et maison fictive pour essayer.
 /// [onDemo] ouvre la démo ; [onDone] reçoit les rappels choisis (peut-être aucun).
@@ -72,7 +73,7 @@ class _FirstRunScreenState extends State<FirstRunScreen> {
           FilledButton(
             key: const Key('first-run-done'),
             onPressed: () => widget.onDone(remindersFromChoices(_chosen, widget.clock())),
-            child: Text(vTexts.firstRunDone),
+            child: ActionLabel(Icons.check, vTexts.firstRunDone),
           ),
         ],
       ),

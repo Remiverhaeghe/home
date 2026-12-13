@@ -5,6 +5,7 @@ import '../logic/air_metrics.dart';
 import '../logic/house.dart';
 import '../logic/reading.dart';
 import '../state/house_controller.dart';
+import 'action_label.dart';
 import 'units_scope.dart';
 
 /// Étalonnage sur un thermomètre de référence : l'utilisateur donne ce que lit son thermomètre
@@ -131,7 +132,7 @@ class _ReferenceCalibrationSectionState extends State<ReferenceCalibrationSectio
                 child: FilledButton.tonal(
                   key: const Key('ref-calib-apply'),
                   onPressed: _apply,
-                  child: Text(vTexts.careCalibApply),
+                  child: ActionLabel(Icons.check, vTexts.careCalibApply),
                 ),
               ),
             ],

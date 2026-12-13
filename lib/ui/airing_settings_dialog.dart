@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/airing.dart';
+import 'action_label.dart';
 
 /// Durée avant le rappel et Velux à ouvrir pour le scénario Aération. Renvoie les réglages
 /// choisis, null si l'utilisateur renonce.
@@ -78,7 +79,10 @@ class _AiringSettingsDialogState extends State<_AiringSettingsDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         TextButton(
           key: const Key('airing-save'),
           // Tous cochés revient à « tous les Velux », y compris ceux ajoutés plus tard
@@ -91,7 +95,7 @@ class _AiringSettingsDialogState extends State<_AiringSettingsDialog> {
                     velux: _chosen.length == widget.veluxNames.length ? null : _chosen,
                   ),
                 ),
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );

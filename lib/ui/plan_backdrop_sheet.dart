@@ -7,6 +7,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/plan_backdrop.dart';
 import '../logic/plan_backdrop_ops.dart';
 import '../state/house_plan_controller.dart';
+import 'action_label.dart';
 import 'file_pickers.dart';
 import 'plan_room_dialogs.dart';
 
@@ -159,7 +160,7 @@ class _BackdropSheetState extends State<_BackdropSheet> {
                       FilledButton.tonal(
                         key: const Key('plan-backdrop-apply'),
                         onPressed: _apply,
-                        child: Text(vTexts.housePlanBackdropApply),
+                        child: ActionLabel(Icons.check, vTexts.housePlanBackdropApply),
                       ),
                     ],
                   ),

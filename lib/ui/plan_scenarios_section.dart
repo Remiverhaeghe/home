@@ -14,6 +14,7 @@ import '../state/plan_controller.dart';
 import '../state/quick_actions.dart';
 import '../state/relay_controller.dart';
 import '../storage/background_files.dart';
+import 'action_label.dart';
 import 'plan_airing_chip.dart';
 import 'wake_dialog.dart';
 
@@ -170,13 +171,13 @@ class ScenariosSection extends StatelessWidget {
               FilledButton.tonal(
                 key: const Key('scenario-back'),
                 onPressed: _back,
-                child: Text(vTexts.planScenarioBack),
+                child: ActionLabel(Icons.arrow_back, vTexts.planScenarioBack),
               )
             else
               FilledButton.tonal(
                 key: const Key('scenario-leave'),
                 onPressed: () => _leave(pContext),
-                child: Text(vTexts.planScenarioLeave),
+                child: ActionLabel(Icons.close, vTexts.planScenarioLeave),
               ),
             if (relays != null && files != null)
               AiringChip(relays: relays!, files: files!, clock: clock),
@@ -222,7 +223,7 @@ class ScenariosSection extends StatelessWidget {
               subtitle: Text(vTexts.planAbsenceHint),
               trailing: FilledButton.tonal(
                 onPressed: () => _leave(pContext),
-                child: Text(vTexts.planScenarioLeave),
+                child: ActionLabel(Icons.close, vTexts.planScenarioLeave),
               ),
             ),
           ),

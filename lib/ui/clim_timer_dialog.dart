@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/clim_timers.dart';
 import '../logic/daikin.dart';
+import 'action_label.dart';
 import 'schedule_screen.dart';
 
 String timerModeLabel(AppLocalizations pTexts, DaikinMode pMode) => switch (pMode) {
@@ -152,7 +153,7 @@ class _TimerFormState extends State<_TimerForm> {
               alignment: Alignment.centerRight,
               child: FilledButton(
                 onPressed: _result == null ? null : () => Navigator.pop(pContext, _result),
-                child: Text(vTexts.timerSave),
+                child: ActionLabel(Icons.check, vTexts.timerSave),
               ),
             ),
           ],
