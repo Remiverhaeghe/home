@@ -27,7 +27,11 @@ void main() {
 
   Future<void> open(WidgetTester pTester, BackgroundFiles pFiles) async {
     await pTester.pumpWidget(
-      localized(Scaffold(body: HistoryTriesSection(files: pFiles, clock: () => vNow))),
+      localized(
+        Scaffold(
+          body: HistoryTriesSection(files: pFiles, clock: () => vNow),
+        ),
+      ),
     );
     await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await pTester.pumpAndSettle();
