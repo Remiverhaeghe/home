@@ -20,5 +20,19 @@ class MemoryOnectaStore implements OnectaStore {
   Future<OnectaData> load() async => saved;
 
   @override
+  Future<void> save(OnectaData pData) async => saved = pData;
+}
+
+/// Fichier `onecta.json`, écrit sans risque de fichier à moitié écrit.
+class FileOnectaStore implements OnectaStore {
+  FileOnectaStore(this.file);
+
+  final File file;
+
+  @override
+  Future<OnectaData> load() async =>
+      await file.exists() ? parseOnectaData(await file.readAsString()) : const OnectaData();
+
+  @override
   Future<void> save(OnectaData pData) => writeAtomically(file, onectaDataJson(pData));
 }
