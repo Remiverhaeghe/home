@@ -144,6 +144,9 @@ const quotaNotificationId = 6;
 /// Pile d'un capteur annoncée faible.
 const lowBatteryNotificationId = 7;
 
+/// Fin de la récupération planifiée de l'historique des capteurs.
+const historyNotificationId = 8;
+
 /// Numéro stable d'une alerte : la même alerte remplace sa notification.
 int notificationId(SensorAlert pAlert) => pAlert.key.hashCode & 0x7fffffff;
 

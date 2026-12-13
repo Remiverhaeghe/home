@@ -57,6 +57,7 @@ class BackgroundFiles {
       _historyHour = File('${pFolder.path}/historique_planifie_heure.txt'),
       _historyDone = File('${pFolder.path}/historique_planifie_fait.txt'),
       _historyTries = File('${pFolder.path}/historique_planifie_essais.txt'),
+      _historySensors = File('${pFolder.path}/historique_planifie_capteurs.txt'),
       _historyPending = File('${pFolder.path}/historique_en_attente.jsonl'),
       _eveningOn = File('${pFolder.path}/bilan_soir_actif.txt'),
       _eveningHour = File('${pFolder.path}/bilan_soir_heure.txt'),
@@ -105,6 +106,7 @@ class BackgroundFiles {
   final File _historyHour;
   final File _historyDone;
   final File _historyTries;
+  final File _historySensors;
   final File _historyPending;
   final File _eveningOn;
   final File _eveningHour;
@@ -456,6 +458,18 @@ class BackgroundFiles {
 
   Future<void> noteHistoryTry(DateTime pNow, int pTries) =>
       _historyTries.writeAsString(historyTriesLine(pNow, pTries), flush: true);
+
+  /// Capteurs dont l'historique est déjà récupéré aujourd'hui : un nouvel essai ne les relit pas.
+  Future<Set<String>> historyDoneSensors(DateTime pNow) async =>
+      historyDoneOf(await _historySensors.exists() ? await _historySensors.readAsString() : null, pNow);
+
+  Future<void> noteHistorySensorDone(DateTime pNow, String pName) async {
+    final vKept = [
+      for (final vName in await historyDoneSensors(pNow)) historyDoneLine(pNow, vName),
+      historyDoneLine(pNow, pName),
+    ];
+    await _historySensors.writeAsString('${vKept.join('\n')}\n', flush: true);
+  }
 
   /// Ajoute des lignes (même format que les relevés en attente) à la fin du fichier de
   /// l'historique récupéré en arrière-plan ; l'appli les range au prochain lancement.

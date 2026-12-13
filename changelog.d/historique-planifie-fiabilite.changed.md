@@ -1,0 +1,1 @@
+Historique planifié : un capteur déjà relu dans la soirée n'est pas relu à l'essai suivant, et une notification dit quand l'historique est rangé ou quand un capteur n'a pas répondu après trois essais.

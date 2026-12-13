@@ -23,6 +23,7 @@ Future<int> fetchHistoryIfDue({
   required List<FollowedDevice> pDevices,
   required DateTime pNow,
   void Function(String pLine)? pNote,
+  Future<void> Function(String pTitle, String pBody)? pNotice,
 }) async {
   if (!await pFiles.historyEnabled()) {
     return 0;
@@ -46,9 +47,13 @@ Future<int> fetchHistoryIfDue({
   }
   final vWindows = historyWindows(pNow, vLastDone);
   await pFiles.noteHistoryTry(pNow, vTries + 1);
+  final vAlready = await pFiles.historyDoneSensors(pNow);
   var rCount = 0;
-  var vAll = true;
+  final vMissing = <String>[];
   for (final vDevice in vSensors) {
+    if (vAlready.contains(vDevice.name)) {
+      continue;
+    }
     final vLines = <String>[];
     var vCompleted = false;
     try {
@@ -67,7 +72,7 @@ Future<int> fetchHistoryIfDue({
       pNote?.call('historique de ${vDevice.name} en échec : ${pError.runtimeType}');
     }
     if (!vCompleted) {
-      vAll = false;
+      vMissing.add(vDevice.name);
       pNote?.call('historique de ${vDevice.name} incomplet');
       continue;
     }
@@ -75,12 +80,19 @@ Future<int> fetchHistoryIfDue({
     await pFiles.appendHistory([
       for (final vReading in vReadings) pendingLine(vDevice.name, vReading),
     ]);
+    await pFiles.noteHistorySensorDone(pNow, vDevice.name);
     rCount += vReadings.length;
   }
-  if (vAll) {
+  if (vMissing.isEmpty) {
     await pFiles.markHistoryDone(pNow);
   }
-  pNote?.call('historique planifié : $rCount relevé(s), ${vAll ? 'complet' : 'incomplet'}');
+  pNote?.call(
+    'historique planifié : $rCount relevé(s), ${vMissing.isEmpty ? 'complet' : 'incomplet'}',
+  );
+  final vNotice = historyNotice(pCount: rCount, pMissing: vMissing, pTries: vTries + 1);
+  if (vNotice != null && (rCount > 0 || vMissing.isNotEmpty)) {
+    await pNotice?.call(vNotice.title, vNotice.body);
+  }
 
   return rCount;
 }

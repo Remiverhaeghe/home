@@ -26,12 +26,15 @@ void main() {
   tearDown(() => vFolder.deleteSync(recursive: true));
 
   /// Lance la récupération puis fait répondre le capteur après qu'elle écoute.
+  final vNotices = <String>[];
+
   Future<int> run(FakeTp357Link pLink, {String? pLine, DateTime? pAt}) async {
     final vRun = fetchHistoryIfDue(
       pFiles: vFiles,
       pLink: pLink,
       pDevices: vDevices,
       pNow: pAt ?? vNow,
+      pNotice: (pTitle, pBody) async => vNotices.add(pTitle),
     );
     if (pLine != null) {
       await Future<void>.delayed(const Duration(milliseconds: 200));
@@ -87,6 +90,29 @@ void main() {
 
     expect(await vFiles.lastHistoryDone(), isNull);
     expect(await vFiles.historyTriesToday(vNow), 1);
+  });
+
+  test('un capteur déjà relu aujourd\'hui n\'est pas relu à l\'essai suivant', () async {
+    await vFiles.setHistoryEnabled(pOn: true);
+    await vFiles.noteHistorySensorDone(vNow, 'TP357S (0001)');
+    final vLink = FakeTp357Link();
+
+    expect(await run(vLink), 0);
+
+    expect(vLink.historyProbed, isEmpty);
+    expect(await vFiles.lastHistoryDone(), vNow);
+  });
+
+  test('la fin se notifie : bilan si tout est rangé, avertissement au dernier essai raté', () async {
+    await vFiles.setHistoryEnabled(pOn: true);
+    final vLink = FakeTp357Link();
+
+    await run(vLink, pLine: 'relevé interrompu');
+    expect(vNotices, isEmpty);
+
+    await vFiles.noteHistoryTry(vNow, historyMaxTries - 1);
+    await run(vLink, pLine: 'relevé interrompu');
+    expect(vNotices, ['Un capteur n\'a pas livré son historique']);
   });
 
   test('l\'historique déposé est rendu une fois puis vidé', () async {
