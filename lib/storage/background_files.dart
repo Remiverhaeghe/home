@@ -460,8 +460,10 @@ class BackgroundFiles {
       _historyTries.writeAsString(historyTriesLine(pNow, pTries), flush: true);
 
   /// Capteurs dont l'historique est déjà récupéré aujourd'hui : un nouvel essai ne les relit pas.
-  Future<Set<String>> historyDoneSensors(DateTime pNow) async =>
-      historyDoneOf(await _historySensors.exists() ? await _historySensors.readAsString() : null, pNow);
+  Future<Set<String>> historyDoneSensors(DateTime pNow) async => historyDoneOf(
+    await _historySensors.exists() ? await _historySensors.readAsString() : null,
+    pNow,
+  );
 
   Future<void> noteHistorySensorDone(DateTime pNow, String pName) async {
     final vKept = [

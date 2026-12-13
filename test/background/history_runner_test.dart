@@ -103,17 +103,20 @@ void main() {
     expect(await vFiles.lastHistoryDone(), vNow);
   });
 
-  test('la fin se notifie : bilan si tout est rangé, avertissement au dernier essai raté', () async {
-    await vFiles.setHistoryEnabled(pOn: true);
-    final vLink = FakeTp357Link();
+  test(
+    'la fin se notifie : bilan si tout est rangé, avertissement au dernier essai raté',
+    () async {
+      await vFiles.setHistoryEnabled(pOn: true);
+      final vLink = FakeTp357Link();
 
-    await run(vLink, pLine: 'relevé interrompu');
-    expect(vNotices, isEmpty);
+      await run(vLink, pLine: 'relevé interrompu');
+      expect(vNotices, isEmpty);
 
-    await vFiles.noteHistoryTry(vNow, historyMaxTries - 1);
-    await run(vLink, pLine: 'relevé interrompu');
-    expect(vNotices, ['Un capteur n\'a pas livré son historique']);
-  });
+      await vFiles.noteHistoryTry(vNow, historyMaxTries - 1);
+      await run(vLink, pLine: 'relevé interrompu');
+      expect(vNotices, ['Un capteur n\'a pas livré son historique']);
+    },
+  );
 
   test('l\'historique déposé est rendu une fois puis vidé', () async {
     await vFiles.appendHistory([

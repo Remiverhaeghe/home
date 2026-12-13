@@ -39,7 +39,8 @@ void main() {
   });
 
   test('les capteurs relus se comptent par jour', () {
-    final vContent = '${historyDoneLine(vEvening, 'TP357S (0001)')}\n'
+    final vContent =
+        '${historyDoneLine(vEvening, 'TP357S (0001)')}\n'
         '${historyDoneLine(DateTime(2026, 12, 12, 19), 'TP357S (0002)')}\n';
 
     expect(historyDoneOf(vContent, vEvening), {'TP357S (0001)'});
