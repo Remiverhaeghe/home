@@ -105,4 +105,19 @@ void main() {
 
     expect(await vFiles.homeMode(), HomeMode.relay);
   });
+
+  test('des lignes ajoutées pendant qu\'on range les relevés ne se perdent pas', () async {
+    var vKept = 0;
+    final vWrites = <Future<void>>[];
+    for (var vIndex = 0; vIndex < 40; vIndex++) {
+      vWrites.add(vFiles.appendPending(line('Salon', vIndex % 60)));
+      if (vIndex % 8 == 7) {
+        vWrites.add(vFiles.takePending().then((pTaken) => vKept += pTaken.length));
+      }
+    }
+    await Future.wait(vWrites);
+    vKept += (await vFiles.takePending()).length;
+
+    expect(vKept, 40);
+  });
 }
