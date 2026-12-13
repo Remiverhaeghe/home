@@ -195,6 +195,8 @@
   "@dashRunningGap": {"placeholders": {"probe": {"type": "String"}, "sensor": {"type": "String"}}},
   "dashAlertsTitle": "Alertes",
   "dashAlertsNone": "Aucune alerte pour l'instant.",
+  "dashLowBattery": "{name} : pile faible, à changer.",
+  "@dashLowBattery": {"placeholders": {"name": {"type": "String"}}},
   "dashAttentionTitle": "À surveiller",
   "dashAdviceTitle": "Conseils du jour",
   "dashAdviceToday": "Aujourd'hui : {advice}",

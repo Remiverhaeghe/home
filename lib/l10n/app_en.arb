@@ -186,6 +186,8 @@
   "@dashRunningGap": {"placeholders": {"probe": {"type": "String"}, "sensor": {"type": "String"}}},
   "dashAlertsTitle": "Alerts",
   "dashAlertsNone": "No alert right now.",
+  "dashLowBattery": "{name}: low battery, time to change it.",
+  "@dashLowBattery": {"placeholders": {"name": {"type": "String"}}},
   "dashAttentionTitle": "Needs attention",
   "dashAdviceTitle": "Advice of the day",
   "dashAdviceToday": "Today: {advice}",

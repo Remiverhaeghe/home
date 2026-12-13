@@ -23,6 +23,7 @@ import '../state/plan_controller.dart';
 import '../state/site_budget_controller.dart';
 import '../state/sensors_controller.dart';
 import '../state/weather_controller.dart';
+import '../storage/background_files.dart';
 import 'dashboard_ac_block.dart';
 import 'dashboard_advice_block.dart';
 import 'dashboard_extra_blocks.dart';
@@ -72,6 +73,7 @@ class DashboardScreen extends StatelessWidget {
     this.onSearch,
     this.roomLinks,
     this.prefs,
+    this.files,
     this.clock = DateTime.now,
   });
 
@@ -82,6 +84,9 @@ class DashboardScreen extends StatelessWidget {
   final AcController? acController;
   final SiteBudgetController? budget;
   final HousePlanController? housePlan;
+
+  /// Fichiers du service d'arrière-plan, pour la pile faible dans « À surveiller ».
+  final BackgroundFiles? files;
   final PlanController? planController;
 
   /// Éteint les clims et le poêle en marche (actions rapides) ; renvoie les commandes échouées.
@@ -176,6 +181,7 @@ class DashboardScreen extends StatelessWidget {
       ),
       DashBlock.attention => DashboardAlertsBlock(
         attention: true,
+        files: files,
         sensors: controller.sensors,
         house: vHouse,
         now: clock(),
