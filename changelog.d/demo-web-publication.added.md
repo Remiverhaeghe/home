@@ -1,0 +1,1 @@
+Démo web de Home : l'appli sur une maison fictive se monte en mémoire dans le navigateur (`lib/demo/demo_app.dart`, testée), avec sa page d'entrée et son manifeste (`web/`), publiée sur GitHub Pages par `pages.yml` après chaque fusion dans main.

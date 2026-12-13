@@ -64,7 +64,8 @@ Home sur un écran dans la pièce principale, avec une vue 3D de la maison et la
 - [ ] Lot 7, à décider (fait : sauvegarde chiffrée par mot de passe, archive automatique chiffrée par clé de récupération) : archive complète, export et import de plan Atelier, partage d'image, synchro entre deux téléphones, journal des changements de configuration
 - [x] Lot 8 : heures sur 12 h et contraste élevé
 - [ ] Lot 8, à faire : anglais complet, lecteur d'écran, recherche, accueil personnalisable, assistant de tri des capteurs, visite guidée, aide contextuelle, deux colonnes sur tablette
-- [ ] Démo web de Home sur la maison fictive (`lib/logic/demo.dart`) : lot 1, séparer ce qui importe `dart:io` ou `dart:ffi` (44 fichiers de `lib/storage`, 12 de `lib/background`, 7 de `lib/net`) derrière `lib/platform/app_services.dart` comme dans Jalon ; lot 2, Bluetooth, notifications, widgets et service d'arrière-plan remplacés par des versions vides sur le web ; lot 3, stockage dans le navigateur et données de démo ; lot 4, `web/`, service worker hors ligne et publication sur GitHub Pages
+- [x] Démo web de Home sur la maison fictive (`lib/logic/demo.dart`) : `lib/demo/demo_app.dart` monte l'appli en mémoire (testée), `web/` garde la page d'entrée et le manifeste, `pages.yml` publie sur GitHub Pages après chaque fusion dans main (réglage unique : Settings, Pages, Source « GitHub Actions »)
+- [ ] Démo web : le menu et les écrans qui touchent un capteur, une clim ou un fichier réel affichent encore leurs réglages ; masquer ou expliquer ce qui ne marche pas hors de l'appli Android
 - [x] Chauffage : heure de départ du chauffage, facture réelle contre estimée, mode week-end
 
 ## Relevés à distance (serveur à la maison)
