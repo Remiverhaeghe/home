@@ -611,16 +611,15 @@ class BackgroundFiles {
   }
 
   /// Lit puis supprime un fichier venant d'être renommé. Un ajout ouvert juste avant le
-  /// renommage écrit encore dans ce fichier : on relit après une courte pause, jusqu'à ce que sa
-  /// taille ne bouge plus, pour ne rien perdre.
+  /// renommage écrit encore dans ce fichier : on le relit jusqu'à ce que sa taille ne bouge plus
+  /// sur deux lectures de suite, pour ne rien perdre. Pas de minuterie : les tests d'écran
+  /// tournent sur une horloge simulée.
   Future<String> _readSettled(File pFile) async {
     var vText = await pFile.readAsString();
-    for (var vRound = 0; vRound < 5; vRound++) {
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+    var vStable = 0;
+    for (var vRound = 0; vRound < 8 && vStable < 2; vRound++) {
       final vAgain = await pFile.readAsString();
-      if (vAgain.length == vText.length) {
-        break;
-      }
+      vStable = vAgain.length == vText.length ? vStable + 1 : 0;
       vText = vAgain;
     }
     await pFile.delete();
