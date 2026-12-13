@@ -1,1 +1,1 @@
-Section Signal : les capteurs au signal le plus faible passent en tête, et un capteur resté à la limite (au-dessus de -70 dBm de médiane) au moins trois jours sur sept reçoit le conseil de changer de place ou d'ajouter un téléphone relais.
+Section Signal : les capteurs au signal le plus faible passent en tête, et un capteur resté à la limite (médiane à -70 dBm ou moins) au moins trois jours sur sept reçoit le conseil de changer de place ou d'ajouter un téléphone relais.
