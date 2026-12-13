@@ -317,6 +317,24 @@ class SensorsController extends ChangeNotifier {
     return vLatest.length;
   }
 
+  /// Range l'historique récupéré en arrière-plan. [pTake] le rend et le retire de son fichier. Les
+  /// relevés sont fusionnés à leur place dans le temps, sans doublon.
+  Future<void> syncHistory(Future<List<PendingReading>> Function() pTake) async {
+    final vTaken = await pTake();
+    if (vTaken.isEmpty) {
+      return;
+    }
+    final vBySensor = <String, List<Reading>>{};
+    for (final vItem in vTaken) {
+      (vBySensor[vItem.sensor] ??= []).add(vItem.reading);
+    }
+    _sensors = mergeSensors(_sensors, [
+      for (final vEntry in vBySensor.entries) Sensor(name: vEntry.key, readings: vEntry.value),
+    ]);
+    await _store.save(_sensors);
+    notifyListeners();
+  }
+
   /// Range les relevés pris en arrière-plan. [pTake] les rend et les retire de leur fichier.
   Future<void> syncPending(Future<List<PendingReading>> Function() pTake) async {
     final vPending = await pTake();

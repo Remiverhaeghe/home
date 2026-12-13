@@ -511,6 +511,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     final vFiles = widget.files;
     if (vFiles != null) {
       unawaited(widget.controller.syncPending(vFiles.takePending));
+      unawaited(widget.controller.syncHistory(vFiles.takeHistory));
     }
   }
 
