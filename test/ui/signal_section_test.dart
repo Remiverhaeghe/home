@@ -108,11 +108,11 @@ void main() {
     final vFolder = Directory.systemTemp.createTempSync('home_signal_rooms');
     addTearDown(() => vFolder.deleteSync(recursive: true));
     final vFiles = BackgroundFiles(vFolder);
-    final vHouse = House(
+    const vHouse = House(
       places: {
-        'A': const SensorPlace(room: 'Salon'),
-        'B': const SensorPlace(room: 'Cave'),
-        'C': const SensorPlace(room: 'Salon'),
+        'A': SensorPlace(room: 'Salon'),
+        'B': SensorPlace(room: 'Cave'),
+        'C': SensorPlace(room: 'Salon'),
       },
     );
     await pTester.runAsync(() async {
