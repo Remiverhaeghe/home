@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/demo/demo_app.dart';
 
@@ -10,6 +11,10 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.text('Accueil'), findsWidgets);
+    expect(
+      find.byWidgetPredicate((pWidget) => pWidget is Banner && pWidget.message == 'Démo'),
+      findsOneWidget,
+    );
 
     for (final vTab in ['Appareils', 'Maison', 'Menu', 'Accueil']) {
       await pTester.tap(find.text(vTab).last);
