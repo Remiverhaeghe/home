@@ -2089,6 +2089,8 @@
   "aboutDetailEmpty": "Rien d'enregistré pour le moment.",
   "aboutDetailReload": "Actualiser",
   "journalSearch": "Chercher dans le journal",
+  "journalShow": "Afficher le journal ({count} lignes)",
+  "@journalShow": {"placeholders": {"count": {"type": "int"}}},
   "journalCount": "{shown} ligne(s) sur {total}",
   "@journalCount": {"placeholders": {"shown": {"type": "int"}, "total": {"type": "int"}}},
   "journalNothing": "Aucune ligne ne correspond à ce filtre.",

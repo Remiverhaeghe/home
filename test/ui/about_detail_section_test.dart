@@ -47,6 +47,11 @@ void main() {
       ),
     );
     await pTester.pumpAndSettle();
+    final vBody = find.byKey(const Key('journal-body'));
+    if (vBody.evaluate().isNotEmpty) {
+      await pTester.tap(vBody);
+      await pTester.pumpAndSettle();
+    }
   }
 
   String shown(WidgetTester pTester) =>

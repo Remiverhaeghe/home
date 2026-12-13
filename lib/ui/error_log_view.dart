@@ -7,7 +7,6 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/error_log.dart';
 import '../logic/log_anonymize.dart';
 import '../storage/error_log_store.dart';
-import 'action_label.dart';
 
 /// Le journal des erreurs : son texte, à enregistrer dans un fichier pour le joindre à un
 /// signalement, et à vider. Rien n'est envoyé nulle part.
@@ -69,8 +68,6 @@ class _ErrorLogViewState extends State<ErrorLogView> {
             if (vText.isEmpty)
               Text(vTexts.aboutLogEmpty)
             else ...[
-              SelectableText(vText, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
-              const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
                 children: [
@@ -79,14 +76,30 @@ class _ErrorLogViewState extends State<ErrorLogView> {
                     icon: const Icon(Icons.ios_share),
                     label: Text(vTexts.aboutSave),
                   ),
-                  OutlinedButton(
+                  OutlinedButton.icon(
                     key: const Key('log-save-anonymous'),
                     onPressed: () => _save(vText, pAnonymous: true),
-                    child: ActionLabel(Icons.upload, vTexts.aboutSaveAnonymous),
+                    icon: const Icon(Icons.upload),
+                    label: Text(vTexts.aboutSaveAnonymous),
                   ),
-                  OutlinedButton(
+                  OutlinedButton.icon(
                     onPressed: _clear,
-                    child: ActionLabel(Icons.delete_outline, vTexts.aboutClear),
+                    icon: const Icon(Icons.delete_outline),
+                    label: Text(vTexts.aboutClear),
+                  ),
+                ],
+              ),
+              ExpansionTile(
+                key: const Key('error-log-body'),
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: EdgeInsets.zero,
+                expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                leading: const Icon(Icons.article_outlined),
+                title: Text(vTexts.journalShow(const LineSplitter().convert(vText).length)),
+                children: [
+                  SelectableText(
+                    vText,
+                    style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
                   ),
                 ],
               ),
