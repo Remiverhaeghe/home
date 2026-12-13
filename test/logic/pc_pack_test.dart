@@ -56,6 +56,10 @@ void main() {
     expect(vFiles.map((pFile) => pFile.name), isNot(contains('temps-reponse-20261207.txt')));
   });
 
+  test('les paliers de pile et le signal des capteurs partent avec les journaux', () {
+    expect(packLogNames, containsAll(['piles.json', 'piles-historique.json', 'signal.json']));
+  });
+
   test('aucun secret : ni le fichier du cloud ni celui du pont ne sont dans les listes', () {
     expect(backupFileNames, isNot(contains('onecta.json')));
     expect(backupFileNames, isNot(contains('pont-pc.json')));
