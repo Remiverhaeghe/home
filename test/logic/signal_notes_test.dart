@@ -74,4 +74,33 @@ void main() {
     expect(parseSignalNotes('[1,2]'), isEmpty);
     expect(parseSignalNotes('{"A":[["x",1],["2026-12-12T23:00:00",-70],"?"]}')['A']!.length, 1);
   });
+
+  List<SignalSample> days(List<int> pRssi) => [
+    for (var vDay = 0; vDay < pRssi.length; vDay++)
+      (at: vNow.subtract(Duration(days: vDay, hours: 1)), rssi: pRssi[vDay]),
+  ];
+
+  test('une médiane par jour sur sept jours, vide quand rien n\'a été vu', () {
+    final vMedians = signalDailyMedians(days([-60, -72, -75]), vNow);
+
+    expect(vMedians, [-60, -72, -75, null, null, null, null]);
+    expect(signalDailyMedians(const [], vNow), everyElement(isNull));
+  });
+
+  test('un relais est conseillé après trois jours à la limite, pas pour un creux passager', () {
+    expect(signalNeedsRelay(days([-60, -72, -73, -71, -60]), vNow), isTrue);
+    expect(signalNeedsRelay(days([-60, -80, -60, -60]), vNow), isFalse);
+    expect(signalNeedsRelay(const [], vNow), isFalse);
+  });
+
+  test('les signaux les plus faibles passent devant, ceux sans signal ferment la liste', () {
+    final vRows = [
+      (name: 'B', rssi: -60),
+      (name: 'A', rssi: null),
+      (name: 'C', rssi: -80),
+      (name: 'D', rssi: -60),
+    ]..sort(compareSignal);
+
+    expect(vRows.map((pRow) => pRow.name), ['C', 'B', 'D', 'A']);
+  });
 }

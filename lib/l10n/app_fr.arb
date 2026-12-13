@@ -1882,6 +1882,7 @@
   "signalGood": "bon",
   "signalFair": "moyen",
   "signalWeak": "faible",
+  "signalRelay": "À la limite depuis plusieurs jours : change le capteur de place, ou ajoute un téléphone relais.",
   "batteryNow": "Pile {level}",
   "@batteryNow": {"placeholders": {"level": {"type": "String"}}},
   "batterySince": "Pile {level} depuis {days} j",

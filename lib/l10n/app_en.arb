@@ -1656,6 +1656,7 @@
   "signalGood": "Good",
   "signalFair": "Fair",
   "signalWeak": "Weak",
+  "signalRelay": "Borderline for several days: move the sensor, or add a relay phone.",
   "batteryNow": "Battery {level}",
   "@batteryNow": {"placeholders": {"level": {"type": "String"}}},
   "batterySince": "Battery {level} for {days} d",
