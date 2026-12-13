@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/archive_crypto.dart';
+import 'action_label.dart';
 
 /// Montre une seule fois la clé de récupération de l'archive chiffrée. Rend vrai quand
 /// l'utilisateur confirme l'avoir notée : seulement alors le chiffrement est activé.
@@ -54,11 +55,11 @@ class _ArchiveKeyDialogState extends State<ArchiveKeyDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext, false), child: Text(vTexts.cancel)),
+        TextButton(onPressed: () => Navigator.pop(pContext, false), child: ActionLabel(Icons.close, vTexts.cancel)),
         FilledButton(
           key: const Key('archive-key-confirm'),
           onPressed: _noted ? () => Navigator.pop(pContext, true) : null,
-          child: Text(vTexts.archiveKeyEnable),
+          child: ActionLabel(Icons.key, vTexts.archiveKeyEnable),
         ),
       ],
     );

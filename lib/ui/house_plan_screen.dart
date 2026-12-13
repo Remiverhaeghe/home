@@ -13,6 +13,7 @@ import '../logic/plan_backdrop.dart';
 import '../logic/plan_items.dart';
 import '../state/plan_devices.dart';
 import '../state/house_plan_controller.dart';
+import 'action_label.dart';
 import 'house_screen.dart';
 import 'place_list_scope.dart';
 import 'plan_heat.dart';
@@ -397,7 +398,7 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                           FilledButton(
                             key: const Key('plan-backdrop-done'),
                             onPressed: () => setState(() => _calibrating = false),
-                            child: Text(vTexts.housePlanBackdropDone),
+                            child: ActionLabel(Icons.check, vTexts.housePlanBackdropDone),
                           ),
                         ],
                       ),
@@ -657,16 +658,16 @@ class _Empty extends StatelessWidget {
         children: [
           Text(vTexts.housePlanEmpty),
           const SizedBox(height: 12),
-          FilledButton(onPressed: onAdd, child: Text(vTexts.housePlanAddRoom)),
+          FilledButton(onPressed: onAdd, child: ActionLabel(Icons.add, vTexts.housePlanAddRoom)),
           TextButton(
             key: const Key('plan-empty-sketch'),
             onPressed: onSketch,
-            child: Text(vTexts.housePlanSketch),
+            child: ActionLabel(Icons.edit_outlined, vTexts.housePlanSketch),
           ),
           TextButton(
             key: const Key('plan-empty-reset'),
             onPressed: onReset,
-            child: Text(vTexts.housePlanFromRooms),
+            child: ActionLabel(Icons.edit_outlined, vTexts.housePlanFromRooms),
           ),
         ],
       ),

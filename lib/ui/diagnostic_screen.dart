@@ -18,6 +18,7 @@ import '../net/pc_link.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import '../storage/pc_bridge_store.dart';
+import 'action_label.dart';
 import 'pc_bridge_access.dart';
 
 /// Trames brutes de l'historique d'un capteur, pour vérifier le décodage avec l'appli du fabricant.
@@ -314,7 +315,7 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
             onSelectionChanged: (pSelected) => setState(() => _period = pSelected.first),
           ),
           const SizedBox(height: 12),
-          FilledButton(onPressed: _ask, child: Text(vTexts.diagnosticAsk)),
+          FilledButton(onPressed: _ask, child: ActionLabel(Icons.search, vTexts.diagnosticAsk)),
           if (_failed) ...[
             const SizedBox(height: 12),
             Text(
@@ -326,43 +327,43 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
           OutlinedButton(
             key: const Key('diagnostic-probe'),
             onPressed: _probeRunning ? null : _probe,
-            child: Text(vTexts.diagnosticProbe),
+            child: ActionLabel(Icons.search, vTexts.diagnosticProbe),
           ),
           OutlinedButton(
             key: const Key('diagnostic-probe-history'),
             onPressed: _probeRunning ? null : _probeHistory,
-            child: Text(vTexts.diagnosticProbeHistory),
+            child: ActionLabel(Icons.search, vTexts.diagnosticProbeHistory),
           ),
           _probeStatus(vTexts, Theme.of(pContext)),
           if (widget.controller != null && !_probeRunning && _historyReadings.isNotEmpty)
             TextButton(
               key: const Key('diagnostic-import-history'),
               onPressed: () => _importHistory(pContext),
-              child: Text(vTexts.diagnosticImportHistory),
+              child: ActionLabel(Icons.download, vTexts.diagnosticImportHistory),
             ),
           if (_probeLines.isNotEmpty && _bridgeStore != null)
             TextButton(
               key: const Key('diagnostic-probe-send'),
               onPressed: () => _sendProbeToPc(pContext),
-              child: Text(vTexts.diagnosticProbeSend),
+              child: ActionLabel(Icons.upload, vTexts.diagnosticProbeSend),
             ),
           for (final vLine in _probeLines)
             Text(vLine, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
           const SizedBox(height: 12),
           Text(vTexts.diagnosticCount(_count)),
           if (_lines.isNotEmpty)
-            TextButton(onPressed: () => _copy(pContext), child: Text(vTexts.diagnosticCopy)),
+            TextButton(onPressed: () => _copy(pContext), child: ActionLabel(Icons.copy, vTexts.diagnosticCopy)),
           if (_lines.isNotEmpty && _bridgeStore != null)
             TextButton(
               key: const Key('diagnostic-send-pc'),
               onPressed: () => _sendToPc(pContext),
-              child: Text(vTexts.diagnosticSendPc),
+              child: ActionLabel(Icons.upload, vTexts.diagnosticSendPc),
             ),
           if (_lines.isNotEmpty && widget.detail != null)
             TextButton(
               key: const Key('diagnostic-log'),
               onPressed: () => _log(pContext),
-              child: Text(vTexts.diagnosticLog),
+              child: ActionLabel(Icons.article_outlined, vTexts.diagnosticLog),
             ),
           for (final vLine in _lines)
             Text(vLine, style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),

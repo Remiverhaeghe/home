@@ -7,6 +7,7 @@ import '../logic/reading.dart';
 import '../logic/reminders.dart';
 import '../state/drying_controller.dart';
 import '../storage/background_files.dart';
+import 'action_label.dart';
 
 /// Suivi du séchage d'une chape ou d'un enduit sur la fiche d'une pièce : l'humidité de l'air
 /// baisse-t-elle encore ? Le texte rappelle que l'air n'est pas le matériau.
@@ -95,12 +96,12 @@ class DryingSection extends StatelessWidget {
                   ? OutlinedButton(
                       key: const Key('drying-start'),
                       onPressed: () => controller.start(room, now),
-                      child: Text(vTexts.dryingStart),
+                      child: ActionLabel(Icons.play_arrow, vTexts.dryingStart),
                     )
                   : TextButton(
                       key: const Key('drying-stop'),
                       onPressed: () => controller.stop(room),
-                      child: Text(vTexts.dryingStop),
+                      child: ActionLabel(Icons.stop, vTexts.dryingStop),
                     ),
             ),
           ],

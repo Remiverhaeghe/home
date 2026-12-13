@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import 'action_label.dart';
 
 /// Choix des pièces à chauffer avant le réveil : une case par pièce, l'adresse de sa clim en clé.
 /// Renvoie les adresses cochées, ou null si l'utilisateur renonce.
@@ -54,11 +55,11 @@ class _WakeDialogState extends State<_WakeDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.scheduleCancel)),
+        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.scheduleCancel)),
         FilledButton(
           key: const Key('wake-confirm'),
           onPressed: _chosen.isEmpty ? null : () => Navigator.pop(pContext, {..._chosen}),
-          child: Text(vTexts.scheduleSave),
+          child: ActionLabel(Icons.check, vTexts.scheduleSave),
         ),
       ],
     );

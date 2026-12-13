@@ -6,6 +6,7 @@ import '../logic/tp357s.dart';
 import '../state/history_fetch.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
+import 'action_label.dart';
 
 /// Récupère l'historique de tous les TP357S trouvés, l'un après l'autre (un seul accès Bluetooth à
 /// la fois), et donne un bilan par capteur.
@@ -86,7 +87,7 @@ class _HistoryFetchAllSectionState extends State<HistoryFetchAllSection> {
         OutlinedButton(
           key: const Key('history-fetch-all'),
           onPressed: _running ? null : _start,
-          child: Text(vTexts.historyFetchAll(vSensors.length)),
+          child: ActionLabel(Icons.download, vTexts.historyFetchAll(vSensors.length)),
         ),
         if (_running) ...[
           const SizedBox(height: 8),

@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/ac_units.dart';
 import '../logic/automations.dart';
 import '../logic/rule_form.dart';
+import 'action_label.dart';
 import 'rule_flow.dart';
 import 'rule_labels.dart';
 
@@ -215,7 +216,7 @@ class RuleDialogState extends State<RuleDialog> {
           TextButton(
             key: const Key('cond-add'),
             onPressed: _addSensorCondition,
-            child: Text(pTexts.ruleCondAdd),
+            child: ActionLabel(Icons.add, pTexts.ruleCondAdd),
           ),
         ],
       ],
@@ -322,8 +323,8 @@ class RuleDialogState extends State<RuleDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.scheduleCancel)),
-        FilledButton(onPressed: _save, child: Text(vTexts.scheduleSave)),
+        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.scheduleCancel)),
+        FilledButton(onPressed: _save, child: ActionLabel(Icons.check, vTexts.scheduleSave)),
       ],
     );
   }

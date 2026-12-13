@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/archive_check.dart';
 import '../logic/archive_crypto.dart';
 import '../storage/background_files.dart';
+import 'action_label.dart';
 import 'archive_key_dialog.dart';
 import 'archive_manage_section.dart';
 
@@ -102,7 +103,7 @@ class _AutoArchiveSectionState extends State<AutoArchiveSection> {
                   TextButton(
                     key: const Key('archive-change-key'),
                     onPressed: _enableEncryption,
-                    child: Text(vTexts.archiveChangeKey),
+                    child: ActionLabel(Icons.key, vTexts.archiveChangeKey),
                   ),
                   Text(vTexts.archiveKeepOldKey, style: Theme.of(pContext).textTheme.bodySmall),
                 ],

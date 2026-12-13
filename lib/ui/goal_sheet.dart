@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/boost.dart';
 import '../logic/ready_goal.dart';
 import '../state/plan_controller.dart';
+import 'action_label.dart';
 import 'units_scope.dart';
 
 /// Jours d'un objectif, en trois choix simples.
@@ -203,7 +204,7 @@ class _GoalSheetState extends State<GoalSheet> {
                     await widget.plan.addGoal(_goal(), widget.clock());
                     vNavigator.pop();
                   },
-                  child: Text(vTexts.goalSave),
+                  child: ActionLabel(Icons.check, vTexts.goalSave),
                 ),
               ),
             ],

@@ -7,6 +7,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/climate_stats.dart';
 import '../logic/house.dart';
 import '../logic/reading.dart';
+import 'action_label.dart';
 import 'air_metrics_section.dart';
 import 'analysis_section.dart';
 import '../state/notes_controller.dart';
@@ -282,10 +283,10 @@ class _RenameDialogState extends State<_RenameDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
         FilledButton(
           onPressed: () => Navigator.pop(pContext, _field.text),
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );

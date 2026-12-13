@@ -7,6 +7,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/error_log.dart';
 import '../logic/journal_filter.dart';
 import '../storage/detail_log.dart';
+import 'action_label.dart';
 
 /// Minutes gardées par « Enregistrer les dernières minutes ».
 const recentJournalMinutes = 30;
@@ -154,8 +155,8 @@ class _AboutDetailSectionState extends State<AboutDetailSection> {
                     label: Text(vTexts.journalSaveRecent(recentJournalMinutes)),
                   ),
                 if (vText.isNotEmpty)
-                  OutlinedButton(onPressed: _clear, child: Text(vTexts.aboutClear)),
-                OutlinedButton(onPressed: _reload, child: Text(vTexts.aboutDetailReload)),
+                  OutlinedButton(onPressed: _clear, child: ActionLabel(Icons.delete_outline, vTexts.aboutClear)),
+                OutlinedButton(onPressed: _reload, child: ActionLabel(Icons.refresh, vTexts.aboutDetailReload)),
               ],
             ),
           ],

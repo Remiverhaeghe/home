@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import 'action_label.dart';
 
 /// Saisie de l'identifiant et du secret de l'application Daikin. Le secret est masqué et n'est
 /// jamais rempli d'avance.
@@ -70,7 +71,7 @@ class _CredentialsDialogState extends State<_CredentialsDialog> {
           key: const Key('onecta-save'),
           onPressed: () =>
               Navigator.of(pContext).pop((id: _id.text.trim(), secret: _secret.text.trim())),
-          child: Text(vTexts.onectaSave),
+          child: ActionLabel(Icons.check, vTexts.onectaSave),
         ),
       ],
     );

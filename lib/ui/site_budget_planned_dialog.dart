@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import 'action_label.dart';
 
 /// Saisie du budget prévu d'une pièce ; renvoie le montant (0 pour le retirer), ou rien si on
 /// annule.
@@ -38,7 +39,7 @@ class _SiteBudgetPlannedDialogState extends State<SiteBudgetPlannedDialog> {
         decoration: InputDecoration(labelText: vTexts.siteBudgetPlannedLabel),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
         TextButton(
           key: const Key('budget-planned-save'),
           onPressed: () {
@@ -47,7 +48,7 @@ class _SiteBudgetPlannedDialogState extends State<SiteBudgetPlannedDialog> {
               Navigator.pop(pContext, vValue);
             }
           },
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );

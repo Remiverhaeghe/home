@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import 'action_label.dart';
 
 /// Demande la clé de récupération d'une archive chiffrée. Rend la clé saisie, null si annulé.
 class ArchiveRecoveryDialog extends StatefulWidget {
@@ -34,7 +35,7 @@ class _ArchiveRecoveryDialogState extends State<ArchiveRecoveryDialog> {
         decoration: InputDecoration(labelText: vTexts.archiveKeyField),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
         FilledButton(
           key: const Key('archive-recovery-ok'),
           onPressed: () {
@@ -42,7 +43,7 @@ class _ArchiveRecoveryDialogState extends State<ArchiveRecoveryDialog> {
               Navigator.pop(pContext, _key.text);
             }
           },
-          child: Text(vTexts.backupAskPasswordGo),
+          child: ActionLabel(Icons.check, vTexts.backupAskPasswordGo),
         ),
       ],
     );

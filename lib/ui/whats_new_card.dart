@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/release_notes.dart';
 import '../logic/whats_new.dart';
 import '../storage/seen_news_store.dart';
+import 'action_label.dart';
 
 Future<String> _bundledChangelog() => rootBundle.loadString('CHANGELOG.md');
 
@@ -101,7 +102,7 @@ class _WhatsNewCardState extends State<WhatsNewCard> {
               child: TextButton(
                 key: const Key('whats-new-done'),
                 onPressed: _done,
-                child: Text(vTexts.whatsNewDone),
+                child: ActionLabel(Icons.check, vTexts.whatsNewDone),
               ),
             ),
           ],

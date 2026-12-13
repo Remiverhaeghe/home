@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import 'action_label.dart';
 
 class _Step {
   const _Step(this.icon, this.title, this.body);
@@ -57,7 +58,7 @@ class _TourScreenState extends State<TourScreen> {
             TextButton(
               key: const Key('tour-skip'),
               onPressed: () => Navigator.pop(pContext),
-              child: Text(vTexts.tourSkip),
+              child: ActionLabel(Icons.close, vTexts.tourSkip),
             ),
         ],
       ),
@@ -99,7 +100,7 @@ class _TourScreenState extends State<TourScreen> {
                   child: TextButton(
                     key: const Key('tour-back'),
                     onPressed: _page == 0 ? null : () => _go(_page - 1),
-                    child: Text(vTexts.tourBack),
+                    child: ActionLabel(Icons.arrow_back, vTexts.tourBack),
                   ),
                 ),
                 Flexible(

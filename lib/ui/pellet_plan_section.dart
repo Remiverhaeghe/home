@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../state/pellet_controller.dart';
+import 'action_label.dart';
 import 'time_chooser.dart';
 
 /// Choix d'une heure : null si l'utilisateur renonce.
@@ -88,7 +89,7 @@ class PelletPlanSection extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => _editStock(pContext),
-                  child: Text(vTexts.pelletStockSet),
+                  child: ActionLabel(Icons.check, vTexts.pelletStockSet),
                 ),
               ),
               Text(vTexts.pelletStopTitle, style: Theme.of(pContext).textTheme.titleMedium),
@@ -107,11 +108,11 @@ class PelletPlanSection extends StatelessWidget {
                   if (vStop != null)
                     TextButton(
                       onPressed: () => controller.setStopAt(null),
-                      child: Text(vTexts.pelletStopClear),
+                      child: ActionLabel(Icons.delete_outline, vTexts.pelletStopClear),
                     ),
                   TextButton(
                     onPressed: () => _editStop(pContext),
-                    child: Text(vTexts.pelletStopSet),
+                    child: ActionLabel(Icons.stop, vTexts.pelletStopSet),
                   ),
                 ],
               ),
@@ -154,17 +155,17 @@ class _StockDialogState extends State<_StockDialog> {
         decoration: InputDecoration(labelText: vTexts.pelletStockBags),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
         TextButton(
           onPressed: () => Navigator.pop(pContext, -1.0),
-          child: Text(vTexts.pelletStockClear),
+          child: ActionLabel(Icons.delete_outline, vTexts.pelletStockClear),
         ),
         FilledButton(
           onPressed: () {
             final vValue = double.tryParse(_text.text.trim().replaceAll(',', '.'));
             Navigator.pop(pContext, vValue != null && vValue >= 0 ? vValue : null);
           },
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );

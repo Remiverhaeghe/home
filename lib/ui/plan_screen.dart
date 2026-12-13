@@ -28,6 +28,7 @@ import '../storage/background_files.dart';
 import '../storage/clim_timer_store.dart';
 import '../storage/season_store.dart';
 import 'absence_confirm_dialog.dart';
+import 'action_label.dart';
 import 'alert_levels_section.dart';
 import 'boost_dialog.dart';
 import 'clim_status_section.dart';
@@ -420,7 +421,7 @@ class PlanScreen extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: OutlinedButton(
                     onPressed: () => plan.setVacation(null),
-                    child: Text(vTexts.planVacationStop),
+                    child: ActionLabel(Icons.stop, vTexts.planVacationStop),
                   ),
                 ),
               ],

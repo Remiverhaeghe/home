@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/journal_filter.dart';
 import '../logic/settings_kind.dart';
 import '../storage/settings_journal.dart';
+import 'action_label.dart';
 import 'analysis_blocks.dart';
 import 'theme.dart';
 
@@ -67,7 +68,7 @@ class _AboutSettingsSectionState extends State<AboutSettingsSection> {
                 TextButton(
                   key: const Key('settings-journal-clear'),
                   onPressed: _clear,
-                  child: Text(vTexts.aboutSettingsClear),
+                  child: ActionLabel(Icons.delete_outline, vTexts.aboutSettingsClear),
                 ),
               ],
             );

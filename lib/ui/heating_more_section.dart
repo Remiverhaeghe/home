@@ -14,6 +14,7 @@ import '../state/house_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/season_store.dart';
+import 'action_label.dart';
 import 'heating_goal_dialog.dart';
 import 'units_scope.dart';
 
@@ -231,7 +232,7 @@ class _HeatingMoreSectionState extends State<HeatingMoreSection> {
           child: TextButton(
             key: const Key('more-goal-set'),
             onPressed: _setGoal,
-            child: Text(vTexts.moreGoalSet),
+            child: ActionLabel(Icons.check, vTexts.moreGoalSet),
           ),
         ),
       ],

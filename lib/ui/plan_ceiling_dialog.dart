@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/room_ceiling.dart';
+import 'action_label.dart';
 
 /// Texte d'un plafond pour la feuille de la pièce : sa hauteur, plat ou en rampant.
 String ceilingText(BuildContext pContext, RoomCeiling? pCeiling) {
@@ -114,17 +115,17 @@ class _CeilingDialogState extends State<_CeilingDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
         if (widget.current != null)
           TextButton(
             key: const Key('plan-ceiling-clear'),
             onPressed: () => Navigator.pop(pContext, (ceiling: null)),
-            child: Text(vTexts.housePlanCeilingClear),
+            child: ActionLabel(Icons.delete_outline, vTexts.housePlanCeilingClear),
           ),
         FilledButton(
           key: const Key('plan-dialog-save'),
           onPressed: _choice == null ? null : () => Navigator.pop(pContext, (ceiling: _choice)),
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );

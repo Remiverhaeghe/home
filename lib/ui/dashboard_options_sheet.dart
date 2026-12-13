@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/dashboard_prefs.dart';
 import '../state/dashboard_prefs_controller.dart';
+import 'action_label.dart';
 
 String dashBlockLabel(AppLocalizations pTexts, DashBlock pBlock) => switch (pBlock) {
   DashBlock.today => pTexts.dashBlockToday,
@@ -111,7 +112,7 @@ class DashboardOptionsSheet extends StatelessWidget {
                 TextButton(
                   key: const Key('dash-reset'),
                   onPressed: controller.reset,
-                  child: Text(vTexts.dashOptionsReset),
+                  child: ActionLabel(Icons.restart_alt, vTexts.dashOptionsReset),
                 ),
               ],
             ),

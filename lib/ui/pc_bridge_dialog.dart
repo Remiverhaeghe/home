@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/pc_bridge.dart';
+import 'action_label.dart';
 
 /// Réglage du pont vers l'ordinateur : adresse, port et jeton affichés par le récepteur. Rend le
 /// nouveau réglage, ou null si on annule.
@@ -91,11 +92,11 @@ class _PcBridgeDialogState extends State<_PcBridgeDialog> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+          TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
           FilledButton(
             key: const Key('pc-save'),
             onPressed: _value.isValid ? () => Navigator.pop(pContext, _value) : null,
-            child: Text(vTexts.pcBridgeSave),
+            child: ActionLabel(Icons.check, vTexts.pcBridgeSave),
           ),
         ],
       ),

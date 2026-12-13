@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/site_budget.dart';
 import '../state/site_budget_controller.dart';
+import 'action_label.dart';
 import 'site_budget_dialog.dart';
 import 'site_budget_planned_dialog.dart';
 
@@ -150,18 +151,18 @@ class SiteBudgetSection extends StatelessWidget {
                 OutlinedButton(
                   key: const Key('budget-add'),
                   onPressed: () => _add(pContext),
-                  child: Text(vTexts.siteBudgetAdd),
+                  child: ActionLabel(Icons.add, vTexts.siteBudgetAdd),
                 ),
                 OutlinedButton(
                   key: const Key('budget-plan'),
                   onPressed: () => _plan(pContext),
-                  child: Text(vTexts.siteBudgetPlannedSet),
+                  child: ActionLabel(Icons.check, vTexts.siteBudgetPlannedSet),
                 ),
                 if (saveFile != null && controller.items.isNotEmpty)
                   OutlinedButton(
                     key: const Key('budget-csv'),
                     onPressed: () => _export(pContext),
-                    child: Text(vTexts.siteBudgetCsv),
+                    child: ActionLabel(Icons.upload, vTexts.siteBudgetCsv),
                   ),
               ],
             ),

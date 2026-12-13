@@ -7,6 +7,7 @@ import '../logic/comfort.dart';
 import '../logic/house_calendar.dart';
 import '../logic/schedule_tools.dart';
 import '../state/plan_controller.dart';
+import 'action_label.dart';
 import 'schedule_simulation_section.dart';
 import 'time_chooser.dart';
 
@@ -249,12 +250,12 @@ class _SlotDialogState extends State<_SlotDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.scheduleCancel)),
+        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.scheduleCancel)),
         FilledButton(
           onPressed: _days.isEmpty
               ? null
               : () => Navigator.pop(pContext, (days: {..._days}, profile: _profile)),
-          child: Text(vTexts.scheduleSave),
+          child: ActionLabel(Icons.check, vTexts.scheduleSave),
         ),
       ],
     );
@@ -318,13 +319,13 @@ class _CopyDayDialogState extends State<_CopyDayDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.scheduleCancel)),
+        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.scheduleCancel)),
         FilledButton(
           key: const Key('copy-confirm'),
           onPressed: _to.isEmpty
               ? null
               : () => Navigator.pop(pContext, (from: _from, to: {..._to})),
-          child: Text(vTexts.scheduleSave),
+          child: ActionLabel(Icons.check, vTexts.scheduleSave),
         ),
       ],
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import 'action_label.dart';
 
 /// Demande confirmation avant d'effacer l'historique des commandes. Renvoie true si l'utilisateur
 /// confirme.
@@ -15,12 +16,12 @@ Future<bool> confirmCommandClear(BuildContext pContext) async {
         TextButton(
           key: const Key('commands-clear-cancel'),
           onPressed: () => Navigator.pop(pDialog, false),
-          child: Text(vTexts.cancel),
+          child: ActionLabel(Icons.close, vTexts.cancel),
         ),
         FilledButton(
           key: const Key('commands-clear-confirm'),
           onPressed: () => Navigator.pop(pDialog, true),
-          child: Text(vTexts.commandsClearConfirm),
+          child: ActionLabel(Icons.delete_outline, vTexts.commandsClearConfirm),
         ),
       ],
     ),

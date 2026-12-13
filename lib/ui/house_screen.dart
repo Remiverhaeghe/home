@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/house.dart';
 import '../state/house_controller.dart';
+import 'action_label.dart';
 import 'place_list_scope.dart';
 import 'room_name_field.dart';
 import '../state/weather_controller.dart';
@@ -107,9 +108,9 @@ class _HouseScreenState extends State<HouseScreen> {
           const SizedBox(height: 16),
           Row(
             children: [
-              FilledButton(onPressed: _save, child: Text(vTexts.save)),
+              FilledButton(onPressed: _save, child: ActionLabel(Icons.check, vTexts.save)),
               const SizedBox(width: 12),
-              TextButton(onPressed: _clear, child: Text(vTexts.houseClear)),
+              TextButton(onPressed: _clear, child: ActionLabel(Icons.delete_outline, vTexts.houseClear)),
             ],
           ),
           if (widget.weather != null)
@@ -190,12 +191,12 @@ class _WeatherSection extends StatelessWidget {
                 children: [
                   FilledButton(
                     onPressed: () => _refresh(pContext),
-                    child: Text(vTexts.weatherRefresh),
+                    child: ActionLabel(Icons.refresh, vTexts.weatherRefresh),
                   ),
                   const SizedBox(width: 12),
                   TextButton(
                     onPressed: vReadings.isEmpty ? null : () => _copy(pContext),
-                    child: Text(vTexts.weatherCopy),
+                    child: ActionLabel(Icons.copy, vTexts.weatherCopy),
                   ),
                 ],
               ),
@@ -409,7 +410,7 @@ class _PlaceDialogState extends State<_PlaceDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
         FilledButton(
           onPressed: () => Navigator.pop(
             pContext,
@@ -425,7 +426,7 @@ class _PlaceDialogState extends State<_PlaceDialog> {
               humidityAt: _outdoor ? null : parseHumidityAt(_humidityAt.text),
             ),
           ),
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );

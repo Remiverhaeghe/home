@@ -7,6 +7,7 @@ import '../logic/notes.dart';
 import '../logic/reading.dart';
 import '../logic/trends.dart';
 import '../state/notes_controller.dart';
+import 'action_label.dart';
 import 'units_scope.dart';
 
 /// Notes datées d'un capteur (travaux, changement de fenêtre) et ce que les mesures ont fait
@@ -180,11 +181,11 @@ class _NoteDialogState extends State<_NoteDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
         FilledButton(
           onPressed: () =>
               Navigator.pop(pContext, (day: _day, text: _text.text, onlyThis: _onlyThis)),
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );

@@ -39,6 +39,7 @@ import '../state/weather_controller.dart';
 import '../state/relay_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
+import 'action_label.dart';
 import 'battery_icon.dart';
 import 'file_pickers.dart';
 import 'live_screen.dart';
@@ -545,7 +546,7 @@ class SensorsScreen extends StatelessWidget {
                         TextButton(
                           key: const Key('list-clear-filter'),
                           onPressed: () => listPrefs?.setFilter(ListFilter.all),
-                          child: Text(vTexts.listFilterClear),
+                          child: ActionLabel(Icons.delete_outline, vTexts.listFilterClear),
                         ),
                       ],
                     ),

@@ -5,6 +5,7 @@ import '../logic/house_plan.dart';
 import '../logic/plan_devices.dart';
 import '../logic/probe_gap.dart';
 import '../logic/plan_scenes.dart';
+import 'action_label.dart';
 import 'units_scope.dart';
 
 /// Ce qui chauffe en ce moment : clims et poêle allumés, avec la consigne qu'on règle d'ici.
@@ -157,7 +158,7 @@ class DashboardRunningBlock extends StatelessWidget {
                     TextButton(
                       key: Key('dash-stopped-${vInfo.ref}-on'),
                       onPressed: () => _turnOn(pContext, vTexts, vInfo),
-                      child: Text(vTexts.dashRunningTurnOn(vUnits.temp(turnOnSetpoint))),
+                      child: ActionLabel(Icons.play_arrow, vTexts.dashRunningTurnOn(vUnits.temp(turnOnSetpoint))),
                     ),
                   ],
                 ),

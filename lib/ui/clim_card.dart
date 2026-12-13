@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/reading.dart';
+import 'action_label.dart';
 import 'debounced_setpoint.dart';
 import 'theme.dart';
 import 'units_scope.dart';
@@ -127,8 +128,8 @@ class ClimCard extends StatelessWidget {
       builder: (pDialog) => AlertDialog(
         content: Text(vTexts.acRemoveConfirm(name)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(pDialog, false), child: Text(vTexts.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(pDialog, true), child: Text(vTexts.acRemove)),
+          TextButton(onPressed: () => Navigator.pop(pDialog, false), child: ActionLabel(Icons.close, vTexts.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(pDialog, true), child: ActionLabel(Icons.delete_outline, vTexts.acRemove)),
         ],
       ),
     );

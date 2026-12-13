@@ -14,6 +14,7 @@ import '../state/pellet_controller.dart';
 import '../state/plan_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/season_store.dart';
+import 'action_label.dart';
 import 'heating_cost_bars.dart';
 import 'heating_month_costs.dart';
 import 'heat_ready_card.dart';
@@ -208,7 +209,7 @@ class HeatingReportScreen extends StatelessWidget {
                 HeatReadyCard(ac: ac, plan: plan!, sensors: sensors!, now: vNow),
               Align(
                 alignment: Alignment.centerRight,
-                child: TextButton(onPressed: () => _edit(pContext), child: Text(vTexts.heatingSet)),
+                child: TextButton(onPressed: () => _edit(pContext), child: ActionLabel(Icons.check, vTexts.heatingSet)),
               ),
             ],
           );
@@ -411,7 +412,7 @@ class _HeatingDialogState extends State<_HeatingDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
         FilledButton(
           onPressed: () => Navigator.pop<_HeatingChoice>(pContext, (
             kwByHost: {
@@ -427,7 +428,7 @@ class _HeatingDialogState extends State<_HeatingDialog> {
             provider: _provider.text.trim().isEmpty ? null : _provider.text.trim(),
             monthlyFee: _parse(_fee.text),
           )),
-          child: Text(vTexts.save),
+          child: ActionLabel(Icons.check, vTexts.save),
         ),
       ],
     );
