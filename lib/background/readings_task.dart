@@ -391,6 +391,8 @@ class ReadingsTaskHandler extends TaskHandler {
         pDevices: pDevices,
         pNow: DateTime.now(),
         pNote: (pLine) => unawaited(pDetail.note('historique', pLine)),
+        pNotice: (pTitle, pBody) =>
+            _notifier.showSummary(pTitle, pBody, pId: historyNotificationId),
       );
     } on Object catch (pCaught) {
       await pDetail.note('historique', 'échec : ${pCaught.runtimeType}');

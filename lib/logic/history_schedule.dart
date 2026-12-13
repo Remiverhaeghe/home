@@ -46,6 +46,49 @@ int historyTriesOf(String? pLine, DateTime pNow) {
   return int.tryParse(vParts.last) ?? 0;
 }
 
+/// Ligne du fichier des capteurs déjà relus ce jour-là : le jour, puis le nom du capteur.
+String historyDoneLine(DateTime pNow, String pName) => '${_day(pNow)} $pName';
+
+/// Noms des capteurs déjà relus le jour de [pNow] d'après le contenu [pContent] du fichier.
+Set<String> historyDoneOf(String? pContent, DateTime pNow) {
+  final vDay = _day(pNow);
+  final rNames = <String>{};
+  for (final vLine in (pContent ?? '').split('\n')) {
+    if (vLine.startsWith('$vDay ') && vLine.length > vDay.length + 1) {
+      rNames.add(vLine.substring(vDay.length + 1));
+    }
+  }
+
+  return rNames;
+}
+
+/// Notification de fin de récupération : un bilan quand tout est rangé, un avertissement quand un
+/// capteur n'a pas répondu après le dernier essai du jour. Rien tant qu'il reste des essais.
+({String title, String body})? historyNotice({
+  required int pCount,
+  required List<String> pMissing,
+  required int pTries,
+}) {
+  if (pMissing.isEmpty) {
+    return (
+      title: 'Historique récupéré',
+      body: '$pCount relevé(s) ajouté(s) à l\'historique des capteurs.',
+    );
+  }
+  if (pTries < historyMaxTries) {
+    return null;
+  }
+
+  return (
+    title: pMissing.length == 1
+        ? 'Un capteur n\'a pas livré son historique'
+        : '${pMissing.length} capteurs n\'ont pas livré leur historique',
+    body:
+        '${pMissing.join(', ')} : sans réponse après $historyMaxTries essais. Nouvelle tentative '
+        'demain soir ; rapproche le capteur du téléphone si ça se répète.',
+  );
+}
+
 String _day(DateTime pDate) =>
     '${pDate.year}-${pDate.month.toString().padLeft(2, '0')}-${pDate.day.toString().padLeft(2, '0')}';
 

@@ -37,4 +37,22 @@ void main() {
     expect(historyWindows(vEvening, DateTime(2026, 12, 12, 19, 2)), historyDailyWindows);
     expect(historyWindows(vEvening, DateTime(2026, 12, 11, 19, 2)), tp357sWindows);
   });
+
+  test('les capteurs relus se comptent par jour', () {
+    final vContent =
+        '${historyDoneLine(vEvening, 'TP357S (0001)')}\n'
+        '${historyDoneLine(DateTime(2026, 12, 12, 19), 'TP357S (0002)')}\n';
+
+    expect(historyDoneOf(vContent, vEvening), {'TP357S (0001)'});
+    expect(historyDoneOf(null, vEvening), isEmpty);
+  });
+
+  test('la notification : bilan, silence tant qu\'il reste des essais, avertissement ensuite', () {
+    expect(historyNotice(pCount: 576, pMissing: const [], pTries: 1)!.title, 'Historique récupéré');
+    expect(historyNotice(pCount: 0, pMissing: const ['A'], pTries: 1), isNull);
+    final vLast = historyNotice(pCount: 0, pMissing: const ['A', 'B'], pTries: historyMaxTries)!;
+
+    expect(vLast.title, '2 capteurs n\'ont pas livré leur historique');
+    expect(vLast.body, contains('A, B'));
+  });
 }

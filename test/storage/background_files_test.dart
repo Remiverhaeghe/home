@@ -105,4 +105,17 @@ void main() {
 
     expect(await vFiles.homeMode(), HomeMode.relay);
   });
+
+  test('des lignes ajoutées entre deux rangements ne se perdent pas', () async {
+    var vKept = 0;
+    for (var vIndex = 0; vIndex < 40; vIndex++) {
+      await vFiles.appendPending(line('Salon', vIndex % 60));
+      if (vIndex % 8 == 7) {
+        vKept += (await vFiles.takePending()).length;
+      }
+    }
+    vKept += (await vFiles.takePending()).length;
+
+    expect(vKept, 40);
+  });
 }
