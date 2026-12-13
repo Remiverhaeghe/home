@@ -16,6 +16,7 @@ import '../logic/sensor_drift.dart';
 import '../logic/site_budget.dart';
 import '../logic/tp357.dart' show Tp357Battery;
 import '../logic/trend.dart';
+import 'room_icons_scope.dart';
 import '../storage/background_files.dart';
 import 'battery_icon.dart';
 import 'sparkline.dart';
@@ -299,6 +300,7 @@ class DashboardRoomsBlock extends StatelessWidget {
             for (final vRoom in vRooms)
               ActionChip(
                 key: Key('dash-room-${vRoom.room}'),
+                avatar: RoomIcon(vRoom.room, size: 18),
                 label: Text('${vRoom.room} · ${vUnits.temp(vRoom.temp)}'),
                 onPressed: links == null ? null : () => links!.value = RoomRequest(vRoom.room),
               ),

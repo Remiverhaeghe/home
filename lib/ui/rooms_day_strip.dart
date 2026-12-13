@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/heat_field.dart';
 import '../logic/room_day_dial.dart';
+import 'room_icons_scope.dart';
 
 /// La journée de toutes les pièces d'un coup d'œil : une ligne par pièce, 24 cases (minuit à
 /// gauche) colorées par la température moyenne de chaque heure, l'heure en cours soulignée.
@@ -41,6 +42,8 @@ class RoomsDayStrip extends StatelessWidget {
               excludeSemantics: true,
               child: Row(
                 children: [
+                  RoomIcon(vDay.room, size: 16),
+                  const SizedBox(width: 4),
                   SizedBox(
                     width: 84,
                     child: Text(

@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/house.dart';
 import '../logic/insights.dart';
 import '../logic/reading.dart';
+import 'room_icons_scope.dart';
 import 'units_scope.dart';
 
 /// Les pièces qui perdent la chaleur le plus vite, d'après la vitesse de refroidissement de leurs
@@ -42,7 +43,15 @@ class RoomsLeakSection extends StatelessWidget {
         children: [
           Text(vTexts.roomsLeakTitle, style: Theme.of(pContext).textTheme.titleMedium),
           for (final vEntry in vRanking.take(3))
-            Text(vTexts.roomsLeakLine(vEntry.room, vUnits.delta(-vEntry.rate))),
+            Row(
+              children: [
+                RoomIcon(vEntry.room, size: 16),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(vTexts.roomsLeakLine(vEntry.room, vUnits.delta(-vEntry.rate))),
+                ),
+              ],
+            ),
         ],
       ),
     );

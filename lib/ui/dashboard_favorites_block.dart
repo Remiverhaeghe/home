@@ -10,6 +10,7 @@ import '../logic/room_link.dart';
 import 'dashboard_title.dart';
 import 'device_controls.dart';
 import 'plan_device_marker.dart';
+import 'room_icons_scope.dart';
 import 'units_scope.dart';
 
 /// Favoris de l'accueil : les appareils épinglés avec leurs commandes, les pièces épinglées avec
@@ -101,7 +102,7 @@ class DashboardFavoritesBlock extends StatelessWidget {
             key: Key('dash-favorite-$vKey'),
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
-              leading: const Icon(Icons.meeting_room_outlined),
+              leading: RoomIcon(vRoom),
               title: Text(vRoom),
               subtitle: vSheet.temp == null ? null : Text(vUnits.temp(vSheet.temp!)),
               trailing: const Icon(Icons.chevron_right),

@@ -7,6 +7,7 @@ import '../state/plan_devices.dart';
 import 'plan_device_marker.dart';
 import 'plan_device_sheet.dart';
 import 'plan_group_controls.dart';
+import 'room_icons_scope.dart';
 
 /// Feuille d'une zone d'une pièce : les appareils qui s'y trouvent et leurs commandes de groupe.
 Future<void> showZoneSheet(
@@ -60,7 +61,13 @@ class _ZoneSheet extends StatelessWidget {
                   vZone.name.isEmpty ? vTexts.housePlanZoneDefault(index + 1) : vZone.name,
                   style: Theme.of(pContext).textTheme.titleLarge,
                 ),
-                Text(vRoom.name),
+                Row(
+                  children: [
+                    RoomIcon(vRoom.name, size: 18),
+                    const SizedBox(width: 6),
+                    Expanded(child: Text(vRoom.name)),
+                  ],
+                ),
                 const SizedBox(height: 8),
                 PlanGroupControls(
                   infos: [

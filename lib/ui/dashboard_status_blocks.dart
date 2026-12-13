@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/home_status.dart';
 import '../logic/room_link.dart';
 import '../logic/why_cold.dart';
+import 'room_icons_scope.dart';
 import 'units_scope.dart';
 
 /// Une ligne d'état en tête de l'accueil : alertes en cours, clims allumées, poêle, tendance de la
@@ -111,6 +112,7 @@ class DashboardColdBlock extends StatelessWidget {
                 key: Key('dash-cold-${vRoom.room}'),
                 contentPadding: EdgeInsets.zero,
                 dense: true,
+                leading: RoomIcon(vRoom.room),
                 title: Text('${vRoom.room} · ${vUnits.temp(vRoom.temp)}'),
                 subtitle: vRoom.causes.isEmpty
                     ? null

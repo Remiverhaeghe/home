@@ -13,6 +13,7 @@ import 'plan_item_sheet.dart';
 import 'plan_scenes_row.dart';
 import 'plan_zone_sheet.dart';
 import 'plan_room_dialogs.dart';
+import 'room_icons_scope.dart';
 
 /// Feuille d'une pièce : nom, surface, zones, suppression.
 Future<void> showRoomSheet(
@@ -120,7 +121,15 @@ class _RoomSheet extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(vRoom.name, style: Theme.of(pContext).textTheme.titleLarge),
+                Row(
+                  children: [
+                    RoomIcon(vRoom.name, size: 26),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(vRoom.name, style: Theme.of(pContext).textTheme.titleLarge),
+                    ),
+                  ],
+                ),
                 Text(vTexts.housePlanArea(vRoom.area.toStringAsFixed(1))),
                 ListTile(
                   key: const Key('plan-ceiling'),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/boost.dart';
+import 'room_icons_scope.dart';
 import 'units_scope.dart';
 import 'value_slider.dart';
 
@@ -58,7 +59,13 @@ class _BoostDialogState extends State<_BoostDialog> {
     final vActive = widget.active;
 
     return AlertDialog(
-      title: Text(vTexts.boostTitle(widget.room)),
+      title: Row(
+        children: [
+          RoomIcon(widget.room, size: 24),
+          const SizedBox(width: 8),
+          Expanded(child: Text(vTexts.boostTitle(widget.room))),
+        ],
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
