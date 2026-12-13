@@ -26,5 +26,11 @@ Future<Widget> buildDemoApp(DateTime pNow) async {
   final vPlan = HousePlanController(MemoryHousePlanStore());
   await vPlan.load(seed: vHouse.house);
 
-  return HomeApp(demo: true, startTab: 0, controller: vSensors, houseController: vHouse, housePlan: vPlan);
+  return HomeApp(
+    demo: true,
+    startTab: 0,
+    controller: vSensors,
+    houseController: vHouse,
+    housePlan: vPlan,
+  );
 }

@@ -598,21 +598,23 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     builder: (pContext, pChild) => _demoBanner(
       pContext,
       MediaQuery(
-      data: MediaQuery.of(pContext).copyWith(
-        textScaler: TextScaler.linear(MediaQuery.textScalerOf(pContext).scale(1) * pLook.textScale),
-      ),
-      child: UnitsScope(
-        units: Units(
-          temperature: pLook.temperatureUnit,
-          clock12h: pLook.clock12h,
-          pLocale: pLook.language.code,
+        data: MediaQuery.of(pContext).copyWith(
+          textScaler: TextScaler.linear(
+            MediaQuery.textScalerOf(pContext).scale(1) * pLook.textScale,
+          ),
         ),
-        child: _withRoomIcons(
-          widget.placeList == null
-              ? _guarded(pChild!)
-              : PlaceListScope(controller: widget.placeList!, child: _guarded(pChild!)),
+        child: UnitsScope(
+          units: Units(
+            temperature: pLook.temperatureUnit,
+            clock12h: pLook.clock12h,
+            pLocale: pLook.language.code,
+          ),
+          child: _withRoomIcons(
+            widget.placeList == null
+                ? _guarded(pChild!)
+                : PlaceListScope(controller: widget.placeList!, child: _guarded(pChild!)),
+          ),
         ),
-      ),
       ),
     ),
     locale: Locale(pLook.language.code),
