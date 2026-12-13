@@ -99,8 +99,10 @@ void main() {
   });
 
   group('historique récupéré en arrière-plan', () {
-    PendingReading kept(DateTime pAt) =>
-        PendingReading(sensor: 'Salon', reading: Reading(at: pAt, temp: 19, humidity: 55));
+    PendingReading kept(DateTime pAt) => PendingReading(
+      sensor: 'Salon',
+      reading: Reading(at: pAt, temp: 19, humidity: 55),
+    );
 
     test('il se glisse à sa place dans le temps, sans doublon', () async {
       final vStore = MemorySensorStore([

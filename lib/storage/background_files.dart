@@ -463,7 +463,11 @@ class BackgroundFiles {
     if (pLines.isEmpty) {
       return;
     }
-    await _historyPending.writeAsString('${pLines.join('\n')}\n', mode: FileMode.append, flush: true);
+    await _historyPending.writeAsString(
+      '${pLines.join('\n')}\n',
+      mode: FileMode.append,
+      flush: true,
+    );
   }
 
   /// Historique récupéré, retiré du fichier : même méthode que [takePending].

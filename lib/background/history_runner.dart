@@ -70,7 +70,9 @@ Future<int> fetchHistoryIfDue({
       continue;
     }
     final vReadings = readingsFromProbe(vLines, tp357sWindows, pNow);
-    await pFiles.appendHistory([for (final vReading in vReadings) pendingLine(vDevice.name, vReading)]);
+    await pFiles.appendHistory([
+      for (final vReading in vReadings) pendingLine(vDevice.name, vReading),
+    ]);
     rCount += vReadings.length;
   }
   if (vAll) {

@@ -27,7 +27,10 @@ void main() {
     addTearDown(pTester.view.reset);
     final vFiles = BackgroundFiles(vFolder);
     await pTester.pumpWidget(localized(Scaffold(body: HistoryScheduleSection(files: vFiles))));
-    await settle(pTester, () => find.byKey(const Key('history-schedule-switch')).evaluate().isNotEmpty);
+    await settle(
+      pTester,
+      () => find.byKey(const Key('history-schedule-switch')).evaluate().isNotEmpty,
+    );
 
     expect(find.byKey(const Key('history-schedule-hour')), findsNothing);
     await pTester.runAsync(
