@@ -493,10 +493,8 @@ class BackgroundFiles {
     }
     final vTaking = File('${_historyPending.path}.lecture');
     await _historyPending.rename(vTaking.path);
-    final vText = await vTaking.readAsString();
-    await vTaking.delete();
 
-    return parsePending(vText);
+    return parsePending(await _readSettled(vTaking));
   }
 
   Future<bool> eveningEnabled() => _eveningOn.exists();
@@ -608,9 +606,25 @@ class BackgroundFiles {
     }
     final vTaking = File('${_pending.path}.lecture');
     await _pending.rename(vTaking.path);
-    final vText = await vTaking.readAsString();
-    await vTaking.delete();
 
-    return parsePending(vText);
+    return parsePending(await _readSettled(vTaking));
+  }
+
+  /// Lit puis supprime un fichier venant d'être renommé. Un ajout ouvert juste avant le
+  /// renommage écrit encore dans ce fichier : on relit après une courte pause, jusqu'à ce que sa
+  /// taille ne bouge plus, pour ne rien perdre.
+  Future<String> _readSettled(File pFile) async {
+    var vText = await pFile.readAsString();
+    for (var vRound = 0; vRound < 5; vRound++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      final vAgain = await pFile.readAsString();
+      if (vAgain.length == vText.length) {
+        break;
+      }
+      vText = vAgain;
+    }
+    await pFile.delete();
+
+    return vText;
   }
 }
