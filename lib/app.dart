@@ -111,6 +111,7 @@ class HomeApp extends StatefulWidget {
     this.xiaomiLink,
     this.probeStore,
     this.firstRun = false,
+    this.demo = false,
     this.startTab = 0,
     this.dashboardPrefs,
     this.windowRules,
@@ -118,6 +119,9 @@ class HomeApp extends StatefulWidget {
   });
 
   final SensorsController controller;
+
+  /// Démo web : un bandeau rappelle que les données sont fictives.
+  final bool demo;
 
   /// Onglet ouvert au démarrage : 0 accueil, 1 capteurs, 2 réglages.
   final int startTab;
@@ -567,6 +571,17 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     );
   }
 
+  /// Bandeau « démo » en coin sur la démo web, rien ailleurs.
+  Widget _demoBanner(BuildContext pContext, Widget pChild) => widget.demo
+      ? Banner(
+          message: AppLocalizations.of(pContext).firstRunDemoBanner,
+          location: BannerLocation.topEnd,
+          textDirection: TextDirection.ltr,
+          layoutDirection: TextDirection.ltr,
+          child: pChild,
+        )
+      : pChild;
+
   Widget _app(AppearanceSettings pLook) => MaterialApp(
     onGenerateTitle: (pContext) => AppLocalizations.of(pContext).appTitle,
     theme: buildTheme(pBrightness: Brightness.light, pContrast: pLook.highContrast),
@@ -580,20 +595,25 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
             ? ThemeMode.dark
             : ThemeMode.light,
     },
-    builder: (pContext, pChild) => MediaQuery(
-      data: MediaQuery.of(pContext).copyWith(
-        textScaler: TextScaler.linear(MediaQuery.textScalerOf(pContext).scale(1) * pLook.textScale),
-      ),
-      child: UnitsScope(
-        units: Units(
-          temperature: pLook.temperatureUnit,
-          clock12h: pLook.clock12h,
-          pLocale: pLook.language.code,
+    builder: (pContext, pChild) => _demoBanner(
+      pContext,
+      MediaQuery(
+        data: MediaQuery.of(pContext).copyWith(
+          textScaler: TextScaler.linear(
+            MediaQuery.textScalerOf(pContext).scale(1) * pLook.textScale,
+          ),
         ),
-        child: _withRoomIcons(
-          widget.placeList == null
-              ? _guarded(pChild!)
-              : PlaceListScope(controller: widget.placeList!, child: _guarded(pChild!)),
+        child: UnitsScope(
+          units: Units(
+            temperature: pLook.temperatureUnit,
+            clock12h: pLook.clock12h,
+            pLocale: pLook.language.code,
+          ),
+          child: _withRoomIcons(
+            widget.placeList == null
+                ? _guarded(pChild!)
+                : PlaceListScope(controller: widget.placeList!, child: _guarded(pChild!)),
+          ),
         ),
       ),
     ),
