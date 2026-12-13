@@ -95,12 +95,14 @@ class _TourScreenState extends State<TourScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Opacity(
-                  opacity: _page == 0 ? 0 : 1,
-                  child: TextButton(
-                    key: const Key('tour-back'),
-                    onPressed: _page == 0 ? null : () => _go(_page - 1),
-                    child: ActionLabel(Icons.arrow_back, vTexts.tourBack),
+                Flexible(
+                  child: Opacity(
+                    opacity: _page == 0 ? 0 : 1,
+                    child: TextButton(
+                      key: const Key('tour-back'),
+                      onPressed: _page == 0 ? null : () => _go(_page - 1),
+                      child: ActionLabel(Icons.arrow_back, vTexts.tourBack),
+                    ),
                   ),
                 ),
                 Flexible(
@@ -111,10 +113,12 @@ class _TourScreenState extends State<TourScreen> {
                     textAlign: TextAlign.center,
                   ),
                 ),
-                FilledButton(
-                  key: const Key('tour-next'),
-                  onPressed: vLast ? () => Navigator.pop(pContext) : () => _go(_page + 1),
-                  child: Text(vLast ? vTexts.tourDone : vTexts.tourNext),
+                Flexible(
+                  child: FilledButton(
+                    key: const Key('tour-next'),
+                    onPressed: vLast ? () => Navigator.pop(pContext) : () => _go(_page + 1),
+                    child: Text(vLast ? vTexts.tourDone : vTexts.tourNext),
+                  ),
                 ),
               ],
             ),
