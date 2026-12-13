@@ -128,46 +128,49 @@ class _AboutDetailSectionState extends State<AboutDetailSection> {
                 leading: const Icon(Icons.article_outlined),
                 title: Text(vTexts.journalShow(vAll.isEmpty ? 1 : vAll.length)),
                 children: [
-                if (vAll.isNotEmpty) ...[
-                  TextField(
-                    key: const Key('journal-search'),
-                    decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.search),
-                      labelText: vTexts.journalSearch,
+                  if (vAll.isNotEmpty) ...[
+                    TextField(
+                      key: const Key('journal-search'),
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(Icons.search),
+                        labelText: vTexts.journalSearch,
+                      ),
+                      onChanged: (pValue) => setState(() => _query = pValue),
                     ),
-                    onChanged: (pValue) => setState(() => _query = pValue),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final vTopic in journalTopics(vAll))
-                        FilterChip(
-                          key: Key('journal-topic-$vTopic'),
-                          label: Text(vTopic),
-                          selected: _topics.contains(vTopic),
-                          onSelected: (pOn) => _toggleTopic(vTopic, pOn: pOn),
-                        ),
-                    ],
-                  ),
-                  if (vFiltered)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(vTexts.journalCount(vShown.length, vAll.length)),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (final vTopic in journalTopics(vAll))
+                          FilterChip(
+                            key: Key('journal-topic-$vTopic'),
+                            label: Text(vTopic),
+                            selected: _topics.contains(vTopic),
+                            onSelected: (pOn) => _toggleTopic(vTopic, pOn: pOn),
+                          ),
+                      ],
                     ),
-                  const SizedBox(height: 8),
-                ],
-                if (vText.isEmpty)
-                  Text(vTexts.aboutDetailEmpty)
-                else if (vAll.isEmpty)
-                  SelectableText(vText, style: const TextStyle(fontFamily: 'monospace', fontSize: 12))
-                else if (vShown.isEmpty)
-                  Text(vTexts.journalNothing)
-                else
-                  SelectableText(
-                    journalText(vShown),
-                    style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-                  ),
+                    if (vFiltered)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(vTexts.journalCount(vShown.length, vAll.length)),
+                      ),
+                    const SizedBox(height: 8),
+                  ],
+                  if (vText.isEmpty)
+                    Text(vTexts.aboutDetailEmpty)
+                  else if (vAll.isEmpty)
+                    SelectableText(
+                      vText,
+                      style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                    )
+                  else if (vShown.isEmpty)
+                    Text(vTexts.journalNothing)
+                  else
+                    SelectableText(
+                      journalText(vShown),
+                      style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                    ),
                 ],
               )
             else
