@@ -36,7 +36,7 @@ Future<void> _loadFonts() async {
   }
   await vRoboto.load();
   final vIcons = FontLoader('MaterialIcons')
-    ..addFont(Future.value(vRead(vFiles.firstWhere((pFile) => vNamed(pFile, 'materialicons')))));
+    ..addFont(Future.value(vRead(vFiles.firstWhere((pFile) => vNamed(pFile, 'materialicons-regular')))));
   await vIcons.load();
 }
 

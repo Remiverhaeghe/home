@@ -1,0 +1,1 @@
+Captures d'écran : la police d'icônes se choisit par son nom exact (`MaterialIcons-Regular`) ; selon l'ordre du dossier de polices, une variante pouvait être prise et les captures du README montraient des carrés à la place des icônes.
