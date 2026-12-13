@@ -139,7 +139,7 @@ class _DashboardAlertsBlockState extends State<DashboardAlertsBlock> {
     final vSensor = widget.sensors.firstWhere((pSensor) => pSensor.name == pName);
     final vRoom = widget.house.placeOf(pName).room.trim();
 
-    return vRoom.isEmpty ? vSensor.label : '$vRoom (${vSensor.title})';
+    return vRoom.isEmpty ? (vSensor.label ?? vSensor.title) : '$vRoom (${vSensor.title})';
   }
 
   @override
