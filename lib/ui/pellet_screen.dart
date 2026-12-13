@@ -72,7 +72,10 @@ class _PelletScreenState extends State<PelletScreen> {
       builder: (pDialog) => AlertDialog(
         content: Text(vTexts.pelletRemoveConfirm(vName)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(pDialog, false), child: ActionLabel(Icons.close, vTexts.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(pDialog, false),
+            child: ActionLabel(Icons.close, vTexts.cancel),
+          ),
           FilledButton(
             onPressed: () => Navigator.pop(pDialog, true),
             child: ActionLabel(Icons.delete_outline, vTexts.pelletRemove),
@@ -133,7 +136,10 @@ class _PelletScreenState extends State<PelletScreen> {
                   children: [
                     Text(vTexts.pelletEmpty, textAlign: TextAlign.center),
                     const SizedBox(height: 16),
-                    FilledButton(onPressed: _setup, child: ActionLabel(Icons.add, vTexts.pelletAdd)),
+                    FilledButton(
+                      onPressed: _setup,
+                      child: ActionLabel(Icons.add, vTexts.pelletAdd),
+                    ),
                   ],
                 ),
               ),
@@ -275,7 +281,10 @@ class _SetupDialogState extends State<_SetupDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           onPressed: () => Navigator.pop(
             pContext,

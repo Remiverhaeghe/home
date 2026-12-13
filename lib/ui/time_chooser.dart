@@ -66,7 +66,10 @@ class _TimeSheetState extends State<_TimeSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+                TextButton(
+                  onPressed: () => Navigator.pop(pContext),
+                  child: ActionLabel(Icons.close, vTexts.cancel),
+                ),
                 const SizedBox(width: 8),
                 FilledButton(
                   key: const Key('time-confirm'),

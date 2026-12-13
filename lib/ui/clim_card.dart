@@ -128,8 +128,14 @@ class ClimCard extends StatelessWidget {
       builder: (pDialog) => AlertDialog(
         content: Text(vTexts.acRemoveConfirm(name)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(pDialog, false), child: ActionLabel(Icons.close, vTexts.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(pDialog, true), child: ActionLabel(Icons.delete_outline, vTexts.acRemove)),
+          TextButton(
+            onPressed: () => Navigator.pop(pDialog, false),
+            child: ActionLabel(Icons.close, vTexts.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(pDialog, true),
+            child: ActionLabel(Icons.delete_outline, vTexts.acRemove),
+          ),
         ],
       ),
     );

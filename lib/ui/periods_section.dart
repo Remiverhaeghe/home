@@ -95,7 +95,10 @@ class _SplitDialogState extends State<_SplitDialog> {
         decoration: InputDecoration(hintText: vTexts.periodsSplitHint),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           onPressed: () => Navigator.pop(pContext, _field.text),
           child: ActionLabel(Icons.call_split, vTexts.periodsSplit),

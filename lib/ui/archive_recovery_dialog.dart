@@ -35,7 +35,10 @@ class _ArchiveRecoveryDialogState extends State<ArchiveRecoveryDialog> {
         decoration: InputDecoration(labelText: vTexts.archiveKeyField),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           key: const Key('archive-recovery-ok'),
           onPressed: () {

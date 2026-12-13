@@ -51,7 +51,10 @@ class _BackupChoiceDialogState extends State<BackupChoiceDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           onPressed: _chosen.isEmpty ? null : () => Navigator.pop(pContext, _chosen),
           child: ActionLabel(Icons.check, vTexts.backupRestoreGo),

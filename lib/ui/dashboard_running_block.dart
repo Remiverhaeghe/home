@@ -158,7 +158,10 @@ class DashboardRunningBlock extends StatelessWidget {
                     TextButton(
                       key: Key('dash-stopped-${vInfo.ref}-on'),
                       onPressed: () => _turnOn(pContext, vTexts, vInfo),
-                      child: ActionLabel(Icons.play_arrow, vTexts.dashRunningTurnOn(vUnits.temp(turnOnSetpoint))),
+                      child: ActionLabel(
+                        Icons.play_arrow,
+                        vTexts.dashRunningTurnOn(vUnits.temp(turnOnSetpoint)),
+                      ),
                     ),
                   ],
                 ),

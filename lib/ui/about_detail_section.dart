@@ -155,8 +155,14 @@ class _AboutDetailSectionState extends State<AboutDetailSection> {
                     label: Text(vTexts.journalSaveRecent(recentJournalMinutes)),
                   ),
                 if (vText.isNotEmpty)
-                  OutlinedButton(onPressed: _clear, child: ActionLabel(Icons.delete_outline, vTexts.aboutClear)),
-                OutlinedButton(onPressed: _reload, child: ActionLabel(Icons.refresh, vTexts.aboutDetailReload)),
+                  OutlinedButton(
+                    onPressed: _clear,
+                    child: ActionLabel(Icons.delete_outline, vTexts.aboutClear),
+                  ),
+                OutlinedButton(
+                  onPressed: _reload,
+                  child: ActionLabel(Icons.refresh, vTexts.aboutDetailReload),
+                ),
               ],
             ),
           ],

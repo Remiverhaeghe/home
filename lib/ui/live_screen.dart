@@ -277,7 +277,10 @@ class _LiveScreenState extends State<LiveScreen> {
               title: Text(vDevice.name),
               trailing: vDevice.id == vFollowed?.id
                   ? const Icon(Icons.bluetooth_connected)
-                  : TextButton(onPressed: () => _follow(vDevice), child: ActionLabel(Icons.play_arrow, vTexts.liveFollow)),
+                  : TextButton(
+                      onPressed: () => _follow(vDevice),
+                      child: ActionLabel(Icons.play_arrow, vTexts.liveFollow),
+                    ),
             ),
         ],
       ),

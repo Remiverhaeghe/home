@@ -55,7 +55,10 @@ class _WakeDialogState extends State<_WakeDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.scheduleCancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.scheduleCancel),
+        ),
         FilledButton(
           key: const Key('wake-confirm'),
           onPressed: _chosen.isEmpty ? null : () => Navigator.pop(pContext, {..._chosen}),

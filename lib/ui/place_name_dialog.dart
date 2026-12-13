@@ -45,7 +45,10 @@ class _PlaceNameDialogState extends State<_PlaceNameDialog> {
         decoration: InputDecoration(labelText: vTexts.placeListName),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           key: const Key('place-name-save'),
           onPressed: () => Navigator.pop(pContext, _name.text),

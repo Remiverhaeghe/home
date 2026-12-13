@@ -250,7 +250,10 @@ class _SlotDialogState extends State<_SlotDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.scheduleCancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.scheduleCancel),
+        ),
         FilledButton(
           onPressed: _days.isEmpty
               ? null
@@ -319,7 +322,10 @@ class _CopyDayDialogState extends State<_CopyDayDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.scheduleCancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.scheduleCancel),
+        ),
         FilledButton(
           key: const Key('copy-confirm'),
           onPressed: _to.isEmpty

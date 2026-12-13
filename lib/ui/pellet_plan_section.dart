@@ -155,7 +155,10 @@ class _StockDialogState extends State<_StockDialog> {
         decoration: InputDecoration(labelText: vTexts.pelletStockBags),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         TextButton(
           onPressed: () => Navigator.pop(pContext, -1.0),
           child: ActionLabel(Icons.delete_outline, vTexts.pelletStockClear),

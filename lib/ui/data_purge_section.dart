@@ -31,7 +31,10 @@ class DataPurgeSection extends StatelessWidget {
         title: Text(vTexts.dataPurgeTitle),
         content: Text(vTexts.dataPurgeConfirm(purgeKeepDays)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(pDialog, false), child: ActionLabel(Icons.close, vTexts.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(pDialog, false),
+            child: ActionLabel(Icons.close, vTexts.cancel),
+          ),
           FilledButton(
             key: const Key('purge-confirm'),
             onPressed: () => Navigator.pop(pDialog, true),

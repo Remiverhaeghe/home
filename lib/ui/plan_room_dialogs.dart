@@ -122,7 +122,10 @@ class _RoomDialogState extends State<_RoomDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           key: const Key('plan-dialog-save'),
           onPressed: _choice == null ? null : () => Navigator.pop(pContext, _choice),
@@ -222,7 +225,10 @@ class _ZoneDialogState extends State<_ZoneDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           key: const Key('plan-dialog-save'),
           onPressed: _choice == null ? null : () => Navigator.pop(pContext, _choice),
@@ -271,7 +277,10 @@ class _NameDialogState extends State<_NameDialog> {
         autofocus: true,
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           key: const Key('plan-dialog-save'),
           onPressed: () => Navigator.pop(pContext, _name.text),
@@ -291,7 +300,10 @@ Future<bool> confirmDialog(BuildContext pContext, String pMessage, String pActio
         builder: (pDialog) => AlertDialog(
           content: Text(pMessage),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(pDialog, false), child: ActionLabel(Icons.close, vTexts.cancel)),
+            TextButton(
+              onPressed: () => Navigator.pop(pDialog, false),
+              child: ActionLabel(Icons.close, vTexts.cancel),
+            ),
             FilledButton(
               key: const Key('plan-confirm'),
               onPressed: () => Navigator.pop(pDialog, true),

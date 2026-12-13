@@ -391,7 +391,10 @@ class _AddDialogState extends State<_AddDialog> {
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           onPressed: () => Navigator.pop(pContext, (host: _host.text, name: _name.text)),
           child: ActionLabel(Icons.check, vTexts.save),

@@ -119,7 +119,10 @@ class _BoostDialogState extends State<_BoostDialog> {
             onPressed: () => Navigator.pop(pContext, (kind: null, temp: _temp, minutes: _minutes)),
             child: ActionLabel(Icons.stop, vTexts.boostStop),
           ),
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           onPressed: () => Navigator.pop(pContext, (kind: _kind, temp: _temp, minutes: _minutes)),
           child: ActionLabel(Icons.play_arrow, vTexts.boostStart),

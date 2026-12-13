@@ -39,7 +39,10 @@ class _SiteBudgetPlannedDialogState extends State<SiteBudgetPlannedDialog> {
         decoration: InputDecoration(labelText: vTexts.siteBudgetPlannedLabel),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         TextButton(
           key: const Key('budget-planned-save'),
           onPressed: () {

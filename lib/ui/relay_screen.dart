@@ -61,7 +61,10 @@ class RelayScreen extends StatelessWidget {
           title: Text(vTexts.relayConfirmTitle),
           content: Text(vTexts.relayConfirmBody(pButton.name)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(pDialog, false), child: ActionLabel(Icons.close, vTexts.cancel)),
+            TextButton(
+              onPressed: () => Navigator.pop(pDialog, false),
+              child: ActionLabel(Icons.close, vTexts.cancel),
+            ),
             FilledButton(
               onPressed: () => Navigator.pop(pDialog, true),
               child: ActionLabel(Icons.check, vTexts.relayConfirmGo),
@@ -95,7 +98,10 @@ class RelayScreen extends StatelessWidget {
       builder: (pDialog) => AlertDialog(
         content: Text(vTexts.relayRemoveConfirm(pButton.name)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(pDialog, false), child: ActionLabel(Icons.close, vTexts.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(pDialog, false),
+            child: ActionLabel(Icons.close, vTexts.cancel),
+          ),
           FilledButton(
             onPressed: () => Navigator.pop(pDialog, true),
             child: ActionLabel(Icons.delete_outline, vTexts.relayRemove),
@@ -417,7 +423,10 @@ class _AddDialogState extends State<_AddDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           onPressed: () => Navigator.pop(
             pContext,

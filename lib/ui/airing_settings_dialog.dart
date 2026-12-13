@@ -79,7 +79,10 @@ class _AiringSettingsDialogState extends State<_AiringSettingsDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         TextButton(
           key: const Key('airing-save'),
           // Tous cochés revient à « tous les Velux », y compris ceux ajoutés plus tard

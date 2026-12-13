@@ -84,7 +84,10 @@ class _ErrorLogViewState extends State<ErrorLogView> {
                     onPressed: () => _save(vText, pAnonymous: true),
                     child: ActionLabel(Icons.upload, vTexts.aboutSaveAnonymous),
                   ),
-                  OutlinedButton(onPressed: _clear, child: ActionLabel(Icons.delete_outline, vTexts.aboutClear)),
+                  OutlinedButton(
+                    onPressed: _clear,
+                    child: ActionLabel(Icons.delete_outline, vTexts.aboutClear),
+                  ),
                 ],
               ),
             ],

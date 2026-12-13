@@ -209,7 +209,10 @@ class HeatingReportScreen extends StatelessWidget {
                 HeatReadyCard(ac: ac, plan: plan!, sensors: sensors!, now: vNow),
               Align(
                 alignment: Alignment.centerRight,
-                child: TextButton(onPressed: () => _edit(pContext), child: ActionLabel(Icons.check, vTexts.heatingSet)),
+                child: TextButton(
+                  onPressed: () => _edit(pContext),
+                  child: ActionLabel(Icons.check, vTexts.heatingSet),
+                ),
               ),
             ],
           );
@@ -412,7 +415,10 @@ class _HeatingDialogState extends State<_HeatingDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           onPressed: () => Navigator.pop<_HeatingChoice>(pContext, (
             kwByHost: {

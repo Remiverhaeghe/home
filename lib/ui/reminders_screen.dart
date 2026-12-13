@@ -260,7 +260,10 @@ class _ReminderDialogState extends State<_ReminderDialog> {
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         TextButton(
           key: const Key('reminder-save'),
           onPressed: () {

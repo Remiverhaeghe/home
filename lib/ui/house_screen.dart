@@ -110,7 +110,10 @@ class _HouseScreenState extends State<HouseScreen> {
             children: [
               FilledButton(onPressed: _save, child: ActionLabel(Icons.check, vTexts.save)),
               const SizedBox(width: 12),
-              TextButton(onPressed: _clear, child: ActionLabel(Icons.delete_outline, vTexts.houseClear)),
+              TextButton(
+                onPressed: _clear,
+                child: ActionLabel(Icons.delete_outline, vTexts.houseClear),
+              ),
             ],
           ),
           if (widget.weather != null)
@@ -410,7 +413,10 @@ class _PlaceDialogState extends State<_PlaceDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           onPressed: () => Navigator.pop(
             pContext,

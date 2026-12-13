@@ -352,7 +352,10 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
           const SizedBox(height: 12),
           Text(vTexts.diagnosticCount(_count)),
           if (_lines.isNotEmpty)
-            TextButton(onPressed: () => _copy(pContext), child: ActionLabel(Icons.copy, vTexts.diagnosticCopy)),
+            TextButton(
+              onPressed: () => _copy(pContext),
+              child: ActionLabel(Icons.copy, vTexts.diagnosticCopy),
+            ),
           if (_lines.isNotEmpty && _bridgeStore != null)
             TextButton(
               key: const Key('diagnostic-send-pc'),

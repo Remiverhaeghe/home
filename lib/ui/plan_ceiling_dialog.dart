@@ -115,7 +115,10 @@ class _CeilingDialogState extends State<_CeilingDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         if (widget.current != null)
           TextButton(
             key: const Key('plan-ceiling-clear'),

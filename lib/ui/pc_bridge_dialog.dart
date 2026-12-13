@@ -92,7 +92,10 @@ class _PcBridgeDialogState extends State<_PcBridgeDialog> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(pContext),
+            child: ActionLabel(Icons.close, vTexts.cancel),
+          ),
           FilledButton(
             key: const Key('pc-save'),
             onPressed: _value.isValid ? () => Navigator.pop(pContext, _value) : null,

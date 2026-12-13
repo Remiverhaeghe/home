@@ -55,7 +55,10 @@ class _ArchiveKeyDialogState extends State<ArchiveKeyDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext, false), child: ActionLabel(Icons.close, vTexts.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext, false),
+          child: ActionLabel(Icons.close, vTexts.cancel),
+        ),
         FilledButton(
           key: const Key('archive-key-confirm'),
           onPressed: _noted ? () => Navigator.pop(pContext, true) : null,

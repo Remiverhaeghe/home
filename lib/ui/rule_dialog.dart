@@ -323,7 +323,10 @@ class RuleDialogState extends State<RuleDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(pContext), child: ActionLabel(Icons.close, vTexts.scheduleCancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(pContext),
+          child: ActionLabel(Icons.close, vTexts.scheduleCancel),
+        ),
         FilledButton(onPressed: _save, child: ActionLabel(Icons.check, vTexts.scheduleSave)),
       ],
     );
