@@ -1,0 +1,1 @@
+Onecta : deux enregistrements de `onecta.json` en même temps ne se disputent plus le fichier temporaire (erreur « Cannot rename file » vue dans le journal d'erreurs) ; les écritures passent l'une après l'autre.
