@@ -85,6 +85,18 @@ void main() {
 
       expect(vSummary.body, isNot(contains('par rapport')));
     });
+
+    test('les capteurs à la limite en signal sont cités, sinon rien', () {
+      final vSensors = [
+        Sensor(name: 'Salon', readings: [at(vNow.subtract(const Duration(days: 1)), 20)]),
+      ];
+
+      final vWith = buildWeeklySummary(vSensors, vHouse, vNow, pBorderline: ['Cave', 'Salon'])!;
+      final vWithout = buildWeeklySummary(vSensors, vHouse, vNow)!;
+
+      expect(vWith.body, contains('Signal à la limite depuis plusieurs jours : Cave, Salon.'));
+      expect(vWithout.body, isNot(contains('Signal à la limite')));
+    });
   });
 
   test('le bilan du lundi ne part que le lundi', () {
