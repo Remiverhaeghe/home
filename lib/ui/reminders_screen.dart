@@ -111,7 +111,10 @@ class _RemindersScreenState extends State<RemindersScreen> {
     final vMessenger = ScaffoldMessenger.of(pContext);
     final vTexts = AppLocalizations.of(pContext);
     final vJson = upkeepExportJson(pReminders, widget.clock());
-    final vSaved = await widget.saveFile('home-entretien.json', Uint8List.fromList(utf8.encode(vJson)));
+    final vSaved = await widget.saveFile(
+      'home-entretien.json',
+      Uint8List.fromList(utf8.encode(vJson)),
+    );
     if (vSaved) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.remindersShared)));
     }

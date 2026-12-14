@@ -37,9 +37,7 @@ void main() {
   });
 
   test('une périodicité courte vaut un mois au moins', () {
-    final vJson = export([
-      Reminder(name: 'Piles', everyDays: 7, lastDone: DateTime(2026, 12)),
-    ]);
+    final vJson = export([Reminder(name: 'Piles', everyDays: 7, lastDone: DateTime(2026, 12))]);
 
     expect((vJson['items'] as List).single['everyMonths'], 1);
   });

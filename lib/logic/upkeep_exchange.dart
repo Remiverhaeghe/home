@@ -16,7 +16,10 @@ String reminderSlug(String pName) {
     vBuffer.write(vIndex >= 0 ? vTo[vIndex] : vChar);
   }
 
-  return vBuffer.toString().replaceAll(RegExp('[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
+  return vBuffer
+      .toString()
+      .replaceAll(RegExp('[^a-z0-9]+'), '-')
+      .replaceAll(RegExp(r'^-+|-+$'), '');
 }
 
 /// Écrit les rappels au calendrier au format `jalon-echeances` (voir docs/echange-jalon.md). Les
