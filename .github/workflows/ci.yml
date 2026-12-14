@@ -50,6 +50,7 @@ jobs:
         run: |
           python3 -m unittest discover -s tool -p "test_taille*.py"
           python3 -m unittest discover -s tool -p "test_mutations.py"
+          python3 -m unittest discover -s tool -p "test_couverture*.py"
           python3 tool/taille_fichiers.py
 
       - name: Analyse du code
@@ -93,6 +94,16 @@ jobs:
               printf "Couverture de lib/logic : %.1f %% (%d lignes sur %d), minimum %d %%\n", vPercent, vCovered, vFound, vMin
               exit (vPercent < vMin)
             }' coverage/lcov.info
+
+      # Information seulement : les dossiers du moins couvert au plus couvert, dans le résumé
+      - name: Couverture par dossier
+        run: |
+          {
+            echo '### Couverture par dossier'
+            echo '```'
+            python3 tool/couverture_dossiers.py coverage/lcov.info
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
   # L'APK prend plus de vingt minutes : sur une PR, il ne se construit que si elle porte l'étiquette
   # « apk » (changement Kotlin, Gradle ou manifeste). Sur main et à la demande, toujours.
