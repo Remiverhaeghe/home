@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../background/background_control.dart';
 import '../ble/tp357_link.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../logic/house.dart';
 import '../logic/house_health.dart';
 import '../logic/read_health.dart';
 import '../logic/reading.dart';
@@ -35,6 +36,7 @@ class ReadingHealthScreen extends StatefulWidget {
     this.background,
     this.link,
     this.sensors = const [],
+    this.house,
     this.controller,
     this.detail,
     this.clock = DateTime.now,
@@ -52,6 +54,9 @@ class ReadingHealthScreen extends StatefulWidget {
 
   /// Capteurs, pour la carte des trous de relevé.
   final List<Sensor> sensors;
+
+  /// Maison : la section Signal réunit les capteurs par pièce.
+  final House? house;
 
   /// Journal détaillé, où la carte des trous cherche la cause d'un trou.
   final DetailLog? detail;
@@ -200,7 +205,7 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
                     );
                   },
                 ),
-              SignalSection(files: widget.files, clock: widget.clock),
+              SignalSection(files: widget.files, house: widget.house, clock: widget.clock),
               HistoryTriesSection(files: widget.files, clock: widget.clock),
               ResponseTimesSection(samples: _responses, now: vNow),
               FutureBuilder<String>(

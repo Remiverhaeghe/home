@@ -1883,6 +1883,7 @@
   "signalFair": "moyen",
   "signalWeak": "faible",
   "signalRelay": "À la limite depuis plusieurs jours : change le capteur de place, ou ajoute un téléphone relais.",
+  "signalNoRoom": "Sans pièce",
   "historyStateTitle": "Récupération planifiée de l'historique",
   "historyStateNever": "Pas encore réussie.",
   "historyStateDone": "Dernière réussite : le {date} à {time}",

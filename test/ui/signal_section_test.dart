@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/house.dart';
 import 'package:home/logic/read_health.dart';
 import 'package:home/logic/tp357.dart';
 import 'package:home/storage/background_files.dart';
@@ -99,5 +100,46 @@ void main() {
     }
 
     expect(find.textContaining('Cause probable : signal faible (-95 dBm)'), findsOneWidget);
+  });
+
+  testWidgets('avec la maison, les capteurs sont réunis par pièce, la plus faible en tête', (
+    pTester,
+  ) async {
+    final vFolder = Directory.systemTemp.createTempSync('home_signal_rooms');
+    addTearDown(() => vFolder.deleteSync(recursive: true));
+    final vFiles = BackgroundFiles(vFolder);
+    const vHouse = House(
+      places: {
+        'A': SensorPlace(room: 'Salon'),
+        'B': SensorPlace(room: 'Cave'),
+        'C': SensorPlace(room: 'Salon'),
+      },
+    );
+    await pTester.runAsync(() async {
+      await vFiles.noteSignal('A', -60, vNow.subtract(const Duration(hours: 1)));
+      await vFiles.noteSignal('B', -95, vNow.subtract(const Duration(hours: 1)));
+      await vFiles.noteSignal('C', -70, vNow.subtract(const Duration(hours: 1)));
+      await vFiles.noteSignal('D', -65, vNow.subtract(const Duration(hours: 1)));
+    });
+
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: SignalSection(files: vFiles, house: vHouse, clock: () => vNow),
+          ),
+        ),
+      ),
+    );
+    for (var vTry = 0; vTry < 40; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await pTester.pump();
+    }
+
+    double top(String pKey) => pTester.getTopLeft(find.byKey(Key(pKey))).dy;
+
+    expect(top('signal-room-Cave'), lessThan(top('signal-room-Salon')));
+    expect(top('signal-room-Salon'), lessThan(top('signal-room-')));
+    expect(find.text('Sans pièce'), findsOneWidget);
   });
 }
