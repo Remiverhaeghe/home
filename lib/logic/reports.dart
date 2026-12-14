@@ -102,6 +102,7 @@ DaySummary? buildWeeklySummary(
   House pHouse,
   DateTime pNow, {
   Units? pUnits,
+  List<String> pBorderline = const [],
 }) {
   final vUnits = pUnits ?? Units();
   final vWeekStart = pNow.subtract(const Duration(days: 7));
@@ -137,6 +138,7 @@ DaySummary? buildWeeklySummary(
     body: [
       vTexts.weeklyMean(vUnits.temp(vMean.mean), vCompare),
       vTexts.weeklyColdest(vColdest.$1, vUnits.temp(vColdest.$2)),
+      if (pBorderline.isNotEmpty) vTexts.weeklyBorderline(pBorderline.join(', ')),
     ].join(' '),
   );
 }
