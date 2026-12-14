@@ -154,6 +154,7 @@ La CI refuse une couverture de `lib/logic` sous 95 %.
 | Fichier | Contenu |
 |---|---|
 | [docs/echange-climat.md](docs/echange-climat.md) | Format du fichier d'échange avec Atelier |
+| [docs/echange-jalon.md](docs/echange-jalon.md) | Envoi de l'entretien à Jalon (format `jalon-echeances`) |
 | [docs/echange-chantier.md](docs/echange-chantier.md) | Échange des dépenses de chantier avec Atelier |
 | [docs/tp357.md](docs/tp357.md) | Ce que l'on sait du Bluetooth du TP357 et ce qui reste à vérifier |
 | [docs/daikin.md](docs/daikin.md) | API locale des climatisations Daikin, limites et points à vérifier |

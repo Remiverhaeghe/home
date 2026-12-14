@@ -1,0 +1,1 @@
+- Rappels d'entretien : « Envoyer l'entretien à Jalon » écrit `home-entretien.json` (format `jalon-echeances`, rappels au calendrier seulement), que Jalon relit sans doublon ; voir `docs/echange-jalon.md`.

@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -5,17 +8,25 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/maintenance_log.dart';
 import '../logic/pellet_runs.dart';
 import '../logic/reminders.dart';
+import '../logic/upkeep_exchange.dart';
 import '../storage/background_files.dart';
 import '../storage/maintenance_log_store.dart';
 import 'action_label.dart';
+import 'file_pickers.dart';
 
 /// Entretiens qui reviennent. Le service d'arrière-plan lit le même fichier et notifie ceux qui
 /// sont échus.
 class RemindersScreen extends StatefulWidget {
-  const RemindersScreen({super.key, required this.files, this.clock = DateTime.now});
+  const RemindersScreen({
+    super.key,
+    required this.files,
+    this.clock = DateTime.now,
+    this.saveFile = saveFileDialog,
+  });
 
   final BackgroundFiles files;
   final DateTime Function() clock;
+  final FileSaver saveFile;
 
   @override
   State<RemindersScreen> createState() => _RemindersScreenState();
@@ -96,13 +107,38 @@ class _RemindersScreenState extends State<RemindersScreen> {
     return vLeft == 0 ? pTexts.remindersToday : pTexts.remindersIn(vLeft);
   }
 
+  Future<void> _shareJalon(BuildContext pContext, List<Reminder> pReminders) async {
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vTexts = AppLocalizations.of(pContext);
+    final vJson = upkeepExportJson(pReminders, widget.clock());
+    final vSaved = await widget.saveFile(
+      'home-entretien.json',
+      Uint8List.fromList(utf8.encode(vJson)),
+    );
+    if (vSaved) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.remindersShared)));
+    }
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
     final vReminders = _reminders;
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.remindersTitle)),
+      appBar: AppBar(
+        title: Text(vTexts.remindersTitle),
+        actions: [
+          IconButton(
+            key: const Key('reminders-share-jalon'),
+            tooltip: vTexts.remindersShareJalon,
+            icon: const Icon(Icons.ios_share),
+            onPressed: vReminders == null || vReminders.isEmpty
+                ? null
+                : () => _shareJalon(pContext, vReminders),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         key: const Key('reminder-add'),
         tooltip: vTexts.remindersAdd,

@@ -1830,6 +1830,8 @@
   "readingIntervalAuto": "Automatique",
   "remindersOpen": "Rappels d'entretien",
   "remindersTitle": "Rappels d'entretien",
+  "remindersShareJalon": "Envoyer l'entretien à Jalon",
+  "remindersShared": "Fichier enregistré : ouvre-le dans Jalon.",
   "remindersEmpty": "Aucun rappel. Ajoute un entretien qui revient : filtres de clim, piles des capteurs, purge des radiateurs.",
   "remindersAdd": "Ajouter un rappel",
   "remindersName": "Entretien",

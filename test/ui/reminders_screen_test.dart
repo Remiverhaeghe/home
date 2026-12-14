@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -168,5 +170,37 @@ void main() {
     await open(pTester);
 
     expect(find.textContaining('5 h de marche de trop'), findsOneWidget);
+  });
+
+  testWidgets('envoyer à Jalon écrit le fichier d\'échange', (pTester) async {
+    await pTester.runAsync(
+      () => vFiles.saveReminders([
+        Reminder(name: 'Filtres clim', everyDays: 90, lastDone: DateTime(2026, 11, 2)),
+      ]),
+    );
+    String? vName;
+    String? vText;
+    await pTester.pumpWidget(
+      localized(
+        RemindersScreen(
+          files: vFiles,
+          clock: () => vNow,
+          saveFile: (pName, Uint8List pBytes) async {
+            vName = pName;
+            vText = utf8.decode(pBytes);
+
+            return true;
+          },
+        ),
+      ),
+    );
+    await settle(pTester);
+
+    await pTester.tap(find.byKey(const Key('reminders-share-jalon')));
+    await pTester.pump();
+
+    expect(vName, 'home-entretien.json');
+    expect(vText, contains('"id": "home:filtres-clim"'));
+    expect(find.textContaining('ouvre-le dans Jalon'), findsOneWidget);
   });
 }

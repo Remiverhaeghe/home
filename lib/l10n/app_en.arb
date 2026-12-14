@@ -1611,6 +1611,8 @@
   "readingIntervalAuto": "Automatic",
   "remindersOpen": "Maintenance reminders",
   "remindersTitle": "Maintenance reminders",
+  "remindersShareJalon": "Send maintenance to Jalon",
+  "remindersShared": "File saved: open it in Jalon.",
   "remindersEmpty": "No reminder. Add a recurring task: air conditioner filters, sensor batteries, radiator bleeding.",
   "remindersAdd": "Add a reminder",
   "remindersName": "Task",
