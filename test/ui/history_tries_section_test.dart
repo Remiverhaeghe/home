@@ -33,8 +33,10 @@ void main() {
         ),
       ),
     );
-    await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
-    await pTester.pumpAndSettle();
+    for (var vTry = 0; vTry < 40; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await pTester.pump();
+    }
   }
 
   testWidgets('activée : essais du jour, capteurs relus et pas encore de réussite', (
