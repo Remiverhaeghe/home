@@ -1732,6 +1732,8 @@
   "readingHealthStreak": "{count, plural, =1{1 missed round in a row} other{{count} missed rounds in a row}}",
   "readingHealthRate": "Success over 7 days: {percent} %",
   "readingHealthToday": "Today: {ok} succeeded, {missed} missed",
+  "readingHealthAway": "{count} rounds with no sensor at all: phone away from home, they do not count",
+  "@readingHealthAway": {"placeholders": {"count": {"type": "int"}}},
   "readingHealthLinkFragile": "Fragile link: fewer than six rounds out of ten succeeded today. Move the phone closer to the sensor, or check its battery.",
   "readingHealthLinkLost": "Unreachable for {count} rounds",
   "rangeTestTitle": "Range test",
