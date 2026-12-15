@@ -60,11 +60,7 @@ void main() {
       ReadCause.bluetoothOff,
       pTexts: vEnglish,
     );
-    final vSaver = outageNotice(
-      const Duration(hours: 3),
-      ReadCause.batterySaver,
-      pTexts: vEnglish,
-    );
+    final vSaver = outageNotice(const Duration(hours: 3), ReadCause.batterySaver, pTexts: vEnglish);
 
     expect(vOff.title, 'Bluetooth off: sensors are no longer read');
     expect(vOff.body, contains('20 min'));
