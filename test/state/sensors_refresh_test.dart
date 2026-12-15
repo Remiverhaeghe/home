@@ -193,39 +193,42 @@ void main() {
     expect(vText, contains('tour en'));
   });
 
-  test('à l\'ouverture, un tour en arrière-plan en cours fait attendre, puis ses mesures suffisent', () async {
-    final vController = SensorsController(MemorySensorStore());
-    final vLink = FakeTp357Link();
-    final vDetail = MemoryDetailLog(on: true);
-    final vNow = DateTime.now();
-    var vChecks = 0;
-    var vHeld = 0;
+  test(
+    'à l\'ouverture, un tour en arrière-plan en cours fait attendre, puis ses mesures suffisent',
+    () async {
+      final vController = SensorsController(MemorySensorStore());
+      final vLink = FakeTp357Link();
+      final vDetail = MemoryDetailLog(on: true);
+      final vNow = DateTime.now();
+      var vChecks = 0;
+      var vHeld = 0;
 
-    final vResult = await vController.refreshIfStale(
-      vLink,
-      vNow,
-      pDetail: vDetail,
-      pPoll: const Duration(milliseconds: 1),
-      pRoundRunning: () async {
-        vChecks++;
-        if (vChecks == 3) {
-          // Le tour se termine en rangeant une mesure récente
-          await vController.addLiveReading(
-            'TP357 (A1B2)',
-            Reading(at: vNow, temp: 20, humidity: 50),
-          );
-        }
+      final vResult = await vController.refreshIfStale(
+        vLink,
+        vNow,
+        pDetail: vDetail,
+        pPoll: const Duration(milliseconds: 1),
+        pRoundRunning: () async {
+          vChecks++;
+          if (vChecks == 3) {
+            // Le tour se termine en rangeant une mesure récente
+            await vController.addLiveReading(
+              'TP357 (A1B2)',
+              Reading(at: vNow, temp: 20, humidity: 50),
+            );
+          }
 
-        return vChecks < 3;
-      },
-      pHold: () async => vHeld++,
-    );
+          return vChecks < 3;
+        },
+        pHold: () async => vHeld++,
+      );
 
-    expect(vResult, isNull);
-    expect(vHeld, 0);
-    expect(vDetail.text, contains('relevé en arrière-plan en cours : attente de sa fin'));
-    expect(vDetail.text, contains('mesures récentes, pas de connexion'));
-  });
+      expect(vResult, isNull);
+      expect(vHeld, 0);
+      expect(vDetail.text, contains('relevé en arrière-plan en cours : attente de sa fin'));
+      expect(vDetail.text, contains('mesures récentes, pas de connexion'));
+    },
+  );
 
   test('l\'actualisation tient le Bluetooth le temps de se connecter, et le rend', () async {
     final vController = SensorsController(MemorySensorStore());

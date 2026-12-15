@@ -142,10 +142,8 @@ class ReadHealth {
       ReadHealth({...sensors, pName: of(pName).record(pAt, pOk: pOk)}, resets);
 
   /// Tour où aucun des capteurs [pNames] n'a répondu : il ne compte pas contre leur liaison.
-  ReadHealth markAway(Iterable<String> pNames, DateTime pAt) => ReadHealth({
-    ...sensors,
-    for (final vName in pNames) vName: of(vName).markAway(pAt),
-  }, resets);
+  ReadHealth markAway(Iterable<String> pNames, DateTime pAt) =>
+      ReadHealth({...sensors, for (final vName in pNames) vName: of(vName).markAway(pAt)}, resets);
 }
 
 String readHealthJson(ReadHealth pHealth) => jsonEncode({
