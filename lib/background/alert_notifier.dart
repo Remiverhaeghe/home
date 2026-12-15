@@ -4,7 +4,9 @@ import 'dart:ui' show DartPluginRegistrant;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../logic/alert_texts.dart';
 import '../logic/alerts.dart';
+import 'background_units.dart';
 import 'notification_actions.dart';
 
 /// Réponse à un bouton d'une notification d'alerte : la demande est notée dans la boîte aux lettres,
@@ -72,13 +74,19 @@ class LocalAlertNotifier implements AlertNotifier {
       return;
     }
     await _init();
+    final vUnits = await backgroundUnits(await getApplicationDocumentsDirectory());
+    final vTexts = AlertTexts.of(vUnits.locale);
     for (final vAlert in pAlerts) {
       await _plugin.show(
         id: notificationId(vAlert),
-        title: alertTitle(vAlert),
-        body: alertSummary([vAlert]),
+        title: alertTitle(vAlert, pTexts: vTexts),
+        body: alertSummary([vAlert], pUnits: vUnits),
         notificationDetails: NotificationDetails(
-          android: withAlertButtons(alertChannel(alertLevel(vAlert.kind, pLevels)), vAlert.kind),
+          android: withAlertButtons(
+            alertChannel(alertLevel(vAlert.kind, pLevels)),
+            vAlert.kind,
+            pTexts: vTexts,
+          ),
         ),
       );
     }
@@ -105,8 +113,12 @@ class LocalAlertNotifier implements AlertNotifier {
 }
 
 /// Le canal d'une alerte avec les boutons de son type ; sans bouton, le canal tel quel.
-AndroidNotificationDetails withAlertButtons(AndroidNotificationDetails pChannel, AlertKind pKind) {
-  final vButtons = alertButtons(pKind);
+AndroidNotificationDetails withAlertButtons(
+  AndroidNotificationDetails pChannel,
+  AlertKind pKind, {
+  AlertTexts pTexts = const FrenchAlertTexts(),
+}) {
+  final vButtons = alertButtons(pKind, pTexts: pTexts);
   if (vButtons.isEmpty) {
     return pChannel;
   }
@@ -150,26 +162,9 @@ const historyNotificationId = 8;
 /// Numéro stable d'une alerte : la même alerte remplace sa notification.
 int notificationId(SensorAlert pAlert) => pAlert.key.hashCode & 0x7fffffff;
 
-/// Titre court de la notification.
-String alertTitle(SensorAlert pAlert) => switch (pAlert.kind) {
-  AlertKind.frost => 'Risque de gel',
-  AlertKind.humidity => 'Humidité haute',
-  AlertKind.silent => 'Capteur muet',
-  AlertKind.stuck => 'Capteur figé',
-  AlertKind.ventilate => 'Aération conseillée',
-  AlertKind.maintenance => 'Entretien à faire',
-  AlertKind.airing => 'Aération terminée',
-  AlertKind.window => 'Fenêtre ouverte ?',
-  AlertKind.stoveNoEffect => 'Poêle sans effet',
-  AlertKind.acNoEffect => 'Clim sans effet',
-  AlertKind.acUnreachable => 'Clim injoignable',
-  AlertKind.windowLeftOpen => 'Fenêtre restée ouverte ?',
-  AlertKind.stockLow => 'Pellets bientôt épuisés',
-  AlertKind.drift => 'Capteur qui dérive',
-  AlertKind.mold => 'Risque de moisissure',
-  AlertKind.relayPhoneSilent => 'Téléphone relais muet',
-  AlertKind.relayOpenAway => 'Ouvert pendant l\'absence',
-};
+/// Titre court de la notification, dans la langue de [pTexts].
+String alertTitle(SensorAlert pAlert, {AlertTexts pTexts = const FrenchAlertTexts()}) =>
+    pTexts.title(pAlert.kind);
 
 /// Canal Android de chaque niveau : le critique passe en tête, l'information reste discrète.
 AndroidNotificationDetails alertChannel(AlertLevel pLevel) => switch (pLevel) {

@@ -1,0 +1,1 @@
+Alertes et avis du relevé en anglais quand l'appli est en anglais : titres, résumés et boutons des notifications d'alerte, notification du service, relevé interrompu, capteurs muets, alertes du widget. Les lignes du journal restent en français.

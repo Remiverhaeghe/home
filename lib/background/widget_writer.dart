@@ -37,6 +37,7 @@ Future<bool> writeHomeWidget({required Directory pFolder, required DateTime pNow
     return false;
   }
   final vFiles = BackgroundFiles(pFolder);
+  final vUnits = await backgroundUnits(pFolder);
   final vAlerts = evaluateAlerts(
     vSensors,
     pNow,
@@ -55,7 +56,7 @@ Future<bool> writeHomeWidget({required Directory pFolder, required DateTime pNow
       pNow,
       await vFiles.widgetRooms(),
       [
-        for (final vAlert in vAlerts) alertSummary([vAlert]),
+        for (final vAlert in vAlerts) alertSummary([vAlert], pUnits: vUnits),
       ],
       {for (final vRoom in vRooms) vRoom.room.toLowerCase(): roomCurve(vSensors, vRoom, pNow)},
       roomDecisions(

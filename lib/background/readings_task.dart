@@ -5,6 +5,7 @@ import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../ble/tp357_link.dart';
+import '../logic/alert_texts.dart';
 import '../logic/alerts.dart';
 import '../logic/error_log.dart';
 import '../logic/first_within.dart';
@@ -28,6 +29,7 @@ import '../storage/response_log.dart';
 import 'alert_delivery.dart';
 import 'alert_notifier.dart';
 import 'archive_runner.dart';
+import 'background_units.dart';
 import 'day_summary_runner.dart';
 import 'exchange_runner.dart';
 import 'history_runner.dart';
@@ -171,9 +173,10 @@ class ReadingsTaskHandler extends TaskHandler {
         pNow: DateTime.now(),
       );
       if (vAudible.isNotEmpty) {
+        final vUnits = await backgroundUnits(pFolder);
         await FlutterForegroundTask.updateService(
-          notificationTitle: 'Alerte',
-          notificationText: alertSummary(vAudible),
+          notificationTitle: AlertTexts.of(vUnits.locale).serviceTitle,
+          notificationText: alertSummary(vAudible, pUnits: vUnits),
           notificationButtons: serviceButtons,
         );
       }
@@ -268,7 +271,11 @@ class ReadingsTaskHandler extends TaskHandler {
           );
         }
         if (outageNotifyDue(vFor, _outageNotified, pNow, pCause: vCause)) {
-          final vNotice = outageNotice(vFor, vCause);
+          final vNotice = outageNotice(
+            vFor,
+            vCause,
+            pTexts: AlertTexts.of((await backgroundUnits(pFolder)).locale),
+          );
           await _notifier.showSummary(vNotice.title, vNotice.body, pId: outageNotificationId);
           _outageNotified = pNow;
         }
@@ -315,7 +322,11 @@ class ReadingsTaskHandler extends TaskHandler {
     if (_silentNotified != null && pNow.difference(_silentNotified!) < outageNotifyEvery) {
       return;
     }
-    final vNotice = silentSensorsNotice(vSilent, pNow: pNow);
+    final vNotice = silentSensorsNotice(
+      vSilent,
+      pNow: pNow,
+      pTexts: AlertTexts.of((await backgroundUnits(pFiles.folder)).locale),
+    );
     await _notifier.showSummary(vNotice.title, vNotice.body, pId: silentSensorNotificationId);
     _silentNotified = pNow;
   }
