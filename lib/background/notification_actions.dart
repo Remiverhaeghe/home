@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 
+import '../logic/alert_texts.dart';
 import '../logic/alerts.dart' show AlertKind;
 import '../logic/native_action.dart';
 import '../storage/native_inbox.dart';
@@ -30,12 +31,14 @@ NativeAction? actionOfButton(String pId) => switch (pId) {
 
 /// Boutons ajoutés à la notification d'une alerte : éteindre les clims quand elles chauffent pour
 /// rien, rappel d'aération quand l'air est trop humide. Aucun pour les autres alertes.
-List<({String id, String text})> alertButtons(AlertKind pKind) => switch (pKind) {
+List<({String id, String text})> alertButtons(
+  AlertKind pKind, {
+  AlertTexts pTexts = const FrenchAlertTexts(),
+}) => switch (pKind) {
   AlertKind.windowLeftOpen ||
   AlertKind.window ||
-  AlertKind.acNoEffect => const [(id: acOffButtonId, text: 'Éteindre les clims')],
-  AlertKind.ventilate ||
-  AlertKind.humidity => const [(id: airingButtonId, text: 'Me rappeler d\'aérer')],
+  AlertKind.acNoEffect => [(id: acOffButtonId, text: pTexts.acOffButton)],
+  AlertKind.ventilate || AlertKind.humidity => [(id: airingButtonId, text: pTexts.airingButton)],
   _ => const [],
 };
 

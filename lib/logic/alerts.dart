@@ -2,6 +2,7 @@ import 'lone_spike.dart';
 import 'dart:convert';
 
 import 'air_health.dart' show moldRiskHours;
+import 'alert_texts.dart';
 import 'analysis.dart' show comfortHours;
 import 'open_window.dart';
 import 'plan.dart' show windowOpened;
@@ -349,35 +350,13 @@ List<SensorAlert> withoutRepeatedSilent(
 
 /// Une phrase pour la notification du service : « Gel : Salon (3,0 °C) · Humidité : Bain (74 %) ».
 /// Vide quand il n'y a aucune alerte. La température suit [pUnits] quand l'appelant les connaît
-/// (écrans) ; sans elles, en °C (service d'arrière-plan, qui ne lit pas les réglages d'affichage).
-String alertSummary(List<SensorAlert> pAlerts, {Units? pUnits}) => pAlerts
-    .map(
-      (pAlert) => switch (pAlert.kind) {
-        AlertKind.frost =>
-          'Gel : ${pAlert.display} (${(pUnits ?? Units()).temp(pAlert.value ?? 0)})',
-        AlertKind.humidity => 'Humidité : ${pAlert.display} (${(pAlert.value ?? 0).round()} %)',
-        AlertKind.silent when pAlert.count > 1 => '${pAlert.count} capteurs muets',
-        AlertKind.stuck when pAlert.count > 1 => '${pAlert.count} capteurs figés',
-        AlertKind.acUnreachable when pAlert.count > 1 => '${pAlert.count} clims injoignables',
-        AlertKind.silent => 'Capteur muet : ${pAlert.display}',
-        AlertKind.stuck => 'Capteur figé : ${pAlert.display}',
-        AlertKind.ventilate => 'Aérer : ${pAlert.display}',
-        AlertKind.maintenance => 'Entretien : ${pAlert.display}',
-        AlertKind.airing => 'Aération terminée',
-        AlertKind.window => 'Fenêtre ouverte ? : ${pAlert.display}',
-        AlertKind.stoveNoEffect => 'Poêle sans effet : ${pAlert.display}',
-        AlertKind.acNoEffect => 'Clim sans effet : ${pAlert.display}',
-        AlertKind.acUnreachable => 'Clim injoignable : ${pAlert.display}',
-        AlertKind.windowLeftOpen => 'Fenêtre restée ouverte ? : ${pAlert.display}',
-        AlertKind.stockLow => 'Pellets bientôt épuisés',
-        AlertKind.drift => 'Dérive : ${pAlert.display}',
-        AlertKind.mold => 'Risque de moisissure : ${pAlert.display}',
-        AlertKind.relayPhoneSilent =>
-          'Téléphone relais muet depuis ${(pAlert.value ?? 0).round()} h',
-        AlertKind.relayOpenAway => 'Ouvert pendant l\'absence : ${pAlert.display}',
-      },
-    )
-    .join(' · ');
+/// et leur langue ; sans elles, en °C et en français.
+String alertSummary(List<SensorAlert> pAlerts, {Units? pUnits}) {
+  final vUnits = pUnits ?? Units();
+  final vTexts = AlertTexts.of(vUnits.locale);
+
+  return pAlerts.map((pAlert) => vTexts.line(pAlert, vUnits)).join(' · ');
+}
 
 /// Alertes de même cause qui se produisent ensemble : à partir de [groupFrom] capteurs muets,
 /// figés ou clims injoignables en même temps, la cause est le plus souvent une seule (Bluetooth

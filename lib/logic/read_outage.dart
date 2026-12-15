@@ -3,6 +3,7 @@
 /// lieu d'une par capteur et par heure), la cause probable, et une notification quand ça dure.
 library;
 
+import 'alert_texts.dart';
 import 'read_health.dart';
 import 'error_kind.dart';
 
@@ -42,20 +43,7 @@ DateTime? lastReadOk(ReadHealth pHealth) {
 }
 
 /// Durée lisible : « 40 min », « 3 h 10 », « 2 j 4 h ».
-String outageDuration(Duration pFor) {
-  final vMinutes = pFor.inMinutes;
-  if (vMinutes < 60) {
-    return '$vMinutes min';
-  }
-  if (vMinutes < 24 * 60) {
-    final vRest = vMinutes % 60;
-
-    return '${vMinutes ~/ 60} h${vRest == 0 ? '' : ' ${vRest.toString().padLeft(2, '0')}'}';
-  }
-  final vHours = (vMinutes % (24 * 60)) ~/ 60;
-
-  return '${vMinutes ~/ (24 * 60)} j${vHours == 0 ? '' : ' $vHours h'}';
-}
+String outageDuration(Duration pFor) => const FrenchAlertTexts().duration(pFor);
 
 /// Écrit-on la ligne d'épisode à ce tour d'interruption ? Au troisième tour, après une heure
 /// (12 tours de 5 minutes), puis toutes les six heures : un téléphone laissé loin des capteurs
@@ -121,21 +109,18 @@ bool outageNotifyDue(
       (pLastNotified == null || pNow.difference(pLastNotified) >= outageNotifyEvery);
 }
 
-/// Titre et texte de la notification.
-({String title, String body}) outageNotice(Duration pFor, ReadCause pCause) => switch (pCause) {
-  ReadCause.bluetoothOff => (
-    title: 'Bluetooth coupé : les capteurs ne sont plus relevés',
-    body:
-        'Aucun relevé depuis ${outageDuration(pFor)}. Rallume le Bluetooth du téléphone, '
-        'le relevé reprendra tout seul.',
-  ),
-  _ => (
-    title: 'Relevé interrompu depuis ${outageDuration(pFor)}',
-    body:
-        'Aucun capteur ne répond. Cause probable : ${readCauseText(pCause)}. '
-        'Le relevé reprendra tout seul dès que possible.',
-  ),
-};
+/// Titre et texte de la notification, dans la langue de [pTexts].
+({String title, String body}) outageNotice(
+  Duration pFor,
+  ReadCause pCause, {
+  AlertTexts pTexts = const FrenchAlertTexts(),
+}) {
+  final vFor = pTexts.duration(pFor);
+
+  return pCause == ReadCause.bluetoothOff
+      ? (title: pTexts.bluetoothOffTitle, body: pTexts.bluetoothOffBody(vFor))
+      : (title: pTexts.outageTitle(vFor), body: pTexts.outageBody(pTexts.cause(pCause)));
+}
 
 /// Capteurs sans relevé réussi depuis au moins [outageNotifyAfter] alors que le relevé tourne : un
 /// capteur isolé muet, souvent sa pile ou sa portée. Du plus ancien au plus récent.
@@ -161,6 +146,7 @@ List<({String name, Duration silent})> silentSensors(
 ({String title, String body}) silentSensorsNotice(
   List<({String name, Duration silent})> pSilent, {
   DateTime? pNow,
+  AlertTexts pTexts = const FrenchAlertTexts(),
 }) {
   String lastRead(Duration pSilent) {
     if (pNow == null) {
@@ -168,20 +154,15 @@ List<({String name, Duration silent})> silentSensors(
     }
     final vAt = pNow.subtract(pSilent);
 
-    return ', dernière lecture à ${vAt.hour.toString().padLeft(2, '0')} h '
-        '${vAt.minute.toString().padLeft(2, '0')}';
+    return pTexts.lastRead(
+      vAt.hour.toString().padLeft(2, '0'),
+      vAt.minute.toString().padLeft(2, '0'),
+    );
   }
 
   final vList = pSilent
-      .map((pS) => '${pS.name} (${outageDuration(pS.silent)}${lastRead(pS.silent)})')
+      .map((pS) => '${pS.name} (${pTexts.duration(pS.silent)}${lastRead(pS.silent)})')
       .join(', ');
 
-  return (
-    title: pSilent.length == 1
-        ? 'Un capteur ne répond plus'
-        : '${pSilent.length} capteurs ne répondent plus',
-    body:
-        '$vList. Les autres capteurs répondent : vérifie la pile du capteur muet, '
-        'ou rapproche-le du téléphone.',
-  );
+  return (title: pTexts.silentTitle(pSilent.length), body: pTexts.silentBody(vList));
 }

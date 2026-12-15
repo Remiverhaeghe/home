@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/background/notification_actions.dart';
+import 'package:home/logic/alert_texts.dart';
 import 'package:home/logic/alerts.dart';
 import 'package:home/logic/native_action.dart';
 import 'package:home/storage/native_inbox.dart';
@@ -43,6 +44,18 @@ void main() {
     expect(alertButtons(AlertKind.ventilate).single.id, airingButtonId);
     expect(alertButtons(AlertKind.frost), isEmpty);
     expect(alertButtons(AlertKind.silent), isEmpty);
+  });
+
+  test('les boutons d\'une alerte suivent la langue choisie', () {
+    expect(alertButtons(AlertKind.acNoEffect).single.text, 'Éteindre les clims');
+    expect(
+      alertButtons(AlertKind.acNoEffect, pTexts: const EnglishAlertTexts()).single.text,
+      'Turn the AC off',
+    );
+    expect(
+      alertButtons(AlertKind.humidity, pTexts: const EnglishAlertTexts()).single.text,
+      'Remind me to air',
+    );
   });
 
   test('les nouveaux boutons correspondent à leurs actions et déposent leur demande', () async {
