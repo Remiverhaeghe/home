@@ -41,17 +41,17 @@ class InsightsSection extends StatelessWidget {
           if (vChange.temp != null)
             InfoLine(
               icon: Icons.date_range,
-              text: vTexts.insightsPeriod(
-                switch (vChange.days) {
-                  7 => vTexts.insightsWeek,
-                  30 => vTexts.insightsMonth,
-                  _ => vTexts.insightsYear,
-                },
-                vUnits.temp(vChange.temp!),
-                vChange.delta == null
-                    ? vTexts.insightsNoPrevious
-                    : vTexts.insightsDelta(vUnits.delta(vChange.delta!)),
-              ),
+              // Sans période d'avant, la ligne s'arrête à la valeur
+              text: vChange.delta == null
+                  ? vTexts.insightsPeriodAlone(
+                      _periodName(vTexts, vChange.days),
+                      vUnits.temp(vChange.temp!),
+                    )
+                  : vTexts.insightsPeriod(
+                      _periodName(vTexts, vChange.days),
+                      vUnits.temp(vChange.temp!),
+                      vTexts.insightsDelta(vUnits.delta(vChange.delta!)),
+                    ),
             ),
         InfoLine(
           icon: Icons.local_fire_department_outlined,
@@ -80,3 +80,9 @@ class InsightsSection extends StatelessWidget {
     );
   }
 }
+
+String _periodName(AppLocalizations pTexts, int pDays) => switch (pDays) {
+  7 => pTexts.insightsWeek,
+  30 => pTexts.insightsMonth,
+  _ => pTexts.insightsYear,
+};

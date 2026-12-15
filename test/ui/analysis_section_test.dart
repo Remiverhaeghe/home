@@ -21,8 +21,8 @@ void main() {
     );
 
     expect(find.textContaining('Analyses des 30 derniers jours'), findsOneWidget);
-    expect(find.textContaining('Confort : 9 h sur 9 h'), findsOneWidget);
-    expect(find.textContaining('pas de période humide longue'), findsOneWidget);
+    expect(find.textContaining('(9 h sur 9 h)'), findsOneWidget);
+    expect(find.textContaining('Moisissure : aucun risque'), findsOneWidget);
     expect(find.text('Aucune anomalie de mesure'), findsOneWidget);
   });
 

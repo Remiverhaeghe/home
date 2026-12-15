@@ -76,7 +76,7 @@ void main() {
       _sensor('muet', pLast: _now.subtract(const Duration(days: 10)), pCount: 3),
     ]);
 
-    expect(find.textContaining('muet : aucun relevé depuis 10 jours'), findsOneWidget);
+    expect(find.textContaining('muet : muet depuis 10 j'), findsOneWidget);
     await pTester.tap(find.byKey(const Key('care-archive-muet')));
     await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('archive-confirm')));
