@@ -79,6 +79,10 @@ class BackgroundFiles {
   /// Dossier privé de l'appli, où se trouvent aussi les fichiers mis de côté parce qu'illisibles.
   final Directory folder;
   final File _pending;
+
+  /// File d'attente des ajouts et rangements des relevés en attente, pour qu'un ajout ne tombe
+  /// jamais dans le fichier en cours de rangement puis supprimé.
+  Future<void> _pendingQueue = Future<void>.value();
   final File _responses;
   final File _followed;
   final File _appOpen;
@@ -129,8 +133,17 @@ class BackgroundFiles {
       _followed.writeAsString(followedJson(pDevices), flush: true);
 
   /// Ajoute une ligne à la fin du fichier des relevés en attente.
-  Future<void> appendPending(String pLine) =>
-      _pending.writeAsString('$pLine\n', mode: FileMode.append, flush: true);
+  Future<void> appendPending(String pLine) => _inPendingQueue(
+    () => _pending.writeAsString('$pLine\n', mode: FileMode.append, flush: true),
+  );
+
+  /// Lance [pWork] après les ajouts et rangements déjà demandés, même si l'un d'eux a échoué.
+  Future<T> _inPendingQueue<T>(Future<T> Function() pWork) {
+    final rResult = _pendingQueue.then((_) => pWork());
+    _pendingQueue = rResult.then<void>((_) {}, onError: (Object _) {});
+
+    return rResult;
+  }
 
   /// Relevés en attente, laissés dans le fichier : le service s'en sert pour décider sans les
   /// ranger à la place de l'appli.
@@ -631,15 +644,15 @@ class BackgroundFiles {
 
   /// Relevés en attente, retirés du fichier. Le fichier est d'abord renommé : une ligne ajoutée
   /// par le service pendant la lecture va dans un nouveau fichier, sans rien perdre.
-  Future<List<PendingReading>> takePending() async {
+  Future<List<PendingReading>> takePending() => _inPendingQueue(() async {
     if (!await _pending.exists()) {
-      return [];
+      return <PendingReading>[];
     }
     final vTaking = File('${_pending.path}.lecture');
     await _pending.rename(vTaking.path);
 
     return parsePending(await _readSettled(vTaking));
-  }
+  });
 
   /// Lit puis supprime un fichier venant d'être renommé. Un ajout ouvert juste avant le
   /// renommage écrit encore dans ce fichier : on le relit jusqu'à ce que sa taille ne bouge plus
