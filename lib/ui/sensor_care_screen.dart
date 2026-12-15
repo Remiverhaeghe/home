@@ -141,7 +141,6 @@ class _SensorCareScreenState extends State<SensorCareScreen> {
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
-    final vTheme = Theme.of(pContext).textTheme;
 
     return screenFrame(
       embedded: widget.embedded,

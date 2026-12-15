@@ -19,7 +19,6 @@ class OpenWindowsSection extends StatelessWidget {
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
     final vUnits = UnitsScope.of(pContext);
-    final vTheme = Theme.of(pContext).textTheme;
     final vTime = DateFormat.Hm(Localizations.localeOf(pContext).toString());
     final vLines = <Widget>[];
     for (final vSensor in sensors) {

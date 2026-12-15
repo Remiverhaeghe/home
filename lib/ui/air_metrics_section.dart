@@ -24,7 +24,6 @@ class AirMetricsSection extends StatelessWidget {
     final vTexts = AppLocalizations.of(pContext);
     final vUnits = UnitsScope.of(pContext);
     final vNumber = NumberFormat('0.0', Localizations.localeOf(pContext).toString());
-    final vTheme = Theme.of(pContext).textTheme;
     final vLast = readings.reduce((pA, pB) => pA.at.isAfter(pB.at) ? pA : pB);
     final vDew = dewPoint(vLast.temp, vLast.humidity);
     final vCycles = temperatureCycles(readings, now);

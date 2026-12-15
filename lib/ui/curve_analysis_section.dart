@@ -51,7 +51,6 @@ class CurveAnalysisSection extends StatelessWidget {
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
     final vUnits = UnitsScope.of(pContext);
-    final vTheme = Theme.of(pContext).textTheme;
     final vLines = <Widget>[];
     void add(String pKey, String pText) => vLines.add(
       Padding(

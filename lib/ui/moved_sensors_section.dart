@@ -18,7 +18,6 @@ class MovedSensorsSection extends StatelessWidget {
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
     final vUnits = UnitsScope.of(pContext);
-    final vTheme = Theme.of(pContext).textTheme;
     final vMoved = movedSensors(sensors, now);
 
     return Column(
