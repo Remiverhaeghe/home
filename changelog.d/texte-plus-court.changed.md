@@ -1,0 +1,1 @@
+- Lisibilité : phrases raccourcies dans les analyses d'un capteur (confort, eau dans l'air, moisissure), les tendances (plus de « pas de période d'avant », heures les plus froide et humide en une ligne), l'air et le capteur, et les écrans d'entretien (capteurs muets « muet depuis 17 j », aucun capteur déplacé, aucune fenêtre ouverte).

@@ -37,7 +37,7 @@ void main() {
 
     expect(find.textContaining('Humidité confortable'), findsOneWidget);
     expect(find.textContaining('Point de rosée : 9,3 °C'), findsOneWidget);
-    expect(find.textContaining('Humidité absolue : 8,6 g'), findsOneWidget);
+    expect(find.textContaining('Eau dans l\'air : 8,6 g/m³'), findsOneWidget);
     expect(find.byKey(const Key('air-cycles')), findsNothing);
     expect(find.byKey(const Key('air-missing')), findsNothing);
   });
