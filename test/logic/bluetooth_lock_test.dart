@@ -16,4 +16,14 @@ void main() {
   test('une marque dans le futur n\'est pas crue', () {
     expect(bluetoothLockHeld(vNow.add(const Duration(minutes: 5)), vNow), isFalse);
   });
+
+  test('la marque d\'un tour vaut quatre minutes', () {
+    final vMark = DateTime(2026, 12, 15, 23);
+
+    expect(roundLockHeld(null, vMark), isFalse);
+    expect(roundLockHeld(vMark, vMark), isTrue);
+    expect(roundLockHeld(vMark, vMark.add(const Duration(minutes: 3, seconds: 59))), isTrue);
+    expect(roundLockHeld(vMark, vMark.add(const Duration(minutes: 4))), isFalse);
+    expect(roundLockHeld(vMark, vMark.subtract(const Duration(seconds: 1))), isFalse);
+  });
 }

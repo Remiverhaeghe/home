@@ -144,4 +144,54 @@ void main() {
       expect(linkQuality(rounds(5, 3), vNow), LinkQuality.good);
     });
   });
+
+  test('un tour sans aucun capteur passe des manqués aux tours loin de la maison', () {
+    final vHealth = const ReadHealth()
+        .record('Salon', vNow, pOk: true)
+        .record('Salon', vNow, pOk: false)
+        .record('Cave', vNow, pOk: false)
+        .markAway(['Salon', 'Cave'], vNow);
+
+    final vToday = vHealth.of('Salon').today(vNow);
+    expect(vToday.ok, 1);
+    expect(vToday.missed, 0);
+    expect(vToday.away, 1);
+    expect(vToday.total, 1);
+    expect(vHealth.of('Salon').streak, 0);
+    expect(vHealth.of('Cave').today(vNow).away, 1);
+
+    // Rien à reclasser : la santé ne change pas
+    final vSame = vHealth.markAway(['Salon'], vNow);
+    expect(vSame.of('Salon').today(vNow).away, 1);
+    expect(const SensorHealth().markAway(vNow).days, isEmpty);
+  });
+
+  test('les tours loin de la maison se relisent, un ancien fichier à deux nombres aussi', () {
+    final vHealth = const ReadHealth()
+        .record('Salon', vNow, pOk: false)
+        .markAway(['Salon'], vNow)
+        .record('Salon', vNow, pOk: true);
+
+    final vBack = parseReadHealth(readHealthJson(vHealth));
+    expect(vBack.of('Salon').today(vNow).away, 1);
+    expect(vBack.of('Salon').today(vNow).ok, 1);
+
+    final vOld = parseReadHealth(
+      '{"version": 1, "capteurs": {"Salon": {"serie": 0, "jours": {"2026-12-07": [3, 2]}}}}',
+    );
+    expect(vOld.of('Salon').today(vNow).missed, 2);
+    expect(vOld.of('Salon').today(vNow).away, 0);
+  });
+
+  test('beaucoup de tours sans aucun capteur ne rendent pas la liaison fragile', () {
+    var vHealth = const ReadHealth();
+    for (var vRound = 0; vRound < 20; vRound++) {
+      vHealth = vHealth.record('Salon', vNow, pOk: false).markAway(['Salon'], vNow);
+    }
+    for (var vRound = 0; vRound < 12; vRound++) {
+      vHealth = vHealth.record('Salon', vNow, pOk: true);
+    }
+
+    expect(linkQuality(vHealth.of('Salon'), vNow), LinkQuality.good);
+  });
 }

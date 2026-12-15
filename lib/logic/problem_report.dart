@@ -56,6 +56,7 @@ String buildProblemReport({
           'dernier relevé ${vHealth.lastOk == null ? 'jamais' : _stamp(vHealth.lastOk!)}, '
           '${vHealth.streak} tours manqués d\'affilée, '
           'aujourd\'hui ${vToday.ok} réussis et ${vToday.missed} manqués'
+          '${vToday.away == 0 ? '' : ', ${vToday.away} sans aucun capteur (téléphone loin ?)'}'
           '${vQuality == null ? '' : ', liaison ${_qualityName(vQuality)}'}',
     ]);
   }

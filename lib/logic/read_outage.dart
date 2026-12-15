@@ -24,7 +24,8 @@ String readCauseText(ReadCause pCause) => switch (pCause) {
   ReadCause.locationOff => 'localisation coupée (Android l\'exige pour le Bluetooth)',
   ReadCause.batterySaver => 'économie de batterie active pour Home, Android peut couper le relevé',
   ReadCause.silent =>
-    'Bluetooth prêt, mais les capteurs ne répondent pas (hors de portée ou éteints)',
+    'Bluetooth prêt, mais aucun capteur ne répond : téléphone loin de la maison, ou capteurs '
+        'éteints',
 };
 
 /// Heure du dernier relevé réussi, tous capteurs confondus ; null si aucun n'a jamais réussi.
@@ -75,6 +76,10 @@ String outageEntry(
 }) =>
     '${_stamp(pAt)} Relevé en arrière-plan interrompu depuis ${outageDuration(pFor)} : '
     '$pFollowed capteur(s) sur $pFollowed sans mesure. Cause probable : ${readCauseText(pCause)}';
+
+/// Une reprise ne s'écrit que si l'interruption a été écrite : une coupure de quelques minutes
+/// (un tour ou deux) ne mérite ni l'une ni l'autre.
+bool shouldLogResume(int pRounds) => pRounds >= 3;
 
 /// Ligne du journal quand le relevé reprend.
 String resumeEntry(DateTime pAt, Duration pFor) =>
