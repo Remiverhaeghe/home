@@ -1,0 +1,2 @@
+- Relevé : un tour où aucun capteur ne répond (téléphone loin de la maison) ne compte plus comme manqué pour chaque capteur ; il est compté à part (« sans aucun capteur ») et ne rend plus la liaison « fragile ». Une coupure de moins de trois tours n'écrit plus de ligne « repris après » au journal.
+- Actualisation à l'ouverture : si un tour en arrière-plan est en cours, elle attend sa fin (2 min 30 au plus) et se contente de ses mesures ; pendant qu'elle se connecte, le service saute son tour. Vu dans les journaux du 15 décembre : trois échecs de 35 s pendant un tour.

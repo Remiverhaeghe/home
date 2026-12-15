@@ -321,6 +321,7 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
       if (pHealth.streak > 0) pTexts.readingHealthStreak(pHealth.streak),
       if (vRate != null) pTexts.readingHealthRate((vRate * 100).round()),
       if (vToday.total > 0) pTexts.readingHealthToday(vToday.ok, vToday.missed),
+      if (vToday.away > 0) pTexts.readingHealthAway(vToday.away),
     ];
   }
 }

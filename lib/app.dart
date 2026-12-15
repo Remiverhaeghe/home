@@ -505,6 +505,9 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
         widget.link ?? BleTp357Link(),
         DateTime.now(),
         pDetail: widget.detailLog,
+        pRoundRunning: () => vFiles.roundRunning(DateTime.now()),
+        pHold: () => vFiles.markBluetoothBusy(DateTime.now()),
+        pRelease: vFiles.clearBluetoothBusy,
       );
     } on Object {
       // Bluetooth coupé : la relève manuelle reste possible

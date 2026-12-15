@@ -255,6 +255,14 @@ class ReadingsTaskHandler extends TaskHandler {
       final vLog = FileErrorLogStore(File('${pFolder.path}/journal-erreurs.txt'));
       final vAll = pDevices.isNotEmpty && pMissed.length == pDevices.length;
       if (vAll) {
+        // Aucun capteur n'a répondu : le tour ne compte pas contre la liaison de chacun
+        try {
+          await pFiles.saveHealth(
+            (await pFiles.loadHealth()).markAway([for (final vDevice in pDevices) vDevice.name], pNow),
+          );
+        } on Object {
+          // Fichier en cours d'écriture : le tour reste compté manqué
+        }
         _outageSince ??= lastReadOk(await pFiles.loadHealth()) ?? pNow;
         _outageRounds++;
         final vFor = pNow.difference(_outageSince!);
@@ -275,7 +283,9 @@ class ReadingsTaskHandler extends TaskHandler {
         return;
       }
       if (_outageSince != null) {
-        await vLog.append(resumeEntry(pNow, pNow.difference(_outageSince!)));
+        if (shouldLogResume(_outageRounds)) {
+          await vLog.append(resumeEntry(pNow, pNow.difference(_outageSince!)));
+        }
         _outageSince = null;
         _outageRounds = 0;
         _outageNotified = null;
@@ -547,6 +557,7 @@ class ReadingsTaskHandler extends TaskHandler {
         return;
       }
       _lastRound = vStart;
+      await vFiles.markRoundRunning(vStart);
       final vDetail = FileDetailLog(vFolder);
       final vDevices = await vFiles.loadFollowed();
       final vRadio = await _link.radioStatus();
@@ -611,6 +622,11 @@ class ReadingsTaskHandler extends TaskHandler {
       await vDetail.note('tour', 'fin après ${DateTime.now().difference(vStart).inSeconds} s');
     } finally {
       _busy = false;
+      try {
+        await BackgroundFiles(await getApplicationDocumentsDirectory()).clearRoundRunning();
+      } on Object {
+        // La marque périme seule au bout de quelques minutes
+      }
     }
   }
 }

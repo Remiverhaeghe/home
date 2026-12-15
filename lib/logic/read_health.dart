@@ -14,13 +14,16 @@ String _dayKey(DateTime pAt) =>
     '${pAt.year.toString().padLeft(4, '0')}-${pAt.month.toString().padLeft(2, '0')}-'
     '${pAt.day.toString().padLeft(2, '0')}';
 
-/// Tours d'une journée : réussis et manqués.
+/// Tours d'une journée : réussis, manqués, et ceux où aucun capteur n'a répondu (téléphone loin de
+/// la maison, en général), qui ne disent rien de la liaison avec ce capteur.
 class DayCount {
-  const DayCount({this.ok = 0, this.missed = 0});
+  const DayCount({this.ok = 0, this.missed = 0, this.away = 0});
 
   final int ok;
   final int missed;
+  final int away;
 
+  /// Tours qui comptent pour juger la liaison : les tours sans aucun capteur en sont exclus.
   int get total => ok + missed;
 }
 
@@ -42,7 +45,11 @@ class SensorHealth {
     final vBefore = days[vKey] ?? const DayCount();
     final vDays = {
       ...days,
-      vKey: DayCount(ok: vBefore.ok + (pOk ? 1 : 0), missed: vBefore.missed + (pOk ? 0 : 1)),
+      vKey: DayCount(
+        ok: vBefore.ok + (pOk ? 1 : 0),
+        missed: vBefore.missed + (pOk ? 0 : 1),
+        away: vBefore.away,
+      ),
     };
     final vOldest = _dayKey(pAt.subtract(const Duration(days: keptHealthDays)));
     vDays.removeWhere((pDay, _) => pDay.compareTo(vOldest) < 0);
@@ -52,6 +59,26 @@ class SensorHealth {
       lastTry: pAt,
       streak: pOk ? 0 : streak + 1,
       days: vDays,
+    );
+  }
+
+  /// Le dernier tour manqué l'a été par tous les capteurs à la fois : il passe des manqués aux tours
+  /// sans aucun capteur, et ne compte pas dans la série qui fait dire « injoignable ».
+  SensorHealth markAway(DateTime pAt) {
+    final vKey = _dayKey(pAt);
+    final vBefore = days[vKey];
+    if (vBefore == null || vBefore.missed == 0) {
+      return this;
+    }
+
+    return SensorHealth(
+      lastOk: lastOk,
+      lastTry: lastTry,
+      streak: streak > 0 ? streak - 1 : 0,
+      days: {
+        ...days,
+        vKey: DayCount(ok: vBefore.ok, missed: vBefore.missed - 1, away: vBefore.away + 1),
+      },
     );
   }
 
@@ -113,6 +140,12 @@ class ReadHealth {
 
   ReadHealth record(String pName, DateTime pAt, {required bool pOk}) =>
       ReadHealth({...sensors, pName: of(pName).record(pAt, pOk: pOk)}, resets);
+
+  /// Tour où aucun des capteurs [pNames] n'a répondu : il ne compte pas contre leur liaison.
+  ReadHealth markAway(Iterable<String> pNames, DateTime pAt) => ReadHealth({
+    ...sensors,
+    for (final vName in pNames) vName: of(vName).markAway(pAt),
+  }, resets);
 }
 
 String readHealthJson(ReadHealth pHealth) => jsonEncode({
@@ -126,7 +159,7 @@ String readHealthJson(ReadHealth pHealth) => jsonEncode({
         'serie': vEntry.value.streak,
         'jours': {
           for (final vDay in vEntry.value.days.entries)
-            vDay.key: [vDay.value.ok, vDay.value.missed],
+            vDay.key: [vDay.value.ok, vDay.value.missed, if (vDay.value.away > 0) vDay.value.away],
         },
       },
   },
@@ -158,8 +191,14 @@ ReadHealth parseReadHealth(String pJson) {
     if (vRawDays is Map<String, dynamic>) {
       for (final vDay in vRawDays.entries) {
         final vCounts = vDay.value;
-        if (vCounts is List && vCounts.length == 2 && vCounts[0] is int && vCounts[1] is int) {
-          vDays[vDay.key] = DayCount(ok: vCounts[0] as int, missed: vCounts[1] as int);
+        if (vCounts is List &&
+            (vCounts.length == 2 || vCounts.length == 3) &&
+            vCounts.every((pCount) => pCount is int)) {
+          vDays[vDay.key] = DayCount(
+            ok: vCounts[0] as int,
+            missed: vCounts[1] as int,
+            away: vCounts.length == 3 ? vCounts[2] as int : 0,
+          );
         }
       }
     }

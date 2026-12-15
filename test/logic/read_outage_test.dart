@@ -168,4 +168,11 @@ void main() {
       expect(vTwo.body, contains('Grenier (1 j), Cave (5 h)'));
     });
   });
+
+  test('une reprise ne s\'écrit qu\'après une interruption écrite', () {
+    expect(shouldLogResume(1), isFalse);
+    expect(shouldLogResume(2), isFalse);
+    expect(shouldLogResume(3), isTrue);
+    expect(readCauseText(ReadCause.silent), contains('téléphone loin de la maison'));
+  });
 }

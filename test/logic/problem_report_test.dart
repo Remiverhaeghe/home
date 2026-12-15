@@ -57,6 +57,11 @@ void main() {
 
     expect(vText, contains('Salon : dernier relevé 2026-12-07 14:05, 6 tours manqués d\'affilée'));
     expect(vText, contains('aujourd\'hui 1 réussis et 6 manqués, liaison perdue'));
+    expect(vText, isNot(contains('sans aucun capteur')));
+    expect(
+      report(pHealth: vHealth.markAway(['Salon'], vNow)),
+      contains('aujourd\'hui 1 réussis et 5 manqués, 1 sans aucun capteur (téléphone loin ?)'),
+    );
   });
 
   test('le journal détaillé est coupé à ses dernières lignes', () {

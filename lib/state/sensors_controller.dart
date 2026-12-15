@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../ble/tp357_link.dart';
 import '../ble/xiaomi_link.dart';
+import '../logic/bluetooth_lock.dart';
 import '../logic/climate_exchange.dart';
 import '../logic/first_within.dart';
 import '../logic/old_readings.dart';
@@ -205,14 +206,31 @@ class SensorsController extends ChangeNotifier {
     Duration pStale = const Duration(minutes: 10),
     Duration pScan = const Duration(seconds: 6),
     DetailLog? pDetail,
+    Future<bool> Function()? pRoundRunning,
+    Duration pPoll = const Duration(seconds: 3),
+    Duration pWaitMax = roundWaitMax,
+    Future<void> Function()? pHold,
+    Future<void> Function()? pRelease,
   }) async {
     final vLast = _lastRefresh;
     if (vLast != null && pNow.difference(vLast) < pStale) {
       return null;
     }
+    var vNow = pNow;
+    // Un tour en arrière-plan tient déjà les capteurs : on attend qu'il finisse, ses mesures
+    // suffiront peut-être (vu le 15 décembre : trois échecs de 35 s pendant un tour)
+    if (pRoundRunning != null && await pRoundRunning()) {
+      await pDetail?.note('actualisation', 'relevé en arrière-plan en cours : attente de sa fin');
+      var vWaited = Duration.zero;
+      while (vWaited < pWaitMax && await pRoundRunning()) {
+        await Future<void>.delayed(pPoll);
+        vWaited += pPoll;
+      }
+      vNow = vNow.add(vWaited);
+    }
     // Le relevé en arrière-plan vient de lire les capteurs : se connecter tout de suite après les
     // fait échouer (un capteur n'accepte qu'une connexion et met du temps à se libérer)
-    if (hasFreshReadings(pNow, pStale)) {
+    if (hasFreshReadings(vNow, pStale)) {
       await pDetail?.note(
         'actualisation',
         'ouverture de l\'appli : mesures récentes, pas de connexion',
@@ -220,10 +238,20 @@ class SensorsController extends ChangeNotifier {
 
       return null;
     }
-    _lastRefresh = pNow;
+    _lastRefresh = vNow;
     await pDetail?.note('actualisation', 'ouverture de l\'appli : actualisation automatique');
-
-    return refreshFromBluetooth(pLink, pScan: pScan, pExpected: sensors.length, pDetail: pDetail);
+    // Le service saute son tour pendant que l'écran se connecte aux capteurs
+    await pHold?.call();
+    try {
+      return await refreshFromBluetooth(
+        pLink,
+        pScan: pScan,
+        pExpected: sensors.length,
+        pDetail: pDetail,
+      );
+    } finally {
+      await pRelease?.call();
+    }
   }
 
   /// Cherche les capteurs à portée pendant [pScan], puis lit une mesure sur chacun (au plus [pWait]

@@ -1970,6 +1970,8 @@
   "@readingHealthRate": {"placeholders": {"percent": {"type": "int"}}},
   "readingHealthToday": "Aujourd'hui : {ok} réussis, {missed} manqués",
   "@readingHealthToday": {"placeholders": {"ok": {"type": "int"}, "missed": {"type": "int"}}},
+  "readingHealthAway": "{count} tours sans aucun capteur : téléphone loin de la maison, ils ne comptent pas",
+  "@readingHealthAway": {"placeholders": {"count": {"type": "int"}}},
   "readingHealthLinkFragile": "Liaison fragile : moins de six tours sur dix réussis aujourd'hui. Rapproche le téléphone du capteur, ou vérifie sa pile.",
   "readingHealthLinkLost": "Injoignable depuis {count} tours",
   "@readingHealthLinkLost": {"placeholders": {"count": {"type": "int"}}},

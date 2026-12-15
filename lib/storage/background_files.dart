@@ -47,6 +47,7 @@ class BackgroundFiles {
       _airing = File('${pFolder.path}/aeration_jusqua.txt'),
       _archiveOn = File('${pFolder.path}/archive_actif.txt'),
       _bluetoothBusy = File('${pFolder.path}/bluetooth-occupe.txt'),
+      _roundRunning = File('${pFolder.path}/tour-en-cours.txt'),
       _batteries = File('${pFolder.path}/piles.json'),
       _batterySteps = File('${pFolder.path}/piles-historique.json'),
       _signals = File('${pFolder.path}/signal.json'),
@@ -96,6 +97,7 @@ class BackgroundFiles {
   final File _firstRun;
   final File _archiveOn;
   final File _bluetoothBusy;
+  final File _roundRunning;
   final File _batteries;
   final File _batterySteps;
   final File _signals;
@@ -303,6 +305,31 @@ class BackgroundFiles {
       );
     } on FileSystemException {
       // La marque a été retirée entre le test d'existence et la lecture : plus occupé.
+      return false;
+    }
+  }
+
+  /// Le service commence un tour de relevé : l'actualisation de l'écran attend qu'il finisse.
+  Future<void> markRoundRunning(DateTime pAt) =>
+      _roundRunning.writeAsString(pAt.toIso8601String(), flush: true);
+
+  Future<void> clearRoundRunning() async {
+    try {
+      await _roundRunning.delete();
+    } on PathNotFoundException {
+      // Pas de marque : rien à retirer
+    }
+  }
+
+  /// Vrai quand un tour de relevé en arrière-plan a commencé il y a peu et n'est pas fini.
+  Future<bool> roundRunning(DateTime pNow) async {
+    try {
+      if (!await _roundRunning.exists()) {
+        return false;
+      }
+
+      return roundLockHeld(DateTime.tryParse((await _roundRunning.readAsString()).trim()), pNow);
+    } on FileSystemException {
       return false;
     }
   }
