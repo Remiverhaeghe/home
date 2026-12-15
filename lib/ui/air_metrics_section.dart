@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/air_metrics.dart';
 import '../logic/reading.dart';
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Air et santé d'un capteur : point de rosée, humidité absolue, tranche d'humidité, cycles de
@@ -35,7 +36,7 @@ class AirMetricsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 24),
-        Text(vTexts.airTitle, style: vTheme.titleMedium),
+        DashboardTitle(icon: Icons.air, text: vTexts.airTitle),
         const SizedBox(height: 8),
         Text(vTexts.airBandLine(humidityBand(vLast.humidity).name), key: const Key('air-band')),
         if (vDew != null)

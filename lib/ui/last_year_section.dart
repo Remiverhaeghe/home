@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/last_year.dart';
 import '../logic/reading.dart';
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Les trente derniers jours d'un capteur contre les mêmes dates l'an dernier.
@@ -24,7 +25,7 @@ class LastYearSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 16),
-        Text(vTexts.lastYearTitle, style: Theme.of(pContext).textTheme.titleMedium),
+        DashboardTitle(icon: Icons.history, text: vTexts.lastYearTitle),
         const SizedBox(height: 8),
         if (vCompare == null)
           Text(vTexts.lastYearNone, key: const Key('last-year-none'))

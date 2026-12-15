@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/alerts.dart';
 import '../state/plan_controller.dart';
+import 'dashboard_title.dart';
 import 'value_slider.dart';
 
 /// Seuil d'humidité des alertes.
@@ -26,7 +27,7 @@ class HumiditySectionState extends State<HumiditySection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(vTexts.planHumidityTitle, style: Theme.of(pContext).textTheme.titleMedium),
+        DashboardTitle(icon: Icons.water_drop, text: vTexts.planHumidityTitle),
         const SizedBox(height: 4),
         Text(vTexts.planHumidityHint(vValue.round().toString())),
         ValueSlider(

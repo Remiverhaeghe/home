@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/insights.dart';
 import '../logic/reading.dart';
 import '../logic/why_cold.dart';
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Explique en quelques lignes pourquoi la pièce est froide, d'après ses relevés, le dehors et la
@@ -51,7 +52,7 @@ class WhyColdSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 24),
-        Text(vTexts.whyColdTitle, style: Theme.of(pContext).textTheme.titleMedium),
+        DashboardTitle(icon: Icons.help_outline, text: vTexts.whyColdTitle),
         const SizedBox(height: 8),
         if (vFound.isEmpty) Text(vTexts.whyColdNone),
         for (final vItem in vFound)

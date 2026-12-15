@@ -90,7 +90,17 @@ class DashboardOutsideCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             if (vWeather == null || !vWeather.enabled)
-              Text(vTexts.dashWeatherOff)
+              Row(
+                children: [
+                  Icon(
+                    Icons.cloud_off,
+                    size: 18,
+                    color: Theme.of(pContext).colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(vTexts.dashWeatherOff)),
+                ],
+              )
             else if (vTemp == null || vHumidity == null)
               Text(vTexts.weatherNone)
             else ...[

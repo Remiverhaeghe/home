@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/rooms.dart';
 import 'house_screen.dart' show floorName;
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Carte thermique des pièces : une tuile par pièce, groupées par niveau, colorées de bleu (frais)
@@ -30,7 +31,7 @@ class RoomsHeatMap extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(vTexts.heatMapTitle, style: Theme.of(pContext).textTheme.titleMedium),
+          DashboardTitle(icon: Icons.map_outlined, text: vTexts.heatMapTitle),
           const SizedBox(height: 8),
           for (final vFloor in vOrder) ...[
             if (vFloor != null)

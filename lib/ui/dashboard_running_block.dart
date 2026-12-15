@@ -6,6 +6,7 @@ import '../logic/plan_devices.dart';
 import '../logic/probe_gap.dart';
 import '../logic/plan_scenes.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Ce qui chauffe en ce moment : clims et poêle allumés, avec la consigne qu'on règle d'ici.
@@ -91,7 +92,7 @@ class DashboardRunningBlock extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(vTexts.dashRunningTitle, style: Theme.of(pContext).textTheme.titleMedium),
+            DashboardTitle(icon: Icons.power_settings_new, text: vTexts.dashRunningTitle),
             const SizedBox(height: 8),
             if (vRunning.isEmpty) Text(vTexts.dashRunningNone, key: const Key('dash-running-none')),
             for (final vInfo in vRunning)

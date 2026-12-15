@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/moved_sensors.dart';
 import '../logic/reading.dart';
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Capteurs dont les deux derniers jours ne ressemblent plus aux deux semaines d'avant : peut-être
@@ -23,7 +24,7 @@ class MovedSensorsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(vTexts.movedTitle, style: vTheme.titleMedium),
+        DashboardTitle(icon: Icons.open_with, text: vTexts.movedTitle),
         const SizedBox(height: 8),
         if (vMoved.isEmpty)
           Text(vTexts.movedNone, key: const Key('moved-none'))

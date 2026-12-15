@@ -1,0 +1,2 @@
+- Lisibilité : chaque titre de section a son icône, une alerte de l'accueil montre l'icône de sa sorte à la place d'un point, et « Salon (Salon) » devient « Salon » quand le capteur porte le nom de sa pièce.
+- Lisibilité : la roue des 24 dernières heures et la journée des pièces affichent les heures 00, 03, 06, 09, 12, 15, 18 et 21, ce qui remplace leurs phrases d'explication ; les messages météo coupée, position à renseigner et carte de chaleur sont raccourcis et portent une icône.

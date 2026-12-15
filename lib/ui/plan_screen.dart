@@ -33,6 +33,7 @@ import 'alert_levels_section.dart';
 import 'boost_dialog.dart';
 import 'clim_status_section.dart';
 import 'clim_timers_screen.dart';
+import 'dashboard_title.dart';
 import 'goals_section.dart';
 import 'heating_diagnostic_screen.dart';
 import 'heating_report_screen.dart';
@@ -397,7 +398,7 @@ class PlanScreen extends StatelessWidget {
               const SizedBox(height: 16),
               HumiditySection(plan: plan),
               const SizedBox(height: 24),
-              Text(vTexts.planVacationTitle, style: Theme.of(pContext).textTheme.titleMedium),
+              DashboardTitle(icon: Icons.beach_access, text: vTexts.planVacationTitle),
               const SizedBox(height: 8),
               if (vVacation == null) ...[
                 Text(vTexts.planVacationNone),
@@ -427,7 +428,7 @@ class PlanScreen extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 24),
-              Text(vTexts.planAlertsTitle, style: Theme.of(pContext).textTheme.titleMedium),
+              DashboardTitle(icon: Icons.notifications_outlined, text: vTexts.planAlertsTitle),
               const SizedBox(height: 8),
               if (vAlerts.isEmpty)
                 Text(vTexts.planAlertsNone)

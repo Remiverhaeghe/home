@@ -13,6 +13,7 @@ import '../state/ac_controller.dart';
 import '../state/plan_controller.dart';
 import '../state/sensors_controller.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Suite du bilan chauffage : heure de départ, facture réelle, week-end, fin de mois, lectures en
@@ -133,7 +134,7 @@ class _HeatingPlusSectionState extends State<HeatingPlusSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 16),
-        Text(vTexts.plusTitle, style: vTheme.titleMedium),
+        DashboardTitle(icon: Icons.tune, text: vTexts.plusTitle),
         const SizedBox(height: 8),
         Text(vTexts.plusStartTitle, style: vTheme.titleSmall),
         if (vStarts.isEmpty)

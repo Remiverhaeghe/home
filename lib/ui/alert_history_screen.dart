@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dashboard_title.dart';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -96,7 +97,7 @@ class _AlertHistoryScreenState extends State<AlertHistoryScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(vTexts.alertWeekTitle, style: Theme.of(pContext).textTheme.titleMedium),
+                      DashboardTitle(icon: Icons.date_range, text: vTexts.alertWeekTitle),
                       for (final vKind in AlertKind.values)
                         if (vWeek[vKind] != null)
                           Text(

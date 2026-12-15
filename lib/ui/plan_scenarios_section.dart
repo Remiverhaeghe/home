@@ -15,6 +15,7 @@ import '../state/quick_actions.dart';
 import '../state/relay_controller.dart';
 import '../storage/background_files.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 import 'plan_airing_chip.dart';
 import 'wake_dialog.dart';
 
@@ -161,7 +162,7 @@ class ScenariosSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(vTexts.planScenariosTitle, style: Theme.of(pContext).textTheme.titleMedium),
+        DashboardTitle(icon: Icons.playlist_play, text: vTexts.planScenariosTitle),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,

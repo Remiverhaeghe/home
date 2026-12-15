@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/cooling_forecast.dart';
 import '../logic/reading.dart';
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Températures proposées pour la simulation, en °C.
@@ -39,7 +40,7 @@ class _RoomCoolingSectionState extends State<RoomCoolingSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(vTexts.coolingTitle, style: vTheme.titleMedium),
+        DashboardTitle(icon: Icons.hourglass_bottom, text: vTexts.coolingTitle),
         Wrap(
           spacing: 8,
           children: [

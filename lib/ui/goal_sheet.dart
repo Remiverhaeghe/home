@@ -5,6 +5,7 @@ import '../logic/boost.dart';
 import '../logic/ready_goal.dart';
 import '../state/plan_controller.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Jours d'un objectif, en trois choix simples.
@@ -114,7 +115,7 @@ class _GoalSheetState extends State<GoalSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(vTexts.goalSheetTitle, style: vTheme.titleMedium),
+              DashboardTitle(icon: Icons.flag_outlined, text: vTexts.goalSheetTitle),
               const SizedBox(height: 8),
               if (widget.rooms.length > 1)
                 DropdownButton<String>(

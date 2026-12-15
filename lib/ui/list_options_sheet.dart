@@ -5,6 +5,7 @@ import '../logic/home_indicators.dart';
 import '../logic/sensor_list.dart';
 import '../state/list_prefs_controller.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 import 'home_indicators_strip.dart';
 
 String sortLabel(AppLocalizations pTexts, ListSort pSort) => switch (pSort) {
@@ -79,7 +80,7 @@ class ListOptionsSheet extends StatelessWidget {
                 onChanged: (pValue) => controller.setGrouped(pGrouped: pValue),
               ),
               const SizedBox(height: 8),
-              Text(vTexts.indicatorsTitle, style: vTheme.titleMedium),
+              DashboardTitle(icon: Icons.dashboard_customize_outlined, text: vTexts.indicatorsTitle),
               Wrap(
                 spacing: 8,
                 children: [

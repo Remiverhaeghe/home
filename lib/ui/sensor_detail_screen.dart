@@ -12,6 +12,7 @@ import 'air_metrics_section.dart';
 import 'analysis_section.dart';
 import '../state/notes_controller.dart';
 import 'csv_export_button.dart';
+import 'dashboard_title.dart';
 import 'day_chart.dart';
 import 'insights_section.dart';
 import 'last_year_section.dart';
@@ -160,11 +161,11 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
               house: widget.house,
             ),
           const SizedBox(height: 16),
-          Text(vTexts.chartDetailTitle, style: vTheme.titleMedium),
+          DashboardTitle(icon: Icons.show_chart, text: vTexts.chartDetailTitle),
           const SizedBox(height: 12),
           ReadingsChart(readings: sensor.readings, outdoor: widget.outdoor),
           const SizedBox(height: 24),
-          Text(vTexts.detailChartTitle, style: vTheme.titleMedium),
+          DashboardTitle(icon: Icons.bar_chart, text: vTexts.detailChartTitle),
           const SizedBox(height: 12),
           if (vDays.length < 2)
             Text(vTexts.detailNotEnough)

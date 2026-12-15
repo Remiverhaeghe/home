@@ -12,6 +12,7 @@ import '../state/ac_controller.dart';
 import '../state/house_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/sensors_controller.dart';
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Lectures croisées du bilan chauffage : coût par pièce, saison, prix du kWh, consigne du poêle
@@ -104,7 +105,7 @@ class HeatingInsightsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 16),
-        Text(vTexts.energyTitle, style: vTheme.titleMedium),
+        DashboardTitle(icon: Icons.bolt, text: vTexts.energyTitle),
         if (vRooms.isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(vTexts.energyRoomsTitle, style: vTheme.titleSmall),

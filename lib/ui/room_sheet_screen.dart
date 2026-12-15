@@ -29,6 +29,7 @@ import '../state/house_plan_controller.dart';
 import '../state/notes_controller.dart';
 import '../state/plan_devices.dart';
 import '../state/sensors_controller.dart';
+import 'dashboard_title.dart';
 import 'drying_section.dart';
 import 'dashboard_extra_blocks.dart' show dashboardAlerts;
 import 'room_alerts_view.dart';
@@ -298,7 +299,7 @@ class RoomSheetScreen extends StatelessWidget {
                 key: const Key('sheet-now'),
               ),
               const SizedBox(height: 16),
-              Text(vTexts.roomDialTitle, style: vTheme.titleMedium),
+              DashboardTitle(icon: Icons.schedule, text: vTexts.roomDialTitle),
               const SizedBox(height: 8),
               RoomDayDial(
                 dial: dayDial([
@@ -307,7 +308,6 @@ class RoomSheetScreen extends StatelessWidget {
                 ], clock()),
                 marks: dialMarks(clock(), pOffPeak: offPeak, pLocation: house.house.location),
               ),
-              Text(vTexts.roomDialHint, style: vTheme.labelSmall),
               if (saveFile != null)
                 Align(
                   alignment: Alignment.centerLeft,

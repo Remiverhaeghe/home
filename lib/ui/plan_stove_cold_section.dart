@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../state/plan_controller.dart';
 import '../storage/plan_store.dart';
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 import 'value_slider.dart';
 
@@ -28,7 +29,7 @@ class StoveColdSectionState extends State<StoveColdSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(vTexts.planStoveTitle, style: Theme.of(pContext).textTheme.titleMedium),
+        DashboardTitle(icon: Icons.fireplace, text: vTexts.planStoveTitle),
         const SizedBox(height: 4),
         Text(vTexts.planStoveHint(vUnits.temp(vValue))),
         ValueSlider(

@@ -8,6 +8,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/site_budget.dart';
 import '../state/site_budget_controller.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 import 'site_budget_dialog.dart';
 import 'site_budget_planned_dialog.dart';
 
@@ -94,7 +95,7 @@ class SiteBudgetSection extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(vTexts.siteBudgetTitle, style: Theme.of(pContext).textTheme.titleMedium),
+            DashboardTitle(icon: Icons.account_balance_wallet_outlined, text: vTexts.siteBudgetTitle),
             if (vItems.isEmpty)
               Text(vTexts.siteBudgetEmpty, key: const Key('budget-empty'))
             else ...[

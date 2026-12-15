@@ -7,6 +7,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/atelier_link.dart';
 import '../logic/house.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 
 /// Range les dimensions des pièces dans un fichier que l'appli de travaux peut lire.
 class RoomsAtelierSection extends StatelessWidget {
@@ -35,7 +36,7 @@ class RoomsAtelierSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(vTexts.atelierTitle, style: vTheme.titleMedium),
+          DashboardTitle(icon: Icons.straighten, text: vTexts.atelierTitle),
           Text(vAny ? vTexts.atelierHint : vTexts.atelierNone, style: vTheme.bodySmall),
           if (vAny)
             Align(

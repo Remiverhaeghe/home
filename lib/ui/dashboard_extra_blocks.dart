@@ -9,6 +9,7 @@ import '../logic/alerts.dart';
 import '../logic/house.dart';
 import '../logic/low_battery.dart';
 import '../logic/pellet.dart';
+import '../logic/place_label.dart';
 import '../logic/reading.dart';
 import '../logic/room_link.dart';
 import '../logic/rooms.dart';
@@ -18,12 +19,20 @@ import '../logic/tp357.dart' show Tp357Battery;
 import '../logic/trend.dart';
 import 'room_icons_scope.dart';
 import '../storage/background_files.dart';
+import 'alert_icons.dart';
 import 'battery_icon.dart';
+import 'dashboard_title.dart';
 import 'sparkline.dart';
 import 'theme.dart';
 import 'units_scope.dart';
 
-Card _card(Key pKey, String pTitle, BuildContext pContext, List<Widget> pChildren) => Card(
+Card _card(
+  Key pKey,
+  IconData pIcon,
+  String pTitle,
+  BuildContext pContext,
+  List<Widget> pChildren,
+) => Card(
   key: pKey,
   margin: EdgeInsets.zero,
   child: Padding(
@@ -31,7 +40,7 @@ Card _card(Key pKey, String pTitle, BuildContext pContext, List<Widget> pChildre
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(pTitle, style: Theme.of(pContext).textTheme.titleMedium),
+        DashboardTitle(icon: pIcon, text: pTitle),
         const SizedBox(height: 8),
         ...pChildren,
       ],
@@ -45,7 +54,7 @@ List<SensorAlert> dashboardAlerts(List<Sensor> pSensors, House pHouse, DateTime 
     final vSensor = pSensors.firstWhere((pSensor) => pSensor.name == pName);
     final vRoom = pHouse.placeOf(pName).room.trim();
 
-    return vRoom.isEmpty ? vSensor.label : '$vRoom (${vSensor.title})';
+    return vRoom.isEmpty ? vSensor.label : placeLabel(vRoom, vSensor.title);
   }
 
   final rAlerts = evaluateAlerts(
@@ -140,7 +149,7 @@ class _DashboardAlertsBlockState extends State<DashboardAlertsBlock> {
     final vSensor = widget.sensors.firstWhere((pSensor) => pSensor.name == pName);
     final vRoom = widget.house.placeOf(pName).room.trim();
 
-    return vRoom.isEmpty ? (vSensor.label ?? vSensor.title) : '$vRoom (${vSensor.title})';
+    return vRoom.isEmpty ? (vSensor.label ?? vSensor.title) : placeLabel(vRoom, vSensor.title);
   }
 
   @override
@@ -155,6 +164,7 @@ class _DashboardAlertsBlockState extends State<DashboardAlertsBlock> {
 
     return _card(
       Key(vAttention ? 'dash-attention' : 'dash-alerts'),
+      vAttention ? Icons.warning_amber : Icons.notifications_outlined,
       vAttention ? vTexts.dashAttentionTitle : vTexts.dashAlertsTitle,
       pContext,
       [
@@ -167,7 +177,7 @@ class _DashboardAlertsBlockState extends State<DashboardAlertsBlock> {
                     padding: const EdgeInsets.symmetric(vertical: 2),
                     child: Row(
                       children: [
-                        Icon(Icons.circle, size: 10, color: _color(pContext, vAlert)),
+                        Icon(alertKindIcon(vAlert.kind), size: 18, color: _color(pContext, vAlert)),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -216,7 +226,7 @@ class DashboardHeatingBlock extends StatelessWidget {
     final vUnits = UnitsScope.of(pContext);
     final vState = state;
 
-    return _card(const Key('dash-heating'), vTexts.dashHeatingTitle, pContext, [
+    return _card(const Key('dash-heating'), Icons.local_fire_department, vTexts.dashHeatingTitle, pContext, [
       if (vState == null)
         Text(vTexts.dashHeatingNone)
       else
@@ -243,7 +253,7 @@ class DashboardBudgetBlock extends StatelessWidget {
     final vBudget = houseBudget(data);
     final vLeft = vBudget?.remaining;
 
-    return _card(const Key('dash-budget'), vTexts.dashBudgetTitle, pContext, [
+    return _card(const Key('dash-budget'), Icons.euro, vTexts.dashBudgetTitle, pContext, [
       if (vBudget == null)
         Text(vTexts.dashBudgetNone)
       else if (vLeft == null)
@@ -289,7 +299,7 @@ class DashboardRoomsBlock extends StatelessWidget {
     final vUnits = UnitsScope.of(pContext);
     final vRooms = roomStatuses(sensors, house);
 
-    return _card(const Key('dash-rooms'), vTexts.dashRoomsTitle, pContext, [
+    return _card(const Key('dash-rooms'), Icons.meeting_room_outlined, vTexts.dashRoomsTitle, pContext, [
       if (vRooms.isEmpty)
         Text(vTexts.dashRoomsNone)
       else
@@ -328,7 +338,7 @@ class DashboardCurvesBlock extends StatelessWidget {
         if (vSensor.last != null && !house.placeOf(vSensor.name).outdoor) vSensor,
     ];
 
-    return _card(const Key('dash-curves'), vTexts.dashCurvesTitle, pContext, [
+    return _card(const Key('dash-curves'), Icons.show_chart, vTexts.dashCurvesTitle, pContext, [
       if (vShown.isEmpty)
         Text(vTexts.dashCurvesNone, key: const Key('dash-curves-none'))
       else

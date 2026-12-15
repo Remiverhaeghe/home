@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/house.dart' show SensorSpot;
 import '../logic/room_spots.dart';
 import 'house_screen.dart' show spotName;
+import 'dashboard_title.dart';
 import 'room_icons_scope.dart';
 import 'units_scope.dart';
 
@@ -29,7 +30,7 @@ class RoomsSpotsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(vTexts.spotsTitle, style: Theme.of(pContext).textTheme.titleMedium),
+          DashboardTitle(icon: Icons.compare_arrows, text: vTexts.spotsTitle),
           for (final vRoom in rooms)
             Card(
               child: Padding(

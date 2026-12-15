@@ -9,6 +9,7 @@ import '../logic/chantier_exchange.dart';
 import '../state/ac_controller.dart';
 import '../state/site_budget_controller.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 
 /// Échange des dépenses de chantier avec Atelier : Atelier garde le budget global et les tickets,
 /// Home les achats faits pour une pièce. Chaque côté reprend l'autre sans doubler.
@@ -88,7 +89,7 @@ class RoomsChantierSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(vTexts.atelierBudgetTitle, style: vTheme.titleMedium),
+          DashboardTitle(icon: Icons.euro, text: vTexts.atelierBudgetTitle),
           Text(vTexts.atelierBudgetHint, style: vTheme.bodySmall),
           Wrap(
             spacing: 8,

@@ -67,7 +67,7 @@ void main() {
 
   testWidgets('météo coupée : le message d\'avant', (pTester) async {
     await _show(pTester, await _weather(pEnabled: false));
-    expect(find.textContaining('La météo extérieure est coupée'), findsOneWidget);
+    expect(find.textContaining('Météo coupée'), findsOneWidget);
     expect(find.byKey(const Key('dash-outside-sky')), findsNothing);
   });
 

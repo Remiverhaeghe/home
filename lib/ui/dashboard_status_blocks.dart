@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/home_status.dart';
 import '../logic/room_link.dart';
 import '../logic/why_cold.dart';
+import 'dashboard_title.dart';
 import 'room_icons_scope.dart';
 import 'units_scope.dart';
 
@@ -104,7 +105,7 @@ class DashboardColdBlock extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(vTexts.dashColdTitle, style: Theme.of(pContext).textTheme.titleMedium),
+            DashboardTitle(icon: Icons.thermostat, text: vTexts.dashColdTitle),
             const SizedBox(height: 8),
             if (rooms.isEmpty) Text(vTexts.dashColdNone),
             for (final vRoom in rooms)

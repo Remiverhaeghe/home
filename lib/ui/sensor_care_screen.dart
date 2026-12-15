@@ -14,6 +14,7 @@ import '../state/sensors_controller.dart';
 import '../state/weather_controller.dart';
 import 'action_label.dart';
 import 'curve_analysis_section.dart';
+import 'dashboard_title.dart';
 import 'moved_sensors_section.dart';
 import 'old_readings_section.dart';
 import 'open_windows_section.dart';
@@ -156,7 +157,7 @@ class _SensorCareScreenState extends State<SensorCareScreen> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text(vTexts.careSilentTitle, style: vTheme.titleMedium),
+              DashboardTitle(icon: Icons.sensors_off, text: vTexts.careSilentTitle),
               const SizedBox(height: 8),
               if (vSilent.isEmpty)
                 Text(vTexts.careSilentNone, key: const Key('care-silent-none'))
@@ -191,7 +192,7 @@ class _SensorCareScreenState extends State<SensorCareScreen> {
               const SizedBox(height: 24),
               ReadingsCheckSection(controller: widget.controller, clock: widget.clock),
               const SizedBox(height: 24),
-              Text(vTexts.careCalibTitle, style: vTheme.titleMedium),
+              DashboardTitle(icon: Icons.compare, text: vTexts.careCalibTitle),
               const SizedBox(height: 8),
               Text(vTexts.careCalibHint),
               const SizedBox(height: 8),

@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../background/alert_notifier.dart';
 import '../logic/alerts.dart';
 import '../storage/background_files.dart';
+import 'dashboard_title.dart';
 
 /// Niveau de chaque sorte d'alerte : il décide du canal de notification et de ce qui sonne
 /// pendant les heures silencieuses. Écrit dans un fichier lu par le service.
@@ -49,7 +50,7 @@ class _AlertLevelsSectionState extends State<AlertLevelsSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(vTexts.alertLevelsTitle, style: Theme.of(pContext).textTheme.titleMedium),
+        DashboardTitle(icon: Icons.notification_important_outlined, text: vTexts.alertLevelsTitle),
         Text(vTexts.alertLevelsHint),
         for (final vKind in AlertKind.values)
           Row(

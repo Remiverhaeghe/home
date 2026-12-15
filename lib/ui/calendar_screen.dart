@@ -6,6 +6,7 @@ import '../logic/holidays.dart';
 import '../logic/house_calendar.dart';
 import '../logic/schedule_tools.dart';
 import '../state/plan_controller.dart';
+import 'dashboard_title.dart';
 
 Future<DateTimeRange?> _pickRestRange(BuildContext pContext) {
   final vToday = DateUtils.dateOnly(DateTime.now());
@@ -149,7 +150,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               const SizedBox(height: 8),
               _Legend(texts: vTexts),
               const SizedBox(height: 24),
-              Text(vTexts.calendarHolidaysTitle, style: Theme.of(pContext).textTheme.titleMedium),
+              DashboardTitle(icon: Icons.celebration, text: vTexts.calendarHolidaysTitle),
               const SizedBox(height: 8),
               SegmentedButton<HolidayRule>(
                 segments: [
@@ -168,7 +169,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     widget.plan.setCalendar(vCalendar.copyWith(holidays: pRule.first)),
               ),
               const SizedBox(height: 24),
-              Text(vTexts.calendarRemoteTitle, style: Theme.of(pContext).textTheme.titleMedium),
+              DashboardTitle(icon: Icons.laptop, text: vTexts.calendarRemoteTitle),
               const SizedBox(height: 4),
               Text(vTexts.calendarRemoteHelp),
               const SizedBox(height: 8),

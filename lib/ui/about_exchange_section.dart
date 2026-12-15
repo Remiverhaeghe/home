@@ -8,6 +8,7 @@ import '../logic/home_mode.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 
 /// Le chemin réel du dossier : `dart:io` ne lit pas une adresse `content://`, que donnerait la
 /// méthode recommandée.
@@ -144,7 +145,7 @@ class _AboutExchangeSectionState extends State<AboutExchangeSection> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(vTexts.exchangeTitle, style: Theme.of(pContext).textTheme.titleMedium),
+            DashboardTitle(icon: Icons.swap_horiz, text: vTexts.exchangeTitle),
             const SizedBox(height: 8),
             Text(
               vView.mode == HomeMode.relay ? vTexts.exchangeRelayHint : vTexts.exchangeNormalHint,

@@ -12,6 +12,7 @@ import '../logic/reading.dart';
 import '../state/house_plan_controller.dart';
 import 'dashboard_plan_block.dart' show planRoomTemps;
 import 'house_screen.dart' show floorName;
+import 'dashboard_title.dart';
 import 'plan_heat_map.dart';
 
 /// Tête de l'onglet Maison : le champ de chaleur d'un étage, et un curseur qui rejoue les dernières
@@ -80,7 +81,7 @@ class _HouseHeatSectionState extends State<HouseHeatSection> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(vTexts.houseHeatTitle, style: vTheme.titleMedium),
+              DashboardTitle(icon: Icons.whatshot, text: vTexts.houseHeatTitle),
               if (vPlan.floors.length > 1)
                 Wrap(
                   spacing: 8,

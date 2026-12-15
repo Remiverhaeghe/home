@@ -15,6 +15,7 @@ import '../state/plan_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/season_store.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 import 'heating_cost_bars.dart';
 import 'heating_month_costs.dart';
 import 'heat_ready_card.dart';
@@ -149,7 +150,7 @@ class HeatingReportScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 ForecastSection(ac: ac, pellet: pellet, now: vNow),
                 const SizedBox(height: 12),
-                Text(vTexts.heatingMonthTitle, style: Theme.of(pContext).textTheme.titleMedium),
+                DashboardTitle(icon: Icons.calendar_month, text: vTexts.heatingMonthTitle),
                 const SizedBox(height: 4),
                 if (vTotal == null)
                   Text(vTexts.heatingMissing)

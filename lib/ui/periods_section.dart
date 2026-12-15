@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/periods.dart';
 import '../logic/reading.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Périodes de mesure d'un capteur séparées par un long trou. Chacune peut devenir un capteur à
@@ -48,7 +49,7 @@ class PeriodsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 16),
-        Text(vTexts.periodsTitle, style: Theme.of(pContext).textTheme.titleMedium),
+        DashboardTitle(icon: Icons.date_range, text: vTexts.periodsTitle),
         const SizedBox(height: 4),
         Text(vTexts.periodsHint, style: Theme.of(pContext).textTheme.bodySmall),
         for (final vPeriod in vPeriods)

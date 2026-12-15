@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../state/pellet_controller.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 import 'time_chooser.dart';
 
 /// Choix d'une heure : null si l'utilisateur renonce.
@@ -70,7 +71,7 @@ class PelletPlanSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(vTexts.pelletStockTitle, style: Theme.of(pContext).textTheme.titleMedium),
+              DashboardTitle(icon: Icons.inventory_2_outlined, text: vTexts.pelletStockTitle),
               const SizedBox(height: 4),
               if (vRuns.stockBags == null)
                 Text(vTexts.pelletStockNone)
@@ -92,7 +93,7 @@ class PelletPlanSection extends StatelessWidget {
                   child: ActionLabel(Icons.check, vTexts.pelletStockSet),
                 ),
               ),
-              Text(vTexts.pelletStopTitle, style: Theme.of(pContext).textTheme.titleMedium),
+              DashboardTitle(icon: Icons.timer_off_outlined, text: vTexts.pelletStopTitle),
               const SizedBox(height: 4),
               Text(
                 vStop == null

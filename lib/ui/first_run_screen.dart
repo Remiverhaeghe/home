@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/first_run.dart';
 import '../logic/reminders.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 
 /// Premier lancement : présentation, rappels d'entretien à choisir et maison fictive pour essayer.
 /// [onDemo] ouvre la démo ; [onDone] reçoit les rappels choisis (peut-être aucun).
@@ -52,7 +53,7 @@ class _FirstRunScreenState extends State<FirstRunScreen> {
             label: Text(vTexts.firstRunDemo),
           ),
           const SizedBox(height: 24),
-          Text(vTexts.firstRunRemindersTitle, style: Theme.of(pContext).textTheme.titleMedium),
+          DashboardTitle(icon: Icons.event_repeat, text: vTexts.firstRunRemindersTitle),
           const SizedBox(height: 4),
           Text(vTexts.firstRunRemindersHint),
           for (final vName in maintenanceSuggestions)

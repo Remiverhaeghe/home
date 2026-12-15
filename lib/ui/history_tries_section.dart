@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/history_schedule.dart';
 import '../storage/background_files.dart';
+import 'dashboard_title.dart';
 
 /// État de la récupération planifiée de l'historique : dernière réussite, essais du jour et
 /// capteurs déjà relus. Rien quand elle n'est pas activée.
@@ -55,7 +56,7 @@ class _HistoryTriesSectionState extends State<HistoryTriesSection> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(vTexts.historyStateTitle, style: Theme.of(pContext).textTheme.titleMedium),
+                DashboardTitle(icon: Icons.download, text: vTexts.historyStateTitle),
                 const SizedBox(height: 4),
                 Text(
                   vDone == null

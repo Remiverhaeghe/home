@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/data_tools.dart';
 import '../storage/backup_files.dart';
+import 'dashboard_title.dart';
 
 /// Place prise par les données de Home : le total, puis chaque fichier du plus gros au plus petit.
 class DataSizeSection extends StatelessWidget {
@@ -30,7 +31,7 @@ class DataSizeSection extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(vTexts.dataSizeTitle, style: Theme.of(pContext).textTheme.titleMedium),
+            DashboardTitle(icon: Icons.storage, text: vTexts.dataSizeTitle),
             const SizedBox(height: 4),
             Text(vTexts.dataSizeTotal(formatBytes(vTotal)), key: const Key('data-size-total')),
             if (dataSizeAlert(vTotal))

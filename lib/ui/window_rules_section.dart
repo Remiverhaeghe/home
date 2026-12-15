@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/window_rules.dart';
 import '../state/window_rules_controller.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 import 'value_slider.dart';
 
@@ -31,7 +32,7 @@ class WindowRulesSection extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(vTexts.windowRulesTitle, style: Theme.of(pContext).textTheme.titleMedium),
+            DashboardTitle(icon: Icons.window, text: vTexts.windowRulesTitle),
             const SizedBox(height: 4),
             Text(vTexts.windowRulesHelp),
             const SizedBox(height: 8),

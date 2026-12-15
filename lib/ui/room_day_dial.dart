@@ -8,7 +8,8 @@ import '../logic/room_day_dial.dart';
 import 'units_scope.dart';
 
 /// Anneau de 24 segments, minuit en haut : chaque heure prend la couleur de sa température
-/// moyenne, l'heure en cours est cerclée. Au centre, le plus bas et le plus haut de la journée.
+/// moyenne, l'heure en cours est cerclée, et les heures 00, 03… 21 sont écrites à l'intérieur.
+/// Au centre, le plus bas et le plus haut de la journée.
 class RoomDayDial extends StatelessWidget {
   const RoomDayDial({super.key, required this.dial, this.marks, this.size = 220});
 
@@ -44,6 +45,10 @@ class RoomDayDial extends StatelessWidget {
               cheap: const Color(0xFF43A047),
               empty: Theme.of(pContext).colorScheme.surfaceContainerHighest,
               mark: Theme.of(pContext).colorScheme.onSurface,
+              hourStyle: vTheme.labelSmall!.copyWith(
+                color: Theme.of(pContext).colorScheme.onSurfaceVariant,
+                fontSize: size / 20,
+              ),
             ),
             child: Center(
               child: vLow == null || vHigh == null
@@ -71,6 +76,7 @@ class _DialPainter extends CustomPainter {
     required this.cheap,
     required this.empty,
     required this.mark,
+    required this.hourStyle,
   });
 
   final DayDial dial;
@@ -79,6 +85,10 @@ class _DialPainter extends CustomPainter {
   final Color cheap;
   final Color empty;
   final Color mark;
+  final TextStyle hourStyle;
+
+  /// Une heure écrite toutes les trois heures, de 00 à 21.
+  static const labelEvery = 3;
 
   @override
   void paint(Canvas pCanvas, Size pSize) {
@@ -99,6 +109,7 @@ class _DialPainter extends CustomPainter {
       pCanvas.drawArc(vRect, -math.pi / 2 + vHour * vStep + 0.02, vStep - 0.04, false, vPaint);
     }
     _marks(pCanvas, pSize, vEdge);
+    _hours(pCanvas, pSize, vRect.width / 2 - vWidth / 2);
     final vNow = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5
@@ -110,6 +121,22 @@ class _DialPainter extends CustomPainter {
       false,
       vNow,
     );
+  }
+
+  /// Heures écrites juste à l'intérieur de l'anneau, minuit en haut.
+  void _hours(Canvas pCanvas, Size pSize, double pInner) {
+    final vCenter = pSize.center(Offset.zero);
+    final vRadius = pInner - hourStyle.fontSize! * 0.9;
+    for (var vHour = 0; vHour < 24; vHour += labelEvery) {
+      final vText = TextPainter(
+        text: TextSpan(text: vHour.toString().padLeft(2, '0'), style: hourStyle),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final vAngle = -math.pi / 2 + vHour * 2 * math.pi / 24;
+      final vAt = vCenter + Offset(math.cos(vAngle), math.sin(vAngle)) * vRadius;
+      vText.paint(pCanvas, vAt - Offset(vText.width / 2, vText.height / 2));
+      vText.dispose();
+    }
   }
 
   /// Liseré extérieur : le jour en ambre, les heures creuses en vert juste en dessous.
@@ -157,5 +184,9 @@ class _DialPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DialPainter pOld) =>
-      pOld.dial != dial || pOld.marks != marks || pOld.empty != empty || pOld.mark != mark;
+      pOld.dial != dial ||
+      pOld.marks != marks ||
+      pOld.empty != empty ||
+      pOld.mark != mark ||
+      pOld.hourStyle != hourStyle;
 }

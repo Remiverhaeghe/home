@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/chantier_shopping.dart';
 import '../state/site_budget_controller.dart';
+import 'dashboard_title.dart';
 
 /// Courses d'une pièce reçues d'Atelier : chaque article se coche une fois acheté, avec ce qu'il
 /// reste à payer quand les prix sont connus. Rien ne s'affiche tant qu'Atelier n'en a pas envoyé.
@@ -32,7 +33,7 @@ class RoomCoursesSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(vTexts.roomCoursesTitle, style: Theme.of(pContext).textTheme.titleMedium),
+              DashboardTitle(icon: Icons.shopping_cart_outlined, text: vTexts.roomCoursesTitle),
               for (final vLine in vLines)
                 CheckboxListTile(
                   key: Key('course-${vLine.id}'),

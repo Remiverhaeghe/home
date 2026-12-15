@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/ac_units.dart';
 import '../logic/daikin.dart';
 import '../logic/units.dart';
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Les climatisations d'un coup d'œil : allumée avec sa consigne, éteinte, ou sans réponse.
@@ -28,7 +29,7 @@ class DashboardAcBlock extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(vTexts.dashAcTitle, style: Theme.of(pContext).textTheme.titleMedium),
+            DashboardTitle(icon: Icons.ac_unit, text: vTexts.dashAcTitle),
             const SizedBox(height: 8),
             if (units.isEmpty) Text(vTexts.dashAcNone),
             for (final vUnit in units) _line(vTexts, vUnits, vUnit, controls[vUnit.host]),

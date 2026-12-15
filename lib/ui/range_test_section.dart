@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dashboard_title.dart';
 
 import 'package:flutter/material.dart';
 
@@ -69,7 +70,7 @@ class _RangeTestSectionState extends State<RangeTestSection> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(vTexts.rangeTestTitle, style: Theme.of(pContext).textTheme.titleMedium),
+            DashboardTitle(icon: Icons.bluetooth_searching, text: vTexts.rangeTestTitle),
             const SizedBox(height: 4),
             Text(vTexts.rangeTestHint),
             const SizedBox(height: 8),
