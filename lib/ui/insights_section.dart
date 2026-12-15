@@ -43,7 +43,10 @@ class InsightsSection extends StatelessWidget {
               icon: Icons.date_range,
               // Sans période d'avant, la ligne s'arrête à la valeur
               text: vChange.delta == null
-                  ? vTexts.insightsPeriodAlone(_periodName(vTexts, vChange.days), vUnits.temp(vChange.temp!))
+                  ? vTexts.insightsPeriodAlone(
+                      _periodName(vTexts, vChange.days),
+                      vUnits.temp(vChange.temp!),
+                    )
                   : vTexts.insightsPeriod(
                       _periodName(vTexts, vChange.days),
                       vUnits.temp(vChange.temp!),
