@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../storage/background_files.dart';
 import '../storage/quarantine.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 
 /// Fichiers mis de côté parce qu'illisibles : dit lesquels, ce qu'il reste à faire, et permet de
 /// les effacer. N'apparaît que s'il y en a.
@@ -43,7 +44,7 @@ class _AboutRecoverySectionState extends State<AboutRecoverySection> {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: 24),
-              child: Text(vTexts.recoveryTitle, style: Theme.of(pContext).textTheme.titleMedium),
+              child: DashboardTitle(icon: Icons.healing, text: vTexts.recoveryTitle),
             ),
             const SizedBox(height: 8),
             Text(vTexts.recoveryHelp),

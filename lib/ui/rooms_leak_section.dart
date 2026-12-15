@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/house.dart';
 import '../logic/insights.dart';
 import '../logic/reading.dart';
+import 'dashboard_title.dart';
 import 'room_icons_scope.dart';
 import 'units_scope.dart';
 
@@ -41,7 +42,7 @@ class RoomsLeakSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(vTexts.roomsLeakTitle, style: Theme.of(pContext).textTheme.titleMedium),
+          DashboardTitle(icon: Icons.trending_down, text: vTexts.roomsLeakTitle),
           for (final vEntry in vRanking.take(3))
             Row(
               children: [

@@ -8,6 +8,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/old_readings.dart';
 import '../state/sensors_controller.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 
 /// Relevés de plus de deux ans : enregistrés dans un CSV compressé, puis retirés. Le fichier est
 /// écrit avant tout retrait : sans fichier, rien ne part.
@@ -49,7 +50,7 @@ class OldReadingsSection extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(vTexts.oldReadingsTitle, style: Theme.of(pContext).textTheme.titleMedium),
+            DashboardTitle(icon: Icons.archive_outlined, text: vTexts.oldReadingsTitle),
             const SizedBox(height: 8),
             if (vCount == 0)
               Text(vTexts.oldReadingsNone, key: const Key('old-none'))

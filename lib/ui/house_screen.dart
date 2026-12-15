@@ -6,6 +6,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/house.dart';
 import '../state/house_controller.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 import 'place_list_scope.dart';
 import 'room_name_field.dart';
 import '../state/weather_controller.dart';
@@ -170,7 +171,7 @@ class _WeatherSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 24),
-            Text(vTexts.weatherTitle, style: Theme.of(pContext).textTheme.titleMedium),
+            DashboardTitle(icon: Icons.cloud_outlined, text: vTexts.weatherTitle),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(vTexts.weatherSwitch),

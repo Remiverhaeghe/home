@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/reading.dart';
 import '../logic/typical_day.dart';
 import 'axis_frame.dart';
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Journée type d'un capteur : la température moyenne de chaque heure, en semaine et le week-end.
@@ -30,7 +31,7 @@ class TypicalDaySection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 16),
-        Text(vTexts.typicalTitle, style: vTheme.textTheme.titleMedium),
+        DashboardTitle(icon: Icons.today, text: vTexts.typicalTitle),
         const SizedBox(height: 8),
         if (vTypical == null || vValues.isEmpty)
           Text(vTexts.typicalNone, key: const Key('typical-none'))

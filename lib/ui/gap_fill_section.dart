@@ -6,6 +6,7 @@ import '../logic/reading_gaps.dart';
 import '../logic/tp357s.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
+import 'dashboard_title.dart';
 import 'history_fetch_all_section.dart';
 import 'history_fetch_section.dart';
 
@@ -74,7 +75,7 @@ class _GapFillSectionState extends State<GapFillSection> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(vTexts.gapFillTitle, style: Theme.of(pContext).textTheme.titleMedium),
+                DashboardTitle(icon: Icons.auto_fix_high, text: vTexts.gapFillTitle),
                 const SizedBox(height: 4),
                 Text(vTexts.gapFillHint(vDevices.length)),
                 const SizedBox(height: 8),

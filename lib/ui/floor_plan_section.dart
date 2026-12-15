@@ -6,6 +6,7 @@ import '../logic/house.dart';
 import '../logic/reading.dart';
 import '../logic/rooms.dart';
 import 'house_screen.dart' show floorName;
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Plan schématique des étages : une case par pièce, taille d'après la surface saisie, couleur
@@ -36,7 +37,7 @@ class FloorPlanSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(vTexts.floorPlanTitle, style: vTheme.titleMedium),
+          DashboardTitle(icon: Icons.layers, text: vTexts.floorPlanTitle),
           Text(vTexts.floorPlanHint, style: vTheme.bodySmall),
           if (vAnyMissing) Text(vTexts.floorPlanNoArea, style: vTheme.bodySmall),
           const SizedBox(height: 8),

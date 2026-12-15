@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import '../l10n/gen/app_localizations.dart';
 import '../logic/hour_grid.dart';
 import '../logic/reading.dart';
+import 'dashboard_title.dart';
 import 'theme.dart';
 import 'units_scope.dart';
 
@@ -26,7 +27,7 @@ class HourGridSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 16),
-        Text(vTexts.hourGridTitle, style: vTheme.textTheme.titleMedium),
+        DashboardTitle(icon: Icons.grid_on, text: vTexts.hourGridTitle),
         const SizedBox(height: 8),
         if (vGrid.isEmpty)
           Text(vTexts.hourGridNone, key: const Key('hour-grid-none'))

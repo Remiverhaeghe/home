@@ -8,6 +8,7 @@ import '../logic/reading.dart';
 import '../logic/trends.dart';
 import '../state/notes_controller.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Notes datées d'un capteur (travaux, changement de fenêtre) et ce que les mesures ont fait
@@ -58,7 +59,7 @@ class NotesSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 24),
-            Text(vTexts.notesTitle, style: Theme.of(pContext).textTheme.titleMedium),
+            DashboardTitle(icon: Icons.sticky_note_2_outlined, text: vTexts.notesTitle),
             if (vNotes.isEmpty) Text(vTexts.notesEmpty),
             for (final vNote in vNotes)
               ListTile(

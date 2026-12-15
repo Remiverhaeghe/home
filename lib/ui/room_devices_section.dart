@@ -5,6 +5,7 @@ import '../logic/plan_devices.dart';
 import '../logic/dashboard_prefs.dart';
 import '../state/dashboard_prefs_controller.dart';
 import '../state/plan_devices.dart';
+import 'dashboard_title.dart';
 import 'device_controls.dart';
 import 'plan_device_marker.dart';
 
@@ -37,7 +38,7 @@ class RoomDevicesSection extends StatelessWidget {
       key: const Key('room-devices'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(vTexts.roomDevicesTitle, style: Theme.of(pContext).textTheme.titleMedium),
+        DashboardTitle(icon: Icons.devices_other, text: vTexts.roomDevicesTitle),
         for (final vInfo in devices)
           Card(
             key: Key('room-device-${vInfo.ref}'),

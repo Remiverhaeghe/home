@@ -9,6 +9,7 @@ import '../logic/signal_notes.dart';
 import '../logic/silent_cause.dart';
 import '../logic/tp357.dart' show Tp357Battery;
 import '../storage/background_files.dart';
+import 'dashboard_title.dart';
 import 'level_style.dart';
 
 /// Ce que `signal.json`, `piles.json` et `piles-historique.json` disent d'un capteur.
@@ -207,7 +208,7 @@ class _SignalSectionState extends State<SignalSection> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(vTexts.signalTitle, style: Theme.of(pContext).textTheme.titleMedium),
+                DashboardTitle(icon: Icons.signal_cellular_alt, text: vTexts.signalTitle),
                 const SizedBox(height: 4),
                 Text(vTexts.signalHint, style: Theme.of(pContext).textTheme.bodySmall),
                 if (widget.house == null)

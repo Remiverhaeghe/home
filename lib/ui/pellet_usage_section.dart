@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/pellet_runs.dart';
 import '../state/pellet_controller.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 
 /// Heures de marche du poêle sur 7 et 30 jours, et pellets estimés avec le débit donné.
 class PelletUsageSection extends StatelessWidget {
@@ -51,7 +52,7 @@ class PelletUsageSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(vTexts.pelletUsageTitle, style: Theme.of(pContext).textTheme.titleMedium),
+              DashboardTitle(icon: Icons.local_fire_department, text: vTexts.pelletUsageTitle),
               const SizedBox(height: 4),
               Text(vTexts.pelletUsageHours(vNumber.format(vWeek), vNumber.format(vMonth))),
               if (vBefore > 0)

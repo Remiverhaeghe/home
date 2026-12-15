@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/open_window.dart';
 import '../logic/reading.dart';
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Pièces dont la température a chuté vite puis est restée basse : une fenêtre peut-être restée
@@ -18,7 +19,6 @@ class OpenWindowsSection extends StatelessWidget {
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
     final vUnits = UnitsScope.of(pContext);
-    final vTheme = Theme.of(pContext).textTheme;
     final vTime = DateFormat.Hm(Localizations.localeOf(pContext).toString());
     final vLines = <Widget>[];
     for (final vSensor in sensors) {
@@ -41,7 +41,7 @@ class OpenWindowsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(vTexts.openWindowsTitle, style: vTheme.titleMedium),
+        DashboardTitle(icon: Icons.window, text: vTexts.openWindowsTitle),
         const SizedBox(height: 8),
         if (vLines.isEmpty)
           Text(vTexts.openWindowsNone, key: const Key('open-none'))

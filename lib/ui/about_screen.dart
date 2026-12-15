@@ -19,6 +19,7 @@ import 'about_mode_section.dart';
 import 'about_recovery_section.dart';
 import 'about_report_section.dart';
 import 'about_settings_section.dart';
+import 'dashboard_title.dart';
 import 'entry_card.dart';
 import 'theme.dart';
 import 'error_log_view.dart';
@@ -200,7 +201,7 @@ class _NotesSection extends StatelessWidget {
 
     return ExpansionTile(
       tilePadding: EdgeInsets.zero,
-      title: Text(vTexts.aboutNotesTitle, style: Theme.of(pContext).textTheme.titleMedium),
+      title: DashboardTitle(icon: Icons.new_releases_outlined, text: vTexts.aboutNotesTitle),
       subtitle: Text(vNotes.title),
       children: [
         for (final vEntry in vNotes.sections.entries)

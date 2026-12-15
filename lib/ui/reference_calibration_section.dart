@@ -6,6 +6,7 @@ import '../logic/house.dart';
 import '../logic/reading.dart';
 import '../state/house_controller.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Étalonnage sur un thermomètre de référence : l'utilisateur donne ce que lit son thermomètre
@@ -88,7 +89,7 @@ class _ReferenceCalibrationSectionState extends State<ReferenceCalibrationSectio
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(vTexts.refCalibTitle, style: Theme.of(pContext).textTheme.titleMedium),
+        DashboardTitle(icon: Icons.compass_calibration, text: vTexts.refCalibTitle),
         const SizedBox(height: 8),
         Text(vTexts.refCalibHint),
         if (vSensor == null)

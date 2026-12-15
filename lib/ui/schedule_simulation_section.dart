@@ -6,6 +6,7 @@ import '../logic/house_calendar.dart' show DayKind;
 import '../logic/schedule_tools.dart';
 import '../state/plan_controller.dart';
 import 'schedule_screen.dart' show profileLabel;
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Ce que le planning d'une pièce ferait un des sept prochains jours, calendrier compris : à
@@ -50,7 +51,7 @@ class _ScheduleSimulationSectionState extends State<ScheduleSimulationSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(vTexts.simulationTitle, style: Theme.of(pContext).textTheme.titleMedium),
+          DashboardTitle(icon: Icons.event_note, text: vTexts.simulationTitle),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,

@@ -7,6 +7,7 @@ import '../logic/house.dart';
 import '../logic/probes.dart';
 import '../logic/reading.dart';
 import 'house_screen.dart' show editPlace, spotName;
+import 'dashboard_title.dart';
 import 'probe_detail_screen.dart';
 import 'units_scope.dart';
 
@@ -67,7 +68,7 @@ class ProbesSection extends StatelessWidget {
       child: ExpansionTile(
         key: const Key('probes-tile'),
         tilePadding: EdgeInsets.zero,
-        title: Text(vTexts.probesTitle, style: Theme.of(pContext).textTheme.titleMedium),
+        title: DashboardTitle(icon: Icons.sensors, text: vTexts.probesTitle),
         subtitle: Text(vTexts.probesHint, style: Theme.of(pContext).textTheme.bodySmall),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         children: [

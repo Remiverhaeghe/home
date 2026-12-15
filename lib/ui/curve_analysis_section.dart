@@ -7,6 +7,7 @@ import '../logic/open_window.dart';
 import '../logic/opening_spread.dart';
 import '../logic/reading.dart';
 import '../logic/room_lag.dart';
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Ce que les courbes disent en plus des chiffres du jour : vitesse de refroidissement de nuit,
@@ -50,7 +51,6 @@ class CurveAnalysisSection extends StatelessWidget {
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
     final vUnits = UnitsScope.of(pContext);
-    final vTheme = Theme.of(pContext).textTheme;
     final vLines = <Widget>[];
     void add(String pKey, String pText) => vLines.add(
       Padding(
@@ -122,7 +122,7 @@ class CurveAnalysisSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(vTexts.curveTitle, style: vTheme.titleMedium),
+        DashboardTitle(icon: Icons.query_stats, text: vTexts.curveTitle),
         const SizedBox(height: 8),
         if (vLines.isEmpty)
           Text(vTexts.curveNone, key: const Key('curve-none'))

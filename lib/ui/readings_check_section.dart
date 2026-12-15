@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/reading_check.dart';
 import '../state/sensors_controller.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 
 /// Contrôle des relevés de tous les capteurs : cherche les mesures impossibles, du futur ou en
 /// double, et les retire en un geste. Rien n'est retiré sans que le résultat ait été montré.
@@ -49,7 +50,7 @@ class _ReadingsCheckSectionState extends State<ReadingsCheckSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(vTexts.readingsCheckTitle, style: Theme.of(pContext).textTheme.titleMedium),
+        DashboardTitle(icon: Icons.fact_check_outlined, text: vTexts.readingsCheckTitle),
         const SizedBox(height: 8),
         Text(vTexts.readingsCheckHint),
         const SizedBox(height: 8),

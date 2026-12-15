@@ -19,6 +19,7 @@ import '../state/ac_controller.dart';
 import '../logic/site_budget.dart';
 import '../state/drying_controller.dart';
 import '../state/site_budget_controller.dart';
+import 'dashboard_title.dart';
 import 'house_budget_card.dart';
 import '../state/pellet_controller.dart';
 import '../storage/background_files.dart';
@@ -320,7 +321,7 @@ class RoomsScreen extends StatelessWidget {
             children: [
               ?top,
               if (vAdvice.isNotEmpty) ...[
-                Text(vTexts.adviceTitle, style: Theme.of(pContext).textTheme.titleMedium),
+                DashboardTitle(icon: Icons.lightbulb_outline, text: vTexts.adviceTitle),
                 for (final vItem in vAdvice)
                   Card(
                     child: ListTile(

@@ -15,6 +15,7 @@ import '../state/pellet_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/season_store.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 import 'heating_goal_dialog.dart';
 import 'units_scope.dart';
 
@@ -266,7 +267,7 @@ class _HeatingMoreSectionState extends State<HeatingMoreSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 16),
-        Text(vTexts.moreTitle, style: vTheme.titleMedium),
+        DashboardTitle(icon: Icons.insights, text: vTexts.moreTitle),
         const SizedBox(height: 4),
         ...vRows,
       ],

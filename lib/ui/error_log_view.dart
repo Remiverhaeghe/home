@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dashboard_title.dart';
 
 import 'package:flutter/material.dart';
 
@@ -63,7 +64,7 @@ class _ErrorLogViewState extends State<ErrorLogView> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(vTexts.aboutLogTitle, style: Theme.of(pContext).textTheme.titleMedium),
+            DashboardTitle(icon: Icons.receipt_long, text: vTexts.aboutLogTitle),
             const SizedBox(height: 8),
             if (vText.isEmpty)
               Text(vTexts.aboutLogEmpty)

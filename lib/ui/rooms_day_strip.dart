@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/heat_field.dart';
 import '../logic/room_day_dial.dart';
+import 'dashboard_title.dart';
 import 'room_icons_scope.dart';
 
 /// La journée de toutes les pièces d'un coup d'œil : une ligne par pièce, 24 cases (minuit à
-/// gauche) colorées par la température moyenne de chaque heure, l'heure en cours soulignée.
+/// gauche) colorées par la température moyenne de chaque heure, l'heure en cours soulignée ;
+/// une règle 00, 03… 21 sous les lignes donne l'heure de chaque case.
 class RoomsDayStrip extends StatelessWidget {
   const RoomsDayStrip({super.key, required this.days});
 
@@ -28,7 +30,7 @@ class RoomsDayStrip extends StatelessWidget {
       key: const Key('rooms-day-strip'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(vTexts.roomsDayTitle, style: vTheme.textTheme.titleMedium),
+        DashboardTitle(icon: Icons.view_timeline, text: vTexts.roomsDayTitle),
         const SizedBox(height: 8),
         for (final vDay in vShown)
           Padding(
@@ -83,7 +85,24 @@ class RoomsDayStrip extends StatelessWidget {
               ),
             ),
           ),
-        Text(vTexts.roomsDayHint, style: vTheme.textTheme.labelSmall),
+        ExcludeSemantics(
+          child: Row(
+            key: const Key('rooms-day-hours'),
+            children: [
+              // Même retrait que l'icône et le nom des lignes du dessus
+              const SizedBox(width: 104),
+              for (var vHour = 0; vHour < 24; vHour += 3)
+                Expanded(
+                  child: Text(
+                    vHour.toString().padLeft(2, '0'),
+                    style: vTheme.textTheme.labelSmall?.copyWith(
+                      color: vTheme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
         const SizedBox(height: 12),
       ],
     );

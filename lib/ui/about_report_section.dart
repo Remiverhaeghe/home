@@ -20,6 +20,7 @@ import '../storage/pc_bridge_store.dart';
 import '../storage/pc_pack_files.dart';
 import '../storage/probe_store.dart';
 import 'action_label.dart';
+import 'dashboard_title.dart';
 import 'pc_bridge_access.dart';
 import 'pc_bridge_dialog.dart';
 
@@ -147,7 +148,7 @@ class _AboutReportSectionState extends State<AboutReportSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(vTexts.reportTitle, style: Theme.of(pContext).textTheme.titleMedium),
+        DashboardTitle(icon: Icons.bug_report_outlined, text: vTexts.reportTitle),
         const SizedBox(height: 4),
         Text(vTexts.reportHint),
         const SizedBox(height: 8),

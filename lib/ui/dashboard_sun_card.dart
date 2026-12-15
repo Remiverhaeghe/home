@@ -136,7 +136,19 @@ class _DashboardSunCardState extends State<DashboardSunCard> with SingleTickerPr
           ),
           const SizedBox(height: 8),
           if (vLocation == null)
-            Text(vTexts.dashSunNoLocation, key: const Key('dash-sun-nolocation'))
+            Row(
+              children: [
+                Icon(
+                  Icons.location_off,
+                  size: 18,
+                  color: Theme.of(pContext).colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(vTexts.dashSunNoLocation, key: const Key('dash-sun-nolocation')),
+                ),
+              ],
+            )
           else if (vTimes == null)
             Text(vTexts.dashSunNone)
           else ...[
