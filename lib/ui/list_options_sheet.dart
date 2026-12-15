@@ -80,7 +80,10 @@ class ListOptionsSheet extends StatelessWidget {
                 onChanged: (pValue) => controller.setGrouped(pGrouped: pValue),
               ),
               const SizedBox(height: 8),
-              DashboardTitle(icon: Icons.dashboard_customize_outlined, text: vTexts.indicatorsTitle),
+              DashboardTitle(
+                icon: Icons.dashboard_customize_outlined,
+                text: vTexts.indicatorsTitle,
+              ),
               Wrap(
                 spacing: 8,
                 children: [

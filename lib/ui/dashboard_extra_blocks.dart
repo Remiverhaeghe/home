@@ -226,17 +226,23 @@ class DashboardHeatingBlock extends StatelessWidget {
     final vUnits = UnitsScope.of(pContext);
     final vState = state;
 
-    return _card(const Key('dash-heating'), Icons.local_fire_department, vTexts.dashHeatingTitle, pContext, [
-      if (vState == null)
-        Text(vTexts.dashHeatingNone)
-      else
-        Text(
-          vState.isOn
-              ? vTexts.dashHeatingOn(vUnits.temp(vState.roomC), vUnits.temp(vState.targetC))
-              : vTexts.dashHeatingOff(vUnits.temp(vState.roomC)),
-          key: Key(vState.isOn ? 'dash-stove-on' : 'dash-stove-off'),
-        ),
-    ]);
+    return _card(
+      const Key('dash-heating'),
+      Icons.local_fire_department,
+      vTexts.dashHeatingTitle,
+      pContext,
+      [
+        if (vState == null)
+          Text(vTexts.dashHeatingNone)
+        else
+          Text(
+            vState.isOn
+                ? vTexts.dashHeatingOn(vUnits.temp(vState.roomC), vUnits.temp(vState.targetC))
+                : vTexts.dashHeatingOff(vUnits.temp(vState.roomC)),
+            key: Key(vState.isOn ? 'dash-stove-on' : 'dash-stove-off'),
+          ),
+      ],
+    );
   }
 }
 
@@ -299,24 +305,30 @@ class DashboardRoomsBlock extends StatelessWidget {
     final vUnits = UnitsScope.of(pContext);
     final vRooms = roomStatuses(sensors, house);
 
-    return _card(const Key('dash-rooms'), Icons.meeting_room_outlined, vTexts.dashRoomsTitle, pContext, [
-      if (vRooms.isEmpty)
-        Text(vTexts.dashRoomsNone)
-      else
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final vRoom in vRooms)
-              ActionChip(
-                key: Key('dash-room-${vRoom.room}'),
-                avatar: RoomIcon(vRoom.room, size: 18),
-                label: Text('${vRoom.room} · ${vUnits.temp(vRoom.temp)}'),
-                onPressed: links == null ? null : () => links!.value = RoomRequest(vRoom.room),
-              ),
-          ],
-        ),
-    ]);
+    return _card(
+      const Key('dash-rooms'),
+      Icons.meeting_room_outlined,
+      vTexts.dashRoomsTitle,
+      pContext,
+      [
+        if (vRooms.isEmpty)
+          Text(vTexts.dashRoomsNone)
+        else
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final vRoom in vRooms)
+                ActionChip(
+                  key: Key('dash-room-${vRoom.room}'),
+                  avatar: RoomIcon(vRoom.room, size: 18),
+                  label: Text('${vRoom.room} · ${vUnits.temp(vRoom.temp)}'),
+                  onPressed: links == null ? null : () => links!.value = RoomRequest(vRoom.room),
+                ),
+            ],
+          ),
+      ],
+    );
   }
 }
 

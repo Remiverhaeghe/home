@@ -95,7 +95,10 @@ class SiteBudgetSection extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            DashboardTitle(icon: Icons.account_balance_wallet_outlined, text: vTexts.siteBudgetTitle),
+            DashboardTitle(
+              icon: Icons.account_balance_wallet_outlined,
+              text: vTexts.siteBudgetTitle,
+            ),
             if (vItems.isEmpty)
               Text(vTexts.siteBudgetEmpty, key: const Key('budget-empty'))
             else ...[
