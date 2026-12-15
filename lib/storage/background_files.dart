@@ -133,9 +133,8 @@ class BackgroundFiles {
       _followed.writeAsString(followedJson(pDevices), flush: true);
 
   /// Ajoute une ligne à la fin du fichier des relevés en attente.
-  Future<void> appendPending(String pLine) => _inPendingQueue(
-    () => _pending.writeAsString('$pLine\n', mode: FileMode.append, flush: true),
-  );
+  Future<void> appendPending(String pLine) =>
+      _inPendingQueue(() => _pending.writeAsString('$pLine\n', mode: FileMode.append, flush: true));
 
   /// Lance [pWork] après les ajouts et rangements déjà demandés, même si l'un d'eux a échoué.
   Future<T> _inPendingQueue<T>(Future<T> Function() pWork) {
