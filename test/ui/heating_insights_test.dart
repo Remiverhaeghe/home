@@ -112,7 +112,7 @@ void main() {
 
     expect(find.byKey(const Key('energy-drift-Salon')), findsOneWidget);
     expect(find.textContaining('100 % de plus de marche'), findsOneWidget);
-    expect(find.textContaining('Jusqu\'à 12,60 €'), findsOneWidget);
-    expect(find.textContaining('environ 52,70 €'), findsOneWidget);
+    expect(pTester.widget<Text>(find.byKey(const Key('energy-shift'))).data, 'jusqu\'à −12,60 €');
+    expect(pTester.widget<Text>(find.byKey(const Key('energy-projection'))).data, '≈ 52,70 €');
   });
 }
