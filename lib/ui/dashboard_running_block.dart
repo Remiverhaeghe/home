@@ -5,11 +5,13 @@ import '../logic/house_plan.dart';
 import '../logic/plan_devices.dart';
 import '../logic/probe_gap.dart';
 import '../logic/plan_scenes.dart';
-import 'action_label.dart';
 import 'dashboard_title.dart';
+import 'temp_origin_text.dart';
 import 'units_scope.dart';
 
-/// Ce qui chauffe en ce moment : clims et poêle allumés, avec la consigne qu'on règle d'ici.
+/// Ce qui chauffe en ce moment : clims et poêle allumés, avec la consigne qu'on règle d'ici, et un
+/// interrupteur par clim pour l'allumer ou l'éteindre d'un geste. Chaque température dit d'où elle
+/// vient (capteur, sonde de la clim, poêle) et de quand elle date.
 class DashboardRunningBlock extends StatelessWidget {
   const DashboardRunningBlock({
     super.key,
@@ -17,8 +19,9 @@ class DashboardRunningBlock extends StatelessWidget {
     this.canAdjust,
     this.stepOf,
     this.onSetpoint,
-    this.canTurnOn,
-    this.onTurnOn,
+    this.canPower,
+    this.onPower,
+    this.clock = DateTime.now,
   });
 
   final List<PlanDeviceInfo> infos;
@@ -32,19 +35,23 @@ class DashboardRunningBlock extends StatelessWidget {
   /// Envoie la nouvelle consigne ; renvoie vrai si l'appareil l'a prise.
   final Future<bool> Function(PlanDeviceInfo pInfo, double pValue)? onSetpoint;
 
-  /// Dit si l'appareil éteint peut être allumé d'ici ; sans lui, les appareils éteints ne sont pas
-  /// listés.
-  final bool Function(PlanDeviceInfo pInfo)? canTurnOn;
+  /// Dit si la clim s'allume et s'éteint d'ici ; sans lui, pas d'interrupteur et les clims
+  /// éteintes ne sont pas listées.
+  final bool Function(PlanDeviceInfo pInfo)? canPower;
 
-  /// Allume l'appareil et règle sa consigne ; renvoie vrai si tout a été pris.
-  final Future<bool> Function(PlanDeviceInfo pInfo, double pValue)? onTurnOn;
+  /// Allume ou éteint la clim ; renvoie vrai si elle a pris la commande.
+  final Future<bool> Function(PlanDeviceInfo pInfo, {required bool on})? onPower;
 
-  /// Consigne d'un allumage d'un geste : celle de la dernière scène « chaud » du plan.
-  static const turnOnSetpoint = 21.0;
+  /// Heure de référence de l'âge des mesures ; remplacée dans les tests.
+  final DateTime Function() clock;
 
-  static bool _stopped(PlanDeviceInfo pInfo) =>
-      pInfo.on == false &&
-      (pInfo.kind == PlanDeviceKind.clim || pInfo.kind == PlanDeviceKind.onecta);
+  static bool _isClim(PlanDeviceInfo pInfo) =>
+      pInfo.kind == PlanDeviceKind.clim || pInfo.kind == PlanDeviceKind.onecta;
+
+  static bool _stopped(PlanDeviceInfo pInfo) => pInfo.on == false && _isClim(pInfo);
+
+  bool _switchable(PlanDeviceInfo pInfo) =>
+      _isClim(pInfo) && onPower != null && (canPower?.call(pInfo) ?? false);
 
   static bool _heats(PlanDeviceInfo pInfo) =>
       pInfo.on == true &&
@@ -66,12 +73,29 @@ class DashboardRunningBlock extends StatelessWidget {
     }
   }
 
-  Future<void> _turnOn(BuildContext pContext, AppLocalizations pTexts, PlanDeviceInfo pInfo) async {
+  Future<void> _power(
+    BuildContext pContext,
+    AppLocalizations pTexts,
+    PlanDeviceInfo pInfo, {
+    required bool on,
+  }) async {
     final vMessenger = ScaffoldMessenger.of(pContext);
-    if (!await onTurnOn!(pInfo, turnOnSetpoint)) {
-      vMessenger.showSnackBar(SnackBar(content: Text(pTexts.dashRunningTurnOnFailed(pInfo.name))));
+    if (!await onPower!(pInfo, on: on)) {
+      vMessenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            on ? pTexts.dashRunningTurnOnFailed(pInfo.name) : pTexts.dashRunningTurnOffFailed(pInfo.name),
+          ),
+        ),
+      );
     }
   }
+
+  Widget _switch(BuildContext pContext, AppLocalizations pTexts, PlanDeviceInfo pInfo) => Switch(
+    key: Key('dash-power-${pInfo.ref}'),
+    value: pInfo.on ?? false,
+    onChanged: (pOn) => _power(pContext, pTexts, pInfo, on: pOn),
+  );
 
   @override
   Widget build(BuildContext pContext) {
@@ -79,9 +103,10 @@ class DashboardRunningBlock extends StatelessWidget {
     final vUnits = UnitsScope.of(pContext);
     final vRunning = infos.where(_heats).toList();
     final vGaps = {for (final vGap in probeGaps(infos)) vGap.ref: vGap};
+    final vNow = clock();
     final vStopped = [
       for (final vInfo in infos)
-        if (_stopped(vInfo) && onTurnOn != null && (canTurnOn?.call(vInfo) ?? false)) vInfo,
+        if (_stopped(vInfo) && _switchable(vInfo)) vInfo,
     ];
 
     return Card(
@@ -114,7 +139,14 @@ class DashboardRunningBlock extends StatelessWidget {
                         Text(vInfo.name),
                         if (vInfo.temp != null)
                           Text(
-                            vTexts.dashRunningRoom(vUnits.temp(vInfo.temp!)),
+                            switch (tempOriginText(vTexts, vInfo, vNow)) {
+                              final String vOrigin => vTexts.dashRunningRoomFrom(
+                                vUnits.temp(vInfo.temp!),
+                                vOrigin,
+                              ),
+                              null => vTexts.dashRunningRoom(vUnits.temp(vInfo.temp!)),
+                            },
+                            key: Key('dash-running-${vInfo.ref}-room'),
                             style: Theme.of(pContext).textTheme.bodySmall,
                           ),
                         if (vGaps[vInfo.ref] case final vGap?)
@@ -146,6 +178,7 @@ class DashboardRunningBlock extends StatelessWidget {
                     ),
                   ] else if (vInfo.target != null)
                     Text(vUnits.temp(vInfo.target!), key: Key('dash-running-${vInfo.ref}-target')),
+                  if (_switchable(vInfo)) _switch(pContext, vTexts, vInfo),
                 ],
               ),
             if (vStopped.isNotEmpty) ...[
@@ -155,15 +188,10 @@ class DashboardRunningBlock extends StatelessWidget {
                 Row(
                   key: Key('dash-stopped-${vInfo.ref}'),
                   children: [
+                    Icon(Icons.ac_unit, size: 20, color: Theme.of(pContext).disabledColor),
+                    const SizedBox(width: 8),
                     Expanded(child: Text(vInfo.name)),
-                    TextButton(
-                      key: Key('dash-stopped-${vInfo.ref}-on'),
-                      onPressed: () => _turnOn(pContext, vTexts, vInfo),
-                      child: ActionLabel(
-                        Icons.play_arrow,
-                        vTexts.dashRunningTurnOn(vUnits.temp(turnOnSetpoint)),
-                      ),
-                    ),
+                    _switch(pContext, vTexts, vInfo),
                   ],
                 ),
             ],

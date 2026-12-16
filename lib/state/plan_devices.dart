@@ -7,6 +7,7 @@ import '../logic/plan_devices.dart';
 import '../logic/plan_scenes.dart';
 import '../logic/relay.dart';
 import '../logic/reading.dart';
+import '../logic/temp_origin.dart';
 import 'ac_controller.dart';
 import 'onecta_controller.dart';
 import 'pellet_controller.dart';
@@ -42,6 +43,9 @@ List<PlanDeviceInfo> planDeviceInfos({
         temp: vSensor.last?.temp,
         humidity: vSensor.last?.humidity,
         room: _roomOf(house, vSensor.name),
+        tempSource: vSensor.last == null ? null : TempSource.sensor,
+        tempModel: sensorModel(vSensor.name),
+        tempAt: vSensor.last?.at,
       ),
     for (final vUnit in ac?.units ?? const [])
       PlanDeviceInfo(
@@ -51,6 +55,8 @@ List<PlanDeviceInfo> planDeviceInfos({
         on: vControls[vUnit.host]?.power,
         temp: ac?.statusOf(vUnit.host)?.state?.sensors.indoorTemp,
         target: vControls[vUnit.host]?.setpointDegrees,
+        tempSource: TempSource.climProbe,
+        tempAt: ac?.readAtOf(vUnit.host),
         room: vUnit.sensorName == null ? null : _roomOf(house, vUnit.sensorName!),
       ),
     for (final vClim in onecta?.clims ?? const [])
@@ -61,6 +67,8 @@ List<PlanDeviceInfo> planDeviceInfos({
         on: vClim.online ? vClim.on : null,
         temp: vClim.roomTemp,
         target: vClim.setpoint,
+        tempSource: TempSource.climProbe,
+        tempAt: onecta?.lastPoll,
       ),
     if (pellet?.stove != null)
       PlanDeviceInfo(
@@ -70,6 +78,7 @@ List<PlanDeviceInfo> planDeviceInfos({
         on: pellet.state?.isOn,
         temp: pellet.state?.roomC,
         target: pellet.state?.targetC,
+        tempSource: TempSource.stove,
       ),
     for (final vButton in relays?.buttons ?? const [])
       PlanDeviceInfo(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/house_plan.dart';
 import 'package:home/logic/plan_devices.dart';
+import 'package:home/logic/temp_origin.dart';
 import 'package:home/ui/dashboard_running_block.dart';
 
 import '../support/localized.dart';
@@ -111,16 +112,16 @@ void main() {
     expect(find.text('Garage n\'a pas pris la consigne.'), findsOneWidget);
   });
 
-  testWidgets('une clim éteinte s\'allume à 21 °C d\'un geste', (pTester) async {
-    final vSent = <(String, double)>[];
+  testWidgets('chaque clim s\'allume ou s\'éteint par son interrupteur', (pTester) async {
+    final vSent = <(String, bool)>[];
     await pTester.pumpWidget(
       localized(
         Scaffold(
           body: DashboardRunningBlock(
             infos: const [vClim, vOffClim, vStove],
-            canTurnOn: (_) => true,
-            onTurnOn: (pInfo, pValue) async {
-              vSent.add((pInfo.ref, pValue));
+            canPower: (_) => true,
+            onPower: (pInfo, {required on}) async {
+              vSent.add((pInfo.ref, on));
 
               return true;
             },
@@ -130,38 +131,68 @@ void main() {
     );
 
     expect(find.text('À l\'arrêt'), findsOneWidget);
-    expect(find.byKey(const Key('dash-stopped-192.168.1.20-on')), findsNothing);
-    expect(find.text('Allumer à 21,0 °C'), findsOneWidget);
-    await pTester.tap(find.byKey(const Key('dash-stopped-192.168.1.21-on')));
+    expect(find.byKey(const Key('dash-power-poele')), findsNothing);
+    await pTester.tap(find.byKey(const Key('dash-power-192.168.1.21')));
+    await pTester.tap(find.byKey(const Key('dash-power-192.168.1.20')));
 
-    expect(vSent, [('192.168.1.21', 21.0)]);
+    expect(vSent, [('192.168.1.21', true), ('192.168.1.20', false)]);
   });
 
-  testWidgets('sans commande, les appareils éteints ne sont pas proposés', (pTester) async {
+  testWidgets('sans commande, ni interrupteur ni appareil éteint', (pTester) async {
     await pTester.pumpWidget(
       localized(const Scaffold(body: DashboardRunningBlock(infos: [vClim, vOffClim]))),
     );
 
     expect(find.byKey(const Key('dash-stopped-192.168.1.21')), findsNothing);
+    expect(find.byType(Switch), findsNothing);
   });
 
-  testWidgets('un allumage refusé se signale', (pTester) async {
+  testWidgets('un allumage ou un arrêt refusé se signale', (pTester) async {
     await pTester.pumpWidget(
       localized(
         Scaffold(
           body: DashboardRunningBlock(
-            infos: const [vOffClim],
-            canTurnOn: (_) => true,
-            onTurnOn: (_, _) async => false,
+            infos: const [vClim, vOffClim],
+            canPower: (_) => true,
+            onPower: (_, {required on}) async => false,
           ),
         ),
       ),
     );
 
-    await pTester.tap(find.byKey(const Key('dash-stopped-192.168.1.21-on')));
+    await pTester.tap(find.byKey(const Key('dash-power-192.168.1.21')));
     await pTester.pump();
-
     expect(find.text('Chambre ne s\'est pas allumée.'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('dash-power-192.168.1.20')));
+    await pTester.pump();
+    expect(find.text('Salon ne s\'est pas éteinte.'), findsOneWidget);
+  });
+
+  testWidgets('la température de la pièce dit d\'où elle vient et de quand elle date', (
+    pTester,
+  ) async {
+    final vProbe = PlanDeviceInfo(
+      kind: PlanDeviceKind.onecta,
+      ref: 'o',
+      name: 'Bureau',
+      on: true,
+      temp: 22,
+      tempSource: TempSource.climProbe,
+      tempAt: DateTime(2026, 12, 16, 9, 48),
+    );
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: DashboardRunningBlock(
+            infos: [vProbe],
+            clock: () => DateTime(2026, 12, 16, 10),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Pièce : 22,0 °C (sonde de la clim · il y a 12 min)'), findsOneWidget);
   });
 
   testWidgets('l\'écart entre la sonde de la clim et le capteur de la pièce se lit', (

@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/house_plan.dart';
 import '../logic/plan_devices.dart';
 import '../logic/relay.dart';
+import 'temp_origin_text.dart';
 import 'units_scope.dart';
 
 /// Côté d'une pastille d'appareil sur le plan, en pixels (indépendant de l'échelle du plan).
@@ -31,13 +32,16 @@ String planKindName(AppLocalizations pTexts, PlanDeviceInfo pInfo) => switch (pI
   },
 };
 
-/// Phrase d'état d'un appareil : mesures pour un capteur, marche et consigne pour un chauffage.
-String planDeviceLine(BuildContext pContext, PlanDeviceInfo pInfo) {
+/// Phrase d'état d'un appareil : mesures pour un capteur, marche et consigne pour un chauffage. La
+/// température dit d'où elle vient et de quand elle date (« 20,5 °C (TP357S · il y a 4 min) »).
+String planDeviceLine(BuildContext pContext, PlanDeviceInfo pInfo, {DateTime? pNow}) {
   final vTexts = AppLocalizations.of(pContext);
   final vUnits = UnitsScope.of(pContext);
+  final vOrigin = tempOriginText(vTexts, pInfo, pNow ?? DateTime.now());
   final vParts = <String>[
     if (pInfo.on != null) pInfo.on! ? vTexts.housePlanOn : vTexts.housePlanOff,
-    if (pInfo.temp != null) vUnits.temp(pInfo.temp!),
+    if (pInfo.temp != null)
+      vOrigin == null ? vUnits.temp(pInfo.temp!) : '${vUnits.temp(pInfo.temp!)} ($vOrigin)',
     if (pInfo.humidity != null) '${pInfo.humidity!.round()} %',
     if (pInfo.target != null) vTexts.housePlanTarget(vUnits.temp(pInfo.target!)),
   ];
