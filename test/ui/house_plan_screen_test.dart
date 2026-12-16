@@ -442,10 +442,7 @@ void main() {
       await pTester.tap(find.byKey(const Key('plan-device-clim-10.0.0.5')));
       await pTester.pumpAndSettle();
       // La température dit qu'elle vient de la sonde de la clim, lue à l'instant
-      expect(
-        find.textContaining('En marche · 23,5 °C (sonde de la clim · il y a'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('En marche · 23,5 °C (sonde de la clim · il y a'), findsOneWidget);
       expect(find.textContaining('· consigne 22,0 °C'), findsOneWidget);
       await pTester.tap(find.byKey(const Key('plan-device-raise')));
       await pTester.pump();
