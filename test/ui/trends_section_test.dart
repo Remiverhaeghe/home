@@ -109,7 +109,9 @@ void main() {
 
     await pTester.pumpWidget(
       localized(
-        Scaffold(body: SingleChildScrollView(child: TrendsSection(readings: vReadings))),
+        Scaffold(
+          body: SingleChildScrollView(child: TrendsSection(readings: vReadings)),
+        ),
       ),
     );
 
