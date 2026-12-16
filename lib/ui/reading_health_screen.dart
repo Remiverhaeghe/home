@@ -14,6 +14,7 @@ import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import 'action_label.dart';
 import 'help_button.dart';
+import 'key_tiles.dart';
 import 'level_style.dart';
 import 'backup_status_section.dart';
 import 'battery_icon.dart';
@@ -224,14 +225,31 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
               else
                 for (final vEntry in vHealth.sensors.entries)
                   Card(
-                    child: ListTile(
-                      title: Text(vEntry.key),
-                      subtitle: Text(_lines(vTexts, vLocale, vEntry.value, vNow).join('\n')),
-                      trailing: SensorBatteryIcon(files: widget.files, name: vEntry.key),
-                      isThreeLine: true,
-                      leading: _badge(
-                        _qualityIcon(vEntry.value),
-                        _qualityColor(pContext, vEntry.value),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(vEntry.key),
+                            subtitle: switch (_alert(vTexts, vEntry.value, vNow)) {
+                              final String vAlert => Text(
+                                vAlert,
+                                style: TextStyle(color: _qualityColor(pContext, vEntry.value)),
+                              ),
+                              null => null,
+                            },
+                            trailing: SensorBatteryIcon(files: widget.files, name: vEntry.key),
+                            leading: _badge(
+                              _qualityIcon(vEntry.value),
+                              _qualityColor(pContext, vEntry.value),
+                            ),
+                          ),
+                          KeyTileGrid(
+                            tiles: _tiles(pContext, vTexts, vLocale, vEntry.key, vEntry.value, vNow),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -253,23 +271,49 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
     final vRate = vSummary.todayRate;
     final vStyle = levelStyle(pContext, levelOfHealth(vSummary.level));
 
+    final vResets = pHealth.resetsOver(7, widget.clock());
+
     return Card(
       key: const Key('health-summary'),
-      child: ListTile(
-        leading: _badge(vStyle.icon, vStyle.color),
-        title: Text(pTexts.healthSensors(vSummary.answering, vSummary.total)),
-        subtitle: Column(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (vRate != null) Text(pTexts.healthToday((vRate * 100).round())),
-            if (pHealth.resetsOver(7, widget.clock()) > 0)
-              Text(
-                pTexts.healthResets(
-                  pHealth.resetsOver(7, widget.clock()),
-                  pHealth.resetsToday(widget.clock()),
-                ),
-                key: const Key('health-resets'),
+            _badge(vStyle.icon, vStyle.color),
+            const SizedBox(width: 12),
+            Expanded(
+              child: KeyTileGrid(
+                tiles: [
+                  KeyTile(
+                    icon: Icons.sensors,
+                    label: pTexts.tileAnswering,
+                    value: pTexts.tileOutOf(vSummary.answering, vSummary.total),
+                    detail: pTexts.tileWithinHour,
+                    color: vStyle.color,
+                    valueKey: const Key('health-answering'),
+                  ),
+                  if (vRate != null)
+                    KeyTile(
+                      icon: Icons.check_circle_outline,
+                      label: pTexts.tileToday,
+                      value: '${(vRate * 100).round()} %',
+                      detail: pTexts.tileReadsOk,
+                      color: vStyle.color,
+                      valueKey: const Key('health-today'),
+                    ),
+                  if (vResets > 0)
+                    KeyTile(
+                      icon: Icons.restart_alt,
+                      label: pTexts.tileResets,
+                      value: '$vResets',
+                      detail: pTexts.tileResetsDetail(pHealth.resetsToday(widget.clock())),
+                      color: HomeColors.of(pContext).warning,
+                      valueKey: const Key('health-resets'),
+                    ),
+                ],
               ),
+            ),
           ],
         ),
       ),
@@ -300,28 +344,63 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
     _ => Icons.signal_cellular_alt,
   };
 
-  List<String> _lines(
+  /// La phrase d'alerte d'un capteur, quand il y en a une : injoignable, liaison fragile ou tours
+  /// manqués d'affilée.
+  String? _alert(AppLocalizations pTexts, SensorHealth pHealth, DateTime pNow) {
+    final vParts = [
+      switch (linkQuality(pHealth, pNow)) {
+        LinkQuality.lost => pTexts.readingHealthLinkLost(pHealth.streak),
+        LinkQuality.fragile => pTexts.readingHealthLinkFragile,
+        _ => null,
+      },
+      if (pHealth.streak > 0) pTexts.readingHealthStreak(pHealth.streak),
+    ].nonNulls;
+
+    return vParts.isEmpty ? null : vParts.join(' · ');
+  }
+
+  /// Les chiffres d'un capteur : dernier relevé réussi, réussite sur 7 jours, tours du jour.
+  List<KeyTile> _tiles(
+    BuildContext pContext,
     AppLocalizations pTexts,
     String pLocale,
+    String pName,
     SensorHealth pHealth,
     DateTime pNow,
   ) {
+    final vColors = HomeColors.of(pContext);
     final vLastOk = pHealth.lastOk;
     final vRate = pHealth.rateOver(7, pNow);
     final vToday = pHealth.today(pNow);
 
-    final vQuality = linkQuality(pHealth, pNow);
-
     return [
-      if (vQuality == LinkQuality.lost) pTexts.readingHealthLinkLost(pHealth.streak),
-      if (vQuality == LinkQuality.fragile) pTexts.readingHealthLinkFragile,
-      vLastOk == null
-          ? pTexts.readingHealthNeverOk
-          : pTexts.readingHealthLastOk(DateFormat.yMMMd(pLocale).add_Hm().format(vLastOk)),
-      if (pHealth.streak > 0) pTexts.readingHealthStreak(pHealth.streak),
-      if (vRate != null) pTexts.readingHealthRate((vRate * 100).round()),
-      if (vToday.total > 0) pTexts.readingHealthToday(vToday.ok, vToday.missed),
-      if (vToday.away > 0) pTexts.readingHealthAway(vToday.away),
+      KeyTile(
+        icon: Icons.schedule,
+        label: pTexts.tileLastOk,
+        value: vLastOk == null ? pTexts.tileNever : DateFormat.Hm(pLocale).format(vLastOk),
+        detail: vLastOk == null
+            ? pTexts.tileNoReadOk
+            : DateFormat.yMMMd(pLocale).format(vLastOk),
+        color: vLastOk == null ? vColors.warning : vColors.good,
+        valueKey: Key('health-last-$pName'),
+      ),
+      if (vRate != null)
+        KeyTile(
+          icon: Icons.percent,
+          label: pTexts.tileSuccess7,
+          value: '${(vRate * 100).round()} %',
+          color: vRate >= 0.8 ? vColors.good : vColors.warning,
+          valueKey: Key('health-rate-$pName'),
+        ),
+      if (vToday.total > 0)
+        KeyTile(
+          icon: Icons.today,
+          label: pTexts.tileToday,
+          value: pTexts.tileOkMissed(vToday.ok, vToday.missed),
+          detail: vToday.away > 0 ? pTexts.tileAway(vToday.away) : null,
+          color: vToday.missed == 0 ? vColors.good : vColors.warning,
+          valueKey: Key('health-today-$pName'),
+        ),
     ];
   }
 }
