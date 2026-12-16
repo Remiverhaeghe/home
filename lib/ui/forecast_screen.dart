@@ -11,6 +11,8 @@ import '../state/ac_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/weather_controller.dart';
 import 'forecast_section.dart';
+import 'key_tiles.dart';
+import 'theme.dart';
 import 'units_scope.dart';
 
 /// Conseils tirés des prévisions météo : chauffer plus tôt, gel, chaleur, moment pour aérer, poêle
@@ -53,8 +55,10 @@ class ForecastScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              if (vLines.isEmpty) Text(vTexts.adviceNothing, key: const Key('advice-nothing')),
-              ...vLines,
+              if (vLines.isEmpty)
+                Text(vTexts.adviceNothing, key: const Key('advice-nothing'))
+              else
+                KeyTileGrid(tiles: vLines),
               const SizedBox(height: 16),
               Text(
                 vTexts.adviceAssumptions,
@@ -68,7 +72,9 @@ class ForecastScreen extends StatelessWidget {
     );
   }
 
-  List<Widget> _lines(BuildContext pContext, AppLocalizations pTexts, DateTime pNow) {
+  /// Un conseil par tuile : ce qu'il concerne, le chiffre clé (heure, durée, degrés, euros) et
+  /// le geste en quelques mots.
+  List<KeyTile> _lines(BuildContext pContext, AppLocalizations pTexts, DateTime pNow) {
     final vLocale = Localizations.localeOf(pContext).toString();
     final vOne = NumberFormat('0.0', vLocale);
     final vUnits = UnitsScope.of(pContext);
@@ -76,36 +82,47 @@ class ForecastScreen extends StatelessWidget {
     final vDay = DateFormat.EEEE(vLocale);
     final vForecast = weather.forecast;
     final vArchive = weather.readings;
-    final rLines = <Widget>[];
-    Widget line(String pText, String pKey) => Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Text(pText, key: Key(pKey)),
-    );
+    final vColors = HomeColors.of(pContext);
+    final rLines = <KeyTile>[];
 
     final vPreheat = preheatAdvice(pForecast: vForecast, pArchive: vArchive, pNow: pNow);
     if (vPreheat != null) {
       rLines.add(
-        line(
-          pTexts.advicePreheat(
+        KeyTile(
+          icon: Icons.alarm,
+          label: pTexts.tilePreheatTomorrow,
+          value: pTexts.tilePlusMinutes(vPreheat.extraMinutes),
+          detail: pTexts.tileForecastVsUsual(
             vUnits.temp(vPreheat.forecastMin),
             vUnits.temp(vPreheat.usualMin),
-            vPreheat.extraMinutes,
           ),
-          'advice-preheat',
+          color: vColors.temperature,
+          valueKey: const Key('advice-preheat'),
         ),
       );
     }
     for (final vFrost in frostAhead(vForecast, pNow)) {
       rLines.add(
-        line(
-          pTexts.adviceFrost(vDay.format(vFrost.day), vUnits.temp(vFrost.value)),
-          'advice-frost',
+        KeyTile(
+          icon: Icons.ac_unit,
+          label: pTexts.tileFrostOn(vDay.format(vFrost.day)),
+          value: vUnits.temp(vFrost.value),
+          detail: pTexts.tileLowest,
+          color: vColors.humidity,
+          valueKey: const Key('advice-frost'),
         ),
       );
     }
     for (final vHot in hotDaysAhead(vForecast, pNow)) {
       rLines.add(
-        line(pTexts.adviceHot(vDay.format(vHot.day), vUnits.temp(vHot.value)), 'advice-hot'),
+        KeyTile(
+          icon: Icons.wb_sunny,
+          label: pTexts.tileHotOn(vDay.format(vHot.day)),
+          value: vUnits.temp(vHot.value),
+          detail: pTexts.tileHighest,
+          color: vColors.warning,
+          valueKey: const Key('advice-hot'),
+        ),
       );
     }
     for (final vSensor in sensors) {
@@ -113,14 +130,13 @@ class ForecastScreen extends StatelessWidget {
       final vWindow = vLast == null ? null : bestAiringHour(vForecast, vLast, pNow);
       if (vWindow != null) {
         rLines.add(
-          line(
-            pTexts.adviceAiring(
-              vSensor.title,
-              vWindow.at.hour,
-              vOne.format(vWindow.outside),
-              vOne.format(vWindow.inside),
-            ),
-            'advice-airing-${vSensor.name}',
+          KeyTile(
+            icon: Icons.air,
+            label: vSensor.title,
+            value: pTexts.tileHour(vWindow.at.hour),
+            detail: pTexts.tileAiringDetail(vOne.format(vWindow.outside), vOne.format(vWindow.inside)),
+            color: vColors.humidity,
+            valueKey: Key('advice-airing-${vSensor.name}'),
           ),
         );
       }
@@ -130,14 +146,16 @@ class ForecastScreen extends StatelessWidget {
       final vCooling = vLast == null ? null : bestCoolingHour(vForecast, vLast, pNow);
       if (vCooling != null) {
         rLines.add(
-          line(
-            pTexts.adviceCooling(
-              vSensor.title,
-              vCooling.at.hour,
+          KeyTile(
+            icon: Icons.window,
+            label: vSensor.title,
+            value: pTexts.tileHour(vCooling.at.hour),
+            detail: pTexts.tileCoolingDetail(
               vUnits.temp(vCooling.outside),
               vUnits.temp(vCooling.inside),
             ),
-            'advice-cooling-${vSensor.name}',
+            color: vColors.humidity,
+            valueKey: Key('advice-cooling-${vSensor.name}'),
           ),
         );
       }
@@ -166,11 +184,18 @@ class ForecastScreen extends StatelessWidget {
         final vPeak = vSun.peakAt.hour;
         final vUntil = vSun.until.hour;
         rLines.add(
-          line(switch (vSun.action) {
-            SunAction.lowerHeating => pTexts.adviceSunLower(vSensor.title, vUntil, vPeak, vRise),
-            SunAction.keepOff => pTexts.adviceSunKeepOff(vSensor.title, vUntil, vPeak, vRise),
-            SunAction.shade => pTexts.adviceSunShade(vSensor.title, vUntil, vPeak, vRise),
-          }, 'advice-sun-${vSensor.name}'),
+          KeyTile(
+            icon: vSun.action == SunAction.shade ? Icons.blinds_closed : Icons.wb_sunny_outlined,
+            label: vSensor.title,
+            value: vRise,
+            detail: switch (vSun.action) {
+              SunAction.lowerHeating => pTexts.tileSunLower(vUntil, vPeak),
+              SunAction.keepOff => pTexts.tileSunKeepOff(vUntil, vPeak),
+              SunAction.shade => pTexts.tileSunShade(vUntil, vPeak),
+            },
+            color: vSun.action == SunAction.shade ? vColors.warning : vColors.temperature,
+            valueKey: Key('advice-sun-${vSensor.name}'),
+          ),
         );
       }
     }
@@ -180,24 +205,30 @@ class ForecastScreen extends StatelessWidget {
       final vStove = vMoney.format(vHeat.stoveCost);
       final vAc = vMoney.format(vHeat.acCost);
       final vCop = vOne.format(vHeat.cop);
+      final vStoveWins = vHeat.choice == HeatChoice.stove;
       rLines.add(
-        line(
-          vHeat.choice == HeatChoice.stove
-              ? pTexts.adviceHeatStove(vStove, vAc, vCop)
-              : pTexts.adviceHeatAc(vStove, vAc, vCop),
-          'advice-heat',
+        KeyTile(
+          icon: Icons.compare_arrows,
+          label: pTexts.tileCheaperTomorrow,
+          value: vStoveWins ? pTexts.tileStove : pTexts.tileClim,
+          detail: vStoveWins
+              ? pTexts.tileKwhVs(vStove, vAc, vCop)
+              : pTexts.tileKwhVs(vAc, vStove, vCop),
+          color: vColors.good,
+          valueKey: const Key('advice-heat'),
         ),
       );
     }
     final vCorrected = ac == null ? null : _corrected(pNow, vArchive, vForecast);
     if (vCorrected != null) {
       rLines.add(
-        line(
-          pTexts.adviceMonthEnd(
-            vMoney.format(vCorrected.projected),
-            vOne.format(vCorrected.factor),
-          ),
-          'advice-month-end',
+        KeyTile(
+          icon: Icons.trending_up,
+          label: pTexts.tileMonthEnd,
+          value: pTexts.tileAboutEuros(vMoney.format(vCorrected.projected)),
+          detail: pTexts.tileColdAhead(vOne.format(vCorrected.factor)),
+          color: vColors.temperature,
+          valueKey: const Key('advice-month-end'),
         ),
       );
     }
