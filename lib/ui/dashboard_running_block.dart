@@ -81,6 +81,8 @@ class DashboardRunningBlock extends StatelessWidget {
   }) async {
     final vMessenger = ScaffoldMessenger.of(pContext);
     if (!await onPower!(pInfo, on: on)) {
+      // Un refus remplace le message précédent au lieu d'attendre derrière lui
+      vMessenger.hideCurrentSnackBar();
       vMessenger.showSnackBar(
         SnackBar(
           content: Text(

@@ -73,7 +73,7 @@ void main() {
     final vReadAt = DateTime(2026, 12, 16, 9, 30);
     final vAc = AcController(
       MemoryAcStore([const AcUnit(name: 'Salon', host: '192.168.1.20')]),
-      FakeDaikinLink(),
+      FakeDaikinLink()..states['192.168.1.20'] = FakeDaikinLink.coolingAt22(),
       clock: () => vReadAt,
     );
     await vAc.load();

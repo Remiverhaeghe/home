@@ -165,7 +165,7 @@ void main() {
     expect(find.text('Chambre ne s\'est pas allumée.'), findsOneWidget);
 
     await pTester.tap(find.byKey(const Key('dash-power-192.168.1.20')));
-    await pTester.pump();
+    await pTester.pumpAndSettle();
     expect(find.text('Salon ne s\'est pas éteinte.'), findsOneWidget);
   });
 
