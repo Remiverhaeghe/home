@@ -101,7 +101,7 @@ void main() {
     expect(find.textContaining('avec 0,0 °C maintenant'), findsOneWidget);
   });
 
-  testWidgets('sans météo, la perte d'un degré se lit sans elle', (pTester) async {
+  testWidgets('sans météo, la perte d\'un degré se lit sans elle', (pTester) async {
     final vReadings = [
       for (var vHour = 0; vHour <= 6; vHour++)
         Reading(at: DateTime(2026, 12, 14, 22 + vHour), temp: 20 - 0.5 * vHour, humidity: 50),
