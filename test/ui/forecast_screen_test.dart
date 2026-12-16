@@ -132,7 +132,7 @@ void main() {
     );
 
     expect(find.byKey(const Key('advice-sun-Salon')), findsOneWidget);
-    expect(find.textContaining('Inutile d\'allumer'), findsOneWidget);
+    expect(find.textContaining('rien à allumer'), findsOneWidget);
   });
 
   testWidgets('sans rayonnement connu : pas de conseil de soleil', (pTester) async {
