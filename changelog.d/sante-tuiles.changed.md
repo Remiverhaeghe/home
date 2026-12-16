@@ -1,0 +1,1 @@
+Santé du relevé en tuiles : capteurs qui répondent, lectures réussies du jour, remises à zéro du Bluetooth ; par capteur, dernier relevé, réussite sur 7 jours, tours du jour, avec l'alerte en une ligne ; signal en dBm, pile et prochain palier estimé, cause probable d'un silence en une ligne.
