@@ -231,6 +231,9 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Pilotage : règles à conditions combinées (pièce, capteur de la pièce, capteur clim, état du poêle, heure) : « si le poêle marche et que le TP357 dépasse 21 °C, alors la clim s'arrête » (fait : état du poêle et autre capteur, « et » seulement ; clims du compte Daikin comprises, en température)
 - [x] Pilotage : les règles se lisent en logigramme (conditions, et/ou, action), construit à l'écran avec des blocs (fait : logigramme en lecture et « ou » entre les conditions en plus ; la construction par blocs reste à faire)
 - [ ] Maison : moins de texte, plus de pictogrammes, de pastilles et de chiffres ; écrans à reprendre à relever avec Rémi (fait : lignes des pièces, écarts dans une pièce, confort sur 7 jours, analyses repliées, échanges avec Atelier repliés, fiche d'un capteur condensée ; reste : liste des sondes)
+- [x] Tuiles chiffrées au lieu de phrases : fiche du capteur (dans le temps, tendances, analyses sur 30 jours, air et capteur), bilan du chauffage (mois, lectures croisées, saisons et détails), conseils de la météo, santé du relevé et signal, séchage et indices des courbes ; tenue en chaleur d'une pièce notée sur 5 et rapportée à la température de dehors
+- [x] Accueil : interrupteur marche et arrêt par clim dans « En marche » ; partout, la température d'un appareil dit d'où elle vient (modèle du capteur, sonde de la clim, poêle) et de quand elle date
+- [ ] Revue de code, suite : rapport PDF en anglais, fichiers d'arrière-plan regroupés par domaine (avec reprise des anciens), erreurs silencieuses tracées, app.dart allégé et lints renforcés
 
 ## Maison vivante (5 décembre 2026)
 
