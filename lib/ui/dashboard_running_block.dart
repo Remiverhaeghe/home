@@ -84,7 +84,9 @@ class DashboardRunningBlock extends StatelessWidget {
       vMessenger.showSnackBar(
         SnackBar(
           content: Text(
-            on ? pTexts.dashRunningTurnOnFailed(pInfo.name) : pTexts.dashRunningTurnOffFailed(pInfo.name),
+            on
+                ? pTexts.dashRunningTurnOnFailed(pInfo.name)
+                : pTexts.dashRunningTurnOffFailed(pInfo.name),
           ),
         ),
       );

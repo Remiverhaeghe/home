@@ -202,7 +202,9 @@ class SensorCard extends StatelessWidget {
                         vModel,
                         DateFormat.MMMd(vLocale).add_Hm().format(vLast.at),
                       ),
-                      null => vTexts.lastReading(DateFormat.MMMd(vLocale).add_Hm().format(vLast.at)),
+                      null => vTexts.lastReading(
+                        DateFormat.MMMd(vLocale).add_Hm().format(vLast.at),
+                      ),
                     },
                     key: const Key('sensor-last-reading'),
                     style: vTheme.bodySmall,

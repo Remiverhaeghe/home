@@ -33,11 +33,19 @@ void main() {
 
   test('sans modèle connu, « capteur » ; heures et jours pour les mesures anciennes', () {
     expect(
-      tempOriginText(vTexts, info(pSource: TempSource.sensor, pAt: DateTime(2026, 12, 16, 7)), vNow),
+      tempOriginText(
+        vTexts,
+        info(pSource: TempSource.sensor, pAt: DateTime(2026, 12, 16, 7)),
+        vNow,
+      ),
       'capteur · il y a 3 h',
     );
     expect(
-      tempOriginText(vTexts, info(pSource: TempSource.climProbe, pAt: DateTime(2026, 12, 13)), vNow),
+      tempOriginText(
+        vTexts,
+        info(pSource: TempSource.climProbe, pAt: DateTime(2026, 12, 13)),
+        vNow,
+      ),
       'sonde de la clim · il y a 3 j',
     );
   });

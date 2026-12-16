@@ -184,10 +184,7 @@ void main() {
     await pTester.pumpWidget(
       localized(
         Scaffold(
-          body: DashboardRunningBlock(
-            infos: [vProbe],
-            clock: () => DateTime(2026, 12, 16, 10),
-          ),
+          body: DashboardRunningBlock(infos: [vProbe], clock: () => DateTime(2026, 12, 16, 10)),
         ),
       ),
     );

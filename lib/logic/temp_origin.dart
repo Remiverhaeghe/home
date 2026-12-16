@@ -8,8 +8,10 @@ enum TempSource { sensor, climProbe, stove }
 
 /// Modèle d'un capteur d'après son nom Bluetooth (« TP357S (5D8A) », « TP357S-B5D0 », « TP359 ») ;
 /// null pour un nom qui ne le dit pas (capteur renommé, autre marque).
-String? sensorModel(String pName) =>
-    RegExp(r'^(TP\d{3}[A-Z]?)\b', caseSensitive: false).firstMatch(pName.trim())?.group(1)?.toUpperCase();
+String? sensorModel(String pName) => RegExp(
+  r'^(TP\d{3}[A-Z]?)\b',
+  caseSensitive: false,
+).firstMatch(pName.trim())?.group(1)?.toUpperCase();
 
 /// Âge d'une mesure, arrondi pour l'affichage : minutes sous 90 min, heures sous 48 h, puis jours.
 /// Une mesure datée dans le futur (horloge recalée) compte pour maintenant.
