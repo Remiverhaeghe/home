@@ -35,9 +35,9 @@ void main() {
   ) async {
     await show(pTester, [_at(_now.subtract(const Duration(minutes: 5)), 20, 50)]);
 
-    expect(find.textContaining('Humidité confortable'), findsOneWidget);
-    expect(find.textContaining('Point de rosée : 9,3 °C'), findsOneWidget);
-    expect(find.textContaining('Eau dans l\'air : 8,6 g/m³'), findsOneWidget);
+    expect(pTester.widget<Text>(find.byKey(const Key('air-band'))).data, 'Confort');
+    expect(pTester.widget<Text>(find.byKey(const Key('air-dew-point'))).data, '9,3 °C');
+    expect(pTester.widget<Text>(find.byKey(const Key('air-absolute'))).data, '8,6 g/m³');
     expect(find.byKey(const Key('air-cycles')), findsNothing);
     expect(find.byKey(const Key('air-missing')), findsNothing);
   });
@@ -45,7 +45,7 @@ void main() {
   testWidgets('une humidité très haute est dite', (pTester) async {
     await show(pTester, [_at(_now.subtract(const Duration(minutes: 5)), 20, 75)]);
 
-    expect(find.textContaining('Air très humide'), findsOneWidget);
+    expect(pTester.widget<Text>(find.byKey(const Key('air-band'))).data, 'Très humide');
   });
 
   testWidgets('des jours sans relevé et des cycles sont comptés', (pTester) async {
@@ -61,8 +61,8 @@ void main() {
 
     await show(pTester, vReadings);
 
-    expect(find.textContaining('2 cycles de chauffe'), findsOneWidget);
-    expect(find.textContaining('3 jours sans relevé'), findsOneWidget);
+    expect(pTester.widget<Text>(find.byKey(const Key('air-cycles'))).data, '2');
+    expect(pTester.widget<Text>(find.byKey(const Key('air-missing'))).data, '3');
   });
 
   group('étalonnage sur un thermomètre de référence', () {

@@ -42,7 +42,8 @@ void main() {
     );
 
     expect(find.byKey(const Key('trends-habit')), findsOneWidget);
-    expect(find.textContaining('vers 7 h'), findsOneWidget);
+    expect(find.text('7 h'), findsOneWidget);
+    expect(find.textContaining('fois en 30 j'), findsOneWidget);
     expect(find.byType(WeekHeatmap), findsOneWidget);
     expect(find.text('Pièce et extérieur sur 24 h'), findsOneWidget);
     expect(find.byKey(const Key('week-4-6')), findsOneWidget);
@@ -62,6 +63,61 @@ void main() {
     );
 
     expect(find.text('Pièce et extérieur sur 24 h'), findsNothing);
+  });
+
+  testWidgets('la tenue en chaleur se note et se rapporte à dehors', (pTester) async {
+    pTester.view.physicalSize = const Size(1200, 3000);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    // Quatre nuits : la pièce part de 20 °C et perd 0,5 °C par heure, dehors à 0 °C
+    final vReadings = [
+      for (var vNight = 0; vNight < 4; vNight++) ...[
+        for (var vHour = 0; vHour <= 6; vHour++)
+          Reading(
+            at: DateTime(2026, 12, 10 + vNight, 22 + vHour),
+            temp: 20 - 0.5 * vHour,
+            humidity: 50,
+          ),
+        Reading(at: DateTime(2026, 12, 11 + vNight, 8), temp: 20, humidity: 50),
+      ],
+    ];
+
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: TrendsSection(
+              readings: vReadings,
+              outdoor: hourly(DateTime(2026, 12, 10), DateTime(2026, 12, 15), 0),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Garde la chaleur'), findsOneWidget);
+    expect(find.text('3/5'), findsOneWidget);
+    expect(find.byKey(const Key('trends-inertia')), findsOneWidget);
+    expect(find.textContaining('avec 0,0 °C maintenant'), findsOneWidget);
+  });
+
+  testWidgets('sans météo, la perte d\'un degré se lit sans elle', (pTester) async {
+    final vReadings = [
+      for (var vHour = 0; vHour <= 6; vHour++)
+        Reading(at: DateTime(2026, 12, 14, 22 + vHour), temp: 20 - 0.5 * vHour, humidity: 50),
+    ];
+
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: SingleChildScrollView(child: TrendsSection(readings: vReadings)),
+        ),
+      ),
+    );
+
+    expect(find.text('Garde la chaleur'), findsNothing);
+    expect(find.text('2 h 00'), findsOneWidget);
+    expect(find.text('sans la météo'), findsOneWidget);
   });
 
   testWidgets('les pièces sont classées, la buée signalée, les degrés-jours donnés', (

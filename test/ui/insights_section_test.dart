@@ -24,10 +24,11 @@ void main() {
     );
 
     expect(find.text('Tendances'), findsOneWidget);
-    expect(find.textContaining('Semaine : 19'), findsOneWidget);
-    expect(find.textContaining('Chauffe : pas encore mesurée'), findsOneWidget);
-    expect(find.textContaining('Refroidissement'), findsOneWidget);
-    expect(find.textContaining('Plus froid : 0 h'), findsOneWidget);
+    expect(find.text('Semaine'), findsOneWidget);
+    expect(pTester.widget<Text>(find.byKey(const Key('insights-period-7'))).data, startsWith('19'));
+    expect(find.text('pas encore mesuré'), findsOneWidget);
+    expect(find.text('Refroidissement'), findsNothing);
+    expect(pTester.widget<Text>(find.byKey(const Key('insights-coldest'))).data, '0 h');
   });
 
   testWidgets('moins de deux relevés : rien', (pTester) async {

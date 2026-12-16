@@ -2,17 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/heat_keeping.dart';
 import '../logic/reading.dart';
 import '../logic/trends.dart';
 import 'analysis_blocks.dart';
+import 'key_tiles.dart';
 import 'probe_chart.dart';
 import 'theme.dart';
 import 'units_scope.dart';
 import 'week_heatmap.dart';
 
-/// Analyses dans le temps d'un capteur : mois contre l'an passé, courbe avec l'extérieur, grille
-/// heure et jour, pic d'humidité habituel, inertie et changement d'habitude. Une ligne n'apparaît
-/// que si les relevés le permettent.
+/// Analyses dans le temps d'un capteur, en tuiles chiffrées : tenue en chaleur notée sur 5 et temps
+/// pour perdre 1 °C, rapportés à la température de dehors quand la météo est relevée ; mois contre
+/// l'an passé, pic d'humidité habituel, changement d'habitude ; puis la courbe avec l'extérieur et
+/// la grille heure et jour. Une tuile n'apparaît que si les relevés le permettent.
 class TrendsSection extends StatelessWidget {
   const TrendsSection({super.key, required this.readings, this.outdoor = const []});
 
@@ -49,42 +52,89 @@ class TrendsSection extends StatelessWidget {
     ];
 
     final vColors = HomeColors.of(pContext);
+    final vKeeping = heatKeeping(readings, outdoor);
+    final vRecentTemps = [
+      for (final vR in readings)
+        if (vR.at.isAfter(vFrom)) vR.temp,
+    ];
+    final vInside = vRecentTemps.isEmpty
+        ? readings.last.temp
+        : vRecentTemps.reduce((pA, pB) => pA + pB) / vRecentTemps.length;
+    final vOutsideNow = outdoor.isEmpty ? null : outdoorAt(outdoor, vNow);
+    String span(Duration pSpan) => tileSpan(pSpan, pDay: vTexts.tileDayUnit);
+    final vAtZero = vKeeping?.timeToLoseOne(vInside, 0);
+    final vAtNow = vOutsideNow == null ? null : vKeeping?.timeToLoseOne(vInside, vOutsideNow);
+
+    final vTiles = [
+      if (vKeeping != null)
+        KeyTile(
+          icon: Icons.local_fire_department_outlined,
+          label: vTexts.tileKeepsHeat,
+          value: vTexts.tileScore(vKeeping.score),
+          score: vKeeping.score,
+          detail: vTexts.tileKeepsHeatDetail(vKeeping.spans),
+          color: vColors.temperature,
+          valueKey: const Key('trends-keeping'),
+        ),
+      if (vAtZero != null)
+        KeyTile(
+          icon: Icons.hourglass_bottom,
+          label: vTexts.tileLoseOne,
+          value: span(vAtZero),
+          detail: vAtNow == null
+              ? vTexts.tileAtZero
+              : vTexts.tileAtZeroAndNow(vUnits.temp(vOutsideNow!), span(vAtNow)),
+          color: vColors.humidity,
+          valueKey: const Key('trends-inertia'),
+        )
+      else if (vInertia != null)
+        KeyTile(
+          icon: Icons.hourglass_bottom,
+          label: vTexts.tileLoseOne,
+          value: span(vInertia),
+          detail: vTexts.tileWithoutWeather,
+          color: vColors.humidity,
+          valueKey: const Key('trends-inertia'),
+        ),
+      if (vMonth != null)
+        KeyTile(
+          icon: Icons.calendar_month,
+          label: vTexts.tileThisMonth,
+          value: vUnits.temp(vMonth.thisMonth),
+          detail: vTexts.tileVsLastYear(vUnits.delta(vMonth.delta)),
+          color: vColors.temperature,
+          valueKey: const Key('trends-month'),
+        ),
+      if (vHabit != null)
+        KeyTile(
+          icon: Icons.water_drop_outlined,
+          label: vTexts.tileHumidityPeak,
+          value: vTexts.tileHour(vHabit.hour),
+          detail: vTexts.tileTimesIn30Days(vHabit.count),
+          color: vColors.humidity,
+          valueKey: const Key('trends-habit'),
+        ),
+      if (vChange != null)
+        KeyTile(
+          icon: Icons.swap_vert,
+          label: switch (vChange.part) {
+            DayPart.night => vTexts.trendsNight,
+            DayPart.day => vTexts.trendsDay,
+            DayPart.evening => vTexts.trendsEvening,
+          },
+          value: vUnits.delta(vChange.delta),
+          detail: vTexts.tileVsFortnight,
+          color: vColors.warning,
+          valueKey: const Key('trends-change'),
+        ),
+    ];
 
     return AnalysisCard(
       icon: Icons.timeline,
       color: vColors.humidity,
       title: vTexts.trendsTitle,
       children: [
-        if (vMonth != null)
-          InfoLine(
-            icon: Icons.calendar_month,
-            textKey: const Key('trends-month'),
-            text: vTexts.trendsMonth(vUnits.temp(vMonth.thisMonth), vUnits.delta(vMonth.delta)),
-          ),
-        if (vHabit != null)
-          InfoLine(
-            icon: Icons.schedule,
-            color: vColors.humidity,
-            textKey: const Key('trends-habit'),
-            text: vTexts.trendsHabit(vHabit.hour, vHabit.count),
-          ),
-        if (vInertia != null)
-          InfoLine(
-            icon: Icons.hourglass_bottom,
-            textKey: const Key('trends-inertia'),
-            text: vTexts.trendsInertia(vInertia.inMinutes),
-          ),
-        if (vChange != null)
-          InfoLine(
-            icon: Icons.swap_vert,
-            color: vColors.warning,
-            textKey: const Key('trends-change'),
-            text: vTexts.trendsChange(switch (vChange.part) {
-              DayPart.night => vTexts.trendsNight,
-              DayPart.day => vTexts.trendsDay,
-              DayPart.evening => vTexts.trendsEvening,
-            }, vUnits.delta(vChange.delta)),
-          ),
+        if (vTiles.isNotEmpty) KeyTileGrid(tiles: vTiles),
         if (vDay.length >= 2 && vOutdoorDay.length >= 2) ...[
           const SizedBox(height: 12),
           Text(vTexts.trendsOutdoorTitle, style: vTheme.titleSmall),
