@@ -16,6 +16,8 @@ import '../state/sensors_controller.dart';
 import '../storage/season_store.dart';
 import 'action_label.dart';
 import 'dashboard_title.dart';
+import 'key_tiles.dart';
+import 'theme.dart';
 import 'heating_cost_bars.dart';
 import 'heating_month_costs.dart';
 import 'heat_ready_card.dart';
@@ -155,7 +157,13 @@ class HeatingReportScreen extends StatelessWidget {
                 if (vTotal == null)
                   Text(vTexts.heatingMissing)
                 else ...[
-                  Text(vTexts.heatingMonthTotal(vMoney.format(vTotal))),
+                  _MonthTiles(
+                    total: vTotal,
+                    budget: vBudget,
+                    stoveShare: stoveShare(vStoveMonth, vClimMonth),
+                    money: vMoney,
+                  ),
+                  const SizedBox(height: 8),
                   HeatingCostBars(
                     costs: [
                       for (final vUnit in ac.reportUnits)
@@ -168,22 +176,6 @@ class HeatingReportScreen extends StatelessWidget {
                     months: monthlyCosts(vRuns, vHosts, vNow),
                     names: {for (final vUnit in ac.reportUnits) vUnit.host: vUnit.name},
                   ),
-                  if (vBudget != null)
-                    Text(switch (budgetState(vTotal, vBudget)) {
-                      BudgetState.ok => vTexts.heatingBudgetOk(vMoney.format(vBudget)),
-                      BudgetState.near => vTexts.heatingBudgetNear(vMoney.format(vBudget)),
-                      BudgetState.over => vTexts.heatingBudgetOver(vMoney.format(vBudget)),
-                    }),
-                  Text(
-                    vTexts.heatingDegree(vMoney.format(degreeSaving(vTotal))),
-                    style: Theme.of(pContext).textTheme.bodySmall,
-                  ),
-                  Text(
-                    vTexts.heatingNight(vMoney.format(nightDegreeSaving(vTotal))),
-                    style: Theme.of(pContext).textTheme.bodySmall,
-                  ),
-                  if (stoveShare(vStoveMonth, vClimMonth) case final double vShare)
-                    Text(vTexts.heatingShare((vShare * 100).round(), 100 - (vShare * 100).round())),
                 ],
               ],
               if (ac.reportUnits.isNotEmpty || vStoveConfigured)
@@ -436,6 +428,70 @@ class _HeatingDialogState extends State<_HeatingDialog> {
             monthlyFee: _parse(_fee.text),
           )),
           child: ActionLabel(Icons.check, vTexts.save),
+        ),
+      ],
+    );
+  }
+}
+
+/// Le mois de chauffage en tuiles : dépense sur 30 jours et budget, part du poêle et des clims,
+/// économie d'un degré de moins (et de nuit seulement).
+class _MonthTiles extends StatelessWidget {
+  const _MonthTiles({
+    required this.total,
+    required this.budget,
+    required this.stoveShare,
+    required this.money,
+  });
+
+  final double total;
+  final double? budget;
+  final double? stoveShare;
+  final NumberFormat money;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vColors = HomeColors.of(pContext);
+    final vBudget = budget;
+    final vState = vBudget == null ? null : budgetState(total, vBudget);
+    final vShare = stoveShare;
+
+    return KeyTileGrid(
+      tiles: [
+        KeyTile(
+          icon: Icons.euro,
+          label: vTexts.tileCost30,
+          value: vTexts.tileEuros(money.format(total)),
+          detail: vBudget == null
+              ? null
+              : switch (vState!) {
+                  BudgetState.ok => vTexts.tileBudgetOk(money.format(vBudget)),
+                  BudgetState.near => vTexts.tileBudgetNear(money.format(vBudget)),
+                  BudgetState.over => vTexts.tileBudgetOver(money.format(vBudget)),
+                },
+          color: switch (vState) {
+            BudgetState.over => vColors.warning,
+            BudgetState.near => vColors.temperature,
+            _ => vColors.good,
+          },
+          valueKey: const Key('heating-total'),
+        ),
+        if (vShare != null)
+          KeyTile(
+            icon: Icons.pie_chart_outline,
+            label: vTexts.tileStoveClims,
+            value: '${(vShare * 100).round()} / ${100 - (vShare * 100).round()} %',
+            color: vColors.temperature,
+            valueKey: const Key('heating-share'),
+          ),
+        KeyTile(
+          icon: Icons.thermostat_auto,
+          label: vTexts.tileOneDegreeLess,
+          value: vTexts.tileMinusEuros(money.format(degreeSaving(total))),
+          detail: vTexts.tileNightOnly(money.format(nightDegreeSaving(total))),
+          color: vColors.good,
+          valueKey: const Key('heating-degree'),
         ),
       ],
     );
