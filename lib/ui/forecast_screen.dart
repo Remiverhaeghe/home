@@ -134,7 +134,10 @@ class ForecastScreen extends StatelessWidget {
             icon: Icons.air,
             label: vSensor.title,
             value: pTexts.tileHour(vWindow.at.hour),
-            detail: pTexts.tileAiringDetail(vOne.format(vWindow.outside), vOne.format(vWindow.inside)),
+            detail: pTexts.tileAiringDetail(
+              vOne.format(vWindow.outside),
+              vOne.format(vWindow.inside),
+            ),
             color: vColors.humidity,
             valueKey: Key('advice-airing-${vSensor.name}'),
           ),

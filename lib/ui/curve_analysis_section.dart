@@ -57,9 +57,8 @@ class CurveAnalysisSection extends StatelessWidget {
     final vColors = HomeColors.of(pContext);
     final vTiles = <KeyTile>[];
     final vLines = <Widget>[];
-    void add(String pKey, String pText) => vLines.add(
-      InfoLine(icon: Icons.compare_arrows, textKey: Key(pKey), text: pText),
-    );
+    void add(String pKey, String pText) =>
+        vLines.add(InfoLine(icon: Icons.compare_arrows, textKey: Key(pKey), text: pText));
 
     for (final vSensor in sensors) {
       final vCooling = nightCooling(
