@@ -4,7 +4,10 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/air_metrics.dart';
 import '../logic/reading.dart';
+import 'analysis_blocks.dart';
 import 'dashboard_title.dart';
+import 'key_tiles.dart';
+import 'theme.dart';
 import 'units_scope.dart';
 
 /// Air et santé d'un capteur : point de rosée, humidité absolue, tranche d'humidité, cycles de
@@ -31,28 +34,80 @@ class AirMetricsSection extends StatelessWidget {
     final vRate = readingRateRatio(readings, now);
     final vMissing = daysWithoutReadings(readings, now).length;
 
+    final vColors = HomeColors.of(pContext);
+    final vBand = humidityBand(vLast.humidity);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 24),
         DashboardTitle(icon: Icons.air, text: vTexts.airTitle),
         const SizedBox(height: 8),
-        Text(vTexts.airBandLine(humidityBand(vLast.humidity).name), key: const Key('air-band')),
-        if (vDew != null)
-          Text(vTexts.airDewPoint(vUnits.temp(vDew)), key: const Key('air-dew-point')),
-        Text(
-          vTexts.airAbsolute(vNumber.format(absoluteHumidity(vLast.temp, vLast.humidity))),
-          key: const Key('air-absolute'),
+        KeyTileGrid(
+          tiles: [
+            KeyTile(
+              icon: Icons.water_drop_outlined,
+              label: vTexts.tileHumidity,
+              value: vTexts.tileHumidityBand(vBand.name),
+              detail: '${vLast.humidity.round()} %',
+              color: switch (vBand) {
+                HumidityBand.comfortable => vColors.good,
+                HumidityBand.dry || HumidityBand.humid => vColors.humidity,
+                HumidityBand.veryHumid => vColors.warning,
+              },
+              valueKey: const Key('air-band'),
+            ),
+            if (vDew != null)
+              KeyTile(
+                icon: Icons.grain,
+                label: vTexts.tileDewPoint,
+                value: vUnits.temp(vDew),
+                color: vColors.humidity,
+                valueKey: const Key('air-dew-point'),
+              ),
+            KeyTile(
+              icon: Icons.opacity,
+              label: vTexts.tileWater,
+              value: vTexts.tileGramsPerCubicMetre(
+                vNumber.format(absoluteHumidity(vLast.temp, vLast.humidity)),
+              ),
+              color: vColors.humidity,
+              valueKey: const Key('air-absolute'),
+            ),
+            if (vCycles > 0)
+              KeyTile(
+                icon: Icons.autorenew,
+                label: vTexts.tileCycles,
+                value: '$vCycles',
+                detail: vTexts.tileIn24Hours,
+                color: vColors.temperature,
+                valueKey: const Key('air-cycles'),
+              ),
+            if (vMissing > 0)
+              KeyTile(
+                icon: Icons.event_busy,
+                label: vTexts.tileMissingDays,
+                value: '$vMissing',
+                detail: vTexts.tileOutOf30,
+                color: vColors.warning,
+                valueKey: const Key('air-missing'),
+              ),
+          ],
         ),
-        if (vCycles > 0) Text(vTexts.airCycles(vCycles), key: const Key('air-cycles')),
         if (vPlacement != null)
-          Text(
-            vTexts.airPlacement(vUnits.delta(vPlacement).replaceFirst('+', '')),
-            key: const Key('air-placement'),
+          InfoLine(
+            icon: Icons.wb_sunny_outlined,
+            color: vColors.warning,
+            textKey: const Key('air-placement'),
+            text: vTexts.airPlacement(vUnits.delta(vPlacement).replaceFirst('+', '')),
           ),
         if (vRate != null && isRateDrop(vRate))
-          Text(vTexts.airRateDrop, key: const Key('air-rate-drop')),
-        if (vMissing > 0) Text(vTexts.airMissingDays(vMissing), key: const Key('air-missing')),
+          InfoLine(
+            icon: Icons.battery_alert,
+            color: vColors.warning,
+            textKey: const Key('air-rate-drop'),
+            text: vTexts.airRateDrop,
+          ),
       ],
     );
   }

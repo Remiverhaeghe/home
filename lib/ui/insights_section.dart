@@ -5,12 +5,13 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/insights.dart';
 import '../logic/reading.dart';
 import 'analysis_blocks.dart';
+import 'key_tiles.dart';
 import 'theme.dart';
 import 'units_scope.dart';
 
-/// Tendances d'un capteur : semaine, mois et année comparés aux périodes d'avant, temps de
-/// chauffe, vitesse de refroidissement et heures les plus froides et humides. Tout vient des
-/// relevés ; une ligne sans relevé suffisant dit ce qui manque au lieu de deviner.
+/// Tendances d'un capteur, en tuiles : semaine, mois et année comparés aux périodes d'avant, temps
+/// pour gagner 3 °C, heures les plus froides et humides. Le refroidissement se lit dans « Dans le
+/// temps », rapporté à la température de dehors. Tout vient des relevés.
 class InsightsSection extends StatelessWidget {
   const InsightsSection({super.key, required this.readings});
 
@@ -27,8 +28,8 @@ class InsightsSection extends StatelessWidget {
     final vNumber = NumberFormat('0.0', vLocale);
     final vNow = readings.last.at;
     final vHeating = heatingTime(readings);
-    final vCooling = coolingRate(readings);
     final vHours = extremeHours(readings)!;
+    String span(Duration pSpan) => tileSpan(pSpan, pDay: vTexts.tileDayUnit);
 
     final vColors = HomeColors.of(pContext);
 
@@ -37,44 +38,48 @@ class InsightsSection extends StatelessWidget {
       color: vColors.temperature,
       title: vTexts.insightsTitle,
       children: [
-        for (final vChange in periodChanges(readings, vNow))
-          if (vChange.temp != null)
-            InfoLine(
-              icon: Icons.date_range,
-              // Sans période d'avant, la ligne s'arrête à la valeur
-              text: vChange.delta == null
-                  ? vTexts.insightsPeriodAlone(
-                      _periodName(vTexts, vChange.days),
-                      vUnits.temp(vChange.temp!),
-                    )
-                  : vTexts.insightsPeriod(
-                      _periodName(vTexts, vChange.days),
-                      vUnits.temp(vChange.temp!),
-                      vTexts.insightsDelta(vUnits.delta(vChange.delta!)),
-                    ),
+        KeyTileGrid(
+          tiles: [
+            for (final vChange in periodChanges(readings, vNow))
+              if (vChange.temp != null)
+                KeyTile(
+                  icon: Icons.date_range,
+                  label: _periodName(vTexts, vChange.days),
+                  value: vUnits.temp(vChange.temp!),
+                  // Sans période d'avant, la tuile s'arrête à la valeur
+                  detail: vChange.delta == null
+                      ? null
+                      : vTexts.tileVsBefore(vUnits.delta(vChange.delta!)),
+                  color: vColors.temperature,
+                  valueKey: Key('insights-period-${vChange.days}'),
+                ),
+            KeyTile(
+              icon: Icons.local_fire_department_outlined,
+              label: vTexts.tileHeating,
+              value: vHeating == null ? vTexts.tileNotYet : span(vHeating.median),
+              detail: vHeating == null
+                  ? vTexts.tileNotMeasured
+                  : vTexts.tileMedianOf(vHeating.count),
+              color: vColors.temperature,
+              valueKey: const Key('insights-heating'),
             ),
-        InfoLine(
-          icon: Icons.local_fire_department_outlined,
-          color: vColors.temperature,
-          text: vHeating == null
-              ? vTexts.insightsHeatingNone
-              : vTexts.insightsHeating(vHeating.median.inMinutes, vHeating.count),
-        ),
-        if (vCooling != null)
-          InfoLine(
-            icon: Icons.ac_unit,
-            color: vColors.humidity,
-            text: vTexts.insightsCooling(vUnits.delta(-vCooling)),
-          ),
-        InfoLine(
-          icon: Icons.nightlight_outlined,
-          color: vColors.humidity,
-          text: vTexts.insightsColdest(vHours.coldestHour, vUnits.temp(vHours.coldestTemp)),
-        ),
-        InfoLine(
-          icon: Icons.water_drop_outlined,
-          color: vColors.humidity,
-          text: vTexts.insightsDampest(vHours.dampestHour, vNumber.format(vHours.dampestHumidity)),
+            KeyTile(
+              icon: Icons.nightlight_outlined,
+              label: vTexts.tileColdest,
+              value: vTexts.tileHour(vHours.coldestHour),
+              detail: vUnits.temp(vHours.coldestTemp),
+              color: vColors.humidity,
+              valueKey: const Key('insights-coldest'),
+            ),
+            KeyTile(
+              icon: Icons.water_drop_outlined,
+              label: vTexts.tileDampest,
+              value: vTexts.tileHour(vHours.dampestHour),
+              detail: '${vNumber.format(vHours.dampestHumidity)} %',
+              color: vColors.humidity,
+              valueKey: const Key('insights-dampest'),
+            ),
+          ],
         ),
       ],
     );

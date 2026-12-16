@@ -21,9 +21,10 @@ void main() {
     );
 
     expect(find.textContaining('Analyses des 30 derniers jours'), findsOneWidget);
-    expect(find.textContaining('(9 h sur 9 h)'), findsOneWidget);
-    expect(find.textContaining('Moisissure : aucun risque'), findsOneWidget);
-    expect(find.text('Aucune anomalie de mesure'), findsOneWidget);
+    expect(find.text('100 %'), findsOneWidget);
+    expect(find.text('9 h sur 9 h'), findsOneWidget);
+    expect(find.text('aucun risque'), findsOneWidget);
+    expect(find.text('fiables'), findsOneWidget);
   });
 
   testWidgets('une longue période humide est signalée', (pTester) async {
@@ -35,7 +36,7 @@ void main() {
       ),
     );
 
-    expect(find.textContaining('Risque de moisissure'), findsOneWidget);
+    expect(find.textContaining('aérer et chauffer'), findsOneWidget);
   });
 
   testWidgets('avec un seul relevé, la section est vide', (pTester) async {
