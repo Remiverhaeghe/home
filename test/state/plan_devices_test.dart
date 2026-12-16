@@ -3,6 +3,7 @@ import 'package:home/logic/ac_units.dart';
 import 'package:home/logic/house.dart';
 import 'package:home/logic/house_plan.dart';
 import 'package:home/logic/reading.dart';
+import 'package:home/logic/temp_origin.dart';
 import 'package:home/state/ac_controller.dart';
 import 'package:home/state/plan_devices.dart';
 import 'package:home/storage/ac_store.dart';
@@ -66,5 +67,35 @@ void main() {
     );
 
     expect(vInfos.map((pInfo) => pInfo.room), ['Salon', null, null, 'Salon']);
+  });
+
+  test('chaque température dit sa source, son modèle et l\'heure de sa mesure', () async {
+    final vReadAt = DateTime(2026, 12, 16, 9, 30);
+    final vAc = AcController(
+      MemoryAcStore([const AcUnit(name: 'Salon', host: '192.168.1.20')]),
+      FakeDaikinLink()..states['192.168.1.20'] = FakeDaikinLink.coolingAt22(),
+      clock: () => vReadAt,
+    );
+    await vAc.load();
+    expect(vAc.readAtOf('192.168.1.20'), isNull);
+    await vAc.refresh();
+
+    final vInfos = planDeviceInfos(
+      sensors: [
+        Sensor(
+          name: 'TP357S (5D8A)',
+          readings: [Reading(at: DateTime(2026, 12, 16, 9), temp: 19.5, humidity: 55)],
+        ),
+        const Sensor(name: 'Sans relevé'),
+      ],
+      ac: vAc,
+    );
+
+    expect(vInfos[0].tempSource, TempSource.sensor);
+    expect(vInfos[0].tempModel, 'TP357S');
+    expect(vInfos[0].tempAt, DateTime(2026, 12, 16, 9));
+    expect(vInfos[1].tempSource, isNull);
+    expect(vInfos[2].tempSource, TempSource.climProbe);
+    expect(vInfos[2].tempAt, vReadAt);
   });
 }

@@ -242,10 +242,8 @@ class DashboardScreen extends StatelessWidget {
         canAdjust: commands?.canSetpoint,
         stepOf: commands?.stepOf,
         onSetpoint: commands == null ? null : (pInfo, pValue) => commands!.setpoint(pInfo, pValue),
-        canTurnOn: commands == null
-            ? null
-            : (pInfo) => commands!.canPower(pInfo) && commands!.canSetpoint(pInfo),
-        onTurnOn: commands == null ? null : (pInfo, pValue) => commands!.turnOn(pInfo, pValue),
+        canPower: commands?.canPower,
+        onPower: commands == null ? null : (pInfo, {required on}) => commands!.power(pInfo, on: on),
       ),
       DashBlock.ac => DashboardAcBlock(
         units: acController?.units ?? const [],
