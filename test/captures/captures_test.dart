@@ -30,11 +30,15 @@ Future<void> _loadFonts() async {
   bool vNamed(File pFile, String pStart) =>
       pFile.uri.pathSegments.last.toLowerCase().startsWith(pStart);
 
-  final vRoboto = FontLoader('Roboto');
-  for (final vFile in vFiles.where((pFile) => vNamed(pFile, 'roboto-'))) {
-    vRoboto.addFont(Future.value(vRead(vFile)));
+  // Roboto sert aussi de police par défaut des tests (« FlutterTest ») : un style sans famille,
+  // comme le titre de la barre d'application, s'écrit alors en lettres et non en carrés.
+  for (final vFamily in ['Roboto', 'FlutterTest']) {
+    final vRoboto = FontLoader(vFamily);
+    for (final vFile in vFiles.where((pFile) => vNamed(pFile, 'roboto-'))) {
+      vRoboto.addFont(Future.value(vRead(vFile)));
+    }
+    await vRoboto.load();
   }
-  await vRoboto.load();
   final vIcons = FontLoader('MaterialIcons')
     ..addFont(
       Future.value(vRead(vFiles.firstWhere((pFile) => vNamed(pFile, 'materialicons-regular')))),
@@ -85,7 +89,11 @@ Future<void> _openApp(
 }
 
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(() async {
+    // Pas de bandeau « DEBUG » sur des images faites pour le README et le portfolio
+    WidgetsApp.debugAllowBannerOverride = false;
+    await _loadFonts();
+  });
 
   testWidgets('capteurs de la maison', (pTester) async {
     await _openApp(pTester, pList: true);
@@ -163,7 +171,8 @@ void main() {
   });
 
   testWidgets('accueil de la maison', (pTester) async {
-    await _openApp(pTester, pTab: 0, pNow: DateTime(2026, 11, 29, 2));
+    // Juste après le dernier relevé de démonstration (28 novembre, 22 h) : aucun capteur muet
+    await _openApp(pTester, pTab: 0, pNow: DateTime(2026, 11, 28, 22, 20));
 
     await _capture('08-accueil');
     _done();
