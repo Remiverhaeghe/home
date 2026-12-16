@@ -104,7 +104,7 @@ void main() {
 
     await open(pTester, vAc);
 
-    expect(find.textContaining('Au-dessus du budget de 4,00 €'), findsOneWidget);
+    expect(find.text('budget 4,00 € : dépassé'), findsOneWidget);
   });
 
   testWidgets('le poêle compte dans le total quand son débit et le prix du sac sont donnés', (
