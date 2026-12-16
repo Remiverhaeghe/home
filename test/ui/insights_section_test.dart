@@ -25,10 +25,7 @@ void main() {
 
     expect(find.text('Tendances'), findsOneWidget);
     expect(find.text('Semaine'), findsOneWidget);
-    expect(
-      pTester.widget<Text>(find.byKey(const Key('insights-period-7'))).data,
-      startsWith('19'),
-    );
+    expect(pTester.widget<Text>(find.byKey(const Key('insights-period-7'))).data, startsWith('19'));
     expect(find.text('pas encore mesuré'), findsOneWidget);
     expect(find.text('Refroidissement'), findsNothing);
     expect(pTester.widget<Text>(find.byKey(const Key('insights-coldest'))).data, '0 h');

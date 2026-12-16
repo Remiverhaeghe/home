@@ -53,7 +53,10 @@ class TrendsSection extends StatelessWidget {
 
     final vColors = HomeColors.of(pContext);
     final vKeeping = heatKeeping(readings, outdoor);
-    final vRecentTemps = [for (final vR in readings) if (vR.at.isAfter(vFrom)) vR.temp];
+    final vRecentTemps = [
+      for (final vR in readings)
+        if (vR.at.isAfter(vFrom)) vR.temp,
+    ];
     final vInside = vRecentTemps.isEmpty
         ? readings.last.temp
         : vRecentTemps.reduce((pA, pB) => pA + pB) / vRecentTemps.length;

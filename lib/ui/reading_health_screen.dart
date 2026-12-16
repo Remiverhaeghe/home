@@ -247,7 +247,14 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
                             ),
                           ),
                           KeyTileGrid(
-                            tiles: _tiles(pContext, vTexts, vLocale, vEntry.key, vEntry.value, vNow),
+                            tiles: _tiles(
+                              pContext,
+                              vTexts,
+                              vLocale,
+                              vEntry.key,
+                              vEntry.value,
+                              vNow,
+                            ),
                           ),
                         ],
                       ),
@@ -378,9 +385,7 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
         icon: Icons.schedule,
         label: pTexts.tileLastOk,
         value: vLastOk == null ? pTexts.tileNever : DateFormat.Hm(pLocale).format(vLastOk),
-        detail: vLastOk == null
-            ? pTexts.tileNoReadOk
-            : DateFormat.yMMMd(pLocale).format(vLastOk),
+        detail: vLastOk == null ? pTexts.tileNoReadOk : DateFormat.yMMMd(pLocale).format(vLastOk),
         color: vLastOk == null ? vColors.warning : vColors.good,
         valueKey: Key('health-last-$pName'),
       ),

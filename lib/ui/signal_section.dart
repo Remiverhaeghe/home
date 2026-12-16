@@ -200,7 +200,11 @@ class _SignalSectionState extends State<SignalSection> {
       const SizedBox(height: 6),
       KeyTileGrid(tiles: _tiles(pContext, pTexts, pRow)),
       for (final vLine in _alerts(pTexts, pRow))
-        InfoLine(icon: Icons.lightbulb_outline, color: HomeColors.of(pContext).warning, text: vLine),
+        InfoLine(
+          icon: Icons.lightbulb_outline,
+          color: HomeColors.of(pContext).warning,
+          text: vLine,
+        ),
     ];
   }
 
