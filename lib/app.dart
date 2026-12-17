@@ -37,6 +37,7 @@ import 'state/site_budget_controller.dart';
 import 'state/notes_controller.dart';
 import 'storage/seen_news_store.dart';
 import 'state/onecta_controller.dart';
+import 'state/probe_refresh.dart';
 import 'state/pellet_controller.dart';
 import 'storage/probe_store.dart';
 import 'storage/backup_files.dart';
@@ -449,6 +450,10 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
       fireAndLog('dossier d\'échange', _readExchange());
       fireAndLog('actions du widget', _applyNativeActions(DateTime.now()));
       fireAndLog('reprise', _refreshOnResume());
+      fireAndLog(
+        'sondes des clims',
+        refreshProbes(pOnecta: widget.onectaController, pNow: DateTime.now()),
+      );
     }
   }
 
@@ -468,7 +473,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
         pOnecta: widget.onectaController,
         pFiles: widget.files,
       );
-    } on Object {
+    } on Object catch (pError, pStack) {
+      noteQuietFailure('actualisation des clims au retour', pError, pStack);
       // Une demande perdue ne doit jamais gêner l'appli
     }
   }
@@ -488,7 +494,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
         pNotifier: widget.notifier,
         pDetail: widget.detailLog,
       );
-    } on Object {
+    } on Object catch (pError, pStack) {
+      noteQuietFailure('dossier d\'échange', pError, pStack);
       // Le dossier d'échange ne doit jamais gêner l'appli
     }
   }
@@ -509,9 +516,23 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
         pHold: () => vFiles.markBluetoothBusy(DateTime.now()),
         pRelease: vFiles.clearBluetoothBusy,
       );
-    } on Object {
+    } on Object catch (pError, pStack) {
+      noteQuietFailure('relève au premier plan', pError, pStack);
       // Bluetooth coupé : la relève manuelle reste possible
     }
+  }
+
+  /// Bouton de l'accueil : relit les sondes des clims et, si la dernière relève date, les capteurs.
+  Future<void> _refreshProbesNow() async {
+    await Future.wait([
+      refreshProbes(
+        pOnecta: widget.onectaController,
+        pAc: widget.acController,
+        pNow: DateTime.now(),
+        pForce: true,
+      ),
+      _refreshOnResume(),
+    ]);
   }
 
   void _syncPending() {
@@ -688,6 +709,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               roomLinks: _roomLinks,
               prefs: widget.dashboardPrefs,
               files: widget.files,
+              onRefresh: _refreshProbesNow,
               clock: widget.clock,
             ),
             menu: Builder(

@@ -142,16 +142,11 @@ class DashboardRunningBlock extends StatelessWidget {
                       children: [
                         Text(vInfo.name),
                         if (vInfo.temp != null)
-                          Text(
-                            switch (tempOriginText(vTexts, vInfo, vNow)) {
-                              final String vOrigin => vTexts.dashRunningRoomFrom(
-                                vUnits.temp(vInfo.temp!),
-                                vOrigin,
-                              ),
-                              null => vTexts.dashRunningRoom(vUnits.temp(vInfo.temp!)),
-                            },
+                          TempOriginLine(
                             key: Key('dash-running-${vInfo.ref}-room'),
-                            style: Theme.of(pContext).textTheme.bodySmall,
+                            info: vInfo,
+                            temp: vUnits.temp(vInfo.temp!),
+                            now: vNow,
                           ),
                         if (vGaps[vInfo.ref] case final vGap?)
                           Text(

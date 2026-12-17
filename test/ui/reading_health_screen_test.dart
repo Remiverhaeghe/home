@@ -62,9 +62,9 @@ void main() {
 
     expect(find.text('Salon'), findsOneWidget);
     expect(find.textContaining('2 tours manqués d\'affilée'), findsOneWidget);
-    expect(find.textContaining('Réussite sur 7 jours : 33 %'), findsOneWidget);
-    expect(find.textContaining('Aujourd\'hui : 1 réussis, 2 manqués'), findsOneWidget);
-    expect(find.textContaining('Dernier relevé réussi'), findsOneWidget);
+    expect(pTester.widget<Text>(find.byKey(const Key('health-rate-Salon'))).data, '33 %');
+    expect(pTester.widget<Text>(find.byKey(const Key('health-today-Salon'))).data, '1 ✓ · 2 ✗');
+    expect(find.byKey(const Key('health-last-Salon')), findsOneWidget);
   });
 
   testWidgets('une carte répond à « tout marche ? » avant le détail de chaque capteur', (
@@ -76,14 +76,14 @@ void main() {
     await open(pTester, pHealth: vHealth);
 
     expect(find.byKey(const Key('health-summary')), findsOneWidget);
-    expect(find.text('Capteurs : 1 sur 2 ont répondu depuis moins d\'une heure'), findsOneWidget);
-    expect(find.textContaining('Lectures réussies aujourd\'hui : 100 %'), findsOneWidget);
+    expect(pTester.widget<Text>(find.byKey(const Key('health-answering'))).data, '1 / 2');
+    expect(pTester.widget<Text>(find.byKey(const Key('health-today'))).data, '100 %');
   });
 
   testWidgets('un capteur qui n\'a jamais répondu le dit', (pTester) async {
     await open(pTester, pHealth: const ReadHealth().record('Chambre', vNow, pOk: false));
 
-    expect(find.textContaining('Aucun relevé réussi en arrière-plan'), findsOneWidget);
+    expect(find.text('jamais'), findsOneWidget);
     expect(find.textContaining('1 tour manqué d\'affilée'), findsOneWidget);
   });
 

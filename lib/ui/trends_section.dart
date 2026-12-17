@@ -11,6 +11,7 @@ import 'probe_chart.dart';
 import 'theme.dart';
 import 'units_scope.dart';
 import 'week_heatmap.dart';
+import 'chart_legend.dart';
 
 /// Analyses dans le temps d'un capteur, en tuiles chiffrées : tenue en chaleur notée sur 5 et temps
 /// pour perdre 1 °C, rapportés à la température de dehors quand la météo est relevée ; mois contre
@@ -139,7 +140,20 @@ class TrendsSection extends StatelessWidget {
           const SizedBox(height: 12),
           Text(vTexts.trendsOutdoorTitle, style: vTheme.titleSmall),
           ProbeChart(probe: vDay, overlay: vOutdoorDay),
-          Text(vTexts.trendsOutdoorHint, style: vTheme.bodySmall),
+          ChartLegend(
+            items: [
+              LegendItem(
+                LegendMark.line,
+                vTexts.legendRoom,
+                color: Theme.of(pContext).colorScheme.primary,
+              ),
+              LegendItem(
+                LegendMark.thinLine,
+                vTexts.legendOutdoor,
+                color: Theme.of(pContext).colorScheme.tertiary,
+              ),
+            ],
+          ),
         ],
         const SizedBox(height: 12),
         Text(vTexts.trendsGridTitle, style: vTheme.titleSmall),

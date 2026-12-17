@@ -1,0 +1,1 @@
+Accueil : bouton (et geste tirer vers le bas) pour relire tout de suite les sondes des clims ; au retour dans l'appli, les clims du compte Daikin sont relues si leur dernière lecture date d'un quart d'heure. La température de « En marche » tient en une ligne : valeur, icône de la source et âge court, en couleur d'alerte au-delà d'une demi-heure.

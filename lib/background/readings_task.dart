@@ -41,6 +41,7 @@ import 'quota_runner.dart';
 import 'reports_runner.dart';
 import 'widget_writer.dart';
 import '../logic/error_kind.dart';
+import '../logic/fire_and_log.dart';
 
 /// Point d'entrée du service, appelé dans son propre processus Dart.
 @pragma('vm:entry-point')
@@ -105,6 +106,12 @@ class ReadingsTaskHandler extends TaskHandler {
   @override
   Future<void> onStart(DateTime timestamp, TaskStarter starter) async {
     await _note('processus de relevé démarré (${starter.name}), version $appVersionFull');
+    // Le service a son propre processus : ses erreurs rattrapées vont au même journal que l'appli
+    final vErrors = FileErrorLogStore(
+      File('${(await getApplicationDocumentsDirectory()).path}/journal-erreurs.txt'),
+    );
+    onFireFailure ??= (pContext, pError, pStack) =>
+        unawaited(vErrors.append(errorEntry(DateTime.now(), '$pContext : $pError', pStack)));
     try {
       final vExempt = await FlutterForegroundTask.isIgnoringBatteryOptimizations;
       await _note('économie d\'énergie : ${vExempt ? 'appli exemptée' : 'appli non exemptée'}');
@@ -269,7 +276,8 @@ class ReadingsTaskHandler extends TaskHandler {
               for (final vDevice in pDevices) vDevice.name,
             ], pNow),
           );
-        } on Object {
+        } on Object catch (pError, pStack) {
+          noteQuietFailure('relevé : santé des capteurs', pError, pStack);
           // Fichier en cours d'écriture : le tour reste compté manqué
         }
         _outageSince ??= lastReadOk(await pFiles.loadHealth()) ?? pNow;
@@ -385,7 +393,8 @@ class ReadingsTaskHandler extends TaskHandler {
     try {
       final vHealth = await pFiles.loadHealth();
       await pFiles.saveHealth(vHealth.record(pName, DateTime.now(), pOk: pOk));
-    } on Object {
+    } on Object catch (pError, pStack) {
+      noteQuietFailure('relevé : fichier en cours d\'écriture', pError, pStack);
       // Fichier en cours d'écriture : le tour suivant le notera
     }
   }

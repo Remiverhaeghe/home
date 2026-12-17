@@ -7,6 +7,12 @@ import '../logic/heat_field.dart';
 import '../logic/room_day_dial.dart';
 import 'units_scope.dart';
 
+/// Liseré du jour, entre lever et coucher du soleil.
+const dialSunColor = Color(0xFFFFB300);
+
+/// Liseré des heures creuses.
+const dialCheapColor = Color(0xFF43A047);
+
 /// Anneau de 24 segments, minuit en haut : chaque heure prend la couleur de sa température
 /// moyenne, l'heure en cours est cerclée, et les heures 00, 03… 21 sont écrites à l'intérieur.
 /// Au centre, le plus bas et le plus haut de la journée.
@@ -41,8 +47,8 @@ class RoomDayDial extends StatelessWidget {
             painter: _DialPainter(
               dial: dial,
               marks: marks,
-              sun: const Color(0xFFFFB300),
-              cheap: const Color(0xFF43A047),
+              sun: dialSunColor,
+              cheap: dialCheapColor,
               empty: Theme.of(pContext).colorScheme.surfaceContainerHighest,
               mark: Theme.of(pContext).colorScheme.onSurface,
               hourStyle: vTheme.labelSmall!.copyWith(

@@ -58,10 +58,9 @@ void main() {
     await show(pTester, TypicalDaySection(readings: vReadings, now: vNow));
 
     expect(find.byKey(const Key('typical-chart')), findsOneWidget);
-    expect(
-      pTester.widget<Text>(find.byKey(const Key('typical-legend'))).data,
-      'Semaine (5 jours), week-end (1 jour)',
-    );
+    expect(find.byKey(const Key('typical-legend')), findsOneWidget);
+    expect(find.text('Semaine · 5 j'), findsOneWidget);
+    expect(find.text('Week-end · 1 j'), findsOneWidget);
   });
 
   testWidgets('sans assez de relevés, pas de courbe', (pTester) async {

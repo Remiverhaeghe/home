@@ -32,7 +32,7 @@ void main() {
 
     expect(find.byKey(const Key('curve-cooling-chambre')), findsOneWidget);
     expect(find.textContaining('Chambre'), findsWidgets);
-    expect(find.textContaining('par heure'), findsOneWidget);
+    expect(find.textContaining('/h'), findsWidgets);
     expect(find.byKey(const Key('curve-none')), findsNothing);
   });
 
@@ -62,8 +62,8 @@ void main() {
       ),
     );
 
-    expect(find.byKey(const Key('curve-cooling-degree-chambre')), findsOneWidget);
-    expect(find.textContaining('rapportée à l\'extérieur'), findsOneWidget);
+    expect(find.byKey(const Key('curve-cooling-chambre')), findsOneWidget);
+    expect(find.textContaining('pour 10 °C d\'écart avec dehors'), findsOneWidget);
   });
 
   testWidgets('sans météo, pas de ligne rapportée à l\'extérieur', (pTester) async {
@@ -71,6 +71,6 @@ void main() {
       Sensor(name: 'chambre', readings: [..._night(8), ..._night(9)]),
     ]);
 
-    expect(find.byKey(const Key('curve-cooling-degree-chambre')), findsNothing);
+    expect(find.textContaining('pour 10 °C d\'écart avec dehors'), findsNothing);
   });
 }

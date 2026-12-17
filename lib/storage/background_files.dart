@@ -23,6 +23,7 @@ import '../logic/read_health.dart';
 import '../logic/reports.dart';
 import '../logic/response_times.dart';
 import '../logic/reminders.dart';
+import '../logic/fire_and_log.dart';
 
 /// Fichiers partagés entre l'appli et le service d'arrière-plan, qui tourne dans un autre
 /// processus Dart : ils ne partagent pas la mémoire, seulement ces deux fichiers.
@@ -233,7 +234,8 @@ class BackgroundFiles {
         lastError: vJson['error'] as String?,
         lastRelayReading: at('relay'),
       );
-    } on Object {
+    } on Object catch (pError, pStack) {
+      noteQuietFailure('état de l\'échange', pError, pStack);
       return const ExchangeState();
     }
   }

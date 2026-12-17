@@ -64,11 +64,10 @@ void main() {
     );
 
     expect(find.byKey(const Key('energy-room-Salon')), findsOneWidget);
-    expect(find.text('Salon : 1,00 €'), findsOneWidget);
+    expect(pTester.widget<Text>(find.byKey(const Key('energy-room-Salon'))).data, '1,00 €');
     expect(find.byKey(const Key('energy-season')), findsOneWidget);
     expect(find.textContaining('2,0 h de clim'), findsOneWidget);
-    expect(find.byKey(const Key('energy-preheat-S1')), findsOneWidget);
-    expect(find.textContaining('40 min d\'avance'), findsOneWidget);
+    expect(pTester.widget<Text>(find.byKey(const Key('energy-preheat-S1'))).data, '40 min');
     expect(find.byKey(const Key('energy-fuel')), findsNothing);
     expect(find.byKey(const Key('energy-stove-advice')), findsNothing);
   });
@@ -113,7 +112,7 @@ void main() {
 
     expect(find.byKey(const Key('energy-drift-Salon')), findsOneWidget);
     expect(find.textContaining('100 % de plus de marche'), findsOneWidget);
-    expect(find.textContaining('Jusqu\'à 12,60 €'), findsOneWidget);
-    expect(find.textContaining('environ 52,70 €'), findsOneWidget);
+    expect(pTester.widget<Text>(find.byKey(const Key('energy-shift'))).data, 'jusqu\'à −12,60 €');
+    expect(pTester.widget<Text>(find.byKey(const Key('energy-projection'))).data, '≈ 52,70 €');
   });
 }

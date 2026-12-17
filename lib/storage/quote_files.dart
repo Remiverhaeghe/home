@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import '../logic/site_budget.dart';
+import '../logic/fire_and_log.dart';
 
 /// Taille maximale d'un devis joint : un PDF ou une photo, pas un dossier scanné.
 const maxQuoteBytes = 10 * 1024 * 1024;
@@ -87,7 +88,8 @@ class FileQuoteFiles implements QuoteFiles {
       await File('${folder.path}/$vName').writeAsBytes(vPicked.bytes, flush: true);
 
       return vName;
-    } on Object {
+    } on Object catch (pError, pStack) {
+      noteQuietFailure('devis joints', pError, pStack);
       return null;
     }
   }

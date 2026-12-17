@@ -15,7 +15,10 @@ import '../state/pellet_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/season_store.dart';
 import 'action_label.dart';
+import 'analysis_blocks.dart';
 import 'dashboard_title.dart';
+import 'key_tiles.dart';
+import 'theme.dart';
 import 'heating_goal_dialog.dart';
 import 'units_scope.dart';
 
@@ -119,7 +122,7 @@ class _HeatingMoreSectionState extends State<HeatingMoreSection> {
     final vMessenger = ScaffoldMessenger.of(context);
     final vSaved = await widget.saveFile!(
       'home-saisons.pdf',
-      buildSeasonReportPdf(_data, widget.now),
+      buildSeasonReportPdf(_data, widget.now, pUnits: UnitsScope.of(context)),
     );
     vMessenger.showSnackBar(
       SnackBar(content: Text(vSaved ? vTexts.moreExportDone : vTexts.moreExportFailed)),
@@ -187,47 +190,106 @@ class _HeatingMoreSectionState extends State<HeatingMoreSection> {
       }
     }
 
-    final vRows = <Widget>[
+    final vColors = HomeColors.of(pContext);
+    String seasonName(int pYear) => '$pYear-${pYear + 1}';
+    KeyTile seasonTile(SeasonRecord pRecord, int pYear, String pKey) => KeyTile(
+      icon: Icons.date_range,
+      label: seasonName(pYear),
+      value: pRecord.cost == null
+          ? vTexts.tileHoursValue(vNumber.format(pRecord.climHours + pRecord.stoveHours))
+          : vTexts.tileEuros(vMoney.format(pRecord.cost!)),
+      detail: vTexts.tileSeasonRecord(
+        vNumber.format(pRecord.climHours + pRecord.stoveHours),
+        pRecord.days,
+      ),
+      color: vColors.temperature,
+      valueKey: Key(pKey),
+    );
+    final vTiles = [
       for (final vRoom in vRooms.entries)
         if (vRoom.key.isNotEmpty)
-          Text(
-            vTexts.moreSetpointLine(vRoom.key, vMoney.format(setpointStepCost(vRoom.value))),
-            key: Key('more-setpoint-${vRoom.key}'),
+          KeyTile(
+            icon: Icons.add_circle_outline,
+            label: vRoom.key,
+            value: vTexts.tilePlusEuros(vMoney.format(setpointStepCost(vRoom.value))),
+            detail: vTexts.tileOneDegreeMore,
+            color: vColors.temperature,
+            valueKey: Key('more-setpoint-${vRoom.key}'),
           ),
       if (vPair.previous != null && vPair.current != null) ...[
-        Text(vTexts.moreSeasonsTitle, style: vTheme.titleSmall),
-        _seasonLine(vTexts, vNumber, vMoney, seasonKey(vNow), vPair.current!, 'more-season-now'),
-        _seasonLine(
-          vTexts,
-          vNumber,
-          vMoney,
-          '${seasonStart(vNow).year - 1}',
-          vPair.previous!,
-          'more-season-before',
-        ),
-        Text(vTexts.moreSeasonsHint, style: vTheme.bodySmall),
+        seasonTile(vPair.current!, seasonStart(vNow).year, 'more-season-now'),
+        seasonTile(vPair.previous!, seasonStart(vNow).year - 1, 'more-season-before'),
       ],
-      for (final vItem in vSlow)
-        Text(vTexts.moreSlowLine(vItem.$1, vItem.$2), key: Key('more-slow-${vItem.$1}')),
       for (final vItem in vNights)
-        Text(
-          vTexts.moreNightLine(vItem.$1, vUnits.temp(vItem.$2)),
-          key: Key('more-night-${vItem.$1}'),
+        KeyTile(
+          icon: Icons.nightlight_outlined,
+          label: vItem.$1,
+          value: vUnits.temp(vItem.$2),
+          detail: vTexts.tileNightMean,
+          color: vColors.humidity,
+          valueKey: Key('more-night-${vItem.$1}'),
+        ),
+      if (vStoveKwh != null)
+        KeyTile(
+          icon: Icons.local_fire_department_outlined,
+          label: vTexts.tileStoveHeat,
+          value: vTexts.tileKwh(vNumber.format(vStoveKwh)),
+          detail: vTexts.tileOver30Days,
+          color: vColors.temperature,
+          valueKey: const Key('more-stove-heat'),
+        ),
+      if (vCop != null)
+        KeyTile(
+          icon: Icons.balance,
+          label: vTexts.tileBreakEven,
+          value: vTexts.tileCop(vNumber.format(vCop)),
+          detail: vTexts.tileBreakEvenDetail,
+          color: vColors.good,
+          valueKey: const Key('more-break-even'),
+        ),
+    ];
+
+    final vRows = <Widget>[
+      if (vTiles.isNotEmpty) KeyTileGrid(tiles: vTiles),
+      if (vPair.previous != null && vPair.current != null)
+        Text(vTexts.moreSeasonsHint, style: vTheme.bodySmall),
+      for (final vItem in vSlow)
+        InfoLine(
+          icon: Icons.speed,
+          color: vColors.warning,
+          textKey: Key('more-slow-${vItem.$1}'),
+          text: vTexts.moreSlowLine(vItem.$1, vItem.$2),
         ),
       for (final vItem in vWindows)
-        Text(vTexts.moreWindowLine(vItem.$1, vItem.$2), key: Key('more-window-${vItem.$1}')),
-      if (vStoveKwh != null)
-        Text(vTexts.moreStoveHeat(vNumber.format(vStoveKwh)), key: const Key('more-stove-heat')),
-      if (vCop != null)
-        Text(vTexts.moreBreakEven(vNumber.format(vCop)), key: const Key('more-break-even')),
+        InfoLine(
+          icon: Icons.window,
+          color: vColors.humidity,
+          textKey: Key('more-window-${vItem.$1}'),
+          text: vTexts.moreWindowLine(vItem.$1, vItem.$2),
+        ),
       if (widget.store != null) ...[
-        if (vGoal != null)
+        if (vGoal != null) ...[
+          const SizedBox(height: 8),
           Text(
             vProgress == null
                 ? vTexts.moreGoalUnknown(vMoney.format(vGoal))
                 : _goalText(vTexts, vMoney, vProgress),
             key: const Key('more-goal'),
           ),
+          if (vSpent != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: LinearProgressIndicator(
+                key: const Key('more-goal-bar'),
+                value: (vSpent / vGoal).clamp(0, 1).toDouble(),
+                color: (vProgress?.exceeded ?? false) || (vProgress?.projectedOver ?? false)
+                    ? vColors.warning
+                    : vColors.good,
+                minHeight: 6,
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+        ],
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton(
@@ -271,28 +333,6 @@ class _HeatingMoreSectionState extends State<HeatingMoreSection> {
         const SizedBox(height: 4),
         ...vRows,
       ],
-    );
-  }
-
-  Widget _seasonLine(
-    AppLocalizations pTexts,
-    NumberFormat pNumber,
-    NumberFormat pMoney,
-    String pKey,
-    SeasonRecord pRecord,
-    String pWidgetKey,
-  ) {
-    final vYear = int.parse(pKey);
-    final vCost = pRecord.cost;
-
-    final vSeason = '$vYear-${vYear + 1}';
-    final vHours = pNumber.format(pRecord.climHours + pRecord.stoveHours);
-
-    return Text(
-      vCost == null
-          ? pTexts.moreSeasonLine(vSeason, vHours, pRecord.days)
-          : pTexts.moreSeasonLineCost(vSeason, vHours, pRecord.days, pMoney.format(vCost)),
-      key: Key(pWidgetKey),
     );
   }
 
