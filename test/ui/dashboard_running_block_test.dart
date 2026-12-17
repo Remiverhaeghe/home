@@ -193,7 +193,10 @@ void main() {
     expect(find.text('12 min'), findsOneWidget);
     expect(find.byIcon(Icons.ac_unit), findsWidgets);
     final vAge = pTester.widget<Text>(find.byKey(const Key('temp-origin-age')));
-    expect(vAge.style?.color, isNot(Theme.of(pTester.element(find.text('12 min'))).colorScheme.error));
+    expect(
+      vAge.style?.color,
+      isNot(Theme.of(pTester.element(find.text('12 min'))).colorScheme.error),
+    );
   });
 
   testWidgets('une mesure de plus d\'une demi-heure se voit en couleur d\'alerte', (pTester) async {
