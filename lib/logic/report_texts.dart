@@ -40,8 +40,9 @@ class ReportTexts {
   String madeOnSheet(String pDate) => _en ? 'Made on $pDate' : 'Établie le $pDate';
   String now(String pTemp, int pHumidity) =>
       _en ? 'Now: $pTemp, humidity $pHumidity%' : 'Maintenant : $pTemp, humidité $pHumidity %';
-  String noReadingDays(int pDays) =>
-      _en ? 'No reading over the last $pDays days.' : 'Pas de relevé sur les $pDays derniers jours.';
+  String noReadingDays(int pDays) => _en
+      ? 'No reading over the last $pDays days.'
+      : 'Pas de relevé sur les $pDays derniers jours.';
   String lastDays(int pDays, String pMin, String pMax, int pHumMin, int pHumMax) => _en
       ? 'Last $pDays days: from $pMin to $pMax, humidity from $pHumMin to $pHumMax%'
       : '$pDays derniers jours : de $pMin à $pMax, humidité de $pHumMin à $pHumMax %';
@@ -73,7 +74,8 @@ class ReportTexts {
   String roomMean(String pRoom, String pMean, String pMin, String pMax, int pHumidity) => _en
       ? '$pRoom: mean $pMean (from $pMin to $pMax), humidity $pHumidity%'
       : '$pRoom : moyenne $pMean (de $pMin à $pMax), humidité $pHumidity %';
-  String weekDelta(String pDelta) => _en ? ', $pDelta vs the week before' : ', $pDelta sur la semaine d\'avant';
+  String weekDelta(String pDelta) =>
+      _en ? ', $pDelta vs the week before' : ', $pDelta sur la semaine d\'avant';
   String warmCold(int pWarmest, int pColdest) => _en
       ? ', warmest in ${monthName(pWarmest)}, coldest in ${monthName(pColdest)}'
       : ', le plus chaud en ${monthName(pWarmest)}, le plus froid en ${monthName(pColdest)}';
@@ -92,8 +94,9 @@ class ReportTexts {
             '${pCost == null ? '' : ', about $pCost EUR'}'
       : '$pDays jours relevés : $pClim h de clim, $pStove h de poêle'
             '${pCost == null ? '' : ', environ $pCost EUR'}';
-  String seasonGoal(String pAmount) =>
-      _en ? 'Season spending goal: $pAmount EUR' : 'Objectif de dépense de la saison : $pAmount EUR';
+  String seasonGoal(String pAmount) => _en
+      ? 'Season spending goal: $pAmount EUR'
+      : 'Objectif de dépense de la saison : $pAmount EUR';
 
   String get siteJournal => _en ? 'Work journal' : 'Journal de chantier';
   String get noEntry => _en ? 'No entry.' : 'Aucune entrée.';
@@ -102,7 +105,8 @@ class ReportTexts {
   String level(String pFloor) => _en ? 'Level: $pFloor' : 'Niveau : $pFloor';
   String get noSize => _en ? 'Area and height not given.' : 'Surface et hauteur non renseignées.';
   String area(String pValue) => _en ? 'Area $pValue m²' : 'Surface $pValue m²';
-  String ceiling(String pValue) => _en ? 'ceiling height $pValue m' : 'hauteur sous plafond $pValue m';
+  String ceiling(String pValue) =>
+      _en ? 'ceiling height $pValue m' : 'hauteur sous plafond $pValue m';
   String volume(String pValue) => _en ? 'volume $pValue m³' : 'volume $pValue m³';
   String sensors(String pList) => _en ? 'Sensors: $pList' : 'Capteurs : $pList';
   String get measures => _en ? 'Readings' : 'Mesures';

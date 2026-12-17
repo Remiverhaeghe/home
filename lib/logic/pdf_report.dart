@@ -355,9 +355,7 @@ Uint8List buildMonthlyReportPdf(
   if (pExpenses.isNotEmpty) {
     vFlow
       ..line(vT.siteExpenses, pBold: true, pSize: 13)
-      ..line(
-        vT.total(vT.money(pExpenses.fold<double>(0, (pSum, pItem) => pSum + pItem.amount))),
-      );
+      ..line(vT.total(vT.money(pExpenses.fold<double>(0, (pSum, pItem) => pSum + pItem.amount))));
     final vRooms = totalsByRoom(pExpenses);
     for (final vRoom in (vRooms.keys.toList()..sort())) {
       vFlow.line(vT.roomEuros(vRoom, vT.money(vRooms[vRoom]!)));
@@ -412,12 +410,12 @@ Uint8List buildWeeklyReportPdf(WeeklyReport pReport, DateTime pNow, {Units? pUni
     final vDelta = vRoom.delta;
     vFlow.line(
       vT.roomMean(
-        vRoom.room,
-        _temp(vUnits, vRoom.meanTemp),
-        _tempNumber(vUnits, vRoom.minTemp),
-        _tempNumber(vUnits, vRoom.maxTemp),
-        vRoom.meanHumidity.round(),
-      ) +
+            vRoom.room,
+            _temp(vUnits, vRoom.meanTemp),
+            _tempNumber(vUnits, vRoom.minTemp),
+            _tempNumber(vUnits, vRoom.maxTemp),
+            vRoom.meanHumidity.round(),
+          ) +
           (vDelta == null
               ? ''
               : vT.weekDelta(
@@ -480,12 +478,12 @@ Uint8List buildAnnualReportPdf(AnnualReport pReport, DateTime pNow, {Units? pUni
   for (final vRoom in pReport.rooms) {
     vFlow.line(
       vT.roomMean(
-        vRoom.room,
-        _temp(vUnits, vRoom.meanTemp),
-        _tempNumber(vUnits, vRoom.minTemp),
-        _tempNumber(vUnits, vRoom.maxTemp),
-        vRoom.meanHumidity.round(),
-      ) +
+            vRoom.room,
+            _temp(vUnits, vRoom.meanTemp),
+            _tempNumber(vUnits, vRoom.minTemp),
+            _tempNumber(vUnits, vRoom.maxTemp),
+            vRoom.meanHumidity.round(),
+          ) +
           vT.warmCold(vRoom.warmestMonth, vRoom.coldestMonth),
     );
   }
