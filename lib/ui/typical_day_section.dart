@@ -6,6 +6,7 @@ import '../logic/typical_day.dart';
 import 'axis_frame.dart';
 import 'dashboard_title.dart';
 import 'units_scope.dart';
+import 'chart_legend.dart';
 
 /// Journée type d'un capteur : la température moyenne de chaque heure, en semaine et le week-end.
 class TypicalDaySection extends StatelessWidget {
@@ -36,17 +37,18 @@ class TypicalDaySection extends StatelessWidget {
         if (vTypical == null || vValues.isEmpty)
           Text(vTexts.typicalNone, key: const Key('typical-none'))
         else ...[
-          Row(
-            children: [
-              Icon(Icons.circle, size: 12, color: vScheme.primary),
-              const SizedBox(width: 4),
-              Icon(Icons.circle, size: 12, color: vScheme.secondary),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  vTexts.typicalLegend(vTypical.weekdayDays, vTypical.weekendDays),
-                  key: const Key('typical-legend'),
-                ),
+          ChartLegend(
+            key: const Key('typical-legend'),
+            items: [
+              LegendItem(
+                LegendMark.line,
+                vTexts.typicalWeekdays(vTypical.weekdayDays),
+                color: vScheme.primary,
+              ),
+              LegendItem(
+                LegendMark.line,
+                vTexts.typicalWeekends(vTypical.weekendDays),
+                color: vScheme.secondary,
               ),
             ],
           ),
