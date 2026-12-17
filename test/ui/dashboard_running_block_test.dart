@@ -43,7 +43,7 @@ void main() {
     expect(find.byKey(const Key('dash-running-poele')), findsOneWidget);
     expect(find.byKey(const Key('dash-running-192.168.1.21')), findsNothing);
     expect(find.byKey(const Key('dash-running-a')), findsNothing);
-    expect(find.text('Pièce : 19,0 °C'), findsOneWidget);
+    expect(find.text('19,0 °C'), findsOneWidget);
     expect(find.byKey(const Key('dash-running-192.168.1.20-lower')), findsNothing);
   });
 
