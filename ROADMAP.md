@@ -208,13 +208,14 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Relevé interrompu : une ligne par épisode avec la cause probable, ligne de reprise, notification après 2 h (lot A, relevé Bluetooth fiable ; reste : afficher la pile et notifier quand elle est faible, une fois le décodage confirmé sur les lignes d'annonce du TP357S)
 - [x] Accueil : « Allumer à 21 °C » d'un geste pour les clims éteintes, sous le bloc « En marche » (lot B, clims et Onecta ; reste : actions dans la notification, préchauffage selon la météo, durée de marche et coût, écart sonde et capteur)
 - [x] Légendes dessinées (`ChartLegend`) : roue d'une pièce, courbe pièce et dehors, journée des pièces avec plus bas et plus haut, plan par étage, trous de relevé, journée type
+- [x] Accueil : sondes des clims relues d'un bouton ou en revenant dans l'appli (après 15 min), température en une ligne avec icône de source et âge court, mesure de plus de 30 min en couleur d'alerte
 - [x] Accueil : écart entre la sonde d'une clim et le capteur de sa pièce, sous le bloc « En marche » (lot B)
 - [x] Accueil : bloc « Conseils du jour » (lot C, accueil et plan ; reste : scène à heure fixe, scène par étage, tablette murale)
 - [x] Accueil : scènes d'étage, une scène du même nom dans plusieurs pièces d'un étage se joue d'un geste (lot C ; reste : scène à heure fixe, tablette murale)
 - [x] Scènes à heure fixe : une heure sur la scène de pièce, jouée une fois par jour par l'appli ou le service, rattrapée jusqu'à 2 h (lot C ; reste : tablette murale)
 - [x] Tablette murale : bandeau « En marche » avec les clims et le poêle allumés (lot C ; le plan sur la tablette reste à faire)
 - [x] Notifications du matin, du soir, du lundi, conseils de demain et rappel de sauvegarde en français et en anglais (`notice_texts.dart`) ; reste : alertes, relevé interrompu et autres notifications
-- [x] Unités dans les notifications du matin, du soir et du lundi (lot D ; reste : rapports PDF, lecteur d'écran de la tablette murale, découpage de house_plan.dart ; sensors_screen.dart est découpé, le menu vit dans sensors_menu.dart)
+- [x] Unités dans les notifications du matin, du soir et du lundi (lot D ; rapports PDF faits : langue de l'appli, `report_texts.dart` ; reste : lecteur d'écran de la tablette murale, découpage de house_plan.dart ; sensors_screen.dart est découpé, le menu vit dans sensors_menu.dart)
 - [x] Lecteur d'écran : pastilles d'appareils du plan lues avec nom, état et consigne (lot D ; le reste de l'écran du plan et la tablette murale restent à faire)
 - [x] Accueil, piles faibles dans « À surveiller » : attend la lecture de la batterie des capteurs
 - [x] Plan, scènes par pièce : nom, marche avec consigne ou arrêt, jouées d'un toucher, rangées dans `plan-maison.json`
@@ -232,6 +233,9 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Pilotage : règles à conditions combinées (pièce, capteur de la pièce, capteur clim, état du poêle, heure) : « si le poêle marche et que le TP357 dépasse 21 °C, alors la clim s'arrête » (fait : état du poêle et autre capteur, « et » seulement ; clims du compte Daikin comprises, en température)
 - [x] Pilotage : les règles se lisent en logigramme (conditions, et/ou, action), construit à l'écran avec des blocs (fait : logigramme en lecture et « ou » entre les conditions en plus ; la construction par blocs reste à faire)
 - [ ] Maison : moins de texte, plus de pictogrammes, de pastilles et de chiffres ; écrans à reprendre à relever avec Rémi (fait : lignes des pièces, écarts dans une pièce, confort sur 7 jours, analyses repliées, échanges avec Atelier repliés, fiche d'un capteur condensée ; reste : liste des sondes)
+- [x] Tuiles chiffrées au lieu de phrases : fiche du capteur (dans le temps, tendances, analyses sur 30 jours, air et capteur), bilan du chauffage (mois, lectures croisées, saisons et détails), conseils de la météo, santé du relevé et signal, séchage et indices des courbes ; tenue en chaleur d'une pièce notée sur 5 et rapportée à la température de dehors
+- [x] Accueil : interrupteur marche et arrêt par clim dans « En marche » ; partout, la température d'un appareil dit d'où elle vient (modèle du capteur, sonde de la clim, poêle) et de quand elle date
+- [ ] Revue de code, suite : rapport PDF en anglais, fichiers d'arrière-plan regroupés par domaine (avec reprise des anciens), erreurs silencieuses tracées, app.dart allégé et lints renforcés
 
 ## Maison vivante (5 décembre 2026)
 

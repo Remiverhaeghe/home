@@ -97,7 +97,7 @@ void main() {
     await open(pTester);
 
     expect(find.byKey(const Key('more-setpoint-Salon')), findsOneWidget);
-    expect(find.textContaining('environ 0,07 € de plus par mois'), findsOneWidget);
+    expect(pTester.widget<Text>(find.byKey(const Key('more-setpoint-Salon'))).data, '+0,07 €');
     expect(find.textContaining('1 ouverture de fenêtre repérée'), findsOneWidget);
   });
 
@@ -113,14 +113,11 @@ void main() {
 
     expect(vStore.saved.seasons['2026']!.climHours, 2);
     expect(find.byKey(const Key('more-season-now')), findsOneWidget);
-    expect(
-      find.textContaining('2025-2026 : 350,0 h de marche sur 90 jours relevés, 150,00 €'),
-      findsOneWidget,
-    );
-    expect(
-      find.textContaining('2026-2027 : 2,0 h de marche sur 68 jours relevés, 1,00 €'),
-      findsOneWidget,
-    );
+    expect(find.text('2025-2026'), findsOneWidget);
+    expect(pTester.widget<Text>(find.byKey(const Key('more-season-before'))).data, '150,00 €');
+    expect(find.text('350,0 h sur 90 j relevés'), findsOneWidget);
+    expect(pTester.widget<Text>(find.byKey(const Key('more-season-now'))).data, '1,00 €');
+    expect(find.text('2,0 h sur 68 j relevés'), findsOneWidget);
   });
 
   testWidgets('sans saison précédente, pas de comparaison', (pTester) async {

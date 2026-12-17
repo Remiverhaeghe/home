@@ -12,7 +12,10 @@ import '../state/ac_controller.dart';
 import '../state/house_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/sensors_controller.dart';
+import 'analysis_blocks.dart';
 import 'dashboard_title.dart';
+import 'key_tiles.dart';
+import 'theme.dart';
 import 'units_scope.dart';
 
 /// Lectures croisées du bilan chauffage : coût par pièce, saison, prix du kWh, consigne du poêle
@@ -101,80 +104,103 @@ class HeatingInsightsSection extends StatelessWidget {
     final vMonthSpent = vHosts.isEmpty ? null : ac.runs.totalCost(vHosts, now.day, now);
     final vProjection = vMonthSpent == null ? null : monthProjection(vMonthSpent, now);
 
+    final vColors = HomeColors.of(pContext);
+    final vRoomTiles = [
+      for (final vEntry in vRooms.entries)
+        KeyTile(
+          icon: Icons.meeting_room_outlined,
+          label: vEntry.key.isEmpty ? vTexts.energyNoRoom : vEntry.key,
+          value: vTexts.tileEuros(vMoney.format(vEntry.value)),
+          detail: vTexts.tileOver30Days,
+          color: vColors.temperature,
+          valueKey: Key('energy-room-${vEntry.key}'),
+        ),
+    ];
+    final vTiles = [
+      KeyTile(
+        icon: Icons.local_fire_department_outlined,
+        label: vTexts.tileSeason(vSeason.days),
+        value: vSeason.cost == null
+            ? vTexts.tileHoursValue(vHours.format(vSeason.climHours + vSeason.stoveHours))
+            : vTexts.tileEuros(vMoney.format(vSeason.cost!)),
+        detail: vTexts.tileSeasonDetail(
+          vHours.format(vSeason.climHours),
+          vHours.format(vSeason.stoveHours),
+        ),
+        color: vColors.temperature,
+        valueKey: const Key('energy-season'),
+      ),
+      if (vProjection != null)
+        KeyTile(
+          icon: Icons.trending_up,
+          label: vTexts.tileMonthEnd,
+          value: vTexts.tileAboutEuros(vMoney.format(vProjection)),
+          detail: vTexts.tileClimsAtThisRate,
+          color: vColors.temperature,
+          valueKey: const Key('energy-projection'),
+        ),
+      if (vPrices != null)
+        KeyTile(
+          icon: Icons.compare_arrows,
+          label: vTexts.tileHeatKwh,
+          value: vTexts.tilePelletPrice(vMoney.format(vPrices.pellet)),
+          detail: vTexts.tileElectricPrice(vMoney.format(vPrices.electric)),
+          color: vColors.good,
+          valueKey: const Key('energy-fuel'),
+        ),
+      if (vShift > 0)
+        KeyTile(
+          icon: Icons.schedule,
+          label: vTexts.tileOffPeak,
+          value: vTexts.tileUpToEuros(vMoney.format(vShift)),
+          detail: vTexts.tilePerMonth,
+          color: vColors.good,
+          valueKey: const Key('energy-shift'),
+        ),
+      for (final vLead in vLeads)
+        KeyTile(
+          icon: Icons.alarm,
+          label: vLead.$1,
+          value: tileSpan(vLead.$2, pDay: vTexts.tileDayUnit),
+          detail: vTexts.tilePreheatDetail,
+          color: vColors.humidity,
+          valueKey: Key('energy-preheat-${vLead.$1}'),
+        ),
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 16),
         DashboardTitle(icon: Icons.bolt, text: vTexts.energyTitle),
-        if (vRooms.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Text(vTexts.energyRoomsTitle, style: vTheme.titleSmall),
-          for (final vEntry in vRooms.entries)
-            Text(
-              vTexts.energyRoomLine(
-                vEntry.key.isEmpty ? vTexts.energyNoRoom : vEntry.key,
-                vMoney.format(vEntry.value),
-              ),
-              key: Key('energy-room-${vEntry.key}'),
-            ),
-        ],
         const SizedBox(height: 8),
-        Text(
-          vTexts.energySeason(
-            vSeason.days,
-            vHours.format(vSeason.climHours),
-            vHours.format(vSeason.stoveHours),
-          ),
-          key: const Key('energy-season'),
-        ),
-        if (vSeason.cost != null) Text(vTexts.energySeasonCost(vMoney.format(vSeason.cost!))),
+        if (vRoomTiles.isNotEmpty) ...[
+          Text(vTexts.energyRoomsTitle, style: vTheme.titleSmall),
+          const SizedBox(height: 4),
+          KeyTileGrid(tiles: vRoomTiles),
+          const SizedBox(height: 8),
+        ],
+        KeyTileGrid(tiles: vTiles),
         if (vSeason.truncated)
           Text(vTexts.energySeasonPartial(keptRunDays), style: vTheme.bodySmall),
-        if (vPrices != null) ...[
-          const SizedBox(height: 8),
-          Text(
-            vTexts.energyFuel(vMoney.format(vPrices.pellet), vMoney.format(vPrices.electric)),
-            key: const Key('energy-fuel'),
+        if (vAdvice != null)
+          InfoLine(
+            icon: Icons.tune,
+            color: vColors.warning,
+            textKey: const Key('energy-stove-advice'),
+            text: vTexts.energyStoveAdvice(vUnits.temp(vAdvice)),
           ),
-          Text(vTexts.energyFuelHint, style: vTheme.bodySmall),
-        ],
-        if (vAdvice != null) ...[
-          const SizedBox(height: 8),
-          Text(
-            vTexts.energyStoveAdvice(vUnits.temp(vAdvice)),
-            key: const Key('energy-stove-advice'),
-          ),
-        ],
-        if (vProjection != null) ...[
-          const SizedBox(height: 8),
-          Text(
-            vTexts.energyProjection(vMoney.format(vProjection)),
-            key: const Key('energy-projection'),
-          ),
-        ],
         for (final vDrift in vDrifts)
-          Text(
-            vTexts.energyDriftLine(
+          InfoLine(
+            icon: vDrift.$2 > 0 ? Icons.arrow_upward : Icons.arrow_downward,
+            color: vColors.warning,
+            textKey: Key('energy-drift-${vDrift.$1}'),
+            text: vTexts.energyDriftLine(
               vDrift.$1,
               (vDrift.$2 * 100).round().abs(),
               vDrift.$2 > 0 ? 'more' : 'less',
             ),
-            key: Key('energy-drift-${vDrift.$1}'),
           ),
-        if (vShift > 0) ...[
-          const SizedBox(height: 8),
-          Text(vTexts.energyShift(vMoney.format(vShift)), key: const Key('energy-shift')),
-          Text(vTexts.energyShiftHint, style: vTheme.bodySmall),
-        ],
-        if (vLeads.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Text(vTexts.energyPreheatTitle, style: vTheme.titleSmall),
-          for (final vLead in vLeads)
-            Text(
-              vTexts.energyPreheatLine(vLead.$1, vLead.$2.inMinutes),
-              key: Key('energy-preheat-${vLead.$1}'),
-            ),
-        ],
       ],
     );
   }

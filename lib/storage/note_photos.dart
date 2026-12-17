@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/painting.dart';
 
 import '../logic/notes.dart';
+import '../logic/fire_and_log.dart';
 
 /// Photos jointes aux notes de pièce : prises avec l'appareil photo, rangées sur le téléphone.
 abstract class NotePhotos {
@@ -133,7 +134,8 @@ class FileNotePhotos implements NotePhotos {
       }
 
       return vName;
-    } on Object {
+    } on Object catch (pError, pStack) {
+      noteQuietFailure('photos des notes', pError, pStack);
       return null;
     }
   }

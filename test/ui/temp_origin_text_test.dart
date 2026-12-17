@@ -27,7 +27,7 @@ void main() {
         info(pSource: TempSource.sensor, pModel: 'TP357S', pAt: DateTime(2026, 12, 16, 9, 56)),
         vNow,
       ),
-      'TP357S · il y a 4 min',
+      'TP357S · 4 min',
     );
   });
 
@@ -38,7 +38,7 @@ void main() {
         info(pSource: TempSource.sensor, pAt: DateTime(2026, 12, 16, 7)),
         vNow,
       ),
-      'capteur · il y a 3 h',
+      'capteur · 3 h',
     );
     expect(
       tempOriginText(
@@ -46,7 +46,7 @@ void main() {
         info(pSource: TempSource.climProbe, pAt: DateTime(2026, 12, 13)),
         vNow,
       ),
-      'sonde de la clim · il y a 3 j',
+      'clim · 3 j',
     );
   });
 

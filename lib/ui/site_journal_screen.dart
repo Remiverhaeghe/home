@@ -7,6 +7,7 @@ import '../logic/pdf_report.dart';
 import '../logic/site_journal.dart';
 import '../state/drying_controller.dart';
 import '../state/notes_controller.dart';
+import 'units_scope.dart';
 
 /// Journal de chantier : notes de pièce et débuts de séchage, du plus ancien au plus récent, par
 /// pièce au choix, avec le texte à copier.
@@ -69,6 +70,7 @@ class _SiteJournalScreenState extends State<SiteJournalScreen> {
                             vShown,
                             widget.clock(),
                             pDryingLabel: vTexts.siteJournalDrying,
+                            pUnits: UnitsScope.of(pContext),
                           );
                           if (await widget.saveFile!('home-journal-chantier.pdf', vPdf)) {
                             vMessenger.showSnackBar(

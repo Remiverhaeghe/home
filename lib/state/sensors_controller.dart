@@ -16,6 +16,7 @@ import '../logic/xiaomi_atc.dart';
 import '../storage/detail_log.dart';
 import '../storage/label_store.dart';
 import '../storage/sensor_store.dart';
+import '../logic/fire_and_log.dart';
 
 /// Capteurs affichés par l'appli, et import d'un fichier d'échange.
 class SensorsController extends ChangeNotifier {
@@ -332,7 +333,8 @@ class SensorsController extends ChangeNotifier {
       await for (final vReading in pLink.listen(pListen)) {
         vLatest[vReading.mac] = vReading;
       }
-    } on Object {
+    } on Object catch (pError, pStack) {
+      noteQuietFailure('capteurs : lecture Bluetooth', pError, pStack);
       // Bluetooth coupé ou refusé : les autres capteurs restent lus
     }
     for (final vReading in vLatest.values) {

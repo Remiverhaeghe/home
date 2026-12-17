@@ -7,7 +7,10 @@ import '../logic/open_window.dart';
 import '../logic/opening_spread.dart';
 import '../logic/reading.dart';
 import '../logic/room_lag.dart';
+import 'analysis_blocks.dart';
 import 'dashboard_title.dart';
+import 'key_tiles.dart';
+import 'theme.dart';
 import 'units_scope.dart';
 
 /// Ce que les courbes disent en plus des chiffres du jour : vitesse de refroidissement de nuit,
@@ -51,13 +54,11 @@ class CurveAnalysisSection extends StatelessWidget {
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
     final vUnits = UnitsScope.of(pContext);
+    final vColors = HomeColors.of(pContext);
+    final vTiles = <KeyTile>[];
     final vLines = <Widget>[];
-    void add(String pKey, String pText) => vLines.add(
-      Padding(
-        padding: const EdgeInsets.only(bottom: 4),
-        child: Text(pText, key: Key(pKey)),
-      ),
-    );
+    void add(String pKey, String pText) =>
+        vLines.add(InfoLine(icon: Icons.compare_arrows, textKey: Key(pKey), text: pText));
 
     for (final vSensor in sensors) {
       final vCooling = nightCooling(
@@ -66,23 +67,31 @@ class CurveAnalysisSection extends StatelessWidget {
         pOutdoor: outdoor.isEmpty ? null : _outdoorAt,
       );
       if (vCooling != null) {
-        add(
-          'curve-cooling-${vSensor.name}',
-          vTexts.curveCooling(vSensor.title, vUnits.delta(-vCooling.perHour), vCooling.nights),
-        );
         final vPerDegree = vCooling.perDegree;
-        if (vPerDegree != null) {
-          add(
-            'curve-cooling-degree-${vSensor.name}',
-            vTexts.curveCoolingDegree(vSensor.title, vUnits.delta(-vPerDegree * 10)),
-          );
-        }
+        vTiles.add(
+          KeyTile(
+            icon: Icons.nightlight_outlined,
+            label: vSensor.title,
+            value: vTexts.tilePerHour(vUnits.delta(-vCooling.perHour)),
+            detail: vPerDegree == null
+                ? vTexts.tileNightsEnd(vCooling.nights)
+                : vTexts.tilePerTenDegrees(vUnits.delta(-vPerDegree * 10)),
+            color: vColors.humidity,
+            valueKey: Key('curve-cooling-${vSensor.name}'),
+          ),
+        );
       }
       final vPresence = nightPresence(vSensor.readings, now);
       if (vPresence != null && vPresence.likely > 0) {
-        add(
-          'curve-presence-${vSensor.name}',
-          vTexts.curvePresence(vSensor.title, vPresence.likely, vPresence.judged),
+        vTiles.add(
+          KeyTile(
+            icon: Icons.bed_outlined,
+            label: vSensor.title,
+            value: vTexts.tileOutOf(vPresence.likely, vPresence.judged),
+            detail: vTexts.tileOccupiedNights,
+            color: vColors.temperature,
+            valueKey: Key('curve-presence-${vSensor.name}'),
+          ),
         );
       }
       for (final vWindow in openWindows(vSensor.readings, now)) {
@@ -124,11 +133,13 @@ class CurveAnalysisSection extends StatelessWidget {
       children: [
         DashboardTitle(icon: Icons.query_stats, text: vTexts.curveTitle),
         const SizedBox(height: 8),
-        if (vLines.isEmpty)
+        if (vLines.isEmpty && vTiles.isEmpty)
           Text(vTexts.curveNone, key: const Key('curve-none'))
         else ...[
-          Text(vTexts.curveHint),
+          Text(vTexts.curveHint, style: Theme.of(pContext).textTheme.bodySmall),
           const SizedBox(height: 8),
+          if (vTiles.isNotEmpty) KeyTileGrid(tiles: vTiles),
+          const SizedBox(height: 4),
           ...vLines,
         ],
       ],

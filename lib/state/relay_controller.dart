@@ -12,6 +12,7 @@ import '../storage/detail_log.dart';
 import '../logic/command_history.dart';
 import 'command_log.dart';
 import '../storage/relay_store.dart';
+import '../logic/fire_and_log.dart';
 
 /// Ce qui empêche d'ajouter un bouton.
 enum RelayAddProblem { emptyName, notPrivate }
@@ -139,7 +140,8 @@ class RelayController extends ChangeNotifier {
   Future<void> _saveStates() async {
     try {
       await _stateStore?.save(_histories);
-    } on Object {
+    } on Object catch (pError, pStack) {
+      noteQuietFailure('relais : position estimée', pError, pStack);
       // La position estimée n'est qu'une aide : ne jamais bloquer une commande pour elle
     }
   }

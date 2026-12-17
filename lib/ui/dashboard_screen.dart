@@ -33,6 +33,7 @@ import 'dashboard_status_blocks.dart';
 import 'dashboard_outside_card.dart';
 import 'dashboard_plan_block.dart';
 import 'dashboard_favorites_block.dart';
+import 'dashboard_refresh_button.dart';
 import 'dashboard_quick_block.dart';
 import 'dashboard_running_block.dart';
 import 'dashboard_saint_card.dart';
@@ -74,6 +75,7 @@ class DashboardScreen extends StatelessWidget {
     this.roomLinks,
     this.prefs,
     this.files,
+    this.onRefresh,
     this.clock = DateTime.now,
   });
 
@@ -110,6 +112,9 @@ class DashboardScreen extends StatelessWidget {
 
   /// Pièce demandée depuis l'accueil, ouverte par l'écran des capteurs.
   final ValueNotifier<RoomRequest?>? roomLinks;
+
+  /// Relit les sondes des clims tout de suite ; sans lui, ni bouton ni geste pour rafraîchir.
+  final Future<void> Function()? onRefresh;
 
   /// Choix des blocs ; sans lui, tous les blocs dans l'ordre de départ.
   final DashboardPrefsController? prefs;
@@ -261,6 +266,7 @@ class DashboardScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(vTexts.dashTitle),
         actions: [
+          if (onRefresh != null) DashboardRefreshButton(onRefresh: onRefresh!),
           if (onSearch != null)
             IconButton(
               key: const Key('dash-search'),
@@ -298,18 +304,22 @@ class DashboardScreen extends StatelessWidget {
           return ColoredBox(
             key: const Key('dash-background'),
             color: homeBackground(Theme.of(pContext).colorScheme, homeTone(_status())),
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                if (vShown.isEmpty)
-                  Text(vTexts.dashNothing, key: const Key('dash-nothing'))
-                else
-                  for (final vBlock in vShown)
-                    if (!_hidden(vBlock)) ...[
-                      _block(vBlock, pContext, vTexts),
-                      const SizedBox(height: 16),
-                    ],
-              ],
+            child: RefreshIndicator(
+              onRefresh: onRefresh ?? () async {},
+              notificationPredicate: (pNotice) => onRefresh != null && pNotice.depth == 0,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  if (vShown.isEmpty)
+                    Text(vTexts.dashNothing, key: const Key('dash-nothing'))
+                  else
+                    for (final vBlock in vShown)
+                      if (!_hidden(vBlock)) ...[
+                        _block(vBlock, pContext, vTexts),
+                        const SizedBox(height: 16),
+                      ],
+                ],
+              ),
             ),
           );
         },

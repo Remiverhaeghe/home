@@ -42,6 +42,7 @@ import '../storage/probe_store.dart';
 import '../storage/relay_store.dart';
 import '../storage/scene_runs_store.dart';
 import '../storage/sensor_store.dart';
+import '../logic/fire_and_log.dart';
 
 /// Au-delà de ce délai sans signe de l'appli, le service applique le plan à sa place.
 const appOpenWindow = Duration(minutes: 7);
@@ -195,7 +196,8 @@ class PlanRunner {
       await pRelays.load();
 
       return await pRelays.handleAway(pAway: _plan.vacation?.isActiveAt(pNow) ?? false);
-    } on Object {
+    } on Object catch (pError, pStack) {
+      noteQuietFailure('plan : lecture des programmations', pError, pStack);
       return const [];
     }
   }

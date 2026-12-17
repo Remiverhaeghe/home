@@ -1,0 +1,1 @@
+Séchage et indices des courbes en tuiles : suivi depuis, humidité de l'air en points par jour avec l'état ; par pièce, perte de chaleur en fin de nuit (rapportée à 10 °C d'écart avec dehors quand la météo est relevée) et nuits occupées ; propagation du froid et retards entre pièces en une ligne.

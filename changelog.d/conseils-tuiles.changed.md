@@ -1,0 +1,1 @@
+Conseils de la météo en tuiles : chauffage demain, gel, chaleur, meilleure heure pour aérer ou rafraîchir, soleil par pièce, moins cher demain (poêle ou clim), fin de mois corrigée du froid ; un chiffre clé par tuile au lieu d'une phrase.

@@ -58,7 +58,7 @@ void main() {
 
     expect(vStore.saved['Salon'], _now);
     expect(find.byKey(const Key('drying-since')), findsOneWidget);
-    expect(find.textContaining('au moins 4 jours complets'), findsOneWidget);
+    expect(find.text('4 jours complets au moins'), findsOneWidget);
   });
 
   testWidgets('une humidité qui baisse est dite avec son rythme et sa limite', (pTester) async {
@@ -68,7 +68,8 @@ void main() {
       pWatched: {'Salon': DateTime(2026, 12, 1)},
     );
 
-    expect(find.textContaining('baisse encore, de 2,0 points par jour'), findsOneWidget);
+    expect(find.text('−2,0 pts/j'), findsOneWidget);
+    expect(find.text('ça sèche encore'), findsOneWidget);
     expect(find.textContaining('hygromètre de matériau'), findsOneWidget);
   });
 
@@ -77,7 +78,7 @@ void main() {
   ) async {
     await open(pTester, _days((pDay) => 55), pWatched: {'Salon': DateTime(2026, 12, 1)});
 
-    expect(find.textContaining('peut-être fini, ou bloqué'), findsOneWidget);
+    expect(find.text('fini, ou bloqué'), findsOneWidget);
   });
 
   testWidgets('une humidité qui remonte invite à aérer', (pTester) async {
@@ -87,7 +88,7 @@ void main() {
       pWatched: {'Salon': DateTime(2026, 12, 1)},
     );
 
-    expect(find.textContaining('remonte de 2,0 points par jour'), findsOneWidget);
+    expect(find.text('+2,0 pts/j'), findsOneWidget);
   });
 
   testWidgets('arrêter le suivi le retire du fichier', (pTester) async {

@@ -9,6 +9,8 @@ import '../state/drying_controller.dart';
 import '../storage/background_files.dart';
 import 'action_label.dart';
 import 'dashboard_title.dart';
+import 'key_tiles.dart';
+import 'theme.dart';
 
 /// Suivi du séchage d'une chape ou d'un enduit sur la fiche d'une pièce : l'humidité de l'air
 /// baisse-t-elle encore ? Le texte rappelle que l'air n'est pas le matériau.
@@ -60,6 +62,7 @@ class DryingSection extends StatelessWidget {
       builder: (pContext, _) {
         final vSince = controller.since(room);
         final vResult = vSince == null ? null : dryingTrend(readings, vSince, now);
+        final vColors = HomeColors.of(pContext);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,15 +71,46 @@ class DryingSection extends StatelessWidget {
             if (vSince == null)
               Text(vTexts.dryingOff, key: const Key('drying-off'))
             else ...[
-              Text(vTexts.dryingSince(vDate.format(vSince)), key: const Key('drying-since')),
-              Text(switch (vResult!.trend) {
-                DryingTrend.tooEarly => vTexts.dryingTooEarly,
-                DryingTrend.dropping => vTexts.dryingDropping(
-                  vPoints.format(vResult.perDay!.abs()),
-                ),
-                DryingTrend.stable => vTexts.dryingStable,
-                DryingTrend.rising => vTexts.dryingRising(vPoints.format(vResult.perDay!.abs())),
-              }, key: const Key('drying-trend')),
+              const SizedBox(height: 8),
+              KeyTileGrid(
+                tiles: [
+                  KeyTile(
+                    icon: Icons.event,
+                    label: vTexts.tileDryingSince,
+                    value: vDate.format(vSince),
+                    color: vColors.humidity,
+                    valueKey: const Key('drying-since'),
+                  ),
+                  KeyTile(
+                    icon: switch (vResult!.trend) {
+                      DryingTrend.dropping => Icons.trending_down,
+                      DryingTrend.rising => Icons.trending_up,
+                      DryingTrend.stable => Icons.trending_flat,
+                      DryingTrend.tooEarly => Icons.hourglass_empty,
+                    },
+                    label: vTexts.tileAirHumidity,
+                    value: switch (vResult.trend) {
+                      DryingTrend.tooEarly => vTexts.tileNotYet,
+                      DryingTrend.stable => vTexts.tileStable,
+                      DryingTrend.dropping => vTexts.tilePointsPerDay(
+                        '−${vPoints.format(vResult.perDay!.abs())}',
+                      ),
+                      DryingTrend.rising => vTexts.tilePointsPerDay(
+                        '+${vPoints.format(vResult.perDay!.abs())}',
+                      ),
+                    },
+                    detail: switch (vResult.trend) {
+                      DryingTrend.tooEarly => vTexts.tileDryingTooEarly,
+                      DryingTrend.dropping => vTexts.tileDryingDropping,
+                      DryingTrend.stable => vTexts.tileDryingStable,
+                      DryingTrend.rising => vTexts.tileDryingRising,
+                    },
+                    color: vResult.trend == DryingTrend.rising ? vColors.warning : vColors.humidity,
+                    valueKey: const Key('drying-trend'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
               Text(vTexts.dryingLimit, style: vTheme.bodySmall),
               if (files != null)
                 Wrap(

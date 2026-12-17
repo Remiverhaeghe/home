@@ -1,0 +1,1 @@
+Erreurs rattrapées tracées : quand l'appli ou le service d'arrière-plan surmonte une erreur (Bluetooth coupé, fichier occupé, demande perdue, photo ou devis illisible), elle part au journal d'erreurs, une fois par heure et par endroit au plus, au lieu de disparaître sans trace.
