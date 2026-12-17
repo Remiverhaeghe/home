@@ -6,6 +6,7 @@ import '../logic/reading.dart';
 import '../logic/weather.dart';
 import '../net/weather_link.dart';
 import '../storage/weather_store.dart';
+import '../logic/fire_and_log.dart';
 
 /// Issue d'une récupération.
 enum WeatherResult { done, disabled, noLocation, failed }
@@ -95,7 +96,8 @@ class WeatherController extends ChangeNotifier {
     }
     try {
       await _store.saveForecast(_forecast, _clock());
-    } on Object {
+    } on Object catch (pError, pStack) {
+      noteQuietFailure('météo : fichier du service', pError, pStack);
       // Le fichier ne sert qu'au service d'arrière-plan : les conseils de l'appli restent
     }
   }

@@ -9,6 +9,7 @@ import '../logic/rooms_file.dart';
 import '../logic/settings_kind.dart';
 import '../logic/vacation.dart';
 import 'plan_store.dart';
+import '../logic/fire_and_log.dart';
 
 /// Les réglages qui diffèrent entre [pBefore] et [pAfter]. Les coups de chaud ne comptent pas : ils
 /// se déclenchent d'eux-mêmes, ce ne sont pas des réglages.
@@ -79,7 +80,8 @@ class FileSettingsJournal implements SettingsJournal {
           trimLog(vOld.isEmpty ? vLine : '$vOld\n$vLine', pMax: maxSettingsLines),
           flush: true,
         );
-      } on Object {
+      } on Object catch (pError, pStack) {
+        noteQuietFailure('journal des réglages', pError, pStack);
         // Le journal ne doit jamais empêcher d'enregistrer un réglage
       }
     });
