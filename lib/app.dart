@@ -468,7 +468,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
         pOnecta: widget.onectaController,
         pFiles: widget.files,
       );
-    } on Object {
+    } on Object catch (pError, pStack) {
+      noteQuietFailure('actualisation des clims au retour', pError, pStack);
       // Une demande perdue ne doit jamais gêner l'appli
     }
   }
@@ -488,7 +489,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
         pNotifier: widget.notifier,
         pDetail: widget.detailLog,
       );
-    } on Object {
+    } on Object catch (pError, pStack) {
+      noteQuietFailure('dossier d\'échange', pError, pStack);
       // Le dossier d'échange ne doit jamais gêner l'appli
     }
   }
@@ -509,7 +511,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
         pHold: () => vFiles.markBluetoothBusy(DateTime.now()),
         pRelease: vFiles.clearBluetoothBusy,
       );
-    } on Object {
+    } on Object catch (pError, pStack) {
+      noteQuietFailure('relève au premier plan', pError, pStack);
       // Bluetooth coupé : la relève manuelle reste possible
     }
   }

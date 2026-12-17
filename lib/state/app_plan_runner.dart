@@ -18,6 +18,7 @@ import 'plan_controller.dart';
 import 'probe_recorder.dart';
 import 'relay_controller.dart';
 import 'scene_scheduler.dart';
+import '../logic/fire_and_log.dart';
 
 /// Un tour du plan, tel que l'appli le joue à intervalle régulier : relit les climatisations,
 /// applique le plan, joue les scènes et les programmations arrivées à échéance, puis remet les
@@ -112,7 +113,8 @@ class AppPlanRunner {
     }
     try {
       await runDueScenes(pPlan: vPlan, pStore: vStore, pNow: pNow, pRun: runRoomScene);
-    } on Object {
+    } on Object catch (pError, pStack) {
+      noteQuietFailure('plan : programmation à rejouer', pError, pStack);
       // Rejouée au tour suivant si elle n'a pas été notée
     }
   }
@@ -131,7 +133,8 @@ class AppPlanRunner {
         pNow: pNow,
         pRun: (pTimer) => applyClimTimer(pTimer, ac: ac, onecta: onecta),
       );
-    } on Object {
+    } on Object catch (pError, pStack) {
+      noteQuietFailure('plan : programmation notée', pError, pStack);
       // Notée avant d'être jouée : pas rejouée en boucle
     }
   }
