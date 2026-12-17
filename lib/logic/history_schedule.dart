@@ -105,3 +105,30 @@ List<int> historyWindows(DateTime pNow, DateTime? pLastDone) =>
     pLastDone == null || pNow.difference(pLastDone) > historyGapLimit
     ? tp357sWindows
     : historyDailyWindows;
+
+/// Absence au-delà de laquelle, quand les capteurs répondent de nouveau, le service relit leur
+/// mémoire pour combler le trou sans attendre le soir.
+const catchUpMinOutage = Duration(hours: 1);
+
+/// Vrai quand une interruption de [pOutage] mérite un rattrapage de l'historique.
+bool catchUpDue(Duration pOutage) => pOutage >= catchUpMinOutage;
+
+/// Fenêtres à demander pour couvrir [pOutage] : la plus petite des fenêtres du TP357S qui couvre
+/// l'absence (la plus grande sinon), puis la dernière heure pour la précision.
+List<int> catchUpWindows(Duration pOutage) {
+  final vMinutes = pOutage.inMinutes;
+  final vSorted = [...tp357sWindows]..sort();
+  final vCover = vSorted.firstWhere((pWindow) => pWindow >= vMinutes, orElse: () => vSorted.last);
+
+  return vCover == 60 ? const [60] : [vCover, 60];
+}
+
+/// Lignes du journal des erreurs pour un rattrapage : le début et le bilan, pour qu'on le retrouve
+/// dans le rapport de problème.
+String catchUpStartEntry(String pStamp, String pOutage, List<int> pWindows) =>
+    '$pStamp Historique : rattrapage après $pOutage d\'absence (fenêtres ${pWindows.join(', ')} min)';
+
+String catchUpEndEntry(String pStamp, int pCount, List<String> pMissing) => pMissing.isEmpty
+    ? '$pStamp Historique : rattrapage fini, $pCount relevé(s) ajouté(s)'
+    : '$pStamp Historique : rattrapage incomplet, $pCount relevé(s) ajouté(s), sans réponse : '
+          '${pMissing.join(', ')}';
