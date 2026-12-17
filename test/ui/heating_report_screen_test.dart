@@ -85,10 +85,9 @@ void main() {
 
     expect(find.textContaining('Environ 10,0 kWh sur 7 jours'), findsOneWidget);
     expect(find.textContaining('Environ 5,00 € sur 7 jours'), findsOneWidget);
-    expect(find.textContaining('environ 5,00 € sur 30 jours'), findsOneWidget);
-    expect(find.textContaining('Proche du budget de 6,00 €'), findsOneWidget);
-    expect(find.textContaining('7 %'), findsOneWidget);
-    expect(find.textContaining('0,35 €'), findsOneWidget);
+    expect(pTester.widget<Text>(find.byKey(const Key('heating-total'))).data, '5,00 €');
+    expect(find.text('budget 6,00 € : proche'), findsOneWidget);
+    expect(pTester.widget<Text>(find.byKey(const Key('heating-degree'))).data, '−0,35 €');
   });
 
   testWidgets('dépasser le budget est dit', (pTester) async {
@@ -105,7 +104,7 @@ void main() {
 
     await open(pTester, vAc);
 
-    expect(find.textContaining('Au-dessus du budget de 4,00 €'), findsOneWidget);
+    expect(find.text('budget 4,00 € : dépassé'), findsOneWidget);
   });
 
   testWidgets('le poêle compte dans le total quand son débit et le prix du sac sont donnés', (
@@ -134,7 +133,7 @@ void main() {
     await open(pTester, vAc, pPellet: vPellet);
 
     // Clim 5,00 € + poêle 2 h x 1,5 kg = 3 kg, soit 0,2 sac à 6 € = 1,20 €
-    expect(find.textContaining('environ 6,20 € sur 30 jours'), findsOneWidget);
+    expect(pTester.widget<Text>(find.byKey(const Key('heating-total'))).data, '6,20 €');
     expect(find.text('Poêle'), findsOneWidget);
   });
 

@@ -9,7 +9,10 @@ import '../logic/signal_notes.dart';
 import '../logic/silent_cause.dart';
 import '../logic/tp357.dart' show Tp357Battery;
 import '../storage/background_files.dart';
+import 'analysis_blocks.dart';
 import 'dashboard_title.dart';
+import 'key_tiles.dart';
+import 'theme.dart';
 import 'level_style.dart';
 
 /// Ce que `signal.json`, `piles.json` et `piles-historique.json` disent d'un capteur.
@@ -116,58 +119,71 @@ class _SignalSectionState extends State<SignalSection> {
     Tp357Battery.low => pTexts.batteryLow,
   };
 
-  List<String> _lines(AppLocalizations pTexts, SignalRow pRow) {
+  /// Les chiffres d'un capteur : signal, pile, autonomie estimée.
+  List<KeyTile> _tiles(BuildContext pContext, AppLocalizations pTexts, SignalRow pRow) {
+    final vColors = HomeColors.of(pContext);
     final vQuality = pRow.signal.quality;
-    final rLines = <String>[
-      if (vQuality == null)
-        pTexts.signalNone
-      else
-        pTexts.signalLine(
-          switch (vQuality) {
-            SignalQuality.good => pTexts.signalGood,
-            SignalQuality.fair => pTexts.signalFair,
-            SignalQuality.weak => pTexts.signalWeak,
-          },
-          pRow.signal.medianRssi!,
-          pRow.signal.hoursSeen,
-        ),
-    ];
     final vBattery = pRow.battery;
     final vOutlook = pRow.outlook;
-    if (vBattery != null) {
-      final vSince = vOutlook.since;
-      rLines.add(
-        vSince == null
-            ? pTexts.batteryNow(_batteryLabel(pTexts, vBattery.level))
-            : pTexts.batterySince(
-                _batteryLabel(pTexts, vBattery.level),
-                widget.clock().difference(vSince).inDays,
-              ),
-      );
-      final vLeft = vOutlook.estimatedLeft;
-      final vPrevious = vOutlook.previousStage;
-      rLines.add(
-        vLeft == null || vPrevious == null
-            ? pTexts.batteryNoDrop
-            : pTexts.batteryEstimate(vLeft.inDays, vPrevious.inDays),
-      );
-    }
+    final vSince = vOutlook.since;
+    final vLeft = vOutlook.estimatedLeft;
+    final vPrevious = vOutlook.previousStage;
 
-    if (pRow.relay) {
-      rLines.add(pTexts.signalRelay);
-    }
-    final vCause = pRow.cause;
-    if (vCause != null) {
-      rLines.add(switch (vCause) {
+    return [
+      KeyTile(
+        icon: Icons.signal_cellular_alt,
+        label: vQuality == null
+            ? pTexts.tileSignal
+            : switch (vQuality) {
+                SignalQuality.good => pTexts.tileSignalGood,
+                SignalQuality.fair => pTexts.tileSignalFair,
+                SignalQuality.weak => pTexts.tileSignalWeak,
+              },
+        value: vQuality == null ? pTexts.tileNotSeen : pTexts.tileDbm(pRow.signal.medianRssi!),
+        detail: vQuality == null
+            ? pTexts.tileIn24Hours
+            : pTexts.tileSeenHours(pRow.signal.hoursSeen),
+        color: levelStyle(pContext, _levelOf(vQuality)).color,
+        valueKey: Key('signal-rssi-${pRow.name}'),
+      ),
+      if (vBattery != null)
+        KeyTile(
+          icon: Icons.battery_std,
+          label: pTexts.tileBattery,
+          value: _batteryLabel(pTexts, vBattery.level),
+          detail: vSince == null
+              ? null
+              : pTexts.tileSinceDays(widget.clock().difference(vSince).inDays),
+          color: vBattery.level == Tp357Battery.low ? vColors.warning : vColors.good,
+          valueKey: Key('signal-battery-${pRow.name}'),
+        ),
+      if (vBattery != null)
+        KeyTile(
+          icon: Icons.hourglass_bottom,
+          label: pTexts.tileNextStage,
+          value: vLeft == null || vPrevious == null
+              ? pTexts.tileNotYet
+              : pTexts.tileAboutDays(vLeft.inDays),
+          detail: vLeft == null || vPrevious == null
+              ? pTexts.tileNoDropYet
+              : pTexts.tilePreviousStage(vPrevious.inDays),
+          color: vColors.humidity,
+          valueKey: Key('signal-left-${pRow.name}'),
+        ),
+    ];
+  }
+
+  /// Ce qu'il faut faire, en une ligne : capteur à la limite, cause probable d'un silence.
+  List<String> _alerts(AppLocalizations pTexts, SignalRow pRow) => [
+    if (pRow.relay) pTexts.signalRelay,
+    if (pRow.cause case final SilentCause vCause)
+      switch (vCause) {
         SilentCause.lowBattery => pTexts.causeLowBattery,
         SilentCause.notSeen => pTexts.causeNotSeen,
         SilentCause.weakSignal => pTexts.causeWeakSignal(pRow.signal.medianRssi ?? 0),
         SilentCause.phone => pTexts.causePhone,
-      });
-    }
-
-    return rLines;
-  }
+      },
+  ];
 
   List<Widget> _rowWidgets(BuildContext pContext, AppLocalizations pTexts, SignalRow pRow) {
     final vStyle = levelStyle(pContext, _levelOf(pRow.signal.quality));
@@ -181,10 +197,13 @@ class _SignalSectionState extends State<SignalSection> {
           Expanded(child: Text(pRow.name, style: Theme.of(pContext).textTheme.titleSmall)),
         ],
       ),
-      for (final vLine in _lines(pTexts, pRow))
-        Padding(
-          padding: const EdgeInsets.only(left: 26),
-          child: Text(vLine, style: Theme.of(pContext).textTheme.bodySmall),
+      const SizedBox(height: 6),
+      KeyTileGrid(tiles: _tiles(pContext, pTexts, pRow)),
+      for (final vLine in _alerts(pTexts, pRow))
+        InfoLine(
+          icon: Icons.lightbulb_outline,
+          color: HomeColors.of(pContext).warning,
+          text: vLine,
         ),
     ];
   }

@@ -66,9 +66,11 @@ void main() {
 
     expect(find.byKey(const Key('signal-section')), findsOneWidget);
     expect(find.text('Salon'), findsOneWidget);
-    expect(find.textContaining('Signal faible (-90 dBm)'), findsOneWidget);
-    expect(find.textContaining('Pile moyenne depuis 10 j'), findsOneWidget);
-    expect(find.textContaining('Environ 80 j'), findsOneWidget);
+    expect(find.text('Signal faible'), findsOneWidget);
+    expect(find.text('-90 dBm'), findsOneWidget);
+    expect(find.text('moyenne'), findsOneWidget);
+    expect(find.text('depuis 10 j'), findsOneWidget);
+    expect(find.text('≈ 80 j'), findsOneWidget);
   });
 
   testWidgets('un capteur qui répond mal avec un signal faible reçoit sa cause probable', (
