@@ -3,6 +3,7 @@ library;
 
 import 'house_plan.dart';
 import 'relay.dart';
+import 'temp_origin.dart';
 
 /// État lisible d'un appareil, quelle que soit sa source (capteur, clim, poêle, relais).
 class PlanDeviceInfo {
@@ -16,6 +17,9 @@ class PlanDeviceInfo {
     this.target,
     this.relayKind,
     this.room,
+    this.tempSource,
+    this.tempModel,
+    this.tempAt,
   });
 
   final PlanDeviceKind kind;
@@ -38,6 +42,15 @@ class PlanDeviceInfo {
   /// Pièce où l'appli sait déjà ranger l'appareil (emplacement du capteur, ou du capteur lié à la
   /// clim) ; null quand elle ne le sait pas.
   final String? room;
+
+  /// D'où vient [temp] : capteur, sonde de la clim ou poêle ; null sans température.
+  final TempSource? tempSource;
+
+  /// Modèle du capteur qui a mesuré [temp] (« TP357S ») ; null quand le nom ne le dit pas.
+  final String? tempModel;
+
+  /// Heure de la mesure de [temp] ; null quand elle n'est pas connue.
+  final DateTime? tempAt;
 
   bool isSame(PlacedDevice pDevice) => pDevice.isSame(kind, ref);
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/temp_origin.dart';
 import '../logic/climate_stats.dart';
 import '../logic/reading.dart';
 import '../logic/trend.dart';
@@ -196,7 +197,16 @@ class SensorCard extends StatelessWidget {
                   Sparkline(values: recentTemps(sensor.readings), color: vColors.temperature),
                   const SizedBox(height: 4),
                   Text(
-                    vTexts.lastReading(DateFormat.MMMd(vLocale).add_Hm().format(vLast.at)),
+                    switch (sensorModel(sensor.name)) {
+                      final String vModel => vTexts.lastReadingFrom(
+                        vModel,
+                        DateFormat.MMMd(vLocale).add_Hm().format(vLast.at),
+                      ),
+                      null => vTexts.lastReading(
+                        DateFormat.MMMd(vLocale).add_Hm().format(vLast.at),
+                      ),
+                    },
+                    key: const Key('sensor-last-reading'),
                     style: vTheme.bodySmall,
                   ),
                 ],

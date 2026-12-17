@@ -1,0 +1,1 @@
+Accueil : un interrupteur par clim dans l'encart « En marche » pour l'allumer ou l'éteindre d'un geste (remplace « Allumer à 21 °C »). Partout où l'état d'un appareil s'affiche (accueil, plan, pièces, favoris), la température dit d'où elle vient (modèle du capteur ThermoPro, sonde de la clim, poêle) et de quand elle date ; la carte d'un capteur donne son modèle.

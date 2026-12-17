@@ -79,6 +79,11 @@ class AcController extends ChangeNotifier {
 
   AcStatus? statusOf(String pHost) => _status[pHost];
 
+  final _readAt = <String, DateTime>{};
+
+  /// Heure de la dernière lecture réussie d'une clim ; null avant la première.
+  DateTime? readAtOf(String pHost) => _readAt[pHost];
+
   /// Dernier changement constaté sur [pHost] sans que l'appli l'ait commandé (télécommande, appli
   /// du constructeur, bouton de l'appareil), null s'il n'y en a pas eu depuis le démarrage.
   DateTime? externalChangeAt(String pHost) => _externalAt[pHost];
@@ -199,6 +204,7 @@ class AcController extends ChangeNotifier {
     final vOwn = _ownWrite.remove(pHost);
     try {
       _status[pHost] = AcStatus.read(await _link.read(pHost));
+      _readAt[pHost] = _clock();
     } on DaikinException catch (pError) {
       _status[pHost] = const AcStatus.failed();
       await _note('lecture de ${maskHost(pHost)} impossible : ${pError.reason}');
