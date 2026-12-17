@@ -72,7 +72,10 @@ void main() {
     await open(pTester, vFiles);
 
     expect(find.byKey(const Key('history-catch-up')), findsOneWidget);
-    expect(find.textContaining('après 10 h 20 d\'absence, 124 relevé(s) ajouté(s)'), findsOneWidget);
+    expect(
+      find.textContaining('après 10 h 20 d\'absence, 124 relevé(s) ajouté(s)'),
+      findsOneWidget,
+    );
     expect(find.text('Sans réponse au rattrapage : TP357S (BF78)'), findsOneWidget);
     expect(find.textContaining('essai(s) sur'), findsNothing);
   });

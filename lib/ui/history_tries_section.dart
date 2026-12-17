@@ -17,7 +17,13 @@ class HistoryTriesSection extends StatefulWidget {
   State<HistoryTriesSection> createState() => _HistoryTriesSectionState();
 }
 
-typedef _State = ({bool on, DateTime? done, int tries, Set<String> sensors, CatchUpResult? catchUp});
+typedef _State = ({
+  bool on,
+  DateTime? done,
+  int tries,
+  Set<String> sensors,
+  CatchUpResult? catchUp,
+});
 
 class _HistoryTriesSectionState extends State<HistoryTriesSection> {
   late final Future<_State?> _state = _load();
@@ -76,17 +82,17 @@ class _HistoryTriesSectionState extends State<HistoryTriesSection> {
                     Text(vTexts.historyCatchUpMissing(vCatchUp.missing.join(', '))),
                 ],
                 if (vState.on) ...[
-                Text(
-                  vDone == null
-                      ? vTexts.historyStateNever
-                      : vTexts.historyStateDone(
-                          vMaterial.formatShortDate(vDone),
-                          vMaterial.formatTimeOfDay(TimeOfDay.fromDateTime(vDone)),
-                        ),
-                ),
-                Text(vTexts.historyStateTries(vState.tries, historyMaxTries)),
-                if (vState.sensors.isNotEmpty)
-                  Text(vTexts.historyStateSensors(vState.sensors.join(', '))),
+                  Text(
+                    vDone == null
+                        ? vTexts.historyStateNever
+                        : vTexts.historyStateDone(
+                            vMaterial.formatShortDate(vDone),
+                            vMaterial.formatTimeOfDay(TimeOfDay.fromDateTime(vDone)),
+                          ),
+                  ),
+                  Text(vTexts.historyStateTries(vState.tries, historyMaxTries)),
+                  if (vState.sensors.isNotEmpty)
+                    Text(vTexts.historyStateSensors(vState.sensors.join(', '))),
                 ],
               ],
             ),
