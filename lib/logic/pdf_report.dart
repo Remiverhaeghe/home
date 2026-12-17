@@ -19,6 +19,7 @@ import 'site_budget.dart';
 import 'site_journal.dart';
 import 'units.dart';
 import 'reading.dart';
+import 'report_texts.dart';
 import 'weekly_report.dart';
 import 'rooms.dart';
 
@@ -93,16 +94,16 @@ const _roomsPerPage = 4;
 /// Hauteur du cadre d'une courbe.
 const _curveHeight = 90.0;
 
-String _number(double pValue) => pValue.toStringAsFixed(1).replaceAll('.', ',');
+/// Phrases du rapport dans la langue des unités choisies.
+ReportTexts _texts(Units pUnits) => ReportTexts(pUnits.locale);
 
-/// Température en °C écrite dans l'unité choisie : « 21,5 °C » ou « 70,7 °F ».
+/// Température en °C écrite dans l'unité choisie : « 21,5 °C » ou « 70.7 °F ».
 String _temp(Units pUnits, double pCelsius) =>
-    '${_number(pUnits.fromCelsius(pCelsius))} ${pUnits.symbol}';
+    '${_texts(pUnits).number(pUnits.fromCelsius(pCelsius))} ${pUnits.symbol}';
 
 /// Nombre seul, dans l'unité choisie, pour une borne suivie de l'unité d'une autre valeur.
-String _tempNumber(Units pUnits, double pCelsius) => _number(pUnits.fromCelsius(pCelsius));
-
-String _money(double pValue) => pValue.toStringAsFixed(2).replaceAll('.', ',');
+String _tempNumber(Units pUnits, double pCelsius) =>
+    _texts(pUnits).number(pUnits.fromCelsius(pCelsius));
 
 /// Caractères hors du jeu Latin-1 de la police standard, ramenés à un équivalent simple.
 String _latin1Safe(String pText) {
@@ -150,22 +151,24 @@ class _PageContent {
 String _f(double pValue) => pValue.toStringAsFixed(2);
 
 void _drawRoom(_PageContent pPage, RoomReport pRoom, double pTop, Units pUnits) {
+  final vT = _texts(pUnits);
   pPage.text(pRoom.room, _margin, pTop - 14, pSize: 13, pBold: true);
-  pPage.text(
-    'Maintenant : ${_temp(pUnits, pRoom.temp)}, humidité ${pRoom.humidity.round()} %',
-    _margin,
-    pTop - 30,
-  );
+  pPage.text(vT.now(_temp(pUnits, pRoom.temp), pRoom.humidity.round()), _margin, pTop - 30);
   final vMin = pRoom.minTemp;
   final vMax = pRoom.maxTemp;
   if (vMin == null || vMax == null) {
-    pPage.text('Pas de relevé sur les $reportDays derniers jours.', _margin, pTop - 46);
+    pPage.text(vT.noReadingDays(reportDays), _margin, pTop - 46);
 
     return;
   }
   pPage.text(
-    '$reportDays derniers jours : de ${_tempNumber(pUnits, vMin)} à ${_temp(pUnits, vMax)}, '
-    'humidité de ${pRoom.minHumidity!.round()} à ${pRoom.maxHumidity!.round()} %',
+    vT.lastDays(
+      reportDays,
+      _tempNumber(pUnits, vMin),
+      _temp(pUnits, vMax),
+      pRoom.minHumidity!.round(),
+      pRoom.maxHumidity!.round(),
+    ),
     _margin,
     pTop - 46,
   );
@@ -197,7 +200,7 @@ void _drawCurve(_PageContent pPage, List<DayAverage> pDays, double pBoxTop, Unit
   ]);
   pPage.text(_temp(pUnits, vHigh), _margin + 4, vBoxTop - 10, pSize: 7);
   pPage.text(_temp(pUnits, vLow), _margin + 4, vBoxBottom + 3, pSize: 7);
-  pPage.text('Température moyenne par jour', _margin + vWidth - 130, vBoxBottom - 10, pSize: 7);
+  pPage.text(_texts(pUnits).curveLegend, _margin + vWidth - 130, vBoxBottom - 10, pSize: 7);
 }
 
 /// PDF du bilan : titre et date sur la première page, quatre pièces par page.
@@ -208,11 +211,8 @@ Uint8List buildReportPdf(List<RoomReport> pRooms, DateTime pNow, {Units? pUnits}
     final vPage = _PageContent();
     var vTop = _pageHeight - _margin;
     if (vStart == 0) {
-      vPage.text('Bilan de la maison', _margin, vTop - 18, pSize: 20, pBold: true);
-      final vDate =
-          '${pNow.day.toString().padLeft(2, '0')}/${pNow.month.toString().padLeft(2, '0')}/'
-          '${pNow.year}';
-      vPage.text('Établi le $vDate', _margin, vTop - 36);
+      vPage.text(_texts(vUnits).houseReport, _margin, vTop - 18, pSize: 20, pBold: true);
+      vPage.text(_texts(vUnits).madeOn(_date(pNow)), _margin, vTop - 36);
       vTop -= 60;
     }
     for (final vRoom in pRooms.skip(vStart).take(_roomsPerPage)) {
@@ -262,21 +262,6 @@ Uint8List _assemble(List<_PageContent> pPages) {
 
   return vOut.toBytes();
 }
-
-const _monthNames = [
-  'janvier',
-  'février',
-  'mars',
-  'avril',
-  'mai',
-  'juin',
-  'juillet',
-  'août',
-  'septembre',
-  'octobre',
-  'novembre',
-  'décembre',
-];
 
 /// Texte qui coule de haut en bas sur des pages A4 : retour à la ligne vers 95 caractères et saut
 /// de page en bas.
@@ -349,54 +334,59 @@ Uint8List buildMonthlyReportPdf(
   Units? pUnits,
 }) {
   final vUnits = pUnits ?? Units();
+  final vT = _texts(vUnits);
   final vFlow = _TextFlow(
-    'Rapport de ${_monthNames[pReport.month.month - 1]} ${pReport.month.year}',
-    'Établi le ${_date(pNow)}',
+    vT.monthReport(pReport.month.month, pReport.month.year),
+    vT.madeOn(_date(pNow)),
     pUnits: vUnits,
   );
   if (pHeating != null) {
     vFlow
-      ..line('Chauffage', pBold: true, pSize: 13)
+      ..line(vT.heating, pBold: true, pSize: 13)
       ..line(
         [
-          'Environ ${_number(pHeating.total)} EUR',
-          if (pHeating.clim != null) 'clims ${_number(pHeating.clim!)} EUR',
-          if (pHeating.stove != null) 'poêle ${_number(pHeating.stove!)} EUR',
+          vT.aboutEuros(vT.number(pHeating.total)),
+          if (pHeating.clim != null) vT.clims(vT.number(pHeating.clim!)),
+          if (pHeating.stove != null) vT.stove(vT.number(pHeating.stove!)),
         ].join(', '),
       )
       ..gap(10);
   }
   if (pExpenses.isNotEmpty) {
     vFlow
-      ..line('Dépenses de chantier', pBold: true, pSize: 13)
-      ..line(
-        'Total : ${_money(pExpenses.fold<double>(0, (pSum, pItem) => pSum + pItem.amount))} EUR',
-      );
+      ..line(vT.siteExpenses, pBold: true, pSize: 13)
+      ..line(vT.total(vT.money(pExpenses.fold<double>(0, (pSum, pItem) => pSum + pItem.amount))));
     final vRooms = totalsByRoom(pExpenses);
     for (final vRoom in (vRooms.keys.toList()..sort())) {
-      vFlow.line('$vRoom : ${_money(vRooms[vRoom]!)} EUR');
+      vFlow.line(vT.roomEuros(vRoom, vT.money(vRooms[vRoom]!)));
     }
     vFlow.gap(10);
   }
-  vFlow.line('Pièces', pBold: true, pSize: 13);
+  vFlow.line(vT.rooms, pBold: true, pSize: 13);
   if (pReport.rooms.isEmpty) {
-    vFlow.line('Aucun relevé ce mois-ci.');
+    vFlow.line(vT.noReadingMonth);
   }
   for (final vRoom in pReport.rooms) {
     vFlow.line(
-      '${vRoom.room} : moyenne ${_temp(vUnits, vRoom.meanTemp)} '
-      '(de ${_tempNumber(vUnits, vRoom.minTemp)} à ${_tempNumber(vUnits, vRoom.maxTemp)}), '
-      'humidité ${vRoom.meanHumidity.round()} %',
+      vT.roomMean(
+        vRoom.room,
+        _temp(vUnits, vRoom.meanTemp),
+        _tempNumber(vUnits, vRoom.minTemp),
+        _tempNumber(vUnits, vRoom.maxTemp),
+        vRoom.meanHumidity.round(),
+      ),
     );
   }
   vFlow
     ..gap(10)
-    ..line('Notes du mois', pBold: true, pSize: 13);
+    ..line(vT.monthNotes, pBold: true, pSize: 13);
   if (pReport.notes.isEmpty) {
-    vFlow.line('Aucune note.');
+    vFlow.line(vT.noNote);
   }
   for (final HouseNote vNote in pReport.notes) {
-    vFlow.line('${_date(vNote.at)}${vNote.room == null ? '' : ' ${vNote.room}'} : ${vNote.text}');
+    vFlow.line(
+      vT.dated('${_date(vNote.at)}${vNote.room == null ? '' : ' ${vNote.room}'}', vNote.text),
+    );
   }
 
   return _assemble(vFlow.pages);
@@ -407,31 +397,43 @@ Uint8List buildMonthlyReportPdf(
 Uint8List buildWeeklyReportPdf(WeeklyReport pReport, DateTime pNow, {Units? pUnits}) {
   final vUnits = pUnits ?? Units();
   final vEnd = DateTime(pReport.start.year, pReport.start.month, pReport.start.day + 6);
+  final vT = _texts(vUnits);
   final vFlow = _TextFlow(
-    'Rapport de la semaine du ${_date(pReport.start)} au ${_date(vEnd)}',
-    'Établi le ${_date(pNow)}',
+    vT.weekReport(_date(pReport.start), _date(vEnd)),
+    vT.madeOn(_date(pNow)),
     pUnits: vUnits,
-  )..line('Pièces', pBold: true, pSize: 13);
+  )..line(vT.rooms, pBold: true, pSize: 13);
   if (pReport.rooms.isEmpty) {
-    vFlow.line('Aucun relevé cette semaine.');
+    vFlow.line(vT.noReadingWeek);
   }
   for (final vRoom in pReport.rooms) {
     final vDelta = vRoom.delta;
     vFlow.line(
-      '${vRoom.room} : moyenne ${_temp(vUnits, vRoom.meanTemp)} '
-      '(de ${_tempNumber(vUnits, vRoom.minTemp)} à ${_tempNumber(vUnits, vRoom.maxTemp)}), '
-      'humidité ${vRoom.meanHumidity.round()} %'
-      '${vDelta == null ? '' : ', ${vDelta >= 0 ? '+' : '-'}${_number(vUnits.deltaFromCelsius(vDelta.abs()))} ${vUnits.symbol} sur la semaine d\'avant'}',
+      vT.roomMean(
+            vRoom.room,
+            _temp(vUnits, vRoom.meanTemp),
+            _tempNumber(vUnits, vRoom.minTemp),
+            _tempNumber(vUnits, vRoom.maxTemp),
+            vRoom.meanHumidity.round(),
+          ) +
+          (vDelta == null
+              ? ''
+              : vT.weekDelta(
+                  '${vDelta >= 0 ? '+' : '-'}${vT.number(vUnits.deltaFromCelsius(vDelta.abs()))} '
+                  '${vUnits.symbol}',
+                )),
     );
   }
   vFlow
     ..gap(10)
-    ..line('Notes de la semaine', pBold: true, pSize: 13);
+    ..line(vT.weekNotes, pBold: true, pSize: 13);
   if (pReport.notes.isEmpty) {
-    vFlow.line('Aucune note.');
+    vFlow.line(vT.noNote);
   }
   for (final HouseNote vNote in pReport.notes) {
-    vFlow.line('${_date(vNote.at)}${vNote.room == null ? '' : ' ${vNote.room}'} : ${vNote.text}');
+    vFlow.line(
+      vT.dated('${_date(vNote.at)}${vNote.room == null ? '' : ' ${vNote.room}'}', vNote.text),
+    );
   }
 
   return _assemble(vFlow.pages);
@@ -441,64 +443,60 @@ Uint8List buildWeeklyReportPdf(WeeklyReport pReport, DateTime pNow, {Units? pUni
 /// ligne par pièce (moyenne, extrêmes, humidité, mois le plus chaud et le plus froid), puis les notes.
 Uint8List buildAnnualReportPdf(AnnualReport pReport, DateTime pNow, {Units? pUnits}) {
   final vUnits = pUnits ?? Units();
-  final vFlow = _TextFlow(
-    'Bilan de l\'année ${pReport.year}',
-    'Établi le ${_date(pNow)}',
-    pUnits: vUnits,
-  );
+  final vT = _texts(vUnits);
+  final vFlow = _TextFlow(vT.yearReport(pReport.year), vT.madeOn(_date(pNow)), pUnits: vUnits);
   final vHeating = pReport.heating;
   if (vHeating != null) {
     vFlow
-      ..line('Chauffage', pBold: true, pSize: 13)
+      ..line(vT.heating, pBold: true, pSize: 13)
       ..line(
         [
-          'Environ ${_number(vHeating.total)} EUR',
-          if (vHeating.clim != null) 'clims ${_number(vHeating.clim!)} EUR',
-          if (vHeating.stove != null) 'poêle ${_number(vHeating.stove!)} EUR',
+          vT.aboutEuros(vT.number(vHeating.total)),
+          if (vHeating.clim != null) vT.clims(vT.number(vHeating.clim!)),
+          if (vHeating.stove != null) vT.stove(vT.number(vHeating.stove!)),
         ].join(', '),
       )
-      ..line(
-        vHeating.months == 12
-            ? 'Les douze mois sont chiffrés.'
-            : '${vHeating.months} mois sur 12 chiffrés : l\'appli ne garde que '
-                  '$keptRunDays jours de marche.',
-      )
+      ..line(vHeating.months == 12 ? vT.allMonths : vT.someMonths(vHeating.months, keptRunDays))
       ..gap(10);
   }
   if (pReport.expenses.isNotEmpty) {
     vFlow
-      ..line('Dépenses de chantier', pBold: true, pSize: 13)
+      ..line(vT.siteExpenses, pBold: true, pSize: 13)
       ..line(
-        'Total : ${_money(pReport.expenses.fold<double>(0, (pSum, pItem) => pSum + pItem.amount))}'
-        ' EUR',
+        vT.total(vT.money(pReport.expenses.fold<double>(0, (pSum, pItem) => pSum + pItem.amount))),
       );
     final vRooms = totalsByRoom(pReport.expenses);
     for (final vRoom in (vRooms.keys.toList()..sort())) {
-      vFlow.line('$vRoom : ${_money(vRooms[vRoom]!)} EUR');
+      vFlow.line(vT.roomEuros(vRoom, vT.money(vRooms[vRoom]!)));
     }
     vFlow.gap(10);
   }
-  vFlow.line('Pièces', pBold: true, pSize: 13);
+  vFlow.line(vT.rooms, pBold: true, pSize: 13);
   if (pReport.rooms.isEmpty) {
-    vFlow.line('Aucun relevé cette année.');
+    vFlow.line(vT.noReadingYear);
   }
   for (final vRoom in pReport.rooms) {
     vFlow.line(
-      '${vRoom.room} : moyenne ${_temp(vUnits, vRoom.meanTemp)} '
-      '(de ${_tempNumber(vUnits, vRoom.minTemp)} à ${_tempNumber(vUnits, vRoom.maxTemp)}), '
-      'humidité ${vRoom.meanHumidity.round()} %, '
-      'le plus chaud en ${_monthNames[vRoom.warmestMonth - 1]}, '
-      'le plus froid en ${_monthNames[vRoom.coldestMonth - 1]}',
+      vT.roomMean(
+            vRoom.room,
+            _temp(vUnits, vRoom.meanTemp),
+            _tempNumber(vUnits, vRoom.minTemp),
+            _tempNumber(vUnits, vRoom.maxTemp),
+            vRoom.meanHumidity.round(),
+          ) +
+          vT.warmCold(vRoom.warmestMonth, vRoom.coldestMonth),
     );
   }
   vFlow
     ..gap(10)
-    ..line('Notes de l\'année', pBold: true, pSize: 13);
+    ..line(vT.yearNotes, pBold: true, pSize: 13);
   if (pReport.notes.isEmpty) {
-    vFlow.line('Aucune note.');
+    vFlow.line(vT.noNote);
   }
   for (final HouseNote vNote in pReport.notes) {
-    vFlow.line('${_date(vNote.at)}${vNote.room == null ? '' : ' ${vNote.room}'} : ${vNote.text}');
+    vFlow.line(
+      vT.dated('${_date(vNote.at)}${vNote.room == null ? '' : ' ${vNote.room}'}', vNote.text),
+    );
   }
 
   return _assemble(vFlow.pages);
@@ -506,10 +504,12 @@ Uint8List buildAnnualReportPdf(AnnualReport pReport, DateTime pNow, {Units? pUni
 
 /// PDF du bilan des saisons de chauffe gardées : jours relevés, heures de clim et de poêle et coût
 /// de chacune, de la plus ancienne à la plus récente, avec l'objectif de dépense s'il existe.
-Uint8List buildSeasonReportPdf(SeasonData pData, DateTime pNow) {
-  final vFlow = _TextFlow('Saisons de chauffe', 'Établi le ${_date(pNow)}');
+Uint8List buildSeasonReportPdf(SeasonData pData, DateTime pNow, {Units? pUnits}) {
+  final vUnits = pUnits ?? Units();
+  final vT = _texts(vUnits);
+  final vFlow = _TextFlow(vT.seasons, vT.madeOn(_date(pNow)), pUnits: vUnits);
   if (pData.seasons.isEmpty) {
-    vFlow.line('Aucune saison gardée pour l\'instant.');
+    vFlow.line(vT.noSeason);
   }
   final vKeys = pData.seasons.keys.toList()..sort();
   for (final vKey in vKeys) {
@@ -517,14 +517,17 @@ Uint8List buildSeasonReportPdf(SeasonData pData, DateTime pNow) {
     vFlow
       ..line('$vKey-${int.parse(vKey) + 1}', pBold: true, pSize: 13)
       ..line(
-        '${vSeason.days} jours relevés : ${_number(vSeason.climHours)} h de clim, '
-        '${_number(vSeason.stoveHours)} h de poêle'
-        '${vSeason.cost == null ? '' : ', environ ${_number(vSeason.cost!)} EUR'}',
+        vT.seasonLine(
+          vSeason.days,
+          vT.number(vSeason.climHours),
+          vT.number(vSeason.stoveHours),
+          vSeason.cost == null ? null : vT.number(vSeason.cost!),
+        ),
       )
       ..gap(6);
   }
   if (pData.goal != null) {
-    vFlow.line('Objectif de dépense de la saison : ${_number(pData.goal!)} EUR');
+    vFlow.line(vT.seasonGoal(vT.number(pData.goal!)));
   }
 
   return _assemble(vFlow.pages);
@@ -536,15 +539,20 @@ Uint8List buildSiteJournalPdf(
   List<SiteEntry> pEntries,
   DateTime pNow, {
   required String pDryingLabel,
+  Units? pUnits,
 }) {
-  final vFlow = _TextFlow('Journal de chantier', 'Établi le ${_date(pNow)}');
+  final vUnits = pUnits ?? Units();
+  final vT = _texts(vUnits);
+  final vFlow = _TextFlow(vT.siteJournal, vT.madeOn(_date(pNow)), pUnits: vUnits);
   if (pEntries.isEmpty) {
-    vFlow.line('Aucune entrée.');
+    vFlow.line(vT.noEntry);
   }
   for (final vEntry in pEntries) {
     vFlow.line(
-      '${_date(vEntry.at)} ${vEntry.room ?? ''} : '
-      '${vEntry.kind == SiteKind.drying ? pDryingLabel : vEntry.text}',
+      vT.dated(
+        '${_date(vEntry.at)} ${vEntry.room ?? ''}'.trim(),
+        vEntry.kind == SiteKind.drying ? pDryingLabel : vEntry.text,
+      ),
     );
   }
 
@@ -563,58 +571,64 @@ Uint8List buildRoomSheetPdf(
   Units? pUnits,
 }) {
   final vUnits = pUnits ?? Units();
-  final vFlow = _TextFlow('Pièce : ${pSheet.room}', 'Établie le ${_date(pNow)}', pUnits: vUnits);
+  final vT = _texts(vUnits);
+  final vFlow = _TextFlow(vT.roomTitle(pSheet.room), vT.madeOnSheet(_date(pNow)), pUnits: vUnits);
   if (pSheet.floor != null) {
-    vFlow.line('Niveau : ${pSheet.floor}');
+    vFlow.line(vT.level(pSheet.floor!));
   }
   final vArea = pSheet.area;
   final vCeiling = pSheet.ceiling;
   vFlow.line(
     vArea == null && vCeiling == null
-        ? 'Surface et hauteur non renseignées.'
+        ? vT.noSize
         : [
-            if (vArea != null) 'Surface ${_number(vArea)} m²',
-            if (vCeiling != null) 'hauteur sous plafond ${_number(vCeiling)} m',
-            if (pSheet.volume != null) 'volume ${_number(pSheet.volume!)} m³',
+            if (vArea != null) vT.area(vT.number(vArea)),
+            if (vCeiling != null) vT.ceiling(vT.number(vCeiling)),
+            if (pSheet.volume != null) vT.volume(vT.number(pSheet.volume!)),
           ].join(', '),
   );
-  vFlow.line('Capteurs : ${pSheet.sensors.join(', ')}');
+  vFlow.line(vT.sensors(pSheet.sensors.join(', ')));
   vFlow.gap(8);
-  vFlow.line('Mesures', pBold: true, pSize: 13);
+  vFlow.line(vT.measures, pBold: true, pSize: 13);
   vFlow.line(
     pSheet.temp == null
-        ? 'Pas de relevé récent.'
-        : 'Maintenant : ${_temp(vUnits, pSheet.temp!)}, humidité ${pSheet.humidity!.round()} %',
+        ? vT.noRecent
+        : vT.now(_temp(vUnits, pSheet.temp!), pSheet.humidity!.round()),
   );
   if (pSheet.tempMin != null) {
     vFlow.line(
-      '${pSheet.days} derniers jours : de ${_tempNumber(vUnits, pSheet.tempMin!)} à ${_temp(vUnits, pSheet.tempMax!)}, '
-      'moyenne ${_temp(vUnits, pSheet.tempMean!)} (${pSheet.readingCount} relevés)',
+      vT.sheetRange(
+        pSheet.days,
+        _tempNumber(vUnits, pSheet.tempMin!),
+        _temp(vUnits, pSheet.tempMax!),
+        _temp(vUnits, pSheet.tempMean!),
+        pSheet.readingCount,
+      ),
     );
   }
   vFlow.gap(6);
   vFlow.curve(pDays);
   vFlow.gap(8);
-  vFlow.line('Notes', pBold: true, pSize: 13);
+  vFlow.line(vT.notes, pBold: true, pSize: 13);
   if (pSheet.notes.isEmpty) {
-    vFlow.line('Aucune note.');
+    vFlow.line(vT.noNote);
   }
   for (final vNote in pSheet.notes.reversed) {
-    vFlow.line('${_date(vNote.at)} : ${vNote.text}');
+    vFlow.line(vT.dated(_date(vNote.at), vNote.text));
   }
   if (pBudget.isNotEmpty || pPlanned != null) {
     vFlow.gap(8);
-    vFlow.line('Budget du chantier', pBold: true, pSize: 13);
+    vFlow.line(vT.siteBudget, pBold: true, pSize: 13);
     for (final vItem in pBudget) {
-      vFlow.line('${_date(vItem.at)} : ${vItem.label}, ${_money(vItem.amount)} EUR');
+      vFlow.line(vT.budgetItem(_date(vItem.at), vItem.label, vT.money(vItem.amount)));
     }
     final vSpent = pBudget.fold<double>(0, (pSum, pItem) => pSum + pItem.amount);
-    vFlow.line('Total : ${_money(vSpent)} EUR');
+    vFlow.line(vT.total(vT.money(vSpent)));
     if (pPlanned != null) {
       vFlow.line(
         vSpent <= pPlanned
-            ? 'Budget prévu : ${_money(pPlanned)} EUR, reste ${_money(pPlanned - vSpent)} EUR'
-            : 'Budget prévu : ${_money(pPlanned)} EUR, dépassé de ${_money(vSpent - pPlanned)} EUR',
+            ? vT.budgetLeft(vT.money(pPlanned), vT.money(pPlanned - vSpent))
+            : vT.budgetOver(vT.money(pPlanned), vT.money(vSpent - pPlanned)),
       );
     }
   }
