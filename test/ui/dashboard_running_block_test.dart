@@ -189,7 +189,34 @@ void main() {
       ),
     );
 
-    expect(find.text('Pièce : 22,0 °C (sonde de la clim · il y a 12 min)'), findsOneWidget);
+    expect(find.text('22,0 °C'), findsOneWidget);
+    expect(find.text('12 min'), findsOneWidget);
+    expect(find.byIcon(Icons.ac_unit), findsWidgets);
+    final vAge = pTester.widget<Text>(find.byKey(const Key('temp-origin-age')));
+    expect(vAge.style?.color, isNot(Theme.of(pTester.element(find.text('12 min'))).colorScheme.error));
+  });
+
+  testWidgets('une mesure de plus d\'une demi-heure se voit en couleur d\'alerte', (pTester) async {
+    final vProbe = PlanDeviceInfo(
+      kind: PlanDeviceKind.onecta,
+      ref: 'o',
+      name: 'Bureau',
+      on: true,
+      temp: 22,
+      tempSource: TempSource.climProbe,
+      tempAt: DateTime(2026, 12, 16, 8, 45),
+    );
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: DashboardRunningBlock(infos: [vProbe], clock: () => DateTime(2026, 12, 16, 10)),
+        ),
+      ),
+    );
+
+    final vAge = pTester.widget<Text>(find.byKey(const Key('temp-origin-age')));
+    expect(vAge.data, '75 min');
+    expect(vAge.style?.color, Theme.of(pTester.element(find.text('75 min'))).colorScheme.error);
   });
 
   testWidgets('l\'écart entre la sonde de la clim et le capteur de la pièce se lit', (
