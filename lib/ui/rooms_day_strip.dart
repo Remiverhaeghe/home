@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/heat_field.dart';
 import '../logic/room_day_dial.dart';
+import 'chart_legend.dart';
 import 'dashboard_title.dart';
 import 'room_icons_scope.dart';
+import 'units_scope.dart';
 
 /// La journée de toutes les pièces d'un coup d'œil : une ligne par pièce, 24 cases (minuit à
 /// gauche) colorées par la température moyenne de chaque heure, l'heure en cours soulignée ;
@@ -18,6 +20,7 @@ class RoomsDayStrip extends StatelessWidget {
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
     final vTheme = Theme.of(pContext);
+    final vUnits = UnitsScope.of(pContext);
     final vShown = [
       for (final vDay in days)
         if (!vDay.dial.isEmpty) vDay,
@@ -81,6 +84,15 @@ class RoomsDayStrip extends StatelessWidget {
                       ),
                     ),
                   ),
+                  SizedBox(
+                    width: 72,
+                    child: Text(
+                      '${vUnits.tempNumber(vDay.dial.lowest!)}–${vUnits.temp(vDay.dial.highest!)}',
+                      key: Key('rooms-day-range-${vDay.room}'),
+                      textAlign: TextAlign.end,
+                      style: vTheme.textTheme.labelSmall,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -100,8 +112,22 @@ class RoomsDayStrip extends StatelessWidget {
                     ),
                   ),
                 ),
+              // Même retrait que la colonne des valeurs à droite
+              const SizedBox(width: 72),
             ],
           ),
+        ),
+        const SizedBox(height: 8),
+        ChartLegend(
+          items: [
+            LegendItem(LegendMark.ramp, vTexts.legendTemp),
+            LegendItem(
+              LegendMark.block,
+              vTexts.legendNoReading,
+              color: vTheme.colorScheme.surfaceContainerHighest,
+            ),
+            LegendItem(LegendMark.underline, vTexts.legendNow),
+          ],
         ),
         const SizedBox(height: 12),
       ],

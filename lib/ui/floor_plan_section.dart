@@ -8,6 +8,7 @@ import '../logic/rooms.dart';
 import 'house_screen.dart' show floorName;
 import 'dashboard_title.dart';
 import 'units_scope.dart';
+import 'chart_legend.dart';
 
 /// Plan schématique des étages : une case par pièce, taille d'après la surface saisie, couleur
 /// d'après la température du moment.
@@ -38,7 +39,12 @@ class FloorPlanSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           DashboardTitle(icon: Icons.layers, text: vTexts.floorPlanTitle),
-          Text(vTexts.floorPlanHint, style: vTheme.bodySmall),
+          ChartLegend(
+            items: [
+              LegendItem(LegendMark.ramp, vTexts.legendTemp),
+              LegendItem(LegendMark.outline, vTexts.legendSize),
+            ],
+          ),
           if (vAnyMissing) Text(vTexts.floorPlanNoArea, style: vTheme.bodySmall),
           const SizedBox(height: 8),
           for (final vFloor in vFloors) ...[
