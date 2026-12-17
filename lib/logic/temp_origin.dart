@@ -28,3 +28,17 @@ String? sensorModel(String pName) => RegExp(
 }
 
 enum AgeUnit { minutes, hours, days }
+
+/// Âge à partir duquel une mesure affichée est vieille : l'écran la marque pour qu'on ne s'y fie pas.
+const staleMeasureAge = Duration(minutes: 30);
+
+/// Dit si une mesure prise à [pAt] est trop vieille pour qu'on s'y fie à [pNow].
+bool isStaleMeasure(DateTime pAt, DateTime pNow) => pNow.difference(pAt) >= staleMeasureAge;
+
+/// Écart au-delà duquel l'accueil relit les sondes des clims du compte Daikin en revenant dans
+/// l'appli : 15 min, soit au pire une centaine de lectures par jour sur les 200 permises.
+const probeReadAge = Duration(minutes: 15);
+
+/// Dit si les sondes, lues pour la dernière fois à [pLast] (null : jamais), sont à relire à [pNow].
+bool probesNeedRead(DateTime? pLast, DateTime pNow) =>
+    pLast == null || pNow.difference(pLast) >= probeReadAge;
