@@ -3,6 +3,8 @@
 /// Bluetooth est dans `background/history_runner.dart`.
 library;
 
+import 'dart:convert';
+
 import 'tp357s.dart';
 
 /// Heures proposées pour lancer la récupération.
@@ -132,3 +134,54 @@ String catchUpEndEntry(String pStamp, int pCount, List<String> pMissing) => pMis
     ? '$pStamp Historique : rattrapage fini, $pCount relevé(s) ajouté(s)'
     : '$pStamp Historique : rattrapage incomplet, $pCount relevé(s) ajouté(s), sans réponse : '
           '${pMissing.join(', ')}';
+
+/// Dernier rattrapage de l'historique, montré dans « Santé du relevé ».
+class CatchUpResult {
+  const CatchUpResult({
+    required this.at,
+    required this.outage,
+    required this.count,
+    this.missing = const [],
+  });
+
+  final DateTime at;
+
+  /// Durée de l'absence, déjà écrite (« 10 h 20 »).
+  final String outage;
+  final int count;
+
+  /// Capteurs qui n'ont pas livré leur mémoire.
+  final List<String> missing;
+}
+
+String catchUpJson(CatchUpResult pResult) => jsonEncode({
+  'at': pResult.at.toIso8601String(),
+  'outage': pResult.outage,
+  'count': pResult.count,
+  'missing': pResult.missing,
+});
+
+/// Dernier rattrapage lu dans [pText] ; null pour un texte absent ou illisible.
+CatchUpResult? parseCatchUp(String? pText) {
+  if (pText == null || pText.trim().isEmpty) {
+    return null;
+  }
+  try {
+    final vRoot = jsonDecode(pText) as Map<String, Object?>;
+    final vAt = DateTime.tryParse(vRoot['at'] as String? ?? '');
+    if (vAt == null) {
+      return null;
+    }
+
+    return CatchUpResult(
+      at: vAt,
+      outage: vRoot['outage'] as String? ?? '',
+      count: (vRoot['count'] as num?)?.toInt() ?? 0,
+      missing: [for (final vName in vRoot['missing'] as List? ?? const []) '$vName'],
+    );
+  } on FormatException {
+    return null;
+  } on TypeError {
+    return null;
+  }
+}

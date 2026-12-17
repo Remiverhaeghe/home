@@ -183,6 +183,7 @@ void main() {
       expect(vNotes.last, contains('complet'));
       // Le rattrapage ne compte pas comme la récupération du soir
       expect(await vFiles.lastHistoryDone(), isNull);
+      expect((await vFiles.lastCatchUp())!.outage, '10 h 20');
     });
 
     test('un capteur qui ne livre pas son historique est nommé dans le journal', () async {

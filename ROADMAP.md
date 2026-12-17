@@ -207,7 +207,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Journaux : un seul écran (menu, réglages, À propos y mènent) avec un onglet par journal : erreurs et rapport de problème, réglages, détail, commandes, alertes
 - [x] Relevé interrompu : une ligne par épisode avec la cause probable, ligne de reprise, notification après 2 h (lot A, relevé Bluetooth fiable ; reste : afficher la pile et notifier quand elle est faible, une fois le décodage confirmé sur les lignes d'annonce du TP357S)
 - [x] Accueil : « Allumer à 21 °C » d'un geste pour les clims éteintes, sous le bloc « En marche » (lot B, clims et Onecta ; reste : actions dans la notification, préchauffage selon la météo, durée de marche et coût, écart sonde et capteur)
-- [x] Historique rattrapé au retour des capteurs après une heure d'absence ou plus, tracé dans le journal détaillé et le journal des erreurs
+- [x] Historique rattrapé au retour des capteurs après une heure d'absence ou plus, tracé dans le journal détaillé et le journal des erreurs, dernier rattrapage dans « Santé du relevé »
 - [x] Accueil : écart entre la sonde d'une clim et le capteur de sa pièce, sous le bloc « En marche » (lot B)
 - [x] Accueil : bloc « Conseils du jour » (lot C, accueil et plan ; reste : scène à heure fixe, scène par étage, tablette murale)
 - [x] Accueil : scènes d'étage, une scène du même nom dans plusieurs pièces d'un étage se joue d'un geste (lot C ; reste : scène à heure fixe, tablette murale)

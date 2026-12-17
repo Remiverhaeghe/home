@@ -164,6 +164,9 @@ Future<int> catchUpHistory({
     rCount += vReadings.length;
   }
   pNote?.call('rattrapage fini : $rCount relevé(s), ${vMissing.isEmpty ? 'complet' : 'incomplet'}');
+  await pFiles.saveCatchUp(
+    CatchUpResult(at: pNow, outage: pOutageText, count: rCount, missing: vMissing),
+  );
   await pLog?.call(catchUpEndEntry(pStamp, rCount, vMissing));
 
   return rCount;

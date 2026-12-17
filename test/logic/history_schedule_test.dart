@@ -82,4 +82,24 @@ void main() {
       contains('sans réponse : TP357S (BF78)'),
     );
   });
+
+  test('le dernier rattrapage se garde et se relit', () {
+    final vResult = CatchUpResult(
+      at: DateTime(2026, 12, 17, 18, 45),
+      outage: '10 h 20',
+      count: 124,
+      missing: const ['TP357S (BF78)'],
+    );
+    final vRead = parseCatchUp(catchUpJson(vResult))!;
+
+    expect(vRead.at, vResult.at);
+    expect(vRead.outage, '10 h 20');
+    expect(vRead.count, 124);
+    expect(vRead.missing, ['TP357S (BF78)']);
+    expect(parseCatchUp(null), isNull);
+    expect(parseCatchUp(''), isNull);
+    expect(parseCatchUp('pas du json'), isNull);
+    expect(parseCatchUp('{"at": "?"}'), isNull);
+    expect(parseCatchUp('[1]'), isNull);
+  });
 }
