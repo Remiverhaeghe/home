@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/history_schedule.dart';
 import 'package:home/storage/background_files.dart';
 import 'package:home/ui/history_tries_section.dart';
 
@@ -54,5 +55,28 @@ void main() {
     await open(pTester, await files(pTester, pOn: false));
 
     expect(find.byKey(const Key('history-tries-section')), findsNothing);
+  });
+
+  testWidgets('un rattrapage se lit même sans récupération du soir', (pTester) async {
+    final vFiles = await files(pTester, pOn: false);
+    await pTester.runAsync(
+      () => vFiles.saveCatchUp(
+        CatchUpResult(
+          at: DateTime(2026, 12, 13, 18, 45),
+          outage: '10 h 20',
+          count: 124,
+          missing: const ['TP357S (BF78)'],
+        ),
+      ),
+    );
+    await open(pTester, vFiles);
+
+    expect(find.byKey(const Key('history-catch-up')), findsOneWidget);
+    expect(
+      find.textContaining('après 10 h 20 d\'absence, 124 relevé(s) ajouté(s)'),
+      findsOneWidget,
+    );
+    expect(find.text('Sans réponse au rattrapage : TP357S (BF78)'), findsOneWidget);
+    expect(find.textContaining('essai(s) sur'), findsNothing);
   });
 }

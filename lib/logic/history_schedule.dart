@@ -3,6 +3,8 @@
 /// Bluetooth est dans `background/history_runner.dart`.
 library;
 
+import 'dart:convert';
+
 import 'tp357s.dart';
 
 /// Heures proposées pour lancer la récupération.
@@ -105,3 +107,81 @@ List<int> historyWindows(DateTime pNow, DateTime? pLastDone) =>
     pLastDone == null || pNow.difference(pLastDone) > historyGapLimit
     ? tp357sWindows
     : historyDailyWindows;
+
+/// Absence au-delà de laquelle, quand les capteurs répondent de nouveau, le service relit leur
+/// mémoire pour combler le trou sans attendre le soir.
+const catchUpMinOutage = Duration(hours: 1);
+
+/// Vrai quand une interruption de [pOutage] mérite un rattrapage de l'historique.
+bool catchUpDue(Duration pOutage) => pOutage >= catchUpMinOutage;
+
+/// Fenêtres à demander pour couvrir [pOutage] : la plus petite des fenêtres du TP357S qui couvre
+/// l'absence (la plus grande sinon), puis la dernière heure pour la précision.
+List<int> catchUpWindows(Duration pOutage) {
+  final vMinutes = pOutage.inMinutes;
+  final vSorted = [...tp357sWindows]..sort();
+  final vCover = vSorted.firstWhere((pWindow) => pWindow >= vMinutes, orElse: () => vSorted.last);
+
+  return vCover == 60 ? const [60] : [vCover, 60];
+}
+
+/// Lignes du journal des erreurs pour un rattrapage : le début et le bilan, pour qu'on le retrouve
+/// dans le rapport de problème.
+String catchUpStartEntry(String pStamp, String pOutage, List<int> pWindows) =>
+    '$pStamp Historique : rattrapage après $pOutage d\'absence (fenêtres ${pWindows.join(', ')} min)';
+
+String catchUpEndEntry(String pStamp, int pCount, List<String> pMissing) => pMissing.isEmpty
+    ? '$pStamp Historique : rattrapage fini, $pCount relevé(s) ajouté(s)'
+    : '$pStamp Historique : rattrapage incomplet, $pCount relevé(s) ajouté(s), sans réponse : '
+          '${pMissing.join(', ')}';
+
+/// Dernier rattrapage de l'historique, montré dans « Santé du relevé ».
+class CatchUpResult {
+  const CatchUpResult({
+    required this.at,
+    required this.outage,
+    required this.count,
+    this.missing = const [],
+  });
+
+  final DateTime at;
+
+  /// Durée de l'absence, déjà écrite (« 10 h 20 »).
+  final String outage;
+  final int count;
+
+  /// Capteurs qui n'ont pas livré leur mémoire.
+  final List<String> missing;
+}
+
+String catchUpJson(CatchUpResult pResult) => jsonEncode({
+  'at': pResult.at.toIso8601String(),
+  'outage': pResult.outage,
+  'count': pResult.count,
+  'missing': pResult.missing,
+});
+
+/// Dernier rattrapage lu dans [pText] ; null pour un texte absent ou illisible.
+CatchUpResult? parseCatchUp(String? pText) {
+  if (pText == null || pText.trim().isEmpty) {
+    return null;
+  }
+  try {
+    final vRoot = jsonDecode(pText) as Map<String, Object?>;
+    final vAt = DateTime.tryParse(vRoot['at'] as String? ?? '');
+    if (vAt == null) {
+      return null;
+    }
+
+    return CatchUpResult(
+      at: vAt,
+      outage: vRoot['outage'] as String? ?? '',
+      count: (vRoot['count'] as num?)?.toInt() ?? 0,
+      missing: [for (final vName in vRoot['missing'] as List? ?? const []) '$vName'],
+    );
+  } on FormatException {
+    return null;
+  } on TypeError {
+    return null;
+  }
+}

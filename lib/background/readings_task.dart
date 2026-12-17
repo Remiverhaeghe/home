@@ -9,6 +9,7 @@ import '../logic/alert_texts.dart';
 import '../logic/alerts.dart';
 import '../logic/error_log.dart';
 import '../logic/first_within.dart';
+import '../logic/history_schedule.dart';
 import '../logic/link_stuck.dart';
 import '../logic/low_battery.dart';
 import '../logic/pending_readings.dart';
@@ -82,6 +83,9 @@ class ReadingsTaskHandler extends TaskHandler {
   /// Début de l'interruption en cours (tous les capteurs muets), tours d'interruption et dernière
   /// notification envoyée pour elle.
   DateTime? _outageSince;
+
+  /// Absence à rattraper en fin de tour, posée quand les capteurs répondent de nouveau.
+  Duration? _catchUp;
   var _outageRounds = 0;
   DateTime? _outageNotified;
 
@@ -300,8 +304,13 @@ class ReadingsTaskHandler extends TaskHandler {
         return;
       }
       if (_outageSince != null) {
+        final vOutage = pNow.difference(_outageSince!);
         if (shouldLogResume(_outageRounds)) {
-          await vLog.append(resumeEntry(pNow, pNow.difference(_outageSince!)));
+          await vLog.append(resumeEntry(pNow, vOutage));
+        }
+        if (catchUpDue(vOutage)) {
+          // Le rattrapage se fait en fin de tour, après les relevés du moment
+          _catchUp = vOutage;
         }
         _outageSince = null;
         _outageRounds = 0;
@@ -406,6 +415,38 @@ class ReadingsTaskHandler extends TaskHandler {
       await sendQuotaAlertIfDue(pFolder: pFolder, pNow: DateTime.now(), pNotifier: _notifier);
     } on Object catch (pCaught) {
       await pDetail.note('quota', 'échec : ${pCaught.runtimeType}');
+    }
+  }
+
+  /// Rattrapage de l'historique après une absence d'une heure ou plus ; un échec ici ne doit
+  /// jamais arrêter les relevés, mais il est noté.
+  Future<void> _catchUpHistory(
+    Directory pFolder,
+    BackgroundFiles pFiles,
+    List<FollowedDevice> pDevices,
+    DetailLog pDetail,
+  ) async {
+    final vOutage = _catchUp;
+    if (vOutage == null) {
+      return;
+    }
+    _catchUp = null;
+    final vNow = DateTime.now();
+    final vLog = FileErrorLogStore(File('${pFolder.path}/journal-erreurs.txt'));
+    try {
+      await catchUpHistory(
+        pFiles: pFiles,
+        pLink: _link,
+        pDevices: pDevices,
+        pNow: vNow,
+        pOutage: vOutage,
+        pOutageText: outageDuration(vOutage),
+        pStamp: logStamp(vNow),
+        pNote: (pLine) => unawaited(pDetail.note('historique', pLine)),
+        pLog: vLog.append,
+      );
+    } on Object catch (pCaught) {
+      await pDetail.note('historique', 'rattrapage en échec : ${pCaught.runtimeType}');
     }
   }
 
@@ -640,6 +681,7 @@ class ReadingsTaskHandler extends TaskHandler {
       await _nightly(vFolder, vDetail);
       await _reports(vFolder, vDetail);
       await _history(vFiles, vDevices, vDetail);
+      await _catchUpHistory(vFolder, vFiles, vDevices, vDetail);
       await _widget(vFolder, vDetail);
       await vDetail.note('tour', 'fin après ${DateTime.now().difference(vStart).inSeconds} s');
     } finally {

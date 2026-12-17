@@ -51,7 +51,8 @@ String outageDuration(Duration pFor) => const FrenchAlertTexts().duration(pFor);
 bool shouldLogOutage(int pRounds) =>
     pRounds == 3 || pRounds == 12 || (pRounds > 12 && pRounds % 72 == 0);
 
-String _stamp(DateTime pAt) =>
+/// Date et heure d'une ligne du journal des erreurs : « 2026-12-17 18:38 ».
+String logStamp(DateTime pAt) =>
     '${pAt.year}-${pAt.month.toString().padLeft(2, '0')}-${pAt.day.toString().padLeft(2, '0')} '
     '${pAt.hour.toString().padLeft(2, '0')}:${pAt.minute.toString().padLeft(2, '0')}';
 
@@ -62,7 +63,7 @@ String outageEntry(
   required Duration pFor,
   required ReadCause pCause,
 }) =>
-    '${_stamp(pAt)} Relevé en arrière-plan interrompu depuis ${outageDuration(pFor)} : '
+    '${logStamp(pAt)} Relevé en arrière-plan interrompu depuis ${outageDuration(pFor)} : '
     '$pFollowed capteur(s) sur $pFollowed sans mesure. Cause probable : ${readCauseText(pCause)}';
 
 /// Une reprise ne s'écrit que si l'interruption a été écrite : une coupure de quelques minutes
@@ -71,7 +72,7 @@ bool shouldLogResume(int pRounds) => pRounds >= 3;
 
 /// Ligne du journal quand le relevé reprend.
 String resumeEntry(DateTime pAt, Duration pFor) =>
-    '${_stamp(pAt)} Relevé en arrière-plan repris après ${outageDuration(pFor)} d\'interruption';
+    '${logStamp(pAt)} Relevé en arrière-plan repris après ${outageDuration(pFor)} d\'interruption';
 
 /// Ligne unique pour les capteurs muets alors que d'autres répondent : rang, nom et tours manqués.
 String silentSensorsEntry(
@@ -83,7 +84,7 @@ String silentSensorsEntry(
     (pSensor) => '${pSensor.rank} (${pSensor.name}, ${pSensor.misses} tours)',
   );
 
-  return '${_stamp(pAt)} Relevé en arrière-plan : capteur ${vList.join(', ')} sans mesure '
+  return '${logStamp(pAt)} Relevé en arrière-plan : capteur ${vList.join(', ')} sans mesure '
       '(${errorKind(pError)})';
 }
 

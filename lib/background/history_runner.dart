@@ -96,3 +96,78 @@ Future<int> fetchHistoryIfDue({
 
   return rCount;
 }
+
+/// Rattrapage après une absence : dès que les capteurs répondent de nouveau après [pOutage] (une
+/// heure ou plus), relit la mémoire de chaque TP357S suivi sur la fenêtre qui couvre l'absence et
+/// dépose les relevés comme la récupération du soir. Ne dépend pas du réglage du soir. Chaque étape
+/// est notée dans le journal détaillé (rubrique « historique ») et le début et le bilan dans le
+/// journal des erreurs, via [pLog]. Rend le nombre de relevés déposés.
+Future<int> catchUpHistory({
+  required BackgroundFiles pFiles,
+  required Tp357Link pLink,
+  required List<FollowedDevice> pDevices,
+  required DateTime pNow,
+  required Duration pOutage,
+  required String pOutageText,
+  required String pStamp,
+  void Function(String pLine)? pNote,
+  Future<void> Function(String pLine)? pLog,
+}) async {
+  if (!catchUpDue(pOutage)) {
+    return 0;
+  }
+  final vSensors = [
+    for (final vDevice in pDevices)
+      if (isTp357sName(vDevice.name)) vDevice,
+  ];
+  if (vSensors.isEmpty) {
+    pNote?.call('rattrapage non fait : aucun TP357S suivi');
+
+    return 0;
+  }
+  final vWindows = catchUpWindows(pOutage);
+  await pLog?.call(catchUpStartEntry(pStamp, pOutageText, vWindows));
+  pNote?.call(
+    'rattrapage après $pOutageText d\'absence : ${vSensors.length} capteur(s), '
+    'fenêtres ${vWindows.join(', ')} min',
+  );
+  var rCount = 0;
+  final vMissing = <String>[];
+  for (final vDevice in vSensors) {
+    final vLines = <String>[];
+    var vCompleted = false;
+    try {
+      await for (final vLine
+          in pLink.probeHistory(vDevice.id, pNow, vWindows).timeout(historyPerSensorLimit)) {
+        vLines.add(vLine);
+        if (vLine.startsWith('relevé terminé')) {
+          vCompleted = true;
+          break;
+        }
+        if (vLine.startsWith('relevé interrompu')) {
+          break;
+        }
+      }
+    } on Object catch (pError) {
+      pNote?.call('rattrapage de ${vDevice.name} en échec : ${pError.runtimeType}');
+    }
+    if (!vCompleted) {
+      vMissing.add(vDevice.name);
+      pNote?.call('rattrapage de ${vDevice.name} incomplet');
+      continue;
+    }
+    final vReadings = readingsFromProbe(vLines, vWindows, pNow);
+    await pFiles.appendHistory([
+      for (final vReading in vReadings) pendingLine(vDevice.name, vReading),
+    ]);
+    pNote?.call('rattrapage de ${vDevice.name} : ${vReadings.length} relevé(s)');
+    rCount += vReadings.length;
+  }
+  pNote?.call('rattrapage fini : $rCount relevé(s), ${vMissing.isEmpty ? 'complet' : 'incomplet'}');
+  await pFiles.saveCatchUp(
+    CatchUpResult(at: pNow, outage: pOutageText, count: rCount, missing: vMissing),
+  );
+  await pLog?.call(catchUpEndEntry(pStamp, rCount, vMissing));
+
+  return rCount;
+}

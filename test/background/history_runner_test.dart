@@ -129,6 +129,74 @@ void main() {
     expect(vFirst.map((pItem) => pItem.sensor), ['Salon', 'Salon']);
     expect(await vFiles.takeHistory(), isEmpty);
   });
+
+  group('rattrapage après une absence', () {
+    Future<(int, List<String>, List<String>)> catchUp(
+      FakeTp357Link pLink,
+      Duration pOutage, {
+      String? pLine,
+    }) async {
+      final vNotes = <String>[];
+      final vLog = <String>[];
+      final vRun = catchUpHistory(
+        pFiles: vFiles,
+        pLink: pLink,
+        pDevices: vDevices,
+        pNow: vNow,
+        pOutage: pOutage,
+        pOutageText: '10 h 20',
+        pStamp: '2026-12-13 19:10',
+        pNote: vNotes.add,
+        pLog: (pLine) async => vLog.add(pLine),
+      );
+      if (pLine != null) {
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        pLink.historyLines.add(pLine);
+      }
+
+      return (await vRun, vNotes, vLog);
+    }
+
+    test('moins d\'une heure d\'absence : rien n\'est relu ni noté', () async {
+      final vLink = FakeTp357Link();
+      final (vCount, vNotes, vLog) = await catchUp(vLink, const Duration(minutes: 40));
+
+      expect(vCount, 0);
+      expect(vLink.historyProbed, isEmpty);
+      expect(vNotes, isEmpty);
+      expect(vLog, isEmpty);
+    });
+
+    test('après dix heures, le TP357S est relu sur 24 h même sans réglage du soir', () async {
+      final vLink = FakeTp357Link();
+      final (_, vNotes, vLog) = await catchUp(
+        vLink,
+        const Duration(hours: 10, minutes: 20),
+        pLine: 'relevé terminé',
+      );
+
+      expect(vLink.historyProbed.single.$1, 'AA:01');
+      expect(vLink.historyProbed.single.$2, [1440, 60]);
+      expect(vLog.first, contains('rattrapage après 10 h 20'));
+      expect(vLog.last, contains('rattrapage fini'));
+      expect(vNotes.first, contains('1 capteur(s)'));
+      expect(vNotes.last, contains('complet'));
+      // Le rattrapage ne compte pas comme la récupération du soir
+      expect(await vFiles.lastHistoryDone(), isNull);
+      expect((await vFiles.lastCatchUp())!.outage, '10 h 20');
+    });
+
+    test('un capteur qui ne livre pas son historique est nommé dans le journal', () async {
+      final vLink = FakeTp357Link();
+      final (_, _, vLog) = await catchUp(
+        vLink,
+        const Duration(hours: 2),
+        pLine: 'relevé interrompu',
+      );
+
+      expect(vLog.last, contains('sans réponse : TP357S (0001)'));
+    });
+  });
 }
 
 Reading _reading(DateTime pAt) => Reading(at: pAt, temp: 19, humidity: 55);

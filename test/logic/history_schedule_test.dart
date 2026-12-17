@@ -55,4 +55,51 @@ void main() {
     expect(vLast.title, '2 capteurs n\'ont pas livré leur historique');
     expect(vLast.body, contains('A, B'));
   });
+
+  test('un rattrapage se fait après une heure d\'absence ou plus', () {
+    expect(catchUpDue(const Duration(minutes: 59)), isFalse);
+    expect(catchUpDue(const Duration(hours: 1)), isTrue);
+  });
+
+  test('la fenêtre du rattrapage couvre l\'absence', () {
+    expect(catchUpWindows(const Duration(minutes: 60)), [60]);
+    expect(catchUpWindows(const Duration(hours: 10, minutes: 20)), [1440, 60]);
+    expect(catchUpWindows(const Duration(days: 3)), [28800, 60]);
+    expect(catchUpWindows(const Duration(days: 40)), [28800, 60]);
+  });
+
+  test('le rattrapage s\'écrit au début et à la fin dans le journal', () {
+    expect(
+      catchUpStartEntry('2026-12-17 18:43', '10 h 20', const [1440, 60]),
+      '2026-12-17 18:43 Historique : rattrapage après 10 h 20 d\'absence (fenêtres 1440, 60 min)',
+    );
+    expect(
+      catchUpEndEntry('2026-12-17 18:52', 124, const []),
+      '2026-12-17 18:52 Historique : rattrapage fini, 124 relevé(s) ajouté(s)',
+    );
+    expect(
+      catchUpEndEntry('2026-12-17 18:52', 90, const ['TP357S (BF78)']),
+      contains('sans réponse : TP357S (BF78)'),
+    );
+  });
+
+  test('le dernier rattrapage se garde et se relit', () {
+    final vResult = CatchUpResult(
+      at: DateTime(2026, 12, 17, 18, 45),
+      outage: '10 h 20',
+      count: 124,
+      missing: const ['TP357S (BF78)'],
+    );
+    final vRead = parseCatchUp(catchUpJson(vResult))!;
+
+    expect(vRead.at, vResult.at);
+    expect(vRead.outage, '10 h 20');
+    expect(vRead.count, 124);
+    expect(vRead.missing, ['TP357S (BF78)']);
+    expect(parseCatchUp(null), isNull);
+    expect(parseCatchUp(''), isNull);
+    expect(parseCatchUp('pas du json'), isNull);
+    expect(parseCatchUp('{"at": "?"}'), isNull);
+    expect(parseCatchUp('[1]'), isNull);
+  });
 }

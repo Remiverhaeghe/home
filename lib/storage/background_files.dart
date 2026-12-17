@@ -58,6 +58,7 @@ class BackgroundFiles {
       _historyOn = File('${pFolder.path}/historique_planifie_actif.txt'),
       _historyHour = File('${pFolder.path}/historique_planifie_heure.txt'),
       _historyDone = File('${pFolder.path}/historique_planifie_fait.txt'),
+      _catchUp = File('${pFolder.path}/historique_rattrapage.json'),
       _historyTries = File('${pFolder.path}/historique_planifie_essais.txt'),
       _historySensors = File('${pFolder.path}/historique_planifie_capteurs.txt'),
       _historyPending = File('${pFolder.path}/historique_en_attente.jsonl'),
@@ -112,6 +113,7 @@ class BackgroundFiles {
   final File _historyOn;
   final File _historyHour;
   final File _historyDone;
+  final File _catchUp;
   final File _historyTries;
   final File _historySensors;
   final File _historyPending;
@@ -494,6 +496,13 @@ class BackgroundFiles {
 
   Future<void> markHistoryDone(DateTime pNow) =>
       _historyDone.writeAsString(pNow.toIso8601String(), flush: true);
+
+  /// Dernier rattrapage de l'historique après une absence, null s'il n'y en a pas eu.
+  Future<CatchUpResult?> lastCatchUp() async =>
+      parseCatchUp(await _catchUp.exists() ? await _catchUp.readAsString() : null);
+
+  Future<void> saveCatchUp(CatchUpResult pResult) =>
+      _catchUp.writeAsString(catchUpJson(pResult), flush: true);
 
   /// Essais déjà faits aujourd'hui, pour ne pas retenter sans fin un capteur qui ne répond pas.
   Future<int> historyTriesToday(DateTime pNow) async => historyTriesOf(
