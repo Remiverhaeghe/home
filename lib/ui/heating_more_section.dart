@@ -119,7 +119,7 @@ class _HeatingMoreSectionState extends State<HeatingMoreSection> {
     final vMessenger = ScaffoldMessenger.of(context);
     final vSaved = await widget.saveFile!(
       'home-saisons.pdf',
-      buildSeasonReportPdf(_data, widget.now),
+      buildSeasonReportPdf(_data, widget.now, pUnits: UnitsScope.of(context)),
     );
     vMessenger.showSnackBar(
       SnackBar(content: Text(vSaved ? vTexts.moreExportDone : vTexts.moreExportFailed)),
