@@ -129,9 +129,7 @@ void main() {
     expect(vFirst.map((pItem) => pItem.sensor), ['Salon', 'Salon']);
     expect(await vFiles.takeHistory(), isEmpty);
   });
-}
 
-Reading _reading(DateTime pAt) => Reading(at: pAt, temp: 19, humidity: 55)
   group('rattrapage après une absence', () {
     Future<(int, List<String>, List<String>)> catchUp(
       FakeTp357Link pLink,
@@ -199,3 +197,5 @@ Reading _reading(DateTime pAt) => Reading(at: pAt, temp: 19, humidity: 55)
     });
   });
 }
+
+Reading _reading(DateTime pAt) => Reading(at: pAt, temp: 19, humidity: 55);
