@@ -102,7 +102,7 @@ class ReportTexts {
   String get noEntry => _en ? 'No entry.' : 'Aucune entrée.';
 
   String roomTitle(String pRoom) => _en ? 'Room: $pRoom' : 'Pièce : $pRoom';
-  String level(String pFloor) => _en ? 'Level: $pFloor' : 'Niveau : $pFloor';
+  String level(int pFloor) => _en ? 'Level: $pFloor' : 'Niveau : $pFloor';
   String get noSize => _en ? 'Area and height not given.' : 'Surface et hauteur non renseignées.';
   String area(String pValue) => _en ? 'Area $pValue m²' : 'Surface $pValue m²';
   String ceiling(String pValue) =>
