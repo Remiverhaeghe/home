@@ -26,7 +26,9 @@ class ChartLegend extends StatelessWidget {
   @override
   Widget build(BuildContext pContext) {
     final vTheme = Theme.of(pContext);
-    final vStyle = vTheme.textTheme.labelSmall?.copyWith(color: vTheme.colorScheme.onSurfaceVariant);
+    final vStyle = vTheme.textTheme.labelSmall?.copyWith(
+      color: vTheme.colorScheme.onSurfaceVariant,
+    );
 
     return Wrap(
       spacing: 14,
@@ -52,13 +54,17 @@ class ChartLegend extends StatelessWidget {
       width: 12,
       height: 12,
       child: DecoratedBox(
-        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: pColor, width: 2))),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: pColor, width: 2)),
+        ),
       ),
     ),
     LegendMark.outline => SizedBox(
       width: 12,
       height: 12,
-      child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: pColor, width: 2))),
+      child: DecoratedBox(
+        decoration: BoxDecoration(border: Border.all(color: pColor, width: 2)),
+      ),
     ),
     LegendMark.block => _bar(pColor, 12, 12),
     LegendMark.ramp => SizedBox(
