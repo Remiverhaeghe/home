@@ -44,6 +44,7 @@ import 'room_day_dial.dart';
 import 'room_icons_scope.dart';
 import 'room_views.dart';
 import 'units_scope.dart';
+import 'chart_legend.dart';
 
 /// Fiche d'une pièce : mesure du moment, extrêmes de la semaine, dimensions, capteurs et notes.
 class RoomSheetScreen extends StatelessWidget {
@@ -318,8 +319,21 @@ class RoomSheetScreen extends StatelessWidget {
                         readingsCsv(roomReadings(sensors.sensors, vSheet.sensors), pDays: pDays),
                   ),
                 ),
-              if (!dialMarks(clock(), pOffPeak: offPeak, pLocation: house.house.location).isEmpty)
-                Text(vTexts.roomDialMarksHint, style: vTheme.labelSmall),
+              Center(
+                child: ChartLegend(
+                  items: [
+                    LegendItem(LegendMark.ramp, vTexts.legendTemp),
+                    if (dialMarks(clock(), pOffPeak: offPeak, pLocation: house.house.location)
+                        case final vMarks when !vMarks.isEmpty) ...[
+                      if (vMarks.hasCheap)
+                        LegendItem(LegendMark.line, vTexts.legendCheap, color: dialCheapColor),
+                      if (vMarks.hasSun)
+                        LegendItem(LegendMark.line, vTexts.legendDay, color: dialSunColor),
+                    ],
+                    LegendItem(LegendMark.outline, vTexts.legendNow),
+                  ],
+                ),
+              ),
               const SizedBox(height: 16),
               if (plan != null) ...[
                 RoomViews(

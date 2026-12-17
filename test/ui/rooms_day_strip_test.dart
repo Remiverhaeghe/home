@@ -30,6 +30,12 @@ void main() {
     expect(find.byKey(const Key('rooms-day-strip')), findsOneWidget);
     expect(find.text('Salon'), findsOneWidget);
     expect(find.text('Cave'), findsNothing);
+    // Le plus bas et le plus haut de la journée se lisent au bout de la ligne
+    expect(find.text('18,0–21,0 °C'), findsOneWidget);
+    // La légende dessine chaque repère avec son mot
+    expect(find.text('Froid → chaud'), findsOneWidget);
+    expect(find.text('Pas de relevé'), findsOneWidget);
+    expect(find.text('Maintenant'), findsOneWidget);
   });
 
   testWidgets('rien sans aucun relevé', (pTester) async {

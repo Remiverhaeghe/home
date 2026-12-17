@@ -1,0 +1,1 @@
+Légendes dessinées plutôt qu'écrites (`ChartLegend`) : sous la roue d'une pièce (froid → chaud, heures creuses, jour, maintenant), sous la courbe pièce et dehors, et sous « La journée des pièces », qui donne aussi le plus bas et le plus haut de chaque pièce au bout de sa ligne.
