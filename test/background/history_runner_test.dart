@@ -28,7 +28,17 @@ void main() {
   /// Lance la récupération puis fait répondre le capteur après qu'elle écoute.
   final vNotices = <String>[];
 
+  /// Attend que la lecture ait demandé l'historique (plus de [pBefore] demandes), pour ne faire
+  /// répondre le capteur qu'une fois l'écoute en place, même sur une machine lente.
+  Future<void> waitProbe(FakeTp357Link pLink, int pBefore) async {
+    for (var vTry = 0; vTry < 500 && pLink.historyProbed.length <= pBefore; vTry++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+  }
+
   Future<int> run(FakeTp357Link pLink, {String? pLine, DateTime? pAt}) async {
+    final vBefore = pLink.historyProbed.length;
     final vRun = fetchHistoryIfDue(
       pFiles: vFiles,
       pLink: pLink,
@@ -37,7 +47,7 @@ void main() {
       pNotice: (pTitle, pBody) async => vNotices.add(pTitle),
     );
     if (pLine != null) {
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await waitProbe(pLink, vBefore);
       pLink.historyLines.add(pLine);
     }
 
@@ -138,6 +148,7 @@ void main() {
     }) async {
       final vNotes = <String>[];
       final vLog = <String>[];
+      final vBefore = pLink.historyProbed.length;
       final vRun = catchUpHistory(
         pFiles: vFiles,
         pLink: pLink,
@@ -150,7 +161,7 @@ void main() {
         pLog: (pLine) async => vLog.add(pLine),
       );
       if (pLine != null) {
-        await Future<void>.delayed(const Duration(milliseconds: 200));
+        await waitProbe(pLink, vBefore);
         pLink.historyLines.add(pLine);
       }
 

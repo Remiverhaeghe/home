@@ -122,7 +122,10 @@ ThemeData buildTheme({Brightness pBrightness = Brightness.dark, bool pContrast =
       backgroundColor: vScheme.surface,
       centerTitle: false,
       scrolledUnderElevation: 0,
+      // Même famille que le reste des textes de Material : sans elle, le titre n'a pas de police
+      // dans les captures et s'y dessine en rectangle blanc
       titleTextStyle: TextStyle(
+        fontFamily: 'Roboto',
         color: vScheme.onSurface,
         fontSize: 22,
         fontWeight: FontWeight.w600,
