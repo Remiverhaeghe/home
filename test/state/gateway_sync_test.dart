@@ -12,13 +12,13 @@ class _FakeGatewayLink implements GatewayLink {
   _FakeGatewayLink(
     this.body, {
     this.fails = false,
-    this.status = '{"capteurs": []}',
+    this.statusBody = '{"capteurs": []}',
     this.statusFails = false,
   });
 
   final String body;
   final bool fails;
-  final String status;
+  final String statusBody;
   final bool statusFails;
   final asked = <DateTime>[];
 
@@ -38,7 +38,7 @@ class _FakeGatewayLink implements GatewayLink {
       throw const GatewayLinkException('pas de réponse');
     }
 
-    return status;
+    return statusBody;
   }
 }
 
