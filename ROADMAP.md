@@ -236,7 +236,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [ ] Maison : moins de texte, plus de pictogrammes, de pastilles et de chiffres ; écrans à reprendre à relever avec Rémi (fait : lignes des pièces, écarts dans une pièce, confort sur 7 jours, analyses repliées, échanges avec Atelier repliés, fiche d'un capteur condensée ; reste : liste des sondes)
 - [x] Tuiles chiffrées au lieu de phrases : fiche du capteur (dans le temps, tendances, analyses sur 30 jours, air et capteur), bilan du chauffage (mois, lectures croisées, saisons et détails), conseils de la météo, santé du relevé et signal, séchage et indices des courbes ; tenue en chaleur d'une pièce notée sur 5 et rapportée à la température de dehors
 - [x] Accueil : interrupteur marche et arrêt par clim dans « En marche » ; partout, la température d'un appareil dit d'où elle vient (modèle du capteur, sonde de la clim, poêle) et de quand elle date
-- [ ] Revue de code, suite : rapport PDF en anglais, fichiers d'arrière-plan regroupés par domaine (avec reprise des anciens), erreurs silencieuses tracées, app.dart allégé et lints renforcés
+- [ ] Revue de code, suite : rapport PDF en anglais, erreurs silencieuses tracées, app.dart allégé (tâches de reprise, garde d'accès, haut de l'onglet Appareils sortis) et lints renforcés (tâches oubliées, flux refermés), test de la clé d'archive fiabilisé ; reste : fichiers d'arrière-plan regroupés par domaine (avec reprise des anciens)
 
 ## Maison vivante (5 décembre 2026)
 

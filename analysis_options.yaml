@@ -11,6 +11,18 @@ linter:
     avoid_print: true
     prefer_const_constructors: true
     prefer_final_locals: true
+    prefer_final_in_for_each: true
+    # Une tâche asynchrone oubliée se perd sans trace : l'attendre, ou la confier à unawaited ou
+    # fireAndLog pour que son échec soit noté.
+    unawaited_futures: true
+    avoid_void_async: true
+    # Abonnements Bluetooth et flux : toujours refermés.
+    cancel_subscriptions: true
+    close_sinks: true
+    always_declare_return_types: true
+    only_throw_errors: true
+    test_types_in_equals: true
+    unnecessary_statements: true
 
 # Largeur des lignes de dart format, contrôlée par la CI
 formatter:
