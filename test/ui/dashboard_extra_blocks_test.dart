@@ -85,9 +85,9 @@ void main() {
     );
     Future<void> show(GatewayState pState) async {
       await pTester.runAsync(
-        () => FileGatewayStore.inFolder(vFolder).save(
-          Gateway(host: '192.168.1.40', token: 'abcdefgh', lastSync: vNow, state: pState),
-        ),
+        () => FileGatewayStore.inFolder(
+          vFolder,
+        ).save(Gateway(host: '192.168.1.40', token: 'abcdefgh', lastSync: vNow, state: pState)),
       );
       await pTester.pumpWidget(
         page(

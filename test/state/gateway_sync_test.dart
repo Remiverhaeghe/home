@@ -79,46 +79,49 @@ void main() {
     expect(vTaken.single.reading.temp, 19.5);
   });
 
-  test('l\'état de la passerelle est noté à chaque reprise, effacé quand elle ne le redonne pas', () async {
-    final vStore = MemoryGatewayStore(vReady);
-    final vHeard = jsonEncode({
-      'capteurs': [
-        {'sensor': 'A', 'count': 3, 'last': '2026-12-18T11:58:00'},
-        {'sensor': 'B', 'count': 3, 'last': '2026-12-17T08:00:00'},
-      ],
-    });
+  test(
+    'l\'état de la passerelle est noté à chaque reprise, effacé quand elle ne le redonne pas',
+    () async {
+      final vStore = MemoryGatewayStore(vReady);
+      final vHeard = jsonEncode({
+        'capteurs': [
+          {'sensor': 'A', 'count': 3, 'last': '2026-12-18T11:58:00'},
+          {'sensor': 'B', 'count': 3, 'last': '2026-12-17T08:00:00'},
+        ],
+      });
 
-    await syncGateway(
-      pStore: vStore,
-      pLink: _FakeGatewayLink(vBody, status: vHeard),
-      pFiles: vFiles,
-      pKnown: {'A'},
-      pNow: vNow,
-    );
-    expect(vStore.saved.state!.heard, 1);
-    expect(vStore.saved.state!.total, 2);
-    expect(vStore.saved.isSilent, isFalse);
+      await syncGateway(
+        pStore: vStore,
+        pLink: _FakeGatewayLink(vBody, status: vHeard),
+        pFiles: vFiles,
+        pKnown: {'A'},
+        pNow: vNow,
+      );
+      expect(vStore.saved.state!.heard, 1);
+      expect(vStore.saved.state!.total, 2);
+      expect(vStore.saved.isSilent, isFalse);
 
-    await syncGateway(
-      pStore: vStore,
-      pLink: _FakeGatewayLink(vBody, statusFails: true),
-      pFiles: vFiles,
-      pKnown: {'A'},
-      pNow: vNow,
-    );
-    expect(vStore.saved.state, isNull);
-    expect(vStore.saved.lastSync, vNow);
-    expect(vStore.saved.token, 'abcdefgh');
+      await syncGateway(
+        pStore: vStore,
+        pLink: _FakeGatewayLink(vBody, statusFails: true),
+        pFiles: vFiles,
+        pKnown: {'A'},
+        pNow: vNow,
+      );
+      expect(vStore.saved.state, isNull);
+      expect(vStore.saved.lastSync, vNow);
+      expect(vStore.saved.token, 'abcdefgh');
 
-    await syncGateway(
-      pStore: vStore,
-      pLink: _FakeGatewayLink(vBody),
-      pFiles: vFiles,
-      pKnown: {'A'},
-      pNow: vNow,
-    );
-    expect(vStore.saved.isSilent, isTrue);
-  });
+      await syncGateway(
+        pStore: vStore,
+        pLink: _FakeGatewayLink(vBody),
+        pFiles: vFiles,
+        pKnown: {'A'},
+        pNow: vNow,
+      );
+      expect(vStore.saved.isSilent, isTrue);
+    },
+  );
 
   test('sans passerelle réglée ou sans capteur connu, rien n\'est demandé', () async {
     final vLink = _FakeGatewayLink(vBody);
