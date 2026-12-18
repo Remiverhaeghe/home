@@ -124,8 +124,11 @@ void main() {
       expect(parseGateway(gatewayJson(const Gateway(host: '192.168.1.40'))).state, isNull);
       expect(Gateway(host: '192.168.1.40', token: 'abcdefgh', lastSync: vNow).isSilent, isFalse);
       expect(
-        const Gateway(host: '192.168.1.40', token: 'abcdefgh', state: GatewayState(heard: 0, total: 1))
-            .isSilent,
+        const Gateway(
+          host: '192.168.1.40',
+          token: 'abcdefgh',
+          state: GatewayState(heard: 0, total: 1),
+        ).isSilent,
         isFalse,
       );
     });

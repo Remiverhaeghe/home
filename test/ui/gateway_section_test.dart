@@ -91,7 +91,11 @@ void main() {
       ),
     );
     await pTester.pumpWidget(
-      localized(Scaffold(body: GatewaySection(store: vStore, link: _StatusLink()))),
+      localized(
+        Scaffold(
+          body: GatewaySection(store: vStore, link: _StatusLink()),
+        ),
+      ),
     );
     await pTester.pumpAndSettle();
     expect(find.text('Au dernier tour : 3 capteur(s) entendu(s) sur 4.'), findsOneWidget);
@@ -103,7 +107,11 @@ void main() {
       state: const GatewayState(heard: 0, total: 4),
     );
     await pTester.pumpWidget(
-      localized(Scaffold(body: GatewaySection(key: UniqueKey(), store: vStore, link: _StatusLink()))),
+      localized(
+        Scaffold(
+          body: GatewaySection(key: UniqueKey(), store: vStore, link: _StatusLink()),
+        ),
+      ),
     );
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('gateway-heard')), findsOneWidget);
