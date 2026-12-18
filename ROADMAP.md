@@ -310,4 +310,5 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Coup de chaud (douche, bain, lessive ; invité, enfant malade ailleurs) depuis la carte de chaque clim, Onecta comprise, quand sa pièce est dans le plan
 - [ ] Journée des pièces qui paraît vide : à revoir sur capture d'écran
 - [ ] Mauvaise page en ouvrant un capteur depuis l'onglet Appareils : à revoir sur capture d'écran
-- [ ] Trous dans les courbes : le téléphone hors de portée des capteurs ne peut pas les lire ; tour d'arrière-plan allégé quand aucun capteur n'est entendu, relais à la maison à décider
+- [ ] Trous dans les courbes : le téléphone hors de portée des capteurs ne peut pas les lire ; tour d'arrière-plan allégé quand aucun capteur n'est entendu
+- [x] Passerelle de la maison sur Arduino UNO Q : relève les capteurs toutes les 5 minutes, garde 60 jours, Home reprend ses relevés au retour dans l'appli et à chaque tour d'arrière-plan (`tool/uno_q`, réglage dans Réglages)

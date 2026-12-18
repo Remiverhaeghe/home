@@ -5,11 +5,14 @@ import '../ble/tp357_link.dart';
 import '../logic/fire_and_log.dart';
 import '../logic/onecta.dart';
 import '../logic/probes.dart';
+import '../net/gateway_link.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
+import '../storage/gateway_store.dart';
 import '../storage/native_inbox.dart';
 import 'ac_controller.dart';
 import 'exchange_reader.dart';
+import 'gateway_sync.dart';
 import 'native_actions.dart';
 import 'onecta_controller.dart';
 import 'pellet_controller.dart';
@@ -31,6 +34,7 @@ class AppResumeTasks {
     this.notifier,
     this.detailLog,
     this.link,
+    this.gatewayLink,
   });
 
   final SensorsController sensors;
@@ -45,6 +49,9 @@ class AppResumeTasks {
   /// Lien Bluetooth des capteurs ; le vrai quand il n'est pas fourni (les tests en donnent un faux).
   final Tp357Link? link;
 
+  /// Lien vers la passerelle de la maison ; le vrai quand il n'est pas fourni.
+  final GatewayLink? gatewayLink;
+
   /// Retour dans l'appli : tout, sans attendre.
   void onResume() {
     syncPending();
@@ -52,6 +59,26 @@ class AppResumeTasks {
     fireAndLog('actions du widget', applyNative(DateTime.now()));
     fireAndLog('reprise', refreshSensors());
     fireAndLog('sondes des clims', refreshProbes(pOnecta: onecta, pNow: DateTime.now()));
+    fireAndLog('passerelle', syncFromGateway());
+  }
+
+  /// Reprend les relevés de la passerelle de la maison, puis les range dans les courbes.
+  Future<void> syncFromGateway() async {
+    final vFiles = files;
+    if (vFiles == null) {
+      return;
+    }
+    final vTaken = await syncGateway(
+      pStore: FileGatewayStore.inFolder(vFiles.folder),
+      pLink: gatewayLink ?? HttpGatewayLink(detail: detailLog),
+      pFiles: vFiles,
+      pKnown: {for (final vSensor in sensors.sensors) vSensor.name},
+      pNow: DateTime.now(),
+      pDetail: detailLog,
+    );
+    if ((vTaken ?? 0) > 0) {
+      await sensors.syncHistory(vFiles.takeHistory);
+    }
   }
 
   /// Range les relevés et l'historique pris par le service d'arrière-plan.
