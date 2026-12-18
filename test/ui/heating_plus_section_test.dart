@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/ac_units.dart';
 import 'package:home/logic/comfort.dart';
 import 'package:home/logic/heating_costs.dart';
+import 'package:home/logic/jalon_meters.dart';
 import 'package:home/logic/plan.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/state/ac_controller.dart';
@@ -10,6 +13,7 @@ import 'package:home/state/plan_controller.dart';
 import 'package:home/state/sensors_controller.dart';
 import 'package:home/storage/ac_runs_store.dart';
 import 'package:home/storage/ac_store.dart';
+import 'package:home/storage/jalon_meters_store.dart';
 import 'package:home/storage/plan_store.dart';
 import 'package:home/storage/sensor_store.dart';
 import 'package:home/ui/heating_plus_section.dart';
@@ -65,7 +69,11 @@ void main() {
     await vPlan.load();
   }
 
-  Future<void> open(WidgetTester pTester) async {
+  Future<void> open(
+    WidgetTester pTester, {
+    JalonMetersStore? pMeters,
+    Future<String?> Function()? pPick,
+  }) async {
     pTester.view.physicalSize = const Size(1200, 3000);
     pTester.view.devicePixelRatio = 1;
     addTearDown(pTester.view.reset);
@@ -73,7 +81,14 @@ void main() {
       localized(
         Scaffold(
           body: SingleChildScrollView(
-            child: HeatingPlusSection(ac: vAc, plan: vPlan, sensors: vSensors, now: _now),
+            child: HeatingPlusSection(
+              ac: vAc,
+              plan: vPlan,
+              sensors: vSensors,
+              now: _now,
+              meters: pMeters,
+              pickFile: pPick ?? () async => null,
+            ),
           ),
         ),
       ),
@@ -244,5 +259,82 @@ void main() {
     await open(pTester);
 
     expect(find.byKey(const Key('plus-stale')), findsNothing);
+  });
+
+  testWidgets('le compteur de Jalon donne la consommation réelle du mois dernier', (pTester) async {
+    await build(pRuns: const AcRuns(pricePerKwh: 0.2));
+    final vStore = MemoryJalonMetersStore([
+      MeterPoint(date: DateTime(2026, 10, 28), value: 1000),
+      MeterPoint(date: DateTime(2026, 12, 2), value: 1350),
+    ]);
+
+    await open(pTester, pMeters: vStore);
+    await pTester.pump();
+
+    final vLine = pTester.widget<Text>(find.byKey(const Key('plus-meter'))).data!;
+    expect(vLine, contains('300 kWh'));
+    expect(vLine, contains('60,00'));
+  });
+
+  testWidgets('sans prix du kWh, seule la consommation est dite ; mois mal couvert aussi', (
+    pTester,
+  ) async {
+    await build();
+    final vStore = MemoryJalonMetersStore([
+      MeterPoint(date: DateTime(2026, 10, 28), value: 1000),
+      MeterPoint(date: DateTime(2026, 12, 2), value: 1350),
+    ]);
+    await open(pTester, pMeters: vStore);
+    await pTester.pump();
+    expect(pTester.widget<Text>(find.byKey(const Key('plus-meter'))).data, endsWith('300 kWh.'));
+
+    await build();
+    await open(
+      pTester,
+      pMeters: MemoryJalonMetersStore([
+        MeterPoint(date: DateTime(2026, 11, 10), value: 1000),
+        MeterPoint(date: DateTime(2026, 12, 2), value: 1100),
+      ]),
+    );
+    await pTester.pump();
+    expect(
+      pTester.widget<Text>(find.byKey(const Key('plus-meter'))).data,
+      contains('ne couvrent pas tout le mois'),
+    );
+  });
+
+  testWidgets('lire le compteur de Jalon range les relevés, un autre fichier est refusé', (
+    pTester,
+  ) async {
+    await build(pRuns: const AcRuns(pricePerKwh: 0.2));
+    final vStore = MemoryJalonMetersStore();
+    var vText = 'pas un export';
+    await open(pTester, pMeters: vStore, pPick: () async => vText);
+    expect(find.byKey(const Key('plus-meter')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('plus-meter-import')));
+    await pTester.pumpAndSettle();
+    expect(find.textContaining('n\'est pas un export de compteurs'), findsOneWidget);
+    expect(vStore.saved, isEmpty);
+
+    vText = jsonEncode({
+      'app': 'jalon',
+      'kind': 'compteurs',
+      'meters': [
+        {
+          'kind': 'electricity',
+          'readings': [
+            {'date': '2026-10-28', 'value': 1000},
+            {'date': '2026-12-02', 'value': 1350},
+          ],
+        },
+      ],
+    });
+    await pTester.pump(const Duration(seconds: 6));
+    await pTester.tap(find.byKey(const Key('plus-meter-import')));
+    await pTester.pumpAndSettle();
+
+    expect(vStore.saved, hasLength(2));
+    expect(find.byKey(const Key('plus-meter')), findsOneWidget);
   });
 }

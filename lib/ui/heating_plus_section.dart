@@ -7,13 +7,16 @@ import '../logic/comfort_score.dart';
 import '../logic/heating_start.dart';
 import '../logic/house_calendar.dart';
 import '../logic/insights.dart';
+import '../logic/jalon_meters.dart';
 import '../logic/month_end.dart';
 import '../logic/weekend_mode.dart';
 import '../state/ac_controller.dart';
 import '../state/plan_controller.dart';
 import '../state/sensors_controller.dart';
+import '../storage/jalon_meters_store.dart';
 import 'action_label.dart';
 import 'dashboard_title.dart';
+import 'file_pickers.dart';
 import 'units_scope.dart';
 
 /// Suite du bilan chauffage : heure de départ, facture réelle, week-end, fin de mois, lectures en
@@ -25,6 +28,8 @@ class HeatingPlusSection extends StatefulWidget {
     required this.plan,
     required this.sensors,
     required this.now,
+    this.meters,
+    this.pickFile = pickTextFile,
   });
 
   final AcController ac;
@@ -32,11 +37,49 @@ class HeatingPlusSection extends StatefulWidget {
   final SensorsController sensors;
   final DateTime now;
 
+  /// Relevés du compteur d'électricité repris de Jalon ; sans lui, la ligne n'apparaît pas.
+  final JalonMetersStore? meters;
+
+  /// Choix du fichier de compteurs de Jalon ; remplacé par un faux dans les tests.
+  final Future<String?> Function() pickFile;
+
   @override
   State<HeatingPlusSection> createState() => _HeatingPlusSectionState();
 }
 
 class _HeatingPlusSectionState extends State<HeatingPlusSection> {
+  var _points = const <MeterPoint>[];
+
+  @override
+  void initState() {
+    super.initState();
+    widget.meters?.load().then((pPoints) {
+      if (mounted) {
+        setState(() => _points = pPoints);
+      }
+    });
+  }
+
+  Future<void> _importMeters() async {
+    final vMessenger = ScaffoldMessenger.of(context);
+    final vTexts = AppLocalizations.of(context);
+    final vText = await widget.pickFile();
+    if (vText == null || !mounted) {
+      return;
+    }
+    final vPoints = parseJalonElectricity(vText);
+    if (vPoints == null || vPoints.isEmpty) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.plusMeterInvalid)));
+
+      return;
+    }
+    await widget.meters?.save(vPoints);
+    if (mounted) {
+      setState(() => _points = vPoints);
+    }
+    vMessenger.showSnackBar(SnackBar(content: Text(vTexts.plusMeterImported(vPoints.length))));
+  }
+
   Future<void> _enterBill(String pMonth, String pLabel) async {
     final vAmount = await showDialog<double?>(
       context: context,
@@ -59,6 +102,38 @@ class _HeatingPlusSectionState extends State<HeatingPlusSection> {
     listenable: Listenable.merge([widget.ac, widget.plan, widget.sensors]),
     builder: (pContext, _) => _content(pContext),
   );
+
+  /// Consommation réelle du mois d'après le compteur de Jalon, avec son coût au prix du kWh saisi.
+  List<Widget> _meterLines(BuildContext pContext, DateTime pMonth, String pLabel) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vLocale = Localizations.localeOf(pContext).toString();
+    final vKwh = kwhOfMonth(_points, pMonth.year, pMonth.month);
+    final vPrice = widget.ac.runs.pricePerKwh;
+
+    return [
+      if (_points.isNotEmpty)
+        Text(
+          vKwh == null
+              ? vTexts.plusMeterNone(pLabel)
+              : vPrice == null
+              ? vTexts.plusMeterLine(pLabel, NumberFormat('0', vLocale).format(vKwh))
+              : vTexts.plusMeterLineCost(
+                  pLabel,
+                  NumberFormat('0', vLocale).format(vKwh),
+                  NumberFormat('0.00', vLocale).format(vKwh * vPrice),
+                ),
+          key: const Key('plus-meter'),
+        ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton(
+          key: const Key('plus-meter-import'),
+          onPressed: _importMeters,
+          child: ActionLabel(Icons.file_download_outlined, vTexts.plusMeterImport),
+        ),
+      ),
+    ];
+  }
 
   Widget _content(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -164,6 +239,7 @@ class _HeatingPlusSectionState extends State<HeatingPlusSection> {
             child: ActionLabel(Icons.check, vTexts.plusBillEnter(vBillLabel)),
           ),
         ),
+        if (widget.meters != null) ..._meterLines(pContext, vLastMonth, vBillLabel),
         const SizedBox(height: 8),
         Text(vTexts.plusWeekendTitle, style: vTheme.titleSmall),
         Text(

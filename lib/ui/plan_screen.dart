@@ -26,6 +26,7 @@ import '../state/relay_controller.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
 import '../storage/clim_timer_store.dart';
+import '../storage/jalon_meters_store.dart';
 import '../storage/season_store.dart';
 import 'absence_confirm_dialog.dart';
 import 'action_label.dart';
@@ -387,6 +388,7 @@ class PlanScreen extends StatelessWidget {
                       house: house,
                       plan: plan,
                       seasons: files == null ? null : FileSeasonStore(files!.folder),
+                      meters: files == null ? null : FileJalonMetersStore(files!.folder),
                       saveFile: saveFile,
                       clock: clock,
                     ),
