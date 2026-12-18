@@ -51,6 +51,10 @@ class SettingsGroup {
   }
 
   Future<Map<String, String>> _readRaw() async {
+    // Pas encore de réglage : rien à attendre
+    if (!file.existsSync()) {
+      return {};
+    }
     try {
       final vRoot = jsonDecode(await file.readAsString());
       if (vRoot is Map<String, dynamic>) {
@@ -73,15 +77,16 @@ class SettingsGroup {
   Future<(Map<String, String>, List<File>)> _load() async {
     final vValues = await _readRaw();
     final vFound = <File>[];
+    // Quatorze petits fichiers au plus, vus une fois par dossier : lus d'un coup, sans attente
     for (final vName in legacy) {
       final vOld = File('${folder.path}/$vName');
-      if (!await vOld.exists()) {
+      if (!vOld.existsSync()) {
         continue;
       }
       vFound.add(vOld);
       if (!vValues.containsKey(vName)) {
         try {
-          vValues[vName] = await vOld.readAsString();
+          vValues[vName] = vOld.readAsStringSync();
         } on FileSystemException {
           // Effacé entre-temps par l'autre processus : déjà repris
         }
@@ -103,28 +108,38 @@ class SettingsGroup {
     }
   }
 
+  /// Dossiers dont les anciens fichiers ont déjà été repris par ce processus : la reprise ne se
+  /// cherche qu'une fois, chaque lecture ne coûte ensuite qu'une lecture de fichier.
+  static final Set<String> _migrated = {};
+
   /// Tous les réglages, anciens fichiers compris ; ceux-ci sont reportés dans le groupe puis
-  /// effacés, en une seule écriture.
-  Future<Map<String, String>> read() => _inQueue(() async {
+  /// effacés, en une seule écriture. Une lecture n'attend jamais la file des écritures : une
+  /// écriture qui traîne ne bloque pas l'appli (ni un test).
+  Future<Map<String, String>> read() async {
+    if (legacy.isEmpty || _migrated.contains(file.path)) {
+      return _readRaw();
+    }
     final (vValues, vLegacy) = await _load();
     if (vLegacy.isNotEmpty) {
+      // Deux reprises en même temps écrivent les mêmes valeurs ; l'effacement tolère l'absence
       await _save(vValues, vLegacy);
     }
+    _migrated.add(file.path);
 
     return vValues;
-  });
+  }
 
   Future<String?> value(String pKey) async => (await read())[pKey];
 
-  /// Change un réglage ; null le retire.
+  /// Change un réglage ; null le retire. Les écritures passent l'une après l'autre.
   Future<void> put(String pKey, String? pValue) => _inQueue(() async {
-    final (vValues, vLegacy) = await _load();
+    final vValues = await read();
     if (pValue == null) {
       vValues.remove(pKey);
     } else {
       vValues[pKey] = pValue;
     }
-    await _save(vValues, vLegacy);
+    await writeAtomically(file, jsonEncode(vValues));
   });
 
   GroupedEntry entry(String pKey) => GroupedEntry(this, pKey);
