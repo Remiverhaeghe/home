@@ -15,6 +15,7 @@ import 'state/house_plan_controller.dart';
 import 'storage/clim_timer_store.dart';
 import 'storage/scene_runs_store.dart';
 import 'state/plan_devices.dart';
+import 'logic/onecta.dart';
 import 'logic/plan_devices.dart';
 import 'logic/plan_scenes.dart';
 import 'state/place_list_controller.dart';
