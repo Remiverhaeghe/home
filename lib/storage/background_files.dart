@@ -24,6 +24,7 @@ import '../logic/reports.dart';
 import '../logic/response_times.dart';
 import '../logic/reminders.dart';
 import '../logic/fire_and_log.dart';
+import 'settings_group.dart';
 
 /// Fichiers partagés entre l'appli et le service d'arrière-plan, qui tourne dans un autre
 /// processus Dart : ils ne partagent pas la mémoire, seulement ces deux fichiers.
@@ -33,20 +34,17 @@ import '../logic/fire_and_log.dart';
 class BackgroundFiles {
   BackgroundFiles(Directory pFolder)
     : folder = pFolder,
+      _settings = SettingsGroup(pFolder, legacy: legacyBackgroundSettings),
       _pending = File('${pFolder.path}/releves_en_attente.jsonl'),
       _followed = File('${pFolder.path}/suivi.json'),
       _appOpen = File('${pFolder.path}/appli_ouverte.txt'),
-      _summaryOn = File('${pFolder.path}/resume_actif.txt'),
       _summarySent = File('${pFolder.path}/resume_envoye.txt'),
-      _summaryHour = File('${pFolder.path}/resume_heure.txt'),
       _health = File('${pFolder.path}/sante-releves.json'),
       _widgetRooms = File('${pFolder.path}/widget_pieces.json'),
-      _interval = File('${pFolder.path}/releve_intervalle.txt'),
       _reminders = File('${pFolder.path}/rappels.json'),
       _airingSettings = File('${pFolder.path}/aeration_reglages.json'),
       _levels = File('${pFolder.path}/niveaux_alertes.json'),
       _airing = File('${pFolder.path}/aeration_jusqua.txt'),
-      _archiveOn = File('${pFolder.path}/archive_actif.txt'),
       _bluetoothBusy = File('${pFolder.path}/bluetooth-occupe.txt'),
       _roundRunning = File('${pFolder.path}/tour-en-cours.txt'),
       _batteries = File('${pFolder.path}/piles.json'),
@@ -54,32 +52,25 @@ class BackgroundFiles {
       _signals = File('${pFolder.path}/signal.json'),
       _archiveKey = File('${pFolder.path}/cle-archive.pub'),
       _archiveKeyChecked = File('${pFolder.path}/cle-archive-verifiee.txt'),
-      _firstRun = File('${pFolder.path}/premier_lancement.txt'),
-      _historyOn = File('${pFolder.path}/historique_planifie_actif.txt'),
-      _historyHour = File('${pFolder.path}/historique_planifie_heure.txt'),
       _historyDone = File('${pFolder.path}/historique_planifie_fait.txt'),
       _catchUp = File('${pFolder.path}/historique_rattrapage.json'),
       _historyTries = File('${pFolder.path}/historique_planifie_essais.txt'),
       _historySensors = File('${pFolder.path}/historique_planifie_capteurs.txt'),
       _historyPending = File('${pFolder.path}/historique_en_attente.jsonl'),
-      _eveningOn = File('${pFolder.path}/bilan_soir_actif.txt'),
-      _eveningHour = File('${pFolder.path}/bilan_soir_heure.txt'),
       _eveningSent = File('${pFolder.path}/bilan_soir_envoye.txt'),
-      _weeklyOn = File('${pFolder.path}/bilan_semaine_actif.txt'),
       _weeklySent = File('${pFolder.path}/bilan_semaine_envoye.txt'),
-      _quiet = File('${pFolder.path}/heures-silencieuses.txt'),
-      _mode = File('${pFolder.path}/mode-appareil.txt'),
-      _exchangeFolder = File('${pFolder.path}/echange-dossier.txt'),
       _deviceTag = File('${pFolder.path}/echange-appareil.txt'),
       _exchangeState = File('${pFolder.path}/echange-etat.json'),
       _alertsSeen = File('${pFolder.path}/echange-alertes-vues.txt'),
-      _exchangeRead = File('${pFolder.path}/echange-lecture.txt'),
       _responses = File('${pFolder.path}/$responseLogName'),
       _archiveReport = File('${pFolder.path}/archive_verification.json'),
       _alerts = File('${pFolder.path}/historique-alertes.jsonl');
 
   /// Dossier privé de l'appli, où se trouvent aussi les fichiers mis de côté parce qu'illisibles.
   final Directory folder;
+
+  /// Réglages du relevé en arrière-plan, réunis dans un seul fichier (anciens fichiers repris).
+  final SettingsGroup _settings;
   final File _pending;
 
   /// File d'attente des ajouts et rangements des relevés en attente, pour qu'un ajout ne tombe
@@ -88,20 +79,20 @@ class BackgroundFiles {
   final File _responses;
   final File _followed;
   final File _appOpen;
-  final File _summaryOn;
+  GroupedEntry get _summaryOn => _settings.entry('resume_actif.txt');
   final File _summarySent;
   final File _health;
   final File _widgetRooms;
-  final File _summaryHour;
-  final File _quiet;
-  final File _mode;
-  final File _exchangeFolder;
+  GroupedEntry get _summaryHour => _settings.entry('resume_heure.txt');
+  GroupedEntry get _quiet => _settings.entry('heures-silencieuses.txt');
+  GroupedEntry get _mode => _settings.entry('mode-appareil.txt');
+  GroupedEntry get _exchangeFolder => _settings.entry('echange-dossier.txt');
   final File _deviceTag;
   final File _exchangeState;
   final File _alertsSeen;
-  final File _exchangeRead;
-  final File _firstRun;
-  final File _archiveOn;
+  GroupedEntry get _exchangeRead => _settings.entry('echange-lecture.txt');
+  GroupedEntry get _firstRun => _settings.entry('premier_lancement.txt');
+  GroupedEntry get _archiveOn => _settings.entry('archive_actif.txt');
   final File _bluetoothBusy;
   final File _roundRunning;
   final File _batteries;
@@ -110,23 +101,23 @@ class BackgroundFiles {
   final File _archiveKey;
   final File _archiveKeyChecked;
   final File _archiveReport;
-  final File _historyOn;
-  final File _historyHour;
+  GroupedEntry get _historyOn => _settings.entry('historique_planifie_actif.txt');
+  GroupedEntry get _historyHour => _settings.entry('historique_planifie_heure.txt');
   final File _historyDone;
   final File _catchUp;
   final File _historyTries;
   final File _historySensors;
   final File _historyPending;
-  final File _eveningOn;
-  final File _eveningHour;
+  GroupedEntry get _eveningOn => _settings.entry('bilan_soir_actif.txt');
+  GroupedEntry get _eveningHour => _settings.entry('bilan_soir_heure.txt');
   final File _eveningSent;
-  final File _weeklyOn;
+  GroupedEntry get _weeklyOn => _settings.entry('bilan_semaine_actif.txt');
   final File _weeklySent;
   final File _airing;
   final File _levels;
   final File _airingSettings;
   final File _reminders;
-  final File _interval;
+  GroupedEntry get _interval => _settings.entry('releve_intervalle.txt');
   final File _alerts;
 
   Future<List<FollowedDevice>> loadFollowed() async =>
