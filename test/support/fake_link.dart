@@ -15,6 +15,17 @@ class FakeTp357Link implements Tp357Link {
   final historyProbed = <(String, List<int>)>[];
   final historyLines = StreamController<String>.broadcast();
 
+  /// Referme tous les flux de test.
+  Future<void> close() async {
+    await Future.wait([
+      devices.close(),
+      liveValues.close(),
+      historyFrames.close(),
+      probeLines.close(),
+      historyLines.close(),
+    ]);
+  }
+
   @override
   Stream<Tp357Device> scan() => devices.stream;
 

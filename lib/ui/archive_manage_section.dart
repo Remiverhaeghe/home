@@ -70,8 +70,9 @@ class _ArchiveManageSectionState extends State<ArchiveManageSection> {
     setState(() => _busy = true);
     final vPlain = await decryptArchive(vLatest.text, vRecovery);
     final vOk = vPlain != null && parseBackup(vPlain).backup != null;
+    final vNow = widget.clock();
     if (vOk) {
-      await widget.files.markArchiveKeyChecked(widget.clock());
+      await widget.files.markArchiveKeyChecked(vNow);
     }
     if (!mounted) {
       return;
@@ -80,7 +81,10 @@ class _ArchiveManageSectionState extends State<ArchiveManageSection> {
     setState(() {
       _busy = false;
       _message = vOk ? vTexts.archiveCheckOk(vDay) : vTexts.archiveWrongKey;
-      _checked = widget.files.archiveKeyChecked();
+      // La date vient d'être écrite : inutile de la relire sur le disque, l'état suit au rendu suivant
+      if (vOk) {
+        _checked = Future<DateTime?>.value(vNow);
+      }
     });
   }
 
