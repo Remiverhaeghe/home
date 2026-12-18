@@ -179,6 +179,8 @@ class BleTp357Link implements Tp357Link {
       onCancel: () async {
         await vFrames?.cancel();
         await vConnection?.cancel();
+        // Plus personne n'écoute : le flux est terminé
+        await rController.close();
       },
     );
 

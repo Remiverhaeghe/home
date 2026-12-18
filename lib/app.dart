@@ -20,15 +20,13 @@ import 'logic/plan_scenes.dart';
 import 'state/place_list_controller.dart';
 import 'ble/tp357_link.dart';
 import 'ble/xiaomi_link.dart';
-import 'logic/ac_units.dart';
 import 'logic/appearance.dart';
 import 'logic/dashboard_prefs.dart';
 import 'logic/fire_and_log.dart';
 import 'logic/house.dart';
-import 'logic/onecta.dart';
-import 'logic/probes.dart';
 import 'logic/room_link.dart';
 import 'logic/units.dart';
+import 'state/app_resume_tasks.dart';
 import 'state/appearance_controller.dart';
 import 'state/command_log.dart';
 import 'state/list_prefs_controller.dart';
@@ -37,15 +35,12 @@ import 'state/site_budget_controller.dart';
 import 'state/notes_controller.dart';
 import 'storage/seen_news_store.dart';
 import 'state/onecta_controller.dart';
-import 'state/probe_refresh.dart';
 import 'state/pellet_controller.dart';
 import 'storage/probe_store.dart';
 import 'storage/backup_files.dart';
 import 'state/weather_controller.dart';
 import 'state/relay_controller.dart';
-import 'state/exchange_reader.dart';
 import 'state/sensors_controller.dart';
-import 'state/native_actions.dart';
 import 'storage/background_files.dart';
 import 'storage/native_inbox.dart';
 import 'storage/detail_log.dart';
@@ -54,7 +49,6 @@ import 'state/access_controls.dart';
 import 'ui/place_list_scope.dart';
 import 'ui/room_icons_scope.dart';
 import 'state/room_icons_controller.dart';
-import 'ui/lock_screen.dart';
 import 'storage/error_log_store.dart';
 import 'logic/demo.dart';
 import 'storage/house_store.dart';
@@ -62,10 +56,11 @@ import 'storage/sensor_store.dart';
 import 'ui/first_run_screen.dart';
 import 'state/dashboard_prefs_controller.dart';
 import 'state/window_rules_controller.dart';
+import 'ui/access_guard.dart';
 import 'ui/app_shell.dart';
 import 'ui/dashboard_screen.dart';
+import 'ui/devices_top.dart';
 import 'ui/heating_entries.dart';
-import 'ui/icon_badge.dart';
 import 'ui/rooms_screen.dart';
 import 'ui/menu_screens.dart';
 import 'ui/sensors_screen.dart';
@@ -242,8 +237,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     }
     widget.appearance?.addListener(_planThemeSwitch);
     _planThemeSwitch();
-    _syncPending();
-    fireAndLog('dossier d\'échange', _readExchange());
+    final vTasks = _tasks..syncPending();
+    fireAndLog('dossier d\'échange', vTasks.readExchange());
     if (widget.acController != null && widget.planController != null) {
       _planTimer = Timer.periodic(planInterval, (_) => fireAndLog('plan', _runPlan()));
       fireAndLog('plan', _runPlan());
@@ -297,7 +292,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
   Future<void> _runPlan() => AppPlanRunner(
     ac: widget.acController!,
     plan: widget.planController!,
-    applyNativeActions: _applyNativeActions,
+    applyNativeActions: (pNow) => _tasks.applyNative(pNow),
     runRoomScene: _runRoomScene,
     files: widget.files,
     houseController: widget.houseController,
@@ -400,6 +395,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     widget.appearance?.removeListener(_planThemeSwitch);
     WidgetsBinding.instance.removeObserver(this);
     _roomLinks.dispose();
+    _noAppearance.dispose();
     super.dispose();
   }
 
@@ -438,6 +434,19 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     return true;
   }
 
+  /// Tâches de l'ouverture et du retour dans l'appli, relues à chaque appel avec les contrôleurs.
+  AppResumeTasks get _tasks => AppResumeTasks(
+    sensors: widget.controller,
+    files: widget.files,
+    nativeInbox: widget.nativeInbox,
+    plan: widget.planController,
+    ac: widget.acController,
+    onecta: widget.onectaController,
+    notifier: widget.notifier,
+    detailLog: widget.detailLog,
+    link: widget.link,
+  );
+
   /// Les relevés pris en arrière-plan sont rangés à l'ouverture et à chaque retour dans l'appli.
   @override
   void didChangeAppLifecycleState(AppLifecycleState pState) {
@@ -446,100 +455,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     }
     if (pState == AppLifecycleState.resumed) {
       widget.access?.lock.resumed();
-      _syncPending();
-      fireAndLog('dossier d\'échange', _readExchange());
-      fireAndLog('actions du widget', _applyNativeActions(DateTime.now()));
-      fireAndLog('reprise', _refreshOnResume());
-      fireAndLog(
-        'sondes des clims',
-        refreshProbes(pOnecta: widget.onectaController, pNow: DateTime.now()),
-      );
-    }
-  }
-
-  /// Applique les demandes faites depuis l'extérieur de l'appli : absent, retour, éteindre les clims,
-  /// rappel d'aération.
-  Future<void> _applyNativeActions(DateTime pNow) async {
-    final vInbox = widget.nativeInbox;
-    final vPlan = widget.planController;
-    if (vInbox == null || vPlan == null) {
-      return;
-    }
-    try {
-      await applyNativeActions(
-        pInbox: vInbox,
-        pPlan: vPlan,
-        pNow: pNow,
-        pOnecta: widget.onectaController,
-        pFiles: widget.files,
-      );
-    } on Object catch (pError, pStack) {
-      noteQuietFailure('actualisation des clims au retour', pError, pStack);
-      // Une demande perdue ne doit jamais gêner l'appli
-    }
-  }
-
-  /// Relit le dossier d'échange (relevés et alertes d'un téléphone relais) quand l'utilisateur l'a
-  /// voulu. La lecture note elle-même ses échecs.
-  Future<void> _readExchange() async {
-    final vFiles = widget.files;
-    if (vFiles == null || !await vFiles.exchangeReadEnabled()) {
-      return;
-    }
-    try {
-      await readExchangeFolder(
-        pFiles: vFiles,
-        pSensors: widget.controller,
-        pNow: DateTime.now(),
-        pNotifier: widget.notifier,
-        pDetail: widget.detailLog,
-      );
-    } on Object catch (pError, pStack) {
-      noteQuietFailure('dossier d\'échange', pError, pStack);
-      // Le dossier d'échange ne doit jamais gêner l'appli
-    }
-  }
-
-  /// Au retour dans l'appli, relève les capteurs à portée si la dernière relève date. Seulement
-  /// quand des capteurs sont suivis en arrière-plan : l'accord Bluetooth est alors déjà donné.
-  Future<void> _refreshOnResume() async {
-    final vFiles = widget.files;
-    if (vFiles == null || (await vFiles.loadFollowed()).isEmpty) {
-      return;
-    }
-    try {
-      await widget.controller.refreshIfStale(
-        widget.link ?? BleTp357Link(),
-        DateTime.now(),
-        pDetail: widget.detailLog,
-        pRoundRunning: () => vFiles.roundRunning(DateTime.now()),
-        pHold: () => vFiles.markBluetoothBusy(DateTime.now()),
-        pRelease: vFiles.clearBluetoothBusy,
-      );
-    } on Object catch (pError, pStack) {
-      noteQuietFailure('relève au premier plan', pError, pStack);
-      // Bluetooth coupé : la relève manuelle reste possible
-    }
-  }
-
-  /// Bouton de l'accueil : relit les sondes des clims et, si la dernière relève date, les capteurs.
-  Future<void> _refreshProbesNow() async {
-    await Future.wait([
-      refreshProbes(
-        pOnecta: widget.onectaController,
-        pAc: widget.acController,
-        pNow: DateTime.now(),
-        pForce: true,
-      ),
-      _refreshOnResume(),
-    ]);
-  }
-
-  void _syncPending() {
-    final vFiles = widget.files;
-    if (vFiles != null) {
-      unawaited(widget.controller.syncPending(vFiles.takePending));
-      unawaited(widget.controller.syncHistory(vFiles.takeHistory));
+      _tasks.onResume();
     }
   }
 
@@ -549,7 +465,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
     builder: (pContext, _) => _app(widget.appearance?.settings ?? const AppearanceSettings()),
   );
 
-  /// Devant l'appli : l'écran de code tant qu'elle est verrouillée, et le bandeau de lecture seule.
+  /// Icônes de pièces choisies, partagées par tous les écrans.
   Widget _withRoomIcons(Widget pChild) {
     final vIcons = widget.roomIcons;
 
@@ -558,41 +474,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
 
   Widget _guarded(Widget pChild) {
     final vAccess = widget.access;
-    if (vAccess == null) {
-      return pChild;
-    }
 
-    return ListenableBuilder(
-      listenable: Listenable.merge([vAccess.lock, vAccess.readOnly]),
-      builder: (pContext, _) {
-        if (vAccess.lock.locked) {
-          return LockScreen(controller: vAccess.lock);
-        }
-        if (!vAccess.readOnly.on) {
-          return pChild;
-        }
-
-        return Column(
-          children: [
-            Expanded(child: pChild),
-            Material(
-              color: Theme.of(pContext).colorScheme.secondaryContainer,
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Text(
-                    AppLocalizations.of(pContext).readOnlyBanner,
-                    key: const Key('read-only-banner'),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-    );
+    return vAccess == null ? pChild : AccessGuard(access: vAccess, child: pChild);
   }
 
   /// Bandeau « démo » en coin sur la démo web, rien ailleurs.
@@ -681,14 +564,11 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
                     commands: _commands(),
                     live: _devicesLive(),
                     dashboardPrefs: widget.dashboardPrefs,
-                    probeNames: {
-                      for (final vUnit in widget.acController?.units ?? const <AcUnit>[])
-                        acProbeId(vUnit.host): vUnit.name,
-                      for (final vClim in widget.onectaController?.clims ?? const <OnectaClim>[])
-                        onectaProbeId(vClim.key): vClim.name,
-                      if (widget.pelletController?.stove != null)
-                        stoveProbeId: widget.pelletController!.stove!.name,
-                    },
+                    probeNames: probeNamesOf(
+                      pAc: widget.acController,
+                      pOnecta: widget.onectaController,
+                      pPellet: widget.pelletController,
+                    ),
                   ),
             home: (_) => DashboardScreen(
               controller: widget.controller,
@@ -709,7 +589,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               roomLinks: _roomLinks,
               prefs: widget.dashboardPrefs,
               files: widget.files,
-              onRefresh: _refreshProbesNow,
+              onRefresh: () => _tasks.refreshNow(),
               clock: widget.clock,
             ),
             menu: Builder(
@@ -730,41 +610,15 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               ),
             ),
             sensors: _sensorsScreen(
-              devicesTop: Builder(
-                builder: (pContext) => Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          AppLocalizations.of(pContext).devicesSensorsSection,
-                          style: Theme.of(pContext).textTheme.titleSmall,
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-                      child: Card(
-                        clipBehavior: Clip.antiAlias,
-                        child: ListTile(
-                          key: const Key('devices-sensors'),
-                          leading: const IconBadge(
-                            icon: Icons.thermostat_outlined,
-                            color: DeviceTones.sensor,
-                          ),
-                          title: Text(AppLocalizations.of(pContext).sensorsTitle),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => Navigator.of(
-                            pContext,
-                          ).push(MaterialPageRoute<void>(builder: (_) => _sensorsScreen())),
-                        ),
-                      ),
-                    ),
-                    if (widget.acController != null ||
+              devicesTop: DevicesTop(
+                openSensors: (pContext) => Navigator.of(
+                  pContext,
+                ).push(MaterialPageRoute<void>(builder: (_) => _sensorsScreen())),
+                heating:
+                    widget.acController != null ||
                         widget.pelletController != null ||
-                        widget.onectaController != null)
-                      HeatingEntries(
+                        widget.onectaController != null
+                    ? HeatingEntries(
                         sensors: widget.controller,
                         saveFile: saveFileDialog,
                         ac: widget.acController,
@@ -776,9 +630,8 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
                         notifier: widget.notifier,
                         files: widget.files,
                         climTimers: widget.climTimers,
-                      ),
-                  ],
-                ),
+                      )
+                    : null,
               ),
             ),
           ),

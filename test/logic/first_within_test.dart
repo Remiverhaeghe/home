@@ -94,6 +94,7 @@ void main() {
         ..add(9)
         ..addError(StateError('Bluetooth coupé'));
       expect(await vAfterError, [9]);
+      await vFailing.close();
     });
   });
 }
