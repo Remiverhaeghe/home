@@ -19,6 +19,7 @@ import '../logic/tp357.dart' show Tp357Battery;
 import '../logic/trend.dart';
 import 'room_icons_scope.dart';
 import '../storage/background_files.dart';
+import '../storage/gateway_store.dart';
 import 'alert_icons.dart';
 import 'battery_icon.dart';
 import 'dashboard_title.dart';
@@ -103,6 +104,9 @@ class _DashboardAlertsBlockState extends State<DashboardAlertsBlock> {
   /// relecture, pour que le bloc ne clignote pas.
   List<String> _lowBatteries = const [];
 
+  /// La passerelle de la maison n'entendait aucun capteur à la dernière reprise.
+  var _gatewaySilent = false;
+
   @override
   void initState() {
     super.initState();
@@ -121,6 +125,14 @@ class _DashboardAlertsBlockState extends State<DashboardAlertsBlock> {
     final vFiles = widget.files;
     if (!widget.attention || vFiles == null) {
       return;
+    }
+    try {
+      final vSilent = (await FileGatewayStore.inFolder(vFiles.folder).load()).isSilent;
+      if (mounted && vSilent != _gatewaySilent) {
+        setState(() => _gatewaySilent = vSilent);
+      }
+    } on Object {
+      // La passerelle est un plus : sans fichier lisible, rien n'est signalé.
     }
     try {
       final vLow = lowBatterySensors(await vFiles.loadBatteries(), [
@@ -158,7 +170,8 @@ class _DashboardAlertsBlockState extends State<DashboardAlertsBlock> {
     final vAlerts = dashboardAlerts(widget.sensors, widget.house, widget.now);
     final vAttention = widget.attention;
     final vLow = vAttention ? _lowBatteries : const <String>[];
-    if (vAttention && vAlerts.isEmpty && vLow.isEmpty) {
+    final vSilent = vAttention && _gatewaySilent;
+    if (vAttention && vAlerts.isEmpty && vLow.isEmpty && !vSilent) {
       return const SizedBox.shrink(key: Key('dash-attention-none'));
     }
 
@@ -168,9 +181,26 @@ class _DashboardAlertsBlockState extends State<DashboardAlertsBlock> {
       vAttention ? vTexts.dashAttentionTitle : vTexts.dashAlertsTitle,
       pContext,
       [
-        if (vAlerts.isEmpty && vLow.isEmpty)
+        if (vAlerts.isEmpty && vLow.isEmpty && !vSilent)
           Text(vTexts.dashAlertsNone, key: const Key('dash-alerts-none'))
         else ...[
+          if (vSilent)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.router_outlined,
+                    size: 18,
+                    color: Theme.of(pContext).colorScheme.error,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(vTexts.dashGatewaySilent, key: const Key('dash-gateway-silent')),
+                  ),
+                ],
+              ),
+            ),
           for (final vAlert in vAlerts)
             vAttention
                 ? Padding(

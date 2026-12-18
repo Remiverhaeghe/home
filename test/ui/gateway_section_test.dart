@@ -77,4 +77,44 @@ void main() {
     await pTester.pumpAndSettle();
     expect(find.text('Pas de réponse : jeton refusé par la passerelle.'), findsOneWidget);
   });
+
+  testWidgets('le dernier tour de la passerelle est dit, la passerelle muette en alerte', (
+    pTester,
+  ) async {
+    final vNow = DateTime(2026, 12, 18, 12);
+    final vStore = MemoryGatewayStore(
+      Gateway(
+        host: '192.168.1.40',
+        token: 'abcdefgh',
+        lastSync: vNow,
+        state: const GatewayState(heard: 3, total: 4),
+      ),
+    );
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: GatewaySection(store: vStore, link: _StatusLink()),
+        ),
+      ),
+    );
+    await pTester.pumpAndSettle();
+    expect(find.text('Au dernier tour : 3 capteur(s) entendu(s) sur 4.'), findsOneWidget);
+
+    vStore.saved = Gateway(
+      host: '192.168.1.40',
+      token: 'abcdefgh',
+      lastSync: vNow,
+      state: const GatewayState(heard: 0, total: 4),
+    );
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: GatewaySection(key: UniqueKey(), store: vStore, link: _StatusLink()),
+        ),
+      ),
+    );
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('gateway-heard')), findsOneWidget);
+    expect(find.textContaining('n\'entend plus aucun capteur'), findsOneWidget);
+  });
 }

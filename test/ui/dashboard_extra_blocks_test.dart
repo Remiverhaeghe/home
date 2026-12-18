@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:home/logic/gateway.dart';
 import 'package:home/logic/house.dart';
 import 'package:home/logic/pellet.dart';
 import 'package:home/logic/reading.dart';
@@ -9,6 +10,7 @@ import 'package:home/logic/room_link.dart';
 import 'package:home/logic/site_budget.dart';
 import 'package:home/logic/tp357.dart';
 import 'package:home/storage/background_files.dart';
+import 'package:home/storage/gateway_store.dart';
 import 'package:home/ui/dashboard_extra_blocks.dart';
 
 import '../support/localized.dart';
@@ -69,6 +71,48 @@ void main() {
 
     expect(find.byKey(const Key('dash-attention')), findsOneWidget);
     expect(find.byKey(const Key('dash-battery-Salon')), findsOneWidget);
+  });
+
+  testWidgets('à surveiller : une passerelle muette est signalée, une qui entend non', (
+    pTester,
+  ) async {
+    final vFolder = Directory.systemTemp.createTempSync('home_dash_gateway');
+    addTearDown(() => vFolder.deleteSync(recursive: true));
+    final vFiles = BackgroundFiles(vFolder);
+    final vFine = Sensor(
+      name: 'Salon',
+      readings: [Reading(at: vNow, temp: 20, humidity: 50)],
+    );
+    Future<void> show(GatewayState pState) async {
+      await pTester.runAsync(
+        () => FileGatewayStore.inFolder(
+          vFolder,
+        ).save(Gateway(host: '192.168.1.40', token: 'abcdefgh', lastSync: vNow, state: pState)),
+      );
+      await pTester.pumpWidget(
+        page(
+          DashboardAlertsBlock(
+            key: UniqueKey(),
+            attention: true,
+            sensors: [vFine],
+            house: const House(),
+            now: vNow,
+            files: vFiles,
+          ),
+        ),
+      );
+      for (var vTry = 0; vTry < 20; vTry++) {
+        await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await pTester.pump();
+      }
+    }
+
+    await show(const GatewayState(heard: 2, total: 2));
+    expect(find.byKey(const Key('dash-gateway-silent')), findsNothing);
+
+    await show(const GatewayState(heard: 0, total: 2));
+    expect(find.byKey(const Key('dash-gateway-silent')), findsOneWidget);
+    expect(find.byKey(const Key('dash-attention')), findsOneWidget);
   });
 
   testWidgets('à surveiller : pile pleine, rien à signaler', (pTester) async {
