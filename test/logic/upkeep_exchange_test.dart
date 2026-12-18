@@ -53,7 +53,7 @@ void main() {
 
   group('fichier de Jalon', () {
     final vNow = DateTime(2026, 12, 18);
-    String file(List<Map<String, Object?>> pItems, {String pSource = 'jalon'}) =>
+    String file(List<Object?> pItems, {String pSource = 'jalon'}) =>
         jsonEncode({'format': 'jalon-echeances', 'version': 1, 'source': pSource, 'items': pItems});
 
     test('un entretien de Jalon devient un rappel, un nom connu est laissé', () {
