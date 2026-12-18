@@ -236,7 +236,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [ ] Maison : moins de texte, plus de pictogrammes, de pastilles et de chiffres ; écrans à reprendre à relever avec Rémi (fait : lignes des pièces, écarts dans une pièce, confort sur 7 jours, analyses repliées, échanges avec Atelier repliés, fiche d'un capteur condensée ; reste : liste des sondes)
 - [x] Tuiles chiffrées au lieu de phrases : fiche du capteur (dans le temps, tendances, analyses sur 30 jours, air et capteur), bilan du chauffage (mois, lectures croisées, saisons et détails), conseils de la météo, santé du relevé et signal, séchage et indices des courbes ; tenue en chaleur d'une pièce notée sur 5 et rapportée à la température de dehors
 - [x] Accueil : interrupteur marche et arrêt par clim dans « En marche » ; partout, la température d'un appareil dit d'où elle vient (modèle du capteur, sonde de la clim, poêle) et de quand elle date
-- [ ] Revue de code, suite : rapport PDF en anglais, erreurs silencieuses tracées, app.dart allégé (tâches de reprise, garde d'accès, haut de l'onglet Appareils sortis) et lints renforcés (tâches oubliées, flux refermés), test de la clé d'archive fiabilisé ; reste : fichiers d'arrière-plan regroupés par domaine (avec reprise des anciens)
+- [x] Revue de code, suite : rapport PDF en anglais, erreurs silencieuses tracées, app.dart allégé (tâches de reprise, garde d'accès, haut de l'onglet Appareils sortis) et lints renforcés (tâches oubliées, flux refermés), test de la clé d'archive fiabilisé , réglages d'arrière-plan réunis dans `reglages-arriere-plan.json` (quatorze petits fichiers repris puis effacés au premier usage)
 
 ## Maison vivante (5 décembre 2026)
 
@@ -312,3 +312,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [ ] Mauvaise page en ouvrant un capteur depuis l'onglet Appareils : à revoir sur capture d'écran
 - [ ] Trous dans les courbes : le téléphone hors de portée des capteurs ne peut pas les lire ; tour d'arrière-plan allégé quand aucun capteur n'est entendu, relais à la maison à décider
 - [x] Entretien de Jalon lu par Home : le fichier `jalon-echeances` ajoute ses entretiens aux rappels, sans doubler ceux déjà là
+- [ ] Trous dans les courbes : le téléphone hors de portée des capteurs ne peut pas les lire ; tour d'arrière-plan allégé quand aucun capteur n'est entendu
+- [x] Passerelle de la maison sur Arduino UNO Q : relève les capteurs toutes les 5 minutes, garde 60 jours, Home reprend ses relevés au retour dans l'appli et à chaque tour d'arrière-plan (`tool/uno_q`, réglage dans Réglages)
+- [x] Trous dans les courbes : le téléphone hors de portée des capteurs ne peut pas les lire ; quand un tour n'a rien lu et que l'écoute n'entend aucun capteur, un seul capteur est essayé, à tour de rôle (environ 35 s au lieu de 145 s toutes les 5 minutes)
+- [ ] Passerelle à la maison (Arduino UNO Q) qui écoute les capteurs en continu, relevés repris par Home sur le Wi-Fi

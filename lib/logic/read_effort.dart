@@ -22,3 +22,24 @@ class ReadEffort {
 ReadEffort readEffort(int pMisses) => pMisses >= reducedEffortAfter
     ? const ReadEffort(tries: 1, wait: Duration(seconds: 35), quickRetry: false)
     : const ReadEffort(tries: 2, wait: Duration(seconds: 30), quickRetry: true);
+
+/// Capteurs à essayer dans ce tour, par rang. Quand le tour précédent n'a lu aucun capteur et que
+/// l'écoute n'en entend aucun ([pHeard] à 0), le téléphone est sans doute loin de la maison : un
+/// seul capteur est essayé, à tour de rôle selon [pRound], au lieu de tous (vu le 17 décembre 2026 :
+/// quatre connexions vaines de 35 s toutes les 5 minutes pendant dix heures). Dès qu'il répond, le
+/// tour suivant les reprend tous. Sans écoute ([pHeard] null), rien n'est retranché.
+List<int> ranksToTry(
+  int pCount, {
+  required bool pAllMissedBefore,
+  required int? pHeard,
+  required int pRound,
+}) {
+  if (pCount == 0) {
+    return const [];
+  }
+  if (pAllMissedBefore && pHeard == 0) {
+    return [pRound % pCount];
+  }
+
+  return [for (var vRank = 0; vRank < pCount; vRank++) vRank];
+}

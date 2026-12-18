@@ -35,6 +35,7 @@ L'appli et le service d'arrière-plan sont deux processus : ils se parlent seule
 | `commandes_natives.jsonl` | Kotlin, notification | service ou appli | demandes « absent » et « retour » (voir `lib/storage/native_inbox.dart`) |
 | `vacances.json` | appli ou service | tuile Kotlin | absence en cours, lue pour l'état de la tuile |
 | `sante-releves.json` | service | appli | réussite de chaque tour par capteur |
+| `reglages-arriere-plan.json` | appli | service | réglages du relevé (résumés, bilans, historique planifié, heures silencieuses, rythme, mode, dossier d'échange), un par clé ; reprend au premier usage les anciens petits fichiers du même nom (`lib/storage/settings_group.dart`) |
 | `journal-detail.txt` | les deux | appli | journal détaillé, filtrable |
 | `home-releves-<id>.json`, `home-alertes-<id>.jsonl` | téléphone relais | autre téléphone | dossier d'échange synchronisé (voir `docs/decisions.md`) |
 
