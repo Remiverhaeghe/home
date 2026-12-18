@@ -136,7 +136,7 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
         children: [
           Text(vTexts.detailReadings(sensor.readings.length), style: vTheme.bodySmall),
           AnalysisSection(readings: sensor.readings, outdoor: widget.outdoor),
@@ -160,13 +160,13 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
               others: widget.others,
               house: widget.house,
             ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           DashboardTitle(icon: Icons.show_chart, text: vTexts.chartDetailTitle),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           ReadingsChart(readings: sensor.readings, outdoor: widget.outdoor),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
           DashboardTitle(icon: Icons.bar_chart, text: vTexts.detailChartTitle),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           if (vDays.length < 2)
             Text(vTexts.detailNotEnough)
           else ...[

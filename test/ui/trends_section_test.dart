@@ -156,9 +156,10 @@ void main() {
     );
     expect(find.byKey(const Key('ranking-hint')), findsOneWidget);
     expect(find.byKey(const Key('dew-Cave')), findsOneWidget);
-    expect(find.textContaining('de la buée est possible'), findsOneWidget);
+    expect(find.textContaining('Buée possible'), findsOneWidget);
     expect(find.byKey(const Key('degree-days')), findsOneWidget);
-    expect(find.textContaining('30 sur 3 jours'), findsOneWidget);
+    expect(find.textContaining('30 degrés-jours sur 3 jours'), findsOneWidget);
+    expect(find.text('10 °C par jour'), findsOneWidget);
   });
 
   testWidgets('sans relevé, la section des pièces reste vide', (pTester) async {
@@ -206,8 +207,8 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('mold-Bain')), findsOneWidget);
-    expect(find.textContaining(' h à 70 %'), findsOneWidget);
+    expect(find.textContaining('à 70 % d\'humidité'), findsOneWidget);
     expect(find.byKey(const Key('trend-Bain')), findsOneWidget);
-    expect(find.textContaining('(-100 points)'), findsOneWidget);
+    expect(find.textContaining('-100 pts'), findsOneWidget);
   });
 }

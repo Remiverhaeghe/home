@@ -65,6 +65,7 @@ class DashboardScreen extends StatelessWidget {
     this.budget,
     this.planController,
     this.onAllOff,
+    this.allOn,
     this.onScene,
     this.deviceInfos,
     this.commands,
@@ -93,6 +94,9 @@ class DashboardScreen extends StatelessWidget {
 
   /// Éteint les clims et le poêle en marche (actions rapides) ; renvoie les commandes échouées.
   final Future<int> Function()? onAllOff;
+
+  /// « Tout mettre en marche » des actions rapides ; rien sans clim.
+  final AllOnAction? allOn;
 
   /// Joue la scène d'une pièce (actions rapides) ; renvoie les commandes échouées.
   final Future<int> Function(String pRoom, PlanScene pScene)? onScene;
@@ -240,6 +244,7 @@ class DashboardScreen extends StatelessWidget {
         pellet: pelletController,
         housePlan: housePlan,
         onAllOff: onAllOff,
+        allOn: allOn,
         onScene: onScene,
       ),
       DashBlock.running => DashboardRunningBlock(
@@ -249,6 +254,7 @@ class DashboardScreen extends StatelessWidget {
         onSetpoint: commands == null ? null : (pInfo, pValue) => commands!.setpoint(pInfo, pValue),
         canPower: commands?.canPower,
         onPower: commands == null ? null : (pInfo, {required on}) => commands!.power(pInfo, on: on),
+        onRefresh: onRefresh,
       ),
       DashBlock.ac => DashboardAcBlock(
         units: acController?.units ?? const [],

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../logic/daikin.dart';
 import '../logic/house.dart';
 import '../logic/house_plan.dart';
 import '../logic/onecta.dart';
@@ -156,6 +157,33 @@ class PlanCommands {
     var rFailed = 0;
     for (final vInfo in pInfos) {
       if (canPower(vInfo) && !await power(vInfo, on: on)) {
+        rFailed++;
+      }
+    }
+
+    return rFailed;
+  }
+
+  /// « Tout mettre en marche » : allume chaque clim de la liste en chauffage à [pValue]. Le poêle
+  /// et les relais ne sont pas touchés. Renvoie le nombre de clims dont une commande a échoué.
+  Future<int> heatAll(List<PlanDeviceInfo> pInfos, double pValue) async {
+    var rFailed = 0;
+    for (final vInfo in pInfos) {
+      if (!canPower(vInfo)) {
+        continue;
+      }
+      final vOk = switch (vInfo.kind) {
+        PlanDeviceKind.clim =>
+          await ac!.setPower(vInfo.ref, pOn: true) &&
+              await ac!.setMode(vInfo.ref, DaikinMode.heat) &&
+              await ac!.setSetpoint(vInfo.ref, pValue),
+        PlanDeviceKind.onecta =>
+          await onecta!.setPower(_clim(vInfo)!, pOn: true) &&
+              await onecta!.setMode(_clim(vInfo)!, OnectaMode.heating) &&
+              await onecta!.setSetpoint(_clim(vInfo)!, pValue),
+        _ => true,
+      };
+      if (!vOk) {
         rFailed++;
       }
     }

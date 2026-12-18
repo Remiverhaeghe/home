@@ -63,6 +63,7 @@ import 'ui/first_run_screen.dart';
 import 'state/dashboard_prefs_controller.dart';
 import 'state/window_rules_controller.dart';
 import 'ui/app_shell.dart';
+import 'ui/dashboard_quick_block.dart';
 import 'ui/dashboard_screen.dart';
 import 'ui/heating_entries.dart';
 import 'ui/icon_badge.dart';
@@ -344,6 +345,24 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
       for (final vInfo in runningHeaters(_deviceInfos()))
         if (vCommands.canPower(vInfo)) vInfo,
     ], on: false);
+  }
+
+  /// Actions rapides : « Tout mettre en marche », les clims en chauffage à la consigne choisie,
+  /// gardée avec celle du bouton « Allumer à » des clims. Rien sans clim.
+  AllOnAction? _allOn() {
+    final vOnecta = widget.onectaController;
+    if (widget.acController == null && vOnecta == null) {
+      return null;
+    }
+
+    return AllOnAction(
+      run: (pValue) => _commands().heatAll([
+        for (final vInfo in _deviceInfos())
+          if (vInfo.kind == PlanDeviceKind.clim || vInfo.kind == PlanDeviceKind.onecta) vInfo,
+      ], pValue),
+      target: () => vOnecta?.quickSetpoint ?? onectaQuickSetpoint,
+      saveTarget: vOnecta?.setQuickSetpoint,
+    );
   }
 
   /// Actions rapides : joue la scène d'une pièce sur les appareils posés dans cette pièce.
@@ -699,6 +718,7 @@ class _HomeAppState extends State<HomeApp> with WidgetsBindingObserver {
               budget: widget.budget,
               planController: widget.planController,
               onAllOff: _allOff,
+              allOn: _allOn(),
               onScene: _runRoomScene,
               deviceInfos: _deviceInfos,
               commands: _commands(),

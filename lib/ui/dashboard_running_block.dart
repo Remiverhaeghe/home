@@ -5,6 +5,7 @@ import '../logic/house_plan.dart';
 import '../logic/plan_devices.dart';
 import '../logic/probe_gap.dart';
 import '../logic/plan_scenes.dart';
+import 'dashboard_refresh_button.dart';
 import 'dashboard_title.dart';
 import 'temp_origin_text.dart';
 import 'units_scope.dart';
@@ -21,6 +22,7 @@ class DashboardRunningBlock extends StatelessWidget {
     this.onSetpoint,
     this.canPower,
     this.onPower,
+    this.onRefresh,
     this.clock = DateTime.now,
   });
 
@@ -44,6 +46,9 @@ class DashboardRunningBlock extends StatelessWidget {
 
   /// Heure de référence de l'âge des mesures ; remplacée dans les tests.
   final DateTime Function() clock;
+
+  /// Relit tout de suite les clims, le poêle et les capteurs ; sans lui, pas de bouton.
+  final Future<void> Function()? onRefresh;
 
   static bool _isClim(PlanDeviceInfo pInfo) =>
       pInfo.kind == PlanDeviceKind.clim || pInfo.kind == PlanDeviceKind.onecta;
@@ -121,64 +126,102 @@ class DashboardRunningBlock extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            DashboardTitle(icon: Icons.power_settings_new, text: vTexts.dashRunningTitle),
+            DashboardTitle(
+              icon: Icons.power_settings_new,
+              text: vTexts.dashRunningTitle,
+              trailing: onRefresh == null
+                  ? null
+                  : DashboardRefreshButton(
+                      onRefresh: onRefresh!,
+                      buttonKey: const Key('dash-running-refresh'),
+                    ),
+            ),
             const SizedBox(height: 8),
             if (vRunning.isEmpty) Text(vTexts.dashRunningNone, key: const Key('dash-running-none')),
             for (final vInfo in vRunning)
-              Row(
+              Padding(
                 key: Key('dash-running-${vInfo.ref}'),
-                children: [
-                  Icon(
-                    vInfo.kind == PlanDeviceKind.stove
-                        ? Icons.local_fire_department
-                        : Icons.ac_unit,
-                    size: 20,
-                    color: Theme.of(pContext).colorScheme.primary,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Le nom a toute la largeur : il tient sur une ligne, les réglages passent dessous
+                    Row(
                       children: [
-                        Text(vInfo.name),
-                        if (vInfo.temp != null)
-                          TempOriginLine(
-                            key: Key('dash-running-${vInfo.ref}-room'),
-                            info: vInfo,
-                            temp: vUnits.temp(vInfo.temp!),
-                            now: vNow,
+                        Icon(
+                          vInfo.kind == PlanDeviceKind.stove
+                              ? Icons.local_fire_department
+                              : Icons.ac_unit,
+                          size: 20,
+                          color: Theme.of(pContext).colorScheme.primary,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            vInfo.name,
+                            key: Key('dash-running-${vInfo.ref}-name'),
+                            style: Theme.of(pContext).textTheme.titleSmall,
                           ),
-                        if (vGaps[vInfo.ref] case final vGap?)
+                        ),
+                        if (_switchable(vInfo)) _switch(pContext, vTexts, vInfo),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        const SizedBox(width: 28),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (vInfo.temp != null)
+                                TempOriginLine(
+                                  key: Key('dash-running-${vInfo.ref}-room'),
+                                  info: vInfo,
+                                  temp: vUnits.temp(vInfo.temp!),
+                                  now: vNow,
+                                ),
+                              if (vGaps[vInfo.ref] case final vGap?)
+                                Text(
+                                  vTexts.dashRunningGap(
+                                    vUnits.temp(vGap.probe),
+                                    vUnits.temp(vGap.sensor),
+                                  ),
+                                  key: Key('dash-running-${vInfo.ref}-gap'),
+                                  style: Theme.of(pContext).textTheme.bodySmall,
+                                ),
+                            ],
+                          ),
+                        ),
+                        if (vInfo.target != null && (canAdjust?.call(vInfo) ?? false)) ...[
+                          IconButton(
+                            key: Key('dash-running-${vInfo.ref}-lower'),
+                            tooltip: vTexts.acLower,
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.remove),
+                            onPressed: () =>
+                                _change(pContext, vTexts, vInfo, -(stepOf?.call(vInfo) ?? 0.5)),
+                          ),
                           Text(
-                            vTexts.dashRunningGap(
-                              vUnits.temp(vGap.probe),
-                              vUnits.temp(vGap.sensor),
-                            ),
-                            key: Key('dash-running-${vInfo.ref}-gap'),
-                            style: Theme.of(pContext).textTheme.bodySmall,
+                            vUnits.temp(vInfo.target!),
+                            key: Key('dash-running-${vInfo.ref}-target'),
+                          ),
+                          IconButton(
+                            key: Key('dash-running-${vInfo.ref}-raise'),
+                            tooltip: vTexts.acRaise,
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.add),
+                            onPressed: () =>
+                                _change(pContext, vTexts, vInfo, stepOf?.call(vInfo) ?? 0.5),
+                          ),
+                        ] else if (vInfo.target != null)
+                          Text(
+                            vUnits.temp(vInfo.target!),
+                            key: Key('dash-running-${vInfo.ref}-target'),
                           ),
                       ],
                     ),
-                  ),
-                  if (vInfo.target != null && (canAdjust?.call(vInfo) ?? false)) ...[
-                    IconButton(
-                      key: Key('dash-running-${vInfo.ref}-lower'),
-                      tooltip: vTexts.acLower,
-                      icon: const Icon(Icons.remove),
-                      onPressed: () =>
-                          _change(pContext, vTexts, vInfo, -(stepOf?.call(vInfo) ?? 0.5)),
-                    ),
-                    Text(vUnits.temp(vInfo.target!), key: Key('dash-running-${vInfo.ref}-target')),
-                    IconButton(
-                      key: Key('dash-running-${vInfo.ref}-raise'),
-                      tooltip: vTexts.acRaise,
-                      icon: const Icon(Icons.add),
-                      onPressed: () => _change(pContext, vTexts, vInfo, stepOf?.call(vInfo) ?? 0.5),
-                    ),
-                  ] else if (vInfo.target != null)
-                    Text(vUnits.temp(vInfo.target!), key: Key('dash-running-${vInfo.ref}-target')),
-                  if (_switchable(vInfo)) _switch(pContext, vTexts, vInfo),
-                ],
+                  ],
+                ),
               ),
             if (vStopped.isNotEmpty) ...[
               const SizedBox(height: 12),

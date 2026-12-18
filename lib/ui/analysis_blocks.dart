@@ -18,29 +18,31 @@ class AnalysisCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext pContext) => Padding(
-    padding: const EdgeInsets.only(top: 16),
+    // Cartes serrées : on en lit plusieurs d'affilée sans faire défiler pour rien
+    padding: const EdgeInsets.only(top: 8),
     child: Card(
+      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Container(
-                  width: 36,
-                  height: 36,
+                  width: 30,
+                  height: 30,
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.18),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(icon, size: 20, color: color),
+                  child: Icon(icon, size: 18, color: color),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(child: Text(title, style: Theme.of(pContext).textTheme.titleMedium)),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             ...children,
           ],
         ),

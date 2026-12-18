@@ -5,9 +5,16 @@ import '../l10n/gen/app_localizations.dart';
 /// Bouton de l'accueil qui relit les sondes des clims tout de suite, avec une roue tant que la
 /// lecture dure et un mot quand elle est finie.
 class DashboardRefreshButton extends StatefulWidget {
-  const DashboardRefreshButton({super.key, required this.onRefresh});
+  const DashboardRefreshButton({
+    super.key,
+    required this.onRefresh,
+    this.buttonKey = const Key('dash-refresh'),
+  });
 
   final Future<void> Function() onRefresh;
+
+  /// Clé du bouton, pour le retrouver dans les tests.
+  final Key buttonKey;
 
   @override
   State<DashboardRefreshButton> createState() => _DashboardRefreshButtonState();
@@ -34,7 +41,7 @@ class _DashboardRefreshButtonState extends State<DashboardRefreshButton> {
 
   @override
   Widget build(BuildContext pContext) => IconButton(
-    key: const Key('dash-refresh'),
+    key: widget.buttonKey,
     tooltip: AppLocalizations.of(pContext).dashRefresh,
     onPressed: _busy ? null : _run,
     icon: _busy
