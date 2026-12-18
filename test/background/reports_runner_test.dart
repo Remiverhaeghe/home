@@ -5,6 +5,7 @@ import 'package:home/background/reports_runner.dart';
 import 'package:home/logic/house.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/storage/background_files.dart';
+import 'package:home/storage/settings_group.dart';
 import 'package:home/storage/file_sensor_store.dart';
 import 'package:home/storage/house_store.dart';
 import 'package:home/storage/weather_store.dart';
@@ -136,7 +137,7 @@ void main() {
 
     expect(await run(), 0);
 
-    File('${vFolder.path}/bilan_soir_heure.txt').writeAsStringSync('abc');
+    await SettingsGroup(vFolder).put('bilan_soir_heure.txt', 'abc');
     expect(await vFiles.eveningStartHour(), 20);
   });
 

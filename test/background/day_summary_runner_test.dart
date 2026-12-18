@@ -5,6 +5,7 @@ import 'package:home/background/day_summary_runner.dart';
 import 'package:home/logic/house.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/storage/background_files.dart';
+import 'package:home/storage/settings_group.dart';
 import 'package:home/storage/file_sensor_store.dart';
 import 'package:home/storage/house_store.dart';
 
@@ -65,10 +66,10 @@ void main() {
   });
 
   test('une heure illisible ramène à 8 h', () async {
-    File('${vFolder.path}/resume_heure.txt').writeAsStringSync('abc');
+    await SettingsGroup(vFolder).put('resume_heure.txt', 'abc');
 
     expect(await vFiles.summaryStartHour(), 8);
-    File('${vFolder.path}/resume_heure.txt').writeAsStringSync('30');
+    await SettingsGroup(vFolder).put('resume_heure.txt', '30');
     expect(await vFiles.summaryStartHour(), 8);
   });
 
