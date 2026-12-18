@@ -1,0 +1,16 @@
+# Lance la passerelle au démarrage de l'UNO Q et la relance si elle s'arrête.
+# Installation : voir docs/passerelle-uno-q.md
+[Unit]
+Description=Passerelle des capteurs de Home
+After=network-online.target bluetooth.target
+Wants=network-online.target
+
+[Service]
+User=arduino
+WorkingDirectory=/home/arduino/passerelle
+ExecStart=/home/arduino/passerelle/env/bin/python /home/arduino/passerelle/passerelle_capteurs.py --dossier /home/arduino/passerelle
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

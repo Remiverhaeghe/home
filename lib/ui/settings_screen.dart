@@ -20,6 +20,9 @@ import 'entry_card.dart';
 import 'theme.dart';
 import 'about_settings_section.dart';
 import 'window_rules_section.dart';
+import '../net/gateway_link.dart';
+import '../storage/gateway_store.dart';
+import 'gateway_section.dart';
 
 /// Onglet Réglages : tout ce qui se règle (service de relevé, échange, accès, journal des réglages,
 /// journal détaillé). « À propos » ne garde que la version, les nouveautés et le rapport.
@@ -35,6 +38,8 @@ class SettingsScreen extends StatelessWidget {
     this.access,
     this.windowRules,
     this.logs,
+    this.gatewayStore,
+    this.gatewayLink,
   });
 
   final Future<bool> Function(String pFileName, Uint8List pBytes) saveFile;
@@ -50,6 +55,10 @@ class SettingsScreen extends StatelessWidget {
 
   /// Écran des journaux ; quand il est fourni, les journaux n'ont qu'une entrée ici.
   final WidgetBuilder? logs;
+
+  /// Passerelle de la maison ; le fichier et le vrai lien quand ils ne sont pas fournis (tests).
+  final GatewayStore? gatewayStore;
+  final GatewayLink? gatewayLink;
 
   @override
   Widget build(BuildContext pContext) {
@@ -88,6 +97,11 @@ class SettingsScreen extends StatelessWidget {
             AboutRecoverySection(files: vFiles),
             const SizedBox(height: 24),
             AboutExchangeSection(files: vFiles, detail: detail),
+            const SizedBox(height: 24),
+            GatewaySection(
+              store: gatewayStore ?? FileGatewayStore.inFolder(vFiles.folder),
+              link: gatewayLink ?? HttpGatewayLink(detail: detail),
+            ),
           ],
           if (windowRules case final WindowRulesController vWindow) ...[
             const SizedBox(height: 24),

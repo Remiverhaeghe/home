@@ -14,6 +14,9 @@ import '../logic/link_stuck.dart';
 import '../logic/low_battery.dart';
 import '../logic/pending_readings.dart';
 import '../logic/read_effort.dart';
+import '../net/gateway_link.dart';
+import '../state/gateway_sync.dart';
+import '../storage/gateway_store.dart';
 import '../logic/read_health.dart';
 import '../logic/read_outage.dart';
 import '../logic/reading.dart';
@@ -545,6 +548,23 @@ class ReadingsTaskHandler extends TaskHandler {
     }
   }
 
+  /// Reprend les relevés de la passerelle de la maison, quand elle est réglée ; ne lève jamais.
+  Future<void> _gateway(
+    Directory pFolder,
+    BackgroundFiles pFiles,
+    List<FollowedDevice> pDevices,
+    DetailLog pDetail,
+  ) async {
+    await syncGateway(
+      pStore: FileGatewayStore.inFolder(pFolder),
+      pLink: HttpGatewayLink(detail: pDetail),
+      pFiles: pFiles,
+      pKnown: {for (final vDevice in pDevices) vDevice.name},
+      pNow: DateTime.now(),
+      pDetail: pDetail,
+    );
+  }
+
   /// Écoute les annonces des capteurs et en note le contenu brut : c'est ce qui dira si la mesure ou
   /// la pile y figurent, donc si une lecture sans connexion est possible.
   /// Renvoie le nombre de capteurs entendus, null sans écoute ce tour-ci ou si elle a échoué.
@@ -715,6 +735,7 @@ class ReadingsTaskHandler extends TaskHandler {
       await _reports(vFolder, vDetail);
       await _history(vFiles, vDevices, vDetail);
       await _catchUpHistory(vFolder, vFiles, vDevices, vDetail);
+      await _gateway(vFolder, vFiles, vDevices, vDetail);
       await _widget(vFolder, vDetail);
       await vDetail.note('tour', 'fin après ${DateTime.now().difference(vStart).inSeconds} s');
     } finally {

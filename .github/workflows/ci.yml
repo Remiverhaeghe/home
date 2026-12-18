@@ -51,6 +51,7 @@ jobs:
           python3 -m unittest discover -s tool -p "test_taille*.py"
           python3 -m unittest discover -s tool -p "test_mutations.py"
           python3 -m unittest discover -s tool -p "test_couverture*.py"
+          python3 -m unittest discover -s tool/uno_q -p "test_passerelle*.py"
           python3 tool/taille_fichiers.py
 
       - name: Analyse du code
