@@ -1,0 +1,1 @@
+Rappels d'entretien : « Ajouter l'entretien d'un fichier Jalon » relit le fichier d'échéances de Jalon (ou d'Atelier) et ajoute ses entretiens qui reviennent aux rappels de Home, à partir de leur dernier passage ; un rappel du même nom déjà présent n'est pas touché.

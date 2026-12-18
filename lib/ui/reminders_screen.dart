@@ -22,11 +22,15 @@ class RemindersScreen extends StatefulWidget {
     required this.files,
     this.clock = DateTime.now,
     this.saveFile = saveFileDialog,
+    this.pickFile = pickTextFile,
   });
 
   final BackgroundFiles files;
   final DateTime Function() clock;
   final FileSaver saveFile;
+
+  /// Choix du fichier d'échéances de Jalon ; remplacé par un faux dans les tests.
+  final Future<String?> Function() pickFile;
 
   @override
   State<RemindersScreen> createState() => _RemindersScreenState();
@@ -107,6 +111,29 @@ class _RemindersScreenState extends State<RemindersScreen> {
     return vLeft == 0 ? pTexts.remindersToday : pTexts.remindersIn(vLeft);
   }
 
+  /// Ajoute l'entretien d'un fichier de Jalon (ou d'Atelier) aux rappels, sans doubler ceux déjà là.
+  Future<void> _importJalon(BuildContext pContext) async {
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vTexts = AppLocalizations.of(pContext);
+    final vText = await widget.pickFile();
+    if (vText == null || !mounted) {
+      return;
+    }
+    final vCurrent = _reminders ?? const <Reminder>[];
+    final vPlan = planUpkeepImport(vText, vCurrent, widget.clock());
+    if (vPlan == null) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.remindersImportInvalid)));
+
+      return;
+    }
+    if (vPlan.added.isNotEmpty) {
+      await _store([...vCurrent, ...vPlan.added]);
+    }
+    vMessenger.showSnackBar(
+      SnackBar(content: Text(vTexts.remindersImported(vPlan.added.length, vPlan.known))),
+    );
+  }
+
   Future<void> _shareJalon(BuildContext pContext, List<Reminder> pReminders) async {
     final vMessenger = ScaffoldMessenger.of(pContext);
     final vTexts = AppLocalizations.of(pContext);
@@ -129,6 +156,12 @@ class _RemindersScreenState extends State<RemindersScreen> {
       appBar: AppBar(
         title: Text(vTexts.remindersTitle),
         actions: [
+          IconButton(
+            key: const Key('reminders-import-jalon'),
+            tooltip: vTexts.remindersImportJalon,
+            icon: const Icon(Icons.file_download_outlined),
+            onPressed: vReminders == null ? null : () => _importJalon(pContext),
+          ),
           IconButton(
             key: const Key('reminders-share-jalon'),
             tooltip: vTexts.remindersShareJalon,

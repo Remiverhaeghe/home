@@ -50,4 +50,42 @@ void main() {
 
     expect(vJson['items'], isEmpty);
   });
+
+  group('fichier de Jalon', () {
+    final vNow = DateTime(2026, 12, 18);
+    String file(List<Map<String, Object?>> pItems, {String pSource = 'jalon'}) => jsonEncode({
+      'format': 'jalon-echeances',
+      'version': 1,
+      'source': pSource,
+      'items': pItems,
+    });
+
+    test('un entretien de Jalon devient un rappel, un nom connu est laissé', () {
+      final vPlan = planUpkeepImport(
+        file([
+          {'id': 'jalon:1', 'family': 'upkeep', 'name': 'Chaudière', 'everyMonths': 12, 'last': '2026-05-10'},
+          {'id': 'jalon:2', 'family': 'upkeep', 'name': 'Ramonage', 'everyMonths': 12},
+          {'id': 'jalon:3', 'family': 'upkeep', 'name': 'Filtres clim', 'everyMonths': 3},
+          {'id': 'jalon:4', 'family': 'warranty', 'name': 'Lave-linge', 'warrantyMonths': 24},
+          {'id': 'jalon:5', 'family': 'upkeep', 'name': 'Sans rythme', 'everyMonths': 0},
+          'pas un élément',
+        ]),
+        [Reminder(name: 'filtres CLIM', everyDays: 90, lastDone: vNow)],
+        vNow,
+      )!;
+
+      expect(vPlan.known, 1);
+      expect(vPlan.added.map((pItem) => pItem.name), ['Chaudière', 'Ramonage']);
+      expect(vPlan.added.first.everyDays, 365);
+      expect(vPlan.added.first.lastDone, DateTime(2026, 5, 10));
+      expect(vPlan.added.last.lastDone, vNow);
+    });
+
+    test('un autre fichier ou un export de Home lui-même est refusé', () {
+      expect(planUpkeepImport('{', const [], vNow), isNull);
+      expect(planUpkeepImport('{"format": "autre"}', const [], vNow), isNull);
+      expect(planUpkeepImport(file(const [], pSource: 'home'), const [], vNow), isNull);
+      expect(planUpkeepImport(file(const []), const [], vNow)!.added, isEmpty);
+    });
+  });
 }

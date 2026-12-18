@@ -203,4 +203,32 @@ void main() {
     expect(vText, contains('"id": "home:filtres-clim"'));
     expect(find.textContaining('ouvre-le dans Jalon'), findsOneWidget);
   });
+
+  testWidgets('l\'entretien d\'un fichier Jalon s\'ajoute aux rappels', (pTester) async {
+    await pTester.pumpWidget(
+      localized(
+        RemindersScreen(
+          files: vFiles,
+          clock: () => vNow,
+          pickFile: () async => jsonEncode({
+            'format': 'jalon-echeances',
+            'version': 1,
+            'source': 'jalon',
+            'items': [
+              {'id': 'jalon:1', 'family': 'upkeep', 'name': 'Chaudière', 'everyMonths': 12},
+            ],
+          }),
+        ),
+      ),
+    );
+    await settle(pTester);
+
+    await pTester.tap(find.byKey(const Key('reminders-import-jalon')));
+    await settle(pTester);
+
+    expect(find.text('Chaudière'), findsOneWidget);
+    expect(find.text('1 entretien ajouté.'), findsOneWidget);
+    final vSaved = await pTester.runAsync(vFiles.loadReminders);
+    expect(vSaved!.single.name, 'Chaudière');
+  });
 }

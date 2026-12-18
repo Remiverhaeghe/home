@@ -311,3 +311,4 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [ ] Journée des pièces qui paraît vide : à revoir sur capture d'écran
 - [ ] Mauvaise page en ouvrant un capteur depuis l'onglet Appareils : à revoir sur capture d'écran
 - [ ] Trous dans les courbes : le téléphone hors de portée des capteurs ne peut pas les lire ; tour d'arrière-plan allégé quand aucun capteur n'est entendu, relais à la maison à décider
+- [x] Entretien de Jalon lu par Home : le fichier `jalon-echeances` ajoute ses entretiens aux rappels, sans doubler ceux déjà là
