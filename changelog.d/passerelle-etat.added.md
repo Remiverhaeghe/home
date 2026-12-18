@@ -1,0 +1,1 @@
+État de la passerelle visible dans Home : à chaque reprise, Home demande à la passerelle combien de capteurs elle a entendus depuis trois heures. Réglages → Passerelle affiche « Au dernier tour : 3 capteur(s) entendu(s) sur 4 », en rouge quand certains manquent ; si elle n'entend plus aucun capteur, « À surveiller » sur l'accueil signale « Passerelle muette ».

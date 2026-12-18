@@ -37,10 +37,29 @@ Future<int?> syncGateway({
   await pFiles.appendHistory([
     for (final vItem in vReadings) pendingLine(vItem.sensor, vItem.reading),
   ]);
-  await pStore.save(vGateway.copyWith(lastSync: pNow));
+  final vState = await _state(pLink, vGateway, pNow);
+  // Reconstruite, pas copiée : un état que la passerelle n'a pas redonné ne doit pas rester affiché
+  await pStore.save(
+    Gateway(
+      host: vGateway.host,
+      port: vGateway.port,
+      token: vGateway.token,
+      lastSync: pNow,
+      state: vState,
+    ),
+  );
   await _note(pDetail, '${vReadings.length} relevé(s) repris');
 
   return vReadings.length;
+}
+
+/// Ce que la passerelle dit d'elle-même ; null quand elle ne répond pas à cette question-là.
+Future<GatewayState?> _state(GatewayLink pLink, Gateway pGateway, DateTime pNow) async {
+  try {
+    return parseGatewayState(await pLink.status(pGateway), pNow);
+  } on Object {
+    return null;
+  }
 }
 
 Future<void> _note(DetailLog? pDetail, String pLine) async {

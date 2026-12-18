@@ -95,6 +95,17 @@ class _GatewaySectionState extends State<GatewaySection> {
                     ),
               key: const Key('gateway-state'),
             ),
+            if (vGateway.isValid && vGateway.state case final GatewayState vState) ...[
+              Text(
+                vState.isSilent
+                    ? vTexts.gatewaySilent
+                    : vTexts.gatewayState(vState.heard, vState.total),
+                key: const Key('gateway-heard'),
+                style: vGateway.isSilent || vState.isPartial
+                    ? vSmall?.copyWith(color: Theme.of(pContext).colorScheme.error)
+                    : vSmall,
+              ),
+            ],
             Wrap(
               spacing: 8,
               children: [

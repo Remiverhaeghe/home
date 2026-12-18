@@ -63,4 +63,71 @@ void main() {
     expect(parseGatewayReadings('[]', {'A'}), isEmpty);
     expect(parseGatewayReadings('{"readings": 3}', {'A'}), isEmpty);
   });
+
+  group('état de la passerelle', () {
+    final vNow = DateTime(2026, 12, 18, 12);
+    String status(List<Map<String, Object?>> pSensors) => jsonEncode({'capteurs': pSensors});
+
+    test('les capteurs entendus depuis moins de trois heures sont comptés', () {
+      final vState = parseGatewayState(
+        status([
+          {'sensor': 'A', 'count': 9, 'last': '2026-12-18T11:55:00'},
+          {'sensor': 'B', 'count': 9, 'last': '2026-12-18T08:00:00'},
+          {'sensor': 'C', 'count': 1, 'last': 'illisible'},
+          {'sensor': 'D', 'count': 1},
+        ]),
+        vNow,
+      )!;
+
+      expect(vState.total, 4);
+      expect(vState.heard, 1);
+      expect(vState.newest, DateTime(2026, 12, 18, 11, 55));
+      expect(vState.isPartial, isTrue);
+      expect(vState.isSilent, isFalse);
+    });
+
+    test('rien d\'entendu, ou aucun capteur : la passerelle est muette', () {
+      final vOld = parseGatewayState(
+        status([
+          {'sensor': 'A', 'last': '2026-12-17T08:00:00'},
+        ]),
+        vNow,
+      )!;
+      final vEmpty = parseGatewayState(status([]), vNow)!;
+
+      expect(vOld.isSilent, isTrue);
+      expect(vOld.isPartial, isFalse);
+      expect(vEmpty.isSilent, isTrue);
+      expect(vEmpty.newest, isNull);
+    });
+
+    test('une réponse qui n\'en est pas une ne donne aucun état', () {
+      expect(parseGatewayState('{', vNow), isNull);
+      expect(parseGatewayState('[]', vNow), isNull);
+      expect(parseGatewayState('{"capteurs": 3}', vNow), isNull);
+      expect(parseGatewayState('{"capteurs": [1, "x"]}', vNow)!.total, 0);
+    });
+
+    test('l\'état est écrit et relu avec le réglage, la passerelle muette est repérée', () {
+      final vGateway = Gateway(
+        host: '192.168.1.40',
+        token: 'abcdefgh',
+        lastSync: vNow,
+        state: GatewayState(heard: 0, total: 2, newest: DateTime(2026, 12, 18, 3)),
+      );
+      final vBack = parseGateway(gatewayJson(vGateway));
+
+      expect(vBack.state!.heard, 0);
+      expect(vBack.state!.total, 2);
+      expect(vBack.state!.newest, DateTime(2026, 12, 18, 3));
+      expect(vBack.isSilent, isTrue);
+      expect(parseGateway(gatewayJson(const Gateway(host: '192.168.1.40'))).state, isNull);
+      expect(Gateway(host: '192.168.1.40', token: 'abcdefgh', lastSync: vNow).isSilent, isFalse);
+      expect(
+        const Gateway(host: '192.168.1.40', token: 'abcdefgh', state: GatewayState(heard: 0, total: 1))
+            .isSilent,
+        isFalse,
+      );
+    });
+  });
 }

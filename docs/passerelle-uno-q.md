@@ -53,3 +53,7 @@ Adresse du réseau privé seulement ; le jeton n'est jamais écrit dans le journ
 
 - Les capteurs doivent être à portée de la carte : la placer au centre de la maison, ou en ajouter une seconde plus tard.
 - Pendant qu'elle est connectée à un capteur, le téléphone ne peut pas l'être : les deux se partagent les capteurs, un tour manqué de temps en temps est normal.
+
+## Savoir si elle se tait
+
+À chaque reprise, Home interroge aussi `/etat` : un capteur est « entendu » quand son dernier relevé sur la passerelle date de moins de trois heures. Réglages → Passerelle montre le résultat du dernier tour (« 3 capteur(s) entendu(s) sur 4 », en rouge s'il en manque). Quand aucun capteur n'est entendu, ou que la passerelle n'en connaît aucun, le bloc « À surveiller » de l'accueil affiche « Passerelle muette » : carte éteinte, Bluetooth bloqué ou capteurs hors de portée. L'état est celui de la dernière reprise ; il ne bouge pas tant que le téléphone n'est pas sur le Wi-Fi de la maison.
