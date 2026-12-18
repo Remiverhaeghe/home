@@ -29,8 +29,7 @@ List<MeterPoint>? parseJalonElectricity(String pText) {
     return null;
   }
   if (vDecoded is! Map<String, Object?> ||
-      vDecoded['app'] != 'jalon' ||
-      vDecoded['kind'] != 'compteurs' ||
+      vDecoded['format'] != 'jalon-compteurs' ||
       vDecoded['meters'] is! List<Object?>) {
     return null;
   }

@@ -318,8 +318,8 @@ void main() {
     expect(vStore.saved, isEmpty);
 
     vText = jsonEncode({
-      'app': 'jalon',
-      'kind': 'compteurs',
+      'format': 'jalon-compteurs',
+      'version': 1,
       'meters': [
         {
           'kind': 'electricity',

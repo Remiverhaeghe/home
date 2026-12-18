@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/jalon_meters.dart';
 
 String _file(List<Map<String, Object?>> pMeters) =>
-    jsonEncode({'app': 'jalon', 'kind': 'compteurs', 'v': 1, 'meters': pMeters});
+    jsonEncode({'format': 'jalon-compteurs', 'version': 1, 'source': 'jalon', 'meters': pMeters});
 
 Map<String, Object?> _meter(String pKind, List<List<Object>> pReadings) => {
   'id': pKind,
@@ -62,8 +62,8 @@ void main() {
     test('ce qui n\'est pas un export de compteurs de Jalon est refusé', () {
       expect(parseJalonElectricity('{'), isNull);
       expect(parseJalonElectricity('[]'), isNull);
-      expect(parseJalonElectricity('{"app":"jalon","kind":"echeances"}'), isNull);
-      expect(parseJalonElectricity('{"app":"jalon","kind":"compteurs"}'), isNull);
+      expect(parseJalonElectricity('{"format":"jalon-echeances"}'), isNull);
+      expect(parseJalonElectricity('{"format":"jalon-compteurs"}'), isNull);
     });
 
     test('les relevés gardés s\'écrivent et se relisent', () {
