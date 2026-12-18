@@ -7,6 +7,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/app.dart';
+import 'package:home/logic/house.dart';
+import 'package:home/logic/outdoor_now.dart';
+import 'package:home/logic/reading.dart';
+import 'package:home/state/weather_controller.dart';
+import 'package:home/storage/weather_store.dart';
 import 'package:home/state/house_controller.dart';
 import 'package:home/state/house_plan_controller.dart';
 import 'package:home/state/sensors_controller.dart';
@@ -14,6 +19,7 @@ import 'package:home/storage/house_plan_store.dart';
 import 'package:home/storage/house_store.dart';
 import 'package:home/storage/sensor_store.dart';
 
+import '../support/fake_weather.dart';
 import '../support/menu.dart';
 import 'demo.dart';
 
@@ -52,11 +58,14 @@ Future<void> _capture(String pName) =>
 void _done() => debugDisableShadows = true;
 
 /// [pList] ouvre la liste des capteurs, derrière la tuile « Capteurs » de l'onglet Appareils.
+const _demoPlace = HouseLocation(label: 'Maison', latitude: 50.63, longitude: 3.06);
+
 Future<void> _openApp(
   WidgetTester pTester, {
   int pTab = 1,
   DateTime? pNow,
   bool pList = false,
+  bool pWeather = false,
 }) async {
   // Écran de téléphone : 1080 × 2340 pixels
   pTester.view.physicalSize = const Size(1080, 2340);
@@ -68,8 +77,37 @@ Future<void> _openApp(
 
   final vSensors = SensorsController(MemorySensorStore(demoSensors()));
   await vSensors.load();
-  final vHouse = HouseController(MemoryHouseStore(demoHouse()));
+  // Accueil : une maison fictive située (Lille) et une météo fictive, pour montrer le soleil, la
+  // lune et le temps dehors plutôt que les invitations à les régler
+  final vHouse = HouseController(
+    MemoryHouseStore(pWeather ? demoHouse().withLocation(_demoPlace) : demoHouse()),
+  );
   await vHouse.load();
+  WeatherController? vWeather;
+  if (pWeather) {
+    final vAt = pNow ?? DateTime.now();
+    final vLink = FakeWeatherLink([
+      for (var vHour = 48; vHour >= 0; vHour--)
+        Reading(
+          at: vAt.subtract(Duration(hours: vHour)),
+          temp: 6 - (vHour % 24 - 12).abs() / 4,
+          humidity: 82,
+        ),
+    ])
+      ..conditionsNow = const OutdoorNow(
+        sky: SkyKind.partly,
+        isDay: false,
+        temp: 4.5,
+        humidity: 84,
+        apparent: 2,
+        windKmh: 12,
+        tempMin: 2,
+        tempMax: 9,
+      );
+    vWeather = WeatherController(MemoryWeatherStore(), vLink, clock: () => vAt);
+    await vWeather.setEnabled(pEnabled: true);
+    await vWeather.refresh(_demoPlace);
+  }
   final vPlan = HousePlanController(MemoryHousePlanStore());
   await vPlan.load(seed: vHouse.house);
   await pTester.pumpWidget(
@@ -78,6 +116,7 @@ Future<void> _openApp(
       controller: vSensors,
       houseController: vHouse,
       housePlan: vPlan,
+      weatherController: vWeather,
       clock: pNow == null ? DateTime.now : () => pNow,
     ),
   );
@@ -172,7 +211,7 @@ void main() {
 
   testWidgets('accueil de la maison', (pTester) async {
     // Juste après le dernier relevé de démonstration (28 novembre, 22 h) : aucun capteur muet
-    await _openApp(pTester, pTab: 0, pNow: DateTime(2026, 11, 28, 22, 20));
+    await _openApp(pTester, pTab: 0, pNow: DateTime(2026, 11, 28, 22, 20), pWeather: true);
 
     await _capture('08-accueil');
     _done();
