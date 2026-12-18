@@ -7,7 +7,7 @@ import unittest
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta
-from http.server import ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import passerelle_capteurs as p
@@ -100,6 +100,72 @@ class ServeurTest(unittest.TestCase):
             premier = p.lire_jeton(Path(dossier), None)
             self.assertEqual(p.lire_jeton(Path(dossier), None), premier)
             self.assertEqual(p.lire_jeton(Path(dossier), "donne"), "donne")
+
+
+class RecepteurFactice(BaseHTTPRequestHandler):
+    recus: list = []
+
+    def do_POST(self):  # noqa: N802
+        taille = int(self.headers.get("Content-Length", "0"))
+        RecepteurFactice.recus.append(
+            (self.path, self.headers.get("Authorization"), self.rfile.read(taille))
+        )
+        self.send_response(200)
+        self.send_header("Content-Length", "2")
+        self.end_headers()
+        self.wfile.write(b"ok")
+
+    def log_message(self, *args):
+        pass
+
+
+class EnvoiPcTest(unittest.TestCase):
+    def setUp(self):
+        RecepteurFactice.recus = []
+        self.serveur = ThreadingHTTPServer(("127.0.0.1", 0), RecepteurFactice)
+        threading.Thread(target=self.serveur.serve_forever, daemon=True).start()
+        self.dossier = tempfile.TemporaryDirectory()
+        self.chemin = Path(self.dossier.name)
+        self.releves = p.Releves(self.chemin / "r.sqlite")
+
+    def tearDown(self):
+        if self.serveur is not None:
+            self.serveur.shutdown()
+            self.serveur.server_close()
+        self.dossier.cleanup()
+
+    def _regler(self, adresse="127.0.0.1", jeton="jeton-du-pc"):
+        (self.chemin / "pont-pc.json").write_text(
+            json.dumps({"host": adresse, "port": self.serveur.server_address[1], "token": jeton}),
+            encoding="utf-8",
+        )
+
+    def test_journal_et_etat_deposes(self):
+        self._regler()
+        (self.chemin / "journal.log").write_text("tour : 4 capteur(s)\n", encoding="utf-8")
+
+        deposes = p.envoyer_journaux(self.chemin, self.releves, datetime(2026, 12, 18, 21))
+
+        self.assertEqual(deposes, 2)
+        chemins = sorted(recu[0] for recu in RecepteurFactice.recus)
+        self.assertIn("nom=passerelle-journal-20261218.txt", chemins[1])
+        self.assertTrue(all("appli=passerelle" in chemin for chemin in chemins))
+        self.assertTrue(all(recu[1] == "Bearer jeton-du-pc" for recu in RecepteurFactice.recus))
+
+    def test_sans_pc_ou_hors_reseau_prive_rien_ne_part(self):
+        self.assertEqual(p.envoyer_journaux(self.chemin, self.releves, datetime.now()), 0)
+        self._regler(adresse="8.8.8.8")
+        self.assertIsNone(p.lire_pont_pc(self.chemin))
+        self._regler(jeton="court")
+        self.assertIsNone(p.lire_pont_pc(self.chemin))
+        self.assertEqual(RecepteurFactice.recus, [])
+
+    def test_pc_eteint(self):
+        self._regler()
+        self.serveur.shutdown()
+        self.serveur.server_close()
+        self.serveur = None
+        self.assertEqual(p.envoyer_journaux(self.chemin, self.releves, datetime.now()), 0)
 
 
 if __name__ == "__main__":

@@ -33,6 +33,16 @@ Le service suppose l'utilisateur `arduino` ; changer `User` et les chemins s'il 
 
 Menu, Réglages, « Passerelle de la maison » : adresse de la carte, port et jeton, puis « Tester ». Ensuite, à chaque retour dans l'appli et à chaque tour du relevé en arrière-plan, Home demande les relevés pris depuis la dernière reprise (une semaine au plus la première fois), les range sans doublon et note la reprise dans le journal détaillé (`passerelle`).
 
+## Journaux envoyés au PC
+
+La passerelle tient son journal dans `~/passerelle/journal.log` (1 Mo, deux anciens gardés). Chaque soir à partir de 21 h, si le PC de la maison est réglé, elle y dépose ce journal et l'état des capteurs, dans `D:\diagnostics\diagnostics\passerelle`, avec le récepteur de Home (`tool/recevoir_diagnostic.py`). Le réglage tient dans `~/passerelle/pont-pc.json`, le même que dans Home :
+
+```json
+{"host": "192.168.1.20", "port": 8765, "token": "jeton affiché par le récepteur"}
+```
+
+Adresse du réseau privé seulement ; le jeton n'est jamais écrit dans le journal. Sans ce fichier, rien ne part.
+
 ## Sécurité
 
 - La passerelle ne répond qu'aux adresses du réseau privé et exige le jeton (`Authorization: Bearer …`, comparé en temps constant).

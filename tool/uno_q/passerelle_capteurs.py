@@ -21,17 +21,25 @@ import hmac
 import ipaddress
 import json
 import logging
+import logging.handlers
 import os
 import secrets
 import socket
 import sqlite3
 import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 PORT_PAR_DEFAUT = 8357
+PORT_PC_PAR_DEFAUT = 8765
+HEURE_ENVOI_PC = 21
+TAILLE_JOURNAL = 1024 * 1024
 INTERVALLE = timedelta(minutes=5)
 DUREE_RECHERCHE = 10.0
 ATTENTE_MESURE = 30.0
@@ -218,6 +226,80 @@ async def tour(releves: Releves) -> None:
         journal.info("%d relevé(s) de plus de 60 jours oublié(s)", oublies)
 
 
+def lire_pont_pc(dossier: Path) -> dict | None:
+    """Réglage du PC de la maison (`pont-pc.json` du dossier : adresse, port, jeton du récepteur
+    `recevoir_diagnostic.py`) ; None sans réglage ou pour une adresse hors du réseau privé."""
+    fichier = dossier / "pont-pc.json"
+    try:
+        reglage = json.loads(fichier.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    adresse = str(reglage.get("host", "")).strip()
+    jeton = str(reglage.get("token", "")).strip()
+    port = reglage.get("port", PORT_PC_PAR_DEFAUT)
+    if not adresse_privee(adresse) or len(jeton) < 8 or not isinstance(port, int):
+        return None
+    return {"host": adresse, "port": port, "token": jeton}
+
+
+def deposer(pont: dict, nom: str, contenu: bytes, attente: float = 10) -> None:
+    """Dépose un fichier sur le PC, dans le dossier `passerelle` du récepteur ; lève OSError."""
+    requete = urllib.request.Request(
+        f"http://{pont['host']}:{pont['port']}/depot?"
+        + urllib.parse.urlencode({"appli": "passerelle", "nom": nom}),
+        data=contenu,
+        method="POST",
+        headers={
+            "Authorization": f"Bearer {pont['token']}",
+            "Content-Type": "text/plain; charset=utf-8",
+        },
+    )
+    with urllib.request.urlopen(requete, timeout=attente) as reponse:
+        reponse.read()
+
+
+def envoyer_journaux(dossier: Path, releves: Releves, jour: datetime) -> int:
+    """Dépose le journal de la passerelle et l'état des capteurs sur le PC ; renvoie le nombre de
+    fichiers déposés, 0 sans PC réglé. Le jeton n'est jamais écrit dans le journal."""
+    pont = lire_pont_pc(dossier)
+    if pont is None:
+        return 0
+    date = jour.strftime("%Y%m%d")
+    fichiers = {
+        f"passerelle-etat-{date}.json": json.dumps(releves.etat(), ensure_ascii=False).encode(),
+    }
+    journal = dossier / "journal.log"
+    if journal.exists():
+        octets = journal.read_bytes()
+        fichiers[f"passerelle-journal-{date}.txt"] = octets[-TAILLE_JOURNAL:]
+    deposes = 0
+    for nom, contenu in fichiers.items():
+        try:
+            deposer(pont, nom, contenu)
+            deposes += 1
+        except (OSError, urllib.error.URLError) as erreur:
+            logging.getLogger("passerelle").warning(
+                "dépôt sur le PC impossible : %s", type(erreur).__name__
+            )
+            break
+    logging.getLogger("passerelle").info("%d fichier(s) déposé(s) sur le PC", deposes)
+    return deposes
+
+
+def envoi_du_soir(dossier: Path, releves: Releves, heure: int = HEURE_ENVOI_PC) -> None:
+    """Chaque jour à [heure] heures, dépose le journal sur le PC s'il est allumé."""
+    dernier = None
+    while True:
+        maintenant = datetime.now()
+        if maintenant.hour >= heure and dernier != maintenant.date():
+            dernier = maintenant.date()
+            try:
+                envoyer_journaux(dossier, releves, maintenant)
+            except Exception as erreur:  # noqa: BLE001 (l'envoi ne doit jamais arrêter la passerelle)
+                journal.warning("envoi du soir impossible : %s", type(erreur).__name__)
+        time.sleep(300)
+
+
 async def boucle(releves: Releves) -> None:
     while True:
         debut = datetime.now()
@@ -257,13 +339,23 @@ def main() -> None:
     parseur.add_argument("--port", type=int, default=PORT_PAR_DEFAUT)
     parseur.add_argument("--jeton", default=os.environ.get("HOME_PASSERELLE_JETON"))
     options = parseur.parse_args()
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
-
     options.dossier.mkdir(parents=True, exist_ok=True)
+    # Journal à l'écran (journalctl) et dans un fichier tournant, envoyé chaque soir au PC
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(message)s",
+        handlers=[
+            logging.StreamHandler(),
+            logging.handlers.RotatingFileHandler(
+                options.dossier / "journal.log", maxBytes=TAILLE_JOURNAL, backupCount=2
+            ),
+        ],
+    )
     jeton = lire_jeton(options.dossier, options.jeton)
     releves = Releves(options.dossier / "releves.sqlite")
     serveur = ThreadingHTTPServer(("0.0.0.0", options.port), fabrique_gestionnaire(releves, jeton))
     threading.Thread(target=serveur.serve_forever, daemon=True).start()
+    threading.Thread(target=envoi_du_soir, args=(options.dossier, releves), daemon=True).start()
     print(f"Passerelle prête : adresse {adresse_locale()}, port {options.port}")
     print(f"Jeton à saisir dans Home : {jeton}")
     asyncio.run(boucle(releves))
