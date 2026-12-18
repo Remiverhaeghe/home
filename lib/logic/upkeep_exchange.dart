@@ -55,3 +55,60 @@ String upkeepExportJson(List<Reminder> pReminders, DateTime pNow) {
 String _day(DateTime pDate) =>
     '${pDate.year.toString().padLeft(4, '0')}-${pDate.month.toString().padLeft(2, '0')}-'
     '${pDate.day.toString().padLeft(2, '0')}';
+
+/// Ce que donne un fichier `jalon-echeances` venu de Jalon (ou d'Atelier) : les entretiens à
+/// ajouter aux rappels, et ceux déjà présents sous le même nom, laissés tels quels.
+class UpkeepImport {
+  const UpkeepImport({this.added = const [], this.known = 0});
+
+  final List<Reminder> added;
+  final int known;
+}
+
+/// Relit un fichier `jalon-echeances` (voir docs/echange-jalon.md) : chaque entretien qui revient
+/// (`family` à `upkeep`, `everyMonths` supérieur à zéro) devient un rappel au calendrier, repartant
+/// de son dernier passage (`last`), ou de [pNow] sans passage noté. Un rappel du même nom déjà
+/// présent n'est pas touché ; les garanties ne sont pas des rappels d'entretien. Null quand ce
+/// n'est pas un fichier d'échéances, ou quand c'est un export de Home lui-même.
+UpkeepImport? planUpkeepImport(String pText, List<Reminder> pExisting, DateTime pNow) {
+  final Object? vRoot;
+  try {
+    vRoot = jsonDecode(pText);
+  } on FormatException {
+    return null;
+  }
+  if (vRoot is! Map<String, Object?> ||
+      vRoot['format'] != 'jalon-echeances' ||
+      vRoot['version'] != 1 ||
+      vRoot['source'] == 'home') {
+    return null;
+  }
+  final vKnown = {for (final vReminder in pExisting) reminderSlug(vReminder.name)};
+  final rAdded = <Reminder>[];
+  var rKnown = 0;
+  final vItems = vRoot['items'];
+  for (final vItem in vItems is List<Object?> ? vItems : const <Object?>[]) {
+    if (vItem is! Map<String, Object?> || vItem['family'] != 'upkeep') {
+      continue;
+    }
+    final vName = vItem['name'];
+    final vMonths = vItem['everyMonths'];
+    final vLast = vItem['last'];
+    if (vName is! String || vName.trim().isEmpty || vMonths is! int || vMonths <= 0) {
+      continue;
+    }
+    if (!vKnown.add(reminderSlug(vName))) {
+      rKnown++;
+      continue;
+    }
+    rAdded.add(
+      Reminder(
+        name: vName.trim(),
+        everyDays: (vMonths * _daysPerMonth).round(),
+        lastDone: (vLast is String ? DateTime.tryParse(vLast) : null) ?? pNow,
+      ),
+    );
+  }
+
+  return UpkeepImport(added: rAdded, known: rKnown);
+}
