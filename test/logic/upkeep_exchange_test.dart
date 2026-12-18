@@ -53,17 +53,19 @@ void main() {
 
   group('fichier de Jalon', () {
     final vNow = DateTime(2026, 12, 18);
-    String file(List<Map<String, Object?>> pItems, {String pSource = 'jalon'}) => jsonEncode({
-      'format': 'jalon-echeances',
-      'version': 1,
-      'source': pSource,
-      'items': pItems,
-    });
+    String file(List<Map<String, Object?>> pItems, {String pSource = 'jalon'}) =>
+        jsonEncode({'format': 'jalon-echeances', 'version': 1, 'source': pSource, 'items': pItems});
 
     test('un entretien de Jalon devient un rappel, un nom connu est laissé', () {
       final vPlan = planUpkeepImport(
         file([
-          {'id': 'jalon:1', 'family': 'upkeep', 'name': 'Chaudière', 'everyMonths': 12, 'last': '2026-05-10'},
+          {
+            'id': 'jalon:1',
+            'family': 'upkeep',
+            'name': 'Chaudière',
+            'everyMonths': 12,
+            'last': '2026-05-10',
+          },
           {'id': 'jalon:2', 'family': 'upkeep', 'name': 'Ramonage', 'everyMonths': 12},
           {'id': 'jalon:3', 'family': 'upkeep', 'name': 'Filtres clim', 'everyMonths': 3},
           {'id': 'jalon:4', 'family': 'warranty', 'name': 'Lave-linge', 'warrantyMonths': 24},
