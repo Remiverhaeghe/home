@@ -71,6 +71,10 @@ class ReadingsTaskHandler extends TaskHandler {
   /// si le Bluetooth entend encore les capteurs (panne du téléphone) ou non (capteurs muets).
   var _lastRoundAllMissed = false;
 
+  /// Tours lancés depuis le démarrage du service : choisit à tour de rôle le capteur essayé
+  /// quand le téléphone semble loin de la maison.
+  var _roundCount = 0;
+
   /// États de connexion remontés pendant le tour en cours, et tours bloqués d'affilée.
   var _connectionEvents = 0;
   var _stuckRounds = 0;
@@ -543,10 +547,11 @@ class ReadingsTaskHandler extends TaskHandler {
 
   /// Écoute les annonces des capteurs et en note le contenu brut : c'est ce qui dira si la mesure ou
   /// la pile y figurent, donc si une lecture sans connexion est possible.
-  Future<void> _listen(DetailLog pDetail, int pExpected) async {
+  /// Renvoie le nombre de capteurs entendus, null sans écoute ce tour-ci ou si elle a échoué.
+  Future<int?> _listen(DetailLog pDetail, int pExpected) async {
     if (_roundsSinceListen < _listenEvery && !_lastRoundAllMissed) {
       _roundsSinceListen++;
-      return;
+      return null;
     }
     _roundsSinceListen = 1;
     _link.onTrace = (pStep) => unawaited(pDetail.note('annonces', pStep));
@@ -556,8 +561,12 @@ class ReadingsTaskHandler extends TaskHandler {
         'annonces',
         '${vSeen.length} capteur(s) entendu(s) sur $pExpected suivi(s)',
       );
+
+      return vSeen.length;
     } on Object catch (pCaught) {
       await pDetail.note('annonces', 'écoute impossible : ${pCaught.runtimeType}');
+
+      return null;
     }
   }
 
@@ -628,10 +637,23 @@ class ReadingsTaskHandler extends TaskHandler {
         'tour',
         'début, ${vDevices.length} capteur(s) suivi(s), Bluetooth : $vRadio',
       );
-      await _listen(vDetail, vDevices.length);
+      final vHeard = await _listen(vDetail, vDevices.length);
       _connectionEvents = 0;
+      final vRanks = ranksToTry(
+        vDevices.length,
+        pAllMissedBefore: _lastRoundAllMissed,
+        pHeard: vHeard,
+        pRound: _roundCount++,
+      );
+      if (vRanks.length < vDevices.length) {
+        await vDetail.note(
+          'tour',
+          'aucun capteur entendu après un tour sans mesure : un seul essayé (capteur '
+              '${vRanks.first + 1}), sans doute loin de la maison',
+        );
+      }
       final vMissed = <int>[];
-      for (var vRank = 0; vRank < vDevices.length; vRank++) {
+      for (final vRank in vRanks) {
         // Un capteur muet depuis plusieurs tours n'a droit qu'à un essai court
         final vEffort = readEffort(_misses[vDevices[vRank].id] ?? 0);
         if (!await _tryRead(
@@ -651,7 +673,9 @@ class ReadingsTaskHandler extends TaskHandler {
         for (final vRank in vMissed)
           if (readEffort(_misses[vDevices[vRank].id] ?? 0).quickRetry) vRank,
       ];
-      if (vRetry.isNotEmpty && DateTime.now().difference(vStart) < _quickRetryBudget) {
+      if (vRetry.isNotEmpty &&
+          vRanks.length == vDevices.length &&
+          DateTime.now().difference(vStart) < _quickRetryBudget) {
         await vDetail.note('tour', 'reprise rapide de ${vRetry.length} capteur(s)');
         await Future<void>.delayed(_quickRetryPause);
         for (final vRank in vRetry) {
@@ -667,11 +691,20 @@ class ReadingsTaskHandler extends TaskHandler {
           }
         }
       }
+      // Le seul capteur essayé loin de la maison n'a pas répondu : les autres comptent manqués
+      // aussi, sinon l'interruption du relevé ne serait plus signalée
+      final vTriedMissed = vMissed.length;
+      if (vRanks.length < vDevices.length && vTriedMissed == vRanks.length) {
+        vMissed.addAll([
+          for (var vRank = 0; vRank < vDevices.length; vRank++)
+            if (!vRanks.contains(vRank)) vRank,
+        ]);
+      }
       for (final vRank in vMissed) {
         await _giveUp(vFiles, vDevices[vRank]);
       }
       _lastRoundAllMissed = vDevices.isNotEmpty && vMissed.length == vDevices.length;
-      await _watchLink(vDetail, vDevices.length, vMissed.length);
+      await _watchLink(vDetail, vRanks.length, vTriedMissed);
       await _logMisses(vFolder, vFiles, vDevices, vMissed, DateTime.now());
       await _plan(vFolder, vDetail);
       await _quota(vFolder, vDetail);
