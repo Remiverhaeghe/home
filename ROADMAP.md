@@ -300,3 +300,14 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Refroidissement de nuit ramené à un degré d'écart avec l'extérieur branché à la température extérieure archivée (fait)
 - [x] Table unique d'icônes et de couleurs pour les alertes et les états (ok, à surveiller, alerte, muet, hors ligne, pile faible)
 - [x] Liste complète des réglages de ventilation pour les modes autres qu'« auto » : journal relevé le 13 décembre, tous les modes sont listés (fait)
+
+## Retours du 18 décembre 2026
+
+- [x] Accueil : lever, coucher et durée du jour en pictogrammes ; nom de la clim sur sa propre ligne dans « En marche », réglages dessous ; bouton pour relire clims, poêle et capteurs dans le titre « En marche »
+- [x] Actions rapides : « Tout mettre en marche », les clims en chauffage à une consigne réglable (21 °C au départ, gardée avec celle du bouton « Allumer à »), le poêle n'est pas touché
+- [x] Analyses des pièces en tuiles (point de rosée, air humide, confort sur la semaine) ; degrés-jours traduits en « chauffage nécessaire », en degrés par jour
+- [x] Fiche d'un capteur : cartes d'analyse resserrées
+- [x] Coup de chaud (douche, bain, lessive ; invité, enfant malade ailleurs) depuis la carte de chaque clim, Onecta comprise, quand sa pièce est dans le plan
+- [ ] Journée des pièces qui paraît vide : à revoir sur capture d'écran
+- [ ] Mauvaise page en ouvrant un capteur depuis l'onglet Appareils : à revoir sur capture d'écran
+- [ ] Trous dans les courbes : le téléphone hors de portée des capteurs ne peut pas les lire ; tour d'arrière-plan allégé quand aucun capteur n'est entendu, relais à la maison à décider

@@ -14,6 +14,7 @@ import '../state/onecta_controller.dart';
 import '../state/plan_controller.dart';
 import '../state/sensors_controller.dart';
 import 'action_label.dart';
+import 'clim_boost_button.dart';
 import 'clim_card.dart';
 import 'onecta_fan_section.dart';
 import 'debounced_setpoint.dart';
@@ -478,6 +479,17 @@ class AcCard extends StatelessWidget {
       onQuickOn: () => _quickOn(vControl?.mode),
       onLink: (pName) => fireAndLog('capteur de la clim', controller.linkSensor(unit.host, pName)),
       onRemove: () => controller.remove(unit.host),
+      extra: plan == null
+          ? null
+          : ClimBoostButton(
+              plan: plan!,
+              host: unit.host,
+              name: unit.name,
+              apply: () async {
+                await controller.refresh();
+                await plan!.tick(DateTime.now());
+              },
+            ),
       inPlan: plan == null ? null : plan!.roomOf(unit.host) != null,
       onPlan: plan == null ? null : (pIn) => plan!.setInPlan(unit.host, pInPlan: pIn),
       planNeedsSensor: true,
@@ -534,7 +546,14 @@ class OnectaClimCard extends StatelessWidget {
     outdoor: clim.outdoorTemp,
     linkedSensor: controller.sensorLinks[clim.key],
     delay: onectaSetpointDelay,
-    extra: OnectaFanControls(clim: clim, controller: controller),
+    extra: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        OnectaFanControls(clim: clim, controller: controller),
+        // Appliqué au prochain passage du plan (cinq minutes au plus), qui garde le budget d'appels
+        if (plan != null) ClimBoostButton(plan: plan!, host: onectaHostOf(clim), name: clim.name),
+      ],
+    ),
     onPower: (pOn) => controller.setPower(clim, pOn: pOn),
     onMode: (pMode) => controller.setMode(clim, _onectaModeOf(pMode)),
     onSetpoint: (pValue) => controller.setSetpoint(clim, pValue),

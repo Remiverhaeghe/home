@@ -7,7 +7,9 @@ import '../state/house_plan_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/plan_controller.dart';
 import '../state/quick_actions.dart';
+import 'all_on_dialog.dart';
 import 'dashboard_title.dart';
+import 'units_scope.dart';
 import 'plan_pause_sheet.dart';
 import 'plan_scenarios_section.dart' show ReturnDayPicker, pickReturnDay;
 
@@ -24,6 +26,7 @@ class DashboardQuickBlock extends StatelessWidget {
     this.pellet,
     this.housePlan,
     this.onAllOff,
+    this.allOn,
     this.onScene,
     this.pickDay = pickReturnDay,
   });
@@ -36,6 +39,9 @@ class DashboardQuickBlock extends StatelessWidget {
   /// Éteint les clims et le poêle en marche ; renvoie le nombre de commandes échouées.
   final Future<int> Function()? onAllOff;
 
+  /// « Tout mettre en marche » : les clims en chauffage à une consigne choisie ; rien sans clim.
+  final AllOnAction? allOn;
+
   /// Joue la scène d'une pièce ; renvoie le nombre de commandes échouées.
   final Future<int> Function(String pRoom, PlanScene pScene)? onScene;
   final ReturnDayPicker pickDay;
@@ -46,6 +52,20 @@ class DashboardQuickBlock extends StatelessWidget {
       return;
     }
     await leaveHome(pPlan: plan!, pClock: clock, pReturnDay: vDay, pPellet: pellet);
+  }
+
+  Future<void> _allOn(BuildContext pContext, AllOnAction pAction) async {
+    final vValue = await showDialog<double>(
+      context: pContext,
+      builder: (_) => AllOnDialog(initial: pAction.target()),
+    );
+    if (vValue == null || !pContext.mounted) {
+      return;
+    }
+    await pAction.saveTarget?.call(vValue);
+    if (pContext.mounted) {
+      await _report(pContext, () => pAction.run(vValue));
+    }
   }
 
   Future<void> _report(BuildContext pContext, Future<int> Function() pCommand) async {
@@ -87,7 +107,7 @@ class DashboardQuickBlock extends StatelessWidget {
       builder: (pContext, _) {
         final vScenes = _scenes();
         final vFloors = _floorScenes();
-        if (plan == null && onAllOff == null && vScenes.isEmpty) {
+        if (plan == null && onAllOff == null && allOn == null && vScenes.isEmpty) {
           return const SizedBox.shrink();
         }
         final vAway = plan?.vacation?.isActiveAt(clock()) ?? false;
@@ -132,6 +152,15 @@ class DashboardQuickBlock extends StatelessWidget {
                     ),
                     onPressed: () => togglePlanPause(pContext, plan!, clock()),
                   ),
+                if (allOn case final vAllOn?)
+                  FilledButton.tonalIcon(
+                    key: const Key('dash-quick-on'),
+                    icon: const Icon(Icons.power_settings_new),
+                    label: Text(
+                      vTexts.dashQuickAllOnAt(UnitsScope.of(pContext).temp(vAllOn.target())),
+                    ),
+                    onPressed: () => _allOn(pContext, vAllOn),
+                  ),
                 if (onAllOff != null)
                   FilledButton.tonalIcon(
                     key: const Key('dash-quick-off'),
@@ -160,4 +189,18 @@ class DashboardQuickBlock extends StatelessWidget {
       },
     );
   }
+}
+
+/// Ce qu'il faut à « Tout mettre en marche » : la commande, la consigne gardée et son réglage.
+class AllOnAction {
+  const AllOnAction({required this.run, required this.target, this.saveTarget});
+
+  /// Allume les clims en chauffage à la consigne ; renvoie le nombre de clims en échec.
+  final Future<int> Function(double pValue) run;
+
+  /// Dernière consigne choisie (21 °C au départ).
+  final double Function() target;
+
+  /// Garde la consigne pour la fois suivante.
+  final Future<void> Function(double pValue)? saveTarget;
 }

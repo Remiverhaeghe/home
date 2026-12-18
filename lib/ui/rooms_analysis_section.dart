@@ -6,6 +6,7 @@ import '../logic/air_health.dart';
 import '../logic/house.dart';
 import '../logic/reading.dart';
 import '../logic/trends.dart';
+import 'key_tiles.dart';
 import 'room_icons_scope.dart';
 import 'theme.dart';
 import 'units_scope.dart';
@@ -116,59 +117,88 @@ class RoomsAnalysisSection extends StatelessWidget {
                 ),
               ),
           ],
+          // Des indicateurs plutôt que des phrases : une tuile par pièce, la valeur en gros
           if (vDew.isNotEmpty) ...[
             const SizedBox(height: 12),
             _head(Icons.water_drop_outlined, vColors.humidity, vTexts.roomsDewTitle, vTheme),
-            for (final vRoom in vDew)
-              _line(
-                pContext,
-                vRoom.risk ? Icons.warning_amber : Icons.check_circle_outline,
-                vRoom.risk ? Theme.of(pContext).colorScheme.error : vColors.good,
-                vRoom.risk
-                    ? vTexts.roomsDewRisk(vRoom.name, vUnits.temp(vRoom.dew))
-                    : vTexts.roomsDewLine(vRoom.name, vUnits.temp(vRoom.dew)),
-                Key('dew-${vRoom.name}'),
-                pRisk: vRoom.risk,
-              ),
+            const SizedBox(height: 6),
+            KeyTileGrid(
+              tiles: [
+                for (final vRoom in vDew)
+                  KeyTile(
+                    icon: vRoom.risk ? Icons.warning_amber : Icons.check_circle_outline,
+                    color: vRoom.risk ? Theme.of(pContext).colorScheme.error : vColors.good,
+                    label: vRoom.name,
+                    value: vUnits.temp(vRoom.dew),
+                    detail: vRoom.risk ? vTexts.roomsDewTileRisk : vTexts.roomsDewTileOk,
+                    valueKey: Key('dew-${vRoom.name}'),
+                  ),
+              ],
+            ),
           ],
           if (vMold.isNotEmpty) ...[
             const SizedBox(height: 12),
             _head(Icons.blur_on, vColors.warning, vTexts.roomsMoldTitle, vTheme),
-            for (final vRoom in vMold)
-              _line(
-                pContext,
-                vRoom.risk ? Icons.warning_amber : Icons.check_circle_outline,
-                vRoom.risk ? Theme.of(pContext).colorScheme.error : vColors.good,
-                vTexts.roomsMoldLine(vRoom.name, vNumber.format(vRoom.hours)),
-                Key('mold-${vRoom.name}'),
-                pRisk: vRoom.risk,
-              ),
+            const SizedBox(height: 6),
+            KeyTileGrid(
+              tiles: [
+                for (final vRoom in vMold)
+                  KeyTile(
+                    icon: vRoom.risk ? Icons.warning_amber : Icons.check_circle_outline,
+                    color: vRoom.risk ? Theme.of(pContext).colorScheme.error : vColors.good,
+                    label: vRoom.name,
+                    value: vTexts.roomsMoldTileValue(vNumber.format(vRoom.hours)),
+                    detail: vTexts.roomsMoldTileDetail,
+                    valueKey: Key('mold-${vRoom.name}'),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 4),
             Text(vTexts.roomsMoldHint, style: vTheme.bodySmall),
           ],
           if (vTrends.isNotEmpty) ...[
             const SizedBox(height: 12),
             _head(Icons.trending_up, vColors.temperature, vTexts.roomsTrendTitle, vTheme),
-            for (final vTrend in vTrends)
-              _line(
-                pContext,
-                vTrend.points >= 0 ? Icons.arrow_upward : Icons.arrow_downward,
-                vTrend.points >= 0 ? vColors.good : vColors.warning,
-                vTexts.roomsTrendLine(
-                  vTrend.name,
-                  (vTrend.thisWeek * 100).round(),
-                  vTrend.points >= 0 ? '+${vTrend.points}' : '${vTrend.points}',
-                ),
-                Key('trend-${vTrend.name}'),
-              ),
+            const SizedBox(height: 6),
+            KeyTileGrid(
+              tiles: [
+                for (final vTrend in vTrends)
+                  KeyTile(
+                    icon: vTrend.points >= 0 ? Icons.arrow_upward : Icons.arrow_downward,
+                    color: vTrend.points >= 0 ? vColors.good : vColors.warning,
+                    label: vTrend.name,
+                    value: vTexts.roomsRankingShare((vTrend.thisWeek * 100).round()),
+                    detail: vTexts.roomsTrendTileDetail(
+                      vTrend.points >= 0 ? '+${vTrend.points}' : '${vTrend.points}',
+                    ),
+                    valueKey: Key('trend-${vTrend.name}'),
+                  ),
+              ],
+            ),
           ],
           if (vDegreeDays != null) ...[
             const SizedBox(height: 12),
-            Text(
-              vTexts.roomsDegreeDays(vNumber.format(vDegreeDays.value), vDegreeDays.days),
-              key: const Key('degree-days'),
+            KeyTileGrid(
+              tiles: [
+                KeyTile(
+                  icon: Icons.local_fire_department_outlined,
+                  color: vColors.temperature,
+                  label: vTexts.roomsHeatNeedLabel,
+                  value: vTexts.roomsHeatNeedValue(
+                    vNumber.format(vDegreeDays.value / vDegreeDays.days),
+                  ),
+                  detail: vTexts.roomsDegreeDays(
+                    vNumber.format(vDegreeDays.value),
+                    vDegreeDays.days,
+                  ),
+                  valueKey: const Key('degree-days'),
+                ),
+              ],
             ),
+            const SizedBox(height: 4),
             Text(vTexts.roomsDegreeDaysHint, style: vTheme.bodySmall),
           ],
+          const SizedBox(height: 12),
         ],
       ),
     );
@@ -180,34 +210,5 @@ class RoomsAnalysisSection extends StatelessWidget {
       const SizedBox(width: 8),
       Expanded(child: Text(pText, style: pTheme.titleMedium)),
     ],
-  );
-
-  /// Une ligne par pièce, avec une icône colorée et le texte en rouge quand il y a risque.
-  static Widget _line(
-    BuildContext pContext,
-    IconData pIcon,
-    Color pColor,
-    String pText,
-    Key pKey, {
-    bool pRisk = false,
-  }) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 3),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: Icon(pIcon, size: 16, color: pColor),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            pText,
-            key: pKey,
-            style: pRisk ? TextStyle(color: Theme.of(pContext).colorScheme.error) : null,
-          ),
-        ),
-      ],
-    ),
   );
 }

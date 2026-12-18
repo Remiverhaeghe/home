@@ -141,4 +141,66 @@ void main() {
     expect(vStore.saved, isNull);
     expect(find.text('Pause du plan'), findsOneWidget);
   });
+
+  testWidgets('tout mettre en marche demande la consigne, la garde puis allume', (pTester) async {
+    var vTarget = 21.0;
+    final vRuns = <double>[];
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: DashboardQuickBlock(
+            clock: DateTime.now,
+            allOn: AllOnAction(
+              run: (pValue) async {
+                vRuns.add(pValue);
+
+                return 0;
+              },
+              target: () => vTarget,
+              saveTarget: (pValue) async => vTarget = pValue,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.textContaining('Tout en marche à 21'), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('dash-quick-on')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('all-on-raise')));
+    await pTester.pump();
+    await pTester.tap(find.byKey(const Key('all-on-go')));
+    await pTester.pumpAndSettle();
+
+    expect(vTarget, 21.5);
+    expect(vRuns, [21.5]);
+  });
+
+  testWidgets('tout mettre en marche annulé ne lance rien', (pTester) async {
+    final vRuns = <double>[];
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: DashboardQuickBlock(
+            clock: DateTime.now,
+            allOn: AllOnAction(
+              run: (pValue) async {
+                vRuns.add(pValue);
+
+                return 0;
+              },
+              target: () => 21,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await pTester.tap(find.byKey(const Key('dash-quick-on')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.text('Annuler'));
+    await pTester.pumpAndSettle();
+
+    expect(vRuns, isEmpty);
+  });
 }

@@ -8,6 +8,7 @@ class DashboardTitle extends StatelessWidget {
     required this.text,
     this.iconKey,
     this.iconColor,
+    this.trailing,
   });
 
   final IconData icon;
@@ -16,6 +17,9 @@ class DashboardTitle extends StatelessWidget {
 
   /// Couleur de l'icône ; la couleur principale du thème par défaut.
   final Color? iconColor;
+
+  /// Bouton en fin de titre (relire, régler) ; rien par défaut.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext pContext) {
@@ -26,6 +30,7 @@ class DashboardTitle extends StatelessWidget {
         Icon(icon, key: iconKey, size: 22, color: iconColor ?? vTheme.colorScheme.primary),
         const SizedBox(width: 8),
         Expanded(child: Text(text, style: vTheme.textTheme.titleMedium)),
+        ?trailing,
       ],
     );
   }

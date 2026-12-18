@@ -173,17 +173,37 @@ class _DashboardSunCardState extends State<DashboardSunCard> with SingleTickerPr
               ),
             ),
             const SizedBox(height: 8),
+            // Pictogrammes et heures seules ; la phrase complète reste pour le lecteur d'écran
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               spacing: 16,
+              runSpacing: 4,
               children: [
-                Text(vTexts.dashSunrise(vHour.format(vTimes.sunrise)), key: const Key('dash-rise')),
-                Text(vTexts.dashSunset(vHour.format(vTimes.sunset)), key: const Key('dash-set')),
+                _SunFact(
+                  key: const Key('dash-rise'),
+                  icon: Icons.wb_twilight,
+                  value: vHour.format(vTimes.sunrise),
+                  label: vTexts.dashSunrise(vHour.format(vTimes.sunrise)),
+                ),
+                _SunFact(
+                  key: const Key('dash-set'),
+                  icon: Icons.nights_stay_outlined,
+                  value: vHour.format(vTimes.sunset),
+                  label: vTexts.dashSunset(vHour.format(vTimes.sunset)),
+                ),
+                _SunFact(
+                  key: const Key('dash-day-length'),
+                  icon: Icons.light_mode_outlined,
+                  value: vTexts.dashDayLengthShort(
+                    dayLength(vTimes).inHours,
+                    (dayLength(vTimes).inMinutes % 60).toString().padLeft(2, '0'),
+                  ),
+                  label: vTexts.dashDayLength(
+                    dayLength(vTimes).inHours,
+                    dayLength(vTimes).inMinutes % 60,
+                  ),
+                ),
               ],
-            ),
-            Text(
-              vTexts.dashDayLength(dayLength(vTimes).inHours, dayLength(vTimes).inMinutes % 60),
-              style: vTheme.textTheme.bodySmall,
             ),
             const SizedBox(height: 4),
             _moonLine(vTexts, vTheme, Localizations.localeOf(pContext).toString()),
@@ -217,4 +237,30 @@ double twilightOf(SunTimes pTimes, DateTime pNow) {
   final vGap = vRise < vSet ? vRise : vSet;
 
   return (1 - vGap.inSeconds / twilightSpan.inSeconds).clamp(0.0, 1.0);
+}
+
+/// Un pictogramme et sa valeur (heure, durée), lus en entier par le lecteur d'écran.
+class _SunFact extends StatelessWidget {
+  const _SunFact({super.key, required this.icon, required this.value, required this.label});
+
+  final IconData icon;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext pContext) => Tooltip(
+    message: label,
+    child: Semantics(
+      label: label,
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18, color: Theme.of(pContext).colorScheme.primary),
+          const SizedBox(width: 4),
+          Text(value),
+        ],
+      ),
+    ),
+  );
 }
