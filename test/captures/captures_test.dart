@@ -86,24 +86,25 @@ Future<void> _openApp(
   WeatherController? vWeather;
   if (pWeather) {
     final vAt = pNow ?? DateTime.now();
-    final vLink = FakeWeatherLink([
-      for (var vHour = 48; vHour >= 0; vHour--)
-        Reading(
-          at: vAt.subtract(Duration(hours: vHour)),
-          temp: 6 - (vHour % 24 - 12).abs() / 4,
-          humidity: 82,
-        ),
-    ])
-      ..conditionsNow = const OutdoorNow(
-        sky: SkyKind.partly,
-        isDay: false,
-        temp: 4.5,
-        humidity: 84,
-        apparent: 2,
-        windKmh: 12,
-        tempMin: 2,
-        tempMax: 9,
-      );
+    final vLink =
+        FakeWeatherLink([
+            for (var vHour = 48; vHour >= 0; vHour--)
+              Reading(
+                at: vAt.subtract(Duration(hours: vHour)),
+                temp: 6 - (vHour % 24 - 12).abs() / 4,
+                humidity: 82,
+              ),
+          ])
+          ..conditionsNow = const OutdoorNow(
+            sky: SkyKind.partly,
+            isDay: false,
+            temp: 4.5,
+            humidity: 84,
+            apparent: 2,
+            windKmh: 12,
+            tempMin: 2,
+            tempMax: 9,
+          );
     vWeather = WeatherController(MemoryWeatherStore(), vLink, clock: () => vAt);
     await vWeather.setEnabled(pEnabled: true);
     await vWeather.refresh(_demoPlace);
