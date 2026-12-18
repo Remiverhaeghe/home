@@ -551,8 +551,7 @@ class OnectaClimCard extends StatelessWidget {
       children: [
         OnectaFanControls(clim: clim, controller: controller),
         // Appliqué au prochain passage du plan (cinq minutes au plus), qui garde le budget d'appels
-        if (plan != null)
-          ClimBoostButton(plan: plan!, host: onectaHostOf(clim), name: clim.name),
+        if (plan != null) ClimBoostButton(plan: plan!, host: onectaHostOf(clim), name: clim.name),
       ],
     ),
     onPower: (pOn) => controller.setPower(clim, pOn: pOn),
