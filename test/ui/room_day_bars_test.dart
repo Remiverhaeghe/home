@@ -61,15 +61,9 @@ void main() {
   test('la hauteur d\'une barre suit la température', () {
     expect(RoomDayBars.barHeight(16, 16, 20), RoomDayBars.barMin);
     expect(RoomDayBars.barHeight(20, 16, 20), RoomDayBars.barsHeight);
-    expect(
-      RoomDayBars.barHeight(18, 16, 20),
-      (RoomDayBars.barMin + RoomDayBars.barsHeight) / 2,
-    );
+    expect(RoomDayBars.barHeight(18, 16, 20), (RoomDayBars.barMin + RoomDayBars.barsHeight) / 2);
     // Une température qui n'a pas bougé : barres de mi-hauteur
-    expect(
-      RoomDayBars.barHeight(18, 18, 18),
-      (RoomDayBars.barMin + RoomDayBars.barsHeight) / 2,
-    );
+    expect(RoomDayBars.barHeight(18, 18, 18), (RoomDayBars.barMin + RoomDayBars.barsHeight) / 2);
     expect(RoomDayBars.barHeight(null, 16, 20), 3);
   });
 }

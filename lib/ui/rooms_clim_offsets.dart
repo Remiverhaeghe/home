@@ -32,10 +32,7 @@ class RoomsClimOffsets extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  vTexts.climOffsetTitle,
-                  style: Theme.of(pContext).textTheme.titleSmall,
-                ),
+                child: Text(vTexts.climOffsetTitle, style: Theme.of(pContext).textTheme.titleSmall),
               ),
               HintIcon(text: vTexts.climOffsetHint),
             ],
