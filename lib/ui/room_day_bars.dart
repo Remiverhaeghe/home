@@ -57,19 +57,19 @@ class RoomDayBars extends StatelessWidget {
             children: [
               Flexible(
                 child: _Extreme(
-                key: const Key('day-lowest'),
-                icon: Icons.arrow_downward,
-                color: vTheme.colorScheme.primary,
-                text: vTexts.roomDayAt(vUnits.temp(vLow), dial.lowestHour!),
+                  key: const Key('day-lowest'),
+                  icon: Icons.arrow_downward,
+                  color: vTheme.colorScheme.primary,
+                  text: vTexts.roomDayAt(vUnits.temp(vLow), dial.lowestHour!),
                 ),
               ),
               const SizedBox(width: 8),
               Flexible(
                 child: _Extreme(
-                key: const Key('day-highest'),
-                icon: Icons.arrow_upward,
-                color: HomeColors.of(pContext).temperature,
-                text: vTexts.roomDayAt(vUnits.temp(vHigh), dial.highestHour!),
+                  key: const Key('day-highest'),
+                  icon: Icons.arrow_upward,
+                  color: HomeColors.of(pContext).temperature,
+                  text: vTexts.roomDayAt(vUnits.temp(vHigh), dial.highestHour!),
                 ),
               ),
             ],
