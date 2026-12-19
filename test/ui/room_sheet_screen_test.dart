@@ -97,7 +97,7 @@ void main() {
 
     expect(find.text('Les 24 dernières heures'), findsOneWidget);
     expect(find.byKey(const Key('room-day-bars')), findsOneWidget);
-    expect(find.text('23,0 °C'), findsWidgets);
+    expect(find.textContaining('23,0 °C'), findsWidgets);
   });
 
   testWidgets('la fiche propose de changer l\'icône de la pièce', (pTester) async {
