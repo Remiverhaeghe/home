@@ -233,8 +233,7 @@ class RoomSheetScreen extends StatelessWidget {
           if (pinRoom != null || saveFile != null)
             PopupMenuButton<String>(
               key: const Key('sheet-more'),
-              onSelected: (pChoice) =>
-                  pChoice == 'pin' ? _pin(pContext) : _exportPdf(pContext),
+              onSelected: (pChoice) => pChoice == 'pin' ? _pin(pContext) : _exportPdf(pContext),
               itemBuilder: (_) => [
                 if (pinRoom != null)
                   PopupMenuItem(

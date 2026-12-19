@@ -43,11 +43,7 @@ void main() {
       ..[8] = 18
       ..[9] = 21;
     await pTester.pumpWidget(
-      _app(
-        RoomsDayStrip(
-          days: [(room: 'Salon', dial: DayDial(hours: vHours, currentHour: 9))],
-        ),
-      ),
+      _app(RoomsDayStrip(days: [(room: 'Salon', dial: DayDial(hours: vHours, currentHour: 9))])),
     );
 
     final vFilled = pTester.getSize(find.byKey(const Key('day-cell-Salon-8')));
