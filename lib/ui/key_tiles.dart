@@ -42,7 +42,8 @@ class KeyTileGrid extends StatelessWidget {
   Widget build(BuildContext pContext) => LayoutBuilder(
     builder: (pLayout, pConstraints) {
       // Trois tuiles tiennent sur une seule rangée : pas de deuxième ligne pour une tuile seule
-      final vColumns = pConstraints.maxWidth >= 600 || (tiles.length == 3 && pConstraints.maxWidth >= 300)
+      final vColumns =
+          pConstraints.maxWidth >= 600 || (tiles.length == 3 && pConstraints.maxWidth >= 300)
           ? 3
           : 2;
       const vGap = 8.0;
