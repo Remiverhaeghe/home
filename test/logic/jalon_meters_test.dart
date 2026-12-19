@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/jalon_meters.dart';
 
-String _file(List<Map<String, Object?>> pMeters) =>
+String _file(List<Object?> pMeters) =>
     jsonEncode({'format': 'jalon-compteurs', 'version': 1, 'source': 'jalon', 'meters': pMeters});
 
 Map<String, Object?> _meter(String pKind, List<List<Object>> pReadings) => {

@@ -276,7 +276,7 @@ void main() {
     expect(vLine, contains('60,00'));
   });
 
-  testWidgets('sans prix du kWh, seule la consommation est dite ; mois mal couvert aussi', (
+  testWidgets('sans prix du kWh, seule la consommation du compteur est dite', (
     pTester,
   ) async {
     await build();
@@ -287,7 +287,9 @@ void main() {
     await open(pTester, pMeters: vStore);
     await pTester.pump();
     expect(pTester.widget<Text>(find.byKey(const Key('plus-meter'))).data, endsWith('300 kWh.'));
+  });
 
+  testWidgets('un mois mal couvert par les relevés est dit sans chiffre', (pTester) async {
     await build();
     await open(
       pTester,
