@@ -6,6 +6,7 @@ import '../logic/air_health.dart';
 import '../logic/house.dart';
 import '../logic/reading.dart';
 import '../logic/trends.dart';
+import 'dashboard_title.dart';
 import 'key_tiles.dart';
 import 'room_icons_scope.dart';
 import 'theme.dart';
@@ -65,7 +66,7 @@ class RoomsAnalysisSection extends StatelessWidget {
               )
             : null,
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
-        childrenPadding: const EdgeInsets.symmetric(horizontal: 16),
+        childrenPadding: EdgeInsets.zero,
         children: [
           if (vRanking.isNotEmpty) ...[
             Row(
@@ -138,7 +139,13 @@ class RoomsAnalysisSection extends StatelessWidget {
           ],
           if (vMold.isNotEmpty) ...[
             const SizedBox(height: 12),
-            _head(Icons.blur_on, vColors.warning, vTexts.roomsMoldTitle, vTheme),
+            _head(
+              Icons.blur_on,
+              vColors.warning,
+              vTexts.roomsMoldTitle,
+              vTheme,
+              pHint: vTexts.roomsMoldHint,
+            ),
             const SizedBox(height: 6),
             KeyTileGrid(
               tiles: [
@@ -153,8 +160,6 @@ class RoomsAnalysisSection extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 4),
-            Text(vTexts.roomsMoldHint, style: vTheme.bodySmall),
           ],
           if (vTrends.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -181,6 +186,7 @@ class RoomsAnalysisSection extends StatelessWidget {
             KeyTileGrid(
               tiles: [
                 KeyTile(
+                  hint: vTexts.roomsDegreeDaysHint,
                   icon: Icons.local_fire_department_outlined,
                   color: vColors.temperature,
                   label: vTexts.roomsHeatNeedLabel,
@@ -195,8 +201,6 @@ class RoomsAnalysisSection extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 4),
-            Text(vTexts.roomsDegreeDaysHint, style: vTheme.bodySmall),
           ],
           const SizedBox(height: 12),
         ],
@@ -204,11 +208,18 @@ class RoomsAnalysisSection extends StatelessWidget {
     );
   }
 
-  static Widget _head(IconData pIcon, Color pColor, String pText, TextTheme pTheme) => Row(
+  static Widget _head(
+    IconData pIcon,
+    Color pColor,
+    String pText,
+    TextTheme pTheme, {
+    String? pHint,
+  }) => Row(
     children: [
       Icon(pIcon, size: 20, color: pColor),
       const SizedBox(width: 8),
       Expanded(child: Text(pText, style: pTheme.titleMedium)),
+      if (pHint != null) HintIcon(text: pHint),
     ],
   );
 }

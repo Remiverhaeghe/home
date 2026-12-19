@@ -127,9 +127,14 @@ class RoomsScreen extends StatelessWidget {
   final DashboardPrefsController? dashboardPrefs;
 
   /// L'étage seul quand l'humidité est bonne ; la plage visée s'ajoute quand elle ne l'est pas.
-  Widget? _tileSubtitle(AppLocalizations pTexts, RoomStatus pRoom, List<SensorAlert> pAlerts) {
+  Widget? _tileSubtitle(
+    AppLocalizations pTexts,
+    RoomStatus pRoom,
+    List<SensorAlert> pAlerts, {
+    required bool pShowFloor,
+  }) {
     final vParts = [
-      if (pRoom.floor != null) floorName(pTexts, pRoom.floor!),
+      if (pShowFloor && pRoom.floor != null) floorName(pTexts, pRoom.floor!),
       if (pRoom.state != HumidityState.fine)
         pTexts.roomsRange(pRoom.range.min.round(), pRoom.range.max.round()),
     ];
@@ -312,6 +317,8 @@ class RoomsScreen extends StatelessWidget {
           }
           final vOutdoor = weather?.readings.isEmpty ?? true ? null : weather!.readings.last;
           final vAdvice = adviceFor(vRooms, vOutdoor);
+          // L'étage ne s'écrit que s'il distingue les pièces : pas la même ligne partout
+          final vShowFloor = {for (final vRoom in vRooms) vRoom.floor}.length > 1;
           final vHumidest = vRooms.length > 1
               ? vRooms.reduce((pA, pB) => pB.humidity > pA.humidity ? pB : pA)
               : null;
@@ -416,7 +423,13 @@ class RoomsScreen extends StatelessWidget {
                           ),
                       ],
                     ),
-                    subtitle: _tileSubtitle(vTexts, vRoom, vAlerts[vRoom.room] ?? const []),
+                    dense: true,
+                    subtitle: _tileSubtitle(
+                      vTexts,
+                      vRoom,
+                      vAlerts[vRoom.room] ?? const [],
+                      pShowFloor: vShowFloor,
+                    ),
                     trailing: Text(
                       vTexts.roomsReading(vUnits.temp(vRoom.temp), vNumber.format(vRoom.humidity)),
                       style: TextStyle(

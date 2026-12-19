@@ -68,8 +68,12 @@ class ProbesSection extends StatelessWidget {
       child: ExpansionTile(
         key: const Key('probes-tile'),
         tilePadding: EdgeInsets.zero,
-        title: DashboardTitle(icon: Icons.sensors, text: vTexts.probesTitle),
-        subtitle: Text(vTexts.probesHint, style: Theme.of(pContext).textTheme.bodySmall),
+        title: DashboardTitle(
+          icon: Icons.sensors,
+          text: vTexts.probesTitle,
+          hint: vTexts.probesHint,
+          hintKey: const Key('probes-hint'),
+        ),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final vEntry in names.entries)

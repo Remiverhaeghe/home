@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/clim_offset.dart';
+import 'dashboard_title.dart';
 import 'units_scope.dart';
 
 /// Écart de chaque clim avec les capteurs de sa pièce, quand il dépasse [climOffsetMin].
@@ -28,7 +29,14 @@ class RoomsClimOffsets extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(vTexts.climOffsetTitle, style: Theme.of(pContext).textTheme.titleSmall),
+          Row(
+            children: [
+              Expanded(
+                child: Text(vTexts.climOffsetTitle, style: Theme.of(pContext).textTheme.titleSmall),
+              ),
+              HintIcon(text: vTexts.climOffsetHint),
+            ],
+          ),
           for (final vOffset in vShown)
             Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -46,10 +54,6 @@ class RoomsClimOffsets extends StatelessWidget {
                       ),
               ),
             ),
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(vTexts.climOffsetHint, style: Theme.of(pContext).textTheme.bodySmall),
-          ),
         ],
       ),
     );

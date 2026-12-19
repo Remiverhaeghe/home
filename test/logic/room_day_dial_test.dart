@@ -118,4 +118,18 @@ void main() {
     expect(vDays[0].dial.hours[9], isNull);
     expect(vDays[1].dial.hours[9], 25);
   });
+
+  test('les heures du plus bas et du plus haut', () {
+    final vHours = List<double?>.filled(24, null)
+      ..[6] = 16.5
+      ..[15] = 21
+      ..[20] = 21;
+    final vDial = DayDial(hours: vHours, currentHour: 10);
+
+    expect(vDial.lowestHour, 6);
+    // À égalité, la première heure
+    expect(vDial.highestHour, 15);
+    expect(DayDial(hours: List<double?>.filled(24, null), currentHour: 0).lowestHour, isNull);
+    expect(DayDial(hours: List<double?>.filled(24, null), currentHour: 0).highestHour, isNull);
+  });
 }

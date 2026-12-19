@@ -208,7 +208,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [x] Relevé interrompu : une ligne par épisode avec la cause probable, ligne de reprise, notification après 2 h (lot A, relevé Bluetooth fiable ; reste : afficher la pile et notifier quand elle est faible, une fois le décodage confirmé sur les lignes d'annonce du TP357S)
 - [x] Accueil : « Allumer à 21 °C » d'un geste pour les clims éteintes, sous le bloc « En marche » (lot B, clims et Onecta ; reste : actions dans la notification, préchauffage selon la météo, durée de marche et coût, écart sonde et capteur)
 - [x] Historique rattrapé au retour des capteurs après une heure d'absence ou plus, tracé dans le journal détaillé et le journal des erreurs, dernier rattrapage dans « Santé du relevé »
-- [x] Légendes dessinées (`ChartLegend`) : roue d'une pièce, courbe pièce et dehors, journée des pièces avec plus bas et plus haut, plan par étage, trous de relevé, journée type
+- [x] Légendes dessinées (`ChartLegend`) : frise des 24 h d'une pièce, courbe pièce et dehors, journée des pièces avec plus bas et plus haut, plan par étage, trous de relevé, journée type
 - [x] Accueil : sondes des clims relues d'un bouton ou en revenant dans l'appli (après 15 min), température en une ligne avec icône de source et âge court, mesure de plus de 30 min en couleur d'alerte
 - [x] Accueil : écart entre la sonde d'une clim et le capteur de sa pièce, sous le bloc « En marche » (lot B)
 - [x] Accueil : bloc « Conseils du jour » (lot C, accueil et plan ; reste : scène à heure fixe, scène par étage, tablette murale)
@@ -251,7 +251,7 @@ Accès hors de la maison (clims et poêle) : en attente de choix. Daikin Onecta 
 - [ ] Accueil : fond teinté selon l'état de la maison et bandeau de synthèse (plage de températures, ce qui chauffe, ce qui est ouvert) sous la météo
 - [x] Pièce : vue 3D en perspective qu'on fait tourner, dessinée à la main sans bibliothèque ; rampants et mezzanine à saisir pour que la coupe les suive
 - [ ] Pièce : vue 3D en perspective qu'on fait tourner, dessinée à la main sans bibliothèque (rampants faits dans la coupe ; mezzanine et murs 3D suivant le rampant restent à faire)
-- [x] Pièce : cadran de 24 h avec heures creuses et soleil
+- [x] Pièce : frise de 24 barres avec heures creuses et soleil (remplace le cadran en anneau)
 - [ ] Pièce : objectif « prête à 19 h » sur le cadran
 - [x] Accueil : fond teinté selon l'état de la maison et bandeau de synthèse (plage de températures, ce qui chauffe). « Ce qui est ouvert » attend un état des Velux et du garage, que leurs boutons ne donnent pas
 - [x] Plan : pastilles d'alerte sur la pièce concernée (gel, fenêtre ouverte) sur l'accueil
