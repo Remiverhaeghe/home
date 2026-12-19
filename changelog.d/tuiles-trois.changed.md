@@ -1,0 +1,1 @@
+- Trois tuiles chiffrées tiennent sur une seule rangée, même sur un téléphone, au lieu de deux plus une tuile seule : Santé du relevé, capteurs (signal, pile, prochain palier).

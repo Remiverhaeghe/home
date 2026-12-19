@@ -30,7 +30,8 @@ class KeyTile {
   final String? hint;
 }
 
-/// Tuiles sur deux colonnes (trois sur un écran large), de même largeur ; une dernière tuile seule
+/// Tuiles sur deux colonnes (trois sur un écran large, ou quand il n'y en a que trois), de même
+/// largeur ; une dernière tuile seule
 /// prend toute la ligne au lieu de laisser un trou.
 class KeyTileGrid extends StatelessWidget {
   const KeyTileGrid({super.key, required this.tiles});
@@ -40,7 +41,10 @@ class KeyTileGrid extends StatelessWidget {
   @override
   Widget build(BuildContext pContext) => LayoutBuilder(
     builder: (pLayout, pConstraints) {
-      final vColumns = pConstraints.maxWidth >= 600 ? 3 : 2;
+      // Trois tuiles tiennent sur une seule rangée : pas de deuxième ligne pour une tuile seule
+      final vColumns = pConstraints.maxWidth >= 600 || (tiles.length == 3 && pConstraints.maxWidth >= 300)
+          ? 3
+          : 2;
       const vGap = 8.0;
       final vWidth = (pConstraints.maxWidth - vGap * (vColumns - 1)) / vColumns;
 
