@@ -11,6 +11,7 @@ class KeyTile {
     this.color,
     this.score,
     this.valueKey,
+    this.hint,
   });
 
   final IconData icon;
@@ -24,9 +25,13 @@ class KeyTile {
 
   /// Clé de la valeur, pour les tests qui la lisent.
   final Key? valueKey;
+
+  /// Explication courte, affichée au toucher d'une icône « i » dans la tuile.
+  final String? hint;
 }
 
-/// Tuiles sur deux colonnes (trois sur un écran large), de même largeur.
+/// Tuiles sur deux colonnes (trois sur un écran large), de même largeur ; une dernière tuile seule
+/// prend toute la ligne au lieu de laisser un trou.
 class KeyTileGrid extends StatelessWidget {
   const KeyTileGrid({super.key, required this.tiles});
 
@@ -43,9 +48,11 @@ class KeyTileGrid extends StatelessWidget {
         spacing: vGap,
         runSpacing: vGap,
         children: [
-          for (final vTile in tiles)
+          for (final (vIndex, vTile) in tiles.indexed)
             SizedBox(
-              width: vWidth,
+              width: vIndex == tiles.length - 1 && tiles.length % vColumns == 1
+                  ? pConstraints.maxWidth
+                  : vWidth,
               child: _TileView(tile: vTile),
             ),
         ],
@@ -71,7 +78,7 @@ class _TileView extends StatelessWidget {
       label: [tile.label, tile.value, ?tile.detail].join(', '),
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: vScheme.surfaceContainerHighest.withValues(alpha: 0.6),
           borderRadius: BorderRadius.circular(14),
@@ -87,16 +94,29 @@ class _TileView extends StatelessWidget {
                   child: Text(
                     tile.label,
                     style: vText.labelMedium?.copyWith(color: vScheme.onSurfaceVariant),
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                if (tile.hint case final String vHint)
+                  Tooltip(
+                    message: vHint,
+                    triggerMode: TooltipTriggerMode.tap,
+                    showDuration: const Duration(seconds: 10),
+                    child: Icon(Icons.info_outline, size: 16, color: vScheme.onSurfaceVariant),
+                  ),
               ],
             ),
             const SizedBox(height: 4),
-            Text(
-              tile.value,
-              key: tile.valueKey,
-              style: vText.titleLarge?.copyWith(color: vColor, fontWeight: FontWeight.w600),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                tile.value,
+                key: tile.valueKey,
+                maxLines: 1,
+                style: vText.titleLarge?.copyWith(color: vColor, fontWeight: FontWeight.w600),
+              ),
             ),
             if (vScore != null)
               Padding(

@@ -26,6 +26,19 @@ class DayDial {
   double? get lowest => _extreme((pA, pB) => pA < pB ? pA : pB);
   double? get highest => _extreme((pA, pB) => pA > pB ? pA : pB);
 
+  /// Heure d'horloge du plus bas et du plus haut ; la première en cas d'égalité, null sans relevé.
+  int? get lowestHour => _hourOf(lowest);
+  int? get highestHour => _hourOf(highest);
+
+  int? _hourOf(double? pValue) {
+    if (pValue == null) {
+      return null;
+    }
+    final vHour = hours.indexOf(pValue);
+
+    return vHour < 0 ? null : vHour;
+  }
+
   double? _extreme(double Function(double, double) pPick) {
     final vValues = hours.whereType<double>();
 

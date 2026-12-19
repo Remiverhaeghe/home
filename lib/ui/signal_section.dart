@@ -227,9 +227,12 @@ class _SignalSectionState extends State<SignalSection> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                DashboardTitle(icon: Icons.signal_cellular_alt, text: vTexts.signalTitle),
-                const SizedBox(height: 4),
-                Text(vTexts.signalHint, style: Theme.of(pContext).textTheme.bodySmall),
+                DashboardTitle(
+                  icon: Icons.signal_cellular_alt,
+                  text: vTexts.signalTitle,
+                  hint: vTexts.signalHint,
+                  hintKey: const Key('signal-hint'),
+                ),
                 if (widget.house == null)
                   for (final vRow in vRows) ..._rowWidgets(pContext, vTexts, vRow)
                 else

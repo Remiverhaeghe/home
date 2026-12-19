@@ -38,6 +38,25 @@ void main() {
     expect(find.text('Maintenant'), findsOneWidget);
   });
 
+  testWidgets('chaque case a une hauteur : la bande se voit', (pTester) async {
+    final vHours = List<double?>.filled(24, null)
+      ..[8] = 18
+      ..[9] = 21;
+    await pTester.pumpWidget(
+      _app(
+        RoomsDayStrip(
+          days: [(room: 'Salon', dial: DayDial(hours: vHours, currentHour: 9))],
+        ),
+      ),
+    );
+
+    final vFilled = pTester.getSize(find.byKey(const Key('day-cell-Salon-8')));
+    final vEmpty = pTester.getSize(find.byKey(const Key('day-cell-Salon-3')));
+    expect(vFilled.height, 18);
+    expect(vFilled.width, greaterThan(4));
+    expect(vEmpty.height, 18);
+  });
+
   testWidgets('rien sans aucun relevé', (pTester) async {
     await pTester.pumpWidget(_app(const RoomsDayStrip(days: [])));
 

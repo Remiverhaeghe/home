@@ -1040,7 +1040,7 @@ Décision : `BleTp357Link.radioStatus()` lit la première valeur du flux d'état
 ## 2026-12-05 : cadran des 24 dernières heures
 
 Contexte : la fiche d'une pièce donnait la courbe des jours et la journée type, mais rien pour lire d'un coup d'œil la dernière journée.
-Décision : `room_day_dial.dart` moyenne, par heure d'horloge, les relevés de tous les capteurs de la pièce sur les 24 heures avant « maintenant » ; `RoomDayDial` dessine 24 cases en anneau, minuit en haut, avec la rampe de couleurs du champ de chaleur, l'heure en cours cerclée, le plus bas et le plus haut au centre. Une heure sans relevé reste grise : rien n'est interpolé.
+Décision : `room_day_dial.dart` moyenne, par heure d'horloge, les relevés de tous les capteurs de la pièce sur les 24 heures avant « maintenant ». La fiche pièce les montre en 24 barres (`RoomDayBars`, minuit à gauche) : la hauteur et la couleur suivent la température (rampe du champ de chaleur), le plus bas et le plus haut sont écrits avec leur heure, l'heure en cours est cerclée, le jour et les heures creuses sont deux liserés à icône. Une heure sans relevé reste un trait gris : rien n'est interpolé. L'anneau d'origine a été retiré : on ne le lisait pas sans légende.
 Écarté : une frise rectiligne (la courbe existe déjà) ; prolonger sur 48 heures (deux relevés se superposeraient sur une même case).
 ## 2026-12-05 : la pièce en 3D sous la coupe
 

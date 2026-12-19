@@ -61,10 +61,13 @@ class RoomsDayStrip extends StatelessWidget {
                     child: SizedBox(
                       height: 18,
                       child: Row(
+                        // Étirées : une case sans enfant se réduirait sinon à zéro de hauteur
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           for (var vHour = 0; vHour < 24; vHour++)
                             Expanded(
                               child: DecoratedBox(
+                                key: Key('day-cell-${vDay.room}-$vHour'),
                                 decoration: BoxDecoration(
                                   color: vDay.dial.hours[vHour] == null
                                       ? vTheme.colorScheme.surfaceContainerHighest

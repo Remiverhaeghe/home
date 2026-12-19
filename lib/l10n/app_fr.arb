@@ -1587,6 +1587,8 @@
   "legendFullDay": "Toute la journée",
   "legendQuiet": "Muet",
   "roomDialEmpty": "Pas de relevé sur les 24 dernières heures",
+  "roomDayAt": "{temp} · {hour} h",
+  "@roomDayAt": {"placeholders": {"temp": {"type": "String"}, "hour": {"type": "int"}}},
   "roomDialLabel": "Sur 24 heures, de {low} à {high}",
   "@roomDialLabel": {"placeholders": {"low": {"type": "String"}, "high": {"type": "String"}}},
   "roomViewsTop": "Vue de dessus",

@@ -40,11 +40,10 @@ import 'room_courses_section.dart';
 import 'site_budget_section.dart';
 import 'house_screen.dart' show floorName;
 import 'room_note_dialog.dart';
-import 'room_day_dial.dart';
+import 'room_day_bars.dart';
 import 'room_icons_scope.dart';
 import 'room_views.dart';
 import 'units_scope.dart';
-import 'chart_legend.dart';
 
 /// Fiche d'une pièce : mesure du moment, extrêmes de la semaine, dimensions, capteurs et notes.
 class RoomSheetScreen extends StatelessWidget {
@@ -231,19 +230,31 @@ class RoomSheetScreen extends StatelessWidget {
                 onPressed: () => favorites!.toggleFavorite(roomFavorite(room)),
               ),
             ),
-          if (pinRoom != null)
-            IconButton(
-              key: const Key('sheet-pin'),
-              tooltip: vTexts.roomSheetPin,
-              icon: const Icon(Icons.push_pin_outlined),
-              onPressed: () => _pin(pContext),
-            ),
-          if (saveFile != null)
-            IconButton(
-              key: const Key('sheet-pdf'),
-              tooltip: vTexts.roomSheetPdf,
-              icon: const Icon(Icons.picture_as_pdf_outlined),
-              onPressed: () => _exportPdf(pContext),
+          if (pinRoom != null || saveFile != null)
+            PopupMenuButton<String>(
+              key: const Key('sheet-more'),
+              onSelected: (pChoice) =>
+                  pChoice == 'pin' ? _pin(pContext) : _exportPdf(pContext),
+              itemBuilder: (_) => [
+                if (pinRoom != null)
+                  PopupMenuItem(
+                    key: const Key('sheet-pin'),
+                    value: 'pin',
+                    child: ListTile(
+                      leading: const Icon(Icons.push_pin_outlined),
+                      title: Text(vTexts.roomSheetPin),
+                    ),
+                  ),
+                if (saveFile != null)
+                  PopupMenuItem(
+                    key: const Key('sheet-pdf'),
+                    value: 'pdf',
+                    child: ListTile(
+                      leading: const Icon(Icons.picture_as_pdf_outlined),
+                      title: Text(vTexts.roomSheetPdf),
+                    ),
+                  ),
+              ],
             ),
         ],
       ),
@@ -302,7 +313,7 @@ class RoomSheetScreen extends StatelessWidget {
               const SizedBox(height: 16),
               DashboardTitle(icon: Icons.schedule, text: vTexts.roomDialTitle),
               const SizedBox(height: 8),
-              RoomDayDial(
+              RoomDayBars(
                 dial: dayDial([
                   for (final vSensor in sensors.sensors)
                     if (vSheet.sensors.contains(vSensor.name)) ...vSensor.readings,
@@ -319,21 +330,6 @@ class RoomSheetScreen extends StatelessWidget {
                         readingsCsv(roomReadings(sensors.sensors, vSheet.sensors), pDays: pDays),
                   ),
                 ),
-              Center(
-                child: ChartLegend(
-                  items: [
-                    LegendItem(LegendMark.ramp, vTexts.legendTemp),
-                    if (dialMarks(clock(), pOffPeak: offPeak, pLocation: house.house.location)
-                        case final vMarks when !vMarks.isEmpty) ...[
-                      if (vMarks.hasCheap)
-                        LegendItem(LegendMark.line, vTexts.legendCheap, color: dialCheapColor),
-                      if (vMarks.hasSun)
-                        LegendItem(LegendMark.line, vTexts.legendDay, color: dialSunColor),
-                    ],
-                    LegendItem(LegendMark.outline, vTexts.legendNow),
-                  ],
-                ),
-              ),
               const SizedBox(height: 16),
               if (plan != null) ...[
                 RoomViews(

@@ -40,6 +40,13 @@ void _tall(WidgetTester pTester) {
   addTearDown(pTester.view.reset);
 }
 
+/// Ouvre le menu « ⋮ » de la fiche et choisit une entrée.
+Future<void> _more(WidgetTester pTester, String pKey) async {
+  await pTester.tap(find.byKey(const Key('sheet-more')));
+  await pTester.pumpAndSettle();
+  await pTester.tap(find.byKey(Key(pKey)));
+}
+
 void main() {
   final vNow = DateTime(2026, 11, 29, 12);
 
@@ -89,7 +96,7 @@ void main() {
     );
 
     expect(find.text('Les 24 dernières heures'), findsOneWidget);
-    expect(find.byKey(const Key('room-dial')), findsOneWidget);
+    expect(find.byKey(const Key('room-day-bars')), findsOneWidget);
     expect(find.text('23,0 °C'), findsWidgets);
   });
 
@@ -511,13 +518,13 @@ void main() {
       ),
     );
 
-    await pTester.tap(find.byKey(const Key('sheet-pin')));
+    await _more(pTester, 'sheet-pin');
     await pTester.pumpAndSettle();
     expect(vAsked, ['Salon']);
     expect(find.text('Android demande de confirmer l\'ajout du raccourci.'), findsOneWidget);
 
     vOk = false;
-    await pTester.tap(find.byKey(const Key('sheet-pin')));
+    await _more(pTester, 'sheet-pin');
     await pTester.pumpAndSettle();
     expect(find.text('Le raccourci n\'a pas pu être demandé.'), findsOneWidget);
   });
@@ -571,7 +578,7 @@ void main() {
         ),
       ),
     );
-    await pTester.tap(find.byKey(const Key('sheet-pdf')));
+    await _more(pTester, 'sheet-pdf');
     await pTester.pump();
 
     final vText = latin1.decode(vBytes!);

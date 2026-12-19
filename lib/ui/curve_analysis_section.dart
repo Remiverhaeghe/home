@@ -131,13 +131,16 @@ class CurveAnalysisSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        DashboardTitle(icon: Icons.query_stats, text: vTexts.curveTitle),
+        DashboardTitle(
+          icon: Icons.query_stats,
+          text: vTexts.curveTitle,
+          hint: vLines.isEmpty && vTiles.isEmpty ? null : vTexts.curveHint,
+          hintKey: const Key('curve-hint'),
+        ),
         const SizedBox(height: 8),
         if (vLines.isEmpty && vTiles.isEmpty)
           Text(vTexts.curveNone, key: const Key('curve-none'))
         else ...[
-          Text(vTexts.curveHint, style: Theme.of(pContext).textTheme.bodySmall),
-          const SizedBox(height: 8),
           if (vTiles.isNotEmpty) KeyTileGrid(tiles: vTiles),
           const SizedBox(height: 4),
           ...vLines,

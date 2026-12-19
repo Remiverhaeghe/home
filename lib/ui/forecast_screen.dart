@@ -10,6 +10,7 @@ import '../logic/solar_gain.dart';
 import '../state/ac_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/weather_controller.dart';
+import 'dashboard_title.dart';
 import 'forecast_section.dart';
 import 'key_tiles.dart';
 import 'theme.dart';
@@ -40,7 +41,10 @@ class ForecastScreen extends StatelessWidget {
     final vTexts = AppLocalizations.of(pContext);
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.forecastScreenTitle)),
+      appBar: AppBar(
+        title: Text(vTexts.forecastScreenTitle),
+        actions: [HintIcon(key: const Key('advice-assumptions'), text: vTexts.adviceAssumptions)],
+      ),
       body: ListenableBuilder(
         listenable: weather,
         builder: (pContext, _) {
@@ -59,12 +63,6 @@ class ForecastScreen extends StatelessWidget {
                 Text(vTexts.adviceNothing, key: const Key('advice-nothing'))
               else
                 KeyTileGrid(tiles: vLines),
-              const SizedBox(height: 16),
-              Text(
-                vTexts.adviceAssumptions,
-                style: Theme.of(pContext).textTheme.bodySmall,
-                key: const Key('advice-assumptions'),
-              ),
             ],
           );
         },
