@@ -108,11 +108,7 @@ void main() {
     });
 
     test('deux relevés le même jour et un mois hors des périodes sont ignorés', () {
-      final vKwh = kwhOfMonth(
-        [at(10, 28, 1000), at(10, 28, 1000), at(12, 2, 1350)],
-        2026,
-        11,
-      );
+      final vKwh = kwhOfMonth([at(10, 28, 1000), at(10, 28, 1000), at(12, 2, 1350)], 2026, 11);
 
       expect(vKwh, closeTo(300, 0.001));
       expect(kwhOfMonth([at(10, 1, 100), at(10, 20, 200), at(12, 2, 400)], 2026, 11), isNotNull);
