@@ -53,19 +53,24 @@ class RoomDayBars extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _Extreme(
+              Flexible(
+                child: _Extreme(
                 key: const Key('day-lowest'),
                 icon: Icons.arrow_downward,
                 color: vTheme.colorScheme.primary,
                 text: vTexts.roomDayAt(vUnits.temp(vLow), dial.lowestHour!),
+                ),
               ),
-              const Spacer(),
-              _Extreme(
+              const SizedBox(width: 8),
+              Flexible(
+                child: _Extreme(
                 key: const Key('day-highest'),
                 icon: Icons.arrow_upward,
                 color: HomeColors.of(pContext).temperature,
                 text: vTexts.roomDayAt(vUnits.temp(vHigh), dial.highestHour!),
+                ),
               ),
             ],
           ),
@@ -199,7 +204,14 @@ class _Extreme extends StatelessWidget {
     children: [
       Icon(icon, size: 18, color: color),
       const SizedBox(width: 4),
-      Text(text, style: Theme.of(pContext).textTheme.titleSmall),
+      Flexible(
+        child: Text(
+          text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(pContext).textTheme.titleSmall,
+        ),
+      ),
     ],
   );
 }

@@ -3,8 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:home/l10n/gen/app_localizations.dart';
 import 'package:home/logic/room_day_dial.dart';
 import 'package:home/ui/room_day_bars.dart';
+import 'package:home/ui/theme.dart';
 
 Widget _app(Widget pChild) => MaterialApp(
+  theme: buildTheme(),
   locale: const Locale('fr'),
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
