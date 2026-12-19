@@ -276,9 +276,7 @@ void main() {
     expect(vLine, contains('60,00'));
   });
 
-  testWidgets('sans prix du kWh, seule la consommation du compteur est dite', (
-    pTester,
-  ) async {
+  testWidgets('sans prix du kWh, seule la consommation du compteur est dite', (pTester) async {
     await build();
     final vStore = MemoryJalonMetersStore([
       MeterPoint(date: DateTime(2026, 10, 28), value: 1000),
