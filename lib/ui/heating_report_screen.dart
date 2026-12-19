@@ -13,6 +13,7 @@ import '../state/house_controller.dart';
 import '../state/pellet_controller.dart';
 import '../state/plan_controller.dart';
 import '../state/sensors_controller.dart';
+import '../storage/jalon_meters_store.dart';
 import '../storage/season_store.dart';
 import 'action_label.dart';
 import 'dashboard_title.dart';
@@ -39,6 +40,7 @@ class HeatingReportScreen extends StatelessWidget {
     this.house,
     this.plan,
     this.seasons,
+    this.meters,
     this.saveFile,
     this.clock = DateTime.now,
   });
@@ -55,6 +57,9 @@ class HeatingReportScreen extends StatelessWidget {
 
   /// Saisons gardées et objectif de dépense ; sans lui, ces lignes n'apparaissent pas.
   final SeasonStore? seasons;
+
+  /// Relevés du compteur d'électricité de Jalon ; sans lui, la consommation réelle manque.
+  final JalonMetersStore? meters;
 
   /// Enregistre un fichier ; sans lui, pas d'export CSV.
   final Future<bool> Function(String pFileName, Uint8List pBytes)? saveFile;
@@ -197,7 +202,13 @@ class HeatingReportScreen extends StatelessWidget {
                   saveFile: saveFile,
                 ),
               if (plan != null && sensors != null && ac.units.isNotEmpty)
-                HeatingPlusSection(ac: ac, plan: plan!, sensors: sensors!, now: vNow),
+                HeatingPlusSection(
+                  ac: ac,
+                  plan: plan!,
+                  sensors: sensors!,
+                  now: vNow,
+                  meters: meters,
+                ),
               if (plan != null && sensors != null && ac.units.isNotEmpty)
                 HeatReadyCard(ac: ac, plan: plan!, sensors: sensors!, now: vNow),
               Align(
