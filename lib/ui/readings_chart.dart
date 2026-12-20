@@ -38,7 +38,11 @@ class _ReadingsChartState extends State<ReadingsChart> {
   final _pointers = <int, Offset>{};
   double _pinchStartDistance = 0;
 
-  void _pointerDown(PointerDownEvent pEvent, double pWidth, ({DateTime from, DateTime to}) pWindow) {
+  void _pointerDown(
+    PointerDownEvent pEvent,
+    double pWidth,
+    ({DateTime from, DateTime to}) pWindow,
+  ) {
     _pointers[pEvent.pointer] = pEvent.localPosition;
     if (_pointers.length == 2 && pWidth > 0) {
       final vTwo = _pointers.values.toList();
@@ -244,35 +248,35 @@ class _ReadingsChartState extends State<ReadingsChart> {
               onPointerUp: _pointerEnd,
               onPointerCancel: _pointerEnd,
               child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapDown: (pDetails) => _pick(
-                pDetails.localPosition.dx,
-                pBox.maxWidth,
-                pWindow.from,
-                pWindow.to,
-                pPoints,
-              ),
-              onHorizontalDragUpdate: (pDetails) => _pick(
-                pDetails.localPosition.dx,
-                pBox.maxWidth,
-                pWindow.from,
-                pWindow.to,
-                pPoints,
-              ),
-              child: CustomPaint(
-                painter: ReadingsChartPainter(
-                  points: pPoints,
-                  outdoor: pOutdoor,
-                  from: pWindow.from,
-                  to: pWindow.to,
-                  temperature: pColors.temperature,
-                  humidity: pColors.humidity,
-                  grid: Theme.of(pContext).colorScheme.outlineVariant,
-                  outdoorColor: Theme.of(pContext).colorScheme.onSurfaceVariant,
-                  picked: _picked,
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (pDetails) => _pick(
+                  pDetails.localPosition.dx,
+                  pBox.maxWidth,
+                  pWindow.from,
+                  pWindow.to,
+                  pPoints,
+                ),
+                onHorizontalDragUpdate: (pDetails) => _pick(
+                  pDetails.localPosition.dx,
+                  pBox.maxWidth,
+                  pWindow.from,
+                  pWindow.to,
+                  pPoints,
+                ),
+                child: CustomPaint(
+                  painter: ReadingsChartPainter(
+                    points: pPoints,
+                    outdoor: pOutdoor,
+                    from: pWindow.from,
+                    to: pWindow.to,
+                    temperature: pColors.temperature,
+                    humidity: pColors.humidity,
+                    grid: Theme.of(pContext).colorScheme.outlineVariant,
+                    outdoorColor: Theme.of(pContext).colorScheme.onSurfaceVariant,
+                    picked: _picked,
+                  ),
                 ),
               ),
-            ),
             ),
           ),
         ),
