@@ -1168,6 +1168,7 @@
   "trendsOutdoorTitle": "Pièce et extérieur sur 24 h",
   "chartHourTick": "{hour} h",
   "@chartHourTick": {"placeholders": {"hour": {"type": "int"}}},
+  "chartZoomReset": "Tout voir",
   "chartTouchHint": "Touche la courbe pour lire une valeur.",
   "chartReadout": "{when} : {temp}",
   "@chartReadout": {"placeholders": {"when": {"type": "String"}, "temp": {"type": "String"}}},

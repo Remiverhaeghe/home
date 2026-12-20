@@ -1,0 +1,1 @@
+Courbe détaillée d'un capteur : zoom au pincement sur la fenêtre (recentré sur les doigts, trente minutes au plus fin), avec une puce « Tout voir » pour revenir ; changer de durée remet la fenêtre entière.
