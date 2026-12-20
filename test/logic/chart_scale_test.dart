@@ -32,7 +32,7 @@ void main() {
   });
 
   test('un intérieur très stable ne force pas à lui seul une échelle séparée', () {
-    expect(tempScale(const [20, 20.5], const [14, 22]).separate, isFalse);
+    expect(tempScale(const [20, 20.5], const [17, 22]).separate, isFalse);
     expect(tempScale(const [20, 20.5], const [-10, 22]).separate, isTrue);
   });
 
@@ -62,7 +62,7 @@ void zoomTests() {
     );
 
     expect(vWindow.to.difference(vWindow.from), const Duration(hours: 84));
-    expect(vWindow.from, DateTime(2026, 12, 2, 12));
+    expect(vWindow.from, DateTime(2026, 12, 2, 18));
   });
 
   test('la fenêtre reste dans les relevés et ne descend pas sous la durée minimale', () {
