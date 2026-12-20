@@ -1,4 +1,3 @@
-
 /// Fenêtre de la courbe après un pincement : [pBaseFrom] à [pBaseTo] au début du geste, [pScale]
 /// le facteur de zoom (plus de 1 : on se rapproche), [pStartFocus] et [pFocus] la place des doigts
 /// (0 à 1) au début et maintenant. Le temps sous les doigts reste sous les doigts ; la fenêtre
