@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/chart_scale.dart';
 import '../logic/chart_series.dart';
 import '../logic/reading.dart';
 import '../logic/units.dart';
@@ -187,13 +188,15 @@ class _ReadingsChartState extends State<ReadingsChart> {
         ? DateFormat.Hm(pLocale)
         : DateFormat.MMMd(pLocale).add_Hm();
     final vAxisDate = _span == ChartSpan.day ? DateFormat.Hm(pLocale) : DateFormat.MMMd(pLocale);
-    final vTemps = [
-      for (final vPoint in pPoints) ...[vPoint.tempMin, vPoint.tempMax],
-      for (final vPoint in pOutdoor) vPoint.temp,
-    ];
     final vHumidities = [for (final vPoint in pPoints) vPoint.humidity];
-    final vTempLow = vTemps.reduce((pA, pB) => pA < pB ? pA : pB);
-    final vTempHigh = vTemps.reduce((pA, pB) => pA > pB ? pA : pB);
+    final vScale = tempScale(
+      [
+        for (final vPoint in pPoints) ...[vPoint.tempMin, vPoint.tempMax],
+      ],
+      [for (final vPoint in pOutdoor) vPoint.temp],
+    );
+    final vTempLow = vScale.low;
+    final vTempHigh = vScale.high;
     final vHumidityLow = vHumidities.reduce((pA, pB) => pA < pB ? pA : pB);
     final vHumidityHigh = vHumidities.reduce((pA, pB) => pA > pB ? pA : pB);
     final vMiddle = pWindow.from.add(pWindow.to.difference(pWindow.from) ~/ 2);
@@ -274,6 +277,20 @@ class _ReadingsChartState extends State<ReadingsChart> {
           ),
         ),
       ),
+      if (vScale.separate)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(
+            pTexts.chartOutdoorOwnScale(
+              pUnits.temp(vScale.outdoorLow),
+              pUnits.temp(vScale.outdoorHigh),
+            ),
+            key: const Key('readings-chart-outdoor-scale'),
+            style: pTheme.bodySmall?.copyWith(
+              color: Theme.of(pContext).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
       if (vStats != null) ...[
         const SizedBox(height: 8),
         Text(
@@ -366,12 +383,14 @@ class ReadingsChartPainter extends CustomPainter {
       final vY = pSize.height * vRow / 4;
       pCanvas.drawLine(Offset(0, vY), Offset(pSize.width, vY), vGrid);
     }
-    final vTemps = [
-      for (final vPoint in points) ...[vPoint.tempMin, vPoint.tempMax],
-      for (final vPoint in outdoor) vPoint.temp,
-    ];
-    final vTempLow = vTemps.reduce((pA, pB) => pA < pB ? pA : pB);
-    final vTempHigh = vTemps.reduce((pA, pB) => pA > pB ? pA : pB);
+    final vScale = tempScale(
+      [
+        for (final vPoint in points) ...[vPoint.tempMin, vPoint.tempMax],
+      ],
+      [for (final vPoint in outdoor) vPoint.temp],
+    );
+    final vTempLow = vScale.low;
+    final vTempHigh = vScale.high;
     final vHumidities = [for (final vPoint in points) vPoint.humidity];
     final vHumidityLow = vHumidities.reduce((pA, pB) => pA < pB ? pA : pB);
     final vHumidityHigh = vHumidities.reduce((pA, pB) => pA > pB ? pA : pB);
@@ -380,6 +399,8 @@ class ReadingsChartPainter extends CustomPainter {
         pHigh == pLow ? 0.5 : (pValue - pLow) / (pHigh - pLow);
     double yTemp(double pValue) =>
         pSize.height * (1 - 0.1 - 0.8 * scaled(pValue, vTempLow, vTempHigh));
+    double yOutdoor(double pValue) =>
+        pSize.height * (1 - 0.1 - 0.8 * scaled(pValue, vScale.outdoorLow, vScale.outdoorHigh));
     double yHumidity(double pValue) =>
         pSize.height * (1 - 0.1 - 0.8 * scaled(pValue, vHumidityLow, vHumidityHigh));
 
@@ -426,7 +447,7 @@ class ReadingsChartPainter extends CustomPainter {
     for (final vSegment in segments(outdoor)) {
       _dashed(
         pCanvas,
-        line(vSegment, (pPoint) => yTemp(pPoint.temp)),
+        line(vSegment, (pPoint) => yOutdoor(pPoint.temp)),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2

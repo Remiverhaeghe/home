@@ -1183,6 +1183,8 @@
   "chartDetailNone": "Pas assez de relevés sur cette période pour tracer une courbe.",
   "chartDetailLabel": "Courbe détaillée de température et d'humidité, {span}",
   "@chartDetailLabel": {"placeholders": {"span": {"type": "String"}}},
+  "chartOutdoorOwnScale": "Extérieur (tirets), à sa propre échelle : {min} à {max}",
+  "@chartOutdoorOwnScale": {"placeholders": {"min": {"type": "String"}, "max": {"type": "String"}}},
   "chartStatsTemp": "Température : min {min} ({minAt}), max {max} ({maxAt}), moyenne {mean}",
   "@chartStatsTemp": {"placeholders": {"min": {"type": "String"}, "minAt": {"type": "String"}, "max": {"type": "String"}, "maxAt": {"type": "String"}, "mean": {"type": "String"}}},
   "chartStatsHumidity": "Humidité : min {min} %, max {max} %, moyenne {mean} %",

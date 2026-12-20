@@ -79,6 +79,7 @@ void main() {
     expect(find.byKey(const Key('readings-chart-temp-stats')), findsOneWidget);
   });
 
+<<<<<<< HEAD
   testWidgets('un pincement zoome la courbe, « Tout voir » revient à la fenêtre entière', (
     pTester,
   ) async {
@@ -101,6 +102,26 @@ void main() {
     await pTester.pump();
 
     expect(find.byKey(const Key('chart-zoom-reset')), findsNothing);
+=======
+  testWidgets('un extérieur très froid prend sa propre échelle, annoncée sous la courbe', (
+    pTester,
+  ) async {
+    final vCold = [
+      for (final vReading in _readings())
+        Reading(at: vReading.at, temp: vReading.temp - 35, humidity: 80),
+    ];
+    await open(pTester, pOutdoor: vCold);
+    await pTester.tap(find.byKey(const Key('chart-outdoor')));
+    await pTester.pump();
+
+    expect(find.byKey(const Key('readings-chart-outdoor-scale')), findsOneWidget);
+
+    await open(pTester, pOutdoor: _readings());
+    await pTester.tap(find.byKey(const Key('chart-outdoor')));
+    await pTester.pump();
+
+    expect(find.byKey(const Key('readings-chart-outdoor-scale')), findsNothing);
+>>>>>>> f186feaacbe995815bb84372ed80cfe65753684e
   });
 
   testWidgets('trop peu de relevés : le dit', (pTester) async {
