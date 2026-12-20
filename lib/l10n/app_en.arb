@@ -1088,6 +1088,8 @@
   "chartDetailTitle": "Detailed curve",
   "chartDetailNone": "Not enough readings in this period to draw a curve.",
   "chartDetailLabel": "Detailed temperature and humidity curve, {span}",
+  "chartOutdoorOwnScale": "Outdoor (dashed), on its own scale: {min} to {max}",
+  "@chartOutdoorOwnScale": {"placeholders": {"min": {"type": "String"}, "max": {"type": "String"}}},
   "chartStatsTemp": "Temperature: min {min} ({minAt}), max {max} ({maxAt}), mean {mean}",
   "chartStatsHumidity": "Humidity: min {min}%, max {max}%, mean {mean}%",
   "chartSummary": "Lowest temperature {low} on {lowWhen}, highest {high} on {highWhen}, last value {last}.",
