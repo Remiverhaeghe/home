@@ -195,7 +195,9 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
                               ? vTexts.readingHealthBatteryFree
                               : vTexts.readingHealthBatteryLimited,
                         ),
-                        subtitle: vIgnoring ? null : ExpandableText(vTexts.readingHealthBatteryHint),
+                        subtitle: vIgnoring
+                            ? null
+                            : ExpandableText(vTexts.readingHealthBatteryHint),
                         trailing: vIgnoring
                             ? null
                             : FilledButton.tonal(

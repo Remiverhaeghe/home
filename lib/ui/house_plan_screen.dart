@@ -409,7 +409,10 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                     const SizedBox(height: 8),
                     Text(vTexts.housePlanHint, style: Theme.of(pContext).textTheme.bodySmall),
                     if (vPlan.items.any((pItem) => pItem.floor == vFloor))
-                      ExpandableText(vTexts.housePlanItemHint, style: Theme.of(pContext).textTheme.bodySmall),
+                      ExpandableText(
+                        vTexts.housePlanItemHint,
+                        style: Theme.of(pContext).textTheme.bodySmall,
+                      ),
                     if (_tint != PlanTint.none) ...[
                       const SizedBox(height: 8),
                       PlanHeatLegend(

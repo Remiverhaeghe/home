@@ -41,7 +41,10 @@ class AppearanceScreen extends StatelessWidget {
               if (vSettings.theme == ThemeChoice.schedule)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: ExpandableText(vTexts.themeScheduleHint, key: const Key('theme-schedule-hint')),
+                  child: ExpandableText(
+                    vTexts.themeScheduleHint,
+                    key: const Key('theme-schedule-hint'),
+                  ),
                 ),
               const SizedBox(height: 24),
               Text(vTexts.appearanceTextSize, style: Theme.of(pContext).textTheme.titleMedium),
