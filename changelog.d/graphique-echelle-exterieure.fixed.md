@@ -1,1 +1,1 @@
-- Courbe d'un capteur : quand l'extérieur est très loin de l'intérieur (par exemple -15 °C dehors et 24 °C dedans), il prend sa propre échelle, annoncée sous la courbe, au lieu d'écraser la courbe de l'intérieur dans une bande étroite.
+Courbe d'un capteur : quand l'extérieur est très loin de l'intérieur (par exemple -15 °C dehors et 24 °C dedans), il prend sa propre échelle, annoncée sous la courbe, au lieu d'écraser la courbe de l'intérieur dans une bande étroite.
