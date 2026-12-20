@@ -22,6 +22,7 @@ import 'readings_check_section.dart';
 import 'reference_calibration_section.dart';
 import 'units_scope.dart';
 import 'screen_frame.dart';
+import 'expandable_text.dart';
 
 /// Entretien des capteurs : ceux muets depuis des jours, à archiver, et l'étalonnage de deux
 /// capteurs posés côte à côte.
@@ -193,7 +194,7 @@ class _SensorCareScreenState extends State<SensorCareScreen> {
               const SizedBox(height: 24),
               DashboardTitle(icon: Icons.compare, text: vTexts.careCalibTitle),
               const SizedBox(height: 8),
-              Text(vTexts.careCalibHint),
+              ExpandableText(vTexts.careCalibHint),
               const SizedBox(height: 8),
               if (vSensors.length < 2 || vA == null || vB == null)
                 Text(vTexts.careCalibNeedTwo, key: const Key('care-calib-need-two'))

@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/self_test.dart';
 import '../storage/detail_log.dart';
 import 'level_style.dart';
+import 'expandable_text.dart';
 
 /// « Tout tester » : lance les vérifications l'une après l'autre, montre chaque verdict dès qu'il
 /// est connu, et écrit le résultat dans le journal détaillé pour le dépannage.
@@ -66,7 +67,7 @@ class _SelfTestScreenState extends State<SelfTestScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(vTexts.selfTestHelp),
+          ExpandableText(vTexts.selfTestHelp),
           const SizedBox(height: 12),
           Align(
             alignment: Alignment.centerLeft,

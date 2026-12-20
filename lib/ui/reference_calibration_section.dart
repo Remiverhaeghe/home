@@ -8,6 +8,7 @@ import '../state/house_controller.dart';
 import 'action_label.dart';
 import 'dashboard_title.dart';
 import 'units_scope.dart';
+import 'expandable_text.dart';
 
 /// Étalonnage sur un thermomètre de référence : l'utilisateur donne ce que lit son thermomètre
 /// posé à côté du capteur, et Home calcule le décalage à appliquer au capteur.
@@ -91,7 +92,7 @@ class _ReferenceCalibrationSectionState extends State<ReferenceCalibrationSectio
       children: [
         DashboardTitle(icon: Icons.compass_calibration, text: vTexts.refCalibTitle),
         const SizedBox(height: 8),
-        Text(vTexts.refCalibHint),
+        ExpandableText(vTexts.refCalibHint),
         if (vSensor == null)
           Text(vTexts.refCalibNoSensor, key: const Key('ref-calib-none'))
         else ...[

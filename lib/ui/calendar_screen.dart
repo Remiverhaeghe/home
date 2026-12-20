@@ -7,6 +7,7 @@ import '../logic/house_calendar.dart';
 import '../logic/schedule_tools.dart';
 import '../state/plan_controller.dart';
 import 'dashboard_title.dart';
+import 'expandable_text.dart';
 
 Future<DateTimeRange?> _pickRestRange(BuildContext pContext) {
   final vToday = DateUtils.dateOnly(DateTime.now());
@@ -171,7 +172,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               const SizedBox(height: 24),
               DashboardTitle(icon: Icons.laptop, text: vTexts.calendarRemoteTitle),
               const SizedBox(height: 4),
-              Text(vTexts.calendarRemoteHelp),
+              ExpandableText(vTexts.calendarRemoteHelp),
               const SizedBox(height: 8),
               _WeekdayChips(
                 selected: vCalendar.remoteWeekdays,

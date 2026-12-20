@@ -30,6 +30,7 @@ import 'plan_measures_screen.dart';
 import 'plan_iso_view.dart';
 import 'plan_room_dialogs.dart';
 import 'plan_room_sheet.dart';
+import 'expandable_text.dart';
 
 /// Plan de la maison, étage par étage : on glisse les pièces, on touche une pièce pour la régler.
 class HousePlanScreen extends StatefulWidget {
@@ -408,7 +409,7 @@ class _HousePlanScreenState extends State<HousePlanScreen> {
                     const SizedBox(height: 8),
                     Text(vTexts.housePlanHint, style: Theme.of(pContext).textTheme.bodySmall),
                     if (vPlan.items.any((pItem) => pItem.floor == vFloor))
-                      Text(vTexts.housePlanItemHint, style: Theme.of(pContext).textTheme.bodySmall),
+                      ExpandableText(vTexts.housePlanItemHint, style: Theme.of(pContext).textTheme.bodySmall),
                     if (_tint != PlanTint.none) ...[
                       const SizedBox(height: 8),
                       PlanHeatLegend(

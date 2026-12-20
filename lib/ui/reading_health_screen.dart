@@ -26,6 +26,7 @@ import 'reading_gaps_section.dart';
 import 'response_times_section.dart';
 import 'screen_frame.dart';
 import 'theme.dart';
+import 'expandable_text.dart';
 
 /// Santé du relevé en arrière-plan : pour chaque capteur suivi, le dernier relevé, les tours
 /// manqués d'affilée et la part de tours réussis, et l'exemption de l'économie de batterie.
@@ -194,7 +195,7 @@ class _ReadingHealthScreenState extends State<ReadingHealthScreen> {
                               ? vTexts.readingHealthBatteryFree
                               : vTexts.readingHealthBatteryLimited,
                         ),
-                        subtitle: vIgnoring ? null : Text(vTexts.readingHealthBatteryHint),
+                        subtitle: vIgnoring ? null : ExpandableText(vTexts.readingHealthBatteryHint),
                         trailing: vIgnoring
                             ? null
                             : FilledButton.tonal(

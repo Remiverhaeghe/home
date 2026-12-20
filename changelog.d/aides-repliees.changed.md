@@ -1,0 +1,1 @@
+Écrans : les textes d'aide longs (une trentaine d'écrans de réglages, d'analyses et de pilotage) se replient sur deux lignes avec une flèche pour tout lire, afin de gagner de la place ; les textes des boîtes de dialogue et des lignes tactiles restent entiers.

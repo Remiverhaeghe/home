@@ -10,6 +10,7 @@ import 'dashboard_title.dart';
 import 'place_list_scope.dart';
 import 'room_name_field.dart';
 import '../state/weather_controller.dart';
+import 'expandable_text.dart';
 
 /// Nom d'un niveau, pour les listes et les titres de groupe.
 String floorName(AppLocalizations pTexts, int pFloor) => switch (pFloor) {
@@ -90,7 +91,7 @@ class _HouseScreenState extends State<HouseScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(vTexts.houseHelp),
+          ExpandableText(vTexts.houseHelp),
           const SizedBox(height: 16),
           TextField(
             controller: _label,

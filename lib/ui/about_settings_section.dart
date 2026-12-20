@@ -8,6 +8,7 @@ import '../storage/settings_journal.dart';
 import 'action_label.dart';
 import 'analysis_blocks.dart';
 import 'theme.dart';
+import 'expandable_text.dart';
 
 /// Nombre de lignes montrées ; le fichier en garde davantage.
 const shownSettingsLines = 20;
@@ -43,7 +44,7 @@ class _AboutSettingsSectionState extends State<AboutSettingsSection> {
       title: vTexts.aboutSettingsTitle,
       children: [
         const SizedBox(height: 8),
-        Text(vTexts.aboutSettingsHelp),
+        ExpandableText(vTexts.aboutSettingsHelp),
         const SizedBox(height: 8),
         FutureBuilder<List<JournalEntry>>(
           future: _entries,

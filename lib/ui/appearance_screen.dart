@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/appearance.dart';
 import '../logic/units.dart';
 import '../state/appearance_controller.dart';
+import 'expandable_text.dart';
 
 /// Thème (clair, sombre, celui du téléphone) et taille du texte.
 class AppearanceScreen extends StatelessWidget {
@@ -40,7 +41,7 @@ class AppearanceScreen extends StatelessWidget {
               if (vSettings.theme == ThemeChoice.schedule)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text(vTexts.themeScheduleHint, key: const Key('theme-schedule-hint')),
+                  child: ExpandableText(vTexts.themeScheduleHint, key: const Key('theme-schedule-hint')),
                 ),
               const SizedBox(height: 24),
               Text(vTexts.appearanceTextSize, style: Theme.of(pContext).textTheme.titleMedium),

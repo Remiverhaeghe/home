@@ -7,6 +7,7 @@ import '../logic/clim_timers.dart';
 import '../storage/clim_timer_store.dart';
 import 'clim_timer_dialog.dart';
 import 'schedule_screen.dart';
+import 'expandable_text.dart';
 
 /// Programmations horaires d'une clim : marche (dans n'importe quel mode) ou arrêt, à heure fixe.
 class ClimTimersScreen extends StatefulWidget {
@@ -112,7 +113,7 @@ class _ClimTimersScreenState extends State<ClimTimersScreen> {
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Text(vTexts.timersNote, style: Theme.of(pContext).textTheme.bodySmall),
+                ExpandableText(vTexts.timersNote, style: Theme.of(pContext).textTheme.bodySmall),
                 if (vMine.isEmpty) Text(vTexts.timersEmpty),
                 for (final vTimer in vMine)
                   ListTile(
