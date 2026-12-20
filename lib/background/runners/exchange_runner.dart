@@ -1,14 +1,14 @@
 import 'dart:io';
 
-import '../logic/alert_history.dart';
-import '../logic/climate_exchange.dart';
-import '../logic/exchange_folder.dart';
-import '../logic/home_mode.dart';
-import '../logic/pending_readings.dart';
-import '../storage/background_files.dart';
-import '../storage/detail_log.dart';
-import '../storage/exchange_folder_io.dart';
-import '../storage/file_sensor_store.dart';
+import '../../logic/alert_history.dart';
+import '../../logic/climate_exchange.dart';
+import '../../logic/exchange_folder.dart';
+import '../../logic/home_mode.dart';
+import '../../logic/pending_readings.dart';
+import '../../storage/background_files.dart';
+import '../../storage/detail_log.dart';
+import '../../storage/exchange_folder_io.dart';
+import '../../storage/file_sensor_store.dart';
 
 /// Dépose les relevés et les alertes dans le dossier d'échange quand cet appareil est le relais, que
 /// le dossier est choisi et que le dernier dépôt date. Les relevés sont ceux du fichier des capteurs

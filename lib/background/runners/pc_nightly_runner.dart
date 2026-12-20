@@ -5,11 +5,11 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-import '../logic/pc_bridge.dart';
-import '../logic/pc_pack.dart';
-import '../net/pc_link.dart';
-import '../storage/pc_bridge_store.dart';
-import '../storage/pc_pack_files.dart';
+import '../../logic/pc_bridge.dart';
+import '../../logic/pc_pack.dart';
+import '../../net/pc_link.dart';
+import '../../storage/pc_bridge_store.dart';
+import '../../storage/pc_pack_files.dart';
 
 /// Nom du fichier qui garde le jour du dernier envoi réussi.
 const nightlyMarkerName = 'pont-pc-envoi-nuit.txt';

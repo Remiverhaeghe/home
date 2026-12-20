@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import '../logic/archive_check.dart';
-import '../logic/archive_crypto.dart';
-import '../logic/backup.dart';
-import '../storage/background_files.dart';
+import '../../logic/archive_check.dart';
+import '../../logic/archive_crypto.dart';
+import '../../logic/backup.dart';
+import '../../storage/background_files.dart';
 
 /// Une archive par semaine, et les quatre dernières gardées.
 const archiveEveryDays = 7;

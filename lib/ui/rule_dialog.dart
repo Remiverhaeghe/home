@@ -5,9 +5,11 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/ac_units.dart';
 import '../logic/automations.dart';
 import '../logic/rule_form.dart';
+import '../logic/units.dart';
 import 'action_label.dart';
 import 'rule_flow.dart';
 import 'rule_labels.dart';
+import 'units_scope.dart';
 
 /// Boîte de saisie d'une règle : clim, seuil du capteur de la clim, conditions en plus, action.
 class RuleDialog extends StatefulWidget {
@@ -223,11 +225,17 @@ class RuleDialogState extends State<RuleDialog> {
     );
   }
 
-  String? _problemText(AppLocalizations pTexts) => switch (_problem) {
+  String? _problemText(AppLocalizations pTexts, Units pUnits) => switch (_problem) {
     null => null,
     RuleProblem.noThreshold => pTexts.ruleProblemThreshold,
-    RuleProblem.thresholdOutOfRange => pTexts.ruleProblemRange,
-    RuleProblem.badSetpoint => pTexts.ruleProblemSetpoint,
+    RuleProblem.thresholdOutOfRange => pTexts.ruleProblemRange(
+      pUnits.tempCompact(-30),
+      pUnits.tempCompact(60),
+    ),
+    RuleProblem.badSetpoint => pTexts.ruleProblemSetpoint(
+      pUnits.tempCompact(10),
+      pUnits.tempCompact(32),
+    ),
   };
 
   @override
@@ -311,7 +319,7 @@ class RuleDialogState extends State<RuleDialog> {
                 decoration: InputDecoration(labelText: vTexts.ruleSetpointLabel),
               ),
             _conditionsSection(pContext, vTexts),
-            if (_problemText(vTexts) case final String vMessage)
+            if (_problemText(vTexts, UnitsScope.of(pContext)) case final String vMessage)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(

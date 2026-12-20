@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:home/background/alert_delivery.dart';
+import 'package:home/background/notify/alert_delivery.dart';
 import 'package:home/logic/alerts.dart';
 import 'package:home/logic/heating_costs.dart';
 import 'package:home/logic/reminders.dart';

@@ -8,7 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
 import 'ble/xiaomi_link.dart';
-import 'background/alert_notifier.dart';
+import 'background/notify/alert_notifier.dart';
 import 'background/background_control.dart';
 import 'background/service_watch.dart';
 import 'l10n/gen/app_localizations.dart';

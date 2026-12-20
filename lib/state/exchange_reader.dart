@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import '../background/alert_notifier.dart';
+import '../background/notify/alert_notifier.dart';
 import '../logic/alert_history.dart';
 import '../logic/climate_exchange.dart';
 import '../logic/exchange_folder.dart';

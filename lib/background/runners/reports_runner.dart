@@ -1,20 +1,20 @@
 import 'dart:io';
 
-import '../logic/backup_health.dart';
-import '../logic/day_summary.dart';
-import '../logic/notice_texts.dart';
-import '../logic/pending_readings.dart';
-import '../logic/reports.dart';
-import '../logic/signal_notes.dart';
-import '../logic/tomorrow_advice.dart';
-import '../logic/weather.dart';
-import '../storage/background_files.dart';
-import '../storage/file_sensor_store.dart';
-import '../storage/house_store.dart';
-import '../storage/weather_store.dart';
-import '../logic/units.dart';
-import 'alert_notifier.dart';
-import 'background_units.dart';
+import '../../logic/backup_health.dart';
+import '../../logic/day_summary.dart';
+import '../../logic/notice_texts.dart';
+import '../../logic/pending_readings.dart';
+import '../../logic/reports.dart';
+import '../../logic/signal_notes.dart';
+import '../../logic/tomorrow_advice.dart';
+import '../../logic/weather.dart';
+import '../../storage/background_files.dart';
+import '../../storage/file_sensor_store.dart';
+import '../../storage/house_store.dart';
+import '../../storage/weather_store.dart';
+import '../../logic/units.dart';
+import '../notify/alert_notifier.dart';
+import '../background_units.dart';
 
 /// Envoie le bilan du soir et celui du lundi quand ils sont voulus et que leur heure est passée.
 /// Les capteurs sont ceux du fichier de l'appli plus les relevés en attente. Renvoie le nombre de

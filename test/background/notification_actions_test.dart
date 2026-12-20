@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:home/background/notification_actions.dart';
+import 'package:home/background/notify/notification_actions.dart';
 import 'package:home/logic/alert_texts.dart';
 import 'package:home/logic/alerts.dart';
 import 'package:home/logic/native_action.dart';

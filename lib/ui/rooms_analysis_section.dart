@@ -76,12 +76,12 @@ class RoomsAnalysisSection extends StatelessWidget {
                 Text(vTexts.roomsRankingTitle, style: vTheme.titleMedium),
                 const SizedBox(width: 6),
                 Tooltip(
-                  message: vTexts.roomsRankingHint,
+                  message: vTexts.roomsRankingHint(vUnits.tempCompact(18), vUnits.tempCompact(24)),
                   child: Icon(
                     Icons.info_outline,
                     key: const Key('ranking-hint'),
                     size: 18,
-                    semanticLabel: vTexts.roomsRankingHint,
+                    semanticLabel: vTexts.roomsRankingHint(vUnits.tempCompact(18), vUnits.tempCompact(24)),
                   ),
                 ),
               ],
@@ -186,7 +186,7 @@ class RoomsAnalysisSection extends StatelessWidget {
             KeyTileGrid(
               tiles: [
                 KeyTile(
-                  hint: vTexts.roomsDegreeDaysHint,
+                  hint: vTexts.roomsDegreeDaysHint(vUnits.tempCompact(18)),
                   icon: Icons.local_fire_department_outlined,
                   color: vColors.temperature,
                   label: vTexts.roomsHeatNeedLabel,

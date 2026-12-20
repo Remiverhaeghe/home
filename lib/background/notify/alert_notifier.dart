@@ -4,9 +4,9 @@ import 'dart:ui' show DartPluginRegistrant;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../logic/alert_texts.dart';
-import '../logic/alerts.dart';
-import 'background_units.dart';
+import '../../logic/alert_texts.dart';
+import '../../logic/alerts.dart';
+import '../background_units.dart';
 import 'notification_actions.dart';
 
 /// Réponse à un bouton d'une notification d'alerte : la demande est notée dans la boîte aux lettres,

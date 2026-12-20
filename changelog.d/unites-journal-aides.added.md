@@ -1,0 +1,1 @@
+Unités °F et 12 h : le journal des commandes et la chronologie relisent leurs températures dans l'unité choisie (écarts convertis sans décalage), et les aides qui citaient des seuils en °C (pièces froides, plage de confort, degrés-jours, consigne permise, objectifs) suivent aussi l'unité.

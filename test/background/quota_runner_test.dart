@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:home/background/quota_runner.dart';
+import 'package:home/background/runners/quota_runner.dart';
 import 'package:home/logic/onecta_account.dart';
 import 'package:home/storage/onecta_store.dart';
 

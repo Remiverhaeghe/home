@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 
-import '../logic/alert_texts.dart';
-import '../logic/alerts.dart' show AlertKind;
-import '../logic/native_action.dart';
-import '../storage/native_inbox.dart';
+import '../../logic/alert_texts.dart';
+import '../../logic/alerts.dart' show AlertKind;
+import '../../logic/native_action.dart';
+import '../../storage/native_inbox.dart';
 
 /// Identifiants des boutons de la notification du service.
 const awayButtonId = 'absent';

@@ -3,12 +3,12 @@
 /// à son prochain lancement. Appelé à chaque tour du relevé ; ne fait rien le reste du temps.
 library;
 
-import '../ble/tp357_link.dart';
-import '../logic/history_schedule.dart';
-import '../logic/pending_readings.dart';
-import '../logic/tp357s.dart';
-import '../logic/tp357s_history.dart';
-import '../storage/background_files.dart';
+import '../../ble/tp357_link.dart';
+import '../../logic/history_schedule.dart';
+import '../../logic/pending_readings.dart';
+import '../../logic/tp357s.dart';
+import '../../logic/tp357s_history.dart';
+import '../../storage/background_files.dart';
 
 /// Durée maximale de la lecture de l'historique d'un capteur.
 const historyPerSensorLimit = Duration(minutes: 3);
