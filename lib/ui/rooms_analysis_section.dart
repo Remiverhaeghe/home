@@ -81,7 +81,10 @@ class RoomsAnalysisSection extends StatelessWidget {
                     Icons.info_outline,
                     key: const Key('ranking-hint'),
                     size: 18,
-                    semanticLabel: vTexts.roomsRankingHint(vUnits.tempCompact(18), vUnits.tempCompact(24)),
+                    semanticLabel: vTexts.roomsRankingHint(
+                      vUnits.tempCompact(18),
+                      vUnits.tempCompact(24),
+                    ),
                   ),
                 ),
               ],

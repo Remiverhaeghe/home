@@ -74,7 +74,11 @@ class GoalsSection extends StatelessWidget {
             const SizedBox(height: 4),
             Text(vTexts.goalHint, style: vTheme.bodySmall),
             const SizedBox(height: 8),
-            if (vGoals.isEmpty) Text(vTexts.goalNone(vUnits.tempCompact(21), vUnits.tempCompact(24)), key: const Key('goal-none')),
+            if (vGoals.isEmpty)
+              Text(
+                vTexts.goalNone(vUnits.tempCompact(21), vUnits.tempCompact(24)),
+                key: const Key('goal-none'),
+              ),
             for (final vGoal in vGoals) _row(pContext, vTexts, vUnits, vLocale, vGoal),
             Align(
               alignment: Alignment.centerLeft,

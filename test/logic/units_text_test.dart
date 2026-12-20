@@ -19,13 +19,7 @@ void main() {
   });
 
   test('un écart ne reçoit pas le décalage de 32', () {
-    expect(
-      localizeTemperatures('chute de 2,0 °C ou plus', vFahrenheit),
-      'chute de 3,6 °F ou plus',
-    );
-    expect(
-      localizeTemperatures('écart de 1,5 °C retiré', vFahrenheit),
-      'écart de 2,7 °F retiré',
-    );
+    expect(localizeTemperatures('chute de 2,0 °C ou plus', vFahrenheit), 'chute de 3,6 °F ou plus');
+    expect(localizeTemperatures('écart de 1,5 °C retiré', vFahrenheit), 'écart de 2,7 °F retiré');
   });
 }
