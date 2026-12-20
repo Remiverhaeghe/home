@@ -64,13 +64,7 @@ TempScale tempScale(Iterable<double> pIndoor, Iterable<double> pOutdoor) {
   final vHigh = vInHigh > vOutHigh ? vInHigh : vOutHigh;
   final vInSpan = vInHigh - vInLow < _minIndoorSpan ? _minIndoorSpan : vInHigh - vInLow;
   if (vHigh - vLow <= vInSpan * _sharedRatio) {
-    return TempScale(
-      low: vLow,
-      high: vHigh,
-      outdoorLow: vLow,
-      outdoorHigh: vHigh,
-      separate: false,
-    );
+    return TempScale(low: vLow, high: vHigh, outdoorLow: vLow, outdoorHigh: vHigh, separate: false);
   }
 
   return TempScale(
