@@ -20,6 +20,7 @@ import '../storage/detail_log.dart';
 import '../storage/pc_bridge_store.dart';
 import 'action_label.dart';
 import 'pc_bridge_access.dart';
+import 'expandable_text.dart';
 
 /// Trames brutes de l'historique d'un capteur, pour vérifier le décodage avec l'appli du fabricant.
 class DiagnosticScreen extends StatefulWidget {
@@ -303,7 +304,7 @@ class _DiagnosticScreenState extends State<DiagnosticScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(vTexts.diagnosticHelp),
+          ExpandableText(vTexts.diagnosticHelp),
           const SizedBox(height: 12),
           SegmentedButton<HistoryPeriod>(
             segments: [

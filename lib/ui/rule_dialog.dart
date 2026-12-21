@@ -8,6 +8,7 @@ import '../logic/rule_form.dart';
 import 'action_label.dart';
 import 'rule_flow.dart';
 import 'rule_labels.dart';
+import 'expandable_text.dart';
 
 /// Boîte de saisie d'une règle : clim, seuil du capteur de la clim, conditions en plus, action.
 class RuleDialog extends StatefulWidget {
@@ -274,7 +275,7 @@ class RuleDialogState extends State<RuleDialog> {
               ],
             ),
             if (widget.cloudHosts.contains(_host))
-              Text(vTexts.ruleCloudHint, style: Theme.of(pContext).textTheme.bodySmall),
+              ExpandableText(vTexts.ruleCloudHint, style: Theme.of(pContext).textTheme.bodySmall),
             Wrap(
               spacing: 8,
               children: [

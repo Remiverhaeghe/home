@@ -5,6 +5,7 @@ import '../storage/background_files.dart';
 import '../storage/quarantine.dart';
 import 'action_label.dart';
 import 'dashboard_title.dart';
+import 'expandable_text.dart';
 
 /// Fichiers mis de côté parce qu'illisibles : dit lesquels, ce qu'il reste à faire, et permet de
 /// les effacer. N'apparaît que s'il y en a.
@@ -47,7 +48,7 @@ class _AboutRecoverySectionState extends State<AboutRecoverySection> {
               child: DashboardTitle(icon: Icons.healing, text: vTexts.recoveryTitle),
             ),
             const SizedBox(height: 8),
-            Text(vTexts.recoveryHelp),
+            ExpandableText(vTexts.recoveryHelp),
             for (final vName in vNames) Text(vName, key: Key('recovery-$vName')),
             TextButton(
               key: const Key('recovery-clear'),

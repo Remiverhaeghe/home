@@ -6,6 +6,7 @@ import '../logic/open_window.dart';
 import '../logic/reading.dart';
 import 'dashboard_title.dart';
 import 'units_scope.dart';
+import 'expandable_text.dart';
 
 /// Pièces dont la température a chuté vite puis est restée basse : une fenêtre peut-être restée
 /// ouverte. Un soupçon que le texte dit comme tel.
@@ -46,7 +47,7 @@ class OpenWindowsSection extends StatelessWidget {
         if (vLines.isEmpty)
           Text(vTexts.openWindowsNone, key: const Key('open-none'))
         else ...[
-          Text(vTexts.openWindowsHint),
+          ExpandableText(vTexts.openWindowsHint),
           const SizedBox(height: 8),
           ...vLines,
         ],

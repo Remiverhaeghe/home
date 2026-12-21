@@ -6,6 +6,7 @@ import '../logic/quiet_rooms.dart';
 import '../logic/reading.dart';
 import 'dashboard_title.dart';
 import 'units_scope.dart';
+import 'expandable_text.dart';
 
 /// Pièces calmes : celles dont la courbe reste presque plate depuis plusieurs jours.
 class RoomsQuietSection extends StatelessWidget {
@@ -37,7 +38,7 @@ class RoomsQuietSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           DashboardTitle(icon: Icons.bedtime_outlined, text: vTexts.quietRoomsTitle),
-          Text(vTexts.quietRoomsHint, style: vTheme.bodySmall),
+          ExpandableText(vTexts.quietRoomsHint, style: vTheme.bodySmall),
           const SizedBox(height: 4),
           for (final vRoom in vQuiet)
             Text(

@@ -8,6 +8,7 @@ import '../storage/background_files.dart';
 import 'alert_history_screen.dart';
 import 'dashboard_title.dart';
 import 'hour_choice.dart';
+import 'expandable_text.dart';
 
 /// Plage d'heures silencieuses : seul le gel sonne. Écrite dans un fichier lu par le service.
 class QuietHoursSection extends StatefulWidget {
@@ -57,7 +58,7 @@ class _QuietHoursSectionState extends State<QuietHoursSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         DashboardTitle(icon: Icons.notifications_paused_outlined, text: vTexts.quietTitle),
-        Text(vTexts.quietHint),
+        ExpandableText(vTexts.quietHint),
         HourChoice(
           key: const Key('quiet-from'),
           label: vTexts.quietFrom,

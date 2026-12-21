@@ -18,6 +18,7 @@ import 'backup_health_section.dart';
 import 'backup_password_dialog.dart';
 import 'data_purge_section.dart';
 import 'data_size_section.dart';
+import 'expandable_text.dart';
 
 /// Sauvegarde et restauration de toutes les données de Home dans un seul fichier.
 class BackupScreen extends StatefulWidget {
@@ -226,7 +227,7 @@ class _BackupScreenState extends State<BackupScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           if (_busy) const LinearProgressIndicator(),
-          Text(vTexts.backupHelp),
+          ExpandableText(vTexts.backupHelp),
           const SizedBox(height: 16),
           FutureBuilder<(DateTime?, List<String>)>(
             key: ValueKey(_refresh),

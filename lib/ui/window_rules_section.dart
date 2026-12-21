@@ -8,6 +8,7 @@ import 'action_label.dart';
 import 'dashboard_title.dart';
 import 'units_scope.dart';
 import 'value_slider.dart';
+import 'expandable_text.dart';
 
 /// Réglage de la détection d'une fenêtre ouverte : trois curseurs et un retour aux valeurs de départ.
 class WindowRulesSection extends StatelessWidget {
@@ -34,7 +35,7 @@ class WindowRulesSection extends StatelessWidget {
           children: [
             DashboardTitle(icon: Icons.window, text: vTexts.windowRulesTitle),
             const SizedBox(height: 4),
-            Text(vTexts.windowRulesHelp),
+            ExpandableText(vTexts.windowRulesHelp),
             const SizedBox(height: 8),
             ValueSlider(
               key: const Key('window-drop'),

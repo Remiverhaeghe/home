@@ -23,6 +23,7 @@ import 'action_label.dart';
 import 'dashboard_title.dart';
 import 'pc_bridge_access.dart';
 import 'pc_bridge_dialog.dart';
+import 'expandable_text.dart';
 
 /// Rapport de problème : rassemble version, réglages, santé du relevé, erreurs et journal détaillé
 /// dans un seul fichier à enregistrer et à joindre à un signalement.
@@ -150,7 +151,7 @@ class _AboutReportSectionState extends State<AboutReportSection> {
       children: [
         DashboardTitle(icon: Icons.bug_report_outlined, text: vTexts.reportTitle),
         const SizedBox(height: 4),
-        Text(vTexts.reportHint),
+        ExpandableText(vTexts.reportHint),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,

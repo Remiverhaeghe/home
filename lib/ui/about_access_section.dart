@@ -6,6 +6,7 @@ import '../state/access_controls.dart';
 import 'action_label.dart';
 import 'analysis_blocks.dart';
 import 'theme.dart';
+import 'expandable_text.dart';
 
 /// Accès à l'appli : code à quatre chiffres au moins, et lecture seule.
 class AboutAccessSection extends StatefulWidget {
@@ -94,7 +95,7 @@ class _AboutAccessSectionState extends State<AboutAccessSection> {
           title: vTexts.accessTitle,
           children: [
             const SizedBox(height: 8),
-            Text(vTexts.accessHint),
+            ExpandableText(vTexts.accessHint),
             SwitchListTile(
               key: const Key('access-read-only'),
               contentPadding: EdgeInsets.zero,

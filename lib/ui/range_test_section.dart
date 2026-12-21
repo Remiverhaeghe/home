@@ -7,6 +7,7 @@ import '../ble/tp357_link.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/first_within.dart';
 import '../storage/background_files.dart';
+import 'expandable_text.dart';
 
 /// Délai laissé à chaque capteur pour donner une mesure pendant le test de portée.
 const rangeTestWait = Duration(seconds: 15);
@@ -72,7 +73,7 @@ class _RangeTestSectionState extends State<RangeTestSection> {
           children: [
             DashboardTitle(icon: Icons.bluetooth_searching, text: vTexts.rangeTestTitle),
             const SizedBox(height: 4),
-            Text(vTexts.rangeTestHint),
+            ExpandableText(vTexts.rangeTestHint),
             const SizedBox(height: 8),
             FilledButton.tonal(
               key: const Key('range-test'),

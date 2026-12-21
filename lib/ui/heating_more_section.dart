@@ -21,6 +21,7 @@ import 'key_tiles.dart';
 import 'theme.dart';
 import 'heating_goal_dialog.dart';
 import 'units_scope.dart';
+import 'expandable_text.dart';
 
 /// Suite du bilan chauffage : coût d'un degré, deux saisons côte à côte, montée en température qui
 /// ralentit, nuits, ouvertures de fenêtre, chaleur du poêle, seuil de rendement, objectif de saison
@@ -252,7 +253,7 @@ class _HeatingMoreSectionState extends State<HeatingMoreSection> {
     final vRows = <Widget>[
       if (vTiles.isNotEmpty) KeyTileGrid(tiles: vTiles),
       if (vPair.previous != null && vPair.current != null)
-        Text(vTexts.moreSeasonsHint, style: vTheme.bodySmall),
+        ExpandableText(vTexts.moreSeasonsHint, style: vTheme.bodySmall),
       for (final vItem in vSlow)
         InfoLine(
           icon: Icons.speed,

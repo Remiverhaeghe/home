@@ -10,6 +10,7 @@ import '../storage/gateway_store.dart';
 import 'action_label.dart';
 import 'gateway_dialog.dart';
 import 'units_scope.dart';
+import 'expandable_text.dart';
 
 /// Réglages : la passerelle de la maison (Arduino UNO Q ou autre machine Linux) qui relève les
 /// capteurs quand le téléphone est loin. Régler, tester, et la date de la dernière reprise.
@@ -82,7 +83,7 @@ class _GatewaySectionState extends State<GatewaySection> {
           children: [
             Text(vTexts.gatewayTitle, style: Theme.of(pContext).textTheme.titleMedium),
             const SizedBox(height: 4),
-            Text(vTexts.gatewayHint, style: vSmall),
+            ExpandableText(vTexts.gatewayHint, style: vSmall),
             const SizedBox(height: 4),
             Text(
               !vGateway.isValid

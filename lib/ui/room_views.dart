@@ -13,6 +13,7 @@ import '../logic/reading.dart';
 import 'dashboard_plan_block.dart' show planRoomTemps;
 import 'plan_heat_map.dart';
 import 'room_view_3d.dart';
+import 'expandable_text.dart';
 
 /// Une pièce vue de deux côtés sur le même écran : de dessus (le champ de chaleur resserré sur
 /// elle, les voisines estompées) et de côté (la coupe du sol au plafond). Sans la pièce sur le
@@ -82,7 +83,7 @@ class RoomViews extends StatelessWidget {
           slice: heatSlice(vField, vRoom, ceiling: ceiling, shape: vRoom.ceiling),
         ),
         const SizedBox(height: 4),
-        Text(vTexts.roomViewsSideHint, style: vTheme.labelSmall),
+        ExpandableText(vTexts.roomViewsSideHint, style: vTheme.labelSmall),
         if (ceiling == null && vRoom.ceiling == null)
           Text(
             vTexts.roomViewsAssumed(vNumber.format(heatDefaultCeiling)),
