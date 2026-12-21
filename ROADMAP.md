@@ -38,7 +38,7 @@ Home sur un écran dans la pièce principale, avec une vue 3D de la maison et la
 - [x] Thème clair et taille du texte au choix
 - [ ] Unités (°F, 12 h) : le formateur unique existe ; Onecta, les conseils de prévision et les règles de fenêtre le suivent, les alertes de gel des écrans le suivent aussi ; les PDF suivent (bilan, rapports de la semaine, du mois et de l'année, fiche de pièce) ; il reste les textes du journal des commandes (écrits en °C au moment de la commande) et les seuils écrits en °C dans les aides
 - [x] Deux capteurs sur les mêmes courbes, notes datées avec effet avant et après
-- [ ] Bilan mensuel en PDF : demande une bibliothèque PDF à ajouter et à vérifier en CI
+- [x] Bilan mensuel en PDF : fait sans bibliothèque (rapport du mois, bilan des saisons et de l'année, fiche de pièce)
 - [x] Écran des pièces : mesure du moment, pièce la plus fraîche et la plus humide, humidité visée par pièce, conseils d'aération
 - [x] Écran À propos avec journal d'erreurs enregistrable dans un fichier (lot 80)
 - [x] Import des exports CSV de l'appli ThermoPro (historique des capteurs, sans décoder les trames Bluetooth)

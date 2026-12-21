@@ -30,6 +30,59 @@ class _ReadingsChartState extends State<ReadingsChart> {
   bool _showOutdoor = false;
   int? _picked;
 
+  /// Fenêtre choisie par pincement ; null tant qu'on n'a pas zoomé.
+  ({DateTime from, DateTime to})? _zoom;
+  ({DateTime from, DateTime to})? _gestureBase;
+  double _gestureStartFocus = 0;
+
+  final _pointers = <int, Offset>{};
+  double _pinchStartDistance = 0;
+
+  void _pointerDown(
+    PointerDownEvent pEvent,
+    double pWidth,
+    ({DateTime from, DateTime to}) pWindow,
+  ) {
+    _pointers[pEvent.pointer] = pEvent.localPosition;
+    if (_pointers.length == 2 && pWidth > 0) {
+      final vTwo = _pointers.values.toList();
+      _pinchStartDistance = (vTwo[0].dx - vTwo[1].dx).abs();
+      _gestureBase = (from: pWindow.from, to: pWindow.to);
+      _gestureStartFocus = (((vTwo[0].dx + vTwo[1].dx) / 2) / pWidth).clamp(0.0, 1.0);
+    }
+  }
+
+  void _pointerMove(PointerMoveEvent pEvent, double pWidth) {
+    if (!_pointers.containsKey(pEvent.pointer)) {
+      return;
+    }
+    _pointers[pEvent.pointer] = pEvent.localPosition;
+    final vBase = _gestureBase;
+    final vFull = chartWindow(widget.readings, _span);
+    if (_pointers.length != 2 || vBase == null || vFull == null || pWidth <= 0) {
+      return;
+    }
+    final vTwo = _pointers.values.toList();
+    final vDistance = (vTwo[0].dx - vTwo[1].dx).abs();
+    if (_pinchStartDistance < 24 || vDistance < 1) {
+      return;
+    }
+    setState(() {
+      _zoom = zoomWindow(
+        pFullFrom: vFull.from,
+        pFullTo: vFull.to,
+        pBaseFrom: vBase.from,
+        pBaseTo: vBase.to,
+        pScale: vDistance / _pinchStartDistance,
+        pStartFocus: _gestureStartFocus,
+        pFocus: (((vTwo[0].dx + vTwo[1].dx) / 2) / pWidth).clamp(0.0, 1.0),
+      );
+      _picked = null;
+    });
+  }
+
+  void _pointerEnd(PointerEvent pEvent) => _pointers.remove(pEvent.pointer);
+
   String _spanLabel(AppLocalizations pTexts, ChartSpan pSpan) => switch (pSpan) {
     ChartSpan.day => pTexts.chartSpanDay,
     ChartSpan.week => pTexts.chartSpanWeek,
@@ -60,7 +113,8 @@ class _ReadingsChartState extends State<ReadingsChart> {
     final vColors = HomeColors.of(pContext);
     final vTheme = Theme.of(pContext).textTheme;
     final vLocale = Localizations.localeOf(pContext).toString();
-    final vWindow = chartWindow(widget.readings, _span);
+    final vFullWindow = chartWindow(widget.readings, _span);
+    final vWindow = _zoom != null && vFullWindow != null ? _zoom : vFullWindow;
     final vPoints = vWindow == null
         ? <ChartPoint>[]
         : bucketReadings(widget.readings, pFrom: vWindow.from, pTo: vWindow.to);
@@ -81,6 +135,17 @@ class _ReadingsChartState extends State<ReadingsChart> {
                 selected: _span == vSpan,
                 onSelected: (_) => setState(() {
                   _span = vSpan;
+                  _picked = null;
+                  _zoom = null;
+                }),
+              ),
+            if (_zoom != null)
+              ActionChip(
+                key: const Key('chart-zoom-reset'),
+                avatar: const Icon(Icons.zoom_out_map, size: 18),
+                label: Text(vTexts.chartZoomReset),
+                onPressed: () => setState(() {
+                  _zoom = null;
                   _picked = null;
                 }),
               ),
@@ -177,33 +242,39 @@ class _ReadingsChartState extends State<ReadingsChart> {
             vAxisDate.format(pWindow.to),
           ],
           child: LayoutBuilder(
-            builder: (pContext, pBox) => GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapDown: (pDetails) => _pick(
-                pDetails.localPosition.dx,
-                pBox.maxWidth,
-                pWindow.from,
-                pWindow.to,
-                pPoints,
-              ),
-              onHorizontalDragUpdate: (pDetails) => _pick(
-                pDetails.localPosition.dx,
-                pBox.maxWidth,
-                pWindow.from,
-                pWindow.to,
-                pPoints,
-              ),
-              child: CustomPaint(
-                painter: ReadingsChartPainter(
-                  points: pPoints,
-                  outdoor: pOutdoor,
-                  from: pWindow.from,
-                  to: pWindow.to,
-                  temperature: pColors.temperature,
-                  humidity: pColors.humidity,
-                  grid: Theme.of(pContext).colorScheme.outlineVariant,
-                  outdoorColor: Theme.of(pContext).colorScheme.onSurfaceVariant,
-                  picked: _picked,
+            builder: (pContext, pBox) => Listener(
+              onPointerDown: (pEvent) => _pointerDown(pEvent, pBox.maxWidth, pWindow),
+              onPointerMove: (pEvent) => _pointerMove(pEvent, pBox.maxWidth),
+              onPointerUp: _pointerEnd,
+              onPointerCancel: _pointerEnd,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (pDetails) => _pick(
+                  pDetails.localPosition.dx,
+                  pBox.maxWidth,
+                  pWindow.from,
+                  pWindow.to,
+                  pPoints,
+                ),
+                onHorizontalDragUpdate: (pDetails) => _pick(
+                  pDetails.localPosition.dx,
+                  pBox.maxWidth,
+                  pWindow.from,
+                  pWindow.to,
+                  pPoints,
+                ),
+                child: CustomPaint(
+                  painter: ReadingsChartPainter(
+                    points: pPoints,
+                    outdoor: pOutdoor,
+                    from: pWindow.from,
+                    to: pWindow.to,
+                    temperature: pColors.temperature,
+                    humidity: pColors.humidity,
+                    grid: Theme.of(pContext).colorScheme.outlineVariant,
+                    outdoorColor: Theme.of(pContext).colorScheme.onSurfaceVariant,
+                    picked: _picked,
+                  ),
                 ),
               ),
             ),

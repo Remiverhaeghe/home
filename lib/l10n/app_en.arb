@@ -1077,6 +1077,7 @@
   "trendsEvening": "In the evening",
   "trendsOutdoorTitle": "Room and outside over 24 h",
   "chartHourTick": "{hour}:00",
+  "chartZoomReset": "Show all",
   "chartTouchHint": "Touch the curve to read a value.",
   "chartReadout": "{when}: {temp}",
   "chartDayReadout": "{when}: {temp}, {humidity}",
