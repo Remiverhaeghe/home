@@ -32,5 +32,25 @@ void main() {
     expect(find.text('Relevés 3 Mo'), findsOneWidget);
     expect(find.text('Sauvegardes 0 o'), findsOneWidget);
     expect(find.text('Reste 100 o'), findsOneWidget);
+    expect(find.byKey(const Key('storage-light-fine')), findsOneWidget);
+  });
+
+  testWidgets('le feu passe à l\'orange puis au rouge quand la place grossit', (pTester) async {
+    final vFiles = BackgroundFiles(Directory.systemTemp);
+    Future<void> show(int pBytes) async {
+      await pTester.pumpWidget(
+        localized(
+          Scaffold(
+            body: AboutStorageSection(files: vFiles, sizes: (_) async => {'capteurs.json': pBytes}),
+          ),
+        ),
+      );
+      await pTester.pumpAndSettle();
+    }
+
+    await show(150 * 1024 * 1024);
+    expect(find.byKey(const Key('storage-light-watch')), findsOneWidget);
+    await show(400 * 1024 * 1024);
+    expect(find.byKey(const Key('storage-light-heavy')), findsOneWidget);
   });
 }

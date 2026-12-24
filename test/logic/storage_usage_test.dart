@@ -33,4 +33,12 @@ void main() {
     expect(formatBytes(12800, pLanguage: 'en'), '12.5 KB');
     expect(formatBytes(5, pLanguage: 'en'), '5 B');
   });
+
+  test('le feu de place suit les seuils de 100 Mo et 300 Mo', () {
+    expect(storageLevelOf(0), StorageLevel.fine);
+    expect(storageLevelOf(storageWatchBytes - 1), StorageLevel.fine);
+    expect(storageLevelOf(storageWatchBytes), StorageLevel.watch);
+    expect(storageLevelOf(storageHeavyBytes), StorageLevel.heavy);
+    expect(StorageUsage.fromFiles({'capteurs.json': storageWatchBytes}).level, StorageLevel.watch);
+  });
 }
