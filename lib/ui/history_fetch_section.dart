@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../ble/tp357_link.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -7,6 +6,7 @@ import '../state/history_fetch.dart';
 import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
 import 'action_label.dart';
+import 'units_scope.dart';
 
 /// Écart moyen de température à partir duquel on le signale (en °C) : en dessous, c'est la
 /// précision ordinaire des capteurs.
@@ -82,6 +82,7 @@ class _HistoryFetchSectionState extends State<HistoryFetchSection> {
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
+    final vUnits = UnitsScope.of(pContext);
     final vTheme = Theme.of(pContext);
     final vResult = _result;
     final vGap = vResult?.gap;
@@ -115,7 +116,7 @@ class _HistoryFetchSectionState extends State<HistoryFetchSection> {
           ),
         if (vGap != null && vGap >= historyGapNotice)
           Text(
-            vTexts.historyFetchGap(NumberFormat('0.0').format(vGap)),
+            vTexts.historyFetchGap(vUnits.degrees(vGap), vUnits.degrees(historyGapNotice)),
             key: const Key('history-fetch-gap'),
             style: vTheme.textTheme.bodySmall,
           ),

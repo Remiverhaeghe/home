@@ -121,7 +121,10 @@ class _ReferenceCalibrationSectionState extends State<ReferenceCalibrationSectio
           if (vOffset != null) ...[
             const SizedBox(height: 8),
             if (vOffset.abs() > offsetMax)
-              Text(vTexts.refCalibTooBig(offsetMax.round()), key: const Key('ref-calib-too-big'))
+              Text(
+                vTexts.refCalibTooBig(vUnits.degrees(offsetMax)),
+                key: const Key('ref-calib-too-big'),
+              )
             else if (vOffset == 0)
               Text(vTexts.refCalibSame, key: const Key('ref-calib-same'))
             else ...[
