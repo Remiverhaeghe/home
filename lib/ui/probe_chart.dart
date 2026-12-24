@@ -93,7 +93,11 @@ class _ProbeChartState extends State<ProbeChart> {
           key: const Key('chart-readout'),
           style: Theme.of(pContext).textTheme.labelMedium,
         ),
-        AxisFrame(
+        Semantics(
+          label: vAll.length < 2
+              ? null
+              : vTexts.probeChartLabel(vAll.length, vUnits.temp(vMin), vUnits.temp(vMax)),
+          child: AxisFrame(
           height: height,
           left: vAll.length < 2
               ? const []
@@ -116,6 +120,7 @@ class _ProbeChartState extends State<ProbeChart> {
               ),
             ),
           ),
+        ),
         ),
       ],
     );
