@@ -158,9 +158,8 @@ class FileDetailLog implements DetailLog {
   }
 
   @override
-  Future<String> read() async => await _file.exists()
-      ? utf8.decode(await _file.readAsBytes(), allowMalformed: true)
-      : '';
+  Future<String> read() async =>
+      await _file.exists() ? utf8.decode(await _file.readAsBytes(), allowMalformed: true) : '';
 
   @override
   Future<void> clear() async {

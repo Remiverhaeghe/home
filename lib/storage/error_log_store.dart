@@ -40,9 +40,8 @@ class FileErrorLogStore implements ErrorLogStore {
   }
 
   @override
-  Future<String> read() async => await file.exists()
-      ? utf8.decode(await file.readAsBytes(), allowMalformed: true)
-      : '';
+  Future<String> read() async =>
+      await file.exists() ? utf8.decode(await file.readAsBytes(), allowMalformed: true) : '';
 
   @override
   Future<void> clear() async {

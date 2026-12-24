@@ -38,7 +38,9 @@ void main() {
   test('un journal détaillé coupé au milieu d\'un caractère reste lisible et continue', () async {
     final vLog = FileDetailLog(vFolder);
     await vLog.enableOnce();
-    await File('${vFolder.path}/journal-detail.txt').writeAsBytes([...'avant'.codeUnits, 0xE2, 0x82]);
+    await File(
+      '${vFolder.path}/journal-detail.txt',
+    ).writeAsBytes([...'avant'.codeUnits, 0xE2, 0x82]);
 
     expect((await vLog.read()).startsWith('avant'), isTrue);
     await vLog.note('service', 'après');
