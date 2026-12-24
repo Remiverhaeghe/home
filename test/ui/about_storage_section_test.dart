@@ -15,13 +15,13 @@ void main() {
       localized(
         Scaffold(
           body: AboutStorageSection(
-          files: vFiles,
-          sizes: (_) async => {
-            'journal-detail.txt': 2048,
-            'capteurs.json': 3 * 1024 * 1024,
-            'maison.json': 100,
-          },
-        ),
+            files: vFiles,
+            sizes: (_) async => {
+              'journal-detail.txt': 2048,
+              'capteurs.json': 3 * 1024 * 1024,
+              'maison.json': 100,
+            },
+          ),
         ),
       ),
     );
