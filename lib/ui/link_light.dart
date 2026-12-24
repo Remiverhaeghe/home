@@ -31,7 +31,10 @@ class LinkLight extends StatelessWidget {
         child: Container(
           width: size,
           height: size,
-          decoration: BoxDecoration(color: levelStyle(pContext, vLevel).color, shape: BoxShape.circle),
+          decoration: BoxDecoration(
+            color: levelStyle(pContext, vLevel).color,
+            shape: BoxShape.circle,
+          ),
         ),
       ),
     );
