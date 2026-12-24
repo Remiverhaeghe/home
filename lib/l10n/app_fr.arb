@@ -2160,6 +2160,8 @@
   "pcBridgeSent": "Rapport déposé sur le PC.",
   "pcBridgeFailed": "Dépôt impossible : {reason}.",
   "@pcBridgeFailed": {"placeholders": {"reason": {"type": "String"}}},
+  "pcBridgeUnexpected": "erreur imprévue ({type})",
+  "@pcBridgeUnexpected": {"placeholders": {"type": {"type": "String"}}},
   "pcBridgeAllSent": "{count, plural, =1{1 fichier déposé sur le PC.} other{{count} fichiers déposés sur le PC.}}",
   "@pcBridgeAllSent": {"placeholders": {"count": {"type": "int"}}},
   "lockTitle": "Appli verrouillée",

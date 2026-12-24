@@ -101,12 +101,14 @@ class _AboutReportSectionState extends State<AboutReportSection> {
     if (vBridge == null) {
       return;
     }
-    final vBytes = utf8.encode(await _report());
     try {
+      final vBytes = utf8.encode(await _report());
       await _link.send(vBridge, bridgeFileName(widget.clock()), vBytes);
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.pcBridgeSent)));
     } on PcLinkException catch (pError) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.pcBridgeFailed(pError.reason))));
+    } on Object catch (pError) {
+      _unexpected(vMessenger, vTexts, pError);
     }
   }
 
@@ -119,19 +121,19 @@ class _AboutReportSectionState extends State<AboutReportSection> {
     if (vBridge == null) {
       return;
     }
-    final vNow = widget.clock();
-    final vFolder = widget.files.folder;
-    final vHouse = await FileHouseStore(File('${vFolder.path}/maison.json')).load();
-    final vPack = buildPack(
-      pNow: vNow,
-      pReportName: bridgeFileName(vNow),
-      pReport: await _report(),
-      pData: await readPackData(vFolder),
-      pLogs: await readPackLogs(vFolder),
-      pRooms: atelierRooms(vHouse).isEmpty ? '' : atelierRoomsJson(vHouse),
-    );
     var vDone = 0;
     try {
+      final vNow = widget.clock();
+      final vFolder = widget.files.folder;
+      final vHouse = await FileHouseStore(File('${vFolder.path}/maison.json')).load();
+      final vPack = buildPack(
+        pNow: vNow,
+        pReportName: bridgeFileName(vNow),
+        pReport: await _report(),
+        pData: await readPackData(vFolder),
+        pLogs: await readPackLogs(vFolder),
+        pRooms: atelierRooms(vHouse).isEmpty ? '' : atelierRoomsJson(vHouse),
+      );
       for (final vFile in vPack) {
         await _link.send(vBridge, vFile.name, utf8.encode(vFile.text));
         vDone++;
@@ -139,7 +141,17 @@ class _AboutReportSectionState extends State<AboutReportSection> {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.pcBridgeAllSent(vDone))));
     } on PcLinkException catch (pError) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.pcBridgeFailed(pError.reason))));
+    } on Object catch (pError) {
+      _unexpected(vMessenger, vTexts, pError);
     }
+  }
+
+  /// Panne imprévue (lecture d'un fichier, préparation du dépôt) : toujours dite à l'écran, jamais
+  /// avalée en silence. Seul le type de l'erreur s'affiche, pas son texte.
+  void _unexpected(ScaffoldMessengerState pMessenger, AppLocalizations pTexts, Object pError) {
+    pMessenger.showSnackBar(
+      SnackBar(content: Text(pTexts.pcBridgeFailed(pTexts.pcBridgeUnexpected('${pError.runtimeType}')))),
+    );
   }
 
   @override

@@ -6,6 +6,9 @@ class FakePcLink implements PcLink {
   final sent = <(PcBridge, String, List<int>)>[];
   String? failWith;
 
+  /// Panne imprévue (autre qu'un refus du récepteur) à volonté.
+  Object? crashWith;
+
   @override
   Future<void> send(
     PcBridge pBridge,
@@ -13,6 +16,9 @@ class FakePcLink implements PcLink {
     List<int> pBytes, {
     String pApp = 'home',
   }) async {
+    if (crashWith != null) {
+      throw crashWith!;
+    }
     if (failWith != null) {
       throw PcLinkException(failWith!);
     }

@@ -109,6 +109,35 @@ void main() {
     expect(find.text('Dépôt impossible : jeton refusé par le récepteur.'), findsOneWidget);
   });
 
+  testWidgets('une panne imprévue du dépôt est dite à l\'écran, jamais avalée', (pTester) async {
+    final vLink = FakePcLink()..crashWith = StateError('x');
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: AboutReportSection(
+            files: BackgroundFiles(vFolder),
+            log: MemoryErrorLogStore(),
+            detail: MemoryDetailLog(),
+            bridge: MemoryPcBridgeStore(
+              const PcBridge(host: '192.168.1.20', port: 8765, token: 'abcdefgh'),
+            ),
+            link: vLink,
+            clock: () => DateTime(2026, 12, 7, 14),
+            saveFile: (_, _) async => true,
+          ),
+        ),
+      ),
+    );
+
+    await pTester.tap(find.byKey(const Key('report-send-pc')));
+    for (var vTry = 0; vTry < 20; vTry++) {
+      await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+      await pTester.pump();
+    }
+
+    expect(find.text('Dépôt impossible : erreur imprévue (StateError).'), findsOneWidget);
+  });
+
   testWidgets('sans réglage, Envoyer au PC demande l\'adresse, le port et le jeton', (
     pTester,
   ) async {
