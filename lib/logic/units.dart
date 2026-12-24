@@ -42,6 +42,9 @@ class Units {
   /// Comme [temp] sans décimale inutile : « 21 °C » ou « 21,5 °C ».
   String tempCompact(double pCelsius) => '${_compact.format(fromCelsius(pCelsius))} $symbol';
 
+  /// Un écart sans signe, avec au plus une décimale : « 0,5 °C » ou « 0,9 °F ».
+  String degrees(double pCelsius) => '${_compact.format(deltaFromCelsius(pCelsius.abs()))} $symbol';
+
   /// L'heure d'un instant (« 18:30 » ou « 6:30 PM »), le seul endroit où l'appli la met en forme.
   String time(DateTime pAt) =>
       (clock12h ? DateFormat.jm(_locale) : DateFormat.Hm(_locale)).format(pAt);

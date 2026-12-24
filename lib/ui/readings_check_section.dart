@@ -6,6 +6,7 @@ import '../state/sensors_controller.dart';
 import 'action_label.dart';
 import 'dashboard_title.dart';
 import 'expandable_text.dart';
+import 'units_scope.dart';
 
 /// Contrôle des relevés de tous les capteurs : cherche les mesures impossibles, du futur ou en
 /// double, et les retire en un geste. Rien n'est retiré sans que le résultat ait été montré.
@@ -45,6 +46,7 @@ class _ReadingsCheckSectionState extends State<ReadingsCheckSection> {
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
+    final vUnits = UnitsScope.of(pContext);
     final vIssues = _issues;
     final vRepaired = _repaired;
 
@@ -53,7 +55,7 @@ class _ReadingsCheckSectionState extends State<ReadingsCheckSection> {
       children: [
         DashboardTitle(icon: Icons.fact_check_outlined, text: vTexts.readingsCheckTitle),
         const SizedBox(height: 8),
-        ExpandableText(vTexts.readingsCheckHint),
+        ExpandableText(vTexts.readingsCheckHint(vUnits.tempCompact(-40), vUnits.tempCompact(80))),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,

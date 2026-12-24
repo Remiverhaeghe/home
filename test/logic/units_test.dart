@@ -11,6 +11,12 @@ void main() {
     expect(Units().temp(-3), '-3,0 °C');
   });
 
+  test('un écart sans signe suit l\'unité, sans décalage de 32', () {
+    expect(Units().degrees(-0.5), '0,5 °C');
+    expect(Units().degrees(10), '10 °C');
+    expect(Units(temperature: TemperatureUnit.fahrenheit).degrees(10), '18 °F');
+  });
+
   test('en Fahrenheit, la température est convertie', () {
     final vUnits = Units(temperature: TemperatureUnit.fahrenheit);
 

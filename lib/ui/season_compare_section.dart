@@ -45,6 +45,7 @@ class SeasonCompareSection extends StatelessWidget {
             vComparison.current.coolDays,
             vUnits.temp(vComparison.previous.meanTemp),
             vComparison.previous.coolDays,
+            vUnits.tempCompact(coolDayBelow),
           ),
         ),
         InfoLine(
