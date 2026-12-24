@@ -195,7 +195,7 @@ class ReadingsTaskHandler extends TaskHandler {
         await FlutterForegroundTask.updateService(
           notificationTitle: AlertTexts.of(vUnits.locale).serviceTitle,
           notificationText: alertSummary(vAudible, pUnits: vUnits),
-          notificationButtons: serviceButtons,
+          notificationButtons: serviceButtonsFor(AlertTexts.of(vUnits.locale)),
         );
       }
     } on Object catch (pCaught) {

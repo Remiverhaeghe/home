@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:home/logic/onecta_quota.dart';
+import 'package:home/logic/onecta_account.dart';
 
 void main() {
   test('sous le seuil, aucun avis', () {
@@ -24,5 +25,16 @@ void main() {
   test('au second seuil, l\'avis dit combien de requêtes il reste avant les commandes', () {
     expect(onectaQuotaNotice(190)!.body, contains('Plus que 5 requêtes'));
     expect(onectaQuotaNotice(195)!.body, contains('arrêtées'));
+  });
+
+  test('la notification du quota existe en anglais', () {
+    final vWarning = onectaQuotaNotice(onectaQuotaWarning, pLanguage: 'en')!;
+    final vLeft = onectaQuotaNotice(190, pLanguage: 'en')!;
+    final vStopped = onectaQuotaNotice(OnectaBudget.limit, pLanguage: 'en')!;
+
+    expect(vWarning.title, startsWith('Onecta cloud: '));
+    expect(vWarning.body, contains('daily limit'));
+    expect(vLeft.body, contains('Only 5 requests left'));
+    expect(vStopped.body, contains('Commands are stopped'));
   });
 }

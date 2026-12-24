@@ -15,10 +15,13 @@ const airingButtonId = 'aerer';
 
 /// Boutons de la notification du service : partir sans ouvrir l'appli, ou annuler l'absence. Le
 /// texte d'une notification n'a pas de contexte de traduction, comme ceux du service.
-const serviceButtons = [
-  NotificationButton(id: awayButtonId, text: 'Absent'),
-  NotificationButton(id: backButtonId, text: 'Retour'),
+List<NotificationButton> serviceButtonsFor(AlertTexts pTexts) => [
+  NotificationButton(id: awayButtonId, text: pTexts.awayButton),
+  NotificationButton(id: backButtonId, text: pTexts.backButton),
 ];
+
+/// Boutons du service en français, avant que la langue de l'apparence soit lue.
+final serviceButtons = serviceButtonsFor(const FrenchAlertTexts());
 
 /// Action demandée par un bouton, null pour un identifiant inconnu.
 NativeAction? actionOfButton(String pId) => switch (pId) {

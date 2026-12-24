@@ -70,15 +70,30 @@ Set<String> historyDoneOf(String? pContent, DateTime pNow) {
   required int pCount,
   required List<String> pMissing,
   required int pTries,
+  String pLanguage = 'fr',
 }) {
+  final vEnglish = pLanguage == 'en';
   if (pMissing.isEmpty) {
-    return (
-      title: 'Historique récupéré',
-      body: '$pCount relevé(s) ajouté(s) à l\'historique des capteurs.',
-    );
+    return vEnglish
+        ? (title: 'History recovered', body: '$pCount reading(s) added to the sensor history.')
+        : (
+            title: 'Historique récupéré',
+            body: '$pCount relevé(s) ajouté(s) à l\'historique des capteurs.',
+          );
   }
   if (pTries < historyMaxTries) {
     return null;
+  }
+
+  if (vEnglish) {
+    return (
+      title: pMissing.length == 1
+          ? 'One sensor did not deliver its history'
+          : '${pMissing.length} sensors did not deliver their history',
+      body:
+          '${pMissing.join(', ')}: no answer after $historyMaxTries tries. Trying again '
+          'tomorrow evening; move the sensor closer to the phone if it keeps happening.',
+    );
   }
 
   return (

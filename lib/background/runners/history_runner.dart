@@ -5,6 +5,7 @@ library;
 
 import '../../ble/tp357_link.dart';
 import '../../logic/history_schedule.dart';
+import '../background_units.dart';
 import '../../logic/pending_readings.dart';
 import '../../logic/tp357s.dart';
 import '../../logic/tp357s_history.dart';
@@ -89,7 +90,12 @@ Future<int> fetchHistoryIfDue({
   pNote?.call(
     'historique planifié : $rCount relevé(s), ${vMissing.isEmpty ? 'complet' : 'incomplet'}',
   );
-  final vNotice = historyNotice(pCount: rCount, pMissing: vMissing, pTries: vTries + 1);
+  final vNotice = historyNotice(
+    pCount: rCount,
+    pMissing: vMissing,
+    pTries: vTries + 1,
+    pLanguage: (await backgroundUnits(pFiles.folder)).locale,
+  );
   if (vNotice != null && (rCount > 0 || vMissing.isNotEmpty)) {
     await pNotice?.call(vNotice.title, vNotice.body);
   }

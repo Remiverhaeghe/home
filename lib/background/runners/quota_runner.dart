@@ -2,6 +2,7 @@ import 'dart:io';
 
 import '../../logic/onecta_account.dart';
 import '../../logic/onecta_quota.dart';
+import '../background_units.dart';
 import '../../storage/onecta_store.dart';
 import '../notify/alert_notifier.dart';
 
@@ -22,7 +23,7 @@ Future<bool> sendQuotaAlertIfDue({
   }
   final vData = await FileOnectaStore(File('${pFolder.path}/onecta.json')).load();
   final vUsed = vData.budget.usedOn(pNow);
-  final vNotice = onectaQuotaNotice(vUsed);
+  final vNotice = onectaQuotaNotice(vUsed, pLanguage: (await backgroundUnits(pFolder)).locale);
   if (vNotice == null || onectaQuotaLevel(vUsed) <= vDone) {
     return false;
   }

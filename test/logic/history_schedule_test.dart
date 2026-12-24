@@ -102,4 +102,26 @@ void main() {
     expect(parseCatchUp('{"at": "?"}'), isNull);
     expect(parseCatchUp('[1]'), isNull);
   });
+
+  test('les notifications de l\'historique existent en anglais', () {
+    final vDone = historyNotice(pCount: 3, pMissing: const [], pTries: 1, pLanguage: 'en')!;
+    final vOne = historyNotice(
+      pCount: 0,
+      pMissing: const ['A'],
+      pTries: historyMaxTries,
+      pLanguage: 'en',
+    )!;
+    final vTwo = historyNotice(
+      pCount: 0,
+      pMissing: const ['A', 'B'],
+      pTries: historyMaxTries,
+      pLanguage: 'en',
+    )!;
+
+    expect(vDone.title, 'History recovered');
+    expect(vDone.body, contains('3 reading(s)'));
+    expect(vOne.title, 'One sensor did not deliver its history');
+    expect(vTwo.title, '2 sensors did not deliver their history');
+    expect(vTwo.body, contains('A, B: no answer'));
+  });
 }

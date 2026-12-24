@@ -25,6 +25,8 @@ abstract class AlertTexts {
   String get serviceTitle;
 
   String get acOffButton;
+  String get awayButton;
+  String get backButton;
   String get airingButton;
 
   /// Durée courte : « 45 min », « 2 h 05 », « 1 j 3 h ».
@@ -109,6 +111,10 @@ class FrenchAlertTexts extends AlertTexts {
   @override
   String get acOffButton => 'Éteindre les clims';
   @override
+  String get awayButton => 'Absent';
+  @override
+  String get backButton => 'Retour';
+  @override
   String get airingButton => 'Me rappeler d\'aérer';
   @override
   String get dayUnit => 'j';
@@ -190,6 +196,10 @@ class EnglishAlertTexts extends AlertTexts {
   String get serviceTitle => 'Alert';
   @override
   String get acOffButton => 'Turn the AC off';
+  @override
+  String get awayButton => 'Away';
+  @override
+  String get backButton => 'Back';
   @override
   String get airingButton => 'Remind me to air';
   @override
