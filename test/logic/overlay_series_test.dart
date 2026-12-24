@@ -37,7 +37,12 @@ void main() {
   });
 
   test('un seul jour ne se trace pas, sans relevé non plus', () {
-    expect(overlayDays({'A': [_at(1, 20)]}).drawable, isFalse);
+    expect(
+      overlayDays({
+        'A': [_at(1, 20)],
+      }).drawable,
+      isFalse,
+    );
     expect(overlayDays(const {}).drawable, isFalse);
   });
 
