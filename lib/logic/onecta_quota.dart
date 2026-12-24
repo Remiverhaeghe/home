@@ -22,7 +22,8 @@ int onectaQuotaLevel(int pUsed) {
 }
 
 /// Texte de la notification du quota ; null tant que [pUsed] est sous le premier seuil.
-({String title, String body})? onectaQuotaNotice(int pUsed) {
+({String title, String body})? onectaQuotaNotice(int pUsed, {String pLanguage = 'fr'}) {
+  final vEnglish = pLanguage == 'en';
   final vLevel = onectaQuotaLevel(pUsed);
   if (vLevel == 0) {
     return null;
@@ -30,11 +31,29 @@ int onectaQuotaLevel(int pUsed) {
   if (vLevel == 2) {
     final vLeft = OnectaBudget.commandStop - pUsed;
 
+    if (vEnglish) {
+      return (
+        title: 'Onecta cloud: $pUsed requests out of ${OnectaBudget.limit}',
+        body: vLeft > 0
+            ? 'Only $vLeft requests left before commands stop until tomorrow (midnight UTC).'
+            : 'Commands are stopped until tomorrow (midnight UTC).',
+      );
+    }
+
     return (
       title: 'Cloud Onecta : $pUsed requêtes sur ${OnectaBudget.limit}',
       body: vLeft > 0
           ? 'Plus que $vLeft requêtes avant l\'arrêt des commandes jusqu\'à demain (minuit UTC).'
           : 'Les commandes sont arrêtées jusqu\'à demain (minuit UTC).',
+    );
+  }
+
+  if (vEnglish) {
+    return (
+      title: 'Onecta cloud: $pUsed requests out of ${OnectaBudget.limit}',
+      body:
+          'The daily limit is close. Readings stop at ${OnectaBudget.pollStop} and commands at '
+          '${OnectaBudget.commandStop} until tomorrow (midnight UTC).',
     );
   }
 

@@ -14,6 +14,12 @@ void main() {
   setUp(() => vFolder = Directory.systemTemp.createTempSync('home_buttons'));
   tearDown(() => vFolder.deleteSync(recursive: true));
 
+  test('les boutons du service existent en anglais', () {
+    final vButtons = serviceButtonsFor(const EnglishAlertTexts());
+
+    expect([for (final vButton in vButtons) vButton.text], ['Away', 'Back']);
+  });
+
   test('la notification propose « Absent » et « Retour »', () {
     expect([for (final vButton in serviceButtons) vButton.text], ['Absent', 'Retour']);
     expect([for (final vButton in serviceButtons) vButton.id], [awayButtonId, backButtonId]);
