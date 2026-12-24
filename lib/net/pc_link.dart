@@ -74,6 +74,11 @@ class HttpPcLink implements PcLink {
     } on SocketException catch (pError) {
       await _note('$vTag : ${socketProblem(pError)}');
       throw PcLinkException(socketProblem(pError));
+    } on IOException catch (pError) {
+      // Connexion coupée en route (HttpException), échange TLS refusé… : tout ce qui n'est pas
+      // une panne de socket mais empêche aussi le dépôt.
+      await _note('$vTag : échange interrompu (${pError.runtimeType})');
+      throw const PcLinkException('échange interrompu avec le récepteur');
     } on TimeoutException {
       await _note('$vTag : pas de réponse en ${_timeout.inSeconds} s');
       throw const PcLinkException('pas de réponse (le récepteur tourne-t-il ?)');
