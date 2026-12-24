@@ -2,7 +2,9 @@
 """Récepteur de rapports déposés par une appli du téléphone sur le réseau de la maison.
 
 Il écoute un port, n'accepte que les machines du réseau privé, exige un jeton et range chaque
-fichier dans <dossier>/<appli>/. Aucune dépendance : la bibliothèque standard suffit.
+fichier dans <dossier>/<appli>/. Dans l'autre sens, les fichiers déposés dans
+<dossier>/<appli>/a-envoyer/ peuvent être récupérés par l'appli (liste puis fichier). Aucune
+dépendance : la bibliothèque standard suffit.
 
     python3 tool/recevoir_diagnostic.py --dossier ~/diagnostics
 
@@ -13,6 +15,7 @@ Le jeton s'affiche au lancement (ou se donne avec --jeton ou HOME_JETON) ; l'adr
 import argparse
 import hmac
 import ipaddress
+import json
 import os
 import re
 import secrets
@@ -41,6 +44,23 @@ def adresse_privee(adresse: str) -> bool:
     return ip.is_private or ip.is_loopback
 
 
+BOITE = "a-envoyer"
+
+
+def fichiers_a_envoyer(dossier: Path, appli: str) -> list[Path]:
+    """Fichiers du PC que l'appli peut récupérer : ceux de <dossier>/<appli>/a-envoyer/."""
+    boite = dossier / appli / BOITE
+    if not boite.is_dir():
+        return []
+    return sorted(
+        chemin
+        for chemin in boite.iterdir()
+        if chemin.is_file()
+        and not chemin.name.startswith(".")
+        and chemin.stat().st_size <= TAILLE_MAX
+    )
+
+
 def fabrique_gestionnaire(dossier: Path, jeton: str):
     class Gestionnaire(BaseHTTPRequestHandler):
         server_version = "RecepteurDiagnostic"
@@ -53,14 +73,53 @@ def fabrique_gestionnaire(dossier: Path, jeton: str):
             self.end_headers()
             self.wfile.write(corps)
 
-        def do_POST(self) -> None:  # noqa: N802 (nom imposé par http.server)
+        def _autorise(self) -> bool:
+            """Machine du réseau privé et bon jeton ; sinon la réponse d'erreur est déjà partie."""
             if not adresse_privee(self.client_address[0]):
                 self._repondre(403, "réseau non autorisé")
-                return
+                return False
             donne = self.headers.get("Authorization", "")
             attendu = f"Bearer {jeton}"
             if not hmac.compare_digest(donne.encode(), attendu.encode()):
                 self._repondre(401, "jeton refusé")
+                return False
+            return True
+
+        def do_GET(self) -> None:  # noqa: N802 (nom imposé par http.server)
+            if not self._autorise():
+                return
+            adresse = urlparse(self.path)
+            requete = parse_qs(adresse.query)
+            appli = nom_sur(requete.get("appli", ["appli"])[0], "appli")
+            fichiers = fichiers_a_envoyer(dossier, appli)
+            if adresse.path == "/boite":
+                liste = [{"nom": f.name, "taille": f.stat().st_size} for f in fichiers]
+                corps = json.dumps(liste).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(corps)))
+                self.end_headers()
+                self.wfile.write(corps)
+                return
+            if adresse.path == "/boite/fichier":
+                # Le nom demandé doit être celui d'un fichier de la liste : aucun chemin ne passe
+                nom = requete.get("nom", [""])[0]
+                trouve = next((f for f in fichiers if f.name == nom), None)
+                if trouve is None:
+                    self._repondre(404, "fichier inconnu")
+                    return
+                corps = trouve.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/octet-stream")
+                self.send_header("Content-Length", str(len(corps)))
+                self.end_headers()
+                self.wfile.write(corps)
+                print(f"envoyé : {appli}/{nom} ({len(corps)} octets)", flush=True)
+                return
+            self._repondre(404, "chemin inconnu")
+
+        def do_POST(self) -> None:  # noqa: N802 (nom imposé par http.server)
+            if not self._autorise():
                 return
             adresse = urlparse(self.path)
             if adresse.path != "/depot":
