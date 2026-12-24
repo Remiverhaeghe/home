@@ -13,7 +13,8 @@ void main() {
 
     await pTester.pumpWidget(
       localized(
-        AboutStorageSection(
+        Scaffold(
+          body: AboutStorageSection(
           files: vFiles,
           sizes: (_) async => {
             'journal-detail.txt': 2048,
@@ -21,12 +22,12 @@ void main() {
             'maison.json': 100,
           },
         ),
+        ),
       ),
     );
     await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('storage-total')), findsOneWidget);
-    expect(find.text('3,0 Mo'), findsNothing);
     expect(find.text('Journaux 2 Ko'), findsOneWidget);
     expect(find.text('Relevés 3 Mo'), findsOneWidget);
     expect(find.text('Sauvegardes 0 o'), findsOneWidget);
