@@ -83,14 +83,11 @@ class _AboutStorageSectionState extends State<AboutStorageSection> {
                     width: 14,
                     height: 14,
                     decoration: BoxDecoration(
-                      color: levelStyle(
-                        pContext,
-                        switch (vUsage.level) {
-                          StorageLevel.fine => StateLevel.ok,
-                          StorageLevel.watch => StateLevel.watch,
-                          StorageLevel.heavy => StateLevel.alert,
-                        },
-                      ).color,
+                      color: levelStyle(pContext, switch (vUsage.level) {
+                        StorageLevel.fine => StateLevel.ok,
+                        StorageLevel.watch => StateLevel.watch,
+                        StorageLevel.heavy => StateLevel.alert,
+                      }).color,
                       shape: BoxShape.circle,
                     ),
                   ),
