@@ -60,3 +60,10 @@ journaux, et pour les trames du TP357 leur nombre par octet d'opération. Tests 
 ## Envoi de nuit
 
 Dans le réglage du pont, « Envoi automatique chaque nuit » fait déposer la sauvegarde et les journaux une fois par jour, à partir de 3 h, par le service de relevé. Le PC doit être allumé et le récepteur lancé ; sinon le tour suivant réessaie, et le journal détaillé (rubrique « pont ») donne le motif. Les fichiers portent la date du jour et ne s'écrasent pas.
+
+## Dans l'autre sens : le PC vers le téléphone
+
+Le récepteur sert aussi les fichiers posés dans `<dossier>/<appli>/a-envoyer/` (par exemple
+`D:\diagnostics\diagnostics\jalon\a-envoyer`) : `GET /boite?appli=jalon` donne la liste (nom et taille),
+`GET /boite/fichier?appli=jalon&nom=…` un fichier de cette liste, jamais un autre chemin. Même
+réseau privé, même jeton, 25 Mo par fichier ; les fichiers cachés sont ignorés.

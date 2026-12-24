@@ -49,6 +49,7 @@ jobs:
       - name: Taille des fichiers
         run: |
           python3 -m unittest discover -s tool -p "test_taille*.py"
+          python3 -m unittest discover -s tool -p "test_recevoir*.py"
           python3 -m unittest discover -s tool -p "test_mutations.py"
           python3 -m unittest discover -s tool -p "test_couverture*.py"
           python3 -m unittest discover -s tool/uno_q -p "test_passerelle*.py"
