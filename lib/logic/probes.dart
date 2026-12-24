@@ -127,3 +127,23 @@ double? probeOffset(List<ProbeReading> pProbe, List<ProbeReading> pSensor) {
 
   return vDiffs.length.isOdd ? vDiffs[vMiddle] : (vDiffs[vMiddle - 1] + vDiffs[vMiddle]) / 2;
 }
+
+/// Fraîcheur du dernier relevé d'une sonde.
+enum ProbeFreshness { fresh, stale, silent, none }
+
+/// Délai au-delà duquel une sonde est « à surveiller » puis « silencieuse ».
+const probeStaleAfter = Duration(hours: 3);
+const probeSilentAfter = Duration(hours: 12);
+
+/// Fraîcheur d'une sonde à l'instant [pNow], d'après son dernier relevé [pLast] ; `none` sans relevé.
+ProbeFreshness probeFreshness(ProbeReading? pLast, DateTime pNow) {
+  if (pLast == null) {
+    return ProbeFreshness.none;
+  }
+  final vAge = pNow.difference(pLast.at);
+  if (vAge >= probeSilentAfter) {
+    return ProbeFreshness.silent;
+  }
+
+  return vAge >= probeStaleAfter ? ProbeFreshness.stale : ProbeFreshness.fresh;
+}

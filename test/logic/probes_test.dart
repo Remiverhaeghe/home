@@ -153,4 +153,14 @@ void main() {
       expect(probeOffset(vProbe, vSensor), 4.5);
     });
   });
+
+  test('la fraîcheur d\'une sonde suit 3 h et 12 h', () {
+    final vNow = DateTime(2026, 12, 24, 12);
+    ProbeReading at(Duration pAgo) => ProbeReading(at: vNow.subtract(pAgo), temp: 20);
+
+    expect(probeFreshness(null, vNow), ProbeFreshness.none);
+    expect(probeFreshness(at(const Duration(hours: 1)), vNow), ProbeFreshness.fresh);
+    expect(probeFreshness(at(probeStaleAfter), vNow), ProbeFreshness.stale);
+    expect(probeFreshness(at(probeSilentAfter), vNow), ProbeFreshness.silent);
+  });
 }
