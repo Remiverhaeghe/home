@@ -19,6 +19,7 @@ import 'clim_card.dart';
 import 'onecta_fan_section.dart';
 import 'debounced_setpoint.dart';
 import 'onecta_account_section.dart';
+import 'expandable_text.dart';
 
 /// Climatisations Daikin de la maison : état, commandes, et lien avec le capteur de la pièce.
 class AcScreen extends StatefulWidget {
@@ -141,7 +142,7 @@ class _AcScreenState extends State<AcScreen> {
       Text(pTexts.acCloudTitle, style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 4),
       if (!vOnecta.connected) ...[
-        Text(pTexts.acCloudHint),
+        ExpandableText(pTexts.acCloudHint),
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(

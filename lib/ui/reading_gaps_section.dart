@@ -7,6 +7,7 @@ import '../logic/reading.dart';
 import '../logic/reading_gaps.dart';
 import 'dashboard_title.dart';
 import 'chart_legend.dart';
+import 'expandable_text.dart';
 
 /// Jours montrés par la carte des trous.
 const gapsDays = 30;
@@ -64,7 +65,7 @@ class ReadingGapsSection extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 4),
-              Text(vTexts.gapsHint, style: Theme.of(pContext).textTheme.bodySmall),
+              ExpandableText(vTexts.gapsHint, style: Theme.of(pContext).textTheme.bodySmall),
             ],
           ),
         ),

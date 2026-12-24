@@ -7,6 +7,7 @@ import '../logic/units.dart';
 import '../state/plan_controller.dart';
 import 'goal_sheet.dart';
 import 'units_scope.dart';
+import 'expandable_text.dart';
 
 /// « Pièce prête à l'heure » : les objectifs de température par pièce et par heure, et le geste
 /// pour en ajouter. La clim part seule, avant l'heure, d'après les montées mesurées.
@@ -72,7 +73,7 @@ class GoalsSection extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 4),
-            Text(vTexts.goalHint, style: vTheme.bodySmall),
+            ExpandableText(vTexts.goalHint, style: vTheme.bodySmall),
             const SizedBox(height: 8),
             if (vGoals.isEmpty)
               Text(

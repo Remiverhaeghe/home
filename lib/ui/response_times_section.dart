@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/response_times.dart';
 import 'dashboard_title.dart';
+import 'expandable_text.dart';
 
 /// Temps de réponse des clims, du poêle et des relais sur les dernières 24 heures : une carte par
 /// adresse (masquée), la plus fragile en premier.
@@ -30,7 +31,7 @@ class ResponseTimesSection extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-              child: Text(vTexts.responseHint),
+              child: ExpandableText(vTexts.responseHint),
             ),
             if (vList.isEmpty)
               Padding(

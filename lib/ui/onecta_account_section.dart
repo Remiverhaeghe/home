@@ -7,6 +7,7 @@ import '../state/onecta_controller.dart';
 import 'action_label.dart';
 import 'onecta_credentials_dialog.dart';
 import 'units_scope.dart';
+import 'expandable_text.dart';
 
 /// Ouvre les réglages du compte Daikin Onecta dans une feuille de l'écran Climatisations.
 Future<void> showOnectaAccount(
@@ -69,7 +70,7 @@ class OnectaAccountSection extends StatelessWidget {
         children: [
           Text(vTexts.onectaOpen, style: Theme.of(pContext).textTheme.titleLarge),
           const SizedBox(height: 8),
-          Text(vTexts.onectaIntro),
+          ExpandableText(vTexts.onectaIntro),
           const SizedBox(height: 12),
           ListTile(
             key: const Key('onecta-credentials'),

@@ -79,6 +79,50 @@ void main() {
     expect(find.byKey(const Key('readings-chart-temp-stats')), findsOneWidget);
   });
 
+  testWidgets('un pincement zoome la courbe, « Tout voir » revient à la fenêtre entière', (
+    pTester,
+  ) async {
+    await open(pTester);
+    expect(find.byKey(const Key('chart-zoom-reset')), findsNothing);
+
+    final vCenter = pTester.getCenter(find.byType(CustomPaint).last);
+    final vFirst = await pTester.startGesture(vCenter - const Offset(40, 0), pointer: 1);
+    final vSecond = await pTester.startGesture(vCenter + const Offset(40, 0), pointer: 2);
+    await vFirst.moveBy(const Offset(-60, 0));
+    await vSecond.moveBy(const Offset(60, 0));
+    await pTester.pump();
+    await vFirst.up();
+    await vSecond.up();
+    await pTester.pump();
+
+    expect(find.byKey(const Key('chart-zoom-reset')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('chart-zoom-reset')));
+    await pTester.pump();
+
+    expect(find.byKey(const Key('chart-zoom-reset')), findsNothing);
+  });
+
+  testWidgets('un extérieur très froid prend sa propre échelle, annoncée sous la courbe', (
+    pTester,
+  ) async {
+    final vCold = [
+      for (final vReading in _readings())
+        Reading(at: vReading.at, temp: vReading.temp - 35, humidity: 80),
+    ];
+    await open(pTester, pOutdoor: vCold);
+    await pTester.tap(find.byKey(const Key('chart-outdoor')));
+    await pTester.pump();
+
+    expect(find.byKey(const Key('readings-chart-outdoor-scale')), findsOneWidget);
+
+    await open(pTester, pOutdoor: _readings());
+    await pTester.tap(find.byKey(const Key('chart-outdoor')));
+    await pTester.pump();
+
+    expect(find.byKey(const Key('readings-chart-outdoor-scale')), findsNothing);
+  });
+
   testWidgets('trop peu de relevés : le dit', (pTester) async {
     pTester.view.physicalSize = const Size(1200, 3000);
     pTester.view.devicePixelRatio = 1;

@@ -7,6 +7,7 @@ import '../logic/automations.dart';
 import '../logic/rule_form.dart';
 import '../logic/units.dart';
 import 'action_label.dart';
+import 'expandable_text.dart';
 import 'rule_flow.dart';
 import 'rule_labels.dart';
 import 'units_scope.dart';
@@ -282,7 +283,7 @@ class RuleDialogState extends State<RuleDialog> {
               ],
             ),
             if (widget.cloudHosts.contains(_host))
-              Text(vTexts.ruleCloudHint, style: Theme.of(pContext).textTheme.bodySmall),
+              ExpandableText(vTexts.ruleCloudHint, style: Theme.of(pContext).textTheme.bodySmall),
             Wrap(
               spacing: 8,
               children: [

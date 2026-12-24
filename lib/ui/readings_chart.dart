@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/chart_scale.dart';
 import '../logic/chart_series.dart';
 import '../logic/reading.dart';
 import '../logic/units.dart';
@@ -28,6 +29,59 @@ class _ReadingsChartState extends State<ReadingsChart> {
   ChartSpan _span = ChartSpan.week;
   bool _showOutdoor = false;
   int? _picked;
+
+  /// Fenêtre choisie par pincement ; null tant qu'on n'a pas zoomé.
+  ({DateTime from, DateTime to})? _zoom;
+  ({DateTime from, DateTime to})? _gestureBase;
+  double _gestureStartFocus = 0;
+
+  final _pointers = <int, Offset>{};
+  double _pinchStartDistance = 0;
+
+  void _pointerDown(
+    PointerDownEvent pEvent,
+    double pWidth,
+    ({DateTime from, DateTime to}) pWindow,
+  ) {
+    _pointers[pEvent.pointer] = pEvent.localPosition;
+    if (_pointers.length == 2 && pWidth > 0) {
+      final vTwo = _pointers.values.toList();
+      _pinchStartDistance = (vTwo[0].dx - vTwo[1].dx).abs();
+      _gestureBase = (from: pWindow.from, to: pWindow.to);
+      _gestureStartFocus = (((vTwo[0].dx + vTwo[1].dx) / 2) / pWidth).clamp(0.0, 1.0);
+    }
+  }
+
+  void _pointerMove(PointerMoveEvent pEvent, double pWidth) {
+    if (!_pointers.containsKey(pEvent.pointer)) {
+      return;
+    }
+    _pointers[pEvent.pointer] = pEvent.localPosition;
+    final vBase = _gestureBase;
+    final vFull = chartWindow(widget.readings, _span);
+    if (_pointers.length != 2 || vBase == null || vFull == null || pWidth <= 0) {
+      return;
+    }
+    final vTwo = _pointers.values.toList();
+    final vDistance = (vTwo[0].dx - vTwo[1].dx).abs();
+    if (_pinchStartDistance < 24 || vDistance < 1) {
+      return;
+    }
+    setState(() {
+      _zoom = zoomWindow(
+        pFullFrom: vFull.from,
+        pFullTo: vFull.to,
+        pBaseFrom: vBase.from,
+        pBaseTo: vBase.to,
+        pScale: vDistance / _pinchStartDistance,
+        pStartFocus: _gestureStartFocus,
+        pFocus: (((vTwo[0].dx + vTwo[1].dx) / 2) / pWidth).clamp(0.0, 1.0),
+      );
+      _picked = null;
+    });
+  }
+
+  void _pointerEnd(PointerEvent pEvent) => _pointers.remove(pEvent.pointer);
 
   String _spanLabel(AppLocalizations pTexts, ChartSpan pSpan) => switch (pSpan) {
     ChartSpan.day => pTexts.chartSpanDay,
@@ -59,7 +113,8 @@ class _ReadingsChartState extends State<ReadingsChart> {
     final vColors = HomeColors.of(pContext);
     final vTheme = Theme.of(pContext).textTheme;
     final vLocale = Localizations.localeOf(pContext).toString();
-    final vWindow = chartWindow(widget.readings, _span);
+    final vFullWindow = chartWindow(widget.readings, _span);
+    final vWindow = _zoom != null && vFullWindow != null ? _zoom : vFullWindow;
     final vPoints = vWindow == null
         ? <ChartPoint>[]
         : bucketReadings(widget.readings, pFrom: vWindow.from, pTo: vWindow.to);
@@ -80,6 +135,17 @@ class _ReadingsChartState extends State<ReadingsChart> {
                 selected: _span == vSpan,
                 onSelected: (_) => setState(() {
                   _span = vSpan;
+                  _picked = null;
+                  _zoom = null;
+                }),
+              ),
+            if (_zoom != null)
+              ActionChip(
+                key: const Key('chart-zoom-reset'),
+                avatar: const Icon(Icons.zoom_out_map, size: 18),
+                label: Text(vTexts.chartZoomReset),
+                onPressed: () => setState(() {
+                  _zoom = null;
                   _picked = null;
                 }),
               ),
@@ -126,13 +192,15 @@ class _ReadingsChartState extends State<ReadingsChart> {
         ? DateFormat.Hm(pLocale)
         : DateFormat.MMMd(pLocale).add_Hm();
     final vAxisDate = _span == ChartSpan.day ? DateFormat.Hm(pLocale) : DateFormat.MMMd(pLocale);
-    final vTemps = [
-      for (final vPoint in pPoints) ...[vPoint.tempMin, vPoint.tempMax],
-      for (final vPoint in pOutdoor) vPoint.temp,
-    ];
     final vHumidities = [for (final vPoint in pPoints) vPoint.humidity];
-    final vTempLow = vTemps.reduce((pA, pB) => pA < pB ? pA : pB);
-    final vTempHigh = vTemps.reduce((pA, pB) => pA > pB ? pA : pB);
+    final vScale = tempScale(
+      [
+        for (final vPoint in pPoints) ...[vPoint.tempMin, vPoint.tempMax],
+      ],
+      [for (final vPoint in pOutdoor) vPoint.temp],
+    );
+    final vTempLow = vScale.low;
+    final vTempHigh = vScale.high;
     final vHumidityLow = vHumidities.reduce((pA, pB) => pA < pB ? pA : pB);
     final vHumidityHigh = vHumidities.reduce((pA, pB) => pA > pB ? pA : pB);
     final vMiddle = pWindow.from.add(pWindow.to.difference(pWindow.from) ~/ 2);
@@ -174,39 +242,59 @@ class _ReadingsChartState extends State<ReadingsChart> {
             vAxisDate.format(pWindow.to),
           ],
           child: LayoutBuilder(
-            builder: (pContext, pBox) => GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapDown: (pDetails) => _pick(
-                pDetails.localPosition.dx,
-                pBox.maxWidth,
-                pWindow.from,
-                pWindow.to,
-                pPoints,
-              ),
-              onHorizontalDragUpdate: (pDetails) => _pick(
-                pDetails.localPosition.dx,
-                pBox.maxWidth,
-                pWindow.from,
-                pWindow.to,
-                pPoints,
-              ),
-              child: CustomPaint(
-                painter: ReadingsChartPainter(
-                  points: pPoints,
-                  outdoor: pOutdoor,
-                  from: pWindow.from,
-                  to: pWindow.to,
-                  temperature: pColors.temperature,
-                  humidity: pColors.humidity,
-                  grid: Theme.of(pContext).colorScheme.outlineVariant,
-                  outdoorColor: Theme.of(pContext).colorScheme.onSurfaceVariant,
-                  picked: _picked,
+            builder: (pContext, pBox) => Listener(
+              onPointerDown: (pEvent) => _pointerDown(pEvent, pBox.maxWidth, pWindow),
+              onPointerMove: (pEvent) => _pointerMove(pEvent, pBox.maxWidth),
+              onPointerUp: _pointerEnd,
+              onPointerCancel: _pointerEnd,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (pDetails) => _pick(
+                  pDetails.localPosition.dx,
+                  pBox.maxWidth,
+                  pWindow.from,
+                  pWindow.to,
+                  pPoints,
+                ),
+                onHorizontalDragUpdate: (pDetails) => _pick(
+                  pDetails.localPosition.dx,
+                  pBox.maxWidth,
+                  pWindow.from,
+                  pWindow.to,
+                  pPoints,
+                ),
+                child: CustomPaint(
+                  painter: ReadingsChartPainter(
+                    points: pPoints,
+                    outdoor: pOutdoor,
+                    from: pWindow.from,
+                    to: pWindow.to,
+                    temperature: pColors.temperature,
+                    humidity: pColors.humidity,
+                    grid: Theme.of(pContext).colorScheme.outlineVariant,
+                    outdoorColor: Theme.of(pContext).colorScheme.onSurfaceVariant,
+                    picked: _picked,
+                  ),
                 ),
               ),
             ),
           ),
         ),
       ),
+      if (vScale.separate)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(
+            pTexts.chartOutdoorOwnScale(
+              pUnits.temp(vScale.outdoorLow),
+              pUnits.temp(vScale.outdoorHigh),
+            ),
+            key: const Key('readings-chart-outdoor-scale'),
+            style: pTheme.bodySmall?.copyWith(
+              color: Theme.of(pContext).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
       if (vStats != null) ...[
         const SizedBox(height: 8),
         Text(
@@ -299,12 +387,14 @@ class ReadingsChartPainter extends CustomPainter {
       final vY = pSize.height * vRow / 4;
       pCanvas.drawLine(Offset(0, vY), Offset(pSize.width, vY), vGrid);
     }
-    final vTemps = [
-      for (final vPoint in points) ...[vPoint.tempMin, vPoint.tempMax],
-      for (final vPoint in outdoor) vPoint.temp,
-    ];
-    final vTempLow = vTemps.reduce((pA, pB) => pA < pB ? pA : pB);
-    final vTempHigh = vTemps.reduce((pA, pB) => pA > pB ? pA : pB);
+    final vScale = tempScale(
+      [
+        for (final vPoint in points) ...[vPoint.tempMin, vPoint.tempMax],
+      ],
+      [for (final vPoint in outdoor) vPoint.temp],
+    );
+    final vTempLow = vScale.low;
+    final vTempHigh = vScale.high;
     final vHumidities = [for (final vPoint in points) vPoint.humidity];
     final vHumidityLow = vHumidities.reduce((pA, pB) => pA < pB ? pA : pB);
     final vHumidityHigh = vHumidities.reduce((pA, pB) => pA > pB ? pA : pB);
@@ -313,6 +403,8 @@ class ReadingsChartPainter extends CustomPainter {
         pHigh == pLow ? 0.5 : (pValue - pLow) / (pHigh - pLow);
     double yTemp(double pValue) =>
         pSize.height * (1 - 0.1 - 0.8 * scaled(pValue, vTempLow, vTempHigh));
+    double yOutdoor(double pValue) =>
+        pSize.height * (1 - 0.1 - 0.8 * scaled(pValue, vScale.outdoorLow, vScale.outdoorHigh));
     double yHumidity(double pValue) =>
         pSize.height * (1 - 0.1 - 0.8 * scaled(pValue, vHumidityLow, vHumidityHigh));
 
@@ -359,7 +451,7 @@ class ReadingsChartPainter extends CustomPainter {
     for (final vSegment in segments(outdoor)) {
       _dashed(
         pCanvas,
-        line(vSegment, (pPoint) => yTemp(pPoint.temp)),
+        line(vSegment, (pPoint) => yOutdoor(pPoint.temp)),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2

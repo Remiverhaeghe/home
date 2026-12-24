@@ -6,6 +6,7 @@ import '../state/pellet_controller.dart';
 import 'action_label.dart';
 import 'dashboard_title.dart';
 import 'time_chooser.dart';
+import 'expandable_text.dart';
 
 /// Choix d'une heure : null si l'utilisateur renonce.
 typedef TimePicker = Future<TimeOfDay?> Function(BuildContext pContext, TimeOfDay pInitial);
@@ -102,7 +103,7 @@ class PelletPlanSection extends StatelessWidget {
                         '${(vStop ~/ 60).toString().padLeft(2, '0')}:${(vStop % 60).toString().padLeft(2, '0')}',
                       ),
               ),
-              Text(vTexts.pelletStopNote, style: Theme.of(pContext).textTheme.bodySmall),
+              ExpandableText(vTexts.pelletStopNote, style: Theme.of(pContext).textTheme.bodySmall),
               Wrap(
                 alignment: WrapAlignment.end,
                 children: [

@@ -5,6 +5,7 @@ import '../logic/moved_sensors.dart';
 import '../logic/reading.dart';
 import 'dashboard_title.dart';
 import 'units_scope.dart';
+import 'expandable_text.dart';
 
 /// Capteurs dont les deux derniers jours ne ressemblent plus aux deux semaines d'avant : peut-être
 /// déplacés dans une autre pièce. Un indice, que le texte dit.
@@ -28,7 +29,7 @@ class MovedSensorsSection extends StatelessWidget {
         if (vMoved.isEmpty)
           Text(vTexts.movedNone, key: const Key('moved-none'))
         else ...[
-          Text(vTexts.movedHint),
+          ExpandableText(vTexts.movedHint),
           const SizedBox(height: 8),
           for (final vItem in vMoved)
             Padding(
