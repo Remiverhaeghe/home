@@ -1,6 +1,8 @@
 /// Journal local des erreurs de l'appli : une ligne par erreur, sans donnée de la maison.
 library;
 
+import 'dart:convert';
+
 /// Version de l'appli affichée dans « À propos » ; la même que celle de `pubspec.yaml`.
 const appVersion = '0.1.0';
 
@@ -57,12 +59,34 @@ String errorEntry(DateTime pAt, Object pError, StackTrace? pStack) {
 /// par heure (12 tours de 5 minutes) : assez pour comprendre, sans noyer les vraies erreurs.
 bool shouldLogMiss(int pMisses) => pMisses == 3 || (pMisses > 3 && pMisses % 12 == 0);
 
-/// Ne garde que les [maxLogLines] dernières lignes.
-String trimLog(String pLog, {int pMax = maxLogLines}) {
-  final vLines = pLog.split('\n');
-  if (vLines.length <= pMax) {
-    return pLog;
+/// Taille maximale d'un journal en octets : un journal ne grossit pas au-delà, quelle que soit la
+/// longueur de ses lignes.
+const maxLogBytes = 200 * 1024;
+
+/// Longueur maximale d'une ligne de journal, en caractères.
+const maxLogLineLength = 2000;
+
+/// Ne garde que les [pMax] dernières lignes, et pas plus de [pMaxBytes] octets : les plus anciennes
+/// partent d'abord, une ligne démesurée est coupée.
+String trimLog(String pLog, {int pMax = maxLogLines, int pMaxBytes = maxLogBytes}) {
+  var vLines = pLog.split('\n');
+  if (vLines.length > pMax) {
+    vLines = vLines.sublist(vLines.length - pMax);
+  }
+  vLines = [
+    for (final vLine in vLines)
+      vLine.length > maxLogLineLength ? '${vLine.substring(0, maxLogLineLength)}…' : vLine,
+  ];
+  var vBytes = 0;
+  var vFrom = vLines.length;
+  while (vFrom > 0) {
+    final vNext = vBytes + utf8.encode(vLines[vFrom - 1]).length + 1;
+    if (vNext > pMaxBytes && vFrom < vLines.length) {
+      break;
+    }
+    vBytes = vNext;
+    vFrom--;
   }
 
-  return vLines.sublist(vLines.length - pMax).join('\n');
+  return vLines.sublist(vFrom).join('\n');
 }

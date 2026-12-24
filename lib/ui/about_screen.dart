@@ -19,6 +19,7 @@ import 'about_mode_section.dart';
 import 'about_recovery_section.dart';
 import 'about_report_section.dart';
 import 'about_settings_section.dart';
+import 'about_storage_section.dart';
 import 'dashboard_title.dart';
 import 'entry_card.dart';
 import 'theme.dart';
@@ -151,6 +152,8 @@ class _AboutScreenState extends State<AboutScreen> {
               const SizedBox(height: 24),
               AboutExchangeSection(files: vFiles, detail: widget.detail),
             ],
+            const SizedBox(height: 24),
+            AboutStorageSection(files: vFiles),
             if (widget.logs == null) ...[
               const SizedBox(height: 24),
               AboutReportSection(

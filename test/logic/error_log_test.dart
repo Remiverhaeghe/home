@@ -73,4 +73,20 @@ void main() {
     expect(vText.split('\n').last, 'ligne 1');
     expect(appVersionFull, startsWith('$appVersion (build '));
   });
+
+  test('un journal ne dépasse pas sa taille : les plus anciennes lignes partent d\'abord', () {
+    final vLines = [for (var vIndex = 0; vIndex < 50; vIndex++) 'ligne $vIndex ${'x' * 90}'];
+    final vTrimmed = trimLog(vLines.join('\n'), pMax: 1000, pMaxBytes: 1000);
+
+    expect(vTrimmed.length, lessThanOrEqualTo(1000));
+    expect(vTrimmed.endsWith(vLines.last), isTrue);
+    expect(vTrimmed.contains('ligne 0 '), isFalse);
+  });
+
+  test('une ligne démesurée est coupée, la dernière ligne reste toujours', () {
+    final vTrimmed = trimLog('a\n${'y' * 5000}', pMax: 10, pMaxBytes: 500);
+
+    expect(vTrimmed.length, lessThanOrEqualTo(2001));
+    expect(vTrimmed.endsWith('…'), isTrue);
+  });
 }
