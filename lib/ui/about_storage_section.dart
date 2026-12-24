@@ -7,6 +7,7 @@ import '../logic/storage_usage.dart';
 import '../storage/background_files.dart';
 import '../storage/storage_usage_io.dart';
 import 'dashboard_title.dart';
+import 'level_style.dart';
 
 /// Place prise par Home sur le téléphone : le total et quatre pastilles (journaux, relevés,
 /// sauvegardes, reste), sans rien à lire de plus.
@@ -57,10 +58,42 @@ class _AboutStorageSectionState extends State<AboutStorageSection> {
         DashboardTitle(icon: Icons.sd_storage_outlined, text: vTexts.storageTitle),
         const SizedBox(height: 8),
         if (vUsage != null) ...[
-          Text(
-            formatBytes(vUsage.total, pLanguage: vLanguage),
-            key: const Key('storage-total'),
-            style: Theme.of(pContext).textTheme.headlineSmall,
+          Row(
+            children: [
+              Text(
+                formatBytes(vUsage.total, pLanguage: vLanguage),
+                key: const Key('storage-total'),
+                style: Theme.of(pContext).textTheme.headlineSmall,
+              ),
+              const SizedBox(width: 12),
+              Tooltip(
+                message: switch (vUsage.level) {
+                  StorageLevel.fine => vTexts.storageFine,
+                  StorageLevel.watch => vTexts.storageWatch,
+                  StorageLevel.heavy => vTexts.storageHeavy,
+                },
+                child: Semantics(
+                  label: switch (vUsage.level) {
+                    StorageLevel.fine => vTexts.storageFine,
+                    StorageLevel.watch => vTexts.storageWatch,
+                    StorageLevel.heavy => vTexts.storageHeavy,
+                  },
+                  child: Container(
+                    key: Key('storage-light-${vUsage.level.name}'),
+                    width: 14,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      color: levelStyle(pContext, switch (vUsage.level) {
+                        StorageLevel.fine => StateLevel.ok,
+                        StorageLevel.watch => StateLevel.watch,
+                        StorageLevel.heavy => StateLevel.alert,
+                      }).color,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 8),
           Wrap(

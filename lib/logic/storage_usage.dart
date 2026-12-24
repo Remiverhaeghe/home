@@ -24,6 +24,22 @@ StorageGroup storageGroupOf(String pName) {
   return StorageGroup.other;
 }
 
+/// Place prise : à l'aise, à surveiller, importante. Les relevés se gardent tous : ce feu dit
+/// seulement quand la place commence à compter, rien n'est jamais effacé pour lui.
+enum StorageLevel { fine, watch, heavy }
+
+/// Seuils du feu, en octets : 100 Mo puis 300 Mo.
+const storageWatchBytes = 100 * 1024 * 1024;
+const storageHeavyBytes = 300 * 1024 * 1024;
+
+StorageLevel storageLevelOf(int pBytes) {
+  if (pBytes >= storageHeavyBytes) {
+    return StorageLevel.heavy;
+  }
+
+  return pBytes >= storageWatchBytes ? StorageLevel.watch : StorageLevel.fine;
+}
+
 class StorageUsage {
   const StorageUsage(this.bytes);
 
@@ -44,6 +60,8 @@ class StorageUsage {
   int of(StorageGroup pGroup) => bytes[pGroup] ?? 0;
 
   int get total => bytes.values.fold(0, (pSum, pValue) => pSum + pValue);
+
+  StorageLevel get level => storageLevelOf(total);
 }
 
 /// « 850 o », « 12,5 Ko », « 3,4 Mo » en français ; « 850 B », « 12.5 KB », « 3.4 MB » en anglais.
