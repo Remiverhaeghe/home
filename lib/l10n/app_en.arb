@@ -1088,6 +1088,7 @@
   "chartHourTick": "{hour}:00",
   "chartZoomReset": "Show all",
   "chartTouchHint": "Touch the curve to read a value.",
+  "probeChartLabel": "Probe curve: {count} readings, from {min} to {max}",
   "chartReadout": "{when}: {temp}",
   "chartDayReadout": "{when}: {temp}, {humidity}",
   "chartSpanDay": "24 h",

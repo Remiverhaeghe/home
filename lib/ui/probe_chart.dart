@@ -93,25 +93,31 @@ class _ProbeChartState extends State<ProbeChart> {
           key: const Key('chart-readout'),
           style: Theme.of(pContext).textTheme.labelMedium,
         ),
-        AxisFrame(
-          height: height,
-          left: vAll.length < 2
-              ? const []
-              : scaleLabels(pMin: vMin, pMax: vMax, pFormat: vUnits.temp, pBottom: 0, pTop: 1),
-          bottom: vBottom,
-          child: LayoutBuilder(
-            builder: (pContext, pBox) => GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapDown: (pDetails) => _pick(pDetails.localPosition.dx, pBox.maxWidth),
-              onHorizontalDragUpdate: (pDetails) => _pick(pDetails.localPosition.dx, pBox.maxWidth),
-              child: CustomPaint(
-                painter: _ProbePainter(
-                  probe: probe,
-                  overlay: overlay,
-                  probeColor: vScheme.primary,
-                  overlayColor: vScheme.tertiary,
-                  gridColor: vScheme.outlineVariant,
-                  picked: vPicked,
+        Semantics(
+          label: vAll.length < 2
+              ? null
+              : vTexts.probeChartLabel(vAll.length, vUnits.temp(vMin), vUnits.temp(vMax)),
+          child: AxisFrame(
+            height: height,
+            left: vAll.length < 2
+                ? const []
+                : scaleLabels(pMin: vMin, pMax: vMax, pFormat: vUnits.temp, pBottom: 0, pTop: 1),
+            bottom: vBottom,
+            child: LayoutBuilder(
+              builder: (pContext, pBox) => GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (pDetails) => _pick(pDetails.localPosition.dx, pBox.maxWidth),
+                onHorizontalDragUpdate: (pDetails) =>
+                    _pick(pDetails.localPosition.dx, pBox.maxWidth),
+                child: CustomPaint(
+                  painter: _ProbePainter(
+                    probe: probe,
+                    overlay: overlay,
+                    probeColor: vScheme.primary,
+                    overlayColor: vScheme.tertiary,
+                    gridColor: vScheme.outlineVariant,
+                    picked: vPicked,
+                  ),
                 ),
               ),
             ),

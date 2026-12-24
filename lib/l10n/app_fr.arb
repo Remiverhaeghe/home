@@ -1180,6 +1180,8 @@
   "@chartHourTick": {"placeholders": {"hour": {"type": "int"}}},
   "chartZoomReset": "Tout voir",
   "chartTouchHint": "Touche la courbe pour lire une valeur.",
+  "probeChartLabel": "Courbe de la sonde : {count} relevés, de {min} à {max}",
+  "@probeChartLabel": {"placeholders": {"count": {"type": "int"}, "min": {"type": "String"}, "max": {"type": "String"}}},
   "chartReadout": "{when} : {temp}",
   "@chartReadout": {"placeholders": {"when": {"type": "String"}, "temp": {"type": "String"}}},
   "chartDayReadout": "{when} : {temp}, {humidity}",
