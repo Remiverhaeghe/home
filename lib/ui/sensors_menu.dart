@@ -23,7 +23,9 @@ import 'menu_hub_screen.dart';
 import 'tabbed_screen.dart';
 import 'tour_screen.dart';
 import 'house_plan_screen.dart';
+import 'place_assistant_screen.dart';
 import 'place_list_screen.dart';
+import '../logic/place_sorting.dart';
 import 'house_screen.dart';
 import 'pellet_screen.dart';
 import 'plan_badges_for.dart';
@@ -63,6 +65,24 @@ extension SensorsMenu on SensorsScreen {
               pContext,
               (_) =>
                   PlaceListScreen(controller: placeList!, house: houseController, plan: housePlan),
+            ),
+          ),
+        if (houseController != null &&
+            placeList != null &&
+            sensorsToSort(
+              controller.sensors.map((pSensor) => pSensor.name),
+              houseController!.house,
+            ).isNotEmpty)
+          MenuEntry(
+            Icons.checklist_outlined,
+            pTexts.placeAssistantOpen,
+            () => open(
+              pContext,
+              (_) => PlaceAssistantScreen(
+                sensors: controller,
+                house: houseController!,
+                places: placeList!,
+              ),
             ),
           ),
         if (housePlan != null)

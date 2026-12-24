@@ -62,8 +62,8 @@ Home sur un écran dans la pièce principale, avec une vue 3D de la maison et la
 - [x] Économie de fin de mois, lectures de chauffage en retard signalées
 - [x] Lot 7 : restauration rapide, taille des données, purge
 - [ ] Lot 7, à décider (fait : sauvegarde chiffrée par mot de passe, archive automatique chiffrée par clé de récupération) : archive complète, export et import de plan Atelier, partage d'image, synchro entre deux téléphones, journal des changements de configuration
-- [x] Lot 8 : heures sur 12 h et contraste élevé
-- [ ] Lot 8, à faire : anglais complet, lecteur d'écran, recherche, accueil personnalisable, assistant de tri des capteurs, visite guidée, aide contextuelle, deux colonnes sur tablette
+- [x] Lot 8 : heures sur 12 h, contraste élevé et assistant de tri des capteurs
+- [ ] Lot 8, à faire : anglais complet, lecteur d'écran, recherche, accueil personnalisable, visite guidée, aide contextuelle, deux colonnes sur tablette
 - [x] Démo web de Home sur la maison fictive (`lib/logic/demo.dart`) : `lib/demo/demo_app.dart` monte l'appli en mémoire (testée), `web/` garde la page d'entrée et le manifeste, `pages.yml` publie sur GitHub Pages après chaque fusion dans main (réglage unique : Settings, Pages, Source « GitHub Actions »)
 - [ ] Démo web : le menu et les écrans qui touchent un capteur, une clim ou un fichier réel affichent encore leurs réglages ; masquer ou expliquer ce qui ne marche pas hors de l'appli Android
 - [x] Chauffage : heure de départ du chauffage, facture réelle contre estimée, mode week-end
