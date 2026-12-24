@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:home/background/day_summary_runner.dart';
+import 'package:home/background/runners/day_summary_runner.dart';
 import 'package:home/logic/house.dart';
 import 'package:home/logic/reading.dart';
 import 'package:home/storage/background_files.dart';

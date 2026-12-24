@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:home/background/alert_notifier.dart';
+import 'package:home/background/notify/alert_notifier.dart';
 import 'package:home/logic/alerts.dart';
 
 void main() {

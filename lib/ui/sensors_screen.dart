@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../background/alert_notifier.dart';
+import '../background/notify/alert_notifier.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../background/background_control.dart';
 import '../ble/tp357_link.dart';

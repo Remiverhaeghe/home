@@ -11,7 +11,7 @@ Home est une appli Flutter pour Android. Les règles sont en Dart pur, l'état e
 | `lib/storage/` | Une paire par fichier de données : version en mémoire pour les tests, version fichier qui écrit un `.tmp` puis le renomme | `logic` |
 | `lib/net/` | Climatisations, poêle, relais, météo : HTTP sur réseau privé, une classe de lien par appareil | `logic` |
 | `lib/ble/` | Lien Bluetooth du TP357, derrière une interface | `logic` |
-| `lib/background/` | Service de premier plan : relevé des capteurs, plan de chauffe, poêle, alertes | `logic`, `storage`, `net`, `ble` |
+| `lib/background/` | Service de premier plan : relevé des capteurs, plan de chauffe, poêle, alertes ; `runners/` (tâches périodiques : archive, bilans, historique, plan, quotas) et `notify/` (alertes et actions de notification) | `logic`, `storage`, `net`, `ble` |
 | `lib/ui/` | Écrans et sections, sans règle métier | `state`, `logic` |
 | `lib/l10n/` | Tous les textes (`app_fr.arb`), aucun texte en dur dans un widget | |
 

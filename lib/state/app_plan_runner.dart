@@ -1,5 +1,5 @@
-import '../background/alert_delivery.dart';
-import '../background/alert_notifier.dart';
+import '../background/notify/alert_delivery.dart';
+import '../background/notify/alert_notifier.dart';
 import '../logic/alerts.dart';
 import '../logic/house.dart';
 import '../logic/plan_scenes.dart';

@@ -1,11 +1,11 @@
 import 'dart:io';
 
-import '../logic/alert_history.dart';
-import '../logic/alerts.dart';
-import '../logic/reminders.dart';
-import '../logic/scenarios.dart';
-import '../storage/label_store.dart';
-import '../storage/background_files.dart';
+import '../../logic/alert_history.dart';
+import '../../logic/alerts.dart';
+import '../../logic/reminders.dart';
+import '../../logic/scenarios.dart';
+import '../../storage/label_store.dart';
+import '../../storage/background_files.dart';
 import 'alert_notifier.dart';
 
 /// Note les alertes dans l'historique, puis notifie celles qui ont le droit de sonner à cette

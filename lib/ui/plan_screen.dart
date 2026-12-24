@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../background/alert_notifier.dart';
+import '../background/notify/alert_notifier.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/absence_check.dart';
 import '../logic/ac_units.dart';

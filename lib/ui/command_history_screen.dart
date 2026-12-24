@@ -3,9 +3,11 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/command_history.dart';
+import '../logic/units_text.dart';
 import '../state/command_log.dart';
 import 'command_clear_dialog.dart';
 import 'screen_frame.dart';
+import 'units_scope.dart';
 
 /// Historique des commandes envoyées aux clims, au poêle et aux relais : quoi, quand, et si c'est
 /// un geste dans l'appli ou le plan de chauffe. Le plus récent en haut.
@@ -119,7 +121,7 @@ class _CommandHistoryScreenState extends State<CommandHistoryScreen> {
                 ListTile(
                   dense: true,
                   leading: Icon(_icon(vEntry.kind)),
-                  title: Text(_named(vEntry.text)),
+                  title: Text(localizeTemperatures(_named(vEntry.text), UnitsScope.of(pContext))),
                   subtitle: Text(switch (vEntry.source) {
                     CommandSource.plan =>
                       '${vDate.format(vEntry.at)} · ${vTexts.commandSourcePlan}',

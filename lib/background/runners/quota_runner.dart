@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import '../logic/onecta_account.dart';
-import '../logic/onecta_quota.dart';
-import '../storage/onecta_store.dart';
-import 'alert_notifier.dart';
+import '../../logic/onecta_account.dart';
+import '../../logic/onecta_quota.dart';
+import '../../storage/onecta_store.dart';
+import '../notify/alert_notifier.dart';
 
 /// Prévient quand les requêtes du cloud Onecta approchent de la limite : une fois à l'approche, une
 /// seconde fois juste avant l'arrêt des commandes. Le jour et le niveau prévenus sont notés à côté

@@ -107,7 +107,7 @@ class DashboardColdBlock extends StatelessWidget {
           children: [
             DashboardTitle(icon: Icons.thermostat, text: vTexts.dashColdTitle),
             const SizedBox(height: 8),
-            if (rooms.isEmpty) Text(vTexts.dashColdNone),
+            if (rooms.isEmpty) Text(vTexts.dashColdNone(UnitsScope.of(pContext).tempCompact(19))),
             for (final vRoom in rooms)
               ListTile(
                 key: Key('dash-cold-${vRoom.room}'),

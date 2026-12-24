@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
-import '../background/alert_notifier.dart';
+import '../background/notify/alert_notifier.dart';
 import '../logic/alerts.dart';
 import '../storage/background_files.dart';
 import 'dashboard_title.dart';

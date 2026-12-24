@@ -111,7 +111,7 @@ void main() {
     await pTester.tap(find.text('Enregistrer'));
     await pTester.pump();
 
-    expect(find.text('La consigne doit être entre 10 et 32 °C.'), findsOneWidget);
+    expect(find.text('La consigne doit être entre 10 °C et 32 °C.'), findsOneWidget);
     expect(vStore.saved.rules, isEmpty);
   });
 

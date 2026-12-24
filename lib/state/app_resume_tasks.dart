@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import '../background/alert_notifier.dart';
+import '../background/notify/alert_notifier.dart';
 import '../ble/tp357_link.dart';
 import '../logic/fire_and_log.dart';
 import '../logic/onecta.dart';

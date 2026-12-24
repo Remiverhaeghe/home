@@ -6,12 +6,14 @@ import '../logic/alerts.dart';
 import '../logic/house_timeline.dart';
 import '../logic/journal_filter.dart';
 import '../logic/site_journal.dart';
+import '../logic/units_text.dart';
 import '../state/drying_controller.dart';
 import '../state/notes_controller.dart';
 import '../storage/background_files.dart';
 import '../storage/detail_log.dart';
 import 'screen_frame.dart';
 import 'theme.dart';
+import 'units_scope.dart';
 
 /// Chronologie de la maison : alertes, commandes envoyées, étapes du poêle et rôle de l'appareil
 /// sur une seule liste, le plus récent en haut, avec un filtre par sorte d'événement.
@@ -138,7 +140,9 @@ class _HouseTimelineScreenState extends State<HouseTimelineScreen> {
                 ListTile(
                   dense: true,
                   leading: _badge(pContext, vShown[vIndex]),
-                  title: Text(_title(vTexts, vShown[vIndex])),
+                  title: Text(
+                    localizeTemperatures(_title(vTexts, vShown[vIndex]), UnitsScope.of(pContext)),
+                  ),
                   trailing: Text(DateFormat.Hm(vLocale).format(vShown[vIndex].at)),
                 ),
               ],
