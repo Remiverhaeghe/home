@@ -110,7 +110,7 @@ void main() {
   });
 
   testWidgets('une panne imprévue du dépôt est dite à l\'écran, jamais avalée', (pTester) async {
-    final vLink = FakePcLink()..crashWith = StateError('x');
+    final vLink = FakePcLink()..crashWith = const FormatException('x');
     await pTester.pumpWidget(
       localized(
         Scaffold(
@@ -135,7 +135,7 @@ void main() {
       await pTester.pump();
     }
 
-    expect(find.text('Dépôt impossible : erreur imprévue (StateError).'), findsOneWidget);
+    expect(find.text('Dépôt impossible : erreur imprévue (FormatException).'), findsOneWidget);
   });
 
   testWidgets('sans réglage, Envoyer au PC demande l\'adresse, le port et le jeton', (

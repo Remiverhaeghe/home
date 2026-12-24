@@ -7,7 +7,7 @@ class FakePcLink implements PcLink {
   String? failWith;
 
   /// Panne imprévue (autre qu'un refus du récepteur) à volonté.
-  Object? crashWith;
+  Exception? crashWith;
 
   @override
   Future<void> send(
