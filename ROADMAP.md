@@ -50,7 +50,7 @@ Home sur un écran dans la pièce principale, avec une vue 3D de la maison et la
 
 - [x] Embellir Réglages et À propos (entrées en cartes) ; reste : les sections internes (mode, accès, sauvegarde, pont PC)
 - [x] Embellir les écrans d'analyses (fiche du capteur) ; reste : rapports, comparaisons, santé de la maison
-- [x] Courbe détaillée du capteur ; reste : zoom au pincement, courbes de plusieurs pièces superposées
+- [x] Courbe détaillée du capteur : zoom au pincement, jusqu'à six capteurs superposés (moyenne par jour)
 - [x] Objectifs de pièce « prête à l'heure » (écran Pilotage) ; reste : clims du cloud, bouton « Programmer » depuis la carte du bilan chauffage
 - [x] Heure de lancement du chauffage pour une température et une heure choisies (carte du bilan chauffage) ; reste à y faire entrer la température extérieure
 

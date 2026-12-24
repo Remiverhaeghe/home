@@ -1,0 +1,1 @@
+Capteurs superposés : jusqu'à six capteurs sur les mêmes courbes de température et d'humidité (moyenne par jour, trente jours), à choisir d'un toucher, pour voir quelle pièce chauffe et laquelle reste humide

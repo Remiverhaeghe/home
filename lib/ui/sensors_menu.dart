@@ -11,6 +11,7 @@ import 'about_screen.dart';
 import 'menu_screens.dart';
 import 'calendar_screen.dart';
 import 'ac_screen.dart';
+import 'overlay_screen.dart';
 import 'plan_screen.dart';
 import 'appearance_screen.dart';
 import 'backup_screen.dart';
@@ -184,6 +185,12 @@ extension SensorsMenu on SensorsScreen {
             Icons.compare_arrows,
             pTexts.compareOpen,
             () => open(pContext, (_) => CompareScreen(controller: controller)),
+          ),
+        if (controller.sensors.length > 2)
+          MenuEntry(
+            Icons.stacked_line_chart,
+            pTexts.overlayOpen,
+            () => open(pContext, (_) => OverlayScreen(controller: controller)),
           ),
         if (files != null)
           MenuEntry(
