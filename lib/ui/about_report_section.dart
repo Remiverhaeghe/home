@@ -150,7 +150,9 @@ class _AboutReportSectionState extends State<AboutReportSection> {
   /// avalée en silence. Seul le type de l'erreur s'affiche, pas son texte.
   void _unexpected(ScaffoldMessengerState pMessenger, AppLocalizations pTexts, Object pError) {
     pMessenger.showSnackBar(
-      SnackBar(content: Text(pTexts.pcBridgeFailed(pTexts.pcBridgeUnexpected('${pError.runtimeType}')))),
+      SnackBar(
+        content: Text(pTexts.pcBridgeFailed(pTexts.pcBridgeUnexpected('${pError.runtimeType}'))),
+      ),
     );
   }
 
