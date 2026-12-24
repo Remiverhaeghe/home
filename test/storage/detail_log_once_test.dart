@@ -34,4 +34,16 @@ void main() {
     expect(vText, contains('après activation'));
     expect(vText, isNot(contains('avant activation')));
   });
+
+  test('un journal détaillé coupé au milieu d\'un caractère reste lisible et continue', () async {
+    final vLog = FileDetailLog(vFolder);
+    await vLog.enableOnce();
+    await File(
+      '${vFolder.path}/journal-detail.txt',
+    ).writeAsBytes([...'avant'.codeUnits, 0xE2, 0x82]);
+
+    expect((await vLog.read()).startsWith('avant'), isTrue);
+    await vLog.note('service', 'après');
+    expect(await vLog.read(), contains('après'));
+  });
 }

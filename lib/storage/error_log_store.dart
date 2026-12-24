@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import '../logic/error_log.dart';
@@ -39,7 +40,8 @@ class FileErrorLogStore implements ErrorLogStore {
   }
 
   @override
-  Future<String> read() async => await file.exists() ? file.readAsString() : '';
+  Future<String> read() async =>
+      await file.exists() ? utf8.decode(await file.readAsBytes(), allowMalformed: true) : '';
 
   @override
   Future<void> clear() async {

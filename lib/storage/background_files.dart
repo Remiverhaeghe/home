@@ -215,6 +215,9 @@ class BackgroundFiles {
       _alertsSeen.writeAsString(pAt.toIso8601String(), flush: true);
 
   Future<ExchangeState> exchangeState() async {
+    if (!await _exchangeState.exists()) {
+      return const ExchangeState();
+    }
     try {
       final vJson = jsonDecode(await _exchangeState.readAsString()) as Map<String, dynamic>;
       DateTime? at(String pKey) => DateTime.tryParse('${vJson[pKey] ?? ''}');
