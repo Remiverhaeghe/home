@@ -1,0 +1,1 @@
+Journaux : un journal coupé au milieu d'un caractère (le fichier détaillé en particulier) ne bloque plus l'envoi vers le PC, ni ne fige l'écriture du journal ; l'état de l'échange absent n'est plus noté comme une erreur.

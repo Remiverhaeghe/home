@@ -30,4 +30,16 @@ void main() {
     await vStore.clear();
     expect(await vStore.read(), '');
   });
+
+  test('un fichier coupé au milieu d\'un caractère se lit quand même et reçoit la suite', () async {
+    final vDir = Directory.systemTemp.createTempSync('journal');
+    addTearDown(() => vDir.deleteSync(recursive: true));
+    final vFile = File('${vDir.path}/journal-erreurs.txt');
+    await vFile.writeAsBytes([...'a\nb'.codeUnits, 0xC3]);
+    final vStore = FileErrorLogStore(vFile);
+
+    expect((await vStore.read()).startsWith('a\nb'), isTrue);
+    await vStore.append('c');
+    expect(await vStore.read(), contains('c'));
+  });
 }

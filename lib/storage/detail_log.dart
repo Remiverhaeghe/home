@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import '../logic/ac_units.dart';
@@ -157,7 +158,9 @@ class FileDetailLog implements DetailLog {
   }
 
   @override
-  Future<String> read() async => await _file.exists() ? _file.readAsString() : '';
+  Future<String> read() async => await _file.exists()
+      ? utf8.decode(await _file.readAsBytes(), allowMalformed: true)
+      : '';
 
   @override
   Future<void> clear() async {
