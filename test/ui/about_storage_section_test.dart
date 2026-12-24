@@ -41,7 +41,11 @@ void main() {
       await pTester.pumpWidget(
         localized(
           Scaffold(
-            body: AboutStorageSection(files: vFiles, sizes: (_) async => {'capteurs.json': pBytes}),
+            body: AboutStorageSection(
+              key: ValueKey(pBytes),
+              files: vFiles,
+              sizes: (_) async => {'capteurs.json': pBytes},
+            ),
           ),
         ),
       );
