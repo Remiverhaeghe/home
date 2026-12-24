@@ -75,10 +75,7 @@ Set<String> historyDoneOf(String? pContent, DateTime pNow) {
   final vEnglish = pLanguage == 'en';
   if (pMissing.isEmpty) {
     return vEnglish
-        ? (
-            title: 'History recovered',
-            body: '$pCount reading(s) added to the sensor history.',
-          )
+        ? (title: 'History recovered', body: '$pCount reading(s) added to the sensor history.')
         : (
             title: 'Historique récupéré',
             body: '$pCount relevé(s) ajouté(s) à l\'historique des capteurs.',

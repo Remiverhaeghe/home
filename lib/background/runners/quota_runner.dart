@@ -23,10 +23,7 @@ Future<bool> sendQuotaAlertIfDue({
   }
   final vData = await FileOnectaStore(File('${pFolder.path}/onecta.json')).load();
   final vUsed = vData.budget.usedOn(pNow);
-  final vNotice = onectaQuotaNotice(
-    vUsed,
-    pLanguage: (await backgroundUnits(pFolder)).locale,
-  );
+  final vNotice = onectaQuotaNotice(vUsed, pLanguage: (await backgroundUnits(pFolder)).locale);
   if (vNotice == null || onectaQuotaLevel(vUsed) <= vDone) {
     return false;
   }
