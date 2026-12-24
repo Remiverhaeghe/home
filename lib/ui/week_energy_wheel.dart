@@ -121,7 +121,13 @@ class _WheelPainter extends CustomPainter {
     const vStart = -math.pi / 2;
     final vClimSweep = 2 * math.pi * climFraction;
     pCanvas.drawArc(vRect, vStart, vClimSweep, false, vPaint..color = clim);
-    pCanvas.drawArc(vRect, vStart + vClimSweep, 2 * math.pi - vClimSweep, false, vPaint..color = stove);
+    pCanvas.drawArc(
+      vRect,
+      vStart + vClimSweep,
+      2 * math.pi - vClimSweep,
+      false,
+      vPaint..color = stove,
+    );
   }
 
   @override
