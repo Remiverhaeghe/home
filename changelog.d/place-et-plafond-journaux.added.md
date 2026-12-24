@@ -1,0 +1,1 @@
+Place prise : « À propos » montre le total et quatre pastilles (journaux, relevés, sauvegardes, reste) ; chaque journal est aussi plafonné à 200 Ko, en plus de son nombre de lignes, et une ligne démesurée est coupée.
