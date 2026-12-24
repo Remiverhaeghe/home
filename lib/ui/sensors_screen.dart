@@ -41,6 +41,7 @@ import '../state/sensors_controller.dart';
 import '../storage/background_files.dart';
 import 'action_label.dart';
 import 'battery_icon.dart';
+import 'link_light.dart';
 import 'file_pickers.dart';
 import 'live_screen.dart';
 import 'adaptive_cards.dart';
@@ -566,7 +567,18 @@ class SensorsScreen extends StatelessWidget {
                             sensor: vSensor,
                             badge: files == null
                                 ? null
-                                : SensorBatteryIcon(files: files!, name: vSensor.name),
+                                : Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SensorLinkLight(
+                                        files: files!,
+                                        name: vSensor.name,
+                                        clock: clock,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      SensorBatteryIcon(files: files!, name: vSensor.name),
+                                    ],
+                                  ),
                             place: _roomOnly(vHouse.placeOf(vSensor.name), vSensor.name),
                             favorite: vPrefs.favorites.contains(vSensor.name),
                             onFavorite: listPrefs == null

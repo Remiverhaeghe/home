@@ -1,0 +1,1 @@
+Capteurs : un feu de liaison vert, orange ou rouge à côté de la pile sur chaque carte, d'après les tours de relevé des sept derniers jours (fragile sous 85 % de réussite, perdu sous 40 % ou après six tours manqués d'affilée).
