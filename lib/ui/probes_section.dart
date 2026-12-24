@@ -7,6 +7,7 @@ import '../logic/house.dart';
 import '../logic/probes.dart';
 import '../logic/reading.dart';
 import 'house_screen.dart' show editPlace, spotName;
+import 'level_style.dart';
 import 'dashboard_title.dart';
 import 'probe_detail_screen.dart';
 import 'units_scope.dart';
@@ -22,6 +23,7 @@ class ProbesSection extends StatelessWidget {
     required this.onPlace,
     this.sensors = const [],
     this.saveFile,
+    this.clock = DateTime.now,
   });
 
   /// Nom affiché de chaque sonde, par identifiant.
@@ -33,6 +35,45 @@ class ProbesSection extends StatelessWidget {
   /// Capteurs de la maison : l'un d'eux, dans la même pièce, sert de comparaison sur la fiche.
   final List<Sensor> sensors;
   final Future<bool> Function(String pFileName, Uint8List pBytes)? saveFile;
+
+  /// Heure du moment, pour la fraîcheur des relevés ; fixée dans les tests.
+  final DateTime Function() clock;
+
+  /// Rond de fraîcheur : vert, orange après 3 h sans relevé, rouge après 12 h ; rien sans relevé.
+  Widget _freshnessLight(
+    BuildContext pContext,
+    AppLocalizations pTexts,
+    String pId,
+    ProbeFreshness pFreshness,
+  ) {
+    if (pFreshness == ProbeFreshness.none) {
+      return const SizedBox.shrink();
+    }
+    final (vLevel, vLabel) = switch (pFreshness) {
+      ProbeFreshness.fresh => (StateLevel.ok, pTexts.probeFresh),
+      ProbeFreshness.stale => (StateLevel.watch, pTexts.probeStale),
+      _ => (StateLevel.alert, pTexts.probeSilent),
+    };
+
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: Tooltip(
+        message: vLabel,
+        child: Semantics(
+          label: vLabel,
+          child: Container(
+            key: Key('probe-light-$pId'),
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              color: levelStyle(pContext, vLevel).color,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Sensor? _roomSensor(SensorPlace pPlace) {
     if (pPlace.room.trim().isEmpty) {
@@ -92,7 +133,13 @@ class ProbesSection extends StatelessWidget {
                       if (vPlace.spot != null) spotName(vTexts, vPlace.spot!),
                     ].join(' · '),
                   ),
-                  trailing: Text(vLast == null ? '–' : vUnits.temp(vLast.temp)),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _freshnessLight(pContext, vTexts, vEntry.key, probeFreshness(vLast, clock())),
+                      Text(vLast == null ? '–' : vUnits.temp(vLast.temp)),
+                    ],
+                  ),
                   onTap: () {
                     final vRoomSensor = _roomSensor(vPlace);
                     Navigator.of(pContext).push(

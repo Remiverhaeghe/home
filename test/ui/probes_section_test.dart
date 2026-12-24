@@ -24,6 +24,7 @@ void main() {
               places: {'poele': SensorPlace(room: 'Salon', floor: 0, spot: SensorSpot.heat)},
             ),
             onPlace: (_, _) async {},
+            clock: () => vNow.add(const Duration(hours: 5)),
           ),
         ),
       ),
@@ -35,6 +36,9 @@ void main() {
     expect(find.text('Salon · Près d\'une source de chaleur'), findsOneWidget);
     expect(find.text('24,2 °C'), findsOneWidget);
     expect(find.text('Pièce non précisée'), findsOneWidget);
+    // Dernier relevé il y a 5 h : orange ; la sonde sans relevé n'a pas de rond
+    expect(find.byKey(const Key('probe-light-poele')), findsOneWidget);
+    expect(find.byKey(const Key('probe-light-clim:h')), findsNothing);
     expect(find.text('–'), findsOneWidget);
   });
 
