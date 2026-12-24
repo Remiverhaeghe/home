@@ -8,6 +8,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/heating_costs.dart';
 import '../logic/monthly_costs.dart';
 import '../logic/regulated_tariff.dart';
+import '../logic/week_energy.dart';
 import '../state/ac_controller.dart';
 import '../state/house_controller.dart';
 import '../state/pellet_controller.dart';
@@ -26,6 +27,7 @@ import 'heating_insights_section.dart';
 import 'heating_more_section.dart';
 import 'forecast_section.dart';
 import 'help_button.dart';
+import 'week_energy_wheel.dart';
 import 'heating_plus_section.dart';
 import 'hour_choice.dart';
 
@@ -154,6 +156,14 @@ class HeatingReportScreen extends StatelessWidget {
                       subtitle: Text(_stoveText(vTexts, vHours, vMoney, vNow)),
                     ),
                   ),
+                WeekEnergyWheel(
+                  energy: weekEnergyOf(
+                    pRuns: vRuns,
+                    pHosts: vHosts,
+                    pPellet: pellet?.runs,
+                    pNow: vNow,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 ForecastSection(ac: ac, pellet: pellet, now: vNow),
                 const SizedBox(height: 12),
