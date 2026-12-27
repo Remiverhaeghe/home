@@ -7,12 +7,13 @@ import 'package:home/logic/rooms.dart';
 
 void main() {
   final vNow = DateTime(2026, 12, 26, 12);
-  final vHouse = const House().withPlace('cap1', const SensorPlace(room: 'Salon', floor: 0))
-    .withPlace('cap2', const SensorPlace(room: 'Salon', floor: 0))
-    .withPlace('cap3', const SensorPlace(room: 'Chambre', floor: 1))
-    .withPlace('clim:10.0.0.5', const SensorPlace(room: 'Salon', floor: 0))
-    .withPlace('clim:10.0.0.6', const SensorPlace(room: 'Chambre', floor: 1))
-    .withPlace('poele', const SensorPlace(room: 'Salon', floor: 0));
+  final vHouse = const House()
+      .withPlace('cap1', const SensorPlace(room: 'Salon', floor: 0))
+      .withPlace('cap2', const SensorPlace(room: 'Salon', floor: 0))
+      .withPlace('cap3', const SensorPlace(room: 'Chambre', floor: 1))
+      .withPlace('clim:10.0.0.5', const SensorPlace(room: 'Salon', floor: 0))
+      .withPlace('clim:10.0.0.6', const SensorPlace(room: 'Chambre', floor: 1))
+      .withPlace('poele', const SensorPlace(room: 'Salon', floor: 0));
 
   Sensor sensor(String pName, DateTime pAt, double pTemp) => Sensor(
     name: pName,
