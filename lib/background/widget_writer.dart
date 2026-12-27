@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/alerts.dart';
+import '../logic/energy_widget.dart';
 import '../logic/home_widget.dart';
 import '../logic/house.dart';
 import '../logic/pending_readings.dart';
@@ -11,6 +12,8 @@ import '../logic/rooms.dart';
 import '../logic/onecta_plan.dart';
 import '../logic/sensor_drift.dart';
 import '../logic/timers_widget.dart';
+import '../logic/week_energy.dart';
+import '../storage/ac_runs_store.dart';
 import '../storage/ac_store.dart';
 import '../storage/background_files.dart';
 import '../storage/clim_timer_store.dart';
@@ -19,6 +22,7 @@ import '../storage/file_sensor_store.dart';
 import '../storage/house_plan_store.dart';
 import '../storage/house_store.dart';
 import '../storage/onecta_store.dart';
+import '../storage/pellet_runs_store.dart';
 import '../storage/window_rules_store.dart';
 import 'background_units.dart';
 
@@ -27,6 +31,7 @@ import 'background_units.dart';
 /// pièce n'a de relevé : le fichier n'est alors pas touché.
 Future<bool> writeHomeWidget({required Directory pFolder, required DateTime pNow}) async {
   await _writeTimersWidget(pFolder, pNow);
+  await _writeEnergyWidget(pFolder, pNow);
   final vSensors = applyPending(
     await FileSensorStore(File('${pFolder.path}/capteurs.json')).load(),
     await BackgroundFiles(pFolder).peekPending(),
@@ -78,6 +83,30 @@ Future<void> _writePlanWidget(Directory pFolder, List<RoomStatus> pRooms, DateTi
   final vFile = File('${pFolder.path}/plan-widget.json');
   final vPlan = await FileHousePlanStore(File('${pFolder.path}/plan-maison.json')).load();
   final vJson = vPlan == null ? null : planWidgetJson(vPlan, pRooms, pNow);
+  if (vJson == null) {
+    if (await vFile.exists()) {
+      await vFile.delete();
+    }
+
+    return;
+  }
+  await vFile.writeAsString(vJson, flush: true);
+}
+
+/// Écrit `energie-widget.json` pour le widget de l'énergie de la semaine ; sans énergie connue, le
+/// fichier est retiré pour que le widget le dise.
+Future<void> _writeEnergyWidget(Directory pFolder, DateTime pNow) async {
+  final vFile = File('${pFolder.path}/energie-widget.json');
+  final vRuns = await FileAcRunsStore(File('${pFolder.path}/marche-clims.json')).load();
+  final vPellet = await FilePelletRunsStore(File('${pFolder.path}/marche-poele.json')).load();
+  final vJson = energyWidgetJson(
+    weekEnergyOf(
+      pRuns: vRuns,
+      pHosts: vRuns.logs.keys.toList(),
+      pPellet: vPellet,
+      pNow: pNow,
+    ),
+  );
   if (vJson == null) {
     if (await vFile.exists()) {
       await vFile.delete();
