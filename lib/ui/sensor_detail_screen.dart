@@ -35,6 +35,7 @@ class SensorDetailScreen extends StatefulWidget {
     this.onRename,
     this.onEditPlace,
     this.outdoor = const [],
+    this.clim = const [],
     this.notes,
     this.others = const [],
     this.house = const House(),
@@ -53,6 +54,9 @@ class SensorDetailScreen extends StatefulWidget {
 
   /// Relevés extérieurs pour comparer ; vides sans météo.
   final List<Reading> outdoor;
+
+  /// Relevés de la clim de la pièce, tracés en pointillés dans les trous du capteur.
+  final List<Reading> clim;
 
   /// Notes datées ; sans lui, la section n'apparaît pas.
   final NotesController? notes;
@@ -163,7 +167,7 @@ class _SensorDetailScreenState extends State<SensorDetailScreen> {
           const SizedBox(height: 12),
           DashboardTitle(icon: Icons.show_chart, text: vTexts.chartDetailTitle),
           const SizedBox(height: 8),
-          ReadingsChart(readings: sensor.readings, outdoor: widget.outdoor),
+          ReadingsChart(readings: sensor.readings, outdoor: widget.outdoor, clim: widget.clim),
           const SizedBox(height: 16),
           DashboardTitle(icon: Icons.bar_chart, text: vTexts.detailChartTitle),
           const SizedBox(height: 8),

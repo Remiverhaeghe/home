@@ -1,0 +1,1 @@
+Capteurs : sur la courbe détaillée, la clim de la pièce est tracée en pointillés là où le capteur n'a rien mesuré, avec une note ; la liste des pièces signale d'une pastille « Figé » celles dont tous les capteurs sont périmés sans clim pour prendre le relais.

@@ -83,4 +83,26 @@ void main() {
 
     expect(find.byKey(const Key('via-clim-Salon')), findsNothing);
   });
+
+  testWidgets('sans clim, une pièce aux capteurs figés porte la pastille Figé', (pTester) async {
+    final vSensors = SensorsController(
+      MemorySensorStore([
+        Sensor(
+          name: 'a',
+          readings: [Reading(at: vNow.subtract(const Duration(days: 2)), temp: 21, humidity: 45)],
+        ),
+      ]),
+    );
+    await vSensors.load();
+    final vController = HouseController(MemoryHouseStore(vHouse));
+    await vController.load();
+
+    await pTester.pumpWidget(
+      localized(RoomsScreen(sensors: vSensors, house: vController, clock: () => vNow)),
+    );
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('frozen-Salon')), findsOneWidget);
+    expect(find.byKey(const Key('via-clim-Salon')), findsNothing);
+  });
 }

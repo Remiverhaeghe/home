@@ -137,4 +137,38 @@ void main() {
 
     expect(find.byKey(const Key('readings-chart-none')), findsOneWidget);
   });
+
+  testWidgets('la note de la clim apparaît quand elle comble des trous', (pTester) async {
+    pTester.view.physicalSize = const Size(1200, 3000);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    final vClim = [
+      for (var vStep = 0; vStep < 20; vStep++)
+        Reading(
+          at: _start.add(Duration(days: 3, hours: vStep)),
+          temp: 17 + vStep / 10,
+          humidity: 0,
+        ),
+    ];
+
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: ReadingsChart(readings: _readings(), clim: vClim),
+          ),
+        ),
+      ),
+    );
+    await pTester.tap(find.byKey(const Key('chart-span-all')));
+    await pTester.pump();
+
+    expect(find.byKey(const Key('readings-chart-clim-note')), findsOneWidget);
+  });
+
+  testWidgets('sans clim, pas de note', (pTester) async {
+    await open(pTester);
+
+    expect(find.byKey(const Key('readings-chart-clim-note')), findsNothing);
+  });
 }

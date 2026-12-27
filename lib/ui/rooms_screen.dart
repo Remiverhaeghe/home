@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/reading.dart';
+import '../logic/clim_fallback.dart';
 import '../logic/alerts.dart';
 import '../logic/room_alerts.dart';
 import '../logic/advice.dart';
@@ -415,6 +417,13 @@ class RoomsScreen extends StatelessWidget {
                             icon: Icons.ac_unit,
                             label: vTexts.roomsColdest,
                           ),
+                        if (!vLive.rooms.contains(vRoom.room.toLowerCase()) &&
+                            _isFrozenRoom(vRoom, vLive.sensors, clock()))
+                          _Badge(
+                            key: Key('frozen-${vRoom.room}'),
+                            icon: Icons.pause_circle_outline,
+                            label: vTexts.sensorFrozen,
+                          ),
                         if (vLive.rooms.contains(vRoom.room.toLowerCase()))
                           _Badge(
                             key: Key('via-clim-${vRoom.room}'),
@@ -505,6 +514,16 @@ class _HumidityDot extends StatelessWidget {
 }
 
 /// Petite icône à côté du nom, avec son texte en infobulle et pour le lecteur d'écran.
+/// Vrai quand tous les capteurs de la pièce sont figés sur un relevé ancien.
+bool _isFrozenRoom(RoomStatus pRoom, List<Sensor> pSensors, DateTime pNow) {
+  final vSensors = [
+    for (final vSensor in pSensors)
+      if (pRoom.sensors.contains(vSensor.name)) vSensor,
+  ];
+
+  return vSensors.isNotEmpty && vSensors.every((pSensor) => isFrozen(pSensor, pNow));
+}
+
 class _Badge extends StatelessWidget {
   const _Badge({super.key, required this.icon, required this.label});
 
