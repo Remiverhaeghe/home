@@ -264,7 +264,10 @@ class RoomsScreen extends StatelessWidget {
                   PopupMenuItem(
                     key: const Key('rooms-pdf'),
                     value: _Export.bilan,
-                    enabled: roomStatuses(sensors.live(house.house, clock()).sensors, house.house).isNotEmpty,
+                    enabled: roomStatuses(
+                      sensors.live(house.house, clock()).sensors,
+                      house.house,
+                    ).isNotEmpty,
                     child: Text(vTexts.roomsPdfOpen),
                   ),
                   PopupMenuItem(
@@ -369,11 +372,7 @@ class RoomsScreen extends StatelessWidget {
               if (budget != null) HouseBudgetCard(controller: budget!),
               RoomsLeakSection(sensors: sensors.sensors, house: house.house),
               RoomsDayStrip(
-                days: roomsDay(
-                  roomStatuses(vLive.sensors, house.house),
-                  vLive.sensors,
-                  clock(),
-                ),
+                days: roomsDay(roomStatuses(vLive.sensors, house.house), vLive.sensors, clock()),
               ),
               for (final (vIndex, vRoom) in vRooms.indexed)
                 Card(

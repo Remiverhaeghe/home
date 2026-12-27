@@ -85,11 +85,11 @@ class SensorsController extends ChangeNotifier {
     _refreshProbesIfOld();
 
     return withClimFallback(
-    pSensors: sensors,
-    pProbes: _probes,
-    pProbeNames: _probeNames(),
-    pHouse: pHouse,
-    pNow: pNow,
+      pSensors: sensors,
+      pProbes: _probes,
+      pProbeNames: _probeNames(),
+      pHouse: pHouse,
+      pNow: pNow,
     );
   }
 
