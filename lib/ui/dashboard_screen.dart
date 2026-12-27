@@ -139,7 +139,7 @@ class DashboardScreen extends StatelessWidget {
   /// État de la maison : alertes, clims, poêle, plage de températures. Le bandeau l'affiche et le
   /// fond de l'accueil s'en teinte.
   HomeStatus _status() => homeStatus(
-    pSensors: controller.sensors,
+    pSensors: controller.live(houseController?.house ?? const House(), clock()).sensors,
     pHouse: houseController?.house ?? const House(),
     pNow: clock(),
     pClimsOn: [
@@ -157,17 +157,18 @@ class DashboardScreen extends StatelessWidget {
 
   Widget _block(DashBlock pBlock, BuildContext pContext, AppLocalizations pTexts) {
     final vHouse = houseController?.house ?? const House();
+    final vLive = controller.live(vHouse, clock()).sensors;
 
     return switch (pBlock) {
       DashBlock.today => DashboardTodayCard(
         weather: weatherController,
-        sensors: controller.sensors,
+        sensors: vLive,
         house: vHouse,
         clock: clock,
       ),
       DashBlock.weather => DashboardOutsideCard(
         weather: weatherController,
-        sensors: controller.sensors,
+        sensors: vLive,
         house: vHouse,
         now: clock(),
       ),
@@ -178,7 +179,7 @@ class DashboardScreen extends StatelessWidget {
       ),
       DashBlock.saint => DashboardSaintCard(day: clock()),
       DashBlock.house => _HouseBlock(
-        sensors: controller.sensors,
+        sensors: vLive,
         house: vHouse,
         forecast: weatherController?.forecast ?? const [],
         now: clock(),
@@ -199,15 +200,15 @@ class DashboardScreen extends StatelessWidget {
       DashBlock.heating => DashboardHeatingBlock(state: pelletController?.state),
       DashBlock.budget => DashboardBudgetBlock(data: budget?.data ?? const SiteBudgetData()),
       DashBlock.rooms => DashboardRoomsBlock(
-        sensors: controller.sensors,
+        sensors: vLive,
         house: vHouse,
         links: roomLinks,
       ),
-      DashBlock.curves => DashboardCurvesBlock(sensors: controller.sensors, house: vHouse),
+      DashBlock.curves => DashboardCurvesBlock(sensors: vLive, house: vHouse),
       DashBlock.status => DashboardStatusStrip(status: _status()),
       DashBlock.cold => DashboardColdBlock(
         rooms: coldRooms(
-          pSensors: controller.sensors,
+          pSensors: vLive,
           pHouse: vHouse,
           pNow: clock(),
           pOutdoor: weatherController?.readings ?? const [],
@@ -216,12 +217,12 @@ class DashboardScreen extends StatelessWidget {
       ),
       DashBlock.plan => DashboardPlanBlock(
         plan: housePlan,
-        sensors: controller.sensors,
+        sensors: vLive,
         house: vHouse,
         onOpen: onOpenPlan,
         infos: deviceInfos?.call() ?? const [],
         badges: planBadgesFor(
-          pSensors: controller.sensors,
+          pSensors: vLive,
           pHouse: vHouse,
           pPlan: housePlan?.plan,
           pNow: clock(),

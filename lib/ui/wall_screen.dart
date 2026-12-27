@@ -158,8 +158,11 @@ class _WallScreenState extends State<WallScreen> {
                                 const SizedBox(height: 12),
                                 RoomsDayStrip(
                                   days: roomsDay(
-                                    roomStatuses(widget.sensors.sensors, widget.house),
-                                    widget.sensors.sensors,
+                                    roomStatuses(
+                                      widget.sensors.live(widget.house, widget.clock()).sensors,
+                                      widget.house,
+                                    ),
+                                    widget.sensors.live(widget.house, widget.clock()).sensors,
                                     widget.clock(),
                                   ),
                                 ),

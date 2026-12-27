@@ -1438,6 +1438,7 @@
   "houseHeatNoData": "No reading at this time on this floor.",
   "roomsEmpty": "Put the sensors in rooms (list screen, location button) to see them here.",
   "roomsColdest": "The coolest",
+  "roomsViaClim": "Via the air conditioner",
   "roomsHumidest": "The most humid",
   "roomsRange": "Target humidity: {min} to {max} %",
   "roomsReading": "{temp} · {humidity} %",

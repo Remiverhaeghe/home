@@ -1591,6 +1591,7 @@
   "houseHeatNoData": "Aucun relevé à cette heure sur cet étage.",
   "roomsEmpty": "Range les capteurs dans des pièces (écran de la liste, bouton d'emplacement) pour les voir ici.",
   "roomsColdest": "La plus fraîche",
+  "roomsViaClim": "Via la clim",
   "roomsHumidest": "La plus humide",
   "roomsRange": "Humidité visée : {min} à {max} %",
   "@roomsRange": {"placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}},
