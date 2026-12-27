@@ -145,7 +145,7 @@ void main() {
     final vClim = [
       for (var vStep = 0; vStep < 20; vStep++)
         Reading(
-          at: _start.add(Duration(days: 3, hours: vStep)),
+          at: _start.add(Duration(days: 1, hours: vStep)),
           temp: 17 + vStep / 10,
           humidity: 0,
         ),
