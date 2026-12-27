@@ -318,7 +318,12 @@ class DashboardBudgetBlock extends StatelessWidget {
 
 /// Le feu d'une pièce : une forme et une couleur par niveau, pour se lire sans la couleur ; gris
 /// et en pause quand tous ses capteurs sont figés sur un vieux relevé.
-Widget _lightIcon(AppLocalizations pTexts, RoomStatus pRoom, DateTime? pNow, List<Sensor> pSensors) {
+Widget _lightIcon(
+  AppLocalizations pTexts,
+  RoomStatus pRoom,
+  DateTime? pNow,
+  List<Sensor> pSensors,
+) {
   final vSensors = [
     for (final vSensor in pSensors)
       if (pRoom.sensors.contains(vSensor.name)) vSensor,

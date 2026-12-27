@@ -298,8 +298,10 @@ void main() {
   });
 
   testWidgets('pièces : un feu par pièce, gris quand les capteurs sont figés', (pTester) async {
-    Sensor sensor(String pName, double pTemp, DateTime pAt) =>
-        Sensor(name: pName, readings: [Reading(at: pAt, temp: pTemp, humidity: 50)]);
+    Sensor sensor(String pName, double pTemp, DateTime pAt) => Sensor(
+      name: pName,
+      readings: [Reading(at: pAt, temp: pTemp, humidity: 50)],
+    );
     const vHouse = House(
       places: {
         'S1': SensorPlace(room: 'Salon', floor: 0),
@@ -322,8 +324,7 @@ void main() {
       ),
     );
 
-    Icon light(String pRoom) =>
-        pTester.widget<Icon>(find.byKey(Key('dash-room-light-$pRoom')));
+    Icon light(String pRoom) => pTester.widget<Icon>(find.byKey(Key('dash-room-light-$pRoom')));
     expect(light('Salon').icon, Icons.check_circle);
     expect(light('Chambre').icon, Icons.cancel);
     expect(light('Cuisine').icon, Icons.pause_circle_outline);
