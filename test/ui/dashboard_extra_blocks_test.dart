@@ -297,6 +297,38 @@ void main() {
     expect(find.textContaining('Aucune pièce'), findsOneWidget);
   });
 
+  testWidgets('pièces : un feu par pièce, gris quand les capteurs sont figés', (pTester) async {
+    Sensor sensor(String pName, double pTemp, DateTime pAt) =>
+        Sensor(name: pName, readings: [Reading(at: pAt, temp: pTemp, humidity: 50)]);
+    const vHouse = House(
+      places: {
+        'S1': SensorPlace(room: 'Salon', floor: 0),
+        'S2': SensorPlace(room: 'Chambre', floor: 1),
+        'S3': SensorPlace(room: 'Cuisine', floor: 0),
+      },
+    );
+    await pTester.pumpWidget(
+      page(
+        DashboardRoomsBlock(
+          sensors: [
+            sensor('S1', 21, vNow),
+            sensor('S2', 14, vNow),
+            sensor('S3', 21, vNow.subtract(const Duration(days: 2))),
+          ],
+          house: vHouse,
+          links: null,
+          now: vNow,
+        ),
+      ),
+    );
+
+    Icon light(String pRoom) =>
+        pTester.widget<Icon>(find.byKey(Key('dash-room-light-$pRoom')));
+    expect(light('Salon').icon, Icons.check_circle);
+    expect(light('Chambre').icon, Icons.cancel);
+    expect(light('Cuisine').icon, Icons.pause_circle_outline);
+  });
+
   testWidgets('courbes : une ligne par capteur de l\'intérieur, pas ceux de dehors', (
     pTester,
   ) async {

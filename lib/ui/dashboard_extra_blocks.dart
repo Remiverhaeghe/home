@@ -6,11 +6,13 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/alerts.dart';
+import '../logic/clim_fallback.dart';
 import '../logic/house.dart';
 import '../logic/low_battery.dart';
 import '../logic/pellet.dart';
 import '../logic/place_label.dart';
 import '../logic/reading.dart';
+import '../logic/room_light.dart';
 import '../logic/room_link.dart';
 import '../logic/rooms.dart';
 import '../logic/sensor_drift.dart';
@@ -314,17 +316,63 @@ class DashboardBudgetBlock extends StatelessWidget {
   }
 }
 
-/// Une pastille par pièce avec sa température ; toucher ouvre la fiche de la pièce.
+/// Le feu d'une pièce : une forme et une couleur par niveau, pour se lire sans la couleur ; gris
+/// et en pause quand tous ses capteurs sont figés sur un vieux relevé.
+Widget _lightIcon(AppLocalizations pTexts, RoomStatus pRoom, DateTime? pNow, List<Sensor> pSensors) {
+  final vSensors = [
+    for (final vSensor in pSensors)
+      if (pRoom.sensors.contains(vSensor.name)) vSensor,
+  ];
+  if (pNow != null && vSensors.isNotEmpty && vSensors.every((pSensor) => isFrozen(pSensor, pNow))) {
+    return Icon(
+      Icons.pause_circle_outline,
+      key: Key('dash-room-light-${pRoom.room}'),
+      size: 18,
+      color: Colors.grey,
+      semanticLabel: pTexts.roomLightFrozen,
+    );
+  }
+
+  return switch (roomLight(pRoom)) {
+    RoomLight.good => Icon(
+      Icons.check_circle,
+      key: Key('dash-room-light-${pRoom.room}'),
+      size: 18,
+      color: const Color(0xFF2E9E5B),
+      semanticLabel: pTexts.roomLightGood,
+    ),
+    RoomLight.watch => Icon(
+      Icons.error,
+      key: Key('dash-room-light-${pRoom.room}'),
+      size: 18,
+      color: const Color(0xFFE0A100),
+      semanticLabel: pTexts.roomLightWatch,
+    ),
+    RoomLight.bad => Icon(
+      Icons.cancel,
+      key: Key('dash-room-light-${pRoom.room}'),
+      size: 18,
+      color: const Color(0xFFD64545),
+      semanticLabel: pTexts.roomLightBad,
+    ),
+  };
+}
+
+/// Une pastille par pièce avec son feu et sa température ; toucher ouvre la fiche de la pièce.
 class DashboardRoomsBlock extends StatelessWidget {
   const DashboardRoomsBlock({
     super.key,
     required this.sensors,
     required this.house,
     required this.links,
+    this.now,
   });
 
   final List<Sensor> sensors;
   final House house;
+
+  /// Heure de référence : donnée, une pièce dont tous les capteurs sont figés le dit.
+  final DateTime? now;
 
   /// Reçoit la pièce demandée ; l'écran des capteurs ouvre la fiche par-dessus l'accueil.
   final ValueNotifier<RoomRequest?>? links;
@@ -352,7 +400,14 @@ class DashboardRoomsBlock extends StatelessWidget {
                 ActionChip(
                   key: Key('dash-room-${vRoom.room}'),
                   avatar: RoomIcon(vRoom.room, size: 18),
-                  label: Text('${vRoom.room} · ${vUnits.temp(vRoom.temp)}'),
+                  label: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _lightIcon(vTexts, vRoom, now, sensors),
+                      const SizedBox(width: 6),
+                      Flexible(child: Text('${vRoom.room} · ${vUnits.temp(vRoom.temp)}')),
+                    ],
+                  ),
                   onPressed: links == null ? null : () => links!.value = RoomRequest(vRoom.room),
                 ),
             ],
