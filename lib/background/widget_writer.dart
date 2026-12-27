@@ -100,12 +100,7 @@ Future<void> _writeEnergyWidget(Directory pFolder, DateTime pNow) async {
   final vRuns = await FileAcRunsStore(File('${pFolder.path}/marche-clims.json')).load();
   final vPellet = await FilePelletRunsStore(File('${pFolder.path}/marche-poele.json')).load();
   final vJson = energyWidgetJson(
-    weekEnergyOf(
-      pRuns: vRuns,
-      pHosts: vRuns.logs.keys.toList(),
-      pPellet: vPellet,
-      pNow: pNow,
-    ),
+    weekEnergyOf(pRuns: vRuns, pHosts: vRuns.logs.keys.toList(), pPellet: vPellet, pNow: pNow),
   );
   if (vJson == null) {
     if (await vFile.exists()) {
