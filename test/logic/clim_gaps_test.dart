@@ -8,8 +8,10 @@ void main() {
   final vStart = DateTime(2026, 12, 24, 12);
   Reading own(int pHours) =>
       Reading(at: vStart.add(Duration(hours: pHours)), temp: 20, humidity: 50);
-  ProbeReading probe(int pHours, double pTemp) =>
-      ProbeReading(at: vStart.add(Duration(hours: pHours)), temp: pTemp);
+  ProbeReading probe(int pHours, double pTemp) => ProbeReading(
+    at: vStart.add(Duration(hours: pHours)),
+    temp: pTemp,
+  );
 
   test('la clim ne comble que les trous du capteur', () {
     final vKept = climInGaps(
