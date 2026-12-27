@@ -247,6 +247,7 @@
   "lastReadingFrom": "{model} · read {date}",
   "@lastReadingFrom": {"placeholders": {"model": {"type": "String"}, "date": {"type": "String"}}},
   "lastReading": "Reading {date}",
+  "sensorFrozen": "Frozen",
   "temperatureValue": "{value}",
   "humidityValue": "{value} %",
   "dewPointValue": "Dew point {value}",

@@ -96,4 +96,14 @@ void main() {
     expect(vRooms['Chambre']!.temp, 20.5);
     expect(vRooms['Chambre']!.humidity, 61);
   });
+
+  test('isFrozen : vrai au-delà de trois heures seulement', () {
+    final vNow = DateTime(2026, 12, 27, 12);
+    Sensor at(Duration pAge) =>
+        Sensor(name: 'a', readings: [Reading(at: vNow.subtract(pAge), temp: 20, humidity: 50)]);
+
+    expect(isFrozen(at(const Duration(hours: 4)), vNow), isTrue);
+    expect(isFrozen(at(const Duration(hours: 1)), vNow), isFalse);
+    expect(isFrozen(const Sensor(name: 'b', readings: []), vNow), isFalse);
+  });
 }

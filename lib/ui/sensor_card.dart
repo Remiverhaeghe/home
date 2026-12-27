@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/temp_origin.dart';
 import '../logic/climate_stats.dart';
+import '../logic/clim_fallback.dart';
 import '../logic/reading.dart';
 import '../logic/trend.dart';
 import 'room_icons_scope.dart';
@@ -22,6 +23,7 @@ class SensorCard extends StatelessWidget {
     this.favorite = false,
     this.onFavorite,
     this.badge,
+    this.now,
   });
 
   final Sensor sensor;
@@ -38,6 +40,9 @@ class SensorCard extends StatelessWidget {
 
   /// Petite icône à côté du titre (pile du capteur).
   final Widget? badge;
+
+  /// Heure de référence : donnée, la fiche signale un capteur figé sur une valeur ancienne.
+  final DateTime? now;
 
   @override
   Widget build(BuildContext pContext) {
@@ -209,6 +214,19 @@ class SensorCard extends StatelessWidget {
                     key: const Key('sensor-last-reading'),
                     style: vTheme.bodySmall,
                   ),
+                  if (now != null && isFrozen(sensor, now!))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Row(
+                        key: const Key('sensor-frozen'),
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.pause_circle_outline, size: 16, color: vTheme.bodySmall?.color),
+                          const SizedBox(width: 4),
+                          Text(vTexts.sensorFrozen, style: vTheme.bodySmall),
+                        ],
+                      ),
+                    ),
                 ],
               ],
             ),

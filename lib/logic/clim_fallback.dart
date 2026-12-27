@@ -10,6 +10,14 @@ import 'reading.dart';
 /// Au-delà de cet âge, le dernier relevé d'un capteur ne dit plus l'état de la pièce.
 const sensorStaleAfter = Duration(hours: 3);
 
+/// Vrai quand le dernier relevé de [pSensor] date de plus de [sensorStaleAfter] : l'affichage est
+/// alors figé sur une valeur ancienne.
+bool isFrozen(Sensor pSensor, DateTime pNow) {
+  final vLast = pSensor.last;
+
+  return vLast != null && pNow.difference(vLast.at) > sensorStaleAfter;
+}
+
 /// Une sonde de clim ne compte que si elle a un relevé de moins de cet âge.
 const probeFreshFor = Duration(hours: 2);
 

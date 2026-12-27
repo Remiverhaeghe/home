@@ -257,6 +257,7 @@
   "lastReadingFrom": "{model} · relevé {date}",
   "@lastReadingFrom": {"placeholders": {"model": {"type": "String"}, "date": {"type": "String"}}},
   "lastReading": "Relevé {date}",
+  "sensorFrozen": "Figé",
   "@lastReading": {"placeholders": {"date": {"type": "String"}}},
   "temperatureValue": "{value}",
   "@temperatureValue": {"placeholders": {"value": {"type": "String"}}},

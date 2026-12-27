@@ -565,6 +565,7 @@ class SensorsScreen extends StatelessWidget {
                         for (final vSensor in vSection.sensors)
                           SensorCard(
                             sensor: vSensor,
+                            now: clock(),
                             badge: files == null
                                 ? null
                                 : Row(
