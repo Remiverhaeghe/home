@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../logic/clim_gaps.dart';
 import '../background/notify/alert_notifier.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../background/background_control.dart';
@@ -322,6 +323,10 @@ class SensorsScreen extends StatelessWidget {
             onRename: (pLabel) => controller.rename(pSensor.name, pLabel),
             onSplit: (pFrom, pTo, pName) => controller.splitPeriod(pSensor.name, pFrom, pTo, pName),
             outdoor: weatherController?.readings ?? const [],
+            clim: climInGaps(
+              pSensor.readings,
+              roomClimReadings(pHouse, controller.probes, pSensor.name),
+            ),
             clock: clock,
             notes: notes,
             others: pSensors,

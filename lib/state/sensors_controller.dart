@@ -40,6 +40,10 @@ class SensorsController extends ChangeNotifier {
   ProbeStore? _probeStore;
   Map<String, String> Function() _probeNames = () => const {};
   ProbeLog _probes = const ProbeLog();
+
+  /// Sondes des clims, telles qu'elles étaient à la dernière lecture.
+  ProbeLog get probes => _probes;
+
   DateTime? _probesLoadedAt;
   var _probesLoading = false;
 

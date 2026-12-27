@@ -14,12 +14,20 @@ import 'units_scope.dart';
 /// vraies valeurs sur deux axes, bande du minimum au maximum de chaque paquet de relevés, trous
 /// laissés vides, température extérieure en pointillés, valeurs lues au toucher et bilan.
 class ReadingsChart extends StatefulWidget {
-  const ReadingsChart({super.key, required this.readings, this.outdoor = const []});
+  const ReadingsChart({
+    super.key,
+    required this.readings,
+    this.outdoor = const [],
+    this.clim = const [],
+  });
 
   final List<Reading> readings;
 
   /// Relevés extérieurs à superposer ; vides sans météo.
   final List<Reading> outdoor;
+
+  /// Relevés de la clim dans les trous du capteur ; tracés en pointillés, sur la même échelle.
+  final List<Reading> clim;
 
   @override
   State<ReadingsChart> createState() => _ReadingsChartState();
@@ -122,6 +130,10 @@ class _ReadingsChartState extends State<ReadingsChart> {
         ? <ChartPoint>[]
         : bucketReadings(widget.outdoor, pFrom: vWindow.from, pTo: vWindow.to);
 
+    final vClimPoints = vWindow == null
+        ? <ChartPoint>[]
+        : bucketReadings(widget.clim, pFrom: vWindow.from, pTo: vWindow.to);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -172,6 +184,7 @@ class _ReadingsChartState extends State<ReadingsChart> {
             vWindow,
             vPoints,
             vOutdoorPoints,
+            vClimPoints,
           ),
       ],
     );
@@ -187,6 +200,7 @@ class _ReadingsChartState extends State<ReadingsChart> {
     ({DateTime from, DateTime to}) pWindow,
     List<ChartPoint> pPoints,
     List<ChartPoint> pOutdoor,
+    List<ChartPoint> pClim,
   ) {
     final vWhen = _span == ChartSpan.day
         ? DateFormat.Hm(pLocale)
@@ -195,7 +209,7 @@ class _ReadingsChartState extends State<ReadingsChart> {
     final vHumidities = [for (final vPoint in pPoints) vPoint.humidity];
     final vScale = tempScale(
       [
-        for (final vPoint in pPoints) ...[vPoint.tempMin, vPoint.tempMax],
+        for (final vPoint in [...pPoints, ...pClim]) ...[vPoint.tempMin, vPoint.tempMax],
       ],
       [for (final vPoint in pOutdoor) vPoint.temp],
     );
@@ -219,6 +233,12 @@ class _ReadingsChartState extends State<ReadingsChart> {
         key: const Key('readings-chart-readout'),
         style: pTheme.labelMedium,
       ),
+      if (pClim.isNotEmpty)
+        Text(
+          pTexts.chartClimNote,
+          key: const Key('readings-chart-clim-note'),
+          style: pTheme.labelSmall,
+        ),
       Semantics(
         container: true,
         label: pTexts.chartDetailLabel(_spanLabel(pTexts, _span)),
@@ -267,6 +287,7 @@ class _ReadingsChartState extends State<ReadingsChart> {
                   painter: ReadingsChartPainter(
                     points: pPoints,
                     outdoor: pOutdoor,
+                    clim: pClim,
                     from: pWindow.from,
                     to: pWindow.to,
                     temperature: pColors.temperature,
@@ -326,6 +347,7 @@ class ReadingsChartPainter extends CustomPainter {
   ReadingsChartPainter({
     required this.points,
     required this.outdoor,
+    this.clim = const [],
     required this.from,
     required this.to,
     required this.temperature,
@@ -337,6 +359,9 @@ class ReadingsChartPainter extends CustomPainter {
 
   final List<ChartPoint> points;
   final List<ChartPoint> outdoor;
+
+  /// Relevés de la clim dans les trous du capteur, en pointillés de la couleur de la température.
+  final List<ChartPoint> clim;
   final DateTime from;
   final DateTime to;
   final Color temperature;
@@ -389,7 +414,7 @@ class ReadingsChartPainter extends CustomPainter {
     }
     final vScale = tempScale(
       [
-        for (final vPoint in points) ...[vPoint.tempMin, vPoint.tempMax],
+        for (final vPoint in [...points, ...clim]) ...[vPoint.tempMin, vPoint.tempMax],
       ],
       [for (final vPoint in outdoor) vPoint.temp],
     );
@@ -458,6 +483,16 @@ class ReadingsChartPainter extends CustomPainter {
           ..color = outdoorColor,
       );
     }
+    for (final vSegment in segments(clim)) {
+      _dashed(
+        pCanvas,
+        line(vSegment, (pPoint) => yTemp(pPoint.temp)),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..color = temperature.withValues(alpha: 0.7),
+      );
+    }
     for (final vSegment in segments(points)) {
       pCanvas.drawPath(
         line(vSegment, (pPoint) => yTemp(pPoint.temp)),
@@ -497,6 +532,7 @@ class ReadingsChartPainter extends CustomPainter {
   bool shouldRepaint(ReadingsChartPainter pOld) =>
       pOld.points != points ||
       pOld.outdoor != outdoor ||
+      pOld.clim != clim ||
       pOld.from != from ||
       pOld.to != to ||
       pOld.picked != picked ||

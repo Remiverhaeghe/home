@@ -1097,6 +1097,7 @@
   "chartSpanMonth": "30 days",
   "chartSpanAll": "All",
   "chartOutdoor": "Outdoor",
+  "chartClimNote": "Dashed: measured by the air conditioner",
   "chartDetailTitle": "Detailed curve",
   "chartDetailNone": "Not enough readings in this period to draw a curve.",
   "chartDetailLabel": "Detailed temperature and humidity curve, {span}",

@@ -1192,6 +1192,7 @@
   "chartSpanMonth": "30 jours",
   "chartSpanAll": "Tout",
   "chartOutdoor": "Extérieur",
+  "chartClimNote": "Pointillés : mesuré par la clim",
   "chartDetailTitle": "Courbe détaillée",
   "chartDetailNone": "Pas assez de relevés sur cette période pour tracer une courbe.",
   "chartDetailLabel": "Courbe détaillée de température et d'humidité, {span}",
