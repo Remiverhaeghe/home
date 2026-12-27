@@ -58,7 +58,10 @@ class AppResumeTasks {
     fireAndLog('dossier d\'échange', readExchange());
     fireAndLog('actions du widget', applyNative(DateTime.now()));
     fireAndLog('reprise', refreshSensors());
-    fireAndLog('sondes des clims', refreshProbes(pOnecta: onecta, pNow: DateTime.now()));
+    fireAndLog(
+      'sondes des clims',
+      refreshProbes(pOnecta: onecta, pNow: DateTime.now()).then((_) => sensors.reloadProbes()),
+    );
     fireAndLog('passerelle', syncFromGateway());
   }
 
@@ -161,6 +164,7 @@ class AppResumeTasks {
       refreshProbes(pOnecta: onecta, pAc: ac, pNow: DateTime.now(), pForce: true),
       refreshSensors(),
     ]);
+    await sensors.reloadProbes();
   }
 }
 

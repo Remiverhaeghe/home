@@ -42,6 +42,7 @@ Home sert de tableau de bord. Atelier, de son côté, s'en sert pour savoir quan
 - Affichage mural : une tablette accrochée montre chaque pièce en grand (température, humidité, consigne) en paysage et plein écran, l'écran restant allumé ; gros boutons pour allumer, éteindre et régler la consigne par 0,5 °C ; un bandeau en bas liste les clims et le poêle en marche.
 - Air et capteur : point de rosée, humidité absolue, cycles, emplacement suspect, jours sans relevé, étalonnage sur un thermomètre de référence.
 - Chauffage, saisons et détails : coût d'un degré, deux saisons côte à côte, montée en température qui ralentit, nuits, fenêtres, objectif de saison, export CSV.
+- Pièces : quand les capteurs d'une pièce sont figés (téléphone absent), la température vient des clims de la pièce.
 - Widget d'écran d'accueil de l'énergie de la semaine : la roue des clims et du poêle, sans ouvrir l'appli.
 - Bilan du chauffage : une roue de la semaine donne la part des clims et du poêle dans l'énergie consommée.
 - Bilan du chauffage : dépense estimée à la fin du mois (clim et poêle) et rappel de commande de pellets sous trois semaines d'autonomie.

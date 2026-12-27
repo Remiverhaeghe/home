@@ -264,7 +264,10 @@ class RoomsScreen extends StatelessWidget {
                   PopupMenuItem(
                     key: const Key('rooms-pdf'),
                     value: _Export.bilan,
-                    enabled: roomStatuses(sensors.sensors, house.house).isNotEmpty,
+                    enabled: roomStatuses(
+                      sensors.live(house.house, clock()).sensors,
+                      house.house,
+                    ).isNotEmpty,
                     child: Text(vTexts.roomsPdfOpen),
                   ),
                   PopupMenuItem(
@@ -302,7 +305,8 @@ class RoomsScreen extends StatelessWidget {
       body: ListenableBuilder(
         listenable: Listenable.merge([sensors, house, ?weather]),
         builder: (pContext, _) {
-          final vRooms = roomStatuses(sensors.sensors, house.house);
+          final vLive = sensors.live(house.house, clock());
+          final vRooms = roomStatuses(vLive.sensors, house.house);
           final vAlerts = alertsByRoom(
             dashboardAlerts(sensors.sensors, house.house, clock()),
             house.house,
@@ -368,11 +372,7 @@ class RoomsScreen extends StatelessWidget {
               if (budget != null) HouseBudgetCard(controller: budget!),
               RoomsLeakSection(sensors: sensors.sensors, house: house.house),
               RoomsDayStrip(
-                days: roomsDay(
-                  roomStatuses(sensors.sensors, house.house),
-                  sensors.sensors,
-                  clock(),
-                ),
+                days: roomsDay(roomStatuses(vLive.sensors, house.house), vLive.sensors, clock()),
               ),
               for (final (vIndex, vRoom) in vRooms.indexed)
                 Card(
@@ -414,6 +414,12 @@ class RoomsScreen extends StatelessWidget {
                             key: Key('coldest-${vRoom.room}'),
                             icon: Icons.ac_unit,
                             label: vTexts.roomsColdest,
+                          ),
+                        if (vLive.rooms.contains(vRoom.room.toLowerCase()))
+                          _Badge(
+                            key: Key('via-clim-${vRoom.room}'),
+                            icon: Icons.air,
+                            label: vTexts.roomsViaClim,
                           ),
                         if (vRoom == vHumidest)
                           _Badge(

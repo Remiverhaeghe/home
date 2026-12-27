@@ -4,10 +4,13 @@ import '../ble/tp357_link.dart';
 import '../ble/xiaomi_link.dart';
 import '../logic/bluetooth_lock.dart';
 import '../logic/climate_exchange.dart';
+import '../logic/clim_fallback.dart';
 import '../logic/first_within.dart';
+import '../logic/house.dart';
 import '../logic/old_readings.dart';
 import '../logic/pending_readings.dart';
 import '../logic/periods.dart';
+import '../logic/probes.dart';
 import '../logic/reading.dart';
 import '../logic/reading_check.dart';
 import '../logic/sensor_log.dart';
@@ -15,6 +18,7 @@ import '../logic/sensor_merge.dart';
 import '../logic/xiaomi_atc.dart';
 import '../storage/detail_log.dart';
 import '../storage/label_store.dart';
+import '../storage/probe_store.dart';
 import '../storage/sensor_store.dart';
 import '../logic/fire_and_log.dart';
 
@@ -32,6 +36,62 @@ class SensorsController extends ChangeNotifier {
   /// Les capteurs avec le nom que l'utilisateur leur a donné.
   List<Sensor> get sensors =>
       List.unmodifiable([for (final vSensor in _sensors) vSensor.withLabel(_labels[vSensor.name])]);
+
+  ProbeStore? _probeStore;
+  Map<String, String> Function() _probeNames = () => const {};
+  ProbeLog _probes = const ProbeLog();
+  DateTime? _probesLoadedAt;
+  var _probesLoading = false;
+
+  /// Branche le journal des sondes des clims : quand les capteurs d'une pièce ne répondent plus,
+  /// [live] prend la température de ses clims. [pNames] donne le nom affiché de chaque sonde.
+  Future<void> attachProbes(ProbeStore pStore, Map<String, String> Function() pNames) async {
+    _probeStore = pStore;
+    _probeNames = pNames;
+    await reloadProbes();
+  }
+
+  /// Relit le journal des sondes (écrit aussi par le service d'arrière-plan).
+  Future<void> reloadProbes() async {
+    final vStore = _probeStore;
+    if (vStore == null) {
+      return;
+    }
+    _probesLoading = true;
+    try {
+      _probes = await vStore.load();
+      _probesLoadedAt = DateTime.now();
+    } finally {
+      _probesLoading = false;
+    }
+    notifyListeners();
+  }
+
+  /// Le journal est écrit à part (service d'arrière-plan, relève des clims) : on le relit quand
+  /// la copie en mémoire a plus de cinq minutes.
+  void _refreshProbesIfOld() {
+    final vLoaded = _probesLoadedAt;
+    if (_probeStore == null || _probesLoading) {
+      return;
+    }
+    if (vLoaded == null || DateTime.now().difference(vLoaded) > const Duration(minutes: 5)) {
+      fireAndLog('sondes des clims (pièces)', reloadProbes());
+    }
+  }
+
+  /// Les capteurs à montrer à l'instant [pNow] : ceux d'une pièce dont tous les relevés sont
+  /// périmés sont remplacés par la sonde de ses clims, quand elle est fraîche.
+  ClimFallback live(House pHouse, DateTime pNow) {
+    _refreshProbesIfOld();
+
+    return withClimFallback(
+      pSensors: sensors,
+      pProbes: _probes,
+      pProbeNames: _probeNames(),
+      pHouse: pHouse,
+      pNow: pNow,
+    );
+  }
 
   /// Donne un nom à un capteur, par exemple l'endroit où il se trouve. Un nom vide le retire.
   Future<void> rename(String pSensorName, String pLabel) async {

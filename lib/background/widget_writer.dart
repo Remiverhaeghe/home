@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../logic/alerts.dart';
+import '../logic/clim_fallback.dart';
 import '../logic/energy_widget.dart';
 import '../logic/home_widget.dart';
 import '../logic/house.dart';
@@ -22,6 +23,7 @@ import '../storage/file_sensor_store.dart';
 import '../storage/house_plan_store.dart';
 import '../storage/house_store.dart';
 import '../storage/onecta_store.dart';
+import '../storage/probe_store.dart';
 import '../storage/pellet_runs_store.dart';
 import '../storage/window_rules_store.dart';
 import 'background_units.dart';
@@ -32,11 +34,17 @@ import 'background_units.dart';
 Future<bool> writeHomeWidget({required Directory pFolder, required DateTime pNow}) async {
   await _writeTimersWidget(pFolder, pNow);
   await _writeEnergyWidget(pFolder, pNow);
-  final vSensors = applyPending(
-    await FileSensorStore(File('${pFolder.path}/capteurs.json')).load(),
-    await BackgroundFiles(pFolder).peekPending(),
-  );
   final vHouse = await FileHouseStore(File('${pFolder.path}/maison.json')).load();
+  final vSensors = withClimFallback(
+    pSensors: applyPending(
+      await FileSensorStore(File('${pFolder.path}/capteurs.json')).load(),
+      await BackgroundFiles(pFolder).peekPending(),
+    ),
+    pProbes: await FileProbeStore(File('${pFolder.path}/sondes.json')).load(),
+    pProbeNames: const {},
+    pHouse: vHouse,
+    pNow: pNow,
+  ).sensors;
   final vRooms = roomStatuses(vSensors, vHouse);
   if (vRooms.isEmpty) {
     return false;

@@ -1,0 +1,1 @@
+Pièces : quand tous les capteurs d'une pièce ne répondent plus depuis plus de 3 heures (téléphone loin de la maison), la température affichée et la dynamique thermique viennent des clims de la pièce, avec la mention « Via la clim » ; la sonde du poêle n'est jamais prise.

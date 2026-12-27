@@ -23,6 +23,7 @@ import 'net/pellet_link.dart';
 import 'net/weather_link.dart';
 import 'net/relay_link.dart';
 import 'state/ac_controller.dart';
+import 'state/app_resume_tasks.dart';
 import 'state/plan_controller.dart';
 import 'state/house_controller.dart';
 import 'state/house_plan_controller.dart';
@@ -177,6 +178,10 @@ Future<void> main() async {
     ], pAt),
   );
   await vOnecta.load();
+  await vController.attachProbes(
+    FileProbeStore(File('${vFolder.path}/sondes.json')),
+    () => probeNamesOf(pAc: vAc, pOnecta: vOnecta, pPellet: vPellet),
+  );
   final vHouse = HouseController(FileHouseStore(File('${vFolder.path}/maison.json')));
   await vHouse.load();
   final vPlan2 = HousePlanController(FileHousePlanStore(File('${vFolder.path}/plan-maison.json')));
