@@ -8,14 +8,14 @@ import '../support/localized.dart';
 void main() {
   final vNow = DateTime(2026, 12, 27, 12);
 
-  Sensor sensorAt(DateTime pAt) =>
-      Sensor(name: 'a', readings: [Reading(at: pAt, temp: 20, humidity: 50)]);
+  Sensor sensorAt(DateTime pAt) => Sensor(
+    name: 'a',
+    readings: [Reading(at: pAt, temp: 20, humidity: 50)],
+  );
 
   testWidgets('un capteur muet depuis deux jours est signalé figé', (pTester) async {
     await pTester.pumpWidget(
-      localized(
-        SensorCard(sensor: sensorAt(vNow.subtract(const Duration(days: 2))), now: vNow),
-      ),
+      localized(SensorCard(sensor: sensorAt(vNow.subtract(const Duration(days: 2))), now: vNow)),
     );
 
     expect(find.byKey(const Key('sensor-frozen')), findsOneWidget);
@@ -33,9 +33,7 @@ void main() {
   });
 
   testWidgets('sans heure de référence, rien n\'est signalé', (pTester) async {
-    await pTester.pumpWidget(
-      localized(SensorCard(sensor: sensorAt(DateTime(2026, 12, 1)))),
-    );
+    await pTester.pumpWidget(localized(SensorCard(sensor: sensorAt(DateTime(2026, 12, 1)))));
 
     expect(find.byKey(const Key('sensor-frozen')), findsNothing);
   });

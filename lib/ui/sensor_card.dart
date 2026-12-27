@@ -221,7 +221,11 @@ class SensorCard extends StatelessWidget {
                         key: const Key('sensor-frozen'),
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.pause_circle_outline, size: 16, color: vTheme.bodySmall?.color),
+                          Icon(
+                            Icons.pause_circle_outline,
+                            size: 16,
+                            color: vTheme.bodySmall?.color,
+                          ),
                           const SizedBox(width: 4),
                           Text(vTexts.sensorFrozen, style: vTheme.bodySmall),
                         ],
