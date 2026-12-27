@@ -199,7 +199,12 @@ class DashboardScreen extends StatelessWidget {
       DashBlock.advice => DashboardAdviceBlock(advice: _advice()),
       DashBlock.heating => DashboardHeatingBlock(state: pelletController?.state),
       DashBlock.budget => DashboardBudgetBlock(data: budget?.data ?? const SiteBudgetData()),
-      DashBlock.rooms => DashboardRoomsBlock(sensors: vLive, house: vHouse, links: roomLinks),
+      DashBlock.rooms => DashboardRoomsBlock(
+        sensors: vLive,
+        house: vHouse,
+        links: roomLinks,
+        now: clock(),
+      ),
       DashBlock.curves => DashboardCurvesBlock(sensors: vLive, house: vHouse),
       DashBlock.status => DashboardStatusStrip(status: _status()),
       DashBlock.cold => DashboardColdBlock(

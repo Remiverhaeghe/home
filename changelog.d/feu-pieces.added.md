@@ -1,0 +1,1 @@
+Accueil : chaque pièce du bloc « Pièces » porte un feu (coche verte, point d'exclamation orange, croix rouge) tiré de sa température et de son humidité, et une pause grise quand tous ses capteurs sont figés sur un vieux relevé.
