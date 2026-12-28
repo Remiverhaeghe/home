@@ -3,6 +3,7 @@ import 'package:home/logic/heating_costs.dart';
 import 'package:home/logic/probes.dart';
 import 'package:home/logic/problem_report.dart';
 import 'package:home/logic/read_health.dart';
+import 'package:home/logic/round_trace.dart';
 
 void main() {
   final vNow = DateTime(2026, 12, 7, 14, 5);
@@ -100,5 +101,43 @@ void main() {
 
   test('sans sonde, le rapport le dit', () {
     expect(report(), contains('Aucun relevé de sonde.'));
+  });
+
+  test('sans trace, le rapport dit qu\'aucun tour n\'est noté', () {
+    final vText = report();
+
+    expect(vText, contains('Tours Bluetooth'));
+    expect(vText, contains('Aucun tour noté dans les 24 dernières heures.'));
+  });
+
+  test('avec une trace, le rapport donne le bilan des tours', () {
+    final vText = buildProblemReport(
+      pNow: vNow,
+      pVersion: '0.1.0',
+      pHealth: const ReadHealth(),
+      pReadMinutes: 5,
+      pQuiet: null,
+      pSummaryOn: true,
+      pErrors: '',
+      pDetail: '',
+      pRounds: [
+        RoundTrace(
+          at: DateTime(2026, 12, 7, 13),
+          gapSeconds: 300,
+          seconds: 70,
+          dueMinutes: 5,
+          radio: 'unknown',
+          appOpen: false,
+          exempt: true,
+          expected: 4,
+          heard: 0,
+          read: 0,
+          events: 0,
+        ),
+      ],
+    );
+
+    expect(vText, contains('1 tours : 0 complets, 0 partiels, 1 sans aucune mesure'));
+    expect(vText, contains('Sans mesure : 0 appli ouverte, 1 appli fermée'));
   });
 }

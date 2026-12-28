@@ -22,6 +22,7 @@ const packLogNames = [
   'journal-reglages.txt',
   'historique-alertes.jsonl',
   'temps-reponse.txt',
+  'tours-bluetooth.txt',
   'piles.json',
   'piles-historique.json',
   'signal.json',
