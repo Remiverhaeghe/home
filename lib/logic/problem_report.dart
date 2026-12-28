@@ -1,6 +1,7 @@
 import 'heating_costs.dart';
 import 'probes.dart';
 import 'read_health.dart';
+import 'round_trace.dart';
 
 /// Lignes du journal détaillé gardées dans le rapport : les plus récentes.
 const reportDetailLines = 200;
@@ -24,6 +25,7 @@ String buildProblemReport({
   required String pDetail,
   ProbeLog pProbes = const ProbeLog(),
   int? pFollowed,
+  List<RoundTrace> pRounds = const [],
 }) {
   final vLines = <String>[
     'Rapport de problème Home',
@@ -61,6 +63,9 @@ String buildProblemReport({
     ]);
   }
   vLines
+    ..add('')
+    ..add('Tours Bluetooth')
+    ..addAll(roundTraceReportLines(summarizeRoundTrace(pRounds, pNow)))
     ..add('')
     ..add('Sondes du poêle et des clims');
   if (pProbes.series.isEmpty) {

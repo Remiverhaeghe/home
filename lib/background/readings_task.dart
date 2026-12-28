@@ -20,6 +20,7 @@ import '../storage/gateway_store.dart';
 import '../logic/read_health.dart';
 import '../logic/read_outage.dart';
 import '../logic/reading.dart';
+import '../logic/round_trace.dart';
 import '../net/daikin_link.dart';
 import '../net/onecta_link.dart';
 import '../net/pc_link.dart';
@@ -30,6 +31,7 @@ import '../storage/detail_log.dart';
 import '../storage/error_log_store.dart';
 import '../storage/file_sensor_store.dart';
 import '../storage/response_log.dart';
+import '../storage/round_trace_log.dart';
 import 'notify/alert_delivery.dart';
 import 'notify/alert_notifier.dart';
 import 'runners/archive_runner.dart';
@@ -616,6 +618,25 @@ class ReadingsTaskHandler extends TaskHandler {
     }
   }
 
+  /// État de l'économie de batterie, null quand Android ne le donne pas.
+  Future<bool?> _batteryExempt() async {
+    try {
+      return await FlutterForegroundTask.isIgnoringBatteryOptimizations;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Une ligne par tour dans la trace gardée plusieurs jours : le journal détaillé n'en garde que
+  /// quelques heures. Ne doit jamais gêner un tour.
+  Future<void> _traceRound(Directory pFolder, RoundTrace pTrace) async {
+    try {
+      await FileRoundTraceLog(pFolder).record(pTrace);
+    } on Object {
+      // La trace est un confort
+    }
+  }
+
   Future<void> _round() async {
     // Un tour long ne doit pas se superposer au suivant
     if (_busy) {
@@ -648,6 +669,7 @@ class ReadingsTaskHandler extends TaskHandler {
         );
         return;
       }
+      final vGap = _lastRound == null ? null : vStart.difference(_lastRound!).inSeconds;
       _lastRound = vStart;
       await vFiles.markRoundRunning(vStart);
       final vDetail = FileDetailLog(vFolder);
@@ -726,6 +748,22 @@ class ReadingsTaskHandler extends TaskHandler {
       _lastRoundAllMissed = vDevices.isNotEmpty && vMissed.length == vDevices.length;
       await _watchLink(vDetail, vRanks.length, vTriedMissed);
       await _logMisses(vFolder, vFiles, vDevices, vMissed, DateTime.now());
+      await _traceRound(
+        vFolder,
+        RoundTrace(
+          at: vStart,
+          gapSeconds: vGap,
+          seconds: DateTime.now().difference(vStart).inSeconds,
+          dueMinutes: vMinutes,
+          radio: vRadio,
+          appOpen: await vFiles.isAppOpen(vStart, appOpenWindow),
+          exempt: await _batteryExempt(),
+          expected: vDevices.length,
+          heard: vHeard,
+          read: vDevices.length - vMissed.length,
+          events: _connectionEvents,
+        ),
+      );
       await _plan(vFolder, vDetail);
       await _quota(vFolder, vDetail);
       await _summary(vFolder, vDetail);

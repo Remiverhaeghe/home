@@ -1,0 +1,1 @@
+Trace des tours de relevé Bluetooth (`tours-bluetooth.txt`, une ligne par tour, environ dix jours) : retard du tour sur le rythme prévu, état du Bluetooth, capteurs entendus et lus, appli ouverte ou non, économie de batterie. Le rapport de problème en donne le bilan des 24 dernières heures, et le pont PC la dépose avec les autres journaux. Sans nom de capteur ni mesure.

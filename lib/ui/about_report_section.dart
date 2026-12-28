@@ -19,6 +19,7 @@ import '../storage/house_store.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/pc_pack_files.dart';
 import '../storage/probe_store.dart';
+import '../storage/round_trace_log.dart';
 import 'action_label.dart';
 import 'dashboard_title.dart';
 import 'pc_bridge_access.dart';
@@ -72,6 +73,7 @@ class _AboutReportSectionState extends State<AboutReportSection> {
     pErrors: await widget.log.read(),
     pDetail: await widget.detail?.read() ?? '',
     pProbes: await widget.probes?.load() ?? const ProbeLog(),
+    pRounds: await FileRoundTraceLog(widget.files.folder).read(),
   );
 
   Future<void> _save(BuildContext pContext) async {
