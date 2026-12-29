@@ -3,8 +3,9 @@
 
 Il écoute un port, n'accepte que les machines du réseau privé, exige un jeton et range chaque
 fichier dans <dossier>/<appli>/. Dans l'autre sens, les fichiers déposés dans
-<dossier>/<appli>/a-envoyer/ peuvent être récupérés par l'appli (liste puis fichier). Aucune
-dépendance : la bibliothèque standard suffit.
+<dossier>/<appli>/a-envoyer/ peuvent être récupérés par l'appli (liste puis fichier) ; un fichier
+que l'appli dit rangé passe dans <dossier>/<appli>/historique/AAAA-MM-JJ/ sans rien écraser.
+Aucune dépendance : la bibliothèque standard suffit.
 
     python3 tool/recevoir_diagnostic.py --dossier ~/diagnostics
 
@@ -21,6 +22,7 @@ import re
 import secrets
 import socket
 import sys
+from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -59,6 +61,29 @@ def fichiers_a_envoyer(dossier: Path, appli: str) -> list[Path]:
         and not chemin.name.startswith(".")
         and chemin.stat().st_size <= TAILLE_MAX
     )
+
+
+HISTORIQUE = "historique"
+
+
+def archiver_fichier(dossier: Path, appli: str, nom: str, jour: date) -> Path | None:
+    """Passe un fichier de la boîte dans <appli>/historique/<jour>/ et rend sa nouvelle place.
+
+    Seul un fichier de la liste de la boîte peut bouger (aucun chemin ne passe) ; un fichier du même
+    nom déjà dans l'historique n'est jamais écrasé : le suivant prend « (2) », « (3) »…
+    """
+    trouve = next((f for f in fichiers_a_envoyer(dossier, appli) if f.name == nom), None)
+    if trouve is None:
+        return None
+    cible = dossier / appli / HISTORIQUE / jour.isoformat()
+    cible.mkdir(parents=True, exist_ok=True)
+    destination = cible / trouve.name
+    rang = 2
+    while destination.exists():
+        destination = cible / f"{trouve.stem} ({rang}){trouve.suffix}"
+        rang += 1
+    os.replace(trouve, destination)
+    return destination
 
 
 def fabrique_gestionnaire(dossier: Path, jeton: str):
@@ -122,6 +147,16 @@ def fabrique_gestionnaire(dossier: Path, jeton: str):
             if not self._autorise():
                 return
             adresse = urlparse(self.path)
+            if adresse.path == "/boite/traite":
+                requete = parse_qs(adresse.query)
+                appli = nom_sur(requete.get("appli", ["appli"])[0], "appli")
+                nom = requete.get("nom", [""])[0]
+                if archiver_fichier(dossier, appli, nom, date.today()) is None:
+                    self._repondre(404, "fichier inconnu")
+                    return
+                print(f"rangé : {appli}/{nom}", flush=True)
+                self._repondre(200, "ok")
+                return
             if adresse.path != "/depot":
                 self._repondre(404, "chemin inconnu")
                 return

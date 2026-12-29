@@ -7,13 +7,20 @@ import urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
-from recevoir_diagnostic import adresse_privee, fabrique_gestionnaire, fichiers_a_envoyer
+from datetime import date
+
+from recevoir_diagnostic import (
+    adresse_privee,
+    archiver_fichier,
+    fabrique_gestionnaire,
+    fichiers_a_envoyer,
+)
 
 JETON = "jeton-de-test"
 
 
-def demande(pPort: int, pChemin: str, pJeton: str = JETON):
-    requete = urllib.request.Request(f"http://127.0.0.1:{pPort}{pChemin}")
+def demande(pPort: int, pChemin: str, pJeton: str = JETON, pMethode: str = "GET"):
+    requete = urllib.request.Request(f"http://127.0.0.1:{pPort}{pChemin}", method=pMethode)
     if pJeton:
         requete.add_header("Authorization", f"Bearer {pJeton}")
     return urllib.request.urlopen(requete, timeout=5)
@@ -53,6 +60,41 @@ class BoiteTest(unittest.TestCase):
             with self.assertRaises(urllib.error.HTTPError) as erreur:
                 demande(self.port, f"/boite/fichier?appli=jalon&nom={nom}")
             self.assertEqual(erreur.exception.code, 404)
+
+    def test_un_fichier_range_passe_dans_l_historique_du_jour(self):
+        reponse = demande(
+            self.port, "/boite/traite?appli=jalon&nom=releve%20mars.csv", pMethode="POST"
+        )
+        self.assertEqual(reponse.status, 200)
+        self.assertEqual(fichiers_a_envoyer(self.dossier, "jalon"), [])
+        ranges = list((self.dossier / "jalon" / "historique").glob("*/releve mars.csv"))
+        self.assertEqual(len(ranges), 1)
+        self.assertEqual(ranges[0].read_text(encoding="utf-8"), "a;b\n")
+
+    def test_l_historique_n_ecrase_jamais_un_fichier_du_meme_nom(self):
+        boite = self.dossier / "jalon" / "a-envoyer"
+        jour = date(2026, 12, 29)
+        self.assertIsNotNone(archiver_fichier(self.dossier, "jalon", "releve mars.csv", jour))
+        (boite / "releve mars.csv").write_text("c;d\n", encoding="utf-8")
+        seconde = archiver_fichier(self.dossier, "jalon", "releve mars.csv", jour)
+        self.assertEqual(seconde.name, "releve mars (2).csv")
+        self.assertEqual(seconde.parent.name, "2026-12-29")
+        self.assertEqual(
+            (seconde.parent / "releve mars.csv").read_text(encoding="utf-8"), "a;b\n"
+        )
+
+    def test_l_historique_refuse_un_nom_hors_de_la_boite(self):
+        for nom in ("../../secret", ".cache", "absent.csv", ""):
+            self.assertIsNone(archiver_fichier(self.dossier, "jalon", nom, date(2026, 12, 29)))
+            with self.assertRaises(urllib.error.HTTPError) as erreur:
+                demande(self.port, f"/boite/traite?appli=jalon&nom={nom}", pMethode="POST")
+            self.assertEqual(erreur.exception.code, 404)
+
+    def test_l_historique_exige_le_jeton(self):
+        with self.assertRaises(urllib.error.HTTPError) as erreur:
+            demande(self.port, "/boite/traite?appli=jalon&nom=releve%20mars.csv", "", "POST")
+        self.assertEqual(erreur.exception.code, 401)
+        self.assertEqual(len(fichiers_a_envoyer(self.dossier, "jalon")), 1)
 
     def test_exige_le_jeton(self):
         for jeton in ("", "mauvais"):

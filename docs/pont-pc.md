@@ -67,3 +67,7 @@ Le récepteur sert aussi les fichiers posés dans `<dossier>/<appli>/a-envoyer/`
 `D:\diagnostics\diagnostics\jalon\a-envoyer`) : `GET /boite?appli=jalon` donne la liste (nom et taille),
 `GET /boite/fichier?appli=jalon&nom=…` un fichier de cette liste, jamais un autre chemin. Même
 réseau privé, même jeton, 25 Mo par fichier ; les fichiers cachés sont ignorés.
+
+Quand l'appli a rangé un fichier, elle le dit par `POST /boite/traite?appli=jalon&nom=…` : le fichier
+passe dans `<dossier>/<appli>/historique/AAAA-MM-JJ/`. Rien n'est effacé et un fichier du même nom
+n'est jamais écrasé (le suivant prend « (2) »). Seul un fichier de la liste peut bouger.

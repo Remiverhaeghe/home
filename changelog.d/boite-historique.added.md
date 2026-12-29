@@ -1,0 +1,1 @@
+Récepteur : un fichier de la boîte `a-envoyer` que l'appli dit rangé (`POST /boite/traite`) passe dans `<appli>/historique/AAAA-MM-JJ/`, sans jamais écraser un fichier du même nom ni sortir de la boîte.
