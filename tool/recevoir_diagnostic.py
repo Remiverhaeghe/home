@@ -50,17 +50,27 @@ BOITE = "a-envoyer"
 
 
 def fichiers_a_envoyer(dossier: Path, appli: str) -> list[Path]:
-    """Fichiers du PC que l'appli peut récupérer : ceux de <dossier>/<appli>/a-envoyer/."""
+    """Fichiers du PC que l'appli peut récupérer : ceux de <dossier>/<appli>/a-envoyer/, sous-dossiers
+    compris. Un fichier ou un dossier caché, un lien symbolique et un fichier trop gros sont ignorés."""
     boite = dossier / appli / BOITE
     if not boite.is_dir():
         return []
-    return sorted(
-        chemin
-        for chemin in boite.iterdir()
-        if chemin.is_file()
-        and not chemin.name.startswith(".")
-        and chemin.stat().st_size <= TAILLE_MAX
-    )
+    trouves = []
+    for chemin in boite.rglob("*"):
+        relatif = chemin.relative_to(boite)
+        if any(partie.startswith(".") for partie in relatif.parts):
+            continue
+        if chemin.is_symlink() or not chemin.is_file():
+            continue
+        if chemin.stat().st_size > TAILLE_MAX:
+            continue
+        trouves.append(chemin)
+    return sorted(trouves)
+
+
+def nom_dans_boite(dossier: Path, appli: str, chemin: Path) -> str:
+    """Nom que l'appli voit : le chemin dans la boîte, avec des « / »."""
+    return chemin.relative_to(dossier / appli / BOITE).as_posix()
 
 
 HISTORIQUE = "historique"
@@ -72,10 +82,14 @@ def archiver_fichier(dossier: Path, appli: str, nom: str, jour: date) -> Path | 
     Seul un fichier de la liste de la boîte peut bouger (aucun chemin ne passe) ; un fichier du même
     nom déjà dans l'historique n'est jamais écrasé : le suivant prend « (2) », « (3) »…
     """
-    trouve = next((f for f in fichiers_a_envoyer(dossier, appli) if f.name == nom), None)
+    trouve = next(
+        (f for f in fichiers_a_envoyer(dossier, appli) if nom_dans_boite(dossier, appli, f) == nom),
+        None,
+    )
     if trouve is None:
         return None
-    cible = dossier / appli / HISTORIQUE / jour.isoformat()
+    sous_dossier = trouve.parent.relative_to(dossier / appli / BOITE)
+    cible = dossier / appli / HISTORIQUE / jour.isoformat() / sous_dossier
     cible.mkdir(parents=True, exist_ok=True)
     destination = cible / trouve.name
     rang = 2
@@ -118,7 +132,10 @@ def fabrique_gestionnaire(dossier: Path, jeton: str):
             appli = nom_sur(requete.get("appli", ["appli"])[0], "appli")
             fichiers = fichiers_a_envoyer(dossier, appli)
             if adresse.path == "/boite":
-                liste = [{"nom": f.name, "taille": f.stat().st_size} for f in fichiers]
+                liste = [
+                    {"nom": nom_dans_boite(dossier, appli, f), "taille": f.stat().st_size}
+                    for f in fichiers
+                ]
                 corps = json.dumps(liste).encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -127,9 +144,11 @@ def fabrique_gestionnaire(dossier: Path, jeton: str):
                 self.wfile.write(corps)
                 return
             if adresse.path == "/boite/fichier":
-                # Le nom demandé doit être celui d'un fichier de la liste : aucun chemin ne passe
+                # Le nom demandé doit être celui d'un fichier de la liste : aucun autre chemin ne passe
                 nom = requete.get("nom", [""])[0]
-                trouve = next((f for f in fichiers if f.name == nom), None)
+                trouve = next(
+                    (f for f in fichiers if nom_dans_boite(dossier, appli, f) == nom), None
+                )
                 if trouve is None:
                     self._repondre(404, "fichier inconnu")
                     return

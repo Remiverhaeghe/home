@@ -66,7 +66,9 @@ Dans le réglage du pont, « Envoi automatique chaque nuit » fait déposer la s
 Le récepteur sert aussi les fichiers posés dans `<dossier>/<appli>/a-envoyer/` (par exemple
 `D:\diagnostics\diagnostics\jalon\a-envoyer`) : `GET /boite?appli=jalon` donne la liste (nom et taille),
 `GET /boite/fichier?appli=jalon&nom=…` un fichier de cette liste, jamais un autre chemin. Même
-réseau privé, même jeton, 25 Mo par fichier ; les fichiers cachés sont ignorés.
+réseau privé, même jeton, 25 Mo par fichier ; les sous-dossiers sont lus (le nom donné est le chemin dans
+la boîte, par exemple `Impots/2026/avis.pdf`, et le fichier garde son sous-dossier dans l'historique) ; les
+fichiers et dossiers cachés et les liens symboliques sont ignorés.
 
 Quand l'appli a rangé un fichier, elle le dit par `POST /boite/traite?appli=jalon&nom=…` : le fichier
 passe dans `<dossier>/<appli>/historique/AAAA-MM-JJ/`. Rien n'est effacé et un fichier du même nom

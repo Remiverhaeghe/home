@@ -51,6 +51,35 @@ class BoiteTest(unittest.TestCase):
         self.assertEqual([f.name for f in fichiers_a_envoyer(self.dossier, "jalon")], ["releve mars.csv"])
         self.assertEqual(fichiers_a_envoyer(self.dossier, "autre"), [])
 
+    def test_les_sous_dossiers_se_listent_se_servent_et_se_rangent(self):
+        boite = self.dossier / "jalon" / "a-envoyer"
+        (boite / "Impots" / "2026").mkdir(parents=True)
+        (boite / "Impots" / "2026" / "avis.pdf").write_bytes(b"pdf")
+        (boite / ".prive").mkdir()
+        (boite / ".prive" / "x.pdf").write_bytes(b"x")
+        noms = [e["nom"] for e in json.loads(demande(self.port, "/boite?appli=jalon").read())]
+        self.assertEqual(noms, ["Impots/2026/avis.pdf", "releve mars.csv"])
+        reponse = demande(self.port, "/boite/fichier?appli=jalon&nom=Impots%2F2026%2Favis.pdf")
+        self.assertEqual(reponse.read(), b"pdf")
+        reponse = demande(
+            self.port, "/boite/traite?appli=jalon&nom=Impots%2F2026%2Favis.pdf", pMethode="POST"
+        )
+        self.assertEqual(reponse.status, 200)
+        rangee = list((self.dossier / "jalon" / "historique").glob("*/Impots/2026/avis.pdf"))
+        self.assertEqual(len(rangee), 1)
+        self.assertFalse((boite / "Impots" / "2026" / "avis.pdf").exists())
+
+    def test_un_lien_symbolique_n_est_pas_servi(self):
+        boite = self.dossier / "jalon" / "a-envoyer"
+        secret = self.dossier / "secret.txt"
+        secret.write_text("secret", encoding="utf-8")
+        try:
+            (boite / "lien.txt").symlink_to(secret)
+        except OSError:
+            self.skipTest("liens symboliques indisponibles")
+        noms = [e["nom"] for e in json.loads(demande(self.port, "/boite?appli=jalon").read())]
+        self.assertNotIn("lien.txt", noms)
+
     def test_donne_un_fichier_de_la_liste(self):
         reponse = demande(self.port, "/boite/fichier?appli=jalon&nom=releve%20mars.csv")
         self.assertEqual(reponse.read(), b"a;b\n")
