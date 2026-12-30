@@ -120,7 +120,47 @@ class HttpOnectaLink implements OnectaLink {
     );
   }
 
+  /// Un appel avec un second essai quand Daikin a fermé la connexion gardée ouverte avant de
+  /// répondre (« Connection closed before full header was received ») : la commande n'a pas été
+  /// reçue, et la reprendre sur une connexion neuve ne la joue pas deux fois.
   Future<String> _call(
+    String pMethod,
+    Uri pUri, {
+    required String pTopic,
+    String? pToken,
+    String? pBody,
+    String? pContentType,
+  }) async {
+    try {
+      return await _once(
+        pMethod,
+        pUri,
+        pTopic: pTopic,
+        pToken: pToken,
+        pBody: pBody,
+        pContentType: pContentType,
+      );
+    } on HttpException {
+      _dropClient();
+      await detail?.note('onecta', '$pTopic : connexion fermée par Daikin, nouvel essai');
+    }
+    try {
+      return await _once(
+        pMethod,
+        pUri,
+        pTopic: pTopic,
+        pToken: pToken,
+        pBody: pBody,
+        pContentType: pContentType,
+      );
+    } on HttpException {
+      _dropClient();
+      await detail?.note('onecta', '$pTopic : connexion fermée par Daikin, abandon');
+      throw const OnectaException('Daikin a coupé la connexion');
+    }
+  }
+
+  Future<String> _once(
     String pMethod,
     Uri pUri, {
     required String pTopic,
