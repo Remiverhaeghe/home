@@ -1,0 +1,1 @@
+- Pont PC : le récepteur lit aussi les sous-dossiers de `a-envoyer` et les range dans l'historique avec leur sous-dossier ; liens symboliques et dossiers cachés ignorés.
