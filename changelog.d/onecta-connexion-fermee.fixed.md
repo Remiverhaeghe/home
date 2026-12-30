@@ -1,0 +1,1 @@
+- Clim : quand Daikin ferme la connexion gardée ouverte avant de répondre, la commande est reprise une fois sur une connexion neuve au lieu d'échouer, et l'échec éventuel est signalé proprement (la consigne affichée revient à l'état d'avant).
