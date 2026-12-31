@@ -1,0 +1,1 @@
+- Captures : un parcours automatique de l'appli sur la maison fictive photographie chaque écran atteint, et sur `main` le plan des écrans est assemblé dans `docs/parcours.html`.
