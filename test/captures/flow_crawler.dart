@@ -78,7 +78,10 @@ String _pageTitle(WidgetTester pTester) {
 }
 
 String _modalTitle(WidgetTester pTester) {
-  if (find.byWidgetPredicate((pWidget) => pWidget is Dialog || pWidget is BottomSheet).evaluate().isEmpty) {
+  if (find
+      .byWidgetPredicate((pWidget) => pWidget is Dialog || pWidget is BottomSheet)
+      .evaluate()
+      .isEmpty) {
     return '';
   }
   final vTexts = find.descendant(
