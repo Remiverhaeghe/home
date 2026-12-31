@@ -20,10 +20,11 @@ void main() {
     timeout: const Timeout(Duration(minutes: 25)),
     (pTester) async {
       debugDisableShadows = false;
-      addTearDown(() => debugDisableShadows = true);
       await openCaptureApp(pTester, pTab: 0, pWeather: true, pNow: DateTime(2026, 12, 6, 10));
 
       await crawlScreens(pTester, captureScreen);
+      // Remis avant le contrôle des variables de dessin, fait avant les addTearDown
+      debugDisableShadows = true;
     },
   );
 }
