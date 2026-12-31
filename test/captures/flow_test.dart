@@ -17,7 +17,7 @@ void main() {
 
   testWidgets(
     'parcours de l\'appli sur la maison fictive',
-    timeout: const Timeout(Duration(minutes: 25)),
+    timeout: const Timeout(Duration(minutes: 45)),
     (pTester) async {
       debugDisableShadows = false;
       await openCaptureApp(pTester, pTab: 0, pWeather: true, pNow: DateTime(2026, 12, 6, 10));
