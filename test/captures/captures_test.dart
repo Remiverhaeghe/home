@@ -24,7 +24,7 @@ import '../support/menu.dart';
 import 'demo.dart';
 
 /// Polices de Flutter : sans elles, les tests dessinent des carrés à la place du texte.
-Future<void> _loadFonts() async {
+Future<void> loadCaptureFonts() async {
   final vRoot = Platform.environment['FLUTTER_ROOT'];
   if (vRoot == null) {
     fail('FLUTTER_ROOT doit pointer vers le SDK Flutter pour charger les polices');
@@ -52,7 +52,7 @@ Future<void> _loadFonts() async {
   await vIcons.load();
 }
 
-Future<void> _capture(String pName) =>
+Future<void> captureScreen(String pName) =>
     expectLater(find.byType(MaterialApp), matchesGoldenFile('png/$pName.png'));
 
 void _done() => debugDisableShadows = true;
@@ -60,7 +60,7 @@ void _done() => debugDisableShadows = true;
 /// [pList] ouvre la liste des capteurs, derrière la tuile « Capteurs » de l'onglet Appareils.
 const _demoPlace = HouseLocation(label: 'Maison', latitude: 50.63, longitude: 3.06);
 
-Future<void> _openApp(
+Future<void> openCaptureApp(
   WidgetTester pTester, {
   int pTab = 1,
   DateTime? pNow,
@@ -132,38 +132,38 @@ void main() {
   setUpAll(() async {
     // Pas de bandeau « DEBUG » sur des images faites pour le README et le portfolio
     WidgetsApp.debugAllowBannerOverride = false;
-    await _loadFonts();
+    await loadCaptureFonts();
   });
 
   testWidgets('capteurs de la maison', (pTester) async {
-    await _openApp(pTester, pList: true);
+    await openCaptureApp(pTester, pList: true);
 
-    await _capture('01-capteurs');
+    await captureScreen('01-capteurs');
     _done();
   });
 
   testWidgets('courbes d\'un capteur', (pTester) async {
-    await _openApp(pTester, pList: true);
+    await openCaptureApp(pTester, pList: true);
 
     await pTester.tap(find.text('Salon'));
     await pTester.pumpAndSettle();
 
-    await _capture('02-capteur');
+    await captureScreen('02-capteur');
     _done();
   });
 
   testWidgets('les pièces', (pTester) async {
-    await _openApp(pTester);
+    await openCaptureApp(pTester);
 
     await openMenuEntry(pTester, 'Les pièces');
     await pTester.pumpAndSettle();
 
-    await _capture('03-pieces');
+    await captureScreen('03-pieces');
     _done();
   });
 
   testWidgets('tendances d\'un capteur', (pTester) async {
-    await _openApp(pTester, pList: true);
+    await openCaptureApp(pTester, pList: true);
 
     await pTester.tap(find.text('Salon'));
     await pTester.pumpAndSettle();
@@ -176,50 +176,50 @@ void main() {
     await pTester.ensureVisible(find.text('Tendances'));
     await pTester.pumpAndSettle();
 
-    await _capture('04-tendances');
+    await captureScreen('04-tendances');
     _done();
   });
 
   testWidgets('recherche', (pTester) async {
-    await _openApp(pTester);
+    await openCaptureApp(pTester);
 
     await pTester.tap(find.byTooltip('Rechercher'));
     await pTester.pumpAndSettle();
     await pTester.enterText(find.byKey(const Key('search-field')), 'ch');
     await pTester.pumpAndSettle();
 
-    await _capture('05-recherche');
+    await captureScreen('05-recherche');
     _done();
   });
 
   testWidgets('visite guidée', (pTester) async {
-    await _openApp(pTester);
+    await openCaptureApp(pTester);
 
     await openMenuEntry(pTester, 'Visite guidée');
 
-    await _capture('06-visite');
+    await captureScreen('06-visite');
     _done();
   });
 
   testWidgets('entretien des capteurs', (pTester) async {
-    await _openApp(pTester);
+    await openCaptureApp(pTester);
 
     await openMenuEntry(pTester, 'Entretien des capteurs');
 
-    await _capture('07-entretien');
+    await captureScreen('07-entretien');
     _done();
   });
 
   testWidgets('accueil de la maison', (pTester) async {
     // Juste après le dernier relevé de démonstration (28 novembre, 22 h) : aucun capteur muet
-    await _openApp(pTester, pTab: 0, pNow: DateTime(2026, 11, 28, 22, 20), pWeather: true);
+    await openCaptureApp(pTester, pTab: 0, pNow: DateTime(2026, 11, 28, 22, 20), pWeather: true);
 
-    await _capture('08-accueil');
+    await captureScreen('08-accueil');
     _done();
   });
 
   testWidgets('pourquoi il fait froid dans une pièce', (pTester) async {
-    await _openApp(pTester, pNow: DateTime(2026, 11, 28, 22, 30), pList: true);
+    await openCaptureApp(pTester, pNow: DateTime(2026, 11, 28, 22, 30), pList: true);
 
     await pTester.tap(find.text('Cellier'));
     await pTester.pumpAndSettle();
@@ -232,27 +232,27 @@ void main() {
     await pTester.ensureVisible(find.text('Pourquoi il fait froid ici ?'));
     await pTester.pumpAndSettle();
 
-    await _capture('09-pourquoi-froid');
+    await captureScreen('09-pourquoi-froid');
     _done();
   });
 
   testWidgets('plan de la maison', (pTester) async {
-    await _openApp(pTester);
+    await openCaptureApp(pTester);
 
     await openMenuEntry(pTester, 'Plan de la maison');
 
-    await _capture('10-plan');
+    await captureScreen('10-plan');
     _done();
   });
 
   testWidgets('plan de la maison en isométrique', (pTester) async {
-    await _openApp(pTester);
+    await openCaptureApp(pTester);
 
     await openMenuEntry(pTester, 'Plan de la maison');
     await pTester.tap(find.byKey(const Key('plan-iso-toggle')));
     await pTester.pumpAndSettle();
 
-    await _capture('11-plan-iso');
+    await captureScreen('11-plan-iso');
     _done();
   });
 }

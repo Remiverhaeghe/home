@@ -1,0 +1,94 @@
+<title>Parcours __APP__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Plan du parcours de l'appli __APP__ : une capture de chaque écran sur le foyer fictif, reliée à l'écran d'où l'on y arrive. On touche une vignette pour l'agrandir. User flow, wireframe flow, carte des écrans.">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#14161a;--mute:#5d6470;--line:#9aa3b2;--accent:#c4421a;--modal:#6a4fd1;--shadow:0 2px 10px rgba(20,22,26,.14)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1115;--card:#1b1f27;--ink:#eef0f4;--mute:#9aa3b2;--line:#566074;--accent:#ff7a45;--modal:#a592ff;--shadow:0 2px 10px rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1115;--card:#1b1f27;--ink:#eef0f4;--mute:#9aa3b2;--line:#566074;--accent:#ff7a45;--modal:#a592ff;--shadow:0 2px 10px rgba(0,0,0,.5)}
+*{box-sizing:border-box}
+body{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--bg);color:var(--ink);font:14px/1.35 system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:18px;margin:0 8px 0 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;cursor:pointer;font:inherit}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.legend{margin-left:auto;color:var(--mute);display:flex;gap:14px;align-items:center}
+.sw{display:inline-block;width:14px;height:10px;border:2px solid var(--line);border-radius:3px;vertical-align:middle;margin-right:4px}
+.sw.m{border-style:dashed;border-color:var(--modal)}
+main{padding:16px 0 60px;overflow:auto}
+section{margin-bottom:36px}
+section h2{font-size:15px;margin:0 0 10px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.board{position:relative}
+.board svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.node{position:absolute;width:150px;background:var(--card);border:2px solid var(--line);border-radius:10px;box-shadow:var(--shadow);overflow:hidden;cursor:pointer;padding:0;text-align:left;color:inherit;font:inherit}
+.node.modal{border-style:dashed;border-color:var(--modal)}
+.node.tab{border-color:var(--accent);border-width:3px}
+.node img{display:block;width:100%;height:auto}
+.node span{display:block;padding:5px 7px;font-size:11.5px;font-weight:600;min-height:34px}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;z-index:20;align-items:center;justify-content:center;padding:16px;flex-direction:column;gap:10px}
+.zoom.on{display:flex}
+.zoom img{max-height:88vh;max-width:92vw;border-radius:14px}
+.zoom b{color:#fff}
+path{fill:none;stroke:var(--line);stroke-width:2}
+</style>
+<header>
+  <h1>Parcours __APP__</h1>
+  <div class="chips" id="chips"></div>
+  <div class="legend"><span><i class="sw"></i>écran</span><span><i class="sw m"></i>fenêtre</span></div>
+</header>
+<main id="main"></main>
+<div class="zoom" id="zoom"><b id="zt"></b><img id="zi" alt=""></div>
+<script>
+const DATA=__DATA__;
+const W=150,GAP=60,VGAP=14,IMGH=325,LABEL=34;
+const NH=IMGH+LABEL+4;
+const byId=Object.fromEntries(DATA.map(n=>[n.id,n]));
+DATA.forEach(n=>n.kids=[]);
+DATA.forEach(n=>{if(n.parent&&byId[n.parent])byId[n.parent].kids.push(n)});
+const tabs=DATA.filter(n=>n.kind==='tab');
+const main=document.getElementById('main'),chips=document.getElementById('chips');
+function el(t,c,p){const e=document.createElement(t);if(c)e.className=c;if(p)p.appendChild(e);return e}
+tabs.forEach((t,i)=>{
+  const b=el('button','chip',chips);b.textContent=t.title;b.setAttribute('aria-pressed','true');
+  b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);document.getElementById('s'+i).hidden=!on};
+});
+function layout(root){
+  let row=0;const pos={};
+  (function go(n,d){
+    if(!n.kids.length){pos[n.id]={d,y:row*(NH+VGAP)};row++;return}
+    n.kids.forEach(k=>go(k,d+1));
+    const ys=n.kids.map(k=>pos[k.id].y);pos[n.id]={d,y:(Math.min(...ys)+Math.max(...ys))/2};
+  })(root,0);
+  return {pos,rows:row};
+}
+tabs.forEach((t,i)=>{
+  const s=el('section','',main);s.id='s'+i;
+  el('h2','',s).textContent=t.title;
+  const {pos,rows}=layout(t);
+  const maxD=Math.max(...Object.values(pos).map(p=>p.d));
+  const board=el('div','board',s);
+  board.style.width=((maxD+1)*(W+GAP))+'px';board.style.height=(rows*(NH+VGAP))+'px';
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('width',board.style.width);svg.setAttribute('height',board.style.height);board.appendChild(svg);
+  const all=[];(function c(n){all.push(n);n.kids.forEach(c)})(t);
+  all.forEach(n=>{
+    const p=pos[n.id];
+    const b=el('button','node '+n.kind,board);
+    b.style.left=(p.d*(W+GAP))+'px';b.style.top=p.y+'px';
+    const im=el('img','',b);im.src=n.img;im.alt='';im.loading='lazy';
+    el('span','',b).textContent=n.short;
+    b.onclick=()=>{zi.src=n.img.replace(/^/,'');zi.dataset.full=n.id;zt.textContent=n.title;zoom.classList.add('on')};
+    n.kids.forEach(k=>{
+      const pk=pos[k.id];
+      const x1=p.d*(W+GAP)+W,y1=p.y+NH/2,x2=pk.d*(W+GAP),y2=pk.y+NH/2,mx=(x1+x2)/2;
+      const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d',`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
+      svg.appendChild(path);
+    });
+  });
+});
+const zoom=document.getElementById('zoom'),zi=document.getElementById('zi'),zt=document.getElementById('zt');
+zoom.onclick=()=>zoom.classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')zoom.classList.remove('on')});
+</script>
+

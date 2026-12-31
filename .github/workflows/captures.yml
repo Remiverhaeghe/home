@@ -73,7 +73,14 @@ jobs:
         run: |
           mkdir -p docs/captures
           cp test/captures/png/*.png docs/captures/
-          git add docs/captures
+          if [ -d test/captures/png/flow ]; then
+            rm -rf docs/captures/flow
+            cp -r test/captures/png/flow docs/captures/flow
+            cp test/captures/png/flow.json docs/captures/flow.json
+            pip install --quiet pillow
+            python3 tool/parcours.py test/captures/png docs/parcours.html Home
+          fi
+          git add docs/captures docs/parcours.html
           if git diff --cached --quiet; then
             echo "Captures déjà à jour"
             exit 0
@@ -83,9 +90,23 @@ jobs:
           git commit -m "docs : captures régénérées"
           git push origin HEAD:main
 
+      - name: Aperçu des captures de la branche
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          rm -rf /tmp/apercu && mkdir -p /tmp/apercu
+          cp -r test/captures/png/. /tmp/apercu/
+          cd /tmp/apercu
+          git init -q
+          git config user.name Remiverhaeghe
+          git config user.email remi.verhaeghe@gmail.com
+          git checkout -q -b "apercu-${{ github.head_ref }}"
+          git add .
+          git commit -q -m "captures de ${{ github.head_ref }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/apercu-${{ github.head_ref }}"
+
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: captures
-          path: test/captures/png/*.png
+          path: test/captures/png
           if-no-files-found: warn
