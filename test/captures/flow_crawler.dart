@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// Parcours de l'appli sur le foyer fictif : chaque onglet, puis ce qu'on atteint en touchant une
 /// ligne ou une carte, sur deux niveaux. Chaque écran atteint est photographié et son lien avec
 /// l'écran d'où l'on vient est noté dans `png/flow.json`, pour dessiner le parcours.
-const _maxDepth = 2;
+var _maxDepth = 2;
 const _maxTapsPerScreen = 16;
 const _maxShots = 140;
 
@@ -196,13 +196,15 @@ Future<void> Function(String)? _capture;
 
 /// Parcourt l'appli déjà affichée : chaque onglet, puis ce qu'on atteint en touchant une ligne ou
 /// une carte, sur deux niveaux. [pCapture] photographie l'écran sous le nom donné ; les liens entre
-/// écrans sont écrits dans [pOut].
+/// écrans sont écrits dans [pOut] ; [pMaxDepth] est le nombre de niveaux d'écrans suivis.
 Future<void> crawlScreens(
   WidgetTester pTester,
   Future<void> Function(String pName) pCapture, {
   String pOut = 'test/captures/png/flow.json',
+  int pMaxDepth = 2,
 }) async {
   _capture = pCapture;
+  _maxDepth = pMaxDepth;
   _nodes.clear();
   _seen.clear();
   // Les greffons du téléphone n'existent pas ici : leurs appels rendent « rien », sans plantage
