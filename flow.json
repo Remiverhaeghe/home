@@ -1,0 +1,140 @@
+[
+ {
+  "id": "001-accueil",
+  "title": "Accueil",
+  "parent": "",
+  "kind": "tab"
+ },
+ {
+  "id": "002-fiche-cellier",
+  "title": "Fiche : Cellier",
+  "parent": "001-accueil",
+  "kind": "page"
+ },
+ {
+  "id": "003-exporter-en-csv",
+  "title": "Exporter en CSV",
+  "parent": "002-fiche-cellier",
+  "kind": "modal"
+ },
+ {
+  "id": "004-fiche-chambre",
+  "title": "Fiche : Chambre",
+  "parent": "001-accueil",
+  "kind": "page"
+ },
+ {
+  "id": "005-appareils",
+  "title": "Appareils",
+  "parent": "",
+  "kind": "tab"
+ },
+ {
+  "id": "006-maison",
+  "title": "Maison",
+  "parent": "",
+  "kind": "tab"
+ },
+ {
+  "id": "007-plan-de-la-maison",
+  "title": "Plan de la maison",
+  "parent": "006-maison",
+  "kind": "page"
+ },
+ {
+  "id": "008-mesures",
+  "title": "Mesures",
+  "parent": "007-plan-de-la-maison",
+  "kind": "page"
+ },
+ {
+  "id": "009-ajouter-une-piece",
+  "title": "Ajouter une pièce",
+  "parent": "007-plan-de-la-maison",
+  "kind": "modal"
+ },
+ {
+  "id": "010-fiche-salle-de-bain",
+  "title": "Fiche : Salle de bain",
+  "parent": "006-maison",
+  "kind": "page"
+ },
+ {
+  "id": "011-fiche-salon",
+  "title": "Fiche : Salon",
+  "parent": "006-maison",
+  "kind": "page"
+ },
+ {
+  "id": "012-menu",
+  "title": "Menu",
+  "parent": "",
+  "kind": "tab"
+ },
+ {
+  "id": "013-reglages",
+  "title": "Réglages",
+  "parent": "012-menu",
+  "kind": "page"
+ },
+ {
+  "id": "014-la-maison",
+  "title": "La maison",
+  "parent": "012-menu",
+  "kind": "page"
+ },
+ {
+  "id": "015-entretien-des-capteurs",
+  "title": "Entretien des capteurs",
+  "parent": "012-menu",
+  "kind": "page"
+ },
+ {
+  "id": "016-archiver-salon",
+  "title": "Archiver Salon ?",
+  "parent": "015-entretien-des-capteurs",
+  "kind": "modal"
+ },
+ {
+  "id": "017-archiver-chambre",
+  "title": "Archiver Chambre ?",
+  "parent": "015-entretien-des-capteurs",
+  "kind": "modal"
+ },
+ {
+  "id": "018-archiver-salle-de-bain",
+  "title": "Archiver Salle de bain ?",
+  "parent": "015-entretien-des-capteurs",
+  "kind": "modal"
+ },
+ {
+  "id": "019-archiver-cellier",
+  "title": "Archiver Cellier ?",
+  "parent": "015-entretien-des-capteurs",
+  "kind": "modal"
+ },
+ {
+  "id": "020-previsions-et-conseils",
+  "title": "Prévisions et conseils",
+  "parent": "012-menu",
+  "kind": "page"
+ },
+ {
+  "id": "021-comparer-deux-capteurs",
+  "title": "Comparer deux capteurs",
+  "parent": "012-menu",
+  "kind": "page"
+ },
+ {
+  "id": "022-capteurs-superposes",
+  "title": "Capteurs superposés",
+  "parent": "012-menu",
+  "kind": "page"
+ },
+ {
+  "id": "023-visite-guidee",
+  "title": "Visite guidée",
+  "parent": "012-menu",
+  "kind": "page"
+ }
+]
